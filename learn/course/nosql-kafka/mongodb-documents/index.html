@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Document aur embed — NoSQL, Redis &amp; Kafka" data-title-en="Document and embed — NoSQL, Redis &amp; Kafka" data-desc-hi="Chhota menu document ke andar rehta hai. Shared city alag collection mein rehti hai aur id se judti hai." data-desc-en="A small menu stays inside the document. A shared city lives in another collection and is joined by an id." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Document aur embed — NoSQL, Redis &amp; Kafka" data-title-en="Document and embed — NoSQL, Redis &amp; Kafka" data-desc-hi="Chhota menu document ke andar rehta hai. Shared city alag collection mein rehti hai aur id se judti hai." data-desc-en="A small menu stays inside the document. A shared city lives in another collection and is joined by an id." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Document aur embed — NoSQL, Redis &amp; Kafka</title>
   <meta name="description" content="Chhota menu document ke andar rehta hai. Shared city alag collection mein rehti hai aur id se judti hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/mongodb-documents/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Document aur embed — NoSQL, Redis &amp; Kafka">
   <meta property="og:description" content="Chhota menu document ke andar rehta hai. Shared city alag collection mein rehti hai aur id se judti hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/mongodb-documents/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Document aur embed — NoSQL, Redis &amp; Kafka">
   <meta name="twitter:description" content="Chhota menu document ke andar rehta hai. Shared city alag collection mein rehti hai aur id se judti hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Document aur embed — NoSQL, Redis & Kafka","description":"Chhota menu document ke andar rehta hai. Shared city alag collection mein rehti hai aur id se judti hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/mongodb-documents/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a><ol class="chapter-nav"><li><a href="../../../course/nosql-kafka/nosql-kinds/" data-chapter-link="nosql-kafka/nosql-kinds"><span class="num">01</span><span class="nav-title"><span class="lang-hi">NoSQL ke chaar roop</span><span class="lang-en">Four shapes of NoSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-documents/" aria-current="page" data-chapter-link="nosql-kafka/mongodb-documents"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Document aur embed</span><span class="lang-en">Document and embed</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-queries/" data-chapter-link="nosql-kafka/mongodb-queries"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filter aur projection</span><span class="lang-en">Filter and projection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-types/" data-chapter-link="nosql-kafka/redis-types"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Redis ke types</span><span class="lang-en">Redis types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-patterns/" data-chapter-link="nosql-kafka/redis-patterns"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Cache, lock, aur rate</span><span class="lang-en">Cache, lock, and rate</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-topics/" data-chapter-link="nosql-kafka/kafka-topics"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Topic ek log hai</span><span class="lang-en">A topic is a log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-partitions/" data-chapter-link="nosql-kafka/kafka-partitions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Partition aur offset</span><span class="lang-en">Partition and offset</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-consumer-groups/" data-chapter-link="nosql-kafka/kafka-consumer-groups"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Consumer group</span><span class="lang-en">Consumer group</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-delivery/" data-chapter-link="nosql-kafka/kafka-delivery"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Delivery teen tarah</span><span class="lang-en">Three kinds of delivery</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/choosing-a-store/" data-chapter-link="nosql-kafka/choosing-a-store"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Store kaise chunen</span><span class="lang-en">How to choose a store</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/cassandra/" data-chapter-link="nosql-kafka/cassandra"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Cassandra</span><span class="lang-en">Cassandra</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/rabbitmq/" data-chapter-link="nosql-kafka/rabbitmq"><span class="num">12</span><span class="nav-title"><span class="lang-hi">RabbitMQ</span><span class="lang-en">RabbitMQ</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/activemq/" data-chapter-link="nosql-kafka/activemq"><span class="num">13</span><span class="nav-title"><span class="lang-hi">ActiveMQ</span><span class="lang-en">ActiveMQ</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="nosql-kafka/mongodb-documents">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Document aur embed</span><span class="lang-en">Document and embed</span></h1>
       <div class="lang-hi">
@@ -110,26 +120,26 @@
         <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=mongodb">mongodb</a> <a class="tag" href="../../../search/?tag=document">document</a> <a class="tag" href="../../../search/?tag=embed">embed</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-ek-document-ek-screen">Ek document, ek screen</a></li><li><a href="#hi-shared-fact-id-se-judta-hai">Shared fact id se judta hai</a></li><li><a href="#hi-array-ki-had">Array ki had</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-ek-document-ek-screen">Ek document, ek screen</a></li><li><a href="#hi-shared-fact-id-se-judta-hai">Shared fact id se judta hai</a></li><li><a href="#hi-array-ki-had">Array ki had</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Restaurant screen ko naam, menu, aur prices ek saath chahiye hote hain. Agar menu kisi alag collection mein ho to screen ko do reads karni padengi, aur agar shehar ka naam har restaurant mein copy kar dein to city rename karne par sau documents badalne padenge. Embed aur reference ka faisla isi trade-off ko solve karta hai. Interviews mein poocha jaata hai ki array kab document ke andar rahe aur ID kab bahar jaaye, aur asli kaam mein chhota menu usi restaurant document ke andar rehta hai jab woh sirf usi restaurant ka ho.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p><em>Embed</em> ka matlab hai related data ko usi document ke andar rakhna, jabki <em>reference</em> ka matlab hai shared data ko alag document mein rakh kar ID se point karna. Annapurna ka menu (idli 40 aur dosa 70) embedded hai kyunki woh sirf usi restaurant ka hai, jabki shehar <code>pune</code> ek ID se referenced hai kyunki kai restaurants ek hi shehar share karte hain.</p>
 <p>Chhote example se samjhein: <code>menu</code> array restaurant document ke andar rehta hai, jabki <code>cityId</code> sirf <code>&quot;pune&quot;</code> rakhta hai aur shehar ka poora record <code>cities</code> collection mein hota hai.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-ek-document-ek-screen"><a href="#hi-ek-document-ek-screen">Ek document, ek screen</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-ek-document-ek-screen"><a href="#hi-ek-document-ek-screen" tabindex="-1">Ek document, ek screen</a></h3>
 <p><code>mongosh</code> mein <code>restaurants</code> collection par <code>insertOne</code> ek document likhta hai jahan aap khud <code>_id: &quot;r1&quot;</code>, string <code>name</code>, aur <code>{ name, price }</code> objects wala <code>menu</code> array de sakte hain. <code>findOne({ _id: &quot;r1&quot; })</code> poora document ek hi read mein laata hai, isliye screen ko dosa ki price ke liye doosri query nahi karni padti.</p>
 <p>Embed tab sabse sahi rehta hai jab array chhota ho, sirf usi parent ka ho, aur aap use hamesha parent ke saath hi padhte hon—jaise idli bina Annapurna ke nahi bikti. Agar array lagatar badhta rahe, jaise har order ki poori history, to document bahut bhari ho jaata hai aur har read par poora bhari payload uthana padta hai.</p>
-<h3 id="hi-shared-fact-id-se-judta-hai"><a href="#hi-shared-fact-id-se-judta-hai">Shared fact id se judta hai</a></h3>
+<h3 id="hi-shared-fact-id-se-judta-hai"><a href="#hi-shared-fact-id-se-judta-hai" tabindex="-1">Shared fact id se judta hai</a></h3>
 <p>Shehar ka naam kai restaurants share karte hain. Use har document mein copy karenge to <code>Pune</code> ko <code>Pune City</code> karne mein sau updates lagenge, jabki <code>cityId: &quot;pune&quot;</code> rakhne par <code>cities</code> collection mein <code>{ _id: &quot;pune&quot;, name: &quot;Pune&quot; }</code> ek hi baar rehta hai aur rename sirf ek document badalta hai. Jab screen ko shehar ka naam dikhana ho tab doosri read use le aati hai.</p>
 <p>Reference sirf tab khalta hai jab har screen ko woh doosri read chahiye ho aur ID kabhi na badle—menu ke liye yeh kharch zyada hai, par shehar ke liye kam. Dono faisle ek hi niyam se aate hain: jo data sirf ek parent ka hai use andar embed karein, aur jo kai parents mein shared hai use ID se reference karein.</p>
-<h3 id="hi-array-ki-had"><a href="#hi-array-ki-had">Array ki had</a></h3>
+<h3 id="hi-array-ki-had"><a href="#hi-array-ki-had" tabindex="-1">Array ki had</a></h3>
 <p>MongoDB document ki size limit <code>16 MB</code> hoti hai. Do items wala chhota menu is had ke aas-paas bhi nahi aata, par agar aap har user click ko usi document mein push karne lagein to limit bhar sakti hai—lambi event lists ke liye wide-column ya alag collection behtar hai. Yahan do items ka menu aasani se embed hota hai.</p>
 <p><code>findOne</code> ka doosra argument projection hota hai, jaise <code>{ &quot;menu.price&quot;: 1, name: 1 }</code> sirf wahi fields laata hai—jise hum agle chapter mein detail mein dekhenge. Menu embed hone ke baad aap ek hi read mein uski prices nikaal sakte hain.</p>
-<table><thead><tr><th></th><th>Embed</th><th>Reference</th></tr></thead><tbody><tr><td>Kya hai</td><td>Fact usi document ke andar</td><td>Fact alag document, id se juda</td></tr><tr><td>Syntax</td><td><code>menu: [{ name, price }]</code></td><td><code>cityId: &quot;pune&quot;</code></td></tr><tr><td>Kab use karo</td><td>Chhota, isi parent ka</td><td>Kai parents ka shared fact</td></tr><tr><td>Speed ya memory</td><td>Ek read, document mota ho sakta hai</td><td>Do reads, ek jagah update</td></tr><tr><td>Common pitfall</td><td>Lambi history push karna</td><td>Menu ko id bana dena</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Embed</th><th scope="col">Reference</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Fact usi document ke andar</td><td>Fact alag document, id se juda</td></tr><tr><th scope="row">Syntax</th><td><code>menu: [{ name, price }]</code></td><td><code>cityId: &quot;pune&quot;</code></td></tr><tr><th scope="row">Kab use karo</th><td>Chhota, isi parent ka</td><td>Kai parents ka shared fact</td></tr><tr><th scope="row">Speed ya memory</th><td>Ek read, document mota ho sakta hai</td><td>Do reads, ek jagah update</td></tr><tr><th scope="row">Common pitfall</th><td>Lambi history push karna</td><td>Menu ko id bana dena</td></tr></tbody></table></div>
 <p>Kaun sa chunein? Menu ko embed karein kyunki woh chhota hai aur sirf isi restaurant ka hai, aur city ko ID se reference karein kyunki kai restaurants use share karte hain.</p>
 <p>Screen ka code bhi isi split ko follow karta hai: restaurant page ek baar <code>findOne</code> chala kar menu array dikhata hai, aur shehar ke naam ke liye doosri query tabhi chalata hai jab header mein naam dikhana ho. Order history ko is document mein na rakhein—har naya order ek alag document hota hai jisme restaurant ID ka reference hota hai, aur lambi ingredients recipe bhi bahar hi rakhein taaki har read bhari na ho.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Pehle socho: dosa ki price ek read mein aani chahiye ya do mein.</p>
 <figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy>Copy</button></figcaption><pre><code>db.restaurants.insertOne({
   _id: &quot;r1&quot;,
@@ -158,17 +168,17 @@ db.cities.findOne({ _id: &quot;pune&quot; })</code></pre></figure>
 <p>Pehli query menu ke saath restaurant laati hai. Dosa 70 usi document mein hai. Doosri query shehar ka naam laati hai. <code>cityId</code> dono ko jodti hai. Shehar ka naam restaurant document mein copy nahi hua.</p>
 <p>Khud try karo. Sau restaurants ka shehar <code>Pune</code> se <code>Pune City</code> karna ho, to kitne documents badalte hain?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Ek. <code>cities</code> mein <code>_id: &quot;pune&quot;</code> ka <code>name</code> badalta hai. Restaurants ke paas sirf <code>cityId</code> hai, naam nahi. Agar naam har restaurant mein copy hota, to sau documents badalte.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Shehar ka naam har restaurant document mein copy kar dena.</li><li>Do item ka menu alag collection bana dena aur har screen par do reads lena.</li><li>Har click ko usi restaurant document mein <code>push</code> karte rehna.</li><li><code>cityId</code> rakhna aur phir bhi naam copy karna.</li><li>Embed ko tab chunna jab array hazaar orders ki history ho.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Embed.</strong> Chhota menu usi restaurant document ke andar rehta hai.</li><li><strong>Ek read.</strong> <code>findOne</code> dosa ki price 70 usi document se laata hai.</li><li><strong>Reference.</strong> <code>cityId</code> sirf <code>&quot;pune&quot;</code> hai. Naam <code>cities</code> mein ek baar hai.</li><li><strong>Rename.</strong> Shehar ka naam ek document badalta hai, sau nahi.</li><li><strong>Had.</strong> 16 MB se pehle hi lambi history ko alag rakho.</li></ul>
 <p>Agla chapter Filter aur projection hai, jahan Asha ke orders ka sum 250 banega aur chef client tak nahi jaayega.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Idli aur dosa kahan rehte hain, aur dosa ki price kaun si query se aati hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Dono <code>restaurants</code> document <code>r1</code> ke <code>menu</code> array mein hain. <code>db.restaurants.findOne({ _id: &quot;r1&quot; })</code> poora document laati hai. Dosa ki price 70 usi array mein hai. Alag menu collection ki zaroorat nahi.</p></div></details>
 <ol start="2"><li><code>cityId</code> kyun hai, <code>cityName</code> kyun nahi?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Shehar kai restaurants ka hai. Naam ek jagah <code>cities</code> mein rehta hai. <code>cityId</code> us document ko point karti hai. Naam copy karoge to rename sau likhai ban jaati hai.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Embed aur reference mein farak kya hai?</summary><div class="qa__a prose"><p>Embed fact ko usi document ke andar rakhta hai. Annapurna ka menu array wahi hai. Reference shared fact ko alag document mein rakhta hai aur id se point karta hai. cityId pune hai, aur naam cities mein ek baar hai. Chhota aur isi parent ka fact embed hota hai. Kai parents ka fact reference hota hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Menu ko alag collection kyun nahi banaya?</summary><div class="qa__a prose"><p>Menu do items ka hai aur sirf isi restaurant ka hai. Screen use hamesha restaurant ke saath padhti hai. Alag collection har screen par doosri read lagati hai. Embed ek findOne mein naam aur prices de deta hai.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Document kitna bada ho sakta hai?</summary><div class="qa__a prose"><p>MongoDB ki had 16 MB hai. Do item ka menu uske kareeb nahi hai. Had tab matter karti hai jab aap har event usi document mein push karte ho. Lambi history alag collection ya wide-column maangti hai.</p></div></details>
@@ -184,25 +194,25 @@ db.cities.findOne({ _id: &quot;pune&quot; })</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=mongodb">mongodb</a> <a class="tag" href="../../../search/?tag=document">document</a> <a class="tag" href="../../../search/?tag=embed">embed</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-one-document-one-screen">One document, one screen</a></li><li><a href="#en-a-shared-fact-is-an-id">A shared fact is an id</a></li><li><a href="#en-the-size-of-the-array">The size of the array</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>A restaurant screen needs the restaurant name, menu, and prices all at once. Putting the menu in a separate collection forces two reads per screen, whereas copying the city name into every restaurant means renaming a city touches a hundred documents. Deciding whether to embed or reference solves that trade-off. Interviewers ask when an array belongs inside a document versus when an ID belongs outside, and in production a small menu stays embedded when it belongs solely to that restaurant.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p><em>Embedding</em> stores a related piece of data directly inside the same document, while <em>referencing</em> keeps shared data in a separate document and points to it with an ID. Annapurna's menu (idli at 40 and dosa at 70) is embedded because it belongs to that restaurant alone, whereas the city <code>pune</code> is referenced by ID because many restaurants share it.</p>
 <p>For example, the <code>menu</code> array lives inside the restaurant document, while <code>cityId</code> stores only <code>&quot;pune&quot;</code> and the full city record sits in the <code>cities</code> collection.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-one-document-one-screen"><a href="#en-one-document-one-screen">One document, one screen</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-one-document-one-screen"><a href="#en-one-document-one-screen" tabindex="-1">One document, one screen</a></h3>
 <p>In <code>mongosh</code> on the <code>restaurants</code> collection, <code>insertOne</code> writes a single document where you can supply <code>_id: &quot;r1&quot;</code>, a string <code>name</code>, and an array <code>menu</code> containing <code>{ name, price }</code> objects. Calling <code>findOne({ _id: &quot;r1&quot; })</code> returns the entire document in one read, so the screen gets the dosa price without a second query.</p>
 <p>Embedding works best when the array is small, belongs exclusively to its parent, and is always read alongside that parent—you never sell Annapurna's idli on its own. Once an array grows unbounded, such as a full history of every order, the document bloats and every read drags that heavy payload across the wire.</p>
-<h3 id="en-a-shared-fact-is-an-id"><a href="#en-a-shared-fact-is-an-id">A shared fact is an id</a></h3>
+<h3 id="en-a-shared-fact-is-an-id"><a href="#en-a-shared-fact-is-an-id" tabindex="-1">A shared fact is an id</a></h3>
 <p>A city name is shared by many restaurants. Copying <code>&quot;Pune&quot;</code> into every restaurant turns a rename to <code>&quot;Pune City&quot;</code> into a hundred updates, whereas storing <code>cityId: &quot;pune&quot;</code> keeps <code>{ _id: &quot;pune&quot;, name: &quot;Pune&quot; }</code> in the <code>cities</code> collection so a rename updates just one document. When the screen needs the city name, a second read fetches it.</p>
 <p>Referencing only hurts when every screen requires that extra read and the referenced value never changes—that cost would be high for a menu, but low for a city. Both choices follow one rule: data owned by one parent stays embedded, and data shared across many parents is referenced by ID.</p>
-<h3 id="en-the-size-of-the-array"><a href="#en-the-size-of-the-array">The size of the array</a></h3>
+<h3 id="en-the-size-of-the-array"><a href="#en-the-size-of-the-array" tabindex="-1">The size of the array</a></h3>
 <p>A MongoDB document has a hard <code>16 MB</code> size limit. A two-item menu comes nowhere near that ceiling, but pushing every user click into the same document eventually hits it; unbounded event lists belong in wide-column storage or a separate collection. Here, a small two-item menu embeds cleanly.</p>
 <p>The second argument to <code>findOne</code> is a projection—for instance, <code>{ &quot;menu.price&quot;: 1, name: 1 }</code> returns only those fields, which we explore in the next chapter. Once the menu is embedded, you can pull those prices out in that same single read.</p>
-<table><thead><tr><th></th><th>Embed</th><th>Reference</th></tr></thead><tbody><tr><td>What it is</td><td>The fact is inside the document</td><td>The fact is another document, joined by an id</td></tr><tr><td>Syntax</td><td><code>menu: [{ name, price }]</code></td><td><code>cityId: &quot;pune&quot;</code></td></tr><tr><td>When to use</td><td>Small, and only this parent's</td><td>A fact shared by many parents</td></tr><tr><td>Speed or memory</td><td>One read, the document can get fat</td><td>Two reads, one place to update</td></tr><tr><td>Common pitfall</td><td>Pushing a long history</td><td>Turning the menu into an id</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Embed</th><th scope="col">Reference</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>The fact is inside the document</td><td>The fact is another document, joined by an id</td></tr><tr><th scope="row">Syntax</th><td><code>menu: [{ name, price }]</code></td><td><code>cityId: &quot;pune&quot;</code></td></tr><tr><th scope="row">When to use</th><td>Small, and only this parent's</td><td>A fact shared by many parents</td></tr><tr><th scope="row">Speed or memory</th><td>One read, the document can get fat</td><td>Two reads, one place to update</td></tr><tr><th scope="row">Common pitfall</th><td>Pushing a long history</td><td>Turning the menu into an id</td></tr></tbody></table></div>
 <p>Which one should you pick? Embed the menu because it is small and exclusive to this restaurant, and reference the city by ID because many restaurants share it.</p>
 <p>Your UI code mirrors that split: the restaurant page calls <code>findOne</code> once to render the menu list, and runs a second query for the city name only when the header needs to display it (skipping that extra query if the ID alone suffices). Keep unbounded order history out of the restaurant document by giving each order its own document with a <code>restaurantId</code> reference, and move long ingredient lists or recipes out too if the screen rarely loads them—keep the small price array inside and long, growing lists outside. Updating an embedded menu item uses a positional operator in <code>updateOne</code>, whereas renaming a referenced city updates one document in <code>cities</code> without touching any restaurant record, keeping writes fast and consistent across every screen.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>Guess first: should the dosa price come back in one read or in two?</p>
 <figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy>Copy</button></figcaption><pre><code>db.restaurants.insertOne({
   _id: &quot;r1&quot;,
@@ -231,17 +241,17 @@ db.cities.findOne({ _id: &quot;pune&quot; })</code></pre></figure>
 <p>The first query returns the restaurant with its menu. Dosa at 70 is in that document. The second query returns the city name. <code>cityId</code> joins the two. The city name was not copied into the restaurant.</p>
 <p>Try it yourself. If a hundred restaurants must change <code>Pune</code> to <code>Pune City</code>, how many documents change?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>One. The <code>name</code> of <code>_id: &quot;pune&quot;</code> in <code>cities</code> changes. Restaurants keep only <code>cityId</code>, not the name. If the name were copied into every restaurant, a hundred documents would change.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Copying the city name into every restaurant document.</li><li>Putting a two-item menu in another collection and paying two reads on every screen.</li><li>Pushing every click into the same restaurant document.</li><li>Keeping <code>cityId</code> and still copying the name.</li><li>Embedding when the array is a thousand orders of history.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Embed.</strong> The small menu stays inside the restaurant document.</li><li><strong>One read.</strong> <code>findOne</code> returns the dosa price 70 from that same document.</li><li><strong>Reference.</strong> <code>cityId</code> is only <code>&quot;pune&quot;</code>. The name lives once in <code>cities</code>.</li><li><strong>Rename.</strong> The city name changes one document, not a hundred.</li><li><strong>Limit.</strong> Move a long history out before you approach 16 MB.</li></ul>
 <p>The next chapter is Filter and projection, where Asha's orders sum to 250 and the chef does not reach the client.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Where do idli and dosa live, and which query returns the dosa price?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Both live in the <code>menu</code> array of restaurant <code>r1</code>. <code>db.restaurants.findOne({ _id: &quot;r1&quot; })</code> returns the whole document. The dosa price 70 is in that array. A separate menu collection is not needed.</p></div></details>
 <ol start="2"><li>Why is the field <code>cityId</code> and not <code>cityName</code>?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The city belongs to many restaurants. The name lives once in <code>cities</code>. <code>cityId</code> points at that document. Copy the name and a rename becomes a hundred writes.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What is the difference between embed and reference?</summary><div class="qa__a prose"><p>Embed keeps the fact inside the same document. Annapurna's menu array is that fact. Reference keeps a shared fact in another document and points at it with an id. cityId is pune, and the name lives once in cities. A small fact that belongs only to this parent is embedded. A fact shared by many parents is a reference.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why is the menu not another collection?</summary><div class="qa__a prose"><p>The menu has two items and belongs only to this restaurant. The screen always reads it with the restaurant. Another collection adds a second read on every screen. Embed returns the name and the prices in one findOne.</p></div></details>
 <details class="note qa" id="en-q3"><summary>How large can a document get?</summary><div class="qa__a prose"><p>MongoDB's limit is 16 MB. A two-item menu is nowhere near it. The limit matters when you push every event into the same document. A long history wants another collection or a wide-column store.</p></div></details>
@@ -273,6 +283,6 @@ db.cities.findOne({ _id: &quot;pune&quot; })</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

@@ -249,7 +249,7 @@ What happens if a subclass doesn't implement all inherited `abstract` methods?
 The subclass itself must also be declared `abstract` (and cannot be instantiated with `new`), or the compiler will reject it.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "An abstract class cannot be instantiated directly with `new`; it shares common fields and constructors while forcing subclasses to implement `abstract` methods."
 - "Constructors in an abstract class are not inherited, though concrete subclasses invoke them through `super(...)` to initialize shared state."

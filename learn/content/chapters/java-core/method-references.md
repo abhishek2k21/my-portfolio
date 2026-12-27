@@ -110,16 +110,16 @@ interface Add {
 
 - Null check ya `+ 1` jaisa extra logic hone par bhi zabardasti `::` lagane ki koshish karna; aise mein seedha lambda likhna zyada saaf hota hai.
 - `Consumer<String>` (`void`) wali jagah `String::length` (`int` return) pass karne par compile error ki umeed karna—yeh actually **compile ho jaata hai**, aur Java return value ko discard kar deta hai.
-- Yeh maan lena ki `forEach(System.out::println)` elements ko sort kar dega; woh sirf collection ke apne iteration order ko follow karta hai (`ArrayList` insertion order rakhta hai, `HashSet` nahi).
+- Yeh maan lena ki `forEach(System.out::println)` elements ko sort karta hai ya har jagah order guarantee karta hai; `Collection.forEach` collection ke apne iteration order mein chalta hai (`ArrayList` insertion order rakhta hai, `HashSet` nahi), jabki `Stream.forEach` mein encounter-order guarantee nahi hoti (stream par order chahiye ho to `forEachOrdered` use karein).
 - `::` ko runtime reflection samajhna; compiler compile time par hi method reference ko resolve aur type-check kar deta hai.
 
 ## Summary
 
 - Method reference (`::`) ek aise lambda ka shorthand hai jo sirf ek maujood method invoke karta hai.
 - Iske chaar forms hain: static (`Integer::sum`), bound instance (`System.out::println`), unbound instance (`String::length`), aur constructor (`Card::new`).
-- Compiler method ki maujoodgi aur signature match compile time par check karta hai.
+- Compiler method ki maujoodgi aur compatible signature compile time par check karta hai (`void` target jaise `Consumer<String>` par return value discard karna bhi valid hai).
 - Jab bhi null checks, transformations, ya multiple statements chahiye hon tab lambda use karein.
-- `forEach(System.out::println)` underlying collection ka iteration order preserve karta hai.
+- `Collection.forEach` underlying collection ka iteration order follow karta hai (`ArrayList` insertion order rakhta hai), jabki `Stream.forEach` encounter order guarantee nahi karta (order chahiye to `forEachOrdered` use karein).
 
 ## Practice
 

@@ -32,7 +32,7 @@ Agar memory regions ka jaldi haal dekhna ho, to `jcmd <pid> GC.heap_info` used a
 - **Width ka matlab sample count hai, ek call ka time nahi:** Chauda `Fee.add` bar yeh batata hai ki bahut saare samples mein `Fee.add` stack par tha—chahe ek call bahut slow rahi ho, ya tight loop mein woh hazaaron baar chala ho. `async-profiler` mein colors sirf frame type (Java, native, kernel) dikhate hain, errors nahi.
 - **Bahut chhoti methods miss ho sakti hain:** Kyunki sampling periodic ticks par hoti hai, do ticks ke beech shuru ho kar khatam hone wali chhoti method profile mein dikhai hi na de aisa ho sakta hai.
 
-**Memory leaks ya `OutOfMemoryError`** ke liye `jcmd <pid> GC.heap_dump filename=lesson.hprof` se **heap dump** lein aur `lesson.hprof` ko **Eclipse MAT (Memory Analyzer Tool)** ya **VisualVM** mein kholein. Yeh GC roots (running threads, `static` fields) se jude saare live objects, dominator trees, aur reference chains dikhata hai taaki aap pakad sakein ki memory kaun rok kar baitha hai.
+**Memory leaks ya `OutOfMemoryError`** ke liye `jcmd <pid> GC.heap_dump filename=lesson.hprof` se **heap dump** lein aur `lesson.hprof` ko **Eclipse MAT (Memory Analyzer Tool)** ya **VisualVM** mein kholein. Dhyan dein ki JFR/`asprof` sampling ke ulta, `GC.heap_dump` live objects likhte waqt **stop-the-world pause** (aur aksar full GC) trigger karta hai. Yeh GC roots (running threads, `static` fields) se jude saare live objects, dominator trees, aur reference chains dikhata hai taaki aap pakad sakein ki memory kaun rok kar baitha hai.
 
 | | Flame graph (`asprof` / JFR) | Heap dump (`GC.heap_dump`) |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Jab CPU ya latency spike kare tab **flame graph** (`asprof` ya JFR) nikaalein; j
 
 ## Example
 
-Pehle ek runnable deterministic CPU workload dekhein (`Card.load` `Fee.add` ko 200,000 baar call karta hai). Yahan yeh kuch milliseconds mein khatam ho jaata hai; local machine par `jcmd` ya `asprof` attach karne ke liye iterations badha dein (jaise `500_000_000`).
+Pehle ek runnable deterministic CPU workload dekhein (`Card.load` `Fee.add` ko 200,000 baar call karta hai). Yahan yeh kuch milliseconds mein khatam ho jaata hai (500 million steps bhi ~1 second mein khatam ho sakte hain); local machine par `jps` chalakar `jcmd` ya `asprof` attach karne ke liye kaam ko 15–30 second ke loop (jaise `System.nanoTime()` check) mein chalayein.
 
 ```java CpuHotspotDemo.java run
 public class CpuHotspotDemo {
@@ -95,6 +95,7 @@ jcmd <pid> GC.heap_info
 
 ```sh
 jcmd <pid> JFR.start duration=30s filename=lesson.jfr
+# 30s recording poori hone ka wait karein (ya JFR.dump se pehle dump lein), phir print karein:
 jfr print lesson.jfr
 ```
 

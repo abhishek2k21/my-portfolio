@@ -32,10 +32,10 @@ Exception check karne ke liye `Executable` lambda pass karna zaroori hai: `asser
 
 ### Mockito ke `@Mock`, strict stubs, `verify`, aur `spy` ko trace karein
 
-Sirf `@Mock Mailer mailer;` likhna kaafi nahi hai—`@Mock` bas ek marker hai, iske bina `mailer` `null` rehta hai aur `NullPointerException` aata hai. Test class par `@ExtendWith(MockitoExtension.class)` lagane se har `@Test` se pehle saare `@Mock` fields initialize hote hain **aur** default mein **strict stubbing** chalu rehti hai: agar aapne koi `when(...)` stub likha jo test mein kabhi use hi nahi hua (ya alag argument se call hua), to Mockito `UnnecessaryStubbingException` dekar dead ya galat stubs turant pakad leta hai.
+Sirf `@Mock Mailer mailer;` likhna kaafi nahi hai—`@Mock` bas ek marker hai, iske bina `mailer` `null` rehta hai aur `NullPointerException` aata hai. Test class par `@ExtendWith(MockitoExtension.class)` lagane se har `@Test` se pehle saare `@Mock` fields initialize hote hain **aur** default mein **strict stubbing** chalu rehti hai: agar aapne koi `when(...)` stub likha jo test mein kabhi use hi nahi hua, to Mockito `UnnecessaryStubbingException` throw karta hai, aur agar stubbed method ko alag arguments se call kiya jaaye, to `PotentialStubbingProblem` aata hai—taaki dead ya mismatched stubs bugs na chhupayein.
 
 Test doubles taiyaar hone ke baad sahi tool chunein:
-- **`when(...).thenReturn(...)` se stubbing:** `@Mock` ki value-returning methods, jaise `when(mailer.fee()).thenReturn(40)`, ka jawab pehle se tay karein. Unstubbed methods default value (`0`, `false`, ya `null`) deti hain.
+- **`when(...).thenReturn(...)` se stubbing:** `@Mock` ki value-returning methods, jaise `when(mailer.fee()).thenReturn(40)`, ka jawab pehle se tay karein. Unstubbed methods smart defaults deti hain (numbers ke liye `0`, `boolean` ke liye `false`, `List`/`Set`/`Map` ke liye empty collections, `Optional` ke liye `Optional.empty()`, aur baaki objects ke liye `null`).
 - **`verify(...)` se verification:** `send` `void` return karta hai isliye `when(mailer.send("Meera"))` nahi chalega. **Act** mein call chalne dein aur **Assert** mein `verify(mailer).send("Meera")` check karein.
 - **`Mockito.spy(...)` se partial mocking:** `@Mock` har method fake karta hai, jabki **`spy`** ek asli object ko wrap karta hai taaki unstubbed methods asli code chalayein. Spy ko stub karte waqt `when(spy.baseFee()).thenReturn(10)` ke bajay **`doReturn(10).when(spy).baseFee()`** use karein—kyunki `when(spy.baseFee())` mein Java pehle *asli* `baseFee()` chala deta hai (jisse side effect ya exception aa sakti hai), jabki `doReturn(...).when(spy)` bina asli method chalaye safely stub karta hai.
 
@@ -225,7 +225,7 @@ Mockito.spy @Mock se kaise alag hai, aur spy ke saath doReturn().when(spy) kyun 
 :::qa
 Mockito mock par unstubbed method call karne se kya hota hai?
 ---
-Mockito type ki default value return karta hai (`int` ke liye `0`, `boolean` ke liye `false`, objects ke liye `null`). Agar test mein achanak `0` dikhe, to check karein ki aap `when(...).thenReturn(...)` stub lagana to nahi bhool gaye.
+Mockito smart defaults return karta hai: numbers ke liye `0`, `boolean` ke liye `false`, `List`/`Set`/`Map` ke liye empty collections (`[]`, `{}`), `Optional` ke liye `Optional.empty()`, aur baaki objects ke liye `null`. Agar test mein achanak default value dikhe, to check karein ki aap `when(...).thenReturn(...)` stub lagana to nahi bhool gaye.
 :::
 
 ### Interview me ye bolo:

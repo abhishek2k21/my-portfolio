@@ -29,7 +29,7 @@ Ab yahan ek catch hai: woh hidden outer reference `desk` ko tab tak zinda rakhta
 
 ### `static` nested classes safer default kyun hain
 
-`static` lagate hi (`static class Slip`) woh hidden link toot jaata hai. `Desk.Slip` bilkul ek normal top-level class ki tarah behave karti hai jo bas `Desk` ke naam ke neeche grouped hai: aap bina kisi `Desk` object ke `new Desk.Slip("Meera")` bana sakte ho, aur yeh `Desk` ke instance fields tab tak nahi padh sakti jab tak aap `Desk` pass na karo.
+`static` lagate hi (`static class Slip`) woh hidden link toot jaata hai. `Desk.Slip` bilkul ek normal top-level class ki tarah behave karti hai jo bas `Desk` ke naam ke neeche grouped hai: aap bina kisi `Desk` object ke `new Desk.Slip("Meera")` bana sakte ho, aur iske paas koi implicit outer `this` nahi hota, isliye yeh khud se `Desk` ke instance fields nahi padh sakti. Lekin explicit reference ke through yeh `Desk` ke `private` members (private instance fields bhi) access *kar sakti hai*, jaise pass kiye gaye `Desk` par `desk.cups`, kyunki yeh `Desk` ke declaration scope ke andar hai.
 
 Isliye builders (`Order.Builder`) aur helper data carriers lagbhag hamesha `static` nested classes hote hain—woh outer class ke andar saaf grouped rehte hain bina outer `this` ko memory mein roke.
 
@@ -59,13 +59,13 @@ public class LocalClassDemo {
 ID-42
 ```
 
-| | Inner class | `static` nested class | Anonymous class |
-| --- | --- | --- | --- |
-| Kya hai | Ek outer instance se judi | Outer class name ke neeche grouped | Bina naam ka inline one-off object |
-| Syntax | `class Counter` | `static class Slip` | `new Greeting() { ... }` |
-| Outer instance chahiye | Haan | Nahi (`new Desk.Slip(...)`) | Sirf agar non-static method mein ho |
-| Outer `private` fields dikhte hain | Haan | Nahi (sirf `static` outer members) | Haan (non-static context mein) |
-| Common pitfall | Outer `this` hold karke memory leak | Outer instance fields padhne ki ummeed | Named class ki jagah lambi body likhna |
+| | Inner class | `static` nested class | Local class | Anonymous class |
+| --- | --- | --- | --- | --- |
+| Kya hai | Ek outer instance se judi | Outer class name ke neeche grouped | Method/block ke andar named class | Bina naam ka inline one-off object |
+| Syntax | `class Counter` | `static class Slip` | Method ke andar `class Formatter { ... }` | `new Greeting() { ... }` |
+| Outer instance chahiye | Haan | Nahi (`new Desk.Slip(...)`) | Sirf agar non-static method mein declare ho | Sirf agar non-static method mein ho |
+| Outer `private` members dikhte hain | Haan, seedhe | Haan, par instance wale sirf explicit outer reference se (implicit outer `this` nahi) | Haan (instance wale non-static context mein) | Haan (instance wale non-static context mein) |
+| Common pitfall | Outer `this` hold karke memory leak | Bina reference ke outer instance fields padhne ki ummeed | Captured local variable reassign karna | Named class ki jagah lambi body likhna |
 
 Jab tak helper ko sach mein outer instance na chahiye ho, `static` nested prefer karo, aur lambi anonymous class ke bajay named class (ya single-method interface par lambda) use karo.
 
@@ -191,8 +191,8 @@ Ek `Desk` `3` cups ke saath banaya gaya hai, aur `desk.counter().value()` print 
 - Non-static inner class outer instance ka hidden reference rakhti hai aur uske `private` fields seedhe padh sakti hai.
 - `static` nested class mein koi outer reference nahi hota, `new Outer.Nested()` se banti hai, aur outer instance fields khud se nahi padh sakti.
 - Builders jaise helpers ke liye `static` nested classes prefer karo jab tak outer instance sach mein zaroori na ho, taaki memory leak na ho.
-- Anonymous class inline ek unnamed one-off implementation banati hai (`new Interface() { ... }`).
-- Jab anonymous class kisi single-method interface ko implement kare, to aksar lambda expression use aur chhota wa saaf bana deta hai.
+- Java mein char nested forms hain: `static` nested, inner, local (method ya block ke andar named class), aur anonymous (`new Interface() { ... }`).
+- Local aur anonymous classes sirf effectively final locals capture kar sakti hain; single-method interface ke liye aksar lambda anonymous class ki jagah le sakta hai.
 
 ## Practice
 
@@ -205,7 +205,7 @@ Ek `Desk` `3` cups ke saath banaya gaya hai, aur `desk.counter().value()` print 
 2. `new Desk.Slip("Meera")` ek `static` nested class use karta hai. `slip.name()` kya return karega, aur kya `Slip` `Desk` ka instance field padh sakta hai?
 
 :::answer
-`Meera`. Kyunki `Slip` `static` hai, uske paas koi `Desk` reference nahi hota aur woh `Desk` ke instance fields bina `Desk` object pass kiye nahi padh sakta.
+`Meera`. Kyunki `Slip` `static` hai, uske paas koi implicit `Desk` reference nahi hota, isliye woh khud se `Desk` ke instance fields nahi padh sakta. Agar `Desk` object pass kiya jaye, to us reference se woh `private` fields bhi padh sakta hai.
 :::
 
 ## Interview Q&A
@@ -213,7 +213,7 @@ Ek `Desk` `3` cups ke saath banaya gaya hai, aur `desk.counter().value()` print 
 :::qa
 Inner class aur `static` nested class mein kya farak hai?
 ---
-Non-static inner class outer object ka implicit reference rakhti hai, uske `private` instance fields padh sakti hai, aur use banane ke liye outer instance chahiye hota hai. `static` nested class mein koi outer reference nahi hota, woh independently instantiate hoti hai (`new Outer.Nested()`), aur outer instance fields seedhe access nahi kar sakti.
+Non-static inner class outer object ka implicit reference rakhti hai, uske `private` instance fields padh sakti hai, aur use banane ke liye outer instance chahiye hota hai. `static` nested class mein koi outer reference nahi hota, woh independently instantiate hoti hai (`new Outer.Nested()`), aur outer instance fields (private bhi) sirf explicit outer object reference ke through access kar sakti hai.
 :::
 
 :::qa
@@ -232,6 +232,12 @@ Har inner class instance apne outer instance ka hidden reference hold karta hai,
 Anonymous class compile hokar kya banti hai?
 ---
 Compiler ek real `.class` file generate karta hai synthetic naam ke saath (jaise `AnonGreet$1.class`). Source-level naam na hone ke kaaran aap wahi exact class kahin aur dubara instantiate nahi kar sakte.
+:::
+
+:::qa
+Nested classes ke char types kaun se hain, aur local class kya hoti hai?
+---
+Char types hain: `static` nested, inner (non-static), local, aur anonymous. Local class method ya block ke andar declare hui named class hoti hai (jaise `main` ke andar `class Formatter`); yeh sirf usi block mein dikhti hai aur sirf effectively final local variables capture kar sakti hai.
 :::
 
 ### Interview me ye bolo:

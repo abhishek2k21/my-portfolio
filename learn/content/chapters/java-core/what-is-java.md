@@ -47,7 +47,7 @@ Java har 6 mahine mein naya version nikalti hai, lekin production teams har rele
 | Execution | Bytecode banta hai, JVM chalati hai | Native OS machine code banta hai | Bytecode, phir interpreter chalata hai |
 | Typing & Memory | Static types; garbage collected | Static types; manual memory control | Dynamic types; garbage collected |
 | Best fit | Long-running backend services | Game engines, OS/hardware code | Quick scripts, data tasks, prototypes |
-| Trade-off | JVM startup cost; lamba run tez | Alag runtime nahi; leak risk | Likhna tez; tight loops slow |
+| Trade-off | JVM startup cost; lamba run tez | Native code, VM nahi chahiye (runtime library phir bhi link hoti hai); leak risk | Likhna tez; tight loops slow |
 | Common pitfall | "Run anywhere" ko zero-setup samajhna | Memory leaks ya dangling pointers | Prototype script ko service maan lena |
 
 Practically dekho to high-throughput backend APIs aur SDE interviews ke liye **Java** best fit hai, game engines ya low-level OS code ke liye **C++**, aur quick automation scripts ya data tasks ke liye **Python**.

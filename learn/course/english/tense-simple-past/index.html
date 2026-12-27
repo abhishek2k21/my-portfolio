@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Simple Past — English: Zero to Expert" data-title-en="Simple Past — English: Zero to Expert" data-desc-hi="Kal ticket book ki. Din khatam ho chuka hai. Jo ho chuka aur time clear hai: yesterday, last week, in 2022, this morning agar subah khatam ho chuki. Have mat lagao jab din ka naam ho." data-desc-en="I booked the ticket yesterday The ticket was booked yesterday. That day is finished. Use it for a finished action with a clear time: yesterday, last week, in 2022, or this morning once the morning is over. Do not add have when you name the day." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="Simple Past — English: Zero to Expert" data-title-en="Simple Past — English: Zero to Expert" data-desc-hi="Kal ticket book ki. Din khatam ho chuka hai. Jo ho chuka aur time clear hai: yesterday, last week, in 2022, this morning agar subah khatam ho chuki. Have mat lagao jab din ka naam ho." data-desc-en="I booked the ticket yesterday The ticket was booked yesterday. That day is finished. Use it for a finished action with a clear time: yesterday, last week, in 2022, or this morning once the morning is over. Do not add have when you name the day." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>Simple Past — English: Zero to Expert</title>
   <meta name="description" content="Kal ticket book ki. Din khatam ho chuka hai. Jo ho chuka aur time clear hai: yesterday, last week, in 2022, this morning agar subah khatam ho chuki. Have mat lagao jab din ka naam ho.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/english/tense-simple-past/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Simple Past — English: Zero to Expert">
   <meta property="og:description" content="Kal ticket book ki. Din khatam ho chuka hai. Jo ho chuka aur time clear hai: yesterday, last week, in 2022, this morning agar subah khatam ho chuki. Have mat lagao jab din ka naam ho.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/english/tense-simple-past/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Simple Past — English: Zero to Expert">
   <meta name="twitter:description" content="Kal ticket book ki. Din khatam ho chuka hai. Jo ho chuka aur time clear hai: yesterday, last week, in 2022, this morning agar subah khatam ho chuki. Have mat lagao jab din ka naam ho.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Simple Past — English: Zero to Expert","description":"Kal ticket book ki. Din khatam ho chuka hai. Jo ho chuka aur time clear hai: yesterday, last week, in 2022, this morning agar subah khatam ho chuki. Have mat lagao jab din ka naam ho.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/english/tense-simple-past/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">Career</p><ol class="chapter-nav"><li><span class="soon"><span class="nav-title">English: Zero to Expert</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Interview Preparation</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Resume, LinkedIn &amp; Job Hunt</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/agile/">Agile, Scrum &amp; Jira</a></li><li><span class="soon"><span class="nav-title">Engineering Communication</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="english/tense-simple-past">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Simple Past</span><span class="lang-en">Simple Past</span></h1>
       <div class="lang-hi">
@@ -111,43 +121,43 @@
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=tense">tense</a> <a class="tag" href="../../../search/?tag=career">career</a> <a class="tag" href="../../../search/?tag=english">english</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-pehle-pattern-bolo">1. Pehle pattern bolo</a><ol><li><a href="#hi-11-muh-ki-line">1.1 Muh ki line</a></li><li><a href="#hi-12-timeline-dekho">1.2 Timeline dekho</a></li></ol></li><li><a href="#hi-2-line-kaise-banti-hai">2. Line kaise banti hai</a><ol><li><a href="#hi-21-hisse">2.1 Hisse</a></li><li><a href="#hi-22-paanch-roop">2.2 Paanch roop</a></li></ol></li><li><a href="#hi-3-teen-jagah-ek-fact">3. Teen jagah, ek fact</a><ol><li><a href="#hi-31-chhota-turn">3.1 Chhota turn</a></li><li><a href="#hi-32-kaun-sun-raha-hai">3.2 Kaun sun raha hai</a></li></ol></li><li><a href="#hi-4-galti-aur-repair">4. Galti aur repair</a><ol><li><a href="#hi-41-galat-line">4.1 Galat line</a></li><li><a href="#hi-42-zor-se-repair">4.2 Zor se repair</a></li></ol></li><li><a href="#hi-5-galtiyan-jo-chhodni-hain">5. Galtiyan jo chhodni hain</a><ol><li><a href="#hi-51-slip-aur-fix">5.1 Slip aur fix</a></li><li><a href="#hi-52-sahi-line-bolo">5.2 Sahi line bolo</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-pehle-pattern-bolo">1. Pehle pattern bolo</a><ol><li><a href="#hi-11-muh-ki-line">1.1 Muh ki line</a></li><li><a href="#hi-12-timeline-dekho">1.2 Timeline dekho</a></li></ol></li><li><a href="#hi-2-line-kaise-banti-hai">2. Line kaise banti hai</a><ol><li><a href="#hi-21-hisse">2.1 Hisse</a></li><li><a href="#hi-22-paanch-roop">2.2 Paanch roop</a></li></ol></li><li><a href="#hi-3-teen-jagah-ek-fact">3. Teen jagah, ek fact</a><ol><li><a href="#hi-31-chhota-turn">3.1 Chhota turn</a></li><li><a href="#hi-32-kaun-sun-raha-hai">3.2 Kaun sun raha hai</a></li></ol></li><li><a href="#hi-4-galti-aur-repair">4. Galti aur repair</a><ol><li><a href="#hi-41-galat-line">4.1 Galat line</a></li><li><a href="#hi-42-zor-se-repair">4.2 Zor se repair</a></li></ol></li><li><a href="#hi-5-galtiyan-jo-chhodni-hain">5. Galtiyan jo chhodni hain</a><ol><li><a href="#hi-51-slip-aur-fix">5.1 Slip aur fix</a></li><li><a href="#hi-52-sahi-line-bolo">5.2 Sahi line bolo</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>Is chapter ki pehli line yeh hai: &quot;I booked the ticket yesterday&quot;. Kal ticket book ki. Din khatam ho chuka hai. Jo ho chuka aur time clear hai: yesterday, last week, in 2022, this morning agar subah khatam ho chuki. Have mat lagao jab din ka naam ho. Rule baad mein aata hai. Pehle muh se bolo, kyunki job aur sadak pe time table dekhne ka nahi hota.</p>
 <p>Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir teen jagah ki line bolo. Phir galat line ko sahi line mein badlo: &quot;I have booked the ticket yesterday&quot; ki jagah &quot;I booked the ticket yesterday&quot;. Phone pe ek take lo. Ek baar suno. Ek jaldi shabd dubara bolo. Phir ruk jao. Dus take ki zaroorat nahi hai.</p>
-<h2 id="hi-1-pehle-pattern-bolo"><a href="#hi-1-pehle-pattern-bolo">1. Pehle pattern bolo</a></h2>
-<h3 id="hi-11-muh-ki-line"><a href="#hi-11-muh-ki-line">1.1 Muh ki line</a></h3>
+<h2 id="hi-1-pehle-pattern-bolo"><a href="#hi-1-pehle-pattern-bolo" tabindex="-1">1. Pehle pattern bolo</a></h2>
+<h3 id="hi-11-muh-ki-line"><a href="#hi-11-muh-ki-line" tabindex="-1">1.1 Muh ki line</a></h3>
 <p>Pehle yeh bolo: &quot;I booked the ticket yesterday&quot;. Kal ticket book ki. Din khatam ho chuka hai.</p>
 <p>Jo ho chuka aur time clear hai: yesterday, last week, in 2022, this morning agar subah khatam ho chuki. Have mat lagao jab din ka naam ho. Aaj office mein ek colleague ko sirf yeh line bolo aur ruk jao. Matlab itna hai ki sunne wala ek fact le jaye. Agar dimagh Hindi se translate kare, line dobara bolo. Grammar ka naam unhe nahi chahiye.</p>
-<h3 id="hi-12-timeline-dekho"><a href="#hi-12-timeline-dekho">1.2 Timeline dekho</a></h3>
+<h3 id="hi-12-timeline-dekho"><a href="#hi-12-timeline-dekho" tabindex="-1">1.2 Timeline dekho</a></h3>
 <p>Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.</p>
 <p>Before: Yesterday, last night, last week. Finished: I booked the ticket. Kaam khatam hai. Now: Ab woh din khatam hai. Did: Sawal Did se, verb base. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.</p>
-<h2 id="hi-2-line-kaise-banti-hai"><a href="#hi-2-line-kaise-banti-hai">2. Line kaise banti hai</a></h2>
-<h3 id="hi-21-hisse"><a href="#hi-21-hisse">2.1 Hisse</a></h3>
+<h2 id="hi-2-line-kaise-banti-hai"><a href="#hi-2-line-kaise-banti-hai" tabindex="-1">2. Line kaise banti hai</a></h2>
+<h3 id="hi-21-hisse"><a href="#hi-21-hisse" tabindex="-1">2.1 Hisse</a></h3>
 <p>Regular verb pe ed: booked, tested, shipped.</p>
 <p>Irregular: went, saw, sent, bought. Sawal: Did you book it? Negative: I did not book it. Did ke saath verb base rehta hai. Did booked mat bolo. This morning agar abhi subah hai to present perfect ho sakta hai. Agar dopahar ho chuki hai to I booked it this morning past hai.</p>
-<h3 id="hi-22-paanch-roop"><a href="#hi-22-paanch-roop">2.2 Paanch roop</a></h3>
+<h3 id="hi-22-paanch-roop"><a href="#hi-22-paanch-roop" tabindex="-1">2.2 Paanch roop</a></h3>
 <p>Insaan badlo, fact mat badlo.</p>
 <p>Fact wahi rakho, insaan badlo. Khud ke liye: I booked the ticket yesterday. She ke liye: She booked the ticket yesterday. They ke liye: They booked the tickets yesterday. Sawal: Did you book the ticket? Negative: I did not book the ticket. Paanchon line zor se bolo. Agar she wali line ka ant gir jaye to us line ko do baar aur bolo. Nervous hone pe yahi hissa girta hai.</p>
-<h2 id="hi-3-teen-jagah-ek-fact"><a href="#hi-3-teen-jagah-ek-fact">3. Teen jagah, ek fact</a></h2>
-<h3 id="hi-31-chhota-turn"><a href="#hi-31-chhota-turn">3.1 Chhota turn</a></h3>
+<h2 id="hi-3-teen-jagah-ek-fact"><a href="#hi-3-teen-jagah-ek-fact" tabindex="-1">3. Teen jagah, ek fact</a></h2>
+<h3 id="hi-31-chhota-turn"><a href="#hi-31-chhota-turn" tabindex="-1">3.1 Chhota turn</a></h3>
 <p>Char line ka chhota turn kaafi hai. Notes mat dekho.</p>
 <p>Kal ticket book ki, train 6 baje chhuti, main station jaldi pahuncha, miss nahi ki. English mein wahi turn: I booked the ticket yesterday. The train left at 6. I reached the station early. I did not miss it. Phir sawal: Did you book the return ticket? Did you book se poochho.</p>
-<h3 id="hi-32-kaun-sun-raha-hai"><a href="#hi-32-kaun-sun-raha-hai">3.2 Kaun sun raha hai</a></h3>
+<h3 id="hi-32-kaun-sun-raha-hai"><a href="#hi-32-kaun-sun-raha-hai" tabindex="-1">3.2 Kaun sun raha hai</a></h3>
 <p>Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.</p>
 <p>Office: &quot;I shipped the fix yesterday.&quot; — Kal fix ship kiya. Street: &quot;I took a cab home last night.&quot; — Kal raat cab li. Home: &quot;I cooked dinner and slept by eleven.&quot; — Dinner banaya aur gyarah baje so gaya. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.</p>
-<h2 id="hi-4-galti-aur-repair"><a href="#hi-4-galti-aur-repair">4. Galti aur repair</a></h2>
-<h3 id="hi-41-galat-line"><a href="#hi-41-galat-line">4.1 Galat line</a></h3>
+<h2 id="hi-4-galti-aur-repair"><a href="#hi-4-galti-aur-repair" tabindex="-1">4. Galti aur repair</a></h2>
+<h3 id="hi-41-galat-line"><a href="#hi-41-galat-line" tabindex="-1">4.1 Galat line</a></h3>
 <p>&quot;I have booked the ticket yesterday&quot; mat bolo. &quot;I booked the ticket yesterday&quot; bolo.</p>
 <p>Yesterday finished day hai. Have us din ke saath nahi baithta.  Yeh character ki galti nahi hai. Yeh translate karne ki aadat hai.</p>
-<h3 id="hi-42-zor-se-repair"><a href="#hi-42-zor-se-repair">4.2 Zor se repair</a></h3>
+<h3 id="hi-42-zor-se-repair"><a href="#hi-42-zor-se-repair" tabindex="-1">4.2 Zor se repair</a></h3>
 <p>Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.</p>
 <p>Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir &quot;I booked the ticket yesterday&quot; bolo. Did ke baad verb ko dobara past mat banao. Did you book, not Did you booked.</p>
-<h2 id="hi-5-galtiyan-jo-chhodni-hain"><a href="#hi-5-galtiyan-jo-chhodni-hain">5. Galtiyan jo chhodni hain</a></h2>
+<h2 id="hi-5-galtiyan-jo-chhodni-hain"><a href="#hi-5-galtiyan-jo-chhodni-hain" tabindex="-1">5. Galtiyan jo chhodni hain</a></h2>
 <p>Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.</p>
-<h3 id="hi-51-slip-aur-fix"><a href="#hi-51-slip-aur-fix">5.1 Slip aur fix</a></h3>
+<h3 id="hi-51-slip-aur-fix"><a href="#hi-51-slip-aur-fix" tabindex="-1">5.1 Slip aur fix</a></h3>
 <p>Log &quot;I have booked the ticket yesterday&quot; bol dete hain. Aap &quot;I booked the ticket yesterday&quot; bolo. Yesterday finished day hai. Have us din ke saath nahi baithta.</p>
-<h3 id="hi-52-sahi-line-bolo"><a href="#hi-52-sahi-line-bolo">5.2 Sahi line bolo</a></h3>
+<h3 id="hi-52-sahi-line-bolo"><a href="#hi-52-sahi-line-bolo" tabindex="-1">5.2 Sahi line bolo</a></h3>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
@@ -158,7 +168,7 @@
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I booked the ticket yesterday" aria-label="Play: I booked the ticket yesterday">🔊</button><span class="speak__say">I booked the ticket yesterday</span><span class="speak__gloss">Yesterday finished day hai. Have us din ke saath nahi baithta.</span></li></ul>
   </div>
 <p>Speaker dabao, ruko, aur gap mein repeat karo. Aage mat padho. Ek line, phir aawaz, phir agali line.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -170,9 +180,9 @@
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I booked the ticket yesterday." aria-label="Play: I booked the ticket yesterday.">🔊</button><span class="speak__say">I booked the ticket yesterday.</span><span class="speak__gloss">Kal ticket book ki. Din khatam ho chuka hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I shipped the fix yesterday." aria-label="Play: I shipped the fix yesterday.">🔊</button><span class="speak__say">I shipped the fix yesterday.</span><span class="speak__gloss">Kal fix ship kiya.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I took a cab home last night." aria-label="Play: I took a cab home last night.">🔊</button><span class="speak__say">I took a cab home last night.</span><span class="speak__gloss">Kal raat cab li.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I cooked dinner and slept by eleven." aria-label="Play: I cooked dinner and slept by eleven.">🔊</button><span class="speak__say">I cooked dinner and slept by eleven.</span><span class="speak__gloss">Dinner banaya aur gyarah baje so gaya.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Let me think." aria-label="Play: Let me think.">🔊</button><span class="speak__say">Let me think.</span><span class="speak__gloss">Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Did you book the return ticket?" aria-label="Play: Did you book the return ticket?">🔊</button><span class="speak__say">Did you book the return ticket?</span><span class="speak__gloss">Did you book se poochho.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The train left at 6." aria-label="Play: The train left at 6.">🔊</button><span class="speak__say">The train left at 6.</span><span class="speak__gloss">Turn ki doosri line, detail ke liye.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Pehle pattern bolo.</strong> Pehle yeh bolo: &quot;I booked the ticket yesterday&quot;. Kal ticket book ki. Din khatam ho chuka hai.</li><li><strong>2. Line kaise banti hai.</strong> Regular verb pe ed: booked, tested, shipped.</li><li><strong>3. Teen jagah, ek fact.</strong> Char line ka chhota turn kaafi hai. Notes mat dekho.</li><li><strong>4. Galti aur repair.</strong> &quot;I have booked the ticket yesterday&quot; mat bolo. &quot;I booked the ticket yesterday&quot; bolo.</li><li><strong>5. Edge.</strong> Apna naam ya sheher mat badlo is drill mein.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Apni line bolo, jaise aap khud bol rahe ho.</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Model: I booked the ticket yesterday. Apna naam ya sheher mat badlo is drill mein.</p>
 <ol><li>Line ek baar dheere bolo.</li><li>Line ek baar normal raftaar pe bolo.</li><li>Yeh shabd clear rakho: I booked the ticket yesterday</li><li>Agar atak jao to Let me think bolo, phir line khatam karo.</li></ol>
@@ -197,9 +207,9 @@
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Model: I booked the ticket yesterday. The train left at 6. Did ke baad verb ko dobara past mat banao. Did you book, not Did you booked.</p>
 <ol><li>Line ek baar dheere bolo.</li><li>Line ek baar normal raftaar pe bolo.</li><li>Yeh shabd clear rakho: I booked the ticket yesterday. The train left at 6.</li><li>Agar atak jao to Let me think bolo, phir line khatam karo.</li></ol>
 <p><strong>Edges:</strong> Did ke baad verb ko dobara past mat banao. Did you book, not Did you booked.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Aaj office mein ek colleague ko &quot;I booked the ticket yesterday&quot; bolo, phir ek detail add karo. Phone pe record karo. Ek baar suno. Jo shabd jaldi ho gaya, use dubara bolo. Did ke baad verb ko dobara past mat banao. Did you book, not Did you booked.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Main beech mein freeze ho jaata hoon. Pehli line kaun si rakhun?</summary><div class="qa__a prose"><p>Pehli line yeh rakho: &quot;I booked the ticket yesterday&quot;. Kal ticket book ki. Din khatam ho chuka hai. Jo ho chuka aur time clear hai: yesterday, last week, in 2022, this morning agar subah khatam ho chuki. Have mat lagao jab din ka naam ho.</p>
 <p>Agar beech mein ruk jao to &quot;Let me think.&quot; bolo aur usi line pe wapas aao. Nayi kahani mat shuru karo.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Line ke hisse kis order mein aate hain?</summary><div class="qa__a prose"><p>Regular verb pe ed: booked, tested, shipped. Irregular: went, saw, sent, bought. Sawal: Did you book it? Negative: I did not book it. Did ke saath verb base rehta hai. Did booked mat bolo.</p>
@@ -223,42 +233,42 @@
         <li><a class="tag" href="../../../search/?tag=tense">tense</a> <a class="tag" href="../../../search/?tag=career">career</a> <a class="tag" href="../../../search/?tag=english">english</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-say-the-pattern-first">1. Say the pattern first</a><ol><li><a href="#en-11-the-line-in-your-mouth">1.1 The line in your mouth</a></li><li><a href="#en-12-walk-the-timeline">1.2 Walk the timeline</a></li></ol></li><li><a href="#en-2-how-the-line-is-built">2. How the line is built</a><ol><li><a href="#en-21-the-pieces">2.1 The pieces</a></li><li><a href="#en-22-five-shapes">2.2 Five shapes</a></li></ol></li><li><a href="#en-3-three-situations-one-fact">3. Three situations, one fact</a><ol><li><a href="#en-31-a-short-turn">3.1 A short turn</a></li><li><a href="#en-32-who-is-listening">3.2 Who is listening</a></li></ol></li><li><a href="#en-4-the-mistake-and-the-repair">4. The mistake and the repair</a><ol><li><a href="#en-41-the-wrong-line">4.1 The wrong line</a></li><li><a href="#en-42-repair-it-out-loud">4.2 Repair it out loud</a></li></ol></li><li><a href="#en-5-mistakes-to-drop">5. Mistakes to drop</a><ol><li><a href="#en-51-the-slip-and-the-fix">5.1 The slip and the fix</a></li><li><a href="#en-52-say-the-right-line">5.2 Say the right line</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>The first line in this chapter is: &quot;I booked the ticket yesterday&quot;. The ticket was booked yesterday. That day is finished. Use it for a finished action with a clear time: yesterday, last week, in 2022, or this morning once the morning is over. Do not add have when you name the day. The rule comes after the line. Say it with your mouth first. At work and outside, nobody waits while you stare at a chart.</p>
 <p>Keep this practice order. Say the line. Then look at how it is built. Then say the three situation lines. Then repair &quot;I have booked the ticket yesterday&quot; into &quot;I booked the ticket yesterday&quot;. Record one take on your phone. Listen once. Say the rushed word again. Then stop. You do not need ten takes.</p>
-<h2 id="en-1-say-the-pattern-first"><a href="#en-1-say-the-pattern-first">1. Say the pattern first</a></h2>
-<h3 id="en-11-the-line-in-your-mouth"><a href="#en-11-the-line-in-your-mouth">1.1 The line in your mouth</a></h3>
+<h2 id="en-1-say-the-pattern-first"><a href="#en-1-say-the-pattern-first" tabindex="-1">1. Say the pattern first</a></h2>
+<h3 id="en-11-the-line-in-your-mouth"><a href="#en-11-the-line-in-your-mouth" tabindex="-1">1.1 The line in your mouth</a></h3>
 <p>Say this first: &quot;I booked the ticket yesterday&quot;. The ticket was booked yesterday. That day is finished.</p>
 <p>Use it for a finished action with a clear time: yesterday, last week, in 2022, or this morning once the morning is over. Do not add have when you name the day. Today, in the office, say only that line to a colleague and stop. The listener should leave with one fact. If you start building the sentence from your first language, say the line again. They do not need the grammar name.</p>
-<h3 id="en-12-walk-the-timeline"><a href="#en-12-walk-the-timeline">1.2 Walk the timeline</a></h3>
+<h3 id="en-12-walk-the-timeline"><a href="#en-12-walk-the-timeline" tabindex="-1">1.2 Walk the timeline</a></h3>
 <p>Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.</p>
 <p>Before: Yesterday, last night, last week. Finished: I booked the ticket. The action is finished. Now: That day is over now. Did: The question uses Did, and the verb stays base. Say the line that belongs to the matching point. If you stall, use &quot;Let me think.&quot; and then say &quot;I booked the ticket yesterday&quot; again.</p>
-<h2 id="en-2-how-the-line-is-built"><a href="#en-2-how-the-line-is-built">2. How the line is built</a></h2>
-<h3 id="en-21-the-pieces"><a href="#en-21-the-pieces">2.1 The pieces</a></h3>
+<h2 id="en-2-how-the-line-is-built"><a href="#en-2-how-the-line-is-built" tabindex="-1">2. How the line is built</a></h2>
+<h3 id="en-21-the-pieces"><a href="#en-21-the-pieces" tabindex="-1">2.1 The pieces</a></h3>
 <p>Regular verbs take ed: booked, tested, shipped.</p>
 <p>Irregular: went, saw, sent, bought. Question: Did you book it? Negative: I did not book it. After did, the verb stays in the base form. Do not say did booked. This morning can take the present perfect if it is still morning. Once the morning is over, I booked it this morning is past.</p>
-<h3 id="en-22-five-shapes"><a href="#en-22-five-shapes">2.2 Five shapes</a></h3>
+<h3 id="en-22-five-shapes"><a href="#en-22-five-shapes" tabindex="-1">2.2 Five shapes</a></h3>
 <p>Change the person, not the fact.</p>
 <p>Keep the fact and change the person. For yourself: I booked the ticket yesterday. For she: She booked the ticket yesterday. For they: They booked the tickets yesterday. As a question: Did you book the ticket? As a negative: I did not book the ticket. Say all five out loud. If the she-line loses its ending, say that line two more times. That ending is the one speakers drop when they are nervous.</p>
-<h2 id="en-3-three-situations-one-fact"><a href="#en-3-three-situations-one-fact">3. Three situations, one fact</a></h2>
-<h3 id="en-31-a-short-turn"><a href="#en-31-a-short-turn">3.1 A short turn</a></h3>
+<h2 id="en-3-three-situations-one-fact"><a href="#en-3-three-situations-one-fact" tabindex="-1">3. Three situations, one fact</a></h2>
+<h3 id="en-31-a-short-turn"><a href="#en-31-a-short-turn" tabindex="-1">3.1 A short turn</a></h3>
 <p>A four-line turn is enough. Do not look at notes.</p>
 <p>Here is the turn: I booked the ticket yesterday. The train left at 6. I reached the station early. I did not miss it. Then ask: Did you book the return ticket? That is enough for a standup, a counter, or a dinner table. Do not add a fifth line unless someone asks for it.</p>
-<h3 id="en-32-who-is-listening"><a href="#en-32-who-is-listening">3.2 Who is listening</a></h3>
+<h3 id="en-32-who-is-listening"><a href="#en-32-who-is-listening" tabindex="-1">3.2 Who is listening</a></h3>
 <p>The fact can stay, while the line changes with the listener.</p>
 <p>Office: &quot;I shipped the fix yesterday.&quot; Street: &quot;I took a cab home last night.&quot; Home: &quot;I cooked dinner and slept by eleven.&quot; Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.</p>
-<h2 id="en-4-the-mistake-and-the-repair"><a href="#en-4-the-mistake-and-the-repair">4. The mistake and the repair</a></h2>
-<h3 id="en-41-the-wrong-line"><a href="#en-41-the-wrong-line">4.1 The wrong line</a></h3>
+<h2 id="en-4-the-mistake-and-the-repair"><a href="#en-4-the-mistake-and-the-repair" tabindex="-1">4. The mistake and the repair</a></h2>
+<h3 id="en-41-the-wrong-line"><a href="#en-41-the-wrong-line" tabindex="-1">4.1 The wrong line</a></h3>
 <p>Do not keep &quot;I have booked the ticket yesterday&quot;. Keep &quot;I booked the ticket yesterday&quot;.</p>
 <p>Yesterday is a finished day. Have does not sit with that day.  The line comes from translating word for word, and the repair is to keep the right line in your mouth.</p>
-<h3 id="en-42-repair-it-out-loud"><a href="#en-42-repair-it-out-loud">4.2 Repair it out loud</a></h3>
+<h3 id="en-42-repair-it-out-loud"><a href="#en-42-repair-it-out-loud" tabindex="-1">4.2 Repair it out loud</a></h3>
 <p>Wrong line once, right line twice. The second pass is the one that should stay in your mouth.</p>
 <p>If you stall on the repair, say &quot;Let me think.&quot; and then &quot;I booked the ticket yesterday&quot;. After did, do not make the verb past again. Did you book, not Did you booked.</p>
-<h2 id="en-5-mistakes-to-drop"><a href="#en-5-mistakes-to-drop">5. Mistakes to drop</a></h2>
+<h2 id="en-5-mistakes-to-drop"><a href="#en-5-mistakes-to-drop" tabindex="-1">5. Mistakes to drop</a></h2>
 <p>Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.</p>
-<h3 id="en-51-the-slip-and-the-fix"><a href="#en-51-the-slip-and-the-fix">5.1 The slip and the fix</a></h3>
+<h3 id="en-51-the-slip-and-the-fix"><a href="#en-51-the-slip-and-the-fix" tabindex="-1">5.1 The slip and the fix</a></h3>
 <p>People say &quot;I have booked the ticket yesterday&quot;. Say &quot;I booked the ticket yesterday&quot; instead. Yesterday is a finished day. Have does not sit with that day.</p>
-<h3 id="en-52-say-the-right-line"><a href="#en-52-say-the-right-line">5.2 Say the right line</a></h3>
+<h3 id="en-52-say-the-right-line"><a href="#en-52-say-the-right-line" tabindex="-1">5.2 Say the right line</a></h3>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
@@ -269,7 +279,7 @@
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I booked the ticket yesterday" aria-label="Play: I booked the ticket yesterday">🔊</button><span class="speak__say">I booked the ticket yesterday</span><span class="speak__gloss">Yesterday is a finished day. Have does not sit with that day.</span></li></ul>
   </div>
 <p>Press the speaker, wait, and repeat in the gap. Do not read ahead. One line, then your voice, then the next line.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -281,9 +291,9 @@
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I booked the ticket yesterday." aria-label="Play: I booked the ticket yesterday.">🔊</button><span class="speak__say">I booked the ticket yesterday.</span><span class="speak__gloss">The ticket was booked yesterday. That day is finished.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I shipped the fix yesterday." aria-label="Play: I shipped the fix yesterday.">🔊</button><span class="speak__say">I shipped the fix yesterday.</span><span class="speak__gloss">Use this with a teammate or a manager.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I took a cab home last night." aria-label="Play: I took a cab home last night.">🔊</button><span class="speak__say">I took a cab home last night.</span><span class="speak__gloss">Use this outside, with a driver, a shop, or a stranger.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I cooked dinner and slept by eleven." aria-label="Play: I cooked dinner and slept by eleven.">🔊</button><span class="speak__say">I cooked dinner and slept by eleven.</span><span class="speak__gloss">Use this at home, with family or the people you live with.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Let me think." aria-label="Play: Let me think.">🔊</button><span class="speak__say">Let me think.</span><span class="speak__gloss">Use this when you need a second, then finish the main line.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Did you book the return ticket?" aria-label="Play: Did you book the return ticket?">🔊</button><span class="speak__say">Did you book the return ticket?</span><span class="speak__gloss">Ask this back so the other person has a turn.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The train left at 6." aria-label="Play: The train left at 6.">🔊</button><span class="speak__say">The train left at 6.</span><span class="speak__gloss">The second line of the short turn. Add it only if they are still listening.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Say the pattern first.</strong> Say this first: &quot;I booked the ticket yesterday&quot;. The ticket was booked yesterday. That day is finished.</li><li><strong>2. How the line is built.</strong> Regular verbs take ed: booked, tested, shipped.</li><li><strong>3. Three situations, one fact.</strong> A four-line turn is enough. Do not look at notes.</li><li><strong>4. The mistake and the repair.</strong> Do not keep &quot;I have booked the ticket yesterday&quot;. Keep &quot;I booked the ticket yesterday&quot;.</li><li><strong>5. Edge.</strong> Do not change your city or your job in this first pass.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Say the main line as yourself.</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Model: I booked the ticket yesterday. Do not change your city or your job in this first pass.</p>
 <ol><li>Say the line once, slowly.</li><li>Say the line once at a normal pace.</li><li>Keep this wording: I booked the ticket yesterday</li><li>If you stall, say Let me think, then finish the line.</li></ol>
@@ -308,9 +318,9 @@
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Model: I booked the ticket yesterday. The train left at 6. After did, do not make the verb past again. Did you book, not Did you booked.</p>
 <ol><li>Say the line once, slowly.</li><li>Say the line once at a normal pace.</li><li>Keep this wording: I booked the ticket yesterday. The train left at 6.</li><li>If you stall, say Let me think, then finish the line.</li></ol>
 <p><strong>Edges:</strong> After did, do not make the verb past again. Did you book, not Did you booked.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>Today, say &quot;I booked the ticket yesterday&quot; to a colleague in the office, then add one detail from the short turn. Record it. Listen once. Repeat the word you rushed. After did, do not make the verb past again. Did you book, not Did you booked.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>I freeze in the middle. Which line should I keep ready?</summary><div class="qa__a prose"><p>Keep this line ready: &quot;I booked the ticket yesterday&quot;. The ticket was booked yesterday. That day is finished. Use it for a finished action with a clear time: yesterday, last week, in 2022, or this morning once the morning is over. Do not add have when you name the day.</p>
 <p>If you stop in the middle, say &quot;Let me think.&quot; and come back to the same line. Do not start a new story.</p></div></details>
 <details class="note qa" id="en-q2"><summary>In what order do the pieces of the line come?</summary><div class="qa__a prose"><p>Regular verbs take ed: booked, tested, shipped. Irregular: went, saw, sent, bought. Question: Did you book it? Negative: I did not book it. After did, the verb stays in the base form. Do not say did booked.</p>
@@ -341,6 +351,6 @@
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

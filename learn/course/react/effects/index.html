@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Effects — React" data-title-en="Effects — React" data-desc-hi="Effect paint ke baad chalta hai taaki subscription ya timer sync rahe, aur cleanup return kar sake. Rules of hooks: top level, same order, sirf component ya custom hook se." data-desc-en="An effect runs after paint so a subscription or timer can stay in sync, and it can return a cleanup. Rules of hooks: top level, same order, only from a component or a custom hook." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="Effects — React" data-title-en="Effects — React" data-desc-hi="Effect paint ke baad chalta hai taaki subscription ya timer sync rahe, aur cleanup return kar sake. Rules of hooks: top level, same order, sirf component ya custom hook se." data-desc-en="An effect runs after paint so a subscription or timer can stay in sync, and it can return a cleanup. Rules of hooks: top level, same order, only from a component or a custom hook." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>Effects — React</title>
   <meta name="description" content="Effect paint ke baad chalta hai taaki subscription ya timer sync rahe, aur cleanup return kar sake. Rules of hooks: top level, same order, sirf component ya custom hook se.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/react/effects/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Effects — React">
   <meta property="og:description" content="Effect paint ke baad chalta hai taaki subscription ya timer sync rahe, aur cleanup return kar sake. Rules of hooks: top level, same order, sirf component ya custom hook se.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/react/effects/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Effects — React">
   <meta name="twitter:description" content="Effect paint ke baad chalta hai taaki subscription ya timer sync rahe, aur cleanup return kar sake. Rules of hooks: top level, same order, sirf component ya custom hook se.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Effects — React","description":"Effect paint ke baad chalta hai taaki subscription ya timer sync rahe, aur cleanup return kar sake. Rules of hooks: top level, same order, sirf component ya custom hook se.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/react/effects/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">Frontend</p><ol class="chapter-nav"><li><span class="soon"><span class="nav-title">HTML &amp; CSS from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">JavaScript from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">TypeScript</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">React</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Next.js</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Frontend System Design</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Web Accessibility &amp; Browser Internals</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="react/effects">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Effects</span><span class="lang-en">Effects</span></h1>
       <div class="lang-hi">
@@ -111,12 +121,12 @@
         <li>15 min read</li>
         <li><a class="tag" href="../../../search/?tag=react">react</a> <a class="tag" href="../../../search/?tag=effect">effect</a> <a class="tag" href="../../../search/?tag=useEffect">useEffect</a> <a class="tag" href="../../../search/?tag=rules-of-hooks">rules-of-hooks</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-paint-ke-baad">1. Paint ke baad</a><ol><li><a href="#hi-11-effect-ki-definition">1.1 Effect ki definition</a></li><li><a href="#hi-12-cleanup">1.2 Cleanup</a></li></ol></li><li><a href="#hi-2-rules-of-hooks">2. Rules of hooks</a><ol><li><a href="#hi-21-top-level">2.1 Top level</a></li><li><a href="#hi-22-custom-hook">2.2 Custom hook</a></li></ol></li><li><a href="#hi-3-dependencies">3. Dependencies</a><ol><li><a href="#hi-31-array">3.1 Array</a></li><li><a href="#hi-32-loop-se-bacho">3.2 Loop se bacho</a></li></ol></li><li><a href="#hi-4-event-nahi">4. Event nahi</a><ol><li><a href="#hi-41-click-alag-hai">4.1 Click alag hai</a></li><li><a href="#hi-42-teen-rules-yaad">4.2 Teen rules yaad</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-paint-ke-baad">1. Paint ke baad</a><ol><li><a href="#hi-11-effect-ki-definition">1.1 Effect ki definition</a></li><li><a href="#hi-12-cleanup">1.2 Cleanup</a></li></ol></li><li><a href="#hi-2-rules-of-hooks">2. Rules of hooks</a><ol><li><a href="#hi-21-top-level">2.1 Top level</a></li><li><a href="#hi-22-custom-hook">2.2 Custom hook</a></li></ol></li><li><a href="#hi-3-dependencies">3. Dependencies</a><ol><li><a href="#hi-31-array">3.1 Array</a></li><li><a href="#hi-32-loop-se-bacho">3.2 Loop se bacho</a></li></ol></li><li><a href="#hi-4-event-nahi">4. Event nahi</a><ol><li><a href="#hi-41-click-alag-hai">4.1 Click alag hai</a></li><li><a href="#hi-42-teen-rules-yaad">4.2 Teen rules yaad</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>Effect woh code hai jo screen paint hone ke baad chalta hai, taaki aapka component timers, subscriptions ya network calls jaise external systems ke saath sync mein rahe—aur yeh ek cleanup function bhi return kar sakta hai. WhatsApp chat message thread screen par aane ke baad subscribe karta hai, aur hamara sample kaam shuru aur band hone par <code>subscribe,cleanup</code> print karta hai. Agar koi kaam user ke click se trigger hota hai, to woh event handler mein jaata hai; agar woh paint ke baad screen ko bahar ki duniya se sync karta hai, to woh <code>useEffect</code> mein jaata hai. Effects aur event handlers ko alag-alag samjho.</p>
 <p>Render ke dauran kabhi subscription shuru mat karo, warna har re-render par ek aur naya socket khul jayega. Render ko ek pure UI description rehna chahiye—render ke dauran side effects aapki ummeed se kahin zyada baar chalte hain. <code>subscribe</code> call ko <code>useEffect</code> ke andar rakho aur ek cleanup function return karo jo socket band kare.</p>
-<h2 id="hi-1-paint-ke-baad"><a href="#hi-1-paint-ke-baad">1. Paint ke baad</a></h2>
-<h3 id="hi-11-effect-ki-definition"><a href="#hi-11-effect-ki-definition">1.1 Effect ki definition</a></h3>
+<h2 id="hi-1-paint-ke-baad"><a href="#hi-1-paint-ke-baad" tabindex="-1">1. Paint ke baad</a></h2>
+<h3 id="hi-11-effect-ki-definition"><a href="#hi-11-effect-ki-definition" tabindex="-1">1.1 Effect ki definition</a></h3>
 <p><code>useEffect</code> ek aisa function register karta hai jise React browser ke paint karne ke baad chalata hai, us waqt nahi jab component apni UI description return kar raha ho. WhatsApp thread pehle messages paint karta hai, phir effect subscribe karta hai (<code>subscribe</code> hamare sample mein). Hamara Node model effect ko turant chalata hai taaki output dikhe, jabki asli React paint ke baad tak rukta hai. Network requests, timers aur subscriptions effects mein aate hain; display text calculate karna render mein aata hai.</p>
 <p>Bina dependency plan ke effect ke andar bina condition <code>setState</code> call mat karo, warna infinite loop ban jayega: state update se re-render hoga, jo effect ko phir chalayega, jo state ko phir update karega. State sirf tab update karo jab bahar ka data sach mein badla ho, aur apni asli dependencies sahi se list karo.</p>
 <p>Yeh file ek concept model hai, asli React ya Next runtime nahi. Effect subscribe karta hai aur cleanup function return karta hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.</p>
@@ -137,11 +147,11 @@ stop();
 console.log(log.join(&quot;,&quot;));</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>subscribe,cleanup</code></pre></figure>
-<h3 id="hi-12-cleanup"><a href="#hi-12-cleanup">1.2 Cleanup</a></h3>
+<h3 id="hi-12-cleanup"><a href="#hi-12-cleanup" tabindex="-1">1.2 Cleanup</a></h3>
 <p>Cleanup woh function hai jo aap effect se return karte ho. React use effect ke dubara chalne se theek pehle aur component ke unmount hone par call karta hai. Hamara WhatsApp sample <code>subscribe,cleanup</code> (pehle start, phir stop) print karta hai; agar aap returned cleanup function hata doge, to purani subscription khuli reh jayegi. Asli React mein aap <code>stop()</code> haath se call nahi karte—React dependency badalne aur unmount par cleanup apne aap chalata hai.</p>
 <p><code>chatId</code> badalne par pichhle socket ko band kiye bina nayi subscription shuru mat karo. Bina cleanup ke har thread switch par ek aur listener khula reh jaata hai aur purani chats ke messages aate rehte hain. Aisa cleanup function return karo jo usi <code>chatId</code> ko unsubscribe kare jo us effect run mein capture hua tha, taaki WhatsApp chat B sunne se pehle chat A ko band kar de.</p>
-<h2 id="hi-2-rules-of-hooks"><a href="#hi-2-rules-of-hooks">2. Rules of hooks</a></h2>
-<h3 id="hi-21-top-level"><a href="#hi-21-top-level">2.1 Top level</a></h3>
+<h2 id="hi-2-rules-of-hooks"><a href="#hi-2-rules-of-hooks" tabindex="-1">2. Rules of hooks</a></h2>
+<h3 id="hi-21-top-level"><a href="#hi-21-top-level" tabindex="-1">2.1 Top level</a></h3>
 <p>Hooks ko sirf React function component ya custom hook ke top level par call karo, aur har render par bilkul same order mein call karo. Hamara WhatsApp sample <code>useState,useMemo</code> aur phir <code>useState,useEffect,useMemo</code> print karta hai, jo khisakti hui hook list dikhata hai. Hook ko kabhi <code>if</code>, loop ya nested function ke andar mat rakho—kyunki React hook memory ko naam se nahi balki call position se track karta hai.</p>
 <p><code>useEffect</code> ko sirf tabhi call mat karo jab chat khuli ho, warna band render par slot list chhoti ho jayegi aur aage ke hooks galat slots padh lenge. Hooks ko hamesha top level par bina condition call karo, aur condition (jaise <code>chatId</code> string hai ya nahi) ko effect ke andar rakho.</p>
 <p>Yeh file ek concept model hai, asli React ya Next runtime nahi. if ke andar hook order badal deta hai, isliye rules of hooks top level maangte hain. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.</p>
@@ -158,24 +168,24 @@ console.log(order(true));</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>useState,useMemo
 useState,useEffect,useMemo</code></pre></figure>
-<h3 id="hi-22-custom-hook"><a href="#hi-22-custom-hook">2.2 Custom hook</a></h3>
+<h3 id="hi-22-custom-hook"><a href="#hi-22-custom-hook" tabindex="-1">2.2 Custom hook</a></h3>
 <p>Custom hook aapka likha hua ek function hai jiska naam <code>use</code> se shuru hota hai aur jo doosre hooks call kar sakta hai, taaki kai components ek subscription pattern share kar sakein. Jaise WhatsApp ka <code>useChat</code> <code>useEffect</code> aur uske cleanup dono ko apne andar rakh sakta hai, aur har screen <code>useChat</code> ko top level par call karti hai. <code>connectChat</code> naam ka plain helper jo <code>useEffect</code> call kare rules todta hai—use <code>useChat</code> naam do aur uske andar ke hook calls ko unconditional rakho.</p>
 <p>Sirf isliye <code>useChat</code> ko click handler ke andar call mat karo kyunki aapko woh subscribe karne ka sahi waqt lagta hai. Hooks ka order user clicks par depend nahi kar sakta—<code>useChat</code> ko component ke top par call karo, aur click handler ko sirf message bhejne do.</p>
-<h2 id="hi-3-dependencies"><a href="#hi-3-dependencies">3. Dependencies</a></h2>
-<h3 id="hi-31-array"><a href="#hi-31-array">3.1 Array</a></h3>
+<h2 id="hi-3-dependencies"><a href="#hi-3-dependencies" tabindex="-1">3. Dependencies</a></h2>
+<h3 id="hi-31-array"><a href="#hi-31-array" tabindex="-1">3.1 Array</a></h3>
 <p>Dependency array un saari reactive values ko list karta hai jinhe effect padhta hai; jab bhi unmein se koi badalti hai, React cleanup chalakar effect ko dubara run karta hai. Jo WhatsApp effect <code>[chatId]</code> list karta hai woh thread badalne par dubara subscribe karta hai, jabki khaali array <code>[]</code> pehle paint ke baad sirf ek baar chalta hai aur unmount par cleanup karta hai, baad ke props ko ignore karte hue.</p>
 <p>Jab effect <code>chatId</code> ko close over kar raha ho to dependency array ko khaali mat chhodo. <code>chatId</code> badalne par React effect ko skip kar dega aur WhatsApp window hamesha pehli chat ke typing events se judi rahegi. Agar effect koi value padhta hai, to use dependency array mein zaroor daalo.</p>
-<h3 id="hi-32-loop-se-bacho"><a href="#hi-32-loop-se-bacho">3.2 Loop se bacho</a></h3>
+<h3 id="hi-32-loop-se-bacho"><a href="#hi-32-loop-se-bacho" tabindex="-1">3.2 Loop se bacho</a></h3>
 <p>Dependencies sirf tabhi badalni chahiye jab asli external fact badle. Har render par banaya gaya naya object ya array literal React ko har baar &quot;naya&quot; dikhta hai. Dependency array mein naye banaye gaye object ki bajaye <code>chatId</code> (ek string) ya <code>chat.id</code> jaisi primitive values par depend karo.</p>
 <p>Dependency array mein kabhi <code>options={{}}</code> jaisa inline object mat likho, warna effect har render par cleanup aur dubara subscribe karta rahega. Agar WhatsApp socket har second reconnect ho raha hai, to network ko dosh dene se pehle unstable object ya array dependency check karo.</p>
-<h2 id="hi-4-event-nahi"><a href="#hi-4-event-nahi">4. Event nahi</a></h2>
-<h3 id="hi-41-click-alag-hai"><a href="#hi-41-click-alag-hai">4.1 Click alag hai</a></h3>
+<h2 id="hi-4-event-nahi"><a href="#hi-4-event-nahi" tabindex="-1">4. Event nahi</a></h2>
+<h3 id="hi-41-click-alag-hai"><a href="#hi-41-click-alag-hai" tabindex="-1">4.1 Click alag hai</a></h3>
 <p>Event handler tab chalta hai jab user kuch karta hai, jabki effect tab chalta hai jab screen paint ho chuki ho aur sync karna ho. WhatsApp par message bhejna ek click (event) hai, jabki online status subscription banaye rakhna ek effect hai. Dono ko milane se sirf thread kholne par hi message chala jayega.</p>
 <p>Draft text state badalne par message bhejne wala call kabhi <code>useEffect</code> ke andar mat rakho. Typing ka matlab send karna nahi hota—message button ke <code>onClick</code> handler se bhejo, aur <code>useEffect</code> ko sirf socket connected rakhne ke liye use karo.</p>
-<h3 id="hi-42-teen-rules-yaad"><a href="#hi-42-teen-rules-yaad">4.2 Teen rules yaad</a></h3>
+<h3 id="hi-42-teen-rules-yaad"><a href="#hi-42-teen-rules-yaad" tabindex="-1">4.2 Teen rules yaad</a></h3>
 <p>Dependency arrays par jaane se pehle Hooks ke teen rules yaad rakho: (1) hooks ko sirf top level par call karo, (2) sirf React components ya custom hooks se call karo, aur (3) har render par bilkul same order mein call karo. WhatsApp screen <code>useState</code> aur <code>useEffect</code> ko usi order mein call karti hai chahe draft khaali ho ya na ho, jaisa <code>HookOrder.js</code> dikhata hai.</p>
 <p>Conditional hook call ko bachane ke liye hooks linter warning ko kabhi disable mat karo. Linter rule React ke positional slot contract ko bachata hai—hook ko top level par le jao aur condition ko uske andar rakho.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -187,9 +197,9 @@ useState,useEffect,useMemo</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="An effect runs after paint and can return a cleanup." aria-label="Play: An effect runs after paint and can return a cleanup.">🔊</button><span class="speak__say">An effect runs after paint and can return a cleanup.</span><span class="speak__gloss">Render ke dauran subscribe nahi karte.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Cleanup closes the same work the effect started." aria-label="Play: Cleanup closes the same work the effect started.">🔊</button><span class="speak__say">Cleanup closes the same work the effect started.</span><span class="speak__gloss">Purana socket band hona chahiye.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I call hooks at the top level, in the same order." aria-label="Play: I call hooks at the top level, in the same order.">🔊</button><span class="speak__say">I call hooks at the top level, in the same order.</span><span class="speak__gloss">if ke andar hook order badal deta hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A custom hook starts with use and is called at the top." aria-label="Play: A custom hook starts with use and is called at the top.">🔊</button><span class="speak__say">A custom hook starts with use and is called at the top.</span><span class="speak__gloss">Click se hook call nahi hota.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="If the effect reads a value, that value is a dependency." aria-label="Play: If the effect reads a value, that value is a dependency.">🔊</button><span class="speak__say">If the effect reads a value, that value is a dependency.</span><span class="speak__gloss">Khaali array ka matlab ek baar hota hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A click is an event. A subscription is an effect." aria-label="Play: A click is an event. A subscription is an effect.">🔊</button><span class="speak__say">A click is an event. A subscription is an effect.</span><span class="speak__gloss">Send button message bhejta hai, effect nahi.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Paint ke baad.</strong> After paint woh idea hai jiska naam pehle lena chahiye. useEffect ek function register karta hai jise React browser ke paint ke baad chalati hai, us waqt nahi jab component description return kar raha ho. WhatsApp thread messages paint karta hai, phir effect subscribe karta hai, jo sample subscribe shabd se dikhata hai. Model effect ko turant chalata hai taaki print dikhe. Asli React paint ke baad tak rukti hai. Comment concept-model kehta hai. Network, timers, aur subscriptions yahan hain. Message ka text render mein banta hai. Bolte waqt render ko effect se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>2. Rules of hooks.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki Rules of hooks kya hai. Hooks ko sirf React function component ya custom hook ke top level pe call karo, aur har render pe same order mein call karo. WhatsApp sample useState,useMemo aur phir useState,useEffect,useMemo print karta hai, jo khisakti hui list hai. Hook ko if, loop, ya nested function mein mat rakho. Condition ko hook ke andar rakho. React ki memory position se judi list hai. useState aur useEffect naam slots ko aapke liye label nahi karte. Bolte waqt top level ko if ke andar se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>3. Dependencies.</strong> Dependencies woh idea hai jiska naam pehle lena chahiye. Dependency array un values ki list hai jo effect padhta hai. Jab ek badle, React cleanup chalati hai aur phir effect. Jo WhatsApp effect chatId list kare woh alag thread khulne pe dubara subscribe karta hai. Khaali array ka matlab hai pehle paint ke baad chalo aur component jaate waqt cleanup karo, baad ke props ko ignore karke. Agar aap effect ke andar chatId padho, chatId ko array mein rakho. Gayab entry stale value hai. Bolte waqt khaali array ko chatId wali array se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>4. Event nahi.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki Event versus effect kya hai. Event handler isliye chalta hai kyunki user ne kuch kiya. Effect isliye chalta hai kyunki screen paint hui aur sync chahiye. WhatsApp send click hai. Online subscription effect hai. Unhe milane se message tab chala jaata hai jab thread sirf khule. Pocho kaam kisne karwaya. Ungli ka matlab event hai. Paint hui screen ka matlab effect hai. Agla chapter events hai. Yeh chapter paint-ke-baad sync pe rehta hai. Bolte waqt click ko subscription se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>5. Edge.</strong> Effect ke andar seedha paint mat karo.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Effect kya hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Effect woh code hai jo paint ke baad chalta hai taaki component bahar ki cheez, jaise subscription, se sync rahe.</p>
 <ol><li>Sample subscribe print karta hai.</li><li>Cleanup baad mein chalti hai.</li><li>Render description return karta hai, effect nahi.</li></ol>
@@ -214,9 +224,9 @@ useState,useEffect,useMemo</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Event user ke click pe chalta hai. Effect render ke baad bahar ki cheez se sync karta hai.</p>
 <ol><li>Send button event handler hai.</li><li>Socket subscribe effect hai.</li><li>Dono ko ek doosre ki jagah mat likho.</li></ol>
 <p><strong>Edges:</strong> Effect se message bhejna user ke bina fire ho sakta hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Aaj ek chhoti file khud likho aur chalao. Ek effect model likho jo subscribe print kare aur cleanup return kare, phir stop karke dono words ek line mein dikhao. Output ko chapter ke sample se milao. Agar line alag aaye to pehle check dekho, phir value. Yeh WhatsApp ka interview task nahi hai, sirf aapki practice hai, isliye koi private number guess mat karo.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Effect ko render se alag kaise batayenge?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Effect woh code hai jo paint ke baad chalta hai taaki component bahar ki cheez, jaise subscription, se sync rahe. Sample subscribe print karta hai. WhatsApp jaisa chhota scene yeh point pakad leta hai. Cleanup baad mein chalti hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Effect ke andar seedha paint mat karo. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Render description return karta hai, effect nahi. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab chat subscribe karni ho, useEffect likho aur cleanup return karo.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Purani subscription ko kaise band karte hain?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Cleanup woh function hai jo effect return karta hai, taaki purana timer ya socket band ho. subscribe pehle aata hai. WhatsApp jaisa chhota scene yeh point pakad leta hai. stop cleanup chalata hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
@@ -240,11 +250,11 @@ useState,useEffect,useMemo</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=react">react</a> <a class="tag" href="../../../search/?tag=effect">effect</a> <a class="tag" href="../../../search/?tag=useEffect">useEffect</a> <a class="tag" href="../../../search/?tag=rules-of-hooks">rules-of-hooks</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-after-paint">1. After paint</a><ol><li><a href="#en-11-the-effect-definition">1.1 The effect definition</a></li><li><a href="#en-12-cleanup">1.2 Cleanup</a></li></ol></li><li><a href="#en-2-rules-of-hooks">2. Rules of hooks</a><ol><li><a href="#en-21-top-level">2.1 Top level</a></li><li><a href="#en-22-a-custom-hook">2.2 A custom hook</a></li></ol></li><li><a href="#en-3-dependencies">3. Dependencies</a><ol><li><a href="#en-31-the-array">3.1 The array</a></li><li><a href="#en-32-avoid-a-loop">3.2 Avoid a loop</a></li></ol></li><li><a href="#en-4-not-an-event">4. Not an event</a><ol><li><a href="#en-41-a-click-is-different">4.1 A click is different</a></li><li><a href="#en-42-three-rules-to-remember">4.2 Three rules to remember</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>An effect is code that runs after the screen has painted, keeping your component in step with external systems such as timers, subscriptions, or network calls—and it can return a cleanup function. A WhatsApp chat subscribes after the message thread is on screen, and our sample prints <code>subscribe,cleanup</code> as that work starts and stops. If work is triggered by a user click, it belongs in an event handler; if it syncs the screen with the outside world after paint, it belongs in <code>useEffect</code>. Keep effects distinct from event handlers.</p>
 <p>Never start a subscription during render, because every re-render will open another socket. Render must stay a pure UI description—side effects during render run far more often than you expect. Place the <code>subscribe</code> call inside <code>useEffect</code> and return a cleanup function that closes the socket.</p>
-<h2 id="en-1-after-paint"><a href="#en-1-after-paint">1. After paint</a></h2>
-<h3 id="en-11-the-effect-definition"><a href="#en-11-the-effect-definition">1.1 The effect definition</a></h3>
+<h2 id="en-1-after-paint"><a href="#en-1-after-paint" tabindex="-1">1. After paint</a></h2>
+<h3 id="en-11-the-effect-definition"><a href="#en-11-the-effect-definition" tabindex="-1">1.1 The effect definition</a></h3>
 <p><code>useEffect</code> registers a function that React executes after the browser has painted, not while the component is returning its UI description. A WhatsApp thread paints the messages first, then the effect subscribes (<code>subscribe</code> in our sample). Our Node model runs the effect immediately so the output is visible, whereas real React waits until after paint. Network requests, timers, and subscriptions belong in effects; computing display text belongs in render.</p>
 <p>Avoid calling <code>setState</code> unconditionally inside an effect with no dependency plan, or you will trigger an infinite loop: state updates cause a re-render, which runs the effect again, which updates state again. Only update state when external data has actually changed, and list your real dependencies accurately.</p>
 <p>This file is a concept model, not the real React or Next runtime. The effect subscribes and returns a cleanup function. Read the print as a stand-in for the screen, because CI does not start the framework.</p>
@@ -265,11 +275,11 @@ stop();
 console.log(log.join(&quot;,&quot;));</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>subscribe,cleanup</code></pre></figure>
-<h3 id="en-12-cleanup"><a href="#en-12-cleanup">1.2 Cleanup</a></h3>
+<h3 id="en-12-cleanup"><a href="#en-12-cleanup" tabindex="-1">1.2 Cleanup</a></h3>
 <p>Cleanup is the function you return from an effect. React calls it right before re-running the effect and again when the component unmounts. Our WhatsApp sample prints <code>subscribe,cleanup</code> (start then stop); if you omit the returned cleanup function, the old subscription stays open. In real React, you never call <code>stop()</code> by hand—React invokes cleanup automatically on dependency changes and unmount.</p>
 <p>Never start a new subscription when <code>chatId</code> changes without closing the previous socket. Without cleanup, each thread switch leaks another open listener and messages from old chats keep arriving. Return a cleanup function that unsubscribes the exact <code>chatId</code> captured in that effect run so WhatsApp closes chat A before listening to chat B.</p>
-<h2 id="en-2-rules-of-hooks"><a href="#en-2-rules-of-hooks">2. Rules of hooks</a></h2>
-<h3 id="en-21-top-level"><a href="#en-21-top-level">2.1 Top level</a></h3>
+<h2 id="en-2-rules-of-hooks"><a href="#en-2-rules-of-hooks" tabindex="-1">2. Rules of hooks</a></h2>
+<h3 id="en-21-top-level"><a href="#en-21-top-level" tabindex="-1">2.1 Top level</a></h3>
 <p>Call hooks only at the top level of a React function component or a custom hook, and call them in the exact same order on every render. Our WhatsApp sample prints <code>useState,useMemo</code> and then <code>useState,useEffect,useMemo</code>, illustrating a shifted hook list. Never place a hook inside an <code>if</code>, a loop, or a nested function—because React tracks hook memory by call position, not by hook name.</p>
 <p>Do not call <code>useEffect</code> only when the chat is open, or the slot list shrinks on the closed render and subsequent hooks read the wrong slots. Always call hooks unconditionally at the top level, and put the condition (such as checking whether <code>chatId</code> is a string) inside the effect itself.</p>
 <p>This file is a concept model, not the real React or Next runtime. A hook inside an if changes the order, which is why the rules of hooks demand the top level. Read the print as a stand-in for the screen, because CI does not start the framework.</p>
@@ -286,24 +296,24 @@ console.log(order(true));</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>useState,useMemo
 useState,useEffect,useMemo</code></pre></figure>
-<h3 id="en-22-a-custom-hook"><a href="#en-22-a-custom-hook">2.2 A custom hook</a></h3>
+<h3 id="en-22-a-custom-hook"><a href="#en-22-a-custom-hook" tabindex="-1">2.2 A custom hook</a></h3>
 <p>A custom hook is a function you write whose name starts with <code>use</code> and that may call other hooks, letting multiple components share a subscription pattern. For example, WhatsApp's <code>useChat</code> can encapsulate both the <code>useEffect</code> and its cleanup while each screen calls <code>useChat</code> at the top level. A plain helper named <code>connectChat</code> that calls <code>useEffect</code> violates the rules—rename it to <code>useChat</code> and keep its internal hook calls unconditional.</p>
 <p>Never call <code>useChat</code> inside a click handler just because that feels like the moment to subscribe. Hook order cannot depend on user clicks—call <code>useChat</code> at the top of the component, and let the click handler simply send a message.</p>
-<h2 id="en-3-dependencies"><a href="#en-3-dependencies">3. Dependencies</a></h2>
-<h3 id="en-31-the-array"><a href="#en-31-the-array">3.1 The array</a></h3>
+<h2 id="en-3-dependencies"><a href="#en-3-dependencies" tabindex="-1">3. Dependencies</a></h2>
+<h3 id="en-31-the-array"><a href="#en-31-the-array" tabindex="-1">3.1 The array</a></h3>
 <p>The dependency array lists every reactive value the effect reads; whenever one changes, React runs cleanup and then re-runs the effect. A WhatsApp effect that lists <code>[chatId]</code> resubscribes whenever you switch threads, whereas an empty array <code>[]</code> runs once after the first paint and cleans up on unmount, ignoring later prop changes.</p>
 <p>Do not leave the dependency array empty when the effect closes over <code>chatId</code>. React will skip re-running the effect when <code>chatId</code> changes, leaving the WhatsApp window subscribed to the first chat's typing events forever. If the effect reads a value, include it in the dependency array.</p>
-<h3 id="en-32-avoid-a-loop"><a href="#en-32-avoid-a-loop">3.2 Avoid a loop</a></h3>
+<h3 id="en-32-avoid-a-loop"><a href="#en-32-avoid-a-loop" tabindex="-1">3.2 Avoid a loop</a></h3>
 <p>Dependencies should only change when the underlying external fact changes. A fresh object or array literal created on every render looks &quot;new&quot; to React every time. Depend on primitive values like <code>chatId</code> (a string) or <code>chat.id</code> rather than passing a freshly created object into the dependency array.</p>
 <p>Never write an inline object like <code>options={{}}</code> in the dependency array, or the effect will tear down and resubscribe on every single render. If a WhatsApp socket reconnects every second, check for an unstable object or array dependency rather than blaming the network.</p>
-<h2 id="en-4-not-an-event"><a href="#en-4-not-an-event">4. Not an event</a></h2>
-<h3 id="en-41-a-click-is-different"><a href="#en-41-a-click-is-different">4.1 A click is different</a></h3>
+<h2 id="en-4-not-an-event"><a href="#en-4-not-an-event" tabindex="-1">4. Not an event</a></h2>
+<h3 id="en-41-a-click-is-different"><a href="#en-41-a-click-is-different" tabindex="-1">4.1 A click is different</a></h3>
 <p>An event handler runs because the user did something, whereas an effect runs because the screen painted and needs to sync. Sending a WhatsApp message is a click (an event), while maintaining the online status subscription is an effect. Mixing them causes a message to fire simply because the thread opened.</p>
 <p>Never put a message-sending call inside <code>useEffect</code> triggered whenever the draft text state changes. Typing is not sending—send the message from the button's <code>onClick</code> handler, and use <code>useEffect</code> strictly to keep the socket connected.</p>
-<h3 id="en-42-three-rules-to-remember"><a href="#en-42-three-rules-to-remember">4.2 Three rules to remember</a></h3>
+<h3 id="en-42-three-rules-to-remember"><a href="#en-42-three-rules-to-remember" tabindex="-1">4.2 Three rules to remember</a></h3>
 <p>Keep the three Rules of Hooks in mind before tuning dependency arrays: (1) call hooks at the top level only, (2) call them only from React components or custom hooks, and (3) call them in the exact same order on every render. A WhatsApp screen calls <code>useState</code> and <code>useEffect</code> in the same order whether the draft is empty or not, as <code>HookOrder.js</code> demonstrates.</p>
 <p>Never silence a hooks linter warning just to keep a conditional hook call. The linter rule enforces React's positional slot contract—move the hook to the top level and move the condition inside it.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -315,9 +325,9 @@ useState,useEffect,useMemo</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="An effect runs after paint and can return a cleanup." aria-label="Play: An effect runs after paint and can return a cleanup.">🔊</button><span class="speak__say">An effect runs after paint and can return a cleanup.</span><span class="speak__gloss">You do not subscribe during render.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Cleanup closes the same work the effect started." aria-label="Play: Cleanup closes the same work the effect started.">🔊</button><span class="speak__say">Cleanup closes the same work the effect started.</span><span class="speak__gloss">The old socket should close.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I call hooks at the top level, in the same order." aria-label="Play: I call hooks at the top level, in the same order.">🔊</button><span class="speak__say">I call hooks at the top level, in the same order.</span><span class="speak__gloss">A hook inside an if changes the order.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A custom hook starts with use and is called at the top." aria-label="Play: A custom hook starts with use and is called at the top.">🔊</button><span class="speak__say">A custom hook starts with use and is called at the top.</span><span class="speak__gloss">A hook is not called from a click.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="If the effect reads a value, that value is a dependency." aria-label="Play: If the effect reads a value, that value is a dependency.">🔊</button><span class="speak__say">If the effect reads a value, that value is a dependency.</span><span class="speak__gloss">An empty array means once.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A click is an event. A subscription is an effect." aria-label="Play: A click is an event. A subscription is an effect.">🔊</button><span class="speak__say">A click is an event. A subscription is an effect.</span><span class="speak__gloss">The send button sends the message, not the effect.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. After paint.</strong> After paint is the idea to name first. useEffect registers a function that React runs after the browser has painted, not while the component is returning its description. A WhatsApp thread paints the messages, then the effect subscribes, which the sample shows as the word subscribe. The model runs the effect immediately so the print is visible. Real React waits until after paint. The comment says concept-model. Network, timers, and subscriptions belong here. Computing the message text belongs in render. When you speak, keep render separate from the effect.</li><li><strong>2. Rules of hooks.</strong> One case you can retell is enough to show that you understand Rules of hooks. Call hooks only at the top level of a React function component or a custom hook, and call them in the same order on every render. The WhatsApp sample prints useState,useMemo and then useState,useEffect,useMemo, which is a shifted list. Do not put a hook in an if, a loop, or a nested function. Put the condition inside the hook instead. React's memory is a list keyed by position. The names useState and useEffect do not label the slots for you. When you speak, keep top level separate from inside an if.</li><li><strong>3. Dependencies.</strong> Dependencies is the idea to name first. The dependency array lists values the effect reads. When one changes, React runs cleanup and then the effect again. A WhatsApp effect that lists chatId resubscribes when you open a different thread. An empty array means you asked to run after the first paint and clean up when the component goes away, ignoring later props. If you read chatId inside the effect, put chatId in the array. A missing entry is a stale value. When you speak, keep an empty array separate from an array with chatId.</li><li><strong>4. Not an event.</strong> One case you can retell is enough to show that you understand Event versus effect. An event handler runs because the user did something. An effect runs because the screen was painted and must sync. WhatsApp send is a click. The online subscription is an effect. Mixing them sends a message when the thread merely opens. Ask what caused the work. A finger means an event. A painted screen means an effect. The next chapter is events. This chapter stays on after-paint sync. When you speak, keep a click separate from a subscription.</li><li><strong>5. Edge.</strong> Do not paint directly from the effect as a substitute for render.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>What is an effect?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An effect is code that runs after paint so the component can stay in step with something outside, such as a subscription.</p>
 <ol><li>The sample prints subscribe.</li><li>Cleanup runs afterwards.</li><li>Render returns a description. The effect does not.</li></ol>
@@ -342,9 +352,9 @@ useState,useEffect,useMemo</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An event runs because the user clicked. An effect syncs with something outside after render.</p>
 <ol><li>A send button is an event handler.</li><li>A socket subscribe is an effect.</li><li>Do not write one in the place of the other.</li></ol>
 <p><strong>Edges:</strong> Sending a message from an effect can fire without the user.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>Write one small file yourself today and run it. Write an effect model that prints subscribe, returns a cleanup, then stop it and show both words on one line. Match your output with the sample in this chapter. If a line differs, look at the check first and the value second. This is not an interview task from WhatsApp. It is your practice, so do not invent a private number.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>How do you separate an effect from render?</summary><div class="qa__a prose"><p>The direct answer is this. An effect is code that runs after paint so the component can stay in step with something outside, such as a subscription. The sample prints subscribe. A small WhatsApp scene makes the point concrete. Cleanup runs afterwards. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. Do not paint directly from the effect as a substitute for render. It matters because a later review gets stuck on this part. Render returns a description. The effect does not. If that part is missing, the happy path still sounds fine and the review fails later. When a chat must subscribe, write useEffect and return a cleanup.</p></div></details>
 <details class="note qa" id="en-q2"><summary>How do you turn an old subscription off?</summary><div class="qa__a prose"><p>The direct answer is this. Cleanup is the function an effect returns so an old timer or socket can be turned off. subscribe comes first. A small WhatsApp scene makes the point concrete. stop runs the cleanup. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
@@ -375,6 +385,6 @@ useState,useEffect,useMemo</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

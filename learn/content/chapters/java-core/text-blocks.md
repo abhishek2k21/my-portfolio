@@ -155,5 +155,5 @@ Java opening `"""` ke turant baad line terminator maangta hai taaki content bloc
 ### Interview me ye bolo:
 
 - "Text blocks (`"""`) multi-line JSON, SQL, aur HTML ko bina `\n` aur `\"` clutter ke saaf rakhne dete hain."
-- "Closing `"""` ki column position hi तय karti hai ki har line ke aage se kitni common indentation strip hogi."
+- "Closing `"""` ki column position hi tay karti hai ki har line ke aage se kitni common indentation strip hogi."
 - "Text block runtime par normal `String` hi hota hai jis par `.formatted(...)` aur `.equals(...)` seedha chalte hain."

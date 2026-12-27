@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="VPC — Cloud Basics with AWS" data-title-en="VPC — Cloud Basics with AWS" data-desc-hi="VPC AWS ke andar aapka private network hai. 10.0.0.0/16 example range hai, kisi company ka network nahi." data-desc-en="A VPC is your private network inside AWS. 10.0.0.0/16 is an example range, not a company's network." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="VPC — Cloud Basics with AWS" data-title-en="VPC — Cloud Basics with AWS" data-desc-hi="VPC AWS ke andar aapka private network hai. 10.0.0.0/16 example range hai, kisi company ka network nahi." data-desc-en="A VPC is your private network inside AWS. 10.0.0.0/16 is an example range, not a company's network." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>VPC — Cloud Basics with AWS</title>
   <meta name="description" content="VPC AWS ke andar aapka private network hai. 10.0.0.0/16 example range hai, kisi company ka network nahi.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/aws/vpc/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="VPC — Cloud Basics with AWS">
   <meta property="og:description" content="VPC AWS ke andar aapka private network hai. 10.0.0.0/16 example range hai, kisi company ka network nahi.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/aws/vpc/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="VPC — Cloud Basics with AWS">
   <meta name="twitter:description" content="VPC AWS ke andar aapka private network hai. 10.0.0.0/16 example range hai, kisi company ka network nahi.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"VPC — Cloud Basics with AWS","description":"VPC AWS ke andar aapka private network hai. 10.0.0.0/16 example range hai, kisi company ka network nahi.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/aws/vpc/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/" data-chapter-link="aws/ec2"><span class="num">01</span><span class="nav-title"><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/s3/" data-chapter-link="aws/s3"><span class="num">02</span><span class="nav-title"><span class="lang-hi">S3</span><span class="lang-en">S3</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/rds/" data-chapter-link="aws/rds"><span class="num">03</span><span class="nav-title"><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/iam/" data-chapter-link="aws/iam"><span class="num">04</span><span class="nav-title"><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/vpc/" aria-current="page" data-chapter-link="aws/vpc"><span class="num">05</span><span class="nav-title"><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/load-balancer/" data-chapter-link="aws/load-balancer"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/autoscaling/" data-chapter-link="aws/autoscaling"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/lambda/" data-chapter-link="aws/lambda"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="aws/vpc">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></h1>
       <div class="lang-hi">
@@ -110,24 +120,24 @@
         <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=vpc">vpc</a> <a class="tag" href="../../../search/?tag=aws">aws</a> <a class="tag" href="../../../search/?tag=cidr">cidr</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-cidr-ek-range-hai">CIDR ek range hai</a></li><li><a href="#hi-public-subnet-aur-private-subnet">Public subnet aur private subnet</a></li><li><a href="#hi-security-group-aur-network-acl">Security group aur network ACL</a></li><li><a href="#hi-jo-ids-gayab-hain">Jo ids gayab hain</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-cidr-ek-range-hai">CIDR ek range hai</a></li><li><a href="#hi-public-subnet-aur-private-subnet">Public subnet aur private subnet</a></li><li><a href="#hi-security-group-aur-network-acl">Security group aur network ACL</a></li><li><a href="#hi-jo-ids-gayab-hain">Jo ids gayab hain</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Agar do VPCs ke CIDR ranges overlap kar jayein to baad mein unhe connect (peer) karna mushkil ho jaata hai, aur SSH (<code>22</code>) ko <code>0.0.0.0/0</code> par kholne se poora internet aapke server par brute-force kar sakta hai. Production mein databases private subnets mein rehte hain aur sirf load balancers ya web tier public subnets mein hote hain. Interviewer aksar CIDR, public vs private subnets, aur security groups ke baare mein poochta hai.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p><strong>VPC (Virtual Private Cloud)</strong> AWS ke andar aapka logically isolated private network hai. Ek VPC ke andar aap chhote IP address ranges banate ho jinhe <strong>subnets</strong> kehte hain, aur inhe <strong>CIDR</strong> notation (jaise private block <code>10.0.0.0/16</code>) mein likha jaata hai.</p>
 <p>Neeche diye gaye sample request mein sirf <code>CidrBlock</code> (<code>10.0.0.0/16</code>) aur placeholder <code>Name</code> tag (<code>demo-vpc</code>) diya gaya hai. Account mein banne wali IDs (<code>vpc-...</code>, <code>subnet-...</code>, <code>sg-...</code>) is JSON mein shamil nahi hain.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-cidr-ek-range-hai"><a href="#hi-cidr-ek-range-hai">CIDR ek range hai</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-cidr-ek-range-hai"><a href="#hi-cidr-ek-range-hai" tabindex="-1">CIDR ek range hai</a></h3>
 <p><code>10.0.0.0/16</code> ek standard private IPv4 block hai jisme 65,536 addresses milte hain. Agar aap do VPCs ko baad mein peer karne ka plan rakhte ho, to shuruat se hi alag, non-overlapping CIDR ranges rakho. Dhyaan rakho ki <code>ResourceType</code> <code>vpc</code> set hai taaki <code>Name</code> tag VPC par lage, aur JSON mein trailing comma na ho. Saare API fields aap <a href="https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html" rel="noopener noreferrer" target="_blank">What is Amazon VPC</a> mein dekh sakte ho.</p>
-<h3 id="hi-public-subnet-aur-private-subnet"><a href="#hi-public-subnet-aur-private-subnet">Public subnet aur private subnet</a></h3>
+<h3 id="hi-public-subnet-aur-private-subnet"><a href="#hi-public-subnet-aur-private-subnet" tabindex="-1">Public subnet aur private subnet</a></h3>
 <p>Subnet VPC ke andar ek chhota CIDR hissa hota hai (usually ek Availability Zone mein). <strong>Public subnet</strong> ki route table mein <code>0.0.0.0/0</code> ka route <strong>Internet Gateway (IGW)</strong> ki taraf hota hai, jabki <strong>private subnet</strong> mein IGW ka direct route nahi hota. Databases ko hamesha private subnet mein rakho aur sirf internet-facing entry points (jaise load balancers) ko public subnet mein daalo; agar private subnet ko updates ke liye outbound internet chahiye, to public subnet mein ek billable <strong>NAT Gateway</strong> lagaya jaata hai.</p>
-<h3 id="hi-security-group-aur-network-acl"><a href="#hi-security-group-aur-network-acl">Security group aur network ACL</a></h3>
+<h3 id="hi-security-group-aur-network-acl"><a href="#hi-security-group-aur-network-acl" tabindex="-1">Security group aur network ACL</a></h3>
 <p><strong>Security group</strong> ek stateful virtual firewall hai jo instance ya database par lagta hai—aap port aur source CIDR ke hisaab se allow rules likhte ho (SSH ya database ke liye kabhi <code>0.0.0.0/0</code> mat do), aur return traffic apne aap allow ho jaata hai. <strong>Network ACL (NACL)</strong> subnet level par ek stateless filter hai jahan inbound aur outbound dono rules alag se likhne padte hain; rozmarra ke port rules ke liye pehle security groups seekho aur default NACL ko bina samjhe mat chhedo.</p>
-<table><thead><tr><th></th><th>Security group</th><th>Network ACL</th></tr></thead><tbody><tr><td>Kya hai</td><td>Instance ya database pe firewall</td><td>Subnet pe extra filter</td></tr><tr><td>Syntax</td><td>Port aur source allow</td><td>Numbered rules, allow ya deny</td></tr><tr><td>Kab use karo</td><td>Roz ka rule, pehle yahi seekho</td><td>Jab subnet pe extra filter chahiye</td></tr><tr><td>Speed ya memory</td><td>Return traffic khud allow hota hai</td><td>Stateless, return alag se likhna padta hai</td></tr><tr><td>Common pitfall</td><td>SSH ko <code>0.0.0.0/0</code> de dena</td><td>Galat rule poora subnet band kar deta hai</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Security group</th><th scope="col">Network ACL</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Instance ya database pe firewall</td><td>Subnet pe extra filter</td></tr><tr><th scope="row">Syntax</th><td>Port aur source allow</td><td>Numbered rules, allow ya deny</td></tr><tr><th scope="row">Kab use karo</th><td>Roz ka rule, pehle yahi seekho</td><td>Jab subnet pe extra filter chahiye</td></tr><tr><th scope="row">Speed ya memory</th><td>Return traffic khud allow hota hai</td><td>Stateless, return alag se likhna padta hai</td></tr><tr><th scope="row">Common pitfall</th><td>SSH ko <code>0.0.0.0/0</code> de dena</td><td>Galat rule poora subnet band kar deta hai</td></tr></tbody></table></div>
 <p>Pehle security group choose karo, kyunki roz ka port rule usi pe likha jaata hai aur return traffic alag se nahi likhna padta.</p>
-<h3 id="hi-jo-ids-gayab-hain"><a href="#hi-jo-ids-gayab-hain">Jo ids gayab hain</a></h3>
+<h3 id="hi-jo-ids-gayab-hain"><a href="#hi-jo-ids-gayab-hain" tabindex="-1">Jo ids gayab hain</a></h3>
 <p>AWS mein network create karne par VPC ID (<code>vpc-...</code>) milti hai, jiske baad aap subnets, route tables, aur sirf zaroori app ports kholne wale security groups banate ho. Production setups mein high availability ke liye kam se kam do alag Availability Zones mein public aur private subnets banaye jaate hain. Yeh sample sirf VPC CIDR par rukta hai taaki core network boundary clear rahe.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Neeche ki request VPC ka CIDR aur naam tag dikhati hai. Subnet id nahi hai. Account id gayab hai.</p>
 <figure class="code"><figcaption><span>create-vpc.json</span><span class="code__lang">JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
   &quot;CidrBlock&quot;: &quot;10.0.0.0/16&quot;,
@@ -148,17 +158,17 @@ no subnet id and no account id</code></pre></figure>
 <p>Output CIDR aur naam dikhata hai. Subnet id nahi hai. Account id nahi hai. <code>10.0.0.0/16</code> example range hai, kisi company ka network nahi. Yeh site ne VPC create nahi kiya.</p>
 <p>Khud try karo. Public subnet aur private subnet mein route ka kya farak hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Public subnet ki route table mein internet gateway ki taraf route hota hai. Private subnet mein woh route nahi hota. Database private mein rakho. Web ko public tab rakho jab bahar se traffic chahiye. Sample JSON subnet create nahi karta. SSH ko <code>0.0.0.0/0</code> mat do.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li><code>10.0.0.0/16</code> ko kisi company ka asal network samajhna. Yeh example range hai.</li><li>Do projects mein same CIDR copy kar dena, phir overlap se jodna mushkil ho jaata hai.</li><li>SSH ko <code>0.0.0.0/0</code> de dena. Poori internet us port ko try kar sakti hai.</li><li><code>subnet-</code> ya <code>sg-</code> id invent kar dena. Woh account ke andar banti hain.</li><li>Tag ka <code>ResourceType</code> instance rakh dena. VPC pe tag nahi lagta.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>VPC.</strong> AWS ke andar aapka private network hai. Sample CIDR <code>10.0.0.0/16</code> example hai.</li><li><strong>Subnet.</strong> Public mein internet route hota hai. Private mein nahi. Database private mein rakho.</li><li><strong>Group.</strong> Security group port aur source kehta hai. SSH ko duniya mat do.</li><li><strong>ACL.</strong> Subnet pe extra filter hai. Return traffic alag se likhna pad sakta hai.</li><li><strong>Ids.</strong> Subnet id, group id, aur account id is file mein nahi hain.</li></ul>
 <p>Agle chapter Load balancer mein aap target group aur <code>/health</code> padhoge.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>10.0.0.0/16</code> company network kyun nahi hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Yeh private address ka example hai jo courses aur docs mein chalta hai. Kisi company ka asal range nahi hai. Aap apna range alag rakh sakte ho. Do VPC ka overlap baad mein jodna mushkil karta hai, isliye do projects mein bina soch ke same copy mat chhodna. Sample se koi network create nahi hota.</p></div></details>
 <ol start="2"><li>Security group pe SSH ko duniya kyun nahi dete?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>0.0.0.0/0</code> poori internet ko source bana deta hai. SSH uspe khul jaaye to koi bhi try kar sakta hai. Source ko sirf woh address do jahan se aap sach mein login karte ho. Sample JSON mein security group nahi hai, kyunki group id account ke andar banti hai. Pehle security group seekho, network ACL baad mein.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>VPC ko ek answer mein kaise bolo ge?</summary><div class="qa__a prose"><p>VPC woh private network hai jo aap AWS ke andar define karte ho. CIDR range likhta hai, sample mein 10.0.0.0/16, jo example hai, kisi company ka network nahi. Subnet uska tukda hai. Public subnet mein internet gateway ki route hoti hai. Private mein nahi. Database private mein rehta hai. Subnet id, security group id, aur account id is file mein nahi hain.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Security group aur network ACL alag kyun hain?</summary><div class="qa__a prose"><p>Security group instance ya database pe lagta hai. Aap port aur source likhte ho, aur return traffic khud allow hota hai. Network ACL subnet pe hota hai aur stateless hai, isliye return traffic alag se allow karna pad sakta hai. Beginner pehle security group seekhta hai. SSH ko 0.0.0.0/0 dena common galti hai. Sample mein dono ki id nahi hai.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Internet gateway akela kyun kaafi nahi?</summary><div class="qa__a prose"><p>Gateway VPC ko internet se jodta hai, lekin bina route table ke traffic jaata nahi. Public subnet mein woh route hota hai. Private subnet mein yeh route nahi daalte. NAT private subnet ko bahar nikalne deta hai bina andar aane diye, aur uske paise lagte hain. Yeh page NAT start nahi karti. Sample JSON gateway create bhi nahi karta.</p></div></details>
@@ -174,23 +184,23 @@ no subnet id and no account id</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=vpc">vpc</a> <a class="tag" href="../../../search/?tag=aws">aws</a> <a class="tag" href="../../../search/?tag=cidr">cidr</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-a-cidr-is-a-range">A CIDR is a range</a></li><li><a href="#en-public-subnets-vs-private-subnets">Public subnets vs private subnets</a></li><li><a href="#en-security-groups-vs-network-acls">Security groups vs network ACLs</a></li><li><a href="#en-the-ids-that-are-absent">The ids that are absent</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Overlapping CIDR ranges make peering two VPCs painful later, and opening SSH (<code>22</code>) to <code>0.0.0.0/0</code> exposes your servers to the entire internet. In production, databases live in private subnets while only load balancers or web tiers sit in public subnets. Interviewers ask about CIDRs, public versus private subnets, and security groups to test your cloud networking fundamentals.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>A <strong>VPC (Virtual Private Cloud)</strong> is your logically isolated private network inside AWS. Inside a VPC, you carve out smaller IP address ranges called <strong>subnets</strong>, written in <strong>CIDR</strong> notation (such as the RFC 1918 private block <code>10.0.0.0/16</code>).</p>
 <p>In the sample request below, only <code>CidrBlock</code> (<code>10.0.0.0/16</code>) and the placeholder <code>Name</code> tag (<code>demo-vpc</code>) are specified. Account-generated IDs (<code>vpc-...</code>, <code>subnet-...</code>, <code>sg-...</code>) are omitted until AWS creates the resources.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-a-cidr-is-a-range"><a href="#en-a-cidr-is-a-range">A CIDR is a range</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-a-cidr-is-a-range"><a href="#en-a-cidr-is-a-range" tabindex="-1">A CIDR is a range</a></h3>
 <p><code>10.0.0.0/16</code> is a standard private IPv4 block giving you 65,536 addresses. If you ever plan to peer or connect two VPCs, give each one a non-overlapping CIDR range from the start. Note also that <code>ResourceType</code> is set to <code>vpc</code> so the <code>Name</code> tag applies to the VPC itself, and keep valid JSON syntax without trailing commas. You can check all parameters in the <a href="https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html" rel="noopener noreferrer" target="_blank">Amazon VPC guide</a>.</p>
-<h3 id="en-public-subnets-vs-private-subnets"><a href="#en-public-subnets-vs-private-subnets">Public subnets vs private subnets</a></h3>
+<h3 id="en-public-subnets-vs-private-subnets"><a href="#en-public-subnets-vs-private-subnets" tabindex="-1">Public subnets vs private subnets</a></h3>
 <p>A subnet is a smaller CIDR slice inside the VPC (usually tied to one Availability Zone). A <strong>public subnet</strong> has a route in its route table pointing <code>0.0.0.0/0</code> to an <strong>Internet Gateway (IGW)</strong>, whereas a <strong>private subnet</strong> has no direct route to an IGW. Keep databases in private subnets and place only internet-facing entry points (like load balancers) in public subnets; if a private subnet needs outbound internet access for OS updates, route it through a billable <strong>NAT Gateway</strong> in a public subnet.</p>
-<h3 id="en-security-groups-vs-network-acls"><a href="#en-security-groups-vs-network-acls">Security groups vs network ACLs</a></h3>
+<h3 id="en-security-groups-vs-network-acls"><a href="#en-security-groups-vs-network-acls" tabindex="-1">Security groups vs network ACLs</a></h3>
 <p>A <strong>security group</strong> acts as a stateful virtual firewall attached to an instance or database—you write allow rules by port and source CIDR (never <code>0.0.0.0/0</code> for SSH or databases), and return traffic is automatically permitted. A <strong>network ACL (NACL)</strong> is an optional stateless subnet-level filter where both inbound and outbound rules must be written explicitly; start with security groups for day-to-day port rules before touching the default NACL.</p>
-<table><thead><tr><th></th><th>Security group</th><th>Network ACL</th></tr></thead><tbody><tr><td>What it is</td><td>A firewall on an instance or a database</td><td>An extra filter on the subnet</td></tr><tr><td>Syntax</td><td>Allow a port and a source</td><td>Numbered rules, allow or deny</td></tr><tr><td>When to use</td><td>The daily rule, learn this first</td><td>When the subnet needs an extra filter</td></tr><tr><td>Speed or memory</td><td>Return traffic is allowed on its own</td><td>Stateless, so return traffic is written separately</td></tr><tr><td>Common pitfall</td><td>Giving SSH <code>0.0.0.0/0</code></td><td>A wrong rule closes the whole subnet</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Security group</th><th scope="col">Network ACL</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>A firewall on an instance or a database</td><td>An extra filter on the subnet</td></tr><tr><th scope="row">Syntax</th><td>Allow a port and a source</td><td>Numbered rules, allow or deny</td></tr><tr><th scope="row">When to use</th><td>The daily rule, learn this first</td><td>When the subnet needs an extra filter</td></tr><tr><th scope="row">Speed or memory</th><td>Return traffic is allowed on its own</td><td>Stateless, so return traffic is written separately</td></tr><tr><th scope="row">Common pitfall</th><td>Giving SSH <code>0.0.0.0/0</code></td><td>A wrong rule closes the whole subnet</td></tr></tbody></table></div>
 <p>Choose a security group first, because the daily port rule is written there and return traffic does not need a separate line.</p>
-<h3 id="en-the-ids-that-are-absent"><a href="#en-the-ids-that-are-absent">The ids that are absent</a></h3>
+<h3 id="en-the-ids-that-are-absent"><a href="#en-the-ids-that-are-absent" tabindex="-1">The ids that are absent</a></h3>
 <p>AWS generates the VPC ID (<code>vpc-...</code>) when you create the network, after which you add subnets, route tables, and security groups that open only the required application ports. The sample stops at the VPC CIDR so the core network boundary stays clear.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>The request below shows the VPC CIDR and a name tag. There is no subnet id. The account id is absent.</p>
 <figure class="code"><figcaption><span>create-vpc.json</span><span class="code__lang">JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
   &quot;CidrBlock&quot;: &quot;10.0.0.0/16&quot;,
@@ -211,17 +221,17 @@ no subnet id and no account id</code></pre></figure>
 <p>The output shows the CIDR and the name. There is no subnet id. There is no account id. <code>10.0.0.0/16</code> is an example range, not a company's network. This site did not create a VPC.</p>
 <p>Try it yourself. What is the route difference between a public subnet and a private subnet?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A public subnet's route table has a route toward an internet gateway. A private subnet does not have that route. Keep the database private. Put the web tier in public only when traffic from outside is required. The sample JSON does not create a subnet. Do not give SSH <code>0.0.0.0/0</code>.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Treating <code>10.0.0.0/16</code> as a company's real network. It is an example range.</li><li>Copying the same CIDR into two projects, then struggling with overlap when you join them.</li><li>Giving SSH <code>0.0.0.0/0</code>. The whole internet can try that port.</li><li>Inventing a <code>subnet-</code> or <code>sg-</code> id. Those are created inside an account.</li><li>Setting the tag <code>ResourceType</code> to instance. The tag does not land on the VPC.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>VPC.</strong> It is your private network inside AWS. The sample CIDR <code>10.0.0.0/16</code> is an example.</li><li><strong>Subnet.</strong> A public one has an internet route. A private one does not. Keep the database private.</li><li><strong>Group.</strong> A security group names a port and a source. Do not give SSH to the world.</li><li><strong>ACL.</strong> It is an extra filter on the subnet. Return traffic may need its own allow.</li><li><strong>Ids.</strong> A subnet id, a group id, and an account id are not in this file.</li></ul>
 <p>In the next chapter, Load balancer, you will read a target group and <code>/health</code>.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why is <code>10.0.0.0/16</code> not a company network?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It is an example of a private address that appears in courses and docs. It is not a company's real range. You can keep your own range different. Overlap between two VPCs makes joining them later hard, so do not leave the same copy in two projects without a reason. No network is created from the sample.</p></div></details>
 <ol start="2"><li>Why not give SSH to the world on a security group?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>0.0.0.0/0</code> makes the whole internet the source. If SSH is open there, anyone can try it. Give the source only the address you actually log in from. The sample JSON has no security group at all. Do not invent a group id. Learn the security group first, and the network ACL later.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>How would you explain a VPC in one answer?</summary><div class="qa__a prose"><p>A VPC is the private network you define inside AWS. You write a CIDR range, in the sample 10.0.0.0/16, which is an example, not a company's network. A subnet is a piece of it. A public subnet has a route to an internet gateway. A private one does not. The database stays private. A subnet id, a security group id, and an account id are not in this file.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why are a security group and a network ACL different?</summary><div class="qa__a prose"><p>A security group sits on an instance or a database. You write a port and a source, and return traffic is allowed on its own. A network ACL sits on the subnet and is stateless, so return traffic may need a separate allow. A beginner learns the security group first. Giving SSH 0.0.0.0/0 is a common mistake. The sample has neither id.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Why is an internet gateway not enough on its own?</summary><div class="qa__a prose"><p>The gateway joins the VPC to the internet, but without a route table the traffic does not go. A public subnet has that route. You do not put that route in a private subnet. A NAT lets a private subnet go out without letting traffic in, and it costs money. This page does not start a NAT. The sample JSON does not create a gateway either.</p></div></details>
@@ -253,6 +263,6 @@ no subnet id and no account id</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

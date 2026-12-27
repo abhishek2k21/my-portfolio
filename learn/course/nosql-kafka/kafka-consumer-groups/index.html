@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Consumer group — NoSQL, Redis &amp; Kafka" data-title-en="Consumer group — NoSQL, Redis &amp; Kafka" data-desc-hi="Ek group partitions baantta hai. Doosra group wahi topic dubara padhta hai. Rebalance bacha hua member ko tukda de deta hai." data-desc-en="One group splits the partitions. A second group reads the same topic again. A rebalance gives the remaining member the slice." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Consumer group — NoSQL, Redis &amp; Kafka" data-title-en="Consumer group — NoSQL, Redis &amp; Kafka" data-desc-hi="Ek group partitions baantta hai. Doosra group wahi topic dubara padhta hai. Rebalance bacha hua member ko tukda de deta hai." data-desc-en="One group splits the partitions. A second group reads the same topic again. A rebalance gives the remaining member the slice." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Consumer group — NoSQL, Redis &amp; Kafka</title>
   <meta name="description" content="Ek group partitions baantta hai. Doosra group wahi topic dubara padhta hai. Rebalance bacha hua member ko tukda de deta hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/kafka-consumer-groups/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Consumer group — NoSQL, Redis &amp; Kafka">
   <meta property="og:description" content="Ek group partitions baantta hai. Doosra group wahi topic dubara padhta hai. Rebalance bacha hua member ko tukda de deta hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/kafka-consumer-groups/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Consumer group — NoSQL, Redis &amp; Kafka">
   <meta name="twitter:description" content="Ek group partitions baantta hai. Doosra group wahi topic dubara padhta hai. Rebalance bacha hua member ko tukda de deta hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Consumer group — NoSQL, Redis & Kafka","description":"Ek group partitions baantta hai. Doosra group wahi topic dubara padhta hai. Rebalance bacha hua member ko tukda de deta hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/kafka-consumer-groups/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a><ol class="chapter-nav"><li><a href="../../../course/nosql-kafka/nosql-kinds/" data-chapter-link="nosql-kafka/nosql-kinds"><span class="num">01</span><span class="nav-title"><span class="lang-hi">NoSQL ke chaar roop</span><span class="lang-en">Four shapes of NoSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-documents/" data-chapter-link="nosql-kafka/mongodb-documents"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Document aur embed</span><span class="lang-en">Document and embed</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-queries/" data-chapter-link="nosql-kafka/mongodb-queries"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filter aur projection</span><span class="lang-en">Filter and projection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-types/" data-chapter-link="nosql-kafka/redis-types"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Redis ke types</span><span class="lang-en">Redis types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-patterns/" data-chapter-link="nosql-kafka/redis-patterns"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Cache, lock, aur rate</span><span class="lang-en">Cache, lock, and rate</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-topics/" data-chapter-link="nosql-kafka/kafka-topics"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Topic ek log hai</span><span class="lang-en">A topic is a log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-partitions/" data-chapter-link="nosql-kafka/kafka-partitions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Partition aur offset</span><span class="lang-en">Partition and offset</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-consumer-groups/" aria-current="page" data-chapter-link="nosql-kafka/kafka-consumer-groups"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Consumer group</span><span class="lang-en">Consumer group</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-delivery/" data-chapter-link="nosql-kafka/kafka-delivery"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Delivery teen tarah</span><span class="lang-en">Three kinds of delivery</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/choosing-a-store/" data-chapter-link="nosql-kafka/choosing-a-store"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Store kaise chunen</span><span class="lang-en">How to choose a store</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/cassandra/" data-chapter-link="nosql-kafka/cassandra"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Cassandra</span><span class="lang-en">Cassandra</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/rabbitmq/" data-chapter-link="nosql-kafka/rabbitmq"><span class="num">12</span><span class="nav-title"><span class="lang-hi">RabbitMQ</span><span class="lang-en">RabbitMQ</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/activemq/" data-chapter-link="nosql-kafka/activemq"><span class="num">13</span><span class="nav-title"><span class="lang-hi">ActiveMQ</span><span class="lang-en">ActiveMQ</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="nosql-kafka/kafka-consumer-groups">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Consumer group</span><span class="lang-en">Consumer group</span></h1>
       <div class="lang-hi">
@@ -110,24 +120,24 @@
         <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=kafka">kafka</a> <a class="tag" href="../../../search/?tag=consumer-group">consumer-group</a> <a class="tag" href="../../../search/?tag=rebalance">rebalance</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-ek-group-kaam-banta-hai">Ek group, kaam banta hai</a></li><li><a href="#hi-doosra-group-dubara-padhta-hai">Doosra group dubara padhta hai</a></li><li><a href="#hi-rebalance">Rebalance</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-ek-group-kaam-banta-hai">Ek group, kaam banta hai</a></li><li><a href="#hi-doosra-group-dubara-padhta-hai">Doosra group dubara padhta hai</a></li><li><a href="#hi-rebalance">Rebalance</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Do machines billing ka kaam aapas mein baant sakti hain taaki ek message do baar process na ho, jabki analytics ko wahi events alag se padhne hote hain. Ek consumer group ke andar ek partition ek waqt par sirf ek member ko milta hai, isliye duplicate writes nahi hote. Doosra group apna alag offset rakhta hai aur shuru se padh sakta hai. Interviews mein group ID aur rebalance ke baare mein poocha jaata hai, aur asli kaam mein ek hi topic par <code>billing</code> aur <code>analytics</code> jaise alag group names chalte hain.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Consumer group ek shared naam hai jise kai consumers mil kar ek topic padhne ke liye use karte hain. Group ke andar partitions members mein bat jaate hain taaki har partition ek waqt par sirf ek member padhe, jabki doosra group wahi topic apne khud ke offset se padhta hai. Jab koi member group chhodta hai ya naya judta hai, to rebalance bache hue members ke beech partitions dubara baant deta hai.</p>
 <p>Chhote example se samjhein: <code>--group billing</code> partition <code>0</code> aur <code>1</code> ko do members mein baantta hai, jabki <code>--group analytics</code> dono partitions ko apne offset se dubara padhta hai.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-ek-group-kaam-banta-hai"><a href="#hi-ek-group-kaam-banta-hai">Ek group, kaam banta hai</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-ek-group-kaam-banta-hai"><a href="#hi-ek-group-kaam-banta-hai" tabindex="-1">Ek group, kaam banta hai</a></h3>
 <p><code>kafka-console-consumer.sh --group billing</code> chalane se consumer us group mein jud jaata hai. Agar do members aur do partitions hon to har member ko ek partition milta hai: Member A partition 0 padhta hai aur Member B partition 1. Kyunki ek group ke andar ek partition share nahi hota, isliye dono ek hi message ko do baar process nahi karte. Group apna committed offset yaad rakhta hai, isliye agar koi member band ho kar dubara jude to woh shuru se nahi, balki usi committed offset se aage padhta hai.</p>
 <p><code>kafka-consumer-groups.sh --describe --group billing</code> dikhata hai ki kaun sa member kaun sa partition padh raha hai aur uska current offset aur lag kya hai. Lag batata hai ki consumer log ke end se kitna peeche hai—lag <code>0</code> ka matlab hai ki member bilkul end tak pahunch chuka hai.</p>
-<h3 id="hi-doosra-group-dubara-padhta-hai"><a href="#hi-doosra-group-dubara-padhta-hai">Doosra group dubara padhta hai</a></h3>
+<h3 id="hi-doosra-group-dubara-padhta-hai"><a href="#hi-doosra-group-dubara-padhta-hai" tabindex="-1">Doosra group dubara padhta hai</a></h3>
 <p><code>analytics</code> ek alag group ID hai, isliye use <code>billing</code> ka offset nahi milta aur woh <code>--from-beginning</code> se ya apne saved offset se dono partitions padh sakta hai. Do groups ka matlab do alag kaam hain, ek hi kaam ke do workers nahi: billing payments likhta hai aur analytics reports banata hai, aur dono ko <code>created</code> event chahiye. Wahin ek hi group mein doosra member wahi partition nahi le sakta jo pehle se kisi aur ke paas hai.</p>
-<h3 id="hi-rebalance"><a href="#hi-rebalance">Rebalance</a></h3>
+<h3 id="hi-rebalance"><a href="#hi-rebalance" tabindex="-1">Rebalance</a></h3>
 <p>Jab koi member chhod kar jaata hai, to group partitions dubara baant deta hai—agar do partitions hon aur sirf ek member bache, to wahi dono partitions padhega. Is dauran thodi der ke liye reading ruk sakti hai, aur naya member aane par partitions phir bat jaate hain, isliye aapka kaam idempotent hona chahiye. Rebalance ke baad wahi message dubara aa sakta hai agar pichhla member commit se pehle crash ho gaya ho—yahi commit order agle chapter ka topic hai.</p>
-<table><thead><tr><th></th><th>One group</th><th>Second group</th></tr></thead><tbody><tr><td>Kya hai</td><td>Partitions members mein bat-te hain</td><td>Apna offset, wahi topic</td></tr><tr><td>Syntax</td><td><code>--group billing</code></td><td><code>--group analytics</code></td></tr><tr><td>Kab use karo</td><td>Ek kaam ko scale karna</td><td>Doosra kaam, dubara padhna</td></tr><tr><td>Speed ya memory</td><td>Ek partition ek member</td><td>Poori log phir se</td></tr><tr><td>Common pitfall</td><td>Do members ek partition</td><td>Doosre group ko pehle ka offset maan lena</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">One group</th><th scope="col">Second group</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Partitions members mein bat-te hain</td><td>Apna offset, wahi topic</td></tr><tr><th scope="row">Syntax</th><td><code>--group billing</code></td><td><code>--group analytics</code></td></tr><tr><th scope="row">Kab use karo</th><td>Ek kaam ko scale karna</td><td>Doosra kaam, dubara padhna</td></tr><tr><th scope="row">Speed ya memory</th><td>Ek partition ek member</td><td>Poori log phir se</td></tr><tr><th scope="row">Common pitfall</th><td>Do members ek partition</td><td>Doosre group ko pehle ka offset maan lena</td></tr></tbody></table></div>
 <p>Kaun sa chunein? Ek hi kaam ke workers ek group mein rakhein, aur kisi doosre kaam ke liye naya group banayein.</p>
 <p>Apna group ID hamesha stable rakhein—<code>billing</code> ko roz <code>billing-2</code> mat banayein, warna offsets shuru se padhne padenge aur purane payments dubara process ho sakte hain. Naya group sirf tab banayein jab kaam alag ho, jaise <code>analytics</code>. Partitions se zyada members mat chalayein, kyunki do partitions par teesra member khali baithega aur phir bhi har rebalance mein shamil hoga. Dashboard par lag dekhte rahein: agar lag badh raha hai to koi member slow hai ya band ho gaya hai, aur agar lag <code>0</code> hai phir bhi business data late aa raha hai to dikkat producer ya clock mein ho sakti hai. <code>describe</code> ki line ko business total mat samjhein—offset <code>2</code> ka matlab hai do messages commit hue hain, balance <code>2</code> rupaye nahi hai, isliye paise ginne ke liye event ki value padhein. Cursor tabhi aage badhta hai jab aap commit karte hain, aur commit se pehle message dubara aa sakta hai.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Pehle socho: analytics billing ka offset use karega ya nahi.</p>
 <figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --group billing
 kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --group analytics --from-beginning
@@ -142,17 +152,17 @@ billing  orders  1          1               0    member-a</code></pre></figure>
 <p>Describe mein partition 0 offset 2 par hai aur lag 0 hai. Partition 1 offset 1 par hai. Dono <code>member-a</code> ke paas hain, kyunki doosra member chhoot chuka hai. Analytics is table mein nahi hai. Uska apna describe hoga.</p>
 <p>Khud try karo. Billing ke do members hain aur partitions bhi do. Kya dono members partition 0 padhte hain?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Nahi. Ek group mein ek partition ek member ka hota hai. Member A partition 0 leta hai aur member B partition 1. Dono ek hi message nahi likhte. Analytics ko wahi messages chahiye hon to woh alag group hai.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Do groups ko ek hi kaam ka do worker samajhna.</li><li>Sochna ki analytics billing ka offset inherit karta hai.</li><li>Rebalance ke baad duplicate se heran hona, jab commit se pehle member gira ho.</li><li>Ek partition ko do members ko de dena.</li><li><code>assign</code> aur <code>subscribe</code> ko ek hi cheez samajhna.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Group.</strong> <code>--group billing</code> partitions ko members mein baantta hai.</li><li><strong>Ek partition.</strong> Ek waqt par ek member use padhta hai.</li><li><strong>Doosra group.</strong> <code>analytics</code> apna offset rakhta hai aur log dubara padhta hai.</li><li><strong>Describe.</strong> Current offset aur lag dikhta hai.</li><li><strong>Rebalance.</strong> Bacha hua member chhuta hua partition le leta hai.</li></ul>
 <p>Agla chapter Delivery teen tarah hai, jahan commit pehle ho to message kho sakta hai aur process pehle ho to message dohra sakta hai.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Describe mein dono partitions <code>member-a</code> par kyun hain?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Doosra member group mein nahi hai. Rebalance ne partition 0 aur 1 bache hue member ko de diye. Lag 0 ka matlab woh end par hai. Analytics is group ki table mein nahi aata.</p></div></details>
 <ol start="2"><li>Billing aur analytics ek group kyun nahi hain?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Ek group kaam baantta hai. Analytics ko wahi events shuru se chahiye, billing ke offset se nahi. Alag group id alag offset rakhti hai. Ek group mein analytics billing ka tukda chheen leti.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Consumer group kya baantta hai?</summary><div class="qa__a prose"><p>Partitions. Ek group ke andar ek partition ek member padhta hai. Do members aur do partitions hon to har member ek leta hai. Dono ek hi message nahi likhte. Group committed offset rakhta hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Doosra group pehle wale se alag kyun hai?</summary><div class="qa__a prose"><p>group.id alag hai to offset alag hai. analytics billing ka offset nahi padhta. Woh topic dubara padh sakta hai, --from-beginning se ya apne offset se. Do groups do kaam hain. Ek group ke do members ek kaam ke workers hain.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Rebalance kab hota hai?</summary><div class="qa__a prose"><p>Jab member chhoot jaata hai ya naya member aata hai. Bacha hua member chhute hue partitions le leta hai. Thodi der padhna ruk sakta hai. Commit se pehle girne par wahi message phir aa sakta hai. Isliye kaam doosri baar safe hona chahiye.</p></div></details>
@@ -168,23 +178,23 @@ billing  orders  1          1               0    member-a</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=kafka">kafka</a> <a class="tag" href="../../../search/?tag=consumer-group">consumer-group</a> <a class="tag" href="../../../search/?tag=rebalance">rebalance</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-one-group-splits-the-work">One group splits the work</a></li><li><a href="#en-a-second-group-reads-again">A second group reads again</a></li><li><a href="#en-rebalance">Rebalance</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Two machines can split billing work so they never process the same event twice, while analytics still needs to read those exact same events independently. Inside a single consumer group, each partition belongs to one member at a time, preventing duplicate writes. A second group maintains its own offset and can read the topic from the beginning. Interviewers frequently ask about consumer group IDs and rebalancing, and in production you will see separate group names like <code>billing</code> and <code>analytics</code> reading from the same topic.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>A consumer group is a shared name used by a set of consumers to coordinate reading a topic. Within a group, partitions are divided among members so that each partition is read by only one member at a time, whereas a separate group reads the same topic using its own independent offset. When a member leaves or joins, a rebalance reassigns those partitions among the active members.</p>
 <p>For example, <code>--group billing</code> splits partitions <code>0</code> and <code>1</code> across two members, while <code>--group analytics</code> reads both partitions from its own offset.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-one-group-splits-the-work"><a href="#en-one-group-splits-the-work">One group splits the work</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-one-group-splits-the-work"><a href="#en-one-group-splits-the-work" tabindex="-1">One group splits the work</a></h3>
 <p>Running <code>kafka-console-consumer.sh --group billing</code> registers a consumer in that group. With two members and two partitions, each member takes one slice: Member A reads partition 0 and Member B reads partition 1. Because a partition is never shared within the same group, they do not process the same message twice. The group tracks a committed offset, so if a member restarts and rejoins, it resumes from that committed offset rather than from the beginning unless you explicitly reset it.</p>
 <p>Running <code>kafka-consumer-groups.sh --describe --group billing</code> shows which member owns each partition along with its current offset and lag. Lag measures how far behind the end of the log a consumer sits—a lag of <code>0</code> means the member is completely caught up.</p>
-<h3 id="en-a-second-group-reads-again"><a href="#en-a-second-group-reads-again">A second group reads again</a></h3>
+<h3 id="en-a-second-group-reads-again"><a href="#en-a-second-group-reads-again" tabindex="-1">A second group reads again</a></h3>
 <p><code>analytics</code> is a separate group ID, so it does not inherit <code>billing</code>'s offset and can read both partitions with <code>--from-beginning</code> or from its own saved offset. Two groups represent two independent jobs rather than two workers sharing one job: billing updates payments while analytics builds reports, and both need to see <code>created</code>. By contrast, adding a second member inside <code>billing</code> will not let it read a partition already owned by another <code>billing</code> member.</p>
-<h3 id="en-rebalance"><a href="#en-rebalance">Rebalance</a></h3>
+<h3 id="en-rebalance"><a href="#en-rebalance" tabindex="-1">Rebalance</a></h3>
 <p>When a member leaves, the group redistributes its partitions—if two partitions remain and only one member is left, that member takes over both. Reading can pause briefly during this transition, and partitions split again when a new member joins, so your processing logic must be safe to run twice. After a rebalance, the same message can be delivered again if the previous member crashed before committing its offset—which brings us to commit ordering in the next chapter.</p>
-<table><thead><tr><th></th><th>One group</th><th>Second group</th></tr></thead><tbody><tr><td>What it is</td><td>Partitions split across members</td><td>Its own offset, the same topic</td></tr><tr><td>Syntax</td><td><code>--group billing</code></td><td><code>--group analytics</code></td></tr><tr><td>When to use</td><td>Scale one job</td><td>A second job, read again</td></tr><tr><td>Speed or memory</td><td>One partition, one member</td><td>The whole log again</td></tr><tr><td>Common pitfall</td><td>Two members on one partition</td><td>Assuming the other group's offset</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">One group</th><th scope="col">Second group</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>Partitions split across members</td><td>Its own offset, the same topic</td></tr><tr><th scope="row">Syntax</th><td><code>--group billing</code></td><td><code>--group analytics</code></td></tr><tr><th scope="row">When to use</th><td>Scale one job</td><td>A second job, read again</td></tr><tr><th scope="row">Speed or memory</th><td>One partition, one member</td><td>The whole log again</td></tr><tr><th scope="row">Common pitfall</th><td>Two members on one partition</td><td>Assuming the other group's offset</td></tr></tbody></table></div>
 <p>Which one should you pick? Workers sharing one job belong in the same group, while a separate job gets a new group.</p>
 <p>Keep your group ID stable rather than renaming <code>billing</code> to <code>billing-2</code> every day, which resets offsets to the start and can replay old payments. Create a new group intentionally only for a distinct job like <code>analytics</code>, and never run more consumers than partitions—a third member on a two-partition topic sits idle while still triggering rebalances. Monitor lag on a dashboard: growing lag points to a slow or dead member, whereas a lag of <code>0</code> paired with late business data points to the producer or clock rather than the consumer. Remember that <code>CURRENT-OFFSET</code> in <code>describe</code> is a log cursor, not a business total—offset <code>2</code> means two messages were committed, not a balance of <code>2</code>, so always read the event payload when counting money. The cursor advances only on commit, and until that commit completes, a message can be redelivered, which we cover next.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>Guess first: does analytics use billing's offset?</p>
 <figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --group billing
 kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --group analytics --from-beginning
@@ -199,17 +209,17 @@ billing  orders  1          1               0    member-a</code></pre></figure>
 <p>In the describe output, partition 0 is at offset 2 and lag is 0. Partition 1 is at offset 1. Both belong to <code>member-a</code>, because the second member has left. Analytics is not in this table. It has its own describe.</p>
 <p>Try it yourself. Billing has two members and two partitions. Do both members read partition 0?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>No. Inside one group a partition belongs to one member. Member A takes partition 0 and member B takes partition 1. They do not both write the same message. If analytics needs those messages, it is a different group.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Treating two groups as two workers of one job.</li><li>Thinking analytics inherits billing's offset.</li><li>Being surprised by a duplicate after a rebalance, when the member died before the commit.</li><li>Giving one partition to two members.</li><li>Treating <code>assign</code> and <code>subscribe</code> as the same call.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Group.</strong> <code>--group billing</code> splits partitions across members.</li><li><strong>One partition.</strong> One member reads it at a time.</li><li><strong>Second group.</strong> <code>analytics</code> keeps its own offset and reads the log again.</li><li><strong>Describe.</strong> You see the current offset and the lag.</li><li><strong>Rebalance.</strong> The remaining member takes the partition that was left.</li></ul>
 <p>The next chapter is Three kinds of delivery, where a commit first can lose a message and processing first can repeat a message.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why are both partitions on <code>member-a</code> in the describe output?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The second member is not in the group. A rebalance gave partition 0 and 1 to the remaining member. Lag 0 means that member is at the end. Analytics does not appear in this group's table.</p></div></details>
 <ol start="2"><li>Why are billing and analytics not one group?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>One group splits one job. Analytics needs the same events from the start, not from billing's offset. A different group id keeps a different offset. Inside one group, analytics would take billing's slice instead of reading beside it.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What does a consumer group split?</summary><div class="qa__a prose"><p>Partitions. Inside one group, one member reads a partition. With two members and two partitions, each member takes one. They do not both write the same message. The group keeps a committed offset.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why is a second group different from the first?</summary><div class="qa__a prose"><p>A different group.id means a different offset. analytics does not read billing's offset. It can read the topic again, from --from-beginning or from its own offset. Two groups are two jobs. Two members of one group are workers of one job.</p></div></details>
 <details class="note qa" id="en-q3"><summary>When does a rebalance happen?</summary><div class="qa__a prose"><p>When a member leaves or a new member joins. The remaining member takes the partitions that were left. Reading can pause for a short time. If a member dies before the commit, the same message can arrive again. So the work should be safe to run twice.</p></div></details>
@@ -241,6 +251,6 @@ billing  orders  1          1               0    member-a</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

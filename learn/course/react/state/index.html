@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="State — React" data-title-en="State — React" data-desc-hi="Hook use se shuru hone wala function hai. useState value aur setter deta hai. React setter ke baad render dobara chalati hai. Order of hooks top level pe rehta hai." data-desc-en="A hook is a function whose name starts with use. useState gives a value and a setter. React runs the render again after the setter. Hook order stays at the top level." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="State — React" data-title-en="State — React" data-desc-hi="Hook use se shuru hone wala function hai. useState value aur setter deta hai. React setter ke baad render dobara chalati hai. Order of hooks top level pe rehta hai." data-desc-en="A hook is a function whose name starts with use. useState gives a value and a setter. React runs the render again after the setter. Hook order stays at the top level." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>State — React</title>
   <meta name="description" content="Hook use se shuru hone wala function hai. useState value aur setter deta hai. React setter ke baad render dobara chalati hai. Order of hooks top level pe rehta hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/react/state/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="State — React">
   <meta property="og:description" content="Hook use se shuru hone wala function hai. useState value aur setter deta hai. React setter ke baad render dobara chalati hai. Order of hooks top level pe rehta hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/react/state/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="State — React">
   <meta name="twitter:description" content="Hook use se shuru hone wala function hai. useState value aur setter deta hai. React setter ke baad render dobara chalati hai. Order of hooks top level pe rehta hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"State — React","description":"Hook use se shuru hone wala function hai. useState value aur setter deta hai. React setter ke baad render dobara chalati hai. Order of hooks top level pe rehta hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/react/state/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">Frontend</p><ol class="chapter-nav"><li><span class="soon"><span class="nav-title">HTML &amp; CSS from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">JavaScript from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">TypeScript</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">React</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Next.js</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Frontend System Design</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Web Accessibility &amp; Browser Internals</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="react/state">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">State</span><span class="lang-en">State</span></h1>
       <div class="lang-hi">
@@ -111,15 +121,15 @@
         <li>16 min read</li>
         <li><a class="tag" href="../../../search/?tag=react">react</a> <a class="tag" href="../../../search/?tag=state">state</a> <a class="tag" href="../../../search/?tag=useState">useState</a> <a class="tag" href="../../../search/?tag=hook">hook</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-hook">1. Hook</a><ol><li><a href="#hi-11-naam-use-se">1.1 Naam use se</a></li><li><a href="#hi-12-value-aur-setter">1.2 Value aur setter</a></li></ol></li><li><a href="#hi-2-do-values">2. Do values</a><ol><li><a href="#hi-21-alag-slots">2.1 Alag slots</a></li><li><a href="#hi-22-function-setter">2.2 Function setter</a></li></ol></li><li><a href="#hi-3-props-aur-state">3. Props aur state</a><ol><li><a href="#hi-31-kaun-yaad-rakhta-hai">3.1 Kaun yaad rakhta hai</a></li><li><a href="#hi-32-pehli-value">3.2 Pehli value</a></li></ol></li><li><a href="#hi-4-screen-update">4. Screen update</a><ol><li><a href="#hi-41-naya-render">4.1 Naya render</a></li><li><a href="#hi-42-model-ki-seema">4.2 Model ki seema</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-hook">1. Hook</a><ol><li><a href="#hi-11-naam-use-se">1.1 Naam use se</a></li><li><a href="#hi-12-value-aur-setter">1.2 Value aur setter</a></li></ol></li><li><a href="#hi-2-do-values">2. Do values</a><ol><li><a href="#hi-21-alag-slots">2.1 Alag slots</a></li><li><a href="#hi-22-function-setter">2.2 Function setter</a></li></ol></li><li><a href="#hi-3-props-aur-state">3. Props aur state</a><ol><li><a href="#hi-31-kaun-yaad-rakhta-hai">3.1 Kaun yaad rakhta hai</a></li><li><a href="#hi-32-pehli-value">3.2 Pehli value</a></li></ol></li><li><a href="#hi-4-screen-update">4. Screen update</a><ol><li><a href="#hi-41-naya-render">4.1 Naya render</a></li><li><a href="#hi-42-model-ki-seema">4.2 Model ki seema</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>Hook ek aisa function hai jiska naam <code>use</code> se shuru hota hai. Yeh component ko renders ke beech koi value yaad rakhne ya render ke bahar kisi cheez se judne deta hai, aur React in hooks ke call order par bharosa karta hai. Zomato quantity control <code>useState</code> hook use karta hai taaki count ek render se agle render tak bana rahe; hamara sample <code>1</code>, phir <code>2</code>, phir <code>3</code> print karta hai, jo us getter-aur-setter pair ko model karta hai. Hooks ko hamesha component ke top level par call karo, kisi <code>if</code> ke andar nahi, kyunki call order hi React ki memory hai. Hooks ko aam helper functions se alag samjho.</p>
 <p>Kabhi <code>useState</code> ko ek aam variable ki tarah mat samjho jise aap <code>qty = 2</code> assign kar doge aur screen update ho jayegi. Local variable assignment function return hote hi gayab ho jaati hai; sirf setter (<code>setQty</code>) call karne se hi React nayi value yaad rakhta hai aur dubara render karta hai.</p>
-<h2 id="hi-1-hook"><a href="#hi-1-hook">1. Hook</a></h2>
-<h3 id="hi-11-naam-use-se"><a href="#hi-11-naam-use-se">1.1 Naam use se</a></h3>
+<h2 id="hi-1-hook"><a href="#hi-1-hook" tabindex="-1">1. Hook</a></h2>
+<h3 id="hi-11-naam-use-se"><a href="#hi-11-naam-use-se" tabindex="-1">1.1 Naam use se</a></h3>
 <p>React hook data ko ek internal list mein hook calls ke order mein rakhta hai, isliye pehla <code>useState</code> hamesha pehle slot par hi rehta hai. Jo Zomato card quantity ke liye hamesha pehle <code>useState</code> call karta hai, woh us slot par count ka bharosa kar sakta hai. Agar hook ko <code>if</code> ke andar daal diya jaye, to list khisak jaati hai aur baad wale hooks galat slots padh lete hain. Isliye hooks ko hamesha top level par, har render mein bilkul same order mein call karo.</p>
 <p>Quantity text chhupa hone par <code>useState</code> ko skip mat karo, warna baad wala hook quantity ke slot mein aa jayega. Kyunki React hooks ko naam se nahi balki position se pehchanta hai, hook ko har render par call karo aur uski value se tay karo ki kya dikhana hai.</p>
-<h3 id="hi-12-value-aur-setter"><a href="#hi-12-value-aur-setter">1.2 Value aur setter</a></h3>
+<h3 id="hi-12-value-aur-setter"><a href="#hi-12-value-aur-setter" tabindex="-1">1.2 Value aur setter</a></h3>
 <p><code>useState</code> ek pair return karta hai: current value aur ek setter function. Setter call karne se React agli value store karta hai aur naya render schedule karta hai. Hamara Zomato sample <code>1</code>, phir <code>setQty(2)</code> ke baad <code>2</code>, aur updater function ke baad <code>3</code> print karta hai. Yeh Node model pair dikhane ke liye ek box object use karta hai, jabki asli React component function ko dubara chalata hai—isliye <code>concept-model</code> comment box aur React ke renderer ka farq batata hai.</p>
 <p><code>setQty</code> call karne ki bajaye <code>qty</code> ko seedha assign mat karo. Local variable ko assign karne se sirf is render ki binding badalti hai aur koi re-render schedule nahi hota, jisse Zomato plus button screen par purani quantity par hi atka rehta hai. Hamesha setter ko agli value ya pichhli value par chalne wala function pass karo.</p>
 <p>Yeh file ek concept model hai, asli React ya Next runtime nahi. useState value aur setter ka pair deta hai. Asli React render dobara chalata hai, yeh model sirf pair dikhata hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.</p>
@@ -144,8 +154,8 @@ console.log(getQty());</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
 3</code></pre></figure>
-<h2 id="hi-2-do-values"><a href="#hi-2-do-values">2. Do values</a></h2>
-<h3 id="hi-21-alag-slots"><a href="#hi-21-alag-slots">2.1 Alag slots</a></h3>
+<h2 id="hi-2-do-values"><a href="#hi-2-do-values" tabindex="-1">2. Do values</a></h2>
+<h3 id="hi-21-alag-slots"><a href="#hi-21-alag-slots" tabindex="-1">2.1 Alag slots</a></h3>
 <p>Do <code>useState</code> calls do alag slots banate hain, isliye ek ko update karne se doosra overwrite nahi hota. Zomato sample <code>2:mild</code> aur phir <code>2:hot</code> print karta hai, yani <code>qty</code> <code>2</code> hi raha aur <code>spice</code> badal gaya. Jab fields hamesha saath badlen to unhe ek object mein rakhna theek hai, lekin jab woh alag-alag badlen to alag hooks rakhna zyada saaf rehta hai.</p>
 <p>Single state object ko <code>setOrder({ qty: 2 })</code> se update karne se bacho, kyunki React ka <code>useState</code> setter state value ko merge karne ke bajaye poora replace kar deta hai. Jo bhi field aap chhod doge—jaise <code>spice</code>—woh gayab ho jayegi, jab tak aap function setter ke andar pichhle object ko spread na karo ya do alag hooks na use karo.</p>
 <p>Yeh file ek concept model hai, asli React ya Next runtime nahi. Do state values alag hain, ek ko badalne se doosra nahi badalta. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.</p>
@@ -167,24 +177,24 @@ console.log(qtyState.get() + &quot;:&quot; + spice.get());</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2:mild
 2:hot</code></pre></figure>
-<h3 id="hi-22-function-setter"><a href="#hi-22-function-setter">2.2 Function setter</a></h3>
+<h3 id="hi-22-function-setter"><a href="#hi-22-function-setter" tabindex="-1">2.2 Function setter</a></h3>
 <p>Jab aap setter ko ek updater function dete ho, to React use latest queued state ke saath call karta hai aur uski return value ko agli state banata hai. Hamara quantity sample <code>setQty((n) =&gt; n + 1)</code> se <code>2</code> se <code>3</code> par jaata hai, jisse purane <code>n</code> ka stale closure nahi banta. Ek simple click mein <code>setQty(qty + 1)</code> chal sakta hai, lekin jab bhi agli value pichhli value par depend kare to updater function use karna hi safe aadat hai.</p>
 <p>Tez double-clicks par dhyan rakho jahan dono handlers render ke waqt dekhi gayi ek hi <code>qty</code> se calculate karte hain, jisse do clicks ke baad bhi sirf <code>1</code> judta hai. <code>n =&gt; n + 1</code> pass karne se har update latest value padhta hai aur Zomato stepper double tap par peeche nahi rehta.</p>
-<h2 id="hi-3-props-aur-state"><a href="#hi-3-props-aur-state">3. Props aur state</a></h2>
-<h3 id="hi-31-kaun-yaad-rakhta-hai"><a href="#hi-31-kaun-yaad-rakhta-hai">3.1 Kaun yaad rakhta hai</a></h3>
+<h2 id="hi-3-props-aur-state"><a href="#hi-3-props-aur-state" tabindex="-1">3. Props aur state</a></h2>
+<h3 id="hi-31-kaun-yaad-rakhta-hai"><a href="#hi-31-kaun-yaad-rakhta-hai" tabindex="-1">3.1 Kaun yaad rakhta hai</a></h3>
 <p>Is render ke liye <code>props</code> parent ke hote hain, jabki <code>state</code> renders ke paar is component ki apni hoti hai. Zomato dish ka naam menu se prop ke roop mein aata hai, jabki guest jo quantity chunta hai woh local state hai. Agar parent ke naya dish bhejne par value reset honi chahiye, to use <code>props</code> ya naye <code>key</code> se handle karo, stale state se nahi. Jab parent ko bhi quantity own karni ho, to state ko upar lift kiya jaata hai (jo aage ke chapter mein hai).</p>
 <p>Pehle render par <code>dishName</code> jaise prop ko state mein copy karke yeh expect mat karo ki parent ke dish badalne par woh apne aap update hoga. State sirf ek baar initialise hoti hai; bahar se aane wale facts ko seedha <code>props</code> se render karo aur state sirf un cheezon ke liye rakho jinhe yeh component badalta hai.</p>
-<h3 id="hi-32-pehli-value"><a href="#hi-32-pehli-value">3.2 Pehli value</a></h3>
+<h3 id="hi-32-pehli-value"><a href="#hi-32-pehli-value" tabindex="-1">3.2 Pehli value</a></h3>
 <p><code>useState</code> ko diya gaya argument initial state hota hai: React use sirf pehle render par slot banate waqt use karta hai, har render par reset ki tarah nahi. <code>1</code> se shuru hui Zomato quantity plus clicks ke baad <code>3</code> par rehti hai, bhale hi code mein ab bhi <code>useState(1)</code> likha ho. Agar initial value nikalne mein mehenga kaam ho, to <code>useState(() =&gt; expensive())</code> ki tarah function pass karo taaki React use sirf ek baar call kare.</p>
 <p><code>useState(props.qty)</code> likh kar yeh mat maano ki woh parent updates se live juda rahega. Agar parent quantity ka maalik hai, to use state mein copy mat karo—use prop aur change callback ke roop mein lo.</p>
-<h2 id="hi-4-screen-update"><a href="#hi-4-screen-update">4. Screen update</a></h2>
-<h3 id="hi-41-naya-render"><a href="#hi-41-naya-render">4.1 Naya render</a></h3>
+<h2 id="hi-4-screen-update"><a href="#hi-4-screen-update" tabindex="-1">4. Screen update</a></h2>
+<h3 id="hi-41-naya-render"><a href="#hi-41-naya-render" tabindex="-1">4.1 Naya render</a></h3>
 <p>Setter call karne ke baad React component ko dubara render karta hai taaki returned UI description nayi value dikhaye. Aap number ko khud DOM mein nahi daalte; aap bas agli render ki description mein use return karte ho. Hamara Node model bina component body dubara chalaye ek box update karta hai, isliye is seema ko dhyan mein rakho.</p>
 <p>Component ke render body ke andar bina condition ke kabhi state setter call mat karo. Render ke dauran <code>setState</code> call karne se turant agla render schedule ho jaata hai aur infinite loop ban jaata hai. Setters ko hamesha event handlers (agla chapter) ya external data sync karte waqt effects se call karo—Zomato plus button ka <code>onClick</code> <code>setQty</code> ke liye sahi jagah hai.</p>
-<h3 id="hi-42-model-ki-seema"><a href="#hi-42-model-ki-seema">4.2 Model ki seema</a></h3>
+<h3 id="hi-42-model-ki-seema"><a href="#hi-42-model-ki-seema" tabindex="-1">4.2 Model ki seema</a></h3>
 <p>Yeh Node stand-in <code>[value, setter]</code> pair aur updates dikhata hai, bina React ki hook list, batching ya re-rendering implement kiye. Aap bina browser ke bhi <code>QtyState.js</code> se <code>1</code>, <code>2</code>, <code>3</code> ka flow samajh sakte ho, bas real app code likhne se pehle <code>concept-model</code> comment zaroor padho.</p>
 <p>Sample ke <code>box</code> ko har dish card ke beech share hone wala global store mat samjho. Asli React mein har component instance ke apne alag hook slots hote hain, isliye do Zomato cards ek module-level number share karne ki bajaye apni-apni alag quantities rakhte hain.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -196,9 +206,9 @@ console.log(qtyState.get() + &quot;:&quot; + spice.get());</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A hook is a function whose name starts with use." aria-label="Play: A hook is a function whose name starts with use.">🔊</button><span class="speak__say">A hook is a function whose name starts with use.</span><span class="speak__gloss">React in calls ka order yaad rakhti hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="useState gives me the value and a setter." aria-label="Play: useState gives me the value and a setter.">🔊</button><span class="speak__say">useState gives me the value and a setter.</span><span class="speak__gloss">Assignment agla render nahi mangti.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I call hooks at the top level, in the same order." aria-label="Play: I call hooks at the top level, in the same order.">🔊</button><span class="speak__say">I call hooks at the top level, in the same order.</span><span class="speak__gloss">if ke andar hook slot ko khiska deta hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Two useState calls are two slots." aria-label="Play: Two useState calls are two slots.">🔊</button><span class="speak__say">Two useState calls are two slots.</span><span class="speak__gloss">Quantity badalne se spice nahi badalti.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="If the next value depends on the previous one, I pass a function." aria-label="Play: If the next value depends on the previous one, I pass a function.">🔊</button><span class="speak__say">If the next value depends on the previous one, I pass a function.</span><span class="speak__gloss">Tez clicks purani copy padh sakte hain.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Props come from the parent. State is what this component remembers." aria-label="Play: Props come from the parent. State is what this component remembers.">🔊</button><span class="speak__say">Props come from the parent. State is what this component remembers.</span><span class="speak__gloss">Naam prop hai, quantity state hai.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Hook.</strong> Hook order woh idea hai jiska naam pehle lena chahiye. React hook data ko ek list mein rakhti hai jo hook calls ke order pe chalti hai, isliye pehla useState hamesha wahi slot hota hai. Jo Zomato card quantity ke liye useState hamesha pehle call kare, woh us slot pe count ka bharosa kar sakta hai. Agar hook if ke andar chala jaye, list khisak jaati hai aur agla hook galat slot padhta hai. Isliye rule seedha hai: hooks ko top level pe call karo, har render, same order mein. Details effects chapter mein aage hain. Bolte waqt call order ko memory slot se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>2. Do values.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki Two hooks kya hai. Do useState calls do slots hain. Ek ko update karna doosre ko rewrite nahi karta. Zomato sample 2:mild aur phir 2:hot print karta hai, quantity 2 rahi aur spice badli. Agar dono numbers saath badlen, to aapne unhe ek object mein rakha aur poora object replace kiya. Ek object theek hai jab fields hamesha saath badlen. Alag hooks tab saaf hain jab woh saath na badlen. Bolte waqt quantity ko spice se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>3. Props aur state.</strong> Ownership woh idea hai jiska naam pehle lena chahiye. Props is render ke liye parent ke hain. State is component ka hai, renders ke paar. Zomato dish ka naam menu se prop ho sakta hai, jabki guest jo quantity chune woh state hai. Agar value har naye dish pe reset honi chahiye, to woh prop ya key better ho sakti hai, bhooli hui state nahi. Lifting state, baad ka chapter, tab hota hai jab parent ko bhi quantity rakhni ho. Bolte waqt props ko state se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>4. Screen update.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki Re-render kya hai. setState ke baad React component ko dubara render karti hai taaki description nayi value use kare. Zomato quantity label is render ka number dikhati hai. Agli render woh number dikhati hai jo setter ne rakha. Node model box update karta hai bina component body dubara chalaye. Ise zor se bolo taaki limit saaf rahe. Aap number ko khud DOM mein nahi dhakelte. Aap use agli render ki description mein return karte ho. Bolte waqt setter ko agli description se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>5. Edge.</strong> Hook ko if ke andar nahi bulana chahiye.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Hook kya hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Hook ek function hai jiska naam use se shuru hota hai, aur woh component ko value yaad rakhne ya bahar se judne deta hai.</p>
 <ol><li>useState ek hook hai.</li><li>React in calls ka order yaad rakhti hai.</li><li>Poora rules of hooks effects wale chapter mein hai.</li></ol>
@@ -223,9 +233,9 @@ console.log(qtyState.get() + &quot;:&quot; + spice.get());</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Initial value pehli call pe set hoti hai, baad ki renders purani state rakhte hain.</p>
 <ol><li>Pehli print 1 initial hai.</li><li>Setter ke baad 2 rehta hai.</li><li>Model yeh box se dikhata hai, React apni list se.</li></ol>
 <p><strong>Edges:</strong> Initial expression har render pe chal sakti hai, value phir bhi pehli rehti hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Aaj ek chhoti file khud likho aur chalao. Ek chhota useState model likho jo 1 se shuru ho, 2 set kare, phir ek se badhe, aur teen lines print kare. Output ko chapter ke sample se milao. Agar line alag aaye to pehle check dekho, phir value. Yeh Zomato ka interview task nahi hai, sirf aapki practice hai, isliye koi private number guess mat karo.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>use se shuru hone wale function ko kya kehte hain?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Hook ek function hai jiska naam use se shuru hota hai, aur woh component ko value yaad rakhne ya bahar se judne deta hai. useState ek hook hai. Zomato jaisa chhota scene yeh point pakad leta hai. React in calls ka order yaad rakhti hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Hook ko if ke andar nahi bulana chahiye. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Poora rules of hooks effects wale chapter mein hai. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab naam use se shuru ho, use top level pe rakho.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Value aur setter ka pair kyun hota hai?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. useState current value aur ek setter return karta hai, sample 1 phir 2 phir 3 print karta hai. Pehli print initial 1 hai. Zomato jaisa chhota scene yeh point pakad leta hai. setQty(2) value ko 2 karta hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
@@ -249,14 +259,14 @@ console.log(qtyState.get() + &quot;:&quot; + spice.get());</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=react">react</a> <a class="tag" href="../../../search/?tag=state">state</a> <a class="tag" href="../../../search/?tag=useState">useState</a> <a class="tag" href="../../../search/?tag=hook">hook</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-hook">1. A hook</a><ol><li><a href="#en-11-a-name-that-starts-with-use">1.1 A name that starts with use</a></li><li><a href="#en-12-value-and-setter">1.2 Value and setter</a></li></ol></li><li><a href="#en-2-two-values">2. Two values</a><ol><li><a href="#en-21-separate-slots">2.1 Separate slots</a></li><li><a href="#en-22-a-function-setter">2.2 A function setter</a></li></ol></li><li><a href="#en-3-props-and-state">3. Props and state</a><ol><li><a href="#en-31-who-remembers">3.1 Who remembers</a></li><li><a href="#en-32-the-first-value">3.2 The first value</a></li></ol></li><li><a href="#en-4-the-screen-update">4. The screen update</a><ol><li><a href="#en-41-a-new-render">4.1 A new render</a></li><li><a href="#en-42-limit-of-the-model">4.2 Limit of the model</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>A hook is a function whose name starts with <code>use</code>. It lets a component remember a value across renders or connect to something outside render, and React relies on the exact call order of these hooks. A Zomato quantity control uses <code>useState</code> so the count survives from one render to the next; our sample prints <code>1</code>, then <code>2</code>, then <code>3</code>, modelling that getter-and-setter pair. Always call hooks at the top level of your component, never inside an <code>if</code>, because React uses call order as its memory. Keep hooks distinct from ordinary helper functions.</p>
 <p>Never treat <code>useState</code> like a plain variable you can reassign with <code>qty = 2</code> and expect the screen to update. A local variable assignment disappears as soon as the function returns; only calling the setter (<code>setQty</code>) asks React to remember the new value and render again.</p>
-<h2 id="en-1-a-hook"><a href="#en-1-a-hook">1. A hook</a></h2>
-<h3 id="en-11-a-name-that-starts-with-use"><a href="#en-11-a-name-that-starts-with-use">1.1 A name that starts with use</a></h3>
+<h2 id="en-1-a-hook"><a href="#en-1-a-hook" tabindex="-1">1. A hook</a></h2>
+<h3 id="en-11-a-name-that-starts-with-use"><a href="#en-11-a-name-that-starts-with-use" tabindex="-1">1.1 A name that starts with use</a></h3>
 <p>React stores hook data in an internal list ordered by hook calls, so the first <code>useState</code> always maps to the first slot. A Zomato card that always calls <code>useState</code> for quantity first can rely on that slot holding the count. If a hook is placed inside an <code>if</code>, the list shifts and subsequent hooks read the wrong slots. Always call hooks at the top level, in the exact same order on every render.</p>
 <p>Do not skip calling <code>useState</code> when the quantity text is hidden, or a later hook will slide into the quantity slot. Because React identifies hooks by position rather than by name, call the hook unconditionally every render and use its value to decide what to display.</p>
-<h3 id="en-12-value-and-setter"><a href="#en-12-value-and-setter">1.2 Value and setter</a></h3>
+<h3 id="en-12-value-and-setter"><a href="#en-12-value-and-setter" tabindex="-1">1.2 Value and setter</a></h3>
 <p><code>useState</code> returns a pair: the current value and a setter function. Calling the setter tells React to store the next value and schedule a re-render. Our Zomato sample prints <code>1</code>, then <code>2</code> after <code>setQty(2)</code>, and then <code>3</code> after the updater function. The Node model uses a box object so you can observe the pair, whereas real React also re-runs the component function—which is why the <code>concept-model</code> comment marks the difference between the box and React's renderer.</p>
 <p>Never update <code>qty</code> by direct assignment instead of calling <code>setQty</code>. Assigning a local variable only changes this render's binding and never schedules a re-render, leaving a Zomato plus button stuck on the old quantity. Always call the setter with the next value or with a function of the previous value.</p>
 <p>This file is a concept model, not the real React or Next runtime. useState gives a value and a setter. Real React runs the render again. This model only shows the pair. Read the print as a stand-in for the screen, because CI does not start the framework.</p>
@@ -281,8 +291,8 @@ console.log(getQty());</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
 3</code></pre></figure>
-<h2 id="en-2-two-values"><a href="#en-2-two-values">2. Two values</a></h2>
-<h3 id="en-21-separate-slots"><a href="#en-21-separate-slots">2.1 Separate slots</a></h3>
+<h2 id="en-2-two-values"><a href="#en-2-two-values" tabindex="-1">2. Two values</a></h2>
+<h3 id="en-21-separate-slots"><a href="#en-21-separate-slots" tabindex="-1">2.1 Separate slots</a></h3>
 <p>Two <code>useState</code> calls create two independent slots, so updating one does not overwrite the other. The Zomato sample prints <code>2:mild</code> and then <code>2:hot</code>, showing that <code>qty</code> stayed <code>2</code> while <code>spice</code> changed. Storing fields in a single object works fine when they always change together, whereas separate hooks are cleaner when they update independently. Keep <code>qty</code> and <code>spice</code> conceptually separate when they change on different user actions.</p>
 <p>Avoid updating a single state object with <code>setOrder({ qty: 2 })</code>, because React's <code>useState</code> setter replaces the state value rather than merging fields. Any field you omit—like <code>spice</code>—simply disappears unless you spread the previous object inside a function setter or split them into two separate hooks.</p>
 <p>This file is a concept model, not the real React or Next runtime. Two state values are separate, and changing one does not change the other. Read the print as a stand-in for the screen, because CI does not start the framework.</p>
@@ -304,24 +314,24 @@ console.log(qtyState.get() + &quot;:&quot; + spice.get());</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2:mild
 2:hot</code></pre></figure>
-<h3 id="en-22-a-function-setter"><a href="#en-22-a-function-setter">2.2 A function setter</a></h3>
+<h3 id="en-22-a-function-setter"><a href="#en-22-a-function-setter" tabindex="-1">2.2 A function setter</a></h3>
 <p>When you pass an updater function to the setter, React calls it with the latest queued state and uses its return value as the next state. Our quantity sample moves from <code>2</code> to <code>3</code> via <code>setQty((n) =&gt; n + 1)</code>, avoiding any stale closure over an old <code>n</code>. While <code>setQty(qty + 1)</code> works for a single click, the updater function is the safe habit whenever the next value depends on the previous one.</p>
 <p>Watch out for rapid double-clicks where two handlers both compute from the same <code>qty</code> captured during render, causing two clicks to add only <code>1</code>. Passing <code>n =&gt; n + 1</code> ensures each update reads the latest value so a Zomato stepper never lags behind after a quick double tap.</p>
-<h2 id="en-3-props-and-state"><a href="#en-3-props-and-state">3. Props and state</a></h2>
-<h3 id="en-31-who-remembers"><a href="#en-31-who-remembers">3.1 Who remembers</a></h3>
+<h2 id="en-3-props-and-state"><a href="#en-3-props-and-state" tabindex="-1">3. Props and state</a></h2>
+<h3 id="en-31-who-remembers"><a href="#en-31-who-remembers" tabindex="-1">3.1 Who remembers</a></h3>
 <p>Props are owned by the parent for the current render, whereas state is owned by the component itself across renders. A Zomato dish name comes from the menu as a prop, while the quantity a guest picks is local state. If a value needs to reset whenever the parent switches dishes, it belongs in props or under a new <code>key</code>, not in stale state. When the parent also needs to own the quantity, you lift state up (covered in a later chapter).</p>
 <p>Do not copy a prop like <code>dishName</code> into state on the first render and expect it to stay in sync when the parent switches dishes. State initialises only once; render incoming facts directly from <code>props</code> and reserve state for values this component actually changes.</p>
-<h3 id="en-32-the-first-value"><a href="#en-32-the-first-value">3.2 The first value</a></h3>
+<h3 id="en-32-the-first-value"><a href="#en-32-the-first-value" tabindex="-1">3.2 The first value</a></h3>
 <p>The argument passed to <code>useState</code> is the initial state: React uses it only when creating the slot on the first render, not as a reset on every render. A Zomato quantity starting at <code>1</code> stays at <code>3</code> after plus clicks even though the code still reads <code>useState(1)</code>. If you need an expensive computation for the initial value, pass a function like <code>useState(() =&gt; expensive())</code> so React calls it only once.</p>
 <p>Never write <code>useState(props.qty)</code> expecting it to act as a live binding to parent updates. If the parent owns the quantity, do not copy it into state—receive it as a prop along with a change callback instead.</p>
-<h2 id="en-4-the-screen-update"><a href="#en-4-the-screen-update">4. The screen update</a></h2>
-<h3 id="en-41-a-new-render"><a href="#en-41-a-new-render">4.1 A new render</a></h3>
+<h2 id="en-4-the-screen-update"><a href="#en-4-the-screen-update" tabindex="-1">4. The screen update</a></h2>
+<h3 id="en-41-a-new-render"><a href="#en-41-a-new-render" tabindex="-1">4.1 A new render</a></h3>
 <p>After calling the setter, React renders the component again so the returned UI description reflects the new value. You never push the updated number into the DOM yourself; you simply return it in the description on the next render. Our Node model updates a box without re-running a component body, so keep that limitation in mind.</p>
 <p>Never call a state setter unconditionally during the render body itself. Calling <code>setState</code> during render schedules another render immediately, creating an infinite loop. Always call setters from event handlers (the next chapter) or from effects when syncing with external data—a Zomato plus button's <code>onClick</code> is the right place for <code>setQty</code>.</p>
-<h3 id="en-42-limit-of-the-model"><a href="#en-42-limit-of-the-model">4.2 Limit of the model</a></h3>
+<h3 id="en-42-limit-of-the-model"><a href="#en-42-limit-of-the-model" tabindex="-1">4.2 Limit of the model</a></h3>
 <p>The Node stand-in shows the <code>[value, setter]</code> pair and updates, without implementing React's hook list, batching, or re-rendering. You can still follow <code>1</code>, <code>2</code>, <code>3</code> in <code>QtyState.js</code> without a browser, as long as you read the <code>concept-model</code> comment before writing real app code.</p>
 <p>Do not treat the sample's <code>box</code> as a global store shared across every dish card. In real React, each component instance has its own isolated hook slots, so two Zomato cards maintain two separate quantities rather than sharing one module-level number.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -333,9 +343,9 @@ console.log(qtyState.get() + &quot;:&quot; + spice.get());</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A hook is a function whose name starts with use." aria-label="Play: A hook is a function whose name starts with use.">🔊</button><span class="speak__say">A hook is a function whose name starts with use.</span><span class="speak__gloss">React remembers the order of these calls.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="useState gives me the value and a setter." aria-label="Play: useState gives me the value and a setter.">🔊</button><span class="speak__say">useState gives me the value and a setter.</span><span class="speak__gloss">Assignment does not ask for the next render.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I call hooks at the top level, in the same order." aria-label="Play: I call hooks at the top level, in the same order.">🔊</button><span class="speak__say">I call hooks at the top level, in the same order.</span><span class="speak__gloss">A hook inside an if shifts the slot.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Two useState calls are two slots." aria-label="Play: Two useState calls are two slots.">🔊</button><span class="speak__say">Two useState calls are two slots.</span><span class="speak__gloss">Changing quantity does not change spice.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="If the next value depends on the previous one, I pass a function." aria-label="Play: If the next value depends on the previous one, I pass a function.">🔊</button><span class="speak__say">If the next value depends on the previous one, I pass a function.</span><span class="speak__gloss">Fast clicks can read an old copy.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Props come from the parent. State is what this component remembers." aria-label="Play: Props come from the parent. State is what this component remembers.">🔊</button><span class="speak__say">Props come from the parent. State is what this component remembers.</span><span class="speak__gloss">The name is a prop. The quantity is state.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. A hook.</strong> Hook order is the idea to name first. React stores hook data in a list that follows the order of hook calls, so the first useState is always the same slot. A Zomato card that always calls useState for quantity first can trust that slot to be the count. If a hook moves inside an if, the list shifts and the next hook reads the wrong slot. That is why the rule is simple: call hooks at the top level, every render, in the same order. Details continue in the effects chapter. When you speak, keep the call order separate from the memory slot.</li><li><strong>2. Two values.</strong> One case you can retell is enough to show that you understand Two hooks. Two useState calls are two slots. Updating one does not rewrite the other. The Zomato sample prints 2:mild and then 2:hot, so quantity stayed 2 while spice changed. If both numbers changed together, you stored them in one object and replaced the whole object. One object is fine when the fields always change together. Separate hooks are clearer when they do not. When you speak, keep quantity separate from spice.</li><li><strong>3. Props and state.</strong> Ownership is the idea to name first. Props are owned by the parent for this render. State is owned by this component across renders. A Zomato dish name can be a prop from the menu, while the quantity the guest picks is state. If the value should reset whenever the parent passes a new dish, it might be better as a prop or a key, not as forgotten state. Lifting state, a later chapter, is what you do when a parent must own the quantity too. When you speak, keep props separate from state.</li><li><strong>4. The screen update.</strong> One case you can retell is enough to show that you understand Re-render. After setState, React renders the component again so the description uses the new value. A Zomato quantity label shows the number from this render. The next render shows the number the setter stored. The Node model updates a box without re-running a component body. Say that out loud so the limit is clear. You do not push the number into the DOM yourself. You return it in the description on the next render. When you speak, keep the setter separate from the next description.</li><li><strong>5. Edge.</strong> A hook should not be called inside an if.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>What is a hook?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A hook is a function whose name starts with use, and it lets a component remember a value or connect outside the render.</p>
 <ol><li>useState is a hook.</li><li>React remembers the order of these calls.</li><li>The full rules of hooks are in the effects chapter.</li></ol>
@@ -360,9 +370,9 @@ console.log(qtyState.get() + &quot;:&quot; + spice.get());</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The initial value is applied on the first call, and later renders keep the state you already have.</p>
 <ol><li>The first print of 1 is the initial value.</li><li>After the setter, 2 stays.</li><li>The model shows this with a box. React uses its own list.</li></ol>
 <p><strong>Edges:</strong> The initial expression can run on every render, and the value still stays the first one.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>Write one small file yourself today and run it. Write a small useState model that starts at 1, sets 2, then adds one, and prints three lines. Match your output with the sample in this chapter. If a line differs, look at the check first and the value second. This is not an interview task from Zomato. It is your practice, so do not invent a private number.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What do you call a function whose name starts with use?</summary><div class="qa__a prose"><p>The direct answer is this. A hook is a function whose name starts with use, and it lets a component remember a value or connect outside the render. useState is a hook. A small Zomato scene makes the point concrete. React remembers the order of these calls. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. A hook should not be called inside an if. It matters because a later review gets stuck on this part. The full rules of hooks are in the effects chapter. If that part is missing, the happy path still sounds fine and the review fails later. When a name starts with use, keep the call at the top level.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why is the return a pair of value and setter?</summary><div class="qa__a prose"><p>The direct answer is this. useState returns the current value and a setter, and the sample prints 1, then 2, then 3. The first print is the initial 1. A small Zomato scene makes the point concrete. setQty(2) sets the value to 2. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
@@ -393,6 +403,6 @@ console.log(qtyState.get() + &quot;:&quot; + spice.get());</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

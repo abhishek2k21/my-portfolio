@@ -17,7 +17,7 @@ You want the `Wallet` object itself to guard its own rules so invalid state can 
 
 **Encapsulation** is the practice of locking an object's data behind `private` fields and routing every read and write through controlled methods that enforce your rules.
 
-Making a field `private` means only code inside that exact class can touch it directly. (Access modifiers are covered in detail in ch26—just remember the name for now.) Constructors and mutator methods then act as gatekeepers, rejecting or clamping bad values before they ever reach the field.
+Making a field `private` means only code inside that exact class (and nested classes inside the same top-level class, called nestmates) can touch it directly. (Access modifiers are covered in detail in ch26—just remember the name for now.) Constructors and mutator methods then act as gatekeepers, rejecting or clamping bad values before they ever reach the field.
 
 ## How it works
 
@@ -38,7 +38,7 @@ void add(int rupees) {
 }
 ```
 
-Depending on what the caller needs, you can either ignore bad input silently (like `Wallet.add` returning early) or return a `boolean` (like `Subject.setMarks` returning `false`) so the caller knows the update was rejected. Also keep in mind that `private` is **class-scoped**, not file-scoped: even if `MessAccount` and `Wallet` sit in the same `.java` file, `MessAccount` cannot read or write `card.balance` directly.
+Depending on what the caller needs, you can either ignore bad input silently (like `Wallet.add` returning early) or return a `boolean` (like `Subject.setMarks` returning `false`) so the caller knows the update was rejected. Also keep in mind that `private` is **class-scoped** (shared only with nestmates—nested classes inside the same top-level class), not file-scoped: even if `MessAccount` and `Wallet` sit as separate top-level classes in the same `.java` file, `MessAccount` cannot read or write `card.balance` directly.
 
 ### Why getters stay safe with `int` and `String`, but not with `List`
 
@@ -140,7 +140,7 @@ false
 Meera 86
 ```
 
-`setMarks(86)` passes the range check and returns `true`, while `setMarks(140)` fails `incoming > 100`, returns `false`, and leaves `marks` at `86`.
+`setMarks(86)` passes the range check and returns `true`, while `setMarks(140)` fails `incoming > 100`, returns `false`, and leaves `marks` at `86`. Notice that `Subject(String name)` here accepts `null` (or blank) names because it does not validate `name` yet—in production code, guard string fields too (for example, checking `name == null || name.isBlank()`).
 
 Finally, `Wallet`'s constructor clamps a negative opening balance to `0`.
 
@@ -200,7 +200,8 @@ After `setMarks(86)` returns `true`, you call `setMarks(-1)` and then `line()`. 
 - Making fields `private` and then generating blind getters and setters with zero validation—that gives you boilerplate without protection.
 - Putting validation checks only in `main` or a controller instead of inside the class itself, leaving other callers free to write bad data.
 - Returning a mutable `List`, array, or `StringBuilder` directly from a getter, allowing callers to mutate internal state without going through your methods.
-- Assuming classes in the same `.java` file can access each other's `private` fields; `private` is strictly scoped to the declaring class.
+- Assuming separate top-level classes in the same `.java` file can access each other's `private` fields; `private` is scoped to the declaring class (and its nestmates—nested classes inside the same top-level class).
+- Validating numeric fields like `marks` while forgetting to validate `String` parameters, which allows `null` or blank names to slip in.
 
 ## Summary
 
@@ -208,7 +209,7 @@ After `setMarks(86)` returns `true`, you call `setMarks(-1)` and then `line()`. 
 - Enforce validation in both constructors and mutator methods so invalid state can never be stored.
 - `private` without validation is just boilerplate—the invariant check is what actually protects your data.
 - Returning primitives (`int`) or immutable types (`String`) from getters is safe; return defensive copies for mutable objects.
-- `private` restricts access to the declaring class alone, even if another class sits in the same `.java` file.
+- `private` restricts access to the declaring class (and its nestmates—nested classes inside the same top-level class), not separate top-level classes in the same `.java` file.
 
 ## Practice
 
@@ -235,7 +236,7 @@ No. `private` only hides the field; encapsulation means pairing `private` fields
 :::qa
 Can `main` access `card.balance` if `MessAccount` and `Wallet` are in the same `.java` file?
 ---
-No. `private` is scoped to the declaring class, not the `.java` file. `MessAccount` must use `card.getBalance()`.
+No. `private` is scoped to the declaring class (and its nestmates—nested classes inside the same top-level class), not separate top-level classes in the same `.java` file. `MessAccount` must use `card.getBalance()`.
 :::
 
 :::qa
@@ -250,7 +251,7 @@ Where should validation live—in the controller/`main` or inside the class?
 Inside the class (in constructors and mutators). Validating only at one call site leaves the object vulnerable whenever another caller constructs or updates it.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Encapsulation keeps fields `private` and exposes domain methods that enforce invariants on every state change, including inside constructors."
 - "Blindly generating public setters with no validation breaks encapsulation because invalid state can still enter the object."

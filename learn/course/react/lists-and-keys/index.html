@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Lists aur keys — React" data-title-en="Lists and keys — React" data-desc-hi="map har item ka element banata hai. key stable id honi chahiye, index nahi, jab list reorder ho. Random key state mita deti hai." data-desc-en="map builds an element for each item. The key should be a stable id, not the index, when the list reorders. A random key wipes state." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="Lists aur keys — React" data-title-en="Lists and keys — React" data-desc-hi="map har item ka element banata hai. key stable id honi chahiye, index nahi, jab list reorder ho. Random key state mita deti hai." data-desc-en="map builds an element for each item. The key should be a stable id, not the index, when the list reorders. A random key wipes state." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>Lists aur keys — React</title>
   <meta name="description" content="map har item ka element banata hai. key stable id honi chahiye, index nahi, jab list reorder ho. Random key state mita deti hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/react/lists-and-keys/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Lists aur keys — React">
   <meta property="og:description" content="map har item ka element banata hai. key stable id honi chahiye, index nahi, jab list reorder ho. Random key state mita deti hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/react/lists-and-keys/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Lists aur keys — React">
   <meta name="twitter:description" content="map har item ka element banata hai. key stable id honi chahiye, index nahi, jab list reorder ho. Random key state mita deti hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Lists aur keys — React","description":"map har item ka element banata hai. key stable id honi chahiye, index nahi, jab list reorder ho. Random key state mita deti hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/react/lists-and-keys/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">Frontend</p><ol class="chapter-nav"><li><span class="soon"><span class="nav-title">HTML &amp; CSS from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">JavaScript from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">TypeScript</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">React</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Next.js</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Frontend System Design</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Web Accessibility &amp; Browser Internals</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="react/lists-and-keys">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Lists aur keys</span><span class="lang-en">Lists and keys</span></h1>
       <div class="lang-hi">
@@ -111,12 +121,12 @@
         <li>15 min read</li>
         <li><a class="tag" href="../../../search/?tag=react">react</a> <a class="tag" href="../../../search/?tag=list">list</a> <a class="tag" href="../../../search/?tag=key">key</a> <a class="tag" href="../../../search/?tag=map">map</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-map">1. map</a><ol><li><a href="#hi-11-ek-array">1.1 Ek array</a></li><li><a href="#hi-12-hook-map-mein-nahi">1.2 Hook map mein nahi</a></li></ol></li><li><a href="#hi-2-stable-key">2. Stable key</a><ol><li><a href="#hi-21-id-key">2.1 Id key</a></li><li><a href="#hi-22-index-key">2.2 Index key</a></li></ol></li><li><a href="#hi-3-kharab-keys">3. Kharab keys</a><ol><li><a href="#hi-31-random">3.1 Random</a></li><li><a href="#hi-32-key-prop-nahi-hai">3.2 key prop nahi hai</a></li></ol></li><li><a href="#hi-4-khaali-list">4. Khaali list</a><ol><li><a href="#hi-41-empty-alag-hai">4.1 Empty alag hai</a></li><li><a href="#hi-42-bolo-kaise">4.2 Bolo kaise</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-map">1. map</a><ol><li><a href="#hi-11-ek-array">1.1 Ek array</a></li><li><a href="#hi-12-hook-map-mein-nahi">1.2 Hook map mein nahi</a></li></ol></li><li><a href="#hi-2-stable-key">2. Stable key</a><ol><li><a href="#hi-21-id-key">2.1 Id key</a></li><li><a href="#hi-22-index-key">2.2 Index key</a></li></ol></li><li><a href="#hi-3-kharab-keys">3. Kharab keys</a><ol><li><a href="#hi-31-random">3.1 Random</a></li><li><a href="#hi-32-key-prop-nahi-hai">3.2 key prop nahi hai</a></li></ol></li><li><a href="#hi-4-khaali-list">4. Khaali list</a><ol><li><a href="#hi-41-empty-alag-hai">4.1 Empty alag hai</a></li><li><a href="#hi-42-bolo-kaise">4.2 Bolo kaise</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>React mein list elements ka ek array hoti hai—aam taur par <code>.map()</code> se bani hui—jahan har element ko ek <code>key</code> chahiye taaki React renders ke beech same item ko pehchan sake. <code>Idli</code> aur <code>Dosa</code> wali Flipkart cart <code>a:Idli,b:Dosa</code> print karti hai, aur list ko reverse karne ke baad bhi woh IDs unhi product naamon ke saath rehti hain. <code>key</code> screen par nahi dikhti; yeh React ke liye ek internal hint hai, isliye agar ID screen par dikhani ho to use normal prop ki tarah alag se pass karo. <code>.map()</code> ke andar kabhi hook call mat karo kyunki hooks top level par rehte hain—agar har row ko apni state chahiye to uska apna component banao.</p>
 <p>Aisi list mein kabhi array index ko <code>key</code> mat banao jo sort, filter ya reorder ho sakti ho, warna quantity input kisi doosre product par chala jayega. React component state ko key ke hisaab se reuse karta hai, aur index product ko nahi balki position ko track karta hai. Jaisa hamara index sample reverse karne par <code>0:Idli</code> ke baad <code>0:Dosa</code> print karke dikhata hai, position <code>0</code> ki identity badal gayi—hamesha data ki stable ID use karo, aur index sirf tab rakho jab list kabhi reorder, beech mein insert ya delete na ho.</p>
-<h2 id="hi-1-map"><a href="#hi-1-map">1. map</a></h2>
-<h3 id="hi-11-ek-array"><a href="#hi-11-ek-array">1.1 Ek array</a></h3>
+<h2 id="hi-1-map"><a href="#hi-1-map" tabindex="-1">1. map</a></h2>
+<h3 id="hi-11-ek-array"><a href="#hi-11-ek-array" tabindex="-1">1.1 Ek array</a></h3>
 <p><code>.map()</code> array par chalta hai aur UI descriptions ki ek nayi array return karta hai—har item ke liye ek—jise React children ki tarah render karta hai. Flipkart <code>a:Idli,b:Dosa</code> aur phir <code>b:Dosa,a:Idli</code> print karta hai, yani identity product ke saath chalti hai. Mapped list ke bahar phir bhi ek single parent element chahiye. Asli JSX mein yeh <code>items.map((item) =&gt; &lt;Row key={item.id} name={item.name} /&gt;)</code> jaisa dikhta hai, jahan raw data array aur mapped element array alag-alag rehte hain.</p>
 <p><code>.map()</code> ko side effects ke liye—jaise kisi bahar ke array mein push karna aur return value ignore karna—kabhi use mat karo. <code>.map()</code> nayi array banane ke liye hai (render ke bahar side effects ke liye <code>forEach</code> hota hai), isliye <code>.map()</code> callback se hamesha har row ka element return karo.</p>
 <p>Yeh file ek concept model hai, asli React ya Next runtime nahi. Stable id naam ke saath rehti hai jab list ulti ho. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.</p>
@@ -131,14 +141,14 @@ console.log(line([items[1], items[0]]));</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>a:Idli,b:Dosa
 b:Dosa,a:Idli</code></pre></figure>
-<h3 id="hi-12-hook-map-mein-nahi"><a href="#hi-12-hook-map-mein-nahi">1.2 Hook map mein nahi</a></h3>
+<h3 id="hi-12-hook-map-mein-nahi"><a href="#hi-12-hook-map-mein-nahi" tabindex="-1">1.2 Hook map mein nahi</a></h3>
 <p><code>.map()</code> ke andar hook call karne se list ki length badalne par chalne wale hooks ki ginti badal jaati hai, jo rules of hooks todta hai. Flipkart page ko filter ke liye <code>useState</code> upar top level par call karna chahiye, aur phir bina callback mein <code>useState</code> call kiye products map karne chahiye. Agar har row ko apni quantity state chahiye, to ek <code>Row</code> component banao aur har <code>Row</code> mein ek baar <code>useState</code> call karo—har component instance ki apni hook list hoti hai, jabki <code>.map()</code> callback koi component nahi hota.</p>
 <p>Parent function ke andar har product ki quantity yaad rakhne ke liye <code>.map()</code> ke andar <code>useState</code> call mat karo. Koi product add ya remove hone par hook calls ki ginti badal jayegi aur React purane slots match nahi kar payega—per-item state ko ek child <code>Row</code> component mein le jao.</p>
-<h2 id="hi-2-stable-key"><a href="#hi-2-stable-key">2. Stable key</a></h2>
-<h3 id="hi-21-id-key"><a href="#hi-21-id-key">2.1 Id key</a></h3>
+<h2 id="hi-2-stable-key"><a href="#hi-2-stable-key" tabindex="-1">2. Stable key</a></h2>
+<h3 id="hi-21-id-key"><a href="#hi-21-id-key" tabindex="-1">2.1 Id key</a></h3>
 <p>Stable key woh ID hai jo item ki position badalne par bhi wahi rehti hai, taaki React us row ki state bacha sake. Flipkart ka stable sample <code>b:Dosa</code> ko aage laata hai aur uski key <code>b</code> hi rehti hai. Keys loop counter se nahi balki data se aani chahiye (jaise <code>item.id</code>), aur unhe sirf siblings ke beech unique hona hota hai—do alag lists apni-apni IDs use kar sakti hain.</p>
 <p><code>item.name</code> ko key mat banao, kyunki duplicate naamon se takrav hota hai—do <code>Dosa</code> items ya <code>Case</code> naam ki do Flipkart rows par React warning dega aur galat row reuse kar sakta hai. Hamesha siblings mein unique aur stable ID chuno, jaise SKU ya database ID.</p>
-<h3 id="hi-22-index-key"><a href="#hi-22-index-key">2.2 Index key</a></h3>
+<h3 id="hi-22-index-key"><a href="#hi-22-index-key" tabindex="-1">2.2 Index key</a></h3>
 <p>Array index ko key banane ka matlab hai ki React ko lagta hai position <code>0</code> par jo bhi item hai woh data reorder hone ke baad bhi wahi item hai. Hamara Flipkart index sample <code>0:Idli,1:Dosa</code> aur phir <code>0:Dosa,1:Idli</code> print karta hai: position <code>0</code> ka product badal gaya. Agar sort karne ke baad bhi pehli row par likhi quantity pehli row par hi atki rahe, to key index par lagi thi. Index keys sirf un static ya append-only lists ke liye rakho jinmein rows ki koi local state na ho.</p>
 <p>Code review mein kisi tutorial se copy kiye gaye <code>key={index}</code> par dhyan rakho jo sortable cart par chhoot gaya ho. Kyunki tutorial ki list kabhi reorder nahi hui, bug chhupa raha—list mein sorting, filtering ya deleting aane se pehle <code>index</code> ko <code>item.id</code> se badal do.</p>
 <p>Yeh file ek concept model hai, asli React ya Next runtime nahi. Index key position se judi hai, naam badalne par wahi index reh jaata hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.</p>
@@ -153,21 +163,21 @@ console.log(line([items[1], items[0]]));</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0:Idli,1:Dosa
 0:Dosa,1:Idli</code></pre></figure>
-<h2 id="hi-3-kharab-keys"><a href="#hi-3-kharab-keys">3. Kharab keys</a></h2>
-<h3 id="hi-31-random"><a href="#hi-31-random">3.1 Random</a></h3>
+<h2 id="hi-3-kharab-keys"><a href="#hi-3-kharab-keys" tabindex="-1">3. Kharab keys</a></h2>
+<h3 id="hi-31-random"><a href="#hi-31-random" tabindex="-1">3.1 Random</a></h3>
 <p>Unstable key har render par badal jaati hai bhale hi item na badla ho, jisse React purani row tod kar har baar nayi row banata hai. Agar row ke andar Flipkart search box ki key <code>Math.random()</code> ho, to har keystroke par likha hua text gayab ho jayega. Same item ke liye key har render par bilkul same rehni chahiye—<code>Math.random()</code> aur <code>Date.now()</code> unstable hain, jabki API se aayi ID stable hoti hai.</p>
 <p>Sirf missing-key console warning chup karane ke liye <code>key={Math.random()}</code> kabhi mat lagao. Warning to chali jayegi lekin usse kahin zyada kharab state-loss bugs shuru ho jayenge—data ko ek asli ID do aur wahi use karo.</p>
-<h3 id="hi-32-key-prop-nahi-hai"><a href="#hi-32-key-prop-nahi-hai">3.2 key prop nahi hai</a></h3>
+<h3 id="hi-32-key-prop-nahi-hai"><a href="#hi-32-key-prop-nahi-hai" tabindex="-1">3.2 key prop nahi hai</a></h3>
 <p>React <code>key</code> ko andar reconciliation ke liye use karta hai aur use aapke component mein <code>props.key</code> ke roop mein pass nahi karta. Jis Flipkart row ko apna SKU dikhana ho, use <code>key={item.id}</code> ke saath-saath ek alag prop jaise <code>sku={item.id}</code> bhi pass karo; row ke andar <code>props.key</code> padhne par <code>undefined</code> milega. <code>key</code> ko hamesha <code>.map()</code> callback se return hone wale sabse bahari element par lagao.</p>
 <p><code>key</code> ko <code>Row</code> ke andar kisi <code>div</code> par mat lagao jabki <code>.map()</code> mein <code>&lt;Row /&gt;</code> ke paas koi key na ho. React mapped array ke sabse bahari element ki key dekhta hai, isliye missing-key warning tab tak rahegi jab tak aap <code>&lt;Row key={item.id} /&gt;</code> nahi likhte.</p>
-<h2 id="hi-4-khaali-list"><a href="#hi-4-khaali-list">4. Khaali list</a></h2>
-<h3 id="hi-41-empty-alag-hai"><a href="#hi-41-empty-alag-hai">4.1 Empty alag hai</a></h3>
+<h2 id="hi-4-khaali-list"><a href="#hi-4-khaali-list" tabindex="-1">4. Khaali list</a></h2>
+<h3 id="hi-41-empty-alag-hai"><a href="#hi-41-empty-alag-hai" tabindex="-1">4.1 Empty alag hai</a></h3>
 <p>Khaali list zero items ke saath ek successful response hai—yeh na to loading state hai aur na hi error. Jo Flipkart filter kuch match na kare use &quot;no products&quot; dikhana chahiye, na ki spinner chalate rehna ya network failure batana. <code>length</code> dekhne se pehle <code>status</code> check karo: khaali array par <code>.map()</code> apne aap kuch render nahi karta, isliye jab <code>status</code> ready ho aur <code>length === 0</code> ho to condition lagakar empty message dikhao.</p>
 <p><code>items === null</code> aur <code>items.length === 0</code> ko ek hi branch mein mat milao. <code>null</code> ka matlab abhi load nahi hua ho sakta hai, jabki <code>[]</code> ka matlab load ho chuka hai aur koi item nahi mila—dono ko milane se Flipkart page request chalte waqt hi &quot;no products&quot; dikha dega.</p>
-<h3 id="hi-42-bolo-kaise"><a href="#hi-42-bolo-kaise">4.2 Bolo kaise</a></h3>
+<h3 id="hi-42-bolo-kaise"><a href="#hi-42-bolo-kaise" tabindex="-1">4.2 Bolo kaise</a></h3>
 <p>Aap lists aur keys ko ek saaf sentence mein samjha sakte ho: items ko elements mein map karo aur unhe stable ID se key karo taaki list reorder hone par component state item ke saath bani rahe. Flipkart ke stable vs. index outputs is baat ko saaf dikhate hain, aur saath mein jod sakte ho ki <code>key</code> <code>props.key</code> nahi hota aur hooks <code>.map()</code> ke andar nahi aate.</p>
 <p>Sirf &quot;keys list ko fast banati hain&quot; keh kar mat ruko. Speed ek side detail hai—keys ka asli kaam reorder ke baad bhi state identity ko banaye rakhna hai. Flipkart quantity ka doosri row par koodna identity bug hai, slow render nahi.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -179,9 +189,9 @@ console.log(line([items[1], items[0]]));</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I map items to elements and key them with a stable id." aria-label="Play: I map items to elements and key them with a stable id.">🔊</button><span class="speak__say">I map items to elements and key them with a stable id.</span><span class="speak__gloss">Id naam ke saath rehti hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="An index key sticks state to a position." aria-label="Play: An index key sticks state to a position.">🔊</button><span class="speak__say">An index key sticks state to a position.</span><span class="speak__gloss">Sort ke baad quantity galat row pe ja sakti hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I do not use Math.random as a key." aria-label="Play: I do not use Math.random as a key.">🔊</button><span class="speak__say">I do not use Math.random as a key.</span><span class="speak__gloss">Har render nayi key state mita deti hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The key is not props.key. I pass a separate prop to display the id." aria-label="Play: The key is not props.key. I pass a separate prop to display the id.">🔊</button><span class="speak__say">The key is not props.key. I pass a separate prop to display the id.</span><span class="speak__gloss">React key ko andar nahi bhejti.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I do not call hooks inside map." aria-label="Play: I do not call hooks inside map.">🔊</button><span class="speak__say">I do not call hooks inside map.</span><span class="speak__gloss">Row component ke apne hooks ho sakte hain.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Empty means zero items after a finished load." aria-label="Play: Empty means zero items after a finished load.">🔊</button><span class="speak__say">Empty means zero items after a finished load.</span><span class="speak__gloss">Loading aur error alag states hain.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. map.</strong> map woh idea hai jiska naam pehle lena chahiye. map array pe chalta hai aur descriptions ki nayi array return karta hai, ek per item, jise React children maanti hai. Flipkart a:Idli,b:Dosa aur phir b:Dosa,a:Idli print karta hai, identity product ke saath gayi. Parent ek element hai. Children mapped array hain. List ke gird phir bhi ek parent chahiye. Yeh file concept-model hai. Asli JSX aisi dikhti hai: items.map((item) =&gt; &lt;Row key={item.id} name={item.name} /&gt;). Bolte waqt data array ko element array se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>2. Stable key.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki A stable key kya hai. Stable key woh id hai jo item ke hilne pe nahi badalti, taaki React us row ki state rakh sake. Flipkart ka stable print b:Dosa ko aage le jaata hai aur id phir bhi b hai. key data se aani chahiye, jaise item.id, loop counter se nahi. Keys siblings mein unique honi chahiye, poori app mein nahi. Do lists apni apni ids use kar sakti hain. Bolte waqt item.id ko index se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>3. Kharab keys.</strong> Unstable key woh idea hai jiska naam pehle lena chahiye. Unstable key tab bhi badalti hai jab item na badla ho, isliye React row ko hata kar doosri bana deti hai. Row ke andar Flipkart search box apna typed text kho dega agar key Math.random() ho. key agle render pe same item ke liye wahi string honi chahiye. Math.random aur Date.now unstable hain. API ki id stable hai. Bolte waqt stable id ko random key se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>4. Khaali list.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki Empty kya hai. Khaali list successful response hai jisme zero items hon. Yeh loading state nahi aur error nahi. Jo Flipkart filter kuch match na kare use no products kehna chahiye, spinner nahi, aur network failed bhi nahi. Pehle status dekho. Agar status loading ho, length mat dekho. Agar status ready ho aur length 0 ho, empty dikhao. Khaali array ka map kuch render nahi karta. Message condition se jodte ho. Bolte waqt loading ko empty se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>5. Edge.</strong> map ke andar hook call karna rules todta hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>List ko map se kaise dikhate hain?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> map har item ke liye ek element return karta hai, aur woh array children ban jaati hai.</p>
 <ol><li>Idli aur Dosa alag items hain.</li><li>Har item ka id uske naam ke saath hai.</li><li>Parent ek list hai.</li></ol>
@@ -206,9 +216,9 @@ console.log(line([items[1], items[0]]));</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Khaali array map se khaali children deti hai, isliye alag empty message dikhana chahiye.</p>
 <ol><li>length zero check karo.</li><li>map ko empty message ki jagah mat chhodo.</li><li>Error alag state hai.</li></ol>
 <p><strong>Edges:</strong> Loading ko empty mat kaho.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Aaj ek chhoti file khud likho aur chalao. Do items ki list ko id ke saath print karo, phir ulta karke phir print karo, aur dekho id naam ke saath rehti hai. Output ko chapter ke sample se milao. Agar line alag aaye to pehle check dekho, phir value. Yeh Flipkart ka interview task nahi hai, sirf aapki practice hai, isliye koi private number guess mat karo.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>map kya return karta hai?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. map har item ke liye ek element return karta hai, aur woh array children ban jaati hai. Idli aur Dosa alag items hain. Flipkart jaisa chhota scene yeh point pakad leta hai. Har item ka id uske naam ke saath hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. map ke andar hook call karna rules todta hai. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Parent ek list hai. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab products hon, map se rows banao aur key id se do.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>React key se kya pehchanta hai?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. key React ko batati hai kaun sa item wahi item hai jab list badle, taaki state sahi row pe rahe. Stable print b:Dosa pehle aata hai jab list ulti ho. Flipkart jaisa chhota scene yeh point pakad leta hai. Id naam ke saath jaati hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
@@ -232,11 +242,11 @@ console.log(line([items[1], items[0]]));</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=react">react</a> <a class="tag" href="../../../search/?tag=list">list</a> <a class="tag" href="../../../search/?tag=key">key</a> <a class="tag" href="../../../search/?tag=map">map</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-map">1. map</a><ol><li><a href="#en-11-one-array">1.1 One array</a></li><li><a href="#en-12-no-hook-inside-map">1.2 No hook inside map</a></li></ol></li><li><a href="#en-2-a-stable-key">2. A stable key</a><ol><li><a href="#en-21-an-id-key">2.1 An id key</a></li><li><a href="#en-22-an-index-key">2.2 An index key</a></li></ol></li><li><a href="#en-3-bad-keys">3. Bad keys</a><ol><li><a href="#en-31-random">3.1 Random</a></li><li><a href="#en-32-key-is-not-a-prop">3.2 key is not a prop</a></li></ol></li><li><a href="#en-4-an-empty-list">4. An empty list</a><ol><li><a href="#en-41-empty-is-separate">4.1 Empty is separate</a></li><li><a href="#en-42-how-to-say-it">4.2 How to say it</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>A list in React is an array of elements—usually built with <code>.map()</code>—where each element needs a <code>key</code> so React can match the same item across renders. A Flipkart cart containing <code>Idli</code> and <code>Dosa</code> prints <code>a:Idli,b:Dosa</code>, and after reversing the list, those IDs still travel with the same product names. The <code>key</code> is not displayed on screen; it is an internal hint to React, so if you need the ID visible, pass it as a normal prop as well. Never call hooks inside <code>.map()</code>, because hooks belong at the top level—instead, give each row its own component if it needs local hooks.</p>
 <p>Never use the array index as a <code>key</code> on a list that can sort, filter, or reorder, or a quantity input can jump to the wrong product. React reuses component state by key, and the index tracks position rather than the product itself. As our index sample shows by printing <code>0:Idli</code> and then <code>0:Dosa</code> after reversing, position <code>0</code> changed identity—always use a stable ID from the data unless the list never reorders, inserts in the middle, or deletes items.</p>
-<h2 id="en-1-map"><a href="#en-1-map">1. map</a></h2>
-<h3 id="en-11-one-array"><a href="#en-11-one-array">1.1 One array</a></h3>
+<h2 id="en-1-map"><a href="#en-1-map" tabindex="-1">1. map</a></h2>
+<h3 id="en-11-one-array"><a href="#en-11-one-array" tabindex="-1">1.1 One array</a></h3>
 <p><code>.map()</code> walks an array and returns a new array of UI descriptions—one per item—which React renders as children. Flipkart prints <code>a:Idli,b:Dosa</code> and then <code>b:Dosa,a:Idli</code>, showing that identity stays attached to the product. You still need a single parent element wrapping the mapped list. In real JSX, this looks like <code>items.map((item) =&gt; &lt;Row key={item.id} name={item.name} /&gt;)</code>, keeping the raw data array distinct from the mapped element array.</p>
 <p>Do not use <code>.map()</code> for side effects like pushing into an external array while ignoring its return value. <code>.map()</code> is for building a new array (use <code>forEach</code> for side effects outside render), so always return each row element from the <code>.map()</code> callback.</p>
 <p>This file is a concept model, not the real React or Next runtime. A stable id stays with the name when the list is reversed. Read the print as a stand-in for the screen, because CI does not start the framework.</p>
@@ -251,14 +261,14 @@ console.log(line([items[1], items[0]]));</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>a:Idli,b:Dosa
 b:Dosa,a:Idli</code></pre></figure>
-<h3 id="en-12-no-hook-inside-map"><a href="#en-12-no-hook-inside-map">1.2 No hook inside map</a></h3>
+<h3 id="en-12-no-hook-inside-map"><a href="#en-12-no-hook-inside-map" tabindex="-1">1.2 No hook inside map</a></h3>
 <p>Calling a hook inside <code>.map()</code> changes how many hooks run whenever the list length changes, which breaks the rules of hooks. A Flipkart page should call <code>useState</code> for a filter at the top of the component, then map over products without calling <code>useState</code> inside the callback. If each row needs its own quantity state, extract a <code>Row</code> component and let each <code>Row</code> call <code>useState</code> once—every component instance maintains its own hook list, whereas a <code>.map()</code> callback is not a component.</p>
 <p>Never call <code>useState</code> inside <code>.map()</code> hoping each product will remember its quantity inside the parent function. Adding or removing a product changes the hook count and breaks React's slot matching—move per-item state into a child <code>Row</code> component rendered once per item.</p>
-<h2 id="en-2-a-stable-key"><a href="#en-2-a-stable-key">2. A stable key</a></h2>
-<h3 id="en-21-an-id-key"><a href="#en-21-an-id-key">2.1 An id key</a></h3>
+<h2 id="en-2-a-stable-key"><a href="#en-2-a-stable-key" tabindex="-1">2. A stable key</a></h2>
+<h3 id="en-21-an-id-key"><a href="#en-21-an-id-key" tabindex="-1">2.1 An id key</a></h3>
 <p>A stable key is an ID that stays with the item even when its position changes, allowing React to preserve that row's state. Flipkart's stable sample moves <code>b:Dosa</code> to the front while its key remains <code>b</code>. Keys should come from the data (like <code>item.id</code>) rather than a loop counter, and they only need to be unique among siblings—two separate lists can each use their own IDs.</p>
 <p>Avoid using <code>item.name</code> as a key, because duplicate names collide—two <code>Dosa</code> items or two Flipkart rows both named <code>Case</code> would trigger warnings and cause React to reuse the wrong row. Always pick a unique, stable sibling ID such as a SKU or database ID.</p>
-<h3 id="en-22-an-index-key"><a href="#en-22-an-index-key">2.2 An index key</a></h3>
+<h3 id="en-22-an-index-key"><a href="#en-22-an-index-key" tabindex="-1">2.2 An index key</a></h3>
 <p>Using the array index as a key tells React that whatever sits at position <code>0</code> is the same item even after the data reorders. Our Flipkart index sample prints <code>0:Idli,1:Dosa</code> and then <code>0:Dosa,1:Idli</code>: position <code>0</code> swapped products. If a quantity typed on the first row stays stuck on the first row after sorting, the list is keyed by index. Reserve index keys strictly for static or append-only lists whose rows hold no local state.</p>
 <p>In code reviews, watch out for <code>key={index}</code> copied from a tutorial onto a sortable cart. Because the tutorial list never reordered, the bug stayed hidden—replace <code>index</code> with <code>item.id</code> before the list supports sorting, filtering, or deleting.</p>
 <p>This file is a concept model, not the real React or Next runtime. An index key is tied to the position, so the same index remains when the name moves. Read the print as a stand-in for the screen, because CI does not start the framework.</p>
@@ -273,21 +283,21 @@ console.log(line([items[1], items[0]]));</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0:Idli,1:Dosa
 0:Dosa,1:Idli</code></pre></figure>
-<h2 id="en-3-bad-keys"><a href="#en-3-bad-keys">3. Bad keys</a></h2>
-<h3 id="en-31-random"><a href="#en-31-random">3.1 Random</a></h3>
+<h2 id="en-3-bad-keys"><a href="#en-3-bad-keys" tabindex="-1">3. Bad keys</a></h2>
+<h3 id="en-31-random"><a href="#en-31-random" tabindex="-1">3.1 Random</a></h3>
 <p>An unstable key changes on every render even when the item did not, forcing React to destroy the row and create a brand-new one. A Flipkart search box inside a row would lose its typed text on every keystroke if its key were <code>Math.random()</code>. A key must stay identical for the same item across renders—<code>Math.random()</code> and <code>Date.now()</code> are unstable, whereas an API ID is stable.</p>
 <p>Never add <code>key={Math.random()}</code> just to silence a missing-key console warning. The warning disappears while far worse state-loss bugs begin—give the data a real ID and use that instead.</p>
-<h3 id="en-32-key-is-not-a-prop"><a href="#en-32-key-is-not-a-prop">3.2 key is not a prop</a></h3>
+<h3 id="en-32-key-is-not-a-prop"><a href="#en-32-key-is-not-a-prop" tabindex="-1">3.2 key is not a prop</a></h3>
 <p>React uses <code>key</code> internally for reconciliation and does not pass it into your component as <code>props.key</code>. A Flipkart row that needs to display its SKU must receive both <code>key={item.id}</code> and a separate prop like <code>sku={item.id}</code>; reading <code>props.key</code> inside the row returns <code>undefined</code>. Keep <code>key</code> on the outermost element returned directly inside the <code>.map()</code> callback.</p>
 <p>Do not place <code>key</code> on an inner <code>div</code> inside <code>Row</code> while leaving <code>&lt;Row /&gt;</code> in the <code>.map()</code> without a key. React checks the key on the outermost element of the mapped array, so the missing-key warning remains until you write <code>&lt;Row key={item.id} /&gt;</code>.</p>
-<h2 id="en-4-an-empty-list"><a href="#en-4-an-empty-list">4. An empty list</a></h2>
-<h3 id="en-41-empty-is-separate"><a href="#en-41-empty-is-separate">4.1 Empty is separate</a></h3>
+<h2 id="en-4-an-empty-list"><a href="#en-4-an-empty-list" tabindex="-1">4. An empty list</a></h2>
+<h3 id="en-41-empty-is-separate"><a href="#en-41-empty-is-separate" tabindex="-1">4.1 Empty is separate</a></h3>
 <p>An empty list is a successful response with zero items—it is neither a loading state nor an error. A Flipkart filter that matches nothing should display &quot;no products&quot; rather than leaving a spinner spinning or claiming the network failed. Check <code>status</code> first before checking <code>length</code>: <code>.map()</code> over an empty array renders nothing on its own, so wrap it with a condition that renders your empty message when <code>status</code> is ready and <code>length === 0</code>.</p>
 <p>Do not lump <code>items === null</code> and <code>items.length === 0</code> into the same branch. <code>null</code> typically means not loaded yet, whereas <code>[]</code> means loaded with zero results—mixing them makes a Flipkart page say &quot;no products&quot; while the request is still in flight.</p>
-<h3 id="en-42-how-to-say-it"><a href="#en-42-how-to-say-it">4.2 How to say it</a></h3>
+<h3 id="en-42-how-to-say-it"><a href="#en-42-how-to-say-it" tabindex="-1">4.2 How to say it</a></h3>
 <p>You can summarise lists and keys clearly in one sentence: map items to elements and key them with a stable ID so component state stays attached to the item when the list reorders. Flipkart's stable vs. index outputs illustrate the point cleanly, and you can add that <code>key</code> is not <code>props.key</code> and hooks never go inside <code>.map()</code>.</p>
 <p>Avoid stopping at &quot;keys make the list faster.&quot; Performance is a secondary detail—the primary job of keys is preserving state identity across reorders. A Flipkart quantity jumping rows is an identity bug, not a slow render.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -299,9 +309,9 @@ console.log(line([items[1], items[0]]));</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I map items to elements and key them with a stable id." aria-label="Play: I map items to elements and key them with a stable id.">🔊</button><span class="speak__say">I map items to elements and key them with a stable id.</span><span class="speak__gloss">The id stays with the name.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="An index key sticks state to a position." aria-label="Play: An index key sticks state to a position.">🔊</button><span class="speak__say">An index key sticks state to a position.</span><span class="speak__gloss">After a sort the quantity can sit on the wrong row.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I do not use Math.random as a key." aria-label="Play: I do not use Math.random as a key.">🔊</button><span class="speak__say">I do not use Math.random as a key.</span><span class="speak__gloss">A new key every render wipes state.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The key is not props.key. I pass a separate prop to display the id." aria-label="Play: The key is not props.key. I pass a separate prop to display the id.">🔊</button><span class="speak__say">The key is not props.key. I pass a separate prop to display the id.</span><span class="speak__gloss">React does not pass the key inward.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I do not call hooks inside map." aria-label="Play: I do not call hooks inside map.">🔊</button><span class="speak__say">I do not call hooks inside map.</span><span class="speak__gloss">A row component can have its own hooks.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Empty means zero items after a finished load." aria-label="Play: Empty means zero items after a finished load.">🔊</button><span class="speak__say">Empty means zero items after a finished load.</span><span class="speak__gloss">Loading and error are different states.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. map.</strong> map is the idea to name first. map walks the array and returns a new array of descriptions, one per item, which React uses as children. Flipkart prints a:Idli,b:Dosa and then b:Dosa,a:Idli, so the identity moved with the product. The parent is one element. The children are the mapped array. You still need one parent around the list. This file is a concept-model. Real JSX looks like <code>items.map((item) =&gt; &lt;Row key={item.id} name={item.name} /&gt;)</code>. When you speak, keep the data array separate from the element array.</li><li><strong>2. A stable key.</strong> One case you can retell is enough to show that you understand A stable key. A stable key is an id that does not change when the item moves, so React can keep that row's state. Flipkart's stable print moves b:Dosa to the front and the id is still b. The key should come from the data, like item.id, not from the loop counter. Keys must be unique among siblings, not unique in the whole app. Two lists can both use their own ids. When you speak, keep item.id separate from the index.</li><li><strong>3. Bad keys.</strong> Unstable key is the idea to name first. An unstable key changes even when the item did not, so React destroys the row and creates another. A Flipkart search box inside a row would lose its typed text if the key were Math.random(). A key should be the same string for the same item on the next render. Math.random and Date.now are unstable. An id from the API is stable. When you speak, keep a stable id separate from a random key.</li><li><strong>4. An empty list.</strong> One case you can retell is enough to show that you understand Empty. An empty list is a successful response with zero items. It is not the loading state and not an error. A Flipkart filter that matches nothing should say no products, not keep a spinner, and not say the network failed. Check status first. If status is loading, do not look at length. If status is ready and length is 0, show empty. map of an empty array renders nothing. You add the message with a condition around it. When you speak, keep loading separate from empty.</li><li><strong>5. Edge.</strong> Calling a hook inside map breaks the rules.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>How do you show a list with map?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> map returns an element for each item, and that array becomes the children.</p>
 <ol><li>Idli and Dosa are separate items.</li><li>Each item's id stays with its name.</li><li>The parent is one list.</li></ol>
@@ -326,9 +336,9 @@ console.log(line([items[1], items[0]]));</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An empty array maps to empty children, so you should show a separate empty message.</p>
 <ol><li>Check for length zero.</li><li>Do not leave map in place of an empty message.</li><li>An error is a different state.</li></ol>
 <p><strong>Edges:</strong> Do not call loading empty.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>Write one small file yourself today and run it. Print a two-item list with ids, reverse it, print again, and see that the id stays with the name. Match your output with the sample in this chapter. If a line differs, look at the check first and the value second. This is not an interview task from Flipkart. It is your practice, so do not invent a private number.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What does map return?</summary><div class="qa__a prose"><p>The direct answer is this. map returns an element for each item, and that array becomes the children. Idli and Dosa are separate items. A small Flipkart scene makes the point concrete. Each item's id stays with its name. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. Calling a hook inside map breaks the rules. It matters because a later review gets stuck on this part. The parent is one list. If that part is missing, the happy path still sounds fine and the review fails later. When you have products, build rows with map and give the key from the id.</p></div></details>
 <details class="note qa" id="en-q2"><summary>What does React recognise with a key?</summary><div class="qa__a prose"><p>The direct answer is this. A key tells React which item is the same item when the list changes, so state stays on the right row. The stable print leads with b:Dosa when the list reverses. A small Flipkart scene makes the point concrete. The id travels with the name. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
@@ -359,6 +369,6 @@ console.log(line([items[1], items[0]]));</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

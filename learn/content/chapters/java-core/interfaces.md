@@ -17,13 +17,13 @@ Ek bus ticket mein `fare()` bhi hota hai kyunki uska paisa lagta hai, aur `label
 
 **`interface`** method signatures ka ek pure contract hai jise koi class `implements` keyword ke saath poora karne ka vaada karti hai.
 
-Classes ke opposite, ek class ek parent class ko `extends` aur ek saath kai interfaces ko `implements` kar sakti hai. Interface ke saare methods implicitly `public` hote hain, uske andar likha har field implicitly `public static final` constant hota hai (per-object state nahi), aur `default` methods interface ko ek concrete body dene dete hain jise implementing classes apne aap inherit kar leti hain.
+Classes ke opposite, ek class ek parent class ko `extends` aur ek saath kai interfaces ko `implements` kar sakti hai. Interface ke abstract, `default`, aur `static` methods by default `public` hote hain (sirf Java 9+ ke `private` helper methods `public` nahi hote), uske andar likha har field implicitly `public static final` constant hota hai (per-object state nahi), aur `default` methods interface ko ek concrete body dene dete hain jise implementing classes apne aap inherit kar leti hain.
 
 ## How it works
 
 ### `implements` aur `public` kyun zaroori hai
 
-Jab `BusTicket implements Payable, Named` likhte ho, to woh `fare()` aur `label()` dono ki body dene ka vaada karta hai. Notice karo ki interface ke andar aap sirf `int fare();` likhte ho, `public` nahi—kyunki interface methods by default `public` hote hain.
+Jab `BusTicket implements Payable, Named` likhte ho, to woh `fare()` aur `label()` dono ki body dene ka vaada karta hai. Notice karo ki interface ke andar aap sirf `int fare();` likhte ho, `public` nahi—kyunki abstract interface methods by default `public` hote hain.
 
 Lekin jab aap `BusTicket` ke andar woh method likhte ho aur `public` lagana bhool jaate ho, to uski visibility package-private ho jaati hai. Java kabhi bhi overriding ya implementing method ko visibility kam karne ki permission nahi deta, isliye `javac` tab tak compile nahi karega jab tak aap `public int fare()` na likho:
 
@@ -218,7 +218,7 @@ class BusTicket implements Fare {
 
 ## Common mistakes
 
-- Implemented interface methods par `public` lagana bhool jaana—interface methods implicitly `public` hote hain, isliye `public` chhodne par visibility package-private ho jaati hai aur code compile nahi hota.
+- Implemented interface methods par `public` lagana bhool jaana—abstract interface methods implicitly `public` hote hain, isliye `public` chhodne par visibility package-private ho jaati hai aur code compile nahi hota.
 - Seedha `new Payable()` call karne ki koshish karna; interfaces par `new` nahi chalta, kisi implementing class ka object banana padta hai.
 - Interface ke andar `int BUS = 25;` ko har object ka alag field samajhna, jabki woh `public static final` constant hota hai.
 - `Payable` reference par kisi doosre interface (`Named.label()`) ka method call karna; compiler ko sirf `Payable` par declared methods dikhte hain.
@@ -256,7 +256,7 @@ Alag-alag classes mein shared capability define karne ke liye `interface` use ka
 :::qa
 Implemented interface methods ko `public` mark karna zaroori kyun hai?
 ---
-Interface methods implicitly `public` hote hain. Implementing class mein `public` chhodne se package-private visibility milti hai, jo access kam karti hai aur compile error deti hai.
+Abstract interface methods implicitly `public` hote hain (sirf Java 9+ ke `private` helper methods nahi). Implementing class mein `public` chhodne se package-private visibility milti hai, jo access kam karti hai aur compile error deti hai.
 :::
 
 :::qa

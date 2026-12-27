@@ -11,7 +11,7 @@ template: concept
 
 Maan lo aap ek base `Ticket` class banate ho jismein `fare()` method hai. Kyunki har ticket ka kiraya alag hota hai, aap `line()` ko compile karane ke liye `Ticket` mein dummy `int fare() { return 0; }` likh dete ho. Ab socho kal koi `class FerryTicket extends Ticket` banata hai aur `fare()` override karna bhool jaata hai—Java bina ek warning ke code compile kar dega, aur har ferry passenger muft mein safar karega.
 
-`Ticket` aur `fare()` ko `abstract` banane se yeh chhupi hui galti seedha compile-time error ban jaati hai, aur saath hi `name`, constructor, aur `line()` sabhi subclasses mein share bhi rehte hain.
+`Ticket` aur `fare()` ko `abstract` banane se yeh chhupi hui galti seedha compile-time error ban jaati hai, aur saath hi `name` aur `line()` sabhi subclasses ko inherit bhi hote hain (constructors kabhi inherit nahi hote—subclass ka constructor `super(...)` se unhein chain karta hai).
 
 ## Definition
 

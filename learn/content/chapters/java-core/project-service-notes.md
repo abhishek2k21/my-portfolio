@@ -13,7 +13,7 @@ Asli backend services mein koi ek feature akela kaam nahi karta. Ek hi request m
 
 ## Definition
 
-Yeh project teen building blocks ko do chhote, saaf programs mein milata hai: ek immutable `Note` record (`name` aur `fee`), ek relative file round-trip (`Path.of("notes.txt")`) jo `note.name()` likhkar wapas padhta hai, aur ek `Desk` counter jise do threads `synchronized` lock ke andar badhati hain. Main thread `desk.total()` print karne se pehle dono threads par `join()` call karta hai taaki output hamesha `2` hi aaye.
+Yeh project teen building blocks ko ek service story ke chhote, saaf programs mein milata hai: ek immutable `Note` record (`name` aur `fee`) jise compact constructor validate karta hai, ek relative file round-trip (`Path.of("notes.txt")`) jo `note.name() + "," + note.fee()` likhkar wapas padhta hai, aur ek `Desk` counter jise do threads notes process karte waqt `synchronized` lock ke andar badhati hain. Main thread `desk.total()` print karne se pehle dono threads par `join()` call karta hai taaki note count hamesha `2` hi aaye.
 
 ## How it works
 
@@ -21,13 +21,13 @@ Yeh project teen building blocks ko do chhote, saaf programs mein milata hai: ek
 
 `record Note(String name, int fee)` hamara immutable data carrier hai. Jab aap `new Note("Meera", 40)` banate ho, to `note.name()` `"Meera"` deta hai aur `note.toString()` `Note[name=Meera, fee=40]` print karta hai. Ismein koi setters nahi hote—agar baad mein fee badalni ho, to purana object mutate karne ke bajaye naya `Note` banaya jaata hai.
 
-Naam save karne ke liye `Files.writeString(Path.of("notes.txt"), note.name() + "\n")` current working directory mein `"Meera\n"` likh deta hai. Humne `/Users/...` jaisa absolute path kyun nahi liya? Kyunki absolute path kisi teammate ki machine ya CI server par turant fail ho jaata hai. `writeString` aur `readString` dono file ko andar se khud kholkar band kar dete hain, isliye ek chhoti line ke liye `BufferedReader` ya `close()` likhne ki zaroorat nahi—bas `main` par `throws Exception` laga do taaki checked `IOException` handle ho jaaye. Dhyan dena ki `System.out.print` `"Meera\n"` ko bina extra blank line jode print karta hai, aur `System.out.println(note)` uske theek neeche record print kar deta hai.
+Note save karne ke liye `Files.writeString(Path.of("notes.txt"), note.name() + "," + note.fee() + "\n")` current working directory mein `"Meera,40\n"` likh deta hai. Humne `/Users/...` jaisa absolute path kyun nahi liya? Kyunki absolute path kisi teammate ki machine ya CI server par turant fail ho jaata hai. `writeString` aur `readString` dono file ko andar se khud kholkar band kar dete hain, isliye ek chhoti line ke liye `BufferedReader` ya `close()` likhne ki zaroorat nahi—bas `main` par `throws Exception` laga do taaki checked `IOException` handle ho jaaye. Dhyan dena ki `System.out.print` `"Meera,40\n"` ko bina extra blank line jode print karta hai, aur `System.out.println(note)` uske theek neeche record print kar deta hai.
 
 ### Shared counter ko lock karna aur `join` se intezaar karna
 
-Doosre program mein do threads ek hi `Desk` object share karti hain: `new Thread(desk::add)`. `Desk` ke andar `synchronized void add()` `total = total + 1` karta hai. Yahan `synchronized` lagana itna zaroori kyun hai? Kyunki bytecode mein `total = total + 1` ek step nahi, teen steps hain: `total` padho, `1` jodo, aur wapas likho. Agar `desk` par lock na ho, to dono threads ek hi waqt par `0` padhengi aur dono `1` likhkar ek update kha jaayengi!
+Doosre program mein do worker threads ek hi `Desk` object par ek-ek `Note` record karti hain (`desk.record(...)`). `Desk` ke andar `synchronized void record(...)` `total = total + 1` karta hai taaki processed notes count hon. Yahan `synchronized` lagana itna zaroori kyun hai? Kyunki bytecode mein `total = total + 1` ek step nahi, teen steps hain: `total` padho, `1` jodo, aur wapas likho. Agar `desk` par lock na ho, to dono threads ek hi waqt par `0` padhengi aur dono `1` likhkar ek update kha jaayengi!
 
-`a.start()` aur `b.start()` sirf threads ko schedule karte hain—agar `main` intezaar na kare, to woh aage badhkar `0` ya `1` print kar sakta hai. `a.join()` aur `b.join()` `main` ko tab tak rokte hain jab tak dono threads `add()` poora na kar lein, isliye `desk.total()` pakka `2` print karta hai. File wale program aur counter wale program ko alag rakhne se dono ka output bhi clean aur deterministic rehta hai.
+`a.start()` aur `b.start()` sirf threads ko schedule karte hain—agar `main` intezaar na kare, to woh aage badhkar `0` ya `1` print kar sakta hai. `a.join()` aur `b.join()` `main` ko tab tak rokte hain jab tak dono threads `record()` poora na kar lein, isliye `desk.total()` pakka `2` print karta hai. File persistence aur concurrent note counter ko alag chhote programs mein rakhne se har responsibility saaf aur samajhne mein aasaan rehti hai.
 
 | | record | file | synchronized desk |
 | --- | --- | --- | --- |
@@ -55,10 +55,10 @@ import java.nio.file.Path;
 
 public class ServiceNotes {
     public static void main(String[] args) throws Exception {
-        // the name goes to disk, the record stays in memory
+        // the note (name and fee) goes to disk, the record stays in memory
         Note note = new Note("Meera", 40);
         Path path = Path.of("notes.txt");
-        Files.writeString(path, note.name() + "\n");
+        Files.writeString(path, note.name() + "," + note.fee() + "\n");
         System.out.print(Files.readString(path));
         System.out.println(note);
     }
@@ -79,28 +79,30 @@ record Note(String name, int fee) {
 **Expected output**
 
 ```output
-Meera
+Meera,40
 Note[name=Meera, fee=40]
 ```
 
 ```java NoteCount.java run
 public class NoteCount {
     public static void main(String[] args) throws Exception {
-        // both adds finish before the print
+        // two threads each record one processed note; both finish before print
         Desk desk = new Desk();
-        Thread a = new Thread(desk::add);
-        Thread b = new Thread(desk::add);
+        Thread a = new Thread(() -> desk.record(new Note("Meera", 40)));
+        Thread b = new Thread(() -> desk.record(new Note("Raj", 60)));
         a.start();
         b.start();
         a.join();
         b.join();
         System.out.println(desk.total());
     }
+
+    record Note(String name, int fee) {}
 }
 
 class Desk {
     private int total;
-    synchronized void add() { total = total + 1; }
+    synchronized void record(NoteCount.Note note) { total = total + 1; }
     int total() { return total; }
 }
 ```
@@ -169,13 +171,13 @@ Do threads ek desk pe `synchronized add` call karti hain, phir dono join hoti ha
 
 ## Practice
 
-1. `new Note("Meera", 40)` naam aur newline ke roop mein likha jata hai, `readString` se wapas padha jata hai, `print` se, phir record print hota hai. Do lines kya hain?
+1. `new Note("Meera", 40)` `"Meera,40\n"` ke roop mein likha jata hai, `readString` se wapas padha jata hai, `print` se, phir record print hota hai. Do lines kya hain?
 
 :::answer
-`Meera`, phir `Note[name=Meera, fee=40]`. `writeString` naam aur newline store karta hai, `print` bina extra blank line ke use likhta hai, aur `println(note)` record ka generated `toString()` print karta hai.
+`Meera,40`, phir `Note[name=Meera, fee=40]`. `writeString` naam, fee, aur newline store karta hai, `print` bina extra blank line ke use likhta hai, aur `println(note)` record ka generated `toString()` print karta hai.
 :::
 
-2. Do threads `desk::add` call karti hain, dono start aur join hoti hain, aur `total()` print hota hai. Number kya hai? Method synchronized kyun hai?
+2. Do threads `desk.record(...)` se do notes record karti hain, dono start aur join hoti hain, aur `total()` print hota hai. Number kya hai? Method synchronized kyun hai?
 
 :::answer
 `2`. Har call ek jodti hai, `synchronized` poore read-modify-write ke liye desk ka lock pakadta hai taaki updates khoye na jaayein, aur `join` ensure karta hai ki `main` dono threads ke baad hi print kare.
@@ -208,9 +210,9 @@ Shared state sirf ek akela `int` counter hai, key-value map nahi. Ek field par r
 :::
 
 :::qa
-Is project ne ek output mein kya milane se mana kiya?
+File persistence aur concurrent counting ko alag chhote programs mein kyun rakha hai?
 ---
-File ka output aur threaded counter ka output. Ek hi run mein dono milane par lines aage-peeche interleave ho sakti thin, jabki alag rakhne se har output deterministic rehta hai.
+Isliye nahi ki `join()` ke baad output interleave ho jaata—`main` dono threads ke khatam hone ka wait karta hai, isliye sequential output deterministic hota hai. Alag rakhne se har runnable example ek responsibility par focused rehta hai: disk I/O vs. thread synchronization.
 :::
 
 ### Interview me ye bolo:

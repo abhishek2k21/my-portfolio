@@ -40,7 +40,7 @@ Dono `21` dikhane chahiye. Ab dekho hota kya hai: kabhi-kabhi `java` chal jaata 
 
 Java mein `public class` ka naam aur `.java` file ka naam **har letter aur capital/small case ke saath exact match** hona chahiye. Agar `public class HelloCampus` likha hai, to file `HelloCampus.java` hi honi chahiye—`hellocampus.java` nahi chalegi.
 
-Save karne ke baad run karna hamesha do steps ka kaam hai:
+Save karne ke baad standard workflow do steps ka hai (Java 11+ mein single-file shortcut bhi hai, neeche dekho):
 
 ```bash
 javac HelloCampus.java
@@ -121,7 +121,7 @@ Ab bhi `Hello, campus` hi print hoga, kyunki `java` pichhle compile se bani `Hel
 - Hello World prove karta hai ki **JDK 21** aapki machine pe code compile aur run kar sakta hai.
 - `JAVA_HOME` aur `PATH` set karne ke baad naye terminal mein `java -version` aur `javac -version` dono check karo.
 - `public class` aur `.java` filename **character for character (case ke saath)** match hone chahiye.
-- Pehle `javac FileName.java` se `.class` banao, phir `java FileName` se chalao.
+- Standard workflow: pehle `javac FileName.java` se `.class` banao, phir `java FileName` se chalao (Java 11+ single-file shortcut: `java FileName.java`).
 - Har edit ke baad `javac` dubara chalao taaki purani `.class` file na chale.
 
 ## Practice

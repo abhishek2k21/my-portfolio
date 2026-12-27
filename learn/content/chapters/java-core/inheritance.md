@@ -201,7 +201,7 @@ Agar `StaffCard` mein sirf `StaffCard(String name, String desk)` ho, to `new Sta
 ## Summary
 
 - `extends` ek **is-a** child class banata hai jo parent ke non-private methods aur fields inherit karti hai.
-- Constructors inherit nahi hote; child constructor ko line 1 par `super(...)` call karke pehle parent state initialize karni hoti hai.
+- Constructors inherit nahi hote; agar parent mein accessible no-arg constructor na ho to child ko line 1 par `super(...)` call karne wala constructor likhna padta hai (warna `javac` implicit `super()` wala default constructor daal deta hai).
 - Parent ke `private` fields subclasses se chhupe rehte hain aur parent methods ke zariye hi access hote hain.
 - Sachhe **is-a** subtypes ke liye `extends` aur `desk` jaise **has-a** attributes ke liye fields (composition) use karo.
 - Fields inherit karne se structure share hota hai, memory nahi—har child object ke paas apne instance fields ki alag copy hoti hai.

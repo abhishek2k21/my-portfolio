@@ -40,7 +40,7 @@ You want both commands to print version `21`. Here's the catch: sometimes `java`
 
 Java expects the `public class` name and the `.java` filename to match **character for character, including case**. If you declare `public class HelloCampus`, the file has to be `HelloCampus.java`—not `hellocampus.java` or `hello.java`.
 
-Once saved, compiling and running is always two steps:
+Once saved, the standard workflow is two steps (Java 11+ also has a single-file shortcut, covered just below):
 
 ```bash
 javac HelloCampus.java
@@ -121,7 +121,7 @@ You change `"Hello, campus"` to `"Hello, Pune"`, save the file, and immediately 
 - Hello World proves **JDK 21** can compile and execute a program end-to-end on your machine.
 - Verify both `java -version` and `javac -version` in a fresh terminal after setting `JAVA_HOME` and `PATH`.
 - The `public class` name must match the `.java` filename **character for character, including case**.
-- Run `javac FileName.java` to compile into `.class`, then `java FileName` to execute it.
+- Standard workflow: run `javac FileName.java` to compile into `.class`, then `java FileName` to execute it (Java 11+ single-file shortcut: `java FileName.java`).
 - Always recompile with `javac` after editing `.java` so you don't run a stale `.class` file.
 
 ## Practice
@@ -158,7 +158,7 @@ You edited println text, ran java, and saw the old output. Why?
 You didn't recompile. `java` runs the `.class` file from the last successful `javac` run, so save the `.java` file and run `javac` again before `java`.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "`javac HelloCampus.java` compiles source text into `HelloCampus.class`, and `java HelloCampus` launches the JVM by class name without `.class`."
 - "A `public` top-level class name must match its `.java` filename character for character, including case."

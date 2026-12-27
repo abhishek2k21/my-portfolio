@@ -36,7 +36,7 @@ Ab ek sawaal: 32-bit `int` `2,147,483,647` par hi kyun ruk jaata hai? Kyunki sig
 | `double` | 64 | ~`±1.8×10^308` (decimal literals ka default) |
 | `boolean` | JVM-dependent | `true` ya `false` (size spec mein fixed nahi) |
 
-Yahan teen baatein hain jahan 90% log shuruat mein atak jaate hain. Pehla, whole numbers default mein `int` hote hain aur decimals `double`, isliye `3000000000L` pe `L` aur `18.5f` pe `f` lagana padta hai. Doosra, widening (`int` se `double`) automatic hoti hai kyunki kuch loss nahi hota, lekin narrowing (`(int) 86.9`) zero ki taraf `.9` kaat kar `86` banati hai aur explicit cast maangti hai. Teesra, `final int PASS_MARK = 40;` lagane se slot lock ho jaata hai aur `javac` dubara assignment allow nahi karti.
+Yahan teen baatein hain jahan 90% log shuruat mein atak jaate hain. Pehla, whole numbers default mein `int` hote hain aur decimals `double`, isliye `3000000000L` pe `L` aur `18.5f` pe `f` lagana padta hai. Doosra, widening (`int` se `double`) automatic hoti hai aur isme kuch loss nahi hota (lekin `long` se `float`/`double` bhi automatic hai aur bade values pe precision loss ho sakta hai), lekin narrowing (`(int) 86.9`) zero ki taraf `.9` kaat kar `86` banati hai aur explicit cast maangti hai. Teesra, `final int PASS_MARK = 40;` lagane se slot lock ho jaata hai aur `javac` dubara assignment allow nahi karti.
 
 ### Primitive vs Reference (`String`)
 
@@ -62,7 +62,7 @@ Pehle alag-alag types ke variables (`long` with `L`, `boolean`, `char`) declare 
 ```java TypeDemo.java run
 public class TypeDemo {
     public static void main(String[] args) {
-        // long needs L; char uses single quotes
+        // L is optional here (value fits in int); char uses single quotes
         long population = 1400000000L;
         boolean paid = true;
         char section = 'B';
@@ -81,7 +81,7 @@ true
 B
 ```
 
-`int` range se bade numbers par `L` zaroori hai; `'B'` ek `char` hai, jabki `"B"` ek `String` hai.
+`1400000000L` mein `L` optional hai kyunki 1,400,000,000 `int` (max 2,147,483,647) mein fit ho jaata hai; `L` sirf `int` range se bade literals pe zaroori hai, jaise `3000000000L`. `'B'` ek `char` hai, jabki `"B"` ek `String` hai.
 
 Ab `Integer.MAX_VALUE` mein `1` add karne par silent two's-complement overflow dekho.
 
@@ -186,11 +186,11 @@ Primitives (`int`, `double`, `boolean`, `char`) seedha value store karte hain au
 :::qa
 Widening aur narrowing casts mein kya farak hai?
 ---
-Widening (jaise `int` se `double`) bina data loss ke automatic hoti hai. Narrowing (jaise `(int) 86.9`) ke liye explicit cast chahiye aur yeh fractional part ko zero ki taraf truncate kar deti hai.
+Widening (jaise `int` se `double`) automatic hoti hai; `int` se `double` mein kuch loss nahi hota, par `long` se `float` ya `double` mein bahut bade values pe precision chupchaap loss ho sakta hai. Narrowing (jaise `(int) 86.9`) ke liye explicit cast chahiye aur yeh fractional part ko zero ki taraf truncate kar deti hai.
 :::
 
 ### Interview me ye bolo:
 
 - "Java mein 8 primitive types seedha value store karte hain, jabki reference variables heap par bane objects ko point karte hain."
-- "Chhote type se bade type mein widening automatic hoti hai, par `long` se `double` mein 53-bit mantissa ki wajah se precision loss ho sakta hai."
+- "Chhote type se bade type mein widening automatic hoti hai, par `long` se `float` ya `double` mein (limited mantissa ki wajah se) precision loss ho sakta hai."
 - "Local variables ko default value nahi milti; bina initialize kiye padhne par compiler error deta hai."

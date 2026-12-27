@@ -17,7 +17,7 @@ A lambda strips away the boilerplate and lets you pass that single-method behavi
 
 A **lambda** is a concise, unnamed function that implements a **functional interface** (an interface with **one abstract method**).
 
-Its parameters sit before the arrow `->`, and the expression or `{ ... }` block sits after `->`. You rarely need to write parameter types because the compiler infers them from the target interface, and any local variable the lambda reads from the surrounding method must be **effectively final** (never reassigned).
+Its parameters sit before the arrow `->`, and the expression or `{ ... }` block sits after `->`. You rarely need to write parameter types because the compiler infers them from the target interface, and any local variable the lambda reads from the surrounding method must be **effectively final** (never reassigned). Any single-abstract-method interface works as a lambda target; the `@FunctionalInterface` annotation is optional and only asks the compiler to check that rule.
 
 ## How it works
 
@@ -52,6 +52,14 @@ Why? Because local variables live on `main`'s stack frame, which disappears when
 | Common pitfall | Reassigning a captured local | Noisy boilerplate for 1 method | Writing 30-line lambdas |
 
 Use a lambda for short inline behavior, a named method for reusable or complex domain logic, and an anonymous class only when you need fields or multiple abstract methods.
+
+### `@FunctionalInterface`, `this`, and passing a lambda as an argument
+
+- **`@FunctionalInterface` is optional.** `Greeting` and `Charge` above have no annotation, yet lambdas target them fine because each has exactly one abstract method. Adding `@FunctionalInterface` just makes `javac` fail fast if someone later adds a second abstract method.
+- **`this` means the enclosing object.** A lambda does not create a new object scope, so `this` inside it refers to the instance of the class that contains the lambda. Inside an anonymous class, `this` refers to the anonymous object itself.
+- **Lambdas are passed as arguments.** The most common use is handing behavior to a method whose parameter is a functional interface, such as `format("Meera", s -> this.prefix + s)`. The parameter type gives the lambda its target type.
+
+The `LambdaThisDemo` program in the Example section shows all three together.
 
 ## Example
 
@@ -155,6 +163,7 @@ HI Meera
 
 - Targeting an interface with two or more abstract methods—lambdas only compile for single-abstract-method interfaces.
 - Reassigning a local variable used inside a lambda, which breaks the effectively final rule.
+- Thinking a lambda only works with interfaces marked `@FunctionalInterface`—any interface with exactly one abstract method is a valid target.
 - Cramming multi-line business logic into a lambda instead of extracting a named method.
 - Writing a block body `{ ... }` for a non-`void` method and forgetting the explicit `return` statement.
 
@@ -163,7 +172,7 @@ HI Meera
 - A lambda implements the single abstract method of a functional interface without anonymous-class boilerplate.
 - Use `param -> expr` for a single expression, and `(params) -> { return ...; }` when you need a multi-statement block.
 - Captured local variables must be effectively final (assigned once and never reassigned).
-- The compiler infers parameter and return types from the target interface.
+- Any single-abstract-method interface can be a lambda target (`@FunctionalInterface` is optional), `this` inside a lambda is the enclosing instance, and lambdas are often passed directly as method arguments.
 - Keep lambdas short for inline behavior and move complex logic into named methods.
 
 ## Practice
@@ -197,7 +206,7 @@ A local variable captured by a lambda cannot be reassigned anywhere in the enclo
 :::qa
 How does a lambda differ from an anonymous class?
 ---
-An anonymous class can define fields and implement multiple abstract methods, whereas a lambda implements only one abstract method with minimal syntax. Both can capture effectively final local variables.
+An anonymous class can define fields and implement multiple abstract methods, whereas a lambda implements only one abstract method with minimal syntax. Inside an anonymous class `this` is the anonymous object; inside a lambda `this` is the enclosing class instance. Both can capture effectively final local variables.
 :::
 
 :::qa
@@ -206,7 +215,7 @@ When should you avoid writing a lambda?
 When the target interface has more than one abstract method, when you need mutable instance state, or when the logic is complex enough that a named method is clearer to read, debug, and unit-test.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "A lambda implements any functional interface (one with a single abstract method; `@FunctionalInterface` is optional but recommended) and can be passed directly as a method argument."
 - "Unlike an anonymous class, `this` inside a lambda refers to the enclosing class instance rather than the lambda itself."

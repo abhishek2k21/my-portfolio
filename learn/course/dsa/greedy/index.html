@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Greedy — DSA in Java" data-title-en="Greedy — DSA in Java" data-desc-hi="Activity selection by earliest finish, and coin change with 10, 5, and 1." data-desc-en="Activity selection by earliest finish, and coin change with 10, 5, and 1." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Greedy — DSA in Java" data-title-en="Greedy — DSA in Java" data-desc-hi="Activity selection by earliest finish, and coin change with 10, 5, and 1." data-desc-en="Activity selection by earliest finish, and coin change with 10, 5, and 1." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Greedy — DSA in Java</title>
   <meta name="description" content="Activity selection by earliest finish, and coin change with 10, 5, and 1.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/greedy/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Greedy — DSA in Java">
   <meta property="og:description" content="Activity selection by earliest finish, and coin change with 10, 5, and 1.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/greedy/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Greedy — DSA in Java">
   <meta name="twitter:description" content="Activity selection by earliest finish, and coin change with 10, 5, and 1.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Greedy — DSA in Java","description":"Activity selection by earliest finish, and coin change with 10, 5, and 1.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/greedy/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a><ol class="chapter-nav"><li><a href="../../../course/dsa/time-space-complexity/" data-chapter-link="dsa/time-space-complexity"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Time/Space Complexity</span><span class="lang-en">Time/Space Complexity</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/arrays/" data-chapter-link="dsa/arrays"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/strings/" data-chapter-link="dsa/strings"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Strings</span><span class="lang-en">Strings</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/recursion/" data-chapter-link="dsa/recursion"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Recursion</span><span class="lang-en">Recursion</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/sorting/" data-chapter-link="dsa/sorting"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Sorting</span><span class="lang-en">Sorting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/binary-search/" data-chapter-link="dsa/binary-search"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Binary Search</span><span class="lang-en">Binary Search</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/binary-search-on-answer/" data-chapter-link="dsa/binary-search-on-answer"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Binary search on the answer</span><span class="lang-en">Binary search on the answer</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/two-pointers/" data-chapter-link="dsa/two-pointers"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Two Pointers</span><span class="lang-en">Two Pointers</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/sliding-window/" data-chapter-link="dsa/sliding-window"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Sliding Window</span><span class="lang-en">Sliding Window</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/hashing/" data-chapter-link="dsa/hashing"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Hashing</span><span class="lang-en">Hashing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/project-mess-counter/" data-chapter-link="dsa/project-mess-counter"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Project: Mess counter</span><span class="lang-en">Project: Mess counter</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/linked-list/" data-chapter-link="dsa/linked-list"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Linked List</span><span class="lang-en">Linked List</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/stack/" data-chapter-link="dsa/stack"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Stack</span><span class="lang-en">Stack</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/queue-deque/" data-chapter-link="dsa/queue-deque"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Queue/Deque</span><span class="lang-en">Queue/Deque</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/trees/" data-chapter-link="dsa/trees"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Trees</span><span class="lang-en">Trees</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/bst/" data-chapter-link="dsa/bst"><span class="num">16</span><span class="nav-title"><span class="lang-hi">BST</span><span class="lang-en">BST</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/heap-priority-queue/" data-chapter-link="dsa/heap-priority-queue"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Heap/Priority Queue</span><span class="lang-en">Heap/Priority Queue</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/graphs-bfs-dfs/" data-chapter-link="dsa/graphs-bfs-dfs"><span class="num">18</span><span class="nav-title"><span class="lang-hi">Graphs BFS/DFS</span><span class="lang-en">Graphs BFS/DFS</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/topological-sort/" data-chapter-link="dsa/topological-sort"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Topological sort</span><span class="lang-en">Topological sort</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/union-find/" data-chapter-link="dsa/union-find"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Union-find</span><span class="lang-en">Union-find</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/shortest-path/" data-chapter-link="dsa/shortest-path"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Shortest Path</span><span class="lang-en">Shortest Path</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/project-campus-paths/" data-chapter-link="dsa/project-campus-paths"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Project: Campus paths</span><span class="lang-en">Project: Campus paths</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/greedy/" aria-current="page" data-chapter-link="dsa/greedy"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Greedy</span><span class="lang-en">Greedy</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/backtracking/" data-chapter-link="dsa/backtracking"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Backtracking</span><span class="lang-en">Backtracking</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/dynamic-programming/" data-chapter-link="dsa/dynamic-programming"><span class="num">25</span><span class="nav-title"><span class="lang-hi">Dynamic Programming</span><span class="lang-en">Dynamic Programming</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/tries/" data-chapter-link="dsa/tries"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Tries</span><span class="lang-en">Tries</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/bit-manipulation/" data-chapter-link="dsa/bit-manipulation"><span class="num">27</span><span class="nav-title"><span class="lang-hi">Bit Manipulation</span><span class="lang-en">Bit Manipulation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/dsa/interview-patterns/" data-chapter-link="dsa/interview-patterns"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Interview Patterns</span><span class="lang-en">Interview Patterns</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="dsa/greedy">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Greedy</span><span class="lang-en">Greedy</span></h1>
       <div class="lang-hi">
@@ -110,22 +120,22 @@
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=greedy">greedy</a> <a class="tag" href="../../../search/?tag=activity">activity</a> <a class="tag" href="../../../search/?tag=coins">coins</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Greedy ek local rule hai: abhi ki best choice lo aur us par wapas mat jaao. Yeh tabhi kaam karta hai jab local choice baad ka best jawab kharab na kare, isliye har problem ka rule alag hota hai.</p>
 <p>Is chapter mein do programs hain. Pehla end time par sorted meetings <code>(1,3)</code>, <code>(2,4)</code>, <code>(3,5)</code>, aur <code>(5,7)</code> schedule karta hai: sabse pehle khatam hone wali meeting lo, phir agli jo uske baad shuru ho, jisse <code>3</code> meetings fit hoti hain. Doosra <code>10</code>, <code>5</code>, aur <code>1</code> coins se amount <code>16</code> banata hai, sabse bada coin pehle lekar—teen coins (<code>10 + 5 + 1</code>) lagte hain aur <code>0</code> bachta hai.</p>
 <p>Asli kaam mein shared slot par jo kaam pehle khatam ho use lo, aur baad mein swap mat karo.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Greedy bina backtrack kiye best local choice leta hai, jise greedy choice kehte hain. Activity selection finishing time ke hisaab se chalta hai, jahan agla start pichhle finish ke barabar ya uske baad ho sakta hai. Is coin set par algorithm sabse bade coin ki jitni copies ban sakein utni leta hai; <code>16</code> ke liye ek <code>10</code>, ek <code>5</code>, aur ek <code>1</code> kaafi hain.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Brute force har subset try karta hai—chahe woh meetings ke subsets hon ya coins ke combinations—jo bade input par bahut slow ho jaata hai.</p>
 <p>Better tarika activities ko start time ya lambai ke bajaye end time se sort karta hai, jiske baad ek scan kaafi hoti hai.</p>
 <p>Optimal scan pehli meeting leta hai aur phir har non-overlapping meeting ko chunta hai. In coins par optimal count greedy count ke barabar hai kyunki har bada coin agle coin ka multiple hai (<code>10</code> paanch ka double hai, aur <code>5</code> ek ka paanch guna). Yeh har coin set par sach nahi hota, isliye greedy ko proof chahiye, sirf aadat nahi.</p>
-<h4 id="hi-12-the-rule-must-be-safe"><a href="#hi-12-the-rule-must-be-safe">1.2 The rule must be safe</a></h4>
+<h4 id="hi-12-the-rule-must-be-safe"><a href="#hi-12-the-rule-must-be-safe" tabindex="-1">1.2 The rule must be safe</a></h4>
 <blockquote class="note"><p>Yaad rakho: greedy local rule hai. Choice wapas nahi khulti. Rule tabhi rakho jab best jawab kharab na ho. Jaldi shuru hone wali meeting unsafe ho sakti hai. Har coin set bhi unsafe ho sakta hai. Is chapter ke do rules apne data pe safe hain.</p></blockquote>
-<h4 id="hi-21-sort-by-end-time"><a href="#hi-21-sort-by-end-time">2.1 Sort by end time</a></h4>
+<h4 id="hi-21-sort-by-end-time"><a href="#hi-21-sort-by-end-time" tabindex="-1">2.1 Sort by end time</a></h4>
 <p>Pehli meeting <code>(1,3)</code> sort ke baad sabse jaldi khatam hoti hai, isliye code ise pehle leta hai. <code>(2,4)</code> baad mein khatam hoti hai; agar aap use pehle uthaayein to room <code>4</code> tak busy rahega aur <code>(3,5)</code> usse takra jaayegi. Jaldi khatam hone wali choice baaki do ke liye jagah chhodti hai, jabki earliest start yahan safe nahi hai kyunki jaldi shuru hone wali meeting der tak chal sakti hai.</p>
-<h4 id="hi-22-next-start"><a href="#hi-22-next-start">2.2 Next start</a></h4>
+<h4 id="hi-22-next-start"><a href="#hi-22-next-start" tabindex="-1">2.2 Next start</a></h4>
 <p>Loop se pehle hi <code>(1,3)</code> chun li jaati hai, isliye <code>count = 1</code> aur <code>end = 3</code> set hote hain.</p>
 <p>Agli meeting <code>(2,4)</code> ka start <code>2</code> hai; <code>2 &gt;= 3</code> false hai kyunki yeh pehli meeting ke dauraan shuru hoti hai, isliye ise chhod dete hain aur <code>end</code> <code>3</code> hi rehta hai.</p>
 <p>Phir <code>(3,5)</code> ka start <code>3</code> hai; <code>3 &gt;= 3</code> true hone par ise lete hain, jisse <code>count</code> <code>2</code> aur <code>end</code> <code>5</code> ho jaata hai.</p>
@@ -147,10 +157,10 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<h4 id="hi-31-largest-coin-first"><a href="#hi-31-largest-coin-first">3.1 Largest coin first</a></h4>
+<h4 id="hi-31-largest-coin-first"><a href="#hi-31-largest-coin-first" tabindex="-1">3.1 Largest coin first</a></h4>
 <p><code>CoinGreedy</code> coins <code>10</code>, <code>5</code>, aur <code>1</code> se <code>16</code> banata hai, jahan bada coin pehle rakhna hi rule hai. Agar <code>1</code> pehle hota to loop solah <code>1</code> ke coins se amount bhar deta aur <code>10</code> kabhi kaam na aata.</p>
 <p><code>used = 0</code> aur <code>amount = 16</code> se: <code>10</code> par <code>16 / 10 = 1</code> (<code>used = 1</code>, bacha <code>6</code>), <code>5</code> par <code>6 / 5 = 1</code> (<code>used = 2</code>, bacha <code>1</code>), aur <code>1</code> par <code>1 / 1 = 1</code> (<code>used = 3</code>, bacha <code>0</code>). Output <code>3</code> aur <code>0</code> print hota hai (<code>10 + 5 + 1</code>), kyunki <code>10 + 5 = 15</code> aur <code>10 + 10 = 20</code> se kam mein <code>16</code> nahi banta.</p>
-<h4 id="hi-32-this-coin-set-is-safe"><a href="#hi-32-this-coin-set-is-safe">3.2 This coin set is safe</a></h4>
+<h4 id="hi-32-this-coin-set-is-safe"><a href="#hi-32-this-coin-set-is-safe" tabindex="-1">3.2 This coin set is safe</a></h4>
 <figure class="code"><figcaption><span>CoinGreedy.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CoinGreedy {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// lesson sample</span>
@@ -170,14 +180,14 @@
 0</code></pre></figure>
 <p>Activities mein jaldi finish pehli choice hai, jabki coins mein bada coin pehli choice hai—rule ka direction khud problem batati hai.</p>
 <p>Coins <code>4</code>, <code>3</code>, aur <code>1</code> par amount <code>6</code> dekhein: largest-first ek <code>4</code> aur do <code>1</code> (kul teen coins) leta hai, jabki sirf do <code>3</code> ke coins behtar hain. <code>10</code>, <code>5</code>, aur <code>1</code> par aisa farak nahi padta kyunki har bada coin agle ka multiple hai, isliye yahan greedy count hi optimal count hai.</p>
-<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
 <p>Activities <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, aur <code>{5, 7}</code> hain. Yeh pehle se end order mein hain. <code>{1, 3}</code> lo. <code>{2, 4}</code> start <code>2</code> hai, jo <code>3</code> se pehle hai, isliye chhodo. <code>{3, 5}</code> finish pe shuru hoti hai, isliye lo. <code>{5, 7}</code> us naye finish pe shuru hoti hai, isliye lo. Count <code>3</code> hai. Coins <code>{10, 5, 1}</code> amount <code>16</code> ke liye ek <code>10</code>, ek <code>5</code>, aur ek <code>1</code> lete hain. Program <code>3</code> print karta hai. Phir bacha hua <code>0</code> print karta hai.</p>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Activities ko start time se sort karna. Proof earliest finish use karti hai. Lambai se sort bhi galat hai.</li><li>Problem padhe bina <code>&gt;=</code> aur <code>&gt;</code> mein se ek chunna. Yeh sample previous end ke barabar start ko free maanta hai.</li><li>Coin greedy ko <code>4</code>, <code>3</code>, aur <code>1</code> jaise coins pe amount <code>6</code> ke liye lagaana. Do <code>3</code> ek <code>4</code> plus do <code>1</code> se behtar hain.</li><li>Kisi code ko greedy kehna kyunki woh simple dikhta hai. Local rule ka naam lo. Bolo woh safe kyun hai.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Local choice.</strong> Greedy best local choice leta hai aur us choice pe wapas nahi jaata.</li><li><strong>Activities.</strong> End time se sort ke baad <code>(1,3)</code>, <code>(3,5)</code>, aur <code>(5,7)</code> fit hoti hain, print <code>3</code> hai.</li><li><strong>Coins.</strong> Amount <code>16</code> coins <code>10</code>, <code>5</code>, aur <code>1</code> se teen coins mein banta hai, leftover <code>0</code> hai.</li><li><strong>Safe rule.</strong> Earliest finish activities pe safe hai. Largest coin har set pe safe nahi hota.</li><li><strong>Back to back.</strong> <code>&gt;=</code> us meeting ko leta hai jo previous end pe hi shuru hoti hai.</li></ul>
 <p>Agla chapter backtracking hai. Wahan aap choice try karte ho, aur phir use undo karte ho.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>(2,4)</code> skip kyun hoti hai jab <code>(3,5)</code> chun li jaati hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>(2,4)</code> skip hoti hai kyunki start <code>2</code> end <code>3</code> se pehle hai. <code>(3,5)</code> chunti hai kyunki <code>3 &gt;= 3</code>. Pehli meeting <code>(1,3)</code> le chuke hain, isliye end <code>3</code> hai. <code>(2,4)</code> us meeting ke andar shuru hoti hai.</p>
 <figure class="code"><figcaption><span>Dsa18Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q1 {
@@ -232,13 +242,13 @@ true</code></pre></figure></div></details>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3,5
 2</code></pre></figure></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Greedy choice wapas kyun nahi badalti?</summary><div class="qa__a prose"><p>Greedy ka matlab yahi hai ki abhi ki choice final hai. Activities mein ek baar meeting chun li to use hata kar doosri pehli meeting nahi try karte. Coins mein ek baar <code>10</code> le liya to use tod kar do <code>5</code> nahi try karte. Wapas jaana brute force ka kaam hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Earliest finish safe kyun hai, earliest start kyun nahi?</summary><div class="qa__a prose"><p>Jo meeting jaldi khatam hoti hai, woh room ko jaldi khali karti hai. Baaki meetings ke liye zyada time bachta hai. Agar koi aur pehli meeting baad mein khatam hoti, to khali hone ka time peeche chala jaata. Count badh nahi sakta. Isliye sort end time se hota hai.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>(2,4) skip kyun hoti hai?</summary><div class="qa__a prose"><p>Pehli chuni hui meeting <code>(1,3)</code> hai, aur <code>end</code> <code>3</code> hai. <code>(2,4)</code> ka start <code>2</code> hai, jo <code>3</code> se pehle hai. Room abhi pehli meeting mein hai. <code>2 &gt;= 3</code> fail hota hai, isliye count nahi badalta. Agla check phir bhi <code>3</code> se hota hai, <code>4</code> se nahi.</p></div></details>
 <details class="note qa" id="hi-q4"><summary><code>&gt;=</code> back to back meeting kyun allow karta hai?</summary><div class="qa__a prose"><p><code>end</code> woh minute hai jab room khali hota hai. Agla start usi minute pe ho to dono ek saath andar nahi hain. Ek khatam, doosri shuru. <code>(1,3)</code> aur <code>(3,5)</code> isi tarah <code>3</code> pe milti hain. <code>(3,5)</code> aur <code>(5,7)</code> <code>5</code> pe milti hain. Condition <code>&gt;=</code> inhe leti hai.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>16 ke liye teen coins kyun lagte hain?</summary><div class="qa__a prose"><p><code>16 / 10</code> se ek <code>10</code> milta hai, leftover <code>6</code>. <code>6 / 5</code> se ek <code>5</code> milta hai, leftover <code>1</code>. <code>1 / 1</code> se ek <code>1</code> milta hai, leftover <code>0</code>. <code>used</code> <code>1 + 1 + 1</code> hai. Doosri line <code>0</code> hai, matlab amount khatam hua. Do coins se <code>16</code> nahi banta, kyunki <code>10 + 5</code> ki value <code>15</code> hai.</p></div></details>
-<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
 <ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a> — Medium</li><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a> — Medium</li><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a> — Medium</li><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a> — Medium</li><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a> — Medium</li><li><a href="https://leetcode.com/problems/queue-reconstruction-by-height/" rel="noopener noreferrer" target="_blank">Queue Reconstruction by Height</a> — Medium</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
@@ -252,22 +262,22 @@ true</code></pre></figure></div></details>
         <li><a class="tag" href="../../../search/?tag=greedy">greedy</a> <a class="tag" href="../../../search/?tag=activity">activity</a> <a class="tag" href="../../../search/?tag=coins">coins</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Greedy is a local rule: you take the best choice right now and never go back to change it, applying the same rule at the next step. This works only when the local choice does not spoil the optimal answer later. Each problem has its own rule, so &quot;always take the largest&quot; is not the whole meaning of greedy.</p>
 <p>This chapter has two programs. The first schedules meetings that are already sorted by end time: <code>(1,3)</code>, <code>(2,4)</code>, <code>(3,5)</code>, and <code>(5,7)</code>. You take the meeting that finishes first, then the next one that starts at or after that end time, which fits three meetings and prints <code>3</code>.</p>
 <p>The second program builds amount <code>16</code> from coins <code>10</code>, <code>5</code>, and <code>1</code>, picking the largest coin first. It uses three coins (<code>10 + 5 + 1</code>) and leaves <code>0</code>.</p>
 <p>Where you'll see this in a real job: pick the task that frees a shared resource earliest, and do not swap that choice later.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>Greedy picks the best local choice without backtracking—known as the greedy choice property. Activity selection walks in finishing-time order, where the next start may equal or follow the previous finish. On this coin set, the algorithm takes as many of the largest coin as possible; for amount <code>16</code>, one <code>10</code>, one <code>5</code>, and one <code>1</code> are enough.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>Brute force tries every subset of meetings or every combination of coins, which blows up on large inputs.</p>
 <p>A better approach sorts activities by end time rather than start time or length, so one scan is enough afterward.</p>
 <p>The optimal scan takes the first meeting and then each non-overlapping meeting after it. On these coins, the optimal count matches the greedy count because each larger coin is a multiple of the next (<code>10</code> is a multiple of <code>5</code>, and <code>5</code> is a multiple of <code>1</code>). That property does not hold for every coin set, which is why greedy requires a proof, not just a habit.</p>
-<h4 id="en-12-the-rule-must-be-safe"><a href="#en-12-the-rule-must-be-safe">1.2 The rule must be safe</a></h4>
+<h4 id="en-12-the-rule-must-be-safe"><a href="#en-12-the-rule-must-be-safe" tabindex="-1">1.2 The rule must be safe</a></h4>
 <blockquote class="note"><p>Keep this: greedy is a local rule. The choice does not open again. Keep a rule only when it does not spoil the best answer. A meeting that starts early can be unsafe. An arbitrary coin set can be unsafe too. The two rules in this chapter are safe on their own data.</p></blockquote>
-<h4 id="en-21-sort-by-end-time"><a href="#en-21-sort-by-end-time">2.1 Sort by end time</a></h4>
+<h4 id="en-21-sort-by-end-time"><a href="#en-21-sort-by-end-time" tabindex="-1">2.1 Sort by end time</a></h4>
 <p>The first meeting <code>(1,3)</code> finishes earliest after sorting, so the code picks it first. <code>(2,4)</code> finishes later; picking it would keep the room busy until <code>4</code> and collide with <code>(3,5)</code>. Picking the earliest finish leaves room for the other two, whereas earliest start is unsafe because a meeting can start early and run for a long time.</p>
-<h4 id="en-22-next-start"><a href="#en-22-next-start">2.2 Next start</a></h4>
+<h4 id="en-22-next-start"><a href="#en-22-next-start" tabindex="-1">2.2 Next start</a></h4>
 <p>Before the loop starts, the first meeting <code>(1,3)</code> is chosen, so <code>count = 1</code> and <code>end = 3</code>.</p>
 <p>Next, <code>(2,4)</code> starts at <code>2</code>; since <code>2 &gt;= 3</code> is false, it overlaps with the first meeting, so we skip it and <code>end</code> stays <code>3</code>.</p>
 <p>Then <code>(3,5)</code> starts at <code>3</code>; <code>3 &gt;= 3</code> is true, so we take it, updating <code>count</code> to <code>2</code> and <code>end</code> to <code>5</code>.</p>
@@ -289,11 +299,11 @@ true</code></pre></figure></div></details>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<h4 id="en-31-largest-coin-first"><a href="#en-31-largest-coin-first">3.1 Largest coin first</a></h4>
+<h4 id="en-31-largest-coin-first"><a href="#en-31-largest-coin-first" tabindex="-1">3.1 Largest coin first</a></h4>
 <p><code>CoinGreedy</code> builds <code>16</code> from coins <code>10</code>, <code>5</code>, and <code>1</code>, where the array order—largest coin first—is the rule. If <code>1</code> were placed first, the loop would fill the entire amount with sixteen <code>1</code> coins and never touch <code>10</code>, which is why the array goes from large to small.</p>
 <p>Starting with <code>used = 0</code> and <code>amount = 16</code>, coin <code>10</code> gives <code>16 / 10 = 1</code>, so <code>used</code> becomes <code>1</code> and <code>6</code> is left over. Coin <code>5</code> gives <code>6 / 5 = 1</code>, bringing <code>used</code> to <code>2</code> with <code>1</code> left over. Coin <code>1</code> gives <code>1 / 1 = 1</code>, making <code>used</code> <code>3</code> and leaving <code>0</code>.</p>
 <p>The program prints <code>3</code> for <code>used</code> and <code>0</code> for the remaining <code>amount</code>, using <code>10 + 5 + 1</code>. You cannot make <code>16</code> with fewer than three coins from this set, since <code>10 + 5 = 15</code> and <code>10 + 10 = 20</code>.</p>
-<h4 id="en-32-this-coin-set-is-safe"><a href="#en-32-this-coin-set-is-safe">3.2 This coin set is safe</a></h4>
+<h4 id="en-32-this-coin-set-is-safe"><a href="#en-32-this-coin-set-is-safe" tabindex="-1">3.2 This coin set is safe</a></h4>
 <figure class="code"><figcaption><span>CoinGreedy.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CoinGreedy {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// lesson sample</span>
@@ -313,14 +323,14 @@ true</code></pre></figure></div></details>
 0</code></pre></figure>
 <p>In activities, the earliest finish comes first; in coins, the largest coin comes first—the problem itself tells you which direction the rule takes.</p>
 <p>Consider coins <code>4</code>, <code>3</code>, and <code>1</code> for amount <code>6</code>: largest-first picks one <code>4</code> and two <code>1</code> coins, even though two <code>3</code> coins are better. That gap does not happen on <code>10</code>, <code>5</code>, and <code>1</code> because each larger coin is a multiple of the next, making the greedy count optimal here.</p>
-<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
 <p>The activities are <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, and <code>{5, 7}</code>. They are already in end order. Take <code>{1, 3}</code>. <code>{2, 4}</code> starts at <code>2</code>, which is before <code>3</code>, so skip it. <code>{3, 5}</code> starts at the finish, so take it. <code>{5, 7}</code> starts at that new finish, so take it. The count is <code>3</code>. Coins <code>{10, 5, 1}</code> for amount <code>16</code> take one <code>10</code>, one <code>5</code>, and one <code>1</code>. The program prints <code>3</code>. Then it prints the leftover <code>0</code>.</p>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Sorting activities by start time. The proof uses the earliest finish. A sort by length is wrong too.</li><li>Picking <code>&gt;=</code> or <code>&gt;</code> before you read the problem. This sample treats a start equal to the previous end as free.</li><li>Applying coin greedy to coins such as <code>4</code>, <code>3</code>, and <code>1</code> for amount <code>6</code>. Two <code>3</code> coins beat one <code>4</code> plus two <code>1</code> coins.</li><li>Calling code greedy because it looks simple. Name the local rule. Say why that rule is safe.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Local choice.</strong> Greedy picks the best local choice and does not go back on it.</li><li><strong>Activities.</strong> After the end-time sort, <code>(1,3)</code>, <code>(3,5)</code>, and <code>(5,7)</code> fit, and the print is <code>3</code>.</li><li><strong>Coins.</strong> Amount <code>16</code> is built from coins <code>10</code>, <code>5</code>, and <code>1</code> with three coins, and the leftover is <code>0</code>.</li><li><strong>Safe rule.</strong> Earliest finish is safe for activities. The largest coin is not safe on every set.</li><li><strong>Back to back.</strong> <code>&gt;=</code> takes the meeting that starts exactly at the previous end.</li></ul>
 <p>The next chapter is backtracking. There you try a choice, and then you undo it.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why is <code>(2,4)</code> skipped when <code>(3,5)</code> is chosen?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>(2,4)</code> is skipped because start <code>2</code> is before end <code>3</code>. <code>(3,5)</code> is chosen because <code>3 &gt;= 3</code>. The first meeting <code>(1,3)</code> is already taken, so the end is <code>3</code>. <code>(2,4)</code> begins during that meeting.</p>
 <figure class="code"><figcaption><span>Dsa18Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q1 {
@@ -375,13 +385,13 @@ true</code></pre></figure></div></details>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3,5
 2</code></pre></figure></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>Why does a greedy choice not change again?</summary><div class="qa__a prose"><p>The method of greedy is that the choice now is final. In activities, once a meeting is chosen, you do not remove it and try a different first meeting. In coins, once a <code>10</code> is taken, you do not break it into two <code>5</code> coins. Going back is the work of brute force.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why is earliest finish safe, and earliest start not safe?</summary><div class="qa__a prose"><p>A meeting that finishes early frees the room early. More time remains for the other meetings. If some other first meeting finishes later, the free time moves backward. The count cannot grow. That is why the sort uses end time.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Why is (2,4) skipped?</summary><div class="qa__a prose"><p>The first chosen meeting is <code>(1,3)</code>, and <code>end</code> is <code>3</code>. The start of <code>(2,4)</code> is <code>2</code>, which is before <code>3</code>. The room is still inside the first meeting. <code>2 &gt;= 3</code> fails, so the count does not grow. The next check is still against <code>3</code>, not against <code>4</code>.</p></div></details>
 <details class="note qa" id="en-q4"><summary>Why does <code>&gt;=</code> allow a back-to-back meeting?</summary><div class="qa__a prose"><p><code>end</code> is the minute when the room becomes free. If the next start is on that same minute, the two meetings are not inside the room together. One finishes, and the other starts. <code>(1,3)</code> and <code>(3,5)</code> meet at <code>3</code> this way. <code>(3,5)</code> and <code>(5,7)</code> meet at <code>5</code>. The condition <code>&gt;=</code> accepts them.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Why do three coins get used for 16?</summary><div class="qa__a prose"><p><code>16 / 10</code> gives one <code>10</code>, and the leftover is <code>6</code>. <code>6 / 5</code> gives one <code>5</code>, and the leftover is <code>1</code>. <code>1 / 1</code> gives one <code>1</code>, and the leftover is <code>0</code>. <code>used</code> is <code>1 + 1 + 1</code>. The second line is <code>0</code>, which means the amount is finished. Two coins cannot make <code>16</code>, because <code>10 + 5</code> is <code>15</code>.</p></div></details>
-<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
 <ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a> — Medium</li><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a> — Medium</li><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a> — Medium</li><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a> — Medium</li><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a> — Medium</li><li><a href="https://leetcode.com/problems/queue-reconstruction-by-height/" rel="noopener noreferrer" target="_blank">Queue Reconstruction by Height</a> — Medium</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
@@ -411,6 +421,6 @@ true</code></pre></figure></div></details>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

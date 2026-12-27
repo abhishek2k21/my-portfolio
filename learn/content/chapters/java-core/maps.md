@@ -70,7 +70,17 @@ lane: key "ORD-101" | hashCode() -> bucket[3] | equals() match | value "SHIPPED"
 | Lookup | O(1) average | O(1) average | O(log n) | O(1) average |
 | Common pitfall | Iteration order pe bharosa | Links ke liye extra memory | Unsortable key type | Iski jagah `Hashtable` lena |
 
-Roz ke kaam mein jab sirf fast lookup chahiye ho to `HashMap` lo. Agar **insertion order** chahiye to `LinkedHashMap` use karo (aur **LRU cache** ke liye `accessOrder = true` pass karke `removeEldestEntry` override karo). Agar keys sorted rakhni hon ya range queries karni hon to `TreeMap` O(log n) mein sorted rakhta hai. Aur jab multiple threads ek saath map par read-write karein, to purane `Hashtable` ke bajaye `ConcurrentHashMap` lagao.
+Roz ke kaam mein jab sirf fast lookup chahiye ho to `HashMap` lo. Agar **insertion order** chahiye to `LinkedHashMap` use karo. Default `LinkedHashMap` insertion order rakhta hai; **LRU cache** banane ke liye constructor mein `accessOrder = true` pass karke `removeEldestEntry` override karo:
+
+```java
+Map<String, Integer> lru = new LinkedHashMap<>(16, 0.75f, true) {
+    protected boolean removeEldestEntry(Map.Entry<String, Integer> eldest) {
+        return size() > 2; // 2 se zyada hote hi sabse purani entry hatao
+    }
+};
+```
+
+Agar keys sorted rakhni hon ya range queries karni hon to `TreeMap` O(log n) mein sorted rakhta hai. Aur jab multiple threads ek saath map par read-write karein, to purane `Hashtable` ke bajaye `ConcurrentHashMap` lagao.
 
 ## Example
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Salary Negotiation — Interview Preparation" data-title-en="Salary Negotiation — Interview Preparation" data-desc-hi="Offer ke liye shukriya. Ek din chahiye padhne ke liye. Pehle minute mein haan nahi. Band pe baat karo, nakli competing offer mat banao. Fixed, bonus, aur joining bonus alag bolo." data-desc-en="Thank you for the offer. I would like a day to read it Thank them. Take a day to read the offer. Do not say yes in the first minute. Talk about the band. Do not invent a competing offer. Separate fixed pay, bonus, and joining bonus." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="Salary Negotiation — Interview Preparation" data-title-en="Salary Negotiation — Interview Preparation" data-desc-hi="Offer ke liye shukriya. Ek din chahiye padhne ke liye. Pehle minute mein haan nahi. Band pe baat karo, nakli competing offer mat banao. Fixed, bonus, aur joining bonus alag bolo." data-desc-en="Thank you for the offer. I would like a day to read it Thank them. Take a day to read the offer. Do not say yes in the first minute. Talk about the band. Do not invent a competing offer. Separate fixed pay, bonus, and joining bonus." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>Salary Negotiation — Interview Preparation</title>
   <meta name="description" content="Offer ke liye shukriya. Ek din chahiye padhne ke liye. Pehle minute mein haan nahi. Band pe baat karo, nakli competing offer mat banao. Fixed, bonus, aur joining bonus alag bolo.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/interview-prep/salary-negotiation/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Salary Negotiation — Interview Preparation">
   <meta property="og:description" content="Offer ke liye shukriya. Ek din chahiye padhne ke liye. Pehle minute mein haan nahi. Band pe baat karo, nakli competing offer mat banao. Fixed, bonus, aur joining bonus alag bolo.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/interview-prep/salary-negotiation/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Salary Negotiation — Interview Preparation">
   <meta name="twitter:description" content="Offer ke liye shukriya. Ek din chahiye padhne ke liye. Pehle minute mein haan nahi. Band pe baat karo, nakli competing offer mat banao. Fixed, bonus, aur joining bonus alag bolo.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Salary Negotiation — Interview Preparation","description":"Offer ke liye shukriya. Ek din chahiye padhne ke liye. Pehle minute mein haan nahi. Band pe baat karo, nakli competing offer mat banao. Fixed, bonus, aur joining bonus alag bolo.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/interview-prep/salary-negotiation/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">Career</p><ol class="chapter-nav"><li><span class="soon"><span class="nav-title">English: Zero to Expert</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Interview Preparation</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Resume, LinkedIn &amp; Job Hunt</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/agile/">Agile, Scrum &amp; Jira</a></li><li><span class="soon"><span class="nav-title">Engineering Communication</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="interview-prep/salary-negotiation">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Salary Negotiation</span><span class="lang-en">Salary Negotiation</span></h1>
       <div class="lang-hi">
@@ -111,43 +121,43 @@
         <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=interview">interview</a> <a class="tag" href="../../../search/?tag=career">career</a> <a class="tag" href="../../../search/?tag=english">english</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-pehle-line-bolo">1. Pehle line bolo</a><ol><li><a href="#hi-11-muh-ki-line">1.1 Muh ki line</a></li><li><a href="#hi-12-flow-dekho">1.2 Flow dekho</a></li></ol></li><li><a href="#hi-2-line-kaise-banti-hai">2. Line kaise banti hai</a><ol><li><a href="#hi-21-hisse">2.1 Hisse</a></li><li><a href="#hi-22-doosra-hissa">2.2 Doosra hissa</a></li></ol></li><li><a href="#hi-3-teen-jagah-ek-fact">3. Teen jagah, ek fact</a><ol><li><a href="#hi-31-chhota-turn">3.1 Chhota turn</a></li><li><a href="#hi-32-kaun-sun-raha-hai">3.2 Kaun sun raha hai</a></li></ol></li><li><a href="#hi-4-galti-aur-repair">4. Galti aur repair</a><ol><li><a href="#hi-41-galat-line">4.1 Galat line</a></li><li><a href="#hi-42-zor-se-repair">4.2 Zor se repair</a></li></ol></li><li><a href="#hi-5-galtiyan-jo-chhodni-hain">5. Galtiyan jo chhodni hain</a><ol><li><a href="#hi-51-slip-aur-fix">5.1 Slip aur fix</a></li><li><a href="#hi-52-sahi-line-bolo">5.2 Sahi line bolo</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-pehle-line-bolo">1. Pehle line bolo</a><ol><li><a href="#hi-11-muh-ki-line">1.1 Muh ki line</a></li><li><a href="#hi-12-flow-dekho">1.2 Flow dekho</a></li></ol></li><li><a href="#hi-2-line-kaise-banti-hai">2. Line kaise banti hai</a><ol><li><a href="#hi-21-hisse">2.1 Hisse</a></li><li><a href="#hi-22-doosra-hissa">2.2 Doosra hissa</a></li></ol></li><li><a href="#hi-3-teen-jagah-ek-fact">3. Teen jagah, ek fact</a><ol><li><a href="#hi-31-chhota-turn">3.1 Chhota turn</a></li><li><a href="#hi-32-kaun-sun-raha-hai">3.2 Kaun sun raha hai</a></li></ol></li><li><a href="#hi-4-galti-aur-repair">4. Galti aur repair</a><ol><li><a href="#hi-41-galat-line">4.1 Galat line</a></li><li><a href="#hi-42-zor-se-repair">4.2 Zor se repair</a></li></ol></li><li><a href="#hi-5-galtiyan-jo-chhodni-hain">5. Galtiyan jo chhodni hain</a><ol><li><a href="#hi-51-slip-aur-fix">5.1 Slip aur fix</a></li><li><a href="#hi-52-sahi-line-bolo">5.2 Sahi line bolo</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>Is chapter ki pehli line yeh hai: &quot;Thank you for the offer. I would like a day to read it&quot;. Offer ke liye shukriya. Ek din chahiye padhne ke liye. Pehle minute mein haan nahi. Band pe baat karo, nakli competing offer mat banao. Fixed, bonus, aur joining bonus alag bolo. Rule baad mein aata hai. Pehle muh se bolo, kyunki job aur sadak pe time table dekhne ka nahi hota.</p>
 <p>Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir teen jagah ki line bolo. Phir galat line ko sahi line mein badlo: &quot;I will take whatever you give, please&quot; ki jagah &quot;Thank you. I would like a day to read it. The fixed pay I was hoping for is higher&quot;. Phone pe ek take lo. Ek baar suno. Ek jaldi shabd dubara bolo. Phir ruk jao. Dus take ki zaroorat nahi hai.</p>
-<h2 id="hi-1-pehle-line-bolo"><a href="#hi-1-pehle-line-bolo">1. Pehle line bolo</a></h2>
-<h3 id="hi-11-muh-ki-line"><a href="#hi-11-muh-ki-line">1.1 Muh ki line</a></h3>
+<h2 id="hi-1-pehle-line-bolo"><a href="#hi-1-pehle-line-bolo" tabindex="-1">1. Pehle line bolo</a></h2>
+<h3 id="hi-11-muh-ki-line"><a href="#hi-11-muh-ki-line" tabindex="-1">1.1 Muh ki line</a></h3>
 <p>Pehle yeh bolo: &quot;Thank you for the offer. I would like a day to read it&quot;. Offer ke liye shukriya. Ek din chahiye padhne ke liye. Pehle minute mein haan nahi.</p>
 <p>Band pe baat karo, nakli competing offer mat banao. Fixed, bonus, aur joining bonus alag bolo. Aaj office mein ek colleague ko sirf yeh line bolo aur ruk jao. Matlab itna hai ki sunne wala ek fact le jaye. Agar dimagh Hindi se translate kare, line dobara bolo. Grammar ka naam unhe nahi chahiye.</p>
-<h3 id="hi-12-flow-dekho"><a href="#hi-12-flow-dekho">1.2 Flow dekho</a></h3>
+<h3 id="hi-12-flow-dekho"><a href="#hi-12-flow-dekho" tabindex="-1">1.2 Flow dekho</a></h3>
 <p>Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.</p>
 <p>Thanks: Shukriya. Ek din. Band: Fixed pay band. Else: Joining bonus agar fixed na hile. Reply: Kal shaam tak. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.</p>
-<h2 id="hi-2-line-kaise-banti-hai"><a href="#hi-2-line-kaise-banti-hai">2. Line kaise banti hai</a></h2>
-<h3 id="hi-21-hisse"><a href="#hi-21-hisse">2.1 Hisse</a></h3>
+<h2 id="hi-2-line-kaise-banti-hai"><a href="#hi-2-line-kaise-banti-hai" tabindex="-1">2. Line kaise banti hai</a></h2>
+<h3 id="hi-21-hisse"><a href="#hi-21-hisse" tabindex="-1">2.1 Hisse</a></h3>
 <p>The number I was hoping for, based on the band we discussed, is higher on fixed pay.</p>
 <p>If fixed stays here, I would like to talk about the joining bonus. Current salary jhoot mat bolo. Agar nahi batana to I would rather talk about the band for this role.</p>
-<h3 id="hi-22-doosra-hissa"><a href="#hi-22-doosra-hissa">2.2 Doosra hissa</a></h3>
+<h3 id="hi-22-doosra-hissa"><a href="#hi-22-doosra-hissa" tabindex="-1">2.2 Doosra hissa</a></h3>
 <p>Current salary jhoot mat bolo.</p>
 <p>Current salary jhoot mat bolo. Agar nahi batana to I would rather talk about the band for this role. Ek baar dheere bolo, ek baar normal. Agar atak jao to &quot;Let me think.&quot; bolo, phir &quot;Thank you for the offer. I would like a day to read it&quot; pe wapas aao.</p>
-<h2 id="hi-3-teen-jagah-ek-fact"><a href="#hi-3-teen-jagah-ek-fact">3. Teen jagah, ek fact</a></h2>
-<h3 id="hi-31-chhota-turn"><a href="#hi-31-chhota-turn">3.1 Chhota turn</a></h3>
+<h2 id="hi-3-teen-jagah-ek-fact"><a href="#hi-3-teen-jagah-ek-fact" tabindex="-1">3. Teen jagah, ek fact</a></h2>
+<h3 id="hi-31-chhota-turn"><a href="#hi-31-chhota-turn" tabindex="-1">3.1 Chhota turn</a></h3>
 <p>Char line ka chhota turn kaafi hai. Notes mat dekho.</p>
 <p>Shukriya, ek din, fixed upar chahiye, warna joining bonus. English mein wahi turn: Thank you for the offer. I would like a day to read it. The fixed pay I hoped for is higher. If that stays, let us talk about the joining bonus. Phir sawal: What do you think? Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye.</p>
-<h3 id="hi-32-kaun-sun-raha-hai"><a href="#hi-32-kaun-sun-raha-hai">3.2 Kaun sun raha hai</a></h3>
+<h3 id="hi-32-kaun-sun-raha-hai"><a href="#hi-32-kaun-sun-raha-hai" tabindex="-1">3.2 Kaun sun raha hai</a></h3>
 <p>Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.</p>
 <p>Office: &quot;I can start on the date we discussed if we close the fixed pay.&quot; — Fixed band ho jaye to jis date ki baat hui uspe start. Street: &quot;I will reply by tomorrow evening.&quot; — Kal shaam tak reply. Home: &quot;I will read the offer with a friend who has done this, not on the call.&quot; — Call pe nahi. Dost ke saath baad mein padhunga. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.</p>
-<h2 id="hi-4-galti-aur-repair"><a href="#hi-4-galti-aur-repair">4. Galti aur repair</a></h2>
-<h3 id="hi-41-galat-line"><a href="#hi-41-galat-line">4.1 Galat line</a></h3>
+<h2 id="hi-4-galti-aur-repair"><a href="#hi-4-galti-aur-repair" tabindex="-1">4. Galti aur repair</a></h2>
+<h3 id="hi-41-galat-line"><a href="#hi-41-galat-line" tabindex="-1">4.1 Galat line</a></h3>
 <p>&quot;I will take whatever you give, please&quot; mat bolo. &quot;Thank you. I would like a day to read it. The fixed pay I was hoping for is higher&quot; bolo.</p>
 <p>Whatever you give se aap zero pe baith jaate ho.  Yeh character ki galti nahi hai. Yeh translate karne ki aadat hai.</p>
-<h3 id="hi-42-zor-se-repair"><a href="#hi-42-zor-se-repair">4.2 Zor se repair</a></h3>
+<h3 id="hi-42-zor-se-repair"><a href="#hi-42-zor-se-repair" tabindex="-1">4.2 Zor se repair</a></h3>
 <p>Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.</p>
 <p>Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir &quot;Thank you for the offer. I would like a day to read it&quot; bolo. Bluff mat karo. Jo offer hai nahi, use mat banao.</p>
-<h2 id="hi-5-galtiyan-jo-chhodni-hain"><a href="#hi-5-galtiyan-jo-chhodni-hain">5. Galtiyan jo chhodni hain</a></h2>
+<h2 id="hi-5-galtiyan-jo-chhodni-hain"><a href="#hi-5-galtiyan-jo-chhodni-hain" tabindex="-1">5. Galtiyan jo chhodni hain</a></h2>
 <p>Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.</p>
-<h3 id="hi-51-slip-aur-fix"><a href="#hi-51-slip-aur-fix">5.1 Slip aur fix</a></h3>
+<h3 id="hi-51-slip-aur-fix"><a href="#hi-51-slip-aur-fix" tabindex="-1">5.1 Slip aur fix</a></h3>
 <p>Log &quot;I will take whatever you give, please&quot; bol dete hain. Aap &quot;Thank you. I would like a day to read it. The fixed pay I was hoping for is higher&quot; bolo. Whatever you give se aap zero pe baith jaate ho.</p>
-<h3 id="hi-52-sahi-line-bolo"><a href="#hi-52-sahi-line-bolo">5.2 Sahi line bolo</a></h3>
+<h3 id="hi-52-sahi-line-bolo"><a href="#hi-52-sahi-line-bolo" tabindex="-1">5.2 Sahi line bolo</a></h3>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
@@ -158,7 +168,7 @@
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Thank you. I would like a day to read it. The fixed pay I was hoping for is higher" aria-label="Play: Thank you. I would like a day to read it. The fixed pay I was hoping for is higher">🔊</button><span class="speak__say">Thank you. I would like a day to read it. The fixed pay I was hoping for is higher</span><span class="speak__gloss">Whatever you give se aap zero pe baith jaate ho.</span></li></ul>
   </div>
 <p>Speaker dabao, ruko, aur gap mein repeat karo. Aage mat padho. Ek line, phir aawaz, phir agali line.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -170,9 +180,9 @@
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Thank you for the offer." aria-label="Play: Thank you for the offer.">🔊</button><span class="speak__say">Thank you for the offer.</span><span class="speak__gloss">Pehli line.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I would like a day to read it." aria-label="Play: I would like a day to read it.">🔊</button><span class="speak__say">I would like a day to read it.</span><span class="speak__gloss">Time.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Based on the band we discussed, I was hoping for higher fixed pay." aria-label="Play: Based on the band we discussed, I was hoping for higher fixed pay.">🔊</button><span class="speak__say">Based on the band we discussed, I was hoping for higher fixed pay.</span><span class="speak__gloss">Number ka shape.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="If fixed pay stays here, I would like to talk about the joining bonus." aria-label="Play: If fixed pay stays here, I would like to talk about the joining bonus.">🔊</button><span class="speak__say">If fixed pay stays here, I would like to talk about the joining bonus.</span><span class="speak__gloss">Doosra lever.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I would rather talk about the band for this role." aria-label="Play: I would rather talk about the band for this role.">🔊</button><span class="speak__say">I would rather talk about the band for this role.</span><span class="speak__gloss">Current salary na do.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I will reply by tomorrow evening." aria-label="Play: I will reply by tomorrow evening.">🔊</button><span class="speak__say">I will reply by tomorrow evening.</span><span class="speak__gloss">Kab.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I can start on the agreed date once we close fixed pay." aria-label="Play: I can start on the agreed date once we close fixed pay.">🔊</button><span class="speak__say">I can start on the agreed date once we close fixed pay.</span><span class="speak__gloss">Join.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I do not have another offer to wave. I am talking about this one." aria-label="Play: I do not have another offer to wave. I am talking about this one.">🔊</button><span class="speak__say">I do not have another offer to wave. I am talking about this one.</span><span class="speak__gloss">Sach.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Pehle line bolo.</strong> Pehle yeh bolo: &quot;Thank you for the offer. I would like a day to read it&quot;. Offer ke liye shukriya. Ek din chahiye padhne ke liye. Pehle minute mein haan nahi.</li><li><strong>2. Line kaise banti hai.</strong> The number I was hoping for, based on the band we discussed, is higher on fixed pay.</li><li><strong>3. Teen jagah, ek fact.</strong> Char line ka chhota turn kaafi hai. Notes mat dekho.</li><li><strong>4. Galti aur repair.</strong> &quot;I will take whatever you give, please&quot; mat bolo. &quot;Thank you. I would like a day to read it. The fixed pay I was hoping for is higher&quot; bolo.</li><li><strong>5. Edge.</strong> Apna naam ya sheher mat badlo is drill mein.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Apni line bolo, jaise aap khud bol rahe ho.</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Model: Thank you for the offer. I would like a day to read it. Apna naam ya sheher mat badlo is drill mein.</p>
 <ol><li>Line ek baar dheere bolo.</li><li>Line ek baar normal raftaar pe bolo.</li><li>Yeh shabd clear rakho: Thank you for the offer. I would like a day to read it</li><li>Agar atak jao to Let me think bolo, phir line khatam karo.</li></ol>
@@ -197,9 +207,9 @@
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Model: Thank you for the offer. I would like a day to read it. I would like a day to read it. Bluff mat karo. Jo offer hai nahi, use mat banao.</p>
 <ol><li>Line ek baar dheere bolo.</li><li>Line ek baar normal raftaar pe bolo.</li><li>Yeh shabd clear rakho: Thank you for the offer. I would like a day to read it. I would like a day to read it.</li><li>Agar atak jao to Let me think bolo, phir line khatam karo.</li></ol>
 <p><strong>Edges:</strong> Bluff mat karo. Jo offer hai nahi, use mat banao.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Aaj office mein ek colleague ko &quot;Thank you for the offer. I would like a day to read it&quot; bolo, phir ek detail add karo. Phone pe record karo. Ek baar suno. Jo shabd jaldi ho gaya, use dubara bolo. Bluff mat karo. Jo offer hai nahi, use mat banao.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Main beech mein freeze ho jaata hoon. Pehli line kaun si rakhun?</summary><div class="qa__a prose"><p>Pehli line yeh rakho: &quot;Thank you for the offer. I would like a day to read it&quot;. Offer ke liye shukriya. Ek din chahiye padhne ke liye. Pehle minute mein haan nahi. Band pe baat karo, nakli competing offer mat banao. Fixed, bonus, aur joining bonus alag bolo.</p>
 <p>Agar beech mein ruk jao to &quot;Let me think.&quot; bolo aur usi line pe wapas aao. Nayi kahani mat shuru karo.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Line ke hisse kis order mein aate hain?</summary><div class="qa__a prose"><p>The number I was hoping for, based on the band we discussed, is higher on fixed pay. If fixed stays here, I would like to talk about the joining bonus.</p>
@@ -223,42 +233,42 @@
         <li><a class="tag" href="../../../search/?tag=interview">interview</a> <a class="tag" href="../../../search/?tag=career">career</a> <a class="tag" href="../../../search/?tag=english">english</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-say-the-line-first">1. Say the line first</a><ol><li><a href="#en-11-the-line-in-your-mouth">1.1 The line in your mouth</a></li><li><a href="#en-12-walk-the-flow">1.2 Walk the flow</a></li></ol></li><li><a href="#en-2-how-the-line-is-built">2. How the line is built</a><ol><li><a href="#en-21-the-pieces">2.1 The pieces</a></li><li><a href="#en-22-the-second-piece">2.2 The second piece</a></li></ol></li><li><a href="#en-3-three-situations-one-fact">3. Three situations, one fact</a><ol><li><a href="#en-31-a-short-turn">3.1 A short turn</a></li><li><a href="#en-32-who-is-listening">3.2 Who is listening</a></li></ol></li><li><a href="#en-4-the-mistake-and-the-repair">4. The mistake and the repair</a><ol><li><a href="#en-41-the-wrong-line">4.1 The wrong line</a></li><li><a href="#en-42-repair-it-out-loud">4.2 Repair it out loud</a></li></ol></li><li><a href="#en-5-mistakes-to-drop">5. Mistakes to drop</a><ol><li><a href="#en-51-the-slip-and-the-fix">5.1 The slip and the fix</a></li><li><a href="#en-52-say-the-right-line">5.2 Say the right line</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>The first line in this chapter is: &quot;Thank you for the offer. I would like a day to read it&quot;. Thank them. Take a day to read the offer. Do not say yes in the first minute. Talk about the band. Do not invent a competing offer. Separate fixed pay, bonus, and joining bonus. The rule comes after the line. Say it with your mouth first. At work and outside, nobody waits while you stare at a chart.</p>
 <p>Keep this practice order. Say the line. Then look at how it is built. Then say the three situation lines. Then repair &quot;I will take whatever you give, please&quot; into &quot;Thank you. I would like a day to read it. The fixed pay I was hoping for is higher&quot;. Record one take on your phone. Listen once. Say the rushed word again. Then stop. You do not need ten takes.</p>
-<h2 id="en-1-say-the-line-first"><a href="#en-1-say-the-line-first">1. Say the line first</a></h2>
-<h3 id="en-11-the-line-in-your-mouth"><a href="#en-11-the-line-in-your-mouth">1.1 The line in your mouth</a></h3>
+<h2 id="en-1-say-the-line-first"><a href="#en-1-say-the-line-first" tabindex="-1">1. Say the line first</a></h2>
+<h3 id="en-11-the-line-in-your-mouth"><a href="#en-11-the-line-in-your-mouth" tabindex="-1">1.1 The line in your mouth</a></h3>
 <p>Say this first: &quot;Thank you for the offer. I would like a day to read it&quot;. Thank them. Take a day to read the offer. Do not say yes in the first minute.</p>
 <p>Talk about the band. Do not invent a competing offer. Separate fixed pay, bonus, and joining bonus. Today, in the office, say only that line to a colleague and stop. The listener should leave with one fact. If you start building the sentence from your first language, say the line again. They do not need the grammar name.</p>
-<h3 id="en-12-walk-the-flow"><a href="#en-12-walk-the-flow">1.2 Walk the flow</a></h3>
+<h3 id="en-12-walk-the-flow"><a href="#en-12-walk-the-flow" tabindex="-1">1.2 Walk the flow</a></h3>
 <p>Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.</p>
 <p>Thanks: Thanks. One day. Band: The fixed pay band. Else: Joining bonus if fixed does not move. Reply: By tomorrow evening. Say the line that belongs to the matching point. If you stall, use &quot;Let me think.&quot; and then say &quot;Thank you for the offer. I would like a day to read it&quot; again.</p>
-<h2 id="en-2-how-the-line-is-built"><a href="#en-2-how-the-line-is-built">2. How the line is built</a></h2>
-<h3 id="en-21-the-pieces"><a href="#en-21-the-pieces">2.1 The pieces</a></h3>
+<h2 id="en-2-how-the-line-is-built"><a href="#en-2-how-the-line-is-built" tabindex="-1">2. How the line is built</a></h2>
+<h3 id="en-21-the-pieces"><a href="#en-21-the-pieces" tabindex="-1">2.1 The pieces</a></h3>
 <p>The number you hoped for, based on the band you already discussed, is higher on fixed pay.</p>
 <p>If fixed stays, talk about the joining bonus. Do not lie about current salary. If you do not want to share it, say you would rather talk about the band for this role.</p>
-<h3 id="en-22-the-second-piece"><a href="#en-22-the-second-piece">2.2 The second piece</a></h3>
+<h3 id="en-22-the-second-piece"><a href="#en-22-the-second-piece" tabindex="-1">2.2 The second piece</a></h3>
 <p>Do not lie about current salary.</p>
 <p>Do not lie about current salary. If you do not want to share it, say you would rather talk about the band for this role. Say it once slowly and once at a normal pace. If you stall, say &quot;Let me think.&quot; and then return to &quot;Thank you for the offer. I would like a day to read it&quot;.</p>
-<h2 id="en-3-three-situations-one-fact"><a href="#en-3-three-situations-one-fact">3. Three situations, one fact</a></h2>
-<h3 id="en-31-a-short-turn"><a href="#en-31-a-short-turn">3.1 A short turn</a></h3>
+<h2 id="en-3-three-situations-one-fact"><a href="#en-3-three-situations-one-fact" tabindex="-1">3. Three situations, one fact</a></h2>
+<h3 id="en-31-a-short-turn"><a href="#en-31-a-short-turn" tabindex="-1">3.1 A short turn</a></h3>
 <p>A four-line turn is enough. Do not look at notes.</p>
 <p>Here is the turn: Thank you for the offer. I would like a day to read it. The fixed pay I hoped for is higher. If that stays, let us talk about the joining bonus. Then ask: What do you think? That is enough for a standup, a counter, or a dinner table. Do not add a fifth line unless someone asks for it.</p>
-<h3 id="en-32-who-is-listening"><a href="#en-32-who-is-listening">3.2 Who is listening</a></h3>
+<h3 id="en-32-who-is-listening"><a href="#en-32-who-is-listening" tabindex="-1">3.2 Who is listening</a></h3>
 <p>The fact can stay, while the line changes with the listener.</p>
 <p>Office: &quot;I can start on the date we discussed if we close the fixed pay.&quot; Street: &quot;I will reply by tomorrow evening.&quot; Home: &quot;I will read the offer with a friend who has done this, not on the call.&quot; Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.</p>
-<h2 id="en-4-the-mistake-and-the-repair"><a href="#en-4-the-mistake-and-the-repair">4. The mistake and the repair</a></h2>
-<h3 id="en-41-the-wrong-line"><a href="#en-41-the-wrong-line">4.1 The wrong line</a></h3>
+<h2 id="en-4-the-mistake-and-the-repair"><a href="#en-4-the-mistake-and-the-repair" tabindex="-1">4. The mistake and the repair</a></h2>
+<h3 id="en-41-the-wrong-line"><a href="#en-41-the-wrong-line" tabindex="-1">4.1 The wrong line</a></h3>
 <p>Do not keep &quot;I will take whatever you give, please&quot;. Keep &quot;Thank you. I would like a day to read it. The fixed pay I was hoping for is higher&quot;.</p>
 <p>Whatever you give puts you at zero.  The line comes from translating word for word, and the repair is to keep the right line in your mouth.</p>
-<h3 id="en-42-repair-it-out-loud"><a href="#en-42-repair-it-out-loud">4.2 Repair it out loud</a></h3>
+<h3 id="en-42-repair-it-out-loud"><a href="#en-42-repair-it-out-loud" tabindex="-1">4.2 Repair it out loud</a></h3>
 <p>Wrong line once, right line twice. The second pass is the one that should stay in your mouth.</p>
 <p>If you stall on the repair, say &quot;Let me think.&quot; and then &quot;Thank you for the offer. I would like a day to read it&quot;. Do not bluff. Do not invent an offer you do not have.</p>
-<h2 id="en-5-mistakes-to-drop"><a href="#en-5-mistakes-to-drop">5. Mistakes to drop</a></h2>
+<h2 id="en-5-mistakes-to-drop"><a href="#en-5-mistakes-to-drop" tabindex="-1">5. Mistakes to drop</a></h2>
 <p>Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.</p>
-<h3 id="en-51-the-slip-and-the-fix"><a href="#en-51-the-slip-and-the-fix">5.1 The slip and the fix</a></h3>
+<h3 id="en-51-the-slip-and-the-fix"><a href="#en-51-the-slip-and-the-fix" tabindex="-1">5.1 The slip and the fix</a></h3>
 <p>People say &quot;I will take whatever you give, please&quot;. Say &quot;Thank you. I would like a day to read it. The fixed pay I was hoping for is higher&quot; instead. Whatever you give puts you at zero.</p>
-<h3 id="en-52-say-the-right-line"><a href="#en-52-say-the-right-line">5.2 Say the right line</a></h3>
+<h3 id="en-52-say-the-right-line"><a href="#en-52-say-the-right-line" tabindex="-1">5.2 Say the right line</a></h3>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
@@ -269,7 +279,7 @@
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Thank you. I would like a day to read it. The fixed pay I was hoping for is higher" aria-label="Play: Thank you. I would like a day to read it. The fixed pay I was hoping for is higher">🔊</button><span class="speak__say">Thank you. I would like a day to read it. The fixed pay I was hoping for is higher</span><span class="speak__gloss">Whatever you give puts you at zero.</span></li></ul>
   </div>
 <p>Press the speaker, wait, and repeat in the gap. Do not read ahead. One line, then your voice, then the next line.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -281,9 +291,9 @@
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Thank you for the offer." aria-label="Play: Thank you for the offer.">🔊</button><span class="speak__say">Thank you for the offer.</span><span class="speak__gloss">Do not say yes yet.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I would like a day to read it." aria-label="Play: I would like a day to read it.">🔊</button><span class="speak__say">I would like a day to read it.</span><span class="speak__gloss">Buy a day.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Based on the band we discussed, I was hoping for higher fixed pay." aria-label="Play: Based on the band we discussed, I was hoping for higher fixed pay.">🔊</button><span class="speak__say">Based on the band we discussed, I was hoping for higher fixed pay.</span><span class="speak__gloss">Stay on the band.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="If fixed pay stays here, I would like to talk about the joining bonus." aria-label="Play: If fixed pay stays here, I would like to talk about the joining bonus.">🔊</button><span class="speak__say">If fixed pay stays here, I would like to talk about the joining bonus.</span><span class="speak__gloss">A second lever.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I would rather talk about the band for this role." aria-label="Play: I would rather talk about the band for this role.">🔊</button><span class="speak__say">I would rather talk about the band for this role.</span><span class="speak__gloss">A redirect.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I will reply by tomorrow evening." aria-label="Play: I will reply by tomorrow evening.">🔊</button><span class="speak__say">I will reply by tomorrow evening.</span><span class="speak__gloss">A time you will keep.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I can start on the agreed date once we close fixed pay." aria-label="Play: I can start on the agreed date once we close fixed pay.">🔊</button><span class="speak__say">I can start on the agreed date once we close fixed pay.</span><span class="speak__gloss">Tie the date to the close.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I do not have another offer to wave. I am talking about this one." aria-label="Play: I do not have another offer to wave. I am talking about this one.">🔊</button><span class="speak__say">I do not have another offer to wave. I am talking about this one.</span><span class="speak__gloss">No bluff.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Say the line first.</strong> Say this first: &quot;Thank you for the offer. I would like a day to read it&quot;. Thank them. Take a day to read the offer. Do not say yes in the first minute.</li><li><strong>2. How the line is built.</strong> The number you hoped for, based on the band you already discussed, is higher on fixed pay.</li><li><strong>3. Three situations, one fact.</strong> A four-line turn is enough. Do not look at notes.</li><li><strong>4. The mistake and the repair.</strong> Do not keep &quot;I will take whatever you give, please&quot;. Keep &quot;Thank you. I would like a day to read it. The fixed pay I was hoping for is higher&quot;.</li><li><strong>5. Edge.</strong> Do not change your city or your job in this first pass.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Say the main line as yourself.</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Model: Thank you for the offer. I would like a day to read it. Do not change your city or your job in this first pass.</p>
 <ol><li>Say the line once, slowly.</li><li>Say the line once at a normal pace.</li><li>Keep this wording: Thank you for the offer. I would like a day to read it</li><li>If you stall, say Let me think, then finish the line.</li></ol>
@@ -308,9 +318,9 @@
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Model: Thank you for the offer. I would like a day to read it. I would like a day to read it. Do not bluff. Do not invent an offer you do not have.</p>
 <ol><li>Say the line once, slowly.</li><li>Say the line once at a normal pace.</li><li>Keep this wording: Thank you for the offer. I would like a day to read it. I would like a day to read it.</li><li>If you stall, say Let me think, then finish the line.</li></ol>
 <p><strong>Edges:</strong> Do not bluff. Do not invent an offer you do not have.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>Today, say &quot;Thank you for the offer. I would like a day to read it&quot; to a colleague in the office, then add one detail from the short turn. Record it. Listen once. Repeat the word you rushed. Do not bluff. Do not invent an offer you do not have.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>I freeze in the middle. Which line should I keep ready?</summary><div class="qa__a prose"><p>Keep this line ready: &quot;Thank you for the offer. I would like a day to read it&quot;. Thank them. Take a day to read the offer. Do not say yes in the first minute. Talk about the band. Do not invent a competing offer. Separate fixed pay, bonus, and joining bonus.</p>
 <p>If you stop in the middle, say &quot;Let me think.&quot; and come back to the same line. Do not start a new story.</p></div></details>
 <details class="note qa" id="en-q2"><summary>In what order do the pieces of the line come?</summary><div class="qa__a prose"><p>The number you hoped for, based on the band you already discussed, is higher on fixed pay. If fixed stays, talk about the joining bonus.</p>
@@ -341,6 +351,6 @@
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

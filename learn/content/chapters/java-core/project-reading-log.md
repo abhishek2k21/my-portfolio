@@ -21,7 +21,7 @@ Reading log ek simple text file hai jismein har line par ek book title hota hai.
 
 ### Pehle list ko disk par likhna, phir wapas padhna
 
-Shuruat ek `ArrayList<String>` se hoti hai jismein `"Java"` aur `"Mess"` isi order mein hain. `Files.writeString` call karne se pehle hum loop mein `StringBuilder` use karke har title ke baad `'\n'` jodte hain. Loop mein `String` par `+=` kyun nahi? Kyunki har iteration mein naya `String` copy banta hai, jabki `StringBuilder` ek hi buffer mein jod kar aakhir mein `"Java\nMess\n"` de deta hai.
+Shuruat ek `ArrayList<String>` se hoti hai jismein `"Java"` aur `"Mess"` isi order mein hain. `Files.writeString` call karne se pehle hum loop mein `null` ya blank titles skip karte hain (taaki `"null"` ya khaali lines `books.txt` mein na likhi jaayein) aur valid titles ko `StringBuilder` se jodkar har ek ke baad `'\n'` lagate hain. Loop mein `String` par `+=` kyun nahi? Kyunki har iteration mein naya `String` copy banta hai, jabki `StringBuilder` ek hi buffer mein jod kar aakhir mein `"Java\nMess\n"` de deta hai.
 
 Dhyan do ki humne `Path.of("books.txt")` relative path liya hai. Ismein kisi laptop ka `/Users/...` path hardcoded nahi hai, isliye yeh kisi bhi working directory ya temporary test folder mein aaram se chal jaata hai.
 
@@ -29,7 +29,7 @@ Wapas padhte waqt `Files.newBufferedReader(note)` ko try-with-resources mein rak
 
 ### Bina crash aur bina handle leak ke search karna
 
-Ab `find(Path note, String want)` ko trace karo. Yeh try-with-resources mein `BufferedReader` kholta hai aur har non-null line ko `line.equals(want)` se check karta hai. Strings chapter yaad karo: text compare karne ke liye hamesha `.equals()` lagate hain, `==` nahi, kyunki `readLine()` heap par naya `String` object banata hai jiska reference string literal se match nahi karega.
+Ab `find(Path note, String want)` ko trace karo. Pehle yeh `want` validate karta hai: agar `want == null || want.isBlank()` ho, to turant `"no"` return kar deta hai. Warna try-with-resources mein `BufferedReader` kholta hai aur har non-null line ko `line.equals(want)` se check karta hai. Strings chapter yaad karo: text compare karne ke liye hamesha `.equals()` lagate hain, `==` nahi, kyunki `readLine()` heap par naya `String` object banata hai jiska reference string literal se match nahi karega.
 
 Ab dekho yahan ek smart baat: jab `find(note, "Mess")` ko doosri line par `"Mess"` milta hai, to woh loop ke beech se hi `return "yes";` kar deta hai. Kya isse khula hua file handle leak ho jayega? Bilkul nahi—kyunki `reader` `try (...)` header mein declare hai, block se bahar nikalte hi Java apne aap `reader.close()` chala deta hai, chahe beech mein `return` hi kyun na hua ho. Aur jab `find(note, "Lab")` ko kuch nahi milta, to `readLine()` `null` deta hai, loop khatam hota hai, aur method `"no"` return karta hai. Title na milna ek normal result hai, koi exception nahi.
 
@@ -59,6 +59,9 @@ public class ReadingLog {
         titles.add("Mess");
         StringBuilder body = new StringBuilder();
         for (String title : titles) {
+            if (title == null || title.isBlank()) {
+                continue; // skip null/blank titles so "null" is never written
+            }
             body.append(title);
             body.append('\n');
         }
@@ -67,7 +70,9 @@ public class ReadingLog {
         try (BufferedReader reader = Files.newBufferedReader(note)) {
             String line = reader.readLine();
             while (line != null) {
-                back.add(line);
+                if (!line.isBlank()) {
+                    back.add(line);
+                }
                 line = reader.readLine();
             }
         }
@@ -88,17 +93,30 @@ Java
 import java.io.BufferedReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 
 public class FindTitle {
     public static void main(String[] args) throws Exception {
-        // yes when the line matches, no when it never does
+        // build the file from the list, then search with null/blank validation
         Path note = Path.of("books.txt");
-        Files.writeString(note, "Java\nMess\n");
+        ArrayList<String> titles = new ArrayList<String>();
+        titles.add("Java");
+        titles.add("Mess");
+        StringBuilder body = new StringBuilder();
+        for (String title : titles) {
+            if (title != null && !title.isBlank()) {
+                body.append(title).append('\n');
+            }
+        }
+        Files.writeString(note, body.toString());
         System.out.println(find(note, "Mess"));
         System.out.println(find(note, "Lab"));
     }
 
     static String find(Path note, String want) throws Exception {
+        if (want == null || want.isBlank()) {
+            return "no";
+        }
         try (BufferedReader reader = Files.newBufferedReader(note)) {
             String line = reader.readLine();
             while (line != null) {

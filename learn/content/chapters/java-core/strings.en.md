@@ -2,7 +2,7 @@
 title: Strings
 slug: strings
 section: java-core
-description: String is an immutable object for text—stored in a shared String pool and compared by characters with equals(), never ==.
+description: String is an immutable object for text—literals and interned strings live in the String pool, and text is compared with equals(), never ==.
 tags: [string, equals, immutability]
 template: concept
 ---
@@ -92,7 +92,7 @@ Next, watch immutability in action with `trim`, `toUpperCase`, `replace`, `isEmp
 ```java NameClean.java run
 public class NameClean {
     public static void main(String[] args) {
-        // trim and case methods return a new String
+        // trim and case methods leave raw unchanged (returning a new String when changed)
         String raw = "  meera  ";
         String clean = raw.trim();
         String loud = clean.toUpperCase();
@@ -183,7 +183,7 @@ Suppose you write `String id = "  UPI  ".trim().toLowerCase();`. What is `id`, a
 
 ## Summary
 
-- A `String` is immutable, so methods like `trim()`, `replace()`, and `toUpperCase()` never edit the original—they return a new `String`.
+- A `String` is immutable, so methods like `trim()`, `replace()`, and `toUpperCase()` never edit the original—they return a new `String` (or `this` when nothing changed, such as `trim()` with no outer spaces or `substring(0)`).
 - String literals share a single object in the String pool, whereas `new String(...)` and runtime concatenation create separate objects in heap memory.
 - Always compare string contents with `equals()` (ideally `"literal".equals(var)` to avoid `NullPointerException`), never `==`.
 - `length()` is a method, `substring(start, end)` excludes `end`, and `isBlank()` catches whitespace-only text that `isEmpty()` misses.
@@ -223,7 +223,7 @@ Why is concatenating with + inside a loop bad for performance?
 Because `String` is immutable, `s = s + item` inside a loop allocates a new `String` and copies every previous character on every pass, turning an O(n) loop into O(n²) work. Using `StringBuilder` updates one mutable buffer in place.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "`String` is immutable in Java; transformation methods return a new `String` (or `this` when no change is needed) without altering the original."
 - "String literals are shared in the String Pool, so always compare text content with `.equals()` rather than `==`."

@@ -31,9 +31,11 @@ Why can't you overload two methods that differ *only* by return type, like `int 
 
 | | Overloading | Overriding |
 | --- | --- | --- |
-| What it is | Same name, different parameter lists | Subclass replaces parent method with same signature |
+| What it is | Same name, different parameter lists | Subclass replaces parent method with same name and parameter list (return type may be a subtype) |
 | When resolved | Compile time | Runtime (via actual object type) |
 | Common pitfall | Changing only return type fails to compile | Changing parameter types creates an overload instead |
+
+For overriding, the name and parameter list must match the parent method, but the return type does not have to be identical: Java allows a **covariant return type**, so an overriding method may return a subtype (for example, parent returns `Object`, child returns `String`).
 
 ### Tracing pass-by-value on the stack and heap
 
@@ -212,7 +214,7 @@ Java is strictly pass-by-value. For primitives, the value itself is copied into 
 :::qa
 What is the difference between overloading and overriding?
 ---
-Overloading means defining multiple methods with the same name and different parameter lists in the same class, resolved at compile time. Overriding means a subclass redefines an inherited method with the exact same signature, resolved at runtime based on the actual object.
+Overloading means defining multiple methods with the same name and different parameter lists in the same class, resolved at compile time. Overriding means a subclass redefines an inherited method with the same name and parameter list (the return type may be the same or a subtype, called a covariant return type), resolved at runtime based on the actual object.
 :::
 
 :::qa
@@ -221,7 +223,7 @@ When should a method return a value versus be void?
 Return a value whenever the caller needs to store, test, or pass along a computed result. Use `void` when the method only performs an action (such as printing output or mutating a passed object) and has no result to hand back.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Java is strictly pass-by-value: for primitives it copies the value, and for objects it copies the reference value."
 - "Reassigning a parameter inside a method never changes the caller's variable, though mutating the pointed-to object is visible to the caller."

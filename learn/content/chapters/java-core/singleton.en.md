@@ -2,7 +2,7 @@
 title: "Eager Singleton"
 slug: singleton
 section: java-core
-description: "An eager singleton creates one instance at class load while lazy double-checked locking requires volatile; watch out for shared mutable state in tests."
+description: "An eager singleton creates one instance at class initialization while lazy double-checked locking requires volatile; watch out for shared mutable state in tests."
 tags: ["singleton", "static", "volatile", "test"]
 code: java
 template: concept
@@ -16,19 +16,19 @@ Understanding how an eager singleton works at the JVM level—and why global mut
 
 ## Definition
 
-An **eager singleton** creates one shared instance the moment the JVM loads and initializes the class.
+An **eager singleton** creates one shared instance the moment the JVM initializes the class.
 
-Three pieces lock it down: a `private static final` field (`ONE = new Desk()`) that builds the object eagerly at class-load time, a **`private` constructor** so no outside code can write `new Desk()`, and a `static get()` method that always hands back that exact `ONE` reference. When creation must wait until first use, a **lazy double-checked locking singleton** uses `private static volatile ConfigDesk instance;` and checks for `null` both outside and inside a `synchronized` block.
+Three pieces lock it down: a `private static final` field (`ONE = new Desk()`) that builds the object eagerly at class initialization, a **`private` constructor** so no outside code can write `new Desk()`, and a `static get()` method that always hands back that exact `ONE` reference. When creation must wait until first use, a **lazy double-checked locking singleton** uses `private static volatile ConfigDesk instance;` and checks for `null` both outside and inside a `synchronized` block.
 
 ## How it works
 
-### How class-load initialization guarantees one instance
+### How class initialization guarantees one instance
 
-The very first time any code touches `Desk`, the JVM runs its static initializers before `get()` returns. Because `ONE` is initialized once when the class loads, every thread and every caller gets the exact same object without extra locking:
+The very first time any code touches `Desk`, the JVM runs its static initializers before `get()` returns. Because `ONE` is initialized once during class initialization, every thread and every caller gets the exact same object without extra locking:
 
 ```java
 class Desk {
-    private static final Desk ONE = new Desk(); // created at class load
+    private static final Desk ONE = new Desk(); // created at class initialization
     private Desk() {}                           // blocks external "new Desk()"
     static Desk get() { return ONE; }
 }
@@ -68,7 +68,7 @@ Marking `instance` `volatile` forbids that instruction reordering and establishe
 
 | | Eager singleton | Lazy DCL singleton | Fresh object via parameter (DI) |
 | --- | --- | --- | --- |
-| What it is | Global `static final` built at class load | Built on first call via `volatile` + lock | New instance passed per caller/test |
+| What it is | Global `static final` built at class initialization | Built on first call via `volatile` + lock | New instance passed per caller/test |
 | Test isolation | Test A's mutations leak into Test B | Same global-state leak across tests | Every test gets isolated state |
 | Thread safety | Safe via JVM class initialization | Safe only when `instance` is `volatile` | Isolated per caller by default |
 | Common pitfall | Shared mutable state breaking tests | Omitting `volatile` (half-initialized read) | Accidentally keeping `static` fields |
@@ -153,6 +153,30 @@ desk
 
 Both calls hit the same `ONE` instance and return the deterministic string `"desk"`.
 
+In Java, an `enum` Singleton (`enum AppConfig { INSTANCE; }`) is the safest option because a classic `private` constructor can still be broken by reflection (`setAccessible(true)`), serialization/deserialization (without `readResolve()`), or `clone()`, whereas the JVM protects `enum` singletons against all three.
+
+```java EnumSingletonDemo.java run
+public class EnumSingletonDemo {
+    enum AppConfig {
+        INSTANCE;
+        String env() { return "prod"; }
+    }
+
+    public static void main(String[] args) {
+        // JVM guarantees a single enum constant per classloader
+        System.out.println(AppConfig.INSTANCE == AppConfig.INSTANCE);
+        System.out.println(AppConfig.INSTANCE.env());
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+prod
+```
+
 Finally, `LazyDeskDemo` uses double-checked locking with `private static volatile ConfigDesk instance;` across two concurrent threads.
 
 ```java LazyDeskDemo.java run
@@ -223,7 +247,7 @@ A second `Desk` instance would have its own `label` field and return `""`. Calli
 
 ## Summary
 
-- An eager singleton instantiates `private static final Desk ONE = new Desk()` safely when the class loads.
+- An eager singleton instantiates `private static final Desk ONE = new Desk()` safely during class initialization.
 - A `private` constructor prevents external classes from creating a second instance with `new`.
 - `Desk.get()` always returns `ONE`, so state mutated in one call (`setLabel("desk")`) is visible on subsequent calls.
 - Lazy double-checked locking requires `private static volatile ConfigDesk instance;` so reordering cannot expose a half-initialized object before the constructor finishes.
@@ -275,7 +299,7 @@ Why is volatile mandatory in a double-checked locking lazy Singleton?
 Without `volatile`, the compiler or CPU can reorder `instance = new ConfigDesk()` so the non-null reference is written to `instance` before the constructor finishes initializing fields. Another thread performing the outer `if (instance == null)` check could see a non-null reference and read a half-initialized object. `volatile` prevents that reordering and establishes a *happens-before* guarantee from construction to every subsequent read.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "An `enum` Singleton (`enum Desk { INSTANCE; }`) is the safest Java singleton because the JVM guards it against reflection and serialization duplicates out of the box."
 - "In lazy double-checked locking, the instance field MUST be `volatile` so instruction reordering never exposes a half-initialized object to another thread."

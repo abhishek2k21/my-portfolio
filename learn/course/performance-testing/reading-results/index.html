@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Reading a Result Table — Performance Testing with JMeter &amp; k6" data-title-en="Reading a Result Table — Performance Testing with JMeter &amp; k6" data-desc-hi="Result row mein samples, errors, aur percentile hota hai. p95 ka matlab 95 percent lesson samples us time ya usse kam pe the. Average tail chhupa sakta hai." data-desc-en="A result row has samples, errors, and a percentile. p95 means 95 percent of the lesson samples were at or under that time. An average can hide the tail." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Reading a Result Table — Performance Testing with JMeter &amp; k6" data-title-en="Reading a Result Table — Performance Testing with JMeter &amp; k6" data-desc-hi="Result row mein samples, errors, aur percentile hota hai. p95 ka matlab 95 percent lesson samples us time ya usse kam pe the. Average tail chhupa sakta hai." data-desc-en="A result row has samples, errors, and a percentile. p95 means 95 percent of the lesson samples were at or under that time. An average can hide the tail." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Reading a Result Table — Performance Testing with JMeter &amp; k6</title>
   <meta name="description" content="Result row mein samples, errors, aur percentile hota hai. p95 ka matlab 95 percent lesson samples us time ya usse kam pe the. Average tail chhupa sakta hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/performance-testing/reading-results/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Reading a Result Table — Performance Testing with JMeter &amp; k6">
   <meta property="og:description" content="Result row mein samples, errors, aur percentile hota hai. p95 ka matlab 95 percent lesson samples us time ya usse kam pe the. Average tail chhupa sakta hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/performance-testing/reading-results/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Reading a Result Table — Performance Testing with JMeter &amp; k6">
   <meta name="twitter:description" content="Result row mein samples, errors, aur percentile hota hai. p95 ka matlab 95 percent lesson samples us time ya usse kam pe the. Average tail chhupa sakta hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Reading a Result Table — Performance Testing with JMeter & k6","description":"Result row mein samples, errors, aur percentile hota hai. p95 ka matlab 95 percent lesson samples us time ya usse kam pe the. Average tail chhupa sakta hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/performance-testing/reading-results/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/" data-chapter-link="performance-testing/why-performance-tests"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/jmeter/" data-chapter-link="performance-testing/jmeter"><span class="num">02</span><span class="nav-title"><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/k6/" data-chapter-link="performance-testing/k6"><span class="num">03</span><span class="nav-title"><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/scenarios/" data-chapter-link="performance-testing/scenarios"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/reading-results/" aria-current="page" data-chapter-link="performance-testing/reading-results"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/" data-chapter-link="performance-testing/finding-bottlenecks"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="performance-testing/reading-results">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></h1>
       <div class="lang-hi">
@@ -110,42 +120,42 @@
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=p95">p95</a> <a class="tag" href="../../../search/?tag=average">average</a> <a class="tag" href="../../../search/?tag=errors">errors</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-samples-aur-errors-pehle">Samples aur errors pehle</a></li><li><a href="#hi-p95-tail-ka-number-hai">p95 tail ka number hai</a></li><li><a href="#hi-average-tail-chhupa-sakta-hai">Average tail chhupa sakta hai</a></li><li><a href="#hi-errors-ko-time-se-pehle-mat-chhupao">Errors ko time se pehle mat chhupao</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-samples-aur-errors-pehle">Samples aur errors pehle</a></li><li><a href="#hi-p95-tail-ka-number-hai">p95 tail ka number hai</a></li><li><a href="#hi-average-tail-chhupa-sakta-hai">Average tail chhupa sakta hai</a></li><li><a href="#hi-errors-ko-time-se-pehle-mat-chhupao">Errors ko time se pehle mat chhupao</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Average ek number mein bahut si calls ko mila deta hai, isliye paanch slow calls pachaanve fast calls ke neeche chhup sakti hain aur average theek dikhta hai. Bina percentile ke aap tail ko pass keh dete ho. Interviewer poochta hai p95 ka matlab kya hai, aur average kab dhoka deta hai. Asli job mein result table samples, errors, aur p95 alag columns mein rakhti hai, taaki ek column doosre ko cover na kare. Is page ki rows lesson rows hain, kisi company ka measured result nahi.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Result row mein samples, errors, aur ek percentile hota hai. p95 ka matlab hai ki 95 percent lesson samples us time pe ya usse kam pe the. Average un samples ka beech ka hisaab hai, aur woh slow tail ko chhupa sakta hai. English mein is number ko percentile kehte hain, aur is lesson ka percentile p95 hai.</p>
 <p>Chhota example: samples 100, errors 0, p95 200. Yeh lesson row hai. Doosri row mein average 50 hai aur p95 800 hai, isliye padhne ka rule <code>look-at-tail</code> hai. 50, 200, aur 800 lesson numbers hain, measurement nahi.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-samples-aur-errors-pehle"><a href="#hi-samples-aur-errors-pehle">Samples aur errors pehle</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-samples-aur-errors-pehle"><a href="#hi-samples-aur-errors-pehle" tabindex="-1">Samples aur errors pehle</a></h3>
 <p>Samples woh calls hain jo row gin rahi hai. Bina sample count ke p95 yeh nahi kehta ki kitni calls pe woh number bana. 10 samples pe p95 ek kahani hai. 100 pe doosri. Is lesson mein samples 100 hain. Errors woh calls hain jo fail hui. Zero errors ka matlab is row mein koi fail nahi hai. Zero errors slow tail ko pass nahi bana deta. Time alag column hai. Errors alag column hain. Dono ko ek word &quot;fine&quot; mein mat milao. Is page ki 100 aur 0 lesson numbers hain. Koi tool yahan chala nahi. Aap row ka shape padh rahe ho, dashboard nahi.</p>
-<h3 id="hi-p95-tail-ka-number-hai"><a href="#hi-p95-tail-ka-number-hai">p95 tail ka number hai</a></h3>
+<h3 id="hi-p95-tail-ka-number-hai"><a href="#hi-p95-tail-ka-number-hai" tabindex="-1">p95 tail ka number hai</a></h3>
 <p>p95 ka matlab hai 95 percent lesson samples us time pe ya usse kam pe the. Is lesson mein woh time 200 hai. Iska matlab yeh nahi ki har user ne 200 wait kiya. Paanch percent samples 200 se upar ho sakte hain. Percentile isliye useful hai kyunki woh ek akele bahut slow call ko poori kahani nahi banne deta, aur average ki tarah tail ko gayab bhi nahi karta. Aap p95 ko &quot;typical user&quot; mat kaho. Typical average ka kaam hai, aur average yahan dhoka de sakta hai. 200 lesson number hai. Yeh kisi company ka SLA nahi hai. Aap kehte ho in this lesson p95 is 200.</p>
-<h3 id="hi-average-tail-chhupa-sakta-hai"><a href="#hi-average-tail-chhupa-sakta-hai">Average tail chhupa sakta hai</a></h3>
+<h3 id="hi-average-tail-chhupa-sakta-hai"><a href="#hi-average-tail-chhupa-sakta-hai" tabindex="-1">Average tail chhupa sakta hai</a></h3>
 <p>Doosri lesson row mein average 50 hai aur p95 800 hai. Average chhota hai kyunki zyada samples tez the. p95 bada hai kyunki tail bahut slow hai. Agar aap sirf 50 padho, aap tail miss kar doge. Isliye pehle tail dekho. Rule yeh nahi hai ki har bada p95 production incident hai. Rule yeh hai ki chhota average aur bada p95 ek saath hon to pehle tail dekho. 50 aur 800 lesson numbers hain, measured result nahi. Aap inhe class ki row ki tarah padhte ho. Real run pe aap apni table se compare karoge. Woh run is page pe nahi hai.</p>
-<h3 id="hi-errors-ko-time-se-pehle-mat-chhupao"><a href="#hi-errors-ko-time-se-pehle-mat-chhupao">Errors ko time se pehle mat chhupao</a></h3>
+<h3 id="hi-errors-ko-time-se-pehle-mat-chhupao"><a href="#hi-errors-ko-time-se-pehle-mat-chhupao" tabindex="-1">Errors ko time se pehle mat chhupao</a></h3>
 <p>p95 tab bhi padho jab errors zero na hon, par zero errors ko speed ka inaam mat do. Ek row mein errors 4 hon aur p95 chhota ho, to calls tez fail ho rahi hain. Tez fail healthy tail nahi hai. Isliye errors ka column samples ke baad aur p95 se pehle aata hai. Order yeh kehta hai: pehle kitni calls, phir kitni galat, phir tail. Average is order mein hai hi nahi, kyunki average tail ko replace kar deta hai. Doosri line average ko sirf isliye laati hai taaki aap dekh sako woh p95 se kitna door ho sakta hai. 50 aur 800 lesson numbers hain. Aap inhe company ke hafta ka graph nahi kehte. Aap kehte ho is lesson row mein average chhota hai aur tail badi hai, isliye look-at-tail.</p>
-<table><thead><tr><th></th><th>Average</th><th>p95</th></tr></thead><tbody><tr><td>Kya hai</td><td>Samples ka beech ka hisaab</td><td>95 percent samples is time ya usse kam</td></tr><tr><td>Syntax</td><td><code>average 50</code></td><td><code>p95 200</code></td></tr><tr><td>Kab use karo</td><td>Beech ka andaaza chahiye</td><td>Slow tail dekhna ho</td></tr><tr><td>Speed ya memory</td><td>Slow calls ko neeche kheench sakta hai</td><td>Tail ko row pe rakhta hai</td></tr><tr><td>Common pitfall</td><td>50 ko poori kahani maan lena</td><td>200 ko har user ka wait keh dena</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Average</th><th scope="col">p95</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Samples ka beech ka hisaab</td><td>95 percent samples is time ya usse kam</td></tr><tr><th scope="row">Syntax</th><td><code>average 50</code></td><td><code>p95 200</code></td></tr><tr><th scope="row">Kab use karo</th><td>Beech ka andaaza chahiye</td><td>Slow tail dekhna ho</td></tr><tr><th scope="row">Speed ya memory</th><td>Slow calls ko neeche kheench sakta hai</td><td>Tail ko row pe rakhta hai</td></tr><tr><th scope="row">Common pitfall</th><td>50 ko poori kahani maan lena</td><td>200 ko har user ka wait keh dena</td></tr></tbody></table></div>
 <p>Tail wale sawal pe p95 chuno, kyunki average slow calls ko tez samples ke neeche chhupa sakta hai.</p>
 <p>Samples 100, errors 0, p95 200, average 50, aur p95 800 sab lesson rows hain. Inhe kisi company ke report ka number mat banao.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Neeche wali row ek lesson sample hai. p95 kitna hai, yeh guess karo.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>samples 100, errors 0, p95 200
 average 50, p95 800, look-at-tail</code></pre></figure>
 <p>Pehli line 100 samples, 0 errors, aur p95 200 hai. 100, 0, aur 200 lesson numbers hain, measurement nahi. p95 ka matlab hai 95 percent in lesson samples ka time 200 ya usse kam tha. Har user ne 200 wait kiya, yeh line yeh nahi kehti. Doosri line average 50 aur p95 800 hai, dono lesson numbers. Chhota average tail ko chhupa raha hai, isliye padhne ka rule <code>look-at-tail</code> hai. Yeh kisi company ki slow night nahi hai.</p>
 <p>Khud try karo. Average 50 ho aur p95 bhi 50 ho. Padhne ka rule kaun sa word hai, aur aap tail ko kyun nahi pukaroge?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>look-at-tail tab hai jab average chhota ho aur p95 bada ho. p95 bhi 50 hai, isliye word <code>average-ok</code> hai. Tail alag nahi dikh raha, kyunki p95 average jitna hi hai. Yeh phir bhi lesson numbers hain, measured result nahi.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Average 50 ko poori kahani maan lena jab p95 800 ho.</li><li>p95 200 ko har user ka wait keh dena. 95 percent us time ya usse kam pe the.</li><li>Errors 0 ko speed ka pass keh dena. Time alag column hai.</li><li>Samples ke bina p95 padhna. Count ke bina number adhoora hai.</li><li>100, 200, 50, aur 800 ko kisi company ka measured result keh dena.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Row.</strong> Samples, errors, aur percentile alag columns hain. Ek doosre ko cover nahi karta.</li><li><strong>p95.</strong> 95 percent lesson samples us time pe ya usse kam pe the. Har user ka wait nahi.</li><li><strong>Lesson row.</strong> Samples 100, errors 0, p95 200 lesson numbers hain, measurement nahi.</li><li><strong>Tail.</strong> Average 50 aur p95 800 pe pehle tail dekho. Chhota average slow calls chhupa sakta hai.</li><li><strong>Average.</strong> Beech ka hisaab hai. Slow calls tez samples ke neeche chhup sakti hain.</li></ul>
 <p>Agla chapter Finding the Slow Part hai. Wahan aap pehle signal padhoge, jaise p95 up, phir part ka naam, aur server guess nahi karoge.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>p95 200 ka matlab kya hai, aur kya matlab nahi hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Matlab yeh hai ki 95 percent lesson samples 200 pe ya usse kam pe the. Matlab yeh nahi hai ki har user ne 200 wait kiya. 200 lesson number hai, kisi company ka measured SLA nahi. Paanch percent samples 200 se upar ho sakte hain.</p></div></details>
 <ol start="2"><li>Average 50 aur p95 800 pe padhne ka rule kya hai, aur kyun?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Padhne ka rule <code>look-at-tail</code> hai. Average chhota hai kyunki zyada samples tez the. p95 bada hai kyunki tail slow hai. Sirf 50 padhoge to tail chhoot jaayegi. 50 aur 800 lesson numbers hain, measured result nahi.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>p95 ka matlab kya hai?</summary><div class="qa__a prose"><p>p95 ka matlab hai ki 95 percent lesson samples us time pe ya usse kam pe the. Is lesson mein woh time 200 hai. Iska matlab yeh nahi ki har user ne 200 wait kiya. Paanch percent samples usse upar ho sakte hain. 200 lesson number hai, kisi company ka measured result nahi.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Average slow tail ko kaise chhupa deta hai?</summary><div class="qa__a prose"><p>Average tez samples aur slow samples ko ek number mein mila deta hai. Zyada calls tez hon to average chhota rehta hai, chahe kuch calls bahut slow hon. Is lesson mein average 50 hai aur p95 800 hai, isliye padhne ka rule look-at-tail hai. Sirf average padhoge to tail report mein nahi dikhega.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Errors zero hone ka matlab speed theek hai?</summary><div class="qa__a prose"><p>Nahi. Errors alag column hain aur time alag column hai. Zero errors ka matlab is lesson row mein koi fail nahi hai. p95 phir bhi bada ho sakta hai. Dono ko ek word fine mein mat milao. Samples 100 aur errors 0 lesson numbers hain, kisi live run ki table nahi.</p></div></details>
@@ -161,41 +171,41 @@ average 50, p95 800, look-at-tail</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=p95">p95</a> <a class="tag" href="../../../search/?tag=average">average</a> <a class="tag" href="../../../search/?tag=errors">errors</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-samples-and-errors-come-first">Samples and errors come first</a></li><li><a href="#en-p95-is-the-tails-number">p95 is the tail's number</a></li><li><a href="#en-an-average-can-hide-the-tail">An average can hide the tail</a></li><li><a href="#en-do-not-hide-errors-behind-time">Do not hide errors behind time</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>An average folds many calls into one number, so five slow calls can hide under ninety-five fast calls and the average still looks fine. Without a percentile you call the tail a pass. An interviewer asks what p95 means, and when an average misleads you. Where you'll see this in a real job: a result table keeps samples, errors, and p95 in separate columns, so one column does not cover another. The rows on this page are lesson rows, and they are not a measured result from a company.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>A result row has samples, errors, and a percentile. p95 means 95 percent of the lesson samples were at or under that time. The average is the middle math of those samples, and it can hide a slow tail. The English term for this number is percentile, and the percentile in this lesson is p95.</p>
 <p>Tiny example: samples 100, errors 0, p95 200. That is a lesson row. On the other row the average is 50 and p95 is 800, so the reading rule is <code>look-at-tail</code>. 50, 200, and 800 are lesson numbers, not a measurement.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-samples-and-errors-come-first"><a href="#en-samples-and-errors-come-first">Samples and errors come first</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-samples-and-errors-come-first"><a href="#en-samples-and-errors-come-first" tabindex="-1">Samples and errors come first</a></h3>
 <p>Samples are the calls the row is counting. Without a sample count, p95 does not say how many calls built that number. p95 on 10 samples is one story. p95 on 100 is another. In this lesson the samples are 100. Errors are the calls that failed. Zero errors means this row has no fail. Zero errors does not turn a slow tail into a pass. Time is a separate column. Errors are a separate column. Do not fold both into the one word fine. The 100 and the 0 on this page are lesson numbers. You are reading the shape of a row, not a dashboard.</p>
-<h3 id="en-p95-is-the-tails-number"><a href="#en-p95-is-the-tails-number">p95 is the tail's number</a></h3>
+<h3 id="en-p95-is-the-tails-number"><a href="#en-p95-is-the-tails-number" tabindex="-1">p95 is the tail's number</a></h3>
 <p>p95 means 95 percent of the lesson samples were at or under that time. In this lesson that time is 200. It does not mean every user waited 200. Five percent of the samples can be over 200. A percentile is useful because it does not let one very slow call become the whole story, and it also does not hide the tail the way an average can. Do not call p95 the typical user. Typical is the average's job, and the average can mislead here. 200 is a lesson number. It is not a company's SLA. You say in this lesson p95 is 200.</p>
-<h3 id="en-an-average-can-hide-the-tail"><a href="#en-an-average-can-hide-the-tail">An average can hide the tail</a></h3>
+<h3 id="en-an-average-can-hide-the-tail"><a href="#en-an-average-can-hide-the-tail" tabindex="-1">An average can hide the tail</a></h3>
 <p>On the second lesson row the average is 50 and p95 is 800. The average is small because most samples were fast. p95 is large because the tail is very slow. If you read only 50, you miss the tail. That is why you look at the tail first. The rule is not that every large p95 is a production incident. The rule is that a small average and a large p95 together mean you look at the tail first. 50 and 800 are lesson numbers, not a measured result. You read them as a class row. On a real run you would compare your own table.</p>
-<h3 id="en-do-not-hide-errors-behind-time"><a href="#en-do-not-hide-errors-behind-time">Do not hide errors behind time</a></h3>
+<h3 id="en-do-not-hide-errors-behind-time"><a href="#en-do-not-hide-errors-behind-time" tabindex="-1">Do not hide errors behind time</a></h3>
 <p>You still read p95 when errors are not zero, but you do not treat zero errors as a prize for speed. If a row has 4 errors and a small p95, the calls are failing fast. A fast fail is not a healthy tail. That is why the errors column sits after the samples and before p95. The order says: how many calls, then how many were wrong, then the tail. The average is not in that order, because an average replaces the tail. The second line brings the average in only so you can see how far it can sit from p95. 50 and 800 are lesson numbers. You do not call them a company's week on a graph. You say that in this lesson row the average is small and the tail is large, so the word is look-at-tail.</p>
-<table><thead><tr><th></th><th>Average</th><th>p95</th></tr></thead><tbody><tr><td>What it is</td><td>The middle math of the samples</td><td>95 percent of samples at or under this time</td></tr><tr><td>Syntax</td><td><code>average 50</code></td><td><code>p95 200</code></td></tr><tr><td>When to use</td><td>You want a middle estimate</td><td>You want to see the slow tail</td></tr><tr><td>Speed or memory</td><td>It can pull slow calls downward</td><td>It keeps the tail on the row</td></tr><tr><td>Common pitfall</td><td>Treating 50 as the whole story</td><td>Calling 200 every user's wait</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Average</th><th scope="col">p95</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>The middle math of the samples</td><td>95 percent of samples at or under this time</td></tr><tr><th scope="row">Syntax</th><td><code>average 50</code></td><td><code>p95 200</code></td></tr><tr><th scope="row">When to use</th><td>You want a middle estimate</td><td>You want to see the slow tail</td></tr><tr><th scope="row">Speed or memory</th><td>It can pull slow calls downward</td><td>It keeps the tail on the row</td></tr><tr><th scope="row">Common pitfall</th><td>Treating 50 as the whole story</td><td>Calling 200 every user's wait</td></tr></tbody></table></div>
 <p>Pick p95 for a question about the tail, because an average can hide slow calls under the fast samples.</p>
 <p>Samples 100, errors 0, p95 200, average 50, and p95 800 are all lesson rows. Do not turn them into a number from a company's report.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>The row below is a lesson sample. Guess the p95.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>samples 100, errors 0, p95 200
 average 50, p95 800, look-at-tail</code></pre></figure>
 <p>The first line is 100 samples, 0 errors, and p95 200. 100, 0, and 200 are lesson numbers, not a measurement. p95 means 95 percent of these lesson samples were at 200 or under. The line does not say every user waited 200. The second line has an average of 50 and a p95 of 800, both lesson numbers. The small average is hiding the tail, so the reading rule is <code>look-at-tail</code>. This is not a slow night at a company.</p>
 <p>Try it yourself. The average is 50 and p95 is also 50. Which word is the reading rule, and why do you not call it a tail?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>look-at-tail applies when the average is small and p95 is large. p95 is also 50, so the word is <code>average-ok</code>. The tail is not showing as separate, because p95 is the same as the average. These are still lesson numbers, not a measured result.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Treating an average of 50 as the whole story when p95 is 800.</li><li>Calling p95 200 every user's wait. 95 percent were at that time or under.</li><li>Calling zero errors a pass on speed. Time is a separate column.</li><li>Reading p95 without the samples. Without a count the number is incomplete.</li><li>Calling 100, 200, 50, and 800 a measured result from a company.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>The row.</strong> Samples, errors, and a percentile are separate columns. One does not cover another.</li><li><strong>p95.</strong> 95 percent of the lesson samples were at that time or under. It is not every user's wait.</li><li><strong>Lesson row.</strong> Samples 100, errors 0, and p95 200 are lesson numbers, not a measurement.</li><li><strong>The tail.</strong> When the average is 50 and p95 is 800, the reading rule is <code>look-at-tail</code>.</li><li><strong>Average.</strong> It is the middle math. Slow calls can hide under the fast samples.</li></ul>
 <p>The next chapter is Finding the Slow Part. There you will read the signal first, such as p95 up, then name the part, and you will not guess a server.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>What does p95 200 mean, and what does it not mean?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It means 95 percent of the lesson samples were at 200 or under. It does not mean every user waited 200. 200 is a lesson number, not a measured SLA from a company. Five percent of the samples can be over 200.</p></div></details>
 <ol start="2"><li>What is the reading rule when the average is 50 and p95 is 800, and why?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The reading rule is <code>look-at-tail</code>. The average is small because most samples were fast. p95 is large because the tail is slow. If you read only 50, you miss the tail. 50 and 800 are lesson numbers, not a measured result.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What does p95 mean?</summary><div class="qa__a prose"><p>p95 means 95 percent of the lesson samples were at that time or under. In this lesson that time is 200. It does not mean every user waited 200. Five percent of the samples can be over that time. 200 is a lesson number, not a measured result from a company.</p></div></details>
 <details class="note qa" id="en-q2"><summary>How can an average hide a slow tail?</summary><div class="qa__a prose"><p>An average folds fast samples and slow samples into one number. When most calls are fast, the average stays small, even if some calls are very slow. In this lesson the average is 50 and p95 is 800, so the reading rule is look-at-tail. If you read only the average, the tail does not show in the report.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Does zero errors mean the speed is fine?</summary><div class="qa__a prose"><p>No. Errors are one column and time is another. Zero errors means this lesson row has no fail. p95 can still be large. Do not fold both into the one word fine. Samples 100 and errors 0 are lesson numbers, not a table from a live run.</p></div></details>
@@ -227,6 +237,6 @@ average 50, p95 800, look-at-tail</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

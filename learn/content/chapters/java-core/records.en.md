@@ -13,9 +13,9 @@ Every time you need a small object just to hold two or three values—an API res
 
 ## Definition
 
-A **`record`** is a special, immutable class designed to be a transparent carrier of fixed data, declared in a single header like `record Card(String name, int marks) {}`.
+A **`record`** is a special, shallowly immutable class designed to be a transparent carrier of fixed data, declared in a single header like `record Card(String name, int marks) {}`.
 
-From that one line, the compiler generates `private final` fields for every component, a canonical constructor, component-named accessor methods (`name()` and `marks()`, **not** `getName()`), and value-based `equals`, `hashCode`, and `toString`. Because records are immutable and implicitly extend `java.lang.Record`, they have no setters and cannot extend another class, though they can implement interfaces.
+From that one line, the compiler generates `private final` fields for every component, a canonical constructor, component-named accessor methods (`name()` and `marks()`, **not** `getName()`), and value-based `equals`, `hashCode`, and `toString`. Because component fields are `final` (shallow immutability—the reference cannot be reassigned, though a mutable object like a `List` can still be mutated unless defensively copied), records have no setters and cannot extend another class, though they can implement interfaces.
 
 ## How it works
 
@@ -32,16 +32,16 @@ a.name();       // "Meera" (not getName())
 a.toString();   // "Card[name=Meera, marks=86]"
 ```
 
-What if you need validation—say, making sure `marks` isn't negative? You can write a **compact constructor** (`public Card { if (marks < 0) throw new IllegalArgumentException(); }`) without repeating the parameter list. If a value needs to change later, you don't mutate the `Card`; you construct a new `Card` with the updated value.
+What if you need validation—say, making sure `marks` isn't negative—or a **defensive copy** for a mutable component like `List`? You can write a **compact constructor** (`public Card { if (marks < 0) throw new IllegalArgumentException(); }`, or `items = List.copyOf(items);`) without repeating the parameter list. Because records are only shallowly immutable (`final` locks the reference, not the contents of a mutable `List`), copying mutable inputs in a compact constructor prevents callers from mutating the record's state after construction. If a value needs to change later, you don't mutate the `Card`; you construct a new `Card` with the updated value.
 
 ### Record vs. regular class vs. JavaBean
 
 | | Record | Standard Class | JavaBean |
 | --- | --- | --- | --- |
-| What it is | Immutable data carrier | General-purpose class | Mutable property bag |
+| What it is | Shallowly immutable data carrier | General-purpose class | Mutable property bag |
 | Syntax | `record Card(String name, int marks)` | Explicit fields & methods | No-arg constructor + `get`/`set` |
-| When to use | DTOs, events, map keys | Rich behavior or mutable state | Frameworks requiring setters |
-| Common pitfall | Looking for `getName()` or setters | Forgetting `hashCode()` | Mutating keys in a `Map`/`Set` |
+| When to use | DTOs, events, map keys (defensively copy mutable fields) | Rich behavior or mutable state | Frameworks requiring setters |
+| Common pitfall | Looking for `getName()` or exposing mutable `List` | Forgetting `hashCode()` | Mutating keys in a `Map`/`Set` |
 
 If your class is purely "these fields, held together, never changing," reach for `record`. When you need mutable fields, inheritance from a base class, or a framework that insists on a no-arg constructor with setters, stick with a regular `class`.
 
@@ -138,10 +138,11 @@ Given two separate `new Card("Meera", 86)` instances, what does `equals` return,
 - Using `==` instead of `.equals()` to compare two `Card` values; two `new` allocations live at different heap addresses so `==` returns `false`.
 - Trying to declare mutable instance fields inside a record body—only `static` fields are allowed outside the header.
 - Trying to `extends` another class; every record already extends `java.lang.Record`, though it can `implements` interfaces.
+- Assuming `record` means deep immutability—if a component is a mutable `List`, callers can still mutate it unless you make a defensive copy (`List.copyOf(...)`) in a compact constructor.
 
 ## Summary
 
-- A `record` declares immutable state in its header (`record Card(String name, int marks) {}`).
+- A `record` declares shallowly immutable state in its header (`record Card(String name, int marks) {}`); defensively copy mutable components like `List` in a compact constructor.
 - The compiler generates `private final` fields, canonical constructor, `equals`, `hashCode`, and `toString`.
 - Accessors are named after components (`name()`, `marks()`), with no `get` prefix and no setters.
 - `equals` compares all components by value; `toString()` formats as `Card[name=Meera, marks=86]`.
@@ -172,7 +173,7 @@ It generates `private final` fields for each header component, a canonical const
 :::qa
 Why does a record have no setters?
 ---
-Records represent immutable data values. Keeping components `final` guarantees thread-safe sharing and preserves `hashCode` stability when records are used as `Map` keys or `Set` elements.
+Records are designed as shallowly immutable data carriers. Making component references `final` prevents reassignment and keeps `hashCode` stable for `Map` keys or `Set` elements—though if a component is a mutable object like `List`, you must still make a defensive copy (`List.copyOf(...)`) in a compact constructor for true immutability and thread-safe sharing.
 :::
 
 :::qa
@@ -187,7 +188,7 @@ Can a record extend another class?
 No, because every record implicitly extends `java.lang.Record`. However, a record can implement interfaces and serve as a permitted subtype of a `sealed` interface. (Sealed types are covered in detail in ch55—just recognize the name for now.)
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "A Java `record` is a `final` transparent data carrier that auto-generates `private final` components, a canonical constructor, accessors like `name()`, and value-based `equals`, `hashCode`, and `toString`."
 - "Records are only shallowly immutable—if a component is a `List`, make a defensive copy like `List.copyOf(items)` inside a compact constructor."

@@ -29,7 +29,7 @@ Similarly, `Object`'s default `equals()` simply runs `==`. When you create two s
 
 ### Tracing `equals` and `hashCode` together
 
-First, look at the method signature: `equals` must accept `Object other`, not `Card other`. If you write `equals(Card other)`, you have overloaded the method instead of overriding `Object.equals(Object)`, and `HashSet` or `ArrayList.contains` will ignore yours and call the parent `==` version. Inside `equals(Object other)`, check `if (!(other instanceof Card)) return false;` first so a stray `String` or `null` never causes a `ClassCastException`, then cast to `Card` and compare `id` with `String.equals` (never `==`).
+First, look at the method signature: `equals` must accept `Object other`, not `Card other`. If you write `equals(Card other)`, you have overloaded the method instead of overriding `Object.equals(Object)`, and `HashSet` or `ArrayList.contains` will ignore yours and call the parent `==` version. Always annotate with `@Override` so accidental overloading fails at compile time. Inside `equals(Object other)`, check `if (!(other instanceof Card)) return false;` first so a stray `String` or `null` never causes a `ClassCastException`, then cast to `Card` and compare `id` with `String.equals` (never `==`).
 
 Now trace what happens when `Card` goes into a `HashSet` or acts as a `HashMap` key. The collection first calls `hashCode()` to pick a bucket index, and *only* calls `equals()` on objects sitting in that same bucket. That is the **equals-hashCode contract**: whenever `a.equals(b)` is `true`, `a.hashCode()` and `b.hashCode()` must return the exact same `int`. If you override `equals` without overriding `hashCode`, two equal `Card("L18")` objects inherit different identity hash codes, land in different buckets, and `HashSet` keeps both! Returning `id.hashCode()` puts equal cards in the same bucket so `equals` can catch the duplicate. The reverse is not required: two unequal cards can produce the same hash code (a collision), and the bucket simply calls `equals` to tell them apart.
 
@@ -43,7 +43,7 @@ Also, never mutate `id` after putting a card into a `HashSet` or `HashMap`—the
 | Performance or memory | One reference check | Walks the fields you chose | One int |
 | Common pitfall | Treating it as "same id" | Forgetting instanceof | Leaving the default when equals changed |
 
-Keep `==` for identity checks, `equals` for logical equality, and pair every `equals` override with a matching `hashCode` using the exact same fields. You will also see `getClass()` on `Object` for checking exact runtime types; in `equals`, `instanceof` is usually preferred because it allows subclasses to participate in equality unless you specifically want to forbid them.
+Keep `==` for identity checks, `equals` for logical equality, and pair every `equals` override with a matching `hashCode` using the same fields (or a subset of them). You will also see `getClass()` on `Object` for checking exact runtime types; in `equals`, `instanceof` is usually preferred because it allows subclasses to participate in equality unless you specifically want to forbid them.
 
 ## Example
 
@@ -138,6 +138,66 @@ true
 
 `a` and `b` are two distinct objects in heap memory, so `a == b` is `false`. Because both share `"L18"`, `a.equals(b)` is `true` and their `hashCode()` values match as well, while `c` (`"L19"`) returns `false`.
 
+Finally, see what happens in a `HashSet`: overriding `equals` without `hashCode` leaves `size()` at `2`, whereas overriding both with `@Override` collapses it to `1`.
+
+```java CardHashSet.java run
+import java.util.HashSet;
+
+public class CardHashSet {
+    public static void main(String[] args) {
+        // BrokenCard overrides equals without hashCode -> HashSet keeps both (size 2)
+        HashSet<BrokenCard> broken = new HashSet<>();
+        broken.add(new BrokenCard("L18"));
+        broken.add(new BrokenCard("L18"));
+        System.out.println(broken.size());
+
+        // FixedCard overrides both equals and hashCode -> HashSet deduplicates (size 1)
+        HashSet<FixedCard> fixed = new HashSet<>();
+        fixed.add(new FixedCard("L18"));
+        fixed.add(new FixedCard("L18"));
+        System.out.println(fixed.size());
+    }
+}
+
+class BrokenCard {
+    private final String id;
+
+    BrokenCard(String id) {
+        this.id = id;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof BrokenCard && id.equals(((BrokenCard) other).id);
+    }
+}
+
+class FixedCard {
+    private final String id;
+
+    FixedCard(String id) {
+        this.id = id;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof FixedCard && id.equals(((FixedCard) other).id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+```
+
 ### Try it yourself
 
 `println` is on a `Card` whose `toString` returns only the id, and the id is `L18`. What is the line?
@@ -153,14 +213,14 @@ L18. println calls toString. It does not print the fields by itself. When toStri
 - Overriding `equals` without overriding `hashCode`, which breaks `HashSet` and `HashMap` lookups.
 - Comparing `String` fields with `==` instead of `.equals()` inside your `equals` method.
 - Mutating a field used by `hashCode()` after inserting the object into a `HashSet` or `HashMap`.
-- Casting `other` to `Card` inside `equals` without checking `instanceof Card` first.
+- Omitting `@Override` and accidentally writing an `equals(Card other)` overload that collections ignore, or casting `other` to `Card` without checking `instanceof Card` first.
 
 ## Summary
 
 - Every class in Java implicitly extends `Object`, inheriting default `toString`, `equals`, and `hashCode` methods.
 - `println(obj)` calls `obj.toString()`, so overriding `toString` replaces the unreadable `@hex` default with useful text.
-- Override `equals(Object)`—starting with `instanceof`—to compare logical values instead of memory addresses.
-- Whenever `a.equals(b)` is `true`, `a.hashCode()` and `b.hashCode()` must return the same `int` using the same fields.
+- Override `equals(Object)`—with `@Override` and an `instanceof` check—to compare logical values instead of memory addresses.
+- Whenever `a.equals(b)` is `true`, `a.hashCode()` and `b.hashCode()` must return the same `int` using the same fields (or a subset of them).
 - Keep `==` strictly for checking whether two references point to the exact same object in memory.
 
 ## Practice
@@ -209,7 +269,7 @@ Why is the default toString wrong in a test?
 It contains an identity hash that changes every run, so the expected output cannot be a fixed string. Write toString so it returns the fields you care about, such as the id and the name. println and a direct toString call then print the same stable line. Leave the default for objects you never print.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Every Java class implicitly extends `Object`, whose default `equals()` checks reference identity (`==`) and default `toString()` prints `ClassName@hexHash`."
 - "The `equals` / `hashCode` contract requires equal objects (`a.equals(b)`) to return the exact same `hashCode()`, though unequal objects may still collide."

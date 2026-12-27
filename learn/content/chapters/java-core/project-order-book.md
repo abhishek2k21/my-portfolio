@@ -194,7 +194,7 @@ Yeh `id` compare karta hai. Do alag orders ki keemat `40` ho sakti hai—agar `c
 :::qa
 Total `Integer` ke bajay `int` kyun hai?
 ---
-Jod `0` se shuru hota hai aur kabhi `null` nahi hota. `Integer` rakhne par agar woh kabhi uninitialized ho to unboxing mein `NullPointerException` aa sakta hai. Map values `Integer` isliye hain kyunki generics sirf objects lete hain, aur missing key par `getOrDefault` unbox crash se bachata hai.
+Jod `0` se shuru hota hai aur kabhi `null` nahi hota. `Integer` rakhne par agar woh kabhi `null` ho (jaise kisi `Integer` field ki default value) to unboxing mein `NullPointerException` aa sakta hai (uninitialized local variable to compile hi nahi hota). Map values `Integer` isliye hain kyunki generics sirf objects lete hain, aur missing key par `getOrDefault` unbox crash se bachata hai.
 :::
 
 :::qa

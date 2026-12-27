@@ -2,7 +2,7 @@
 title: JVM memory aur GC
 slug: jvm-memory
 section: java-core
-description: Local variables stack par, objects heap par rehte hain, final assignment lock karta hai, finally hamesha chalta hai, aur finalize deprecated hai.
+description: Local variables stack par, objects heap par rehte hain (jab tak JIT escape analysis optimize na kare), final assignment lock karta hai, finally exit par chalta hai (JVM halt ke alawa), aur finalize deprecated hai.
 tags: [stack, heap, final, gc]
 template: concept
 ---
@@ -17,9 +17,9 @@ Ek baar aap whiteboard par dekh lo ki method ka stack frame heap ke objects ko k
 
 JVM runtime memory ko **stack** (har thread ka apna, method call frames ke liye) aur **heap** (saare threads ke beech shared, objects ke liye) mein baantta hai:
 - Stack active method ke local primitives aur object references rakhta hai; method return hote hi uska frame pop ho jaata hai.
-- Heap `new` se bane har object ko rakhta hai; jab kisi **GC root** (jaise active stack frame ya static field) se us object tak koi rasta na bache, tab **Garbage Collection (GC)** use saaf kar deta hai.
+- Heap `new` se bane objects ko rakhta hai (jab tak JIT escape analysis non-escaping object ko stack ya registers mein na rakhe); jab kisi **GC root** (jaise active stack frame ya static field) se us object tak koi rasta na bache, tab **Garbage Collection (GC)** use saaf kar deta hai.
 - `final` variable ko dubara assign hone se rokta hai (ya method overriding aur class inheritance band karta hai).
-- `finally` `try` ke saath lagne wala cleanup block hai jo `try` se bahar nikalte waqt hamesha chalta hai.
+- `finally` `try` ke saath lagne wala cleanup block hai jo `try` se bahar nikalte waqt chalta hai (jab tak `System.exit(...)` na chale ya JVM crash na ho).
 - `finalize` ek deprecated `Object` method hai jise cleanup ke liye kabhi use nahi karna chahiye—uski jagah `try-with-resources` ya `finally` use karein.
 
 ## How it works
@@ -51,7 +51,7 @@ lane: Stack (main) -> int local = 3 | ref box -> | Heap -> Box(3) | Unreachable 
 
 ### `final`, `finally`, aur `finalize` ka asli farak
 
-In teen keywords mein sirf shuru ke paanch akshar common hain—kaam bilkul alag hai. `final` compile-time par pabandi lagata hai: `final int pass = 40;` matlab `pass` ko sirf ek hi baar value di ja sakti hai. Object variables par dhyan rakhein: `final` kisi object ko immutable **nahi** banata—yeh sirf reference variable ko dubara assign hone se rokta hai, jabki heap par rakha object ab bhi mutate ho sakta hai (jaise `final List<String>` ko naya list assign nahi kar sakte, par usmein `.add("Java")` ab bhi chalega). `finally` runtime ki guarantee hai: `try` chahe normal khatam ho, exception aaye, ya beech mein `return` ho, `finally` zaroor chalega (bas `finally` ke andar kabhi `return` mat likhna, warna woh `try` ki exception ko chupchap daba deta hai). Aur `finalize()` `Object` ka ek purana hook tha jise GC shayad object hatane se pehle chalata tha—yeh deprecated hai kyunki iski koi guarantee nahi ki yeh kab ya kabhi chalega bhi ya nahi.
+In teen keywords mein sirf shuru ke paanch akshar common hain—kaam bilkul alag hai. `final` compile-time par pabandi lagata hai: `final int pass = 40;` matlab `pass` ko sirf ek hi baar value di ja sakti hai. Object variables par dhyan rakhein: `final` kisi object ko immutable **nahi** banata—yeh sirf reference variable ko dubara assign hone se rokta hai, jabki heap par rakha object ab bhi mutate ho sakta hai (jaise `final List<String>` ko naya list assign nahi kar sakte, par usmein `.add("Java")` ab bhi chalega). `finally` runtime ki guarantee hai: `try` chahe normal khatam ho, exception aaye, ya beech mein `return` ho, `finally` zaroor chalega—sirf tab rukta hai jab `System.exit(...)` JVM ko band kare ya process crash ho (aur `finally` ke andar kabhi `return` mat likhna, warna woh `try` ki exception ko chupchap daba deta hai). Aur `finalize()` `Object` ka ek purana hook tha jise GC shayad object hatane se pehle chalata tha—yeh deprecated hai kyunki iski koi guarantee nahi ki yeh kab ya kabhi chalega bhi ya nahi.
 
 | | `final` | `finally` | `finalize` |
 | --- | --- | --- | --- |
@@ -132,9 +132,9 @@ finally
 ## Summary
 
 - Local primitives (`int local = 3`) seedha thread ke stack frame mein rehte hain aur method return hote hi gayab ho jaate hain.
-- Objects (`new Box(3)`) shared heap par rehte hain aur kisi GC root se unreachable hone par GC ke liye eligible ho jaate hain.
+- Objects (`new Box(3)`) normally shared heap par rehte hain (jab tak JIT escape analysis allocation hata na de) aur kisi GC root se unreachable hone par GC ke liye eligible ho jaate hain.
 - `final` compile time par variable (`pass = 40`) ko dubara assign karne se rokta hai, par `final` reference ka heap object (jaise `final List<String>`) ab bhi mutate ho sakta hai.
-- `finally` bina `catch` block ke bhi `try` se bahar nikalte waqt hamesha chalta hai.
+- `finally` bina `catch` block ke bhi `try` se bahar nikalte waqt chalta hai (sirf `System.exit(...)` ya JVM crash ko chhodkar).
 - `finalize` deprecated hai aur resource cleanup ke liye kabhi use nahi karna chahiye.
 
 ## Practice
@@ -162,7 +162,7 @@ Local primitive `int` seedha method ke stack frame mein rehta hai. `new Box(3)` 
 :::qa
 final, finally, aur finalize mein kya farak hai?
 ---
-`final` reassignment/overriding/subclassing rokne wala modifier hai; `finally` `try` ke baad cleanup block hai jo hamesha chalta hai; `finalize` ek deprecated `Object` method hai jise GC object reclaim karne se pehle call kar sakta hai (ise kabhi use na karein—`try-with-resources` use karein).
+`final` reassignment/overriding/subclassing rokne wala modifier hai; `finally` `try` ke baad cleanup block hai jo exit par chalta hai (jab tak `System.exit(...)` na chale ya JVM crash na ho); `finalize` ek deprecated `Object` method hai jise GC object reclaim karne se pehle call kar sakta hai (ise kabhi use na karein—`try-with-resources` use karein).
 :::
 
 :::qa

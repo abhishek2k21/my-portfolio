@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Test Data — API Testing with Postman &amp; REST Assured" data-title-en="Test Data — API Testing with Postman &amp; REST Assured" data-desc-hi="Test data woh row hai jo REST Assured khud laati hai. Doosra test pehle test ka id nahi padhta, kyunki har row apna card hai." data-desc-en="Test data is the row REST Assured brings itself. The second test does not read the first test's id, because each row is its own card." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Test Data — API Testing with Postman &amp; REST Assured" data-title-en="Test Data — API Testing with Postman &amp; REST Assured" data-desc-hi="Test data woh row hai jo REST Assured khud laati hai. Doosra test pehle test ka id nahi padhta, kyunki har row apna card hai." data-desc-en="Test data is the row REST Assured brings itself. The second test does not read the first test's id, because each row is its own card." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Test Data — API Testing with Postman &amp; REST Assured</title>
   <meta name="description" content="Test data woh row hai jo REST Assured khud laati hai. Doosra test pehle test ka id nahi padhta, kyunki har row apna card hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/api-testing/test-data/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Test Data — API Testing with Postman &amp; REST Assured">
   <meta property="og:description" content="Test data woh row hai jo REST Assured khud laati hai. Doosra test pehle test ka id nahi padhta, kyunki har row apna card hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/api-testing/test-data/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Test Data — API Testing with Postman &amp; REST Assured">
   <meta name="twitter:description" content="Test data woh row hai jo REST Assured khud laati hai. Doosra test pehle test ka id nahi padhta, kyunki har row apna card hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Test Data — API Testing with Postman & REST Assured","description":"Test data woh row hai jo REST Assured khud laati hai. Doosra test pehle test ka id nahi padhta, kyunki har row apna card hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/api-testing/test-data/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a><ol class="chapter-nav"><li><a href="../../../course/api-testing/http-for-testers/" data-chapter-link="api-testing/http-for-testers"><span class="num">01</span><span class="nav-title"><span class="lang-hi">HTTP for Testers</span><span class="lang-en">HTTP for Testers</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/api-testing/postman-collections/" data-chapter-link="api-testing/postman-collections"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Postman Collections</span><span class="lang-en">Postman Collections</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/api-testing/postman-tests/" data-chapter-link="api-testing/postman-tests"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Postman Tests</span><span class="lang-en">Postman Tests</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/api-testing/rest-assured/" data-chapter-link="api-testing/rest-assured"><span class="num">04</span><span class="nav-title"><span class="lang-hi">REST Assured</span><span class="lang-en">REST Assured</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/api-testing/status-and-body/" data-chapter-link="api-testing/status-and-body"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Status and Body</span><span class="lang-en">Status and Body</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/api-testing/json-schema/" data-chapter-link="api-testing/json-schema"><span class="num">06</span><span class="nav-title"><span class="lang-hi">JSON Schema</span><span class="lang-en">JSON Schema</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/api-testing/auth-headers/" data-chapter-link="api-testing/auth-headers"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Auth Headers</span><span class="lang-en">Auth Headers</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/api-testing/negative-cases/" data-chapter-link="api-testing/negative-cases"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Negative API Cases</span><span class="lang-en">Negative API Cases</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/api-testing/test-data/" aria-current="page" data-chapter-link="api-testing/test-data"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Test Data</span><span class="lang-en">Test Data</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/api-testing/contracts/" data-chapter-link="api-testing/contracts"><span class="num">10</span><span class="nav-title"><span class="lang-hi">API Contracts</span><span class="lang-en">API Contracts</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="api-testing/test-data">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Test Data</span><span class="lang-en">Test Data</span></h1>
       <div class="lang-hi">
@@ -110,26 +120,26 @@
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=test-data">test-data</a> <a class="tag" href="../../../search/?tag=csvsource">csvsource</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-row-method-ke-argument-mein-aati-hai">Row method ke argument mein aati hai</a></li><li><a href="#hi-doosra-test-pehle-test-ka-id-kyun-nahi-padhta">Doosra test pehle test ka id kyun nahi padhta</a></li><li><a href="#hi-static-id-wala-shape-mat-chalao">Static id wala shape mat chalao</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-row-method-ke-argument-mein-aati-hai">Row method ke argument mein aati hai</a></li><li><a href="#hi-doosra-test-pehle-test-ka-id-kyun-nahi-padhta">Doosra test pehle test ka id kyun nahi padhta</a></li><li><a href="#hi-static-id-wala-shape-mat-chalao">Static id wala shape mat chalao</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Ek shared id pe pehla test card banata hai aur doosra test wahi id padh leta hai. Pehla test skip ho to doosre ke paas id 0 ya purana number reh jaata hai. Phir GET galat card maangta hai, aur naam Asha ki jagah Meera aa jaati hai. Har row apna id, apna name, aur apna fee laati hai. Asli job mein shared id suite ko flaky bana deti hai, isliye doosra test pehle test ka id nahi padhta. Interviewer poochta hai ki order badalne se result kyun nahi badalna chahiye.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Test data woh row hai jise check compare karta hai. English mein ise test data kehte hain. Har case apni row lata hai. Shared id agle case ko pehle case pe tika deta hai.</p>
 <p>Is page pe <code>@CsvSource</code> do rows deta hai. Pehli row id 1, name Meera, aur fee 40 hai. Doosri row id 2, name Asha, aur fee 50 hai. REST Assured har row pe <code>/cards/</code> usi id se padhti hai. Doosra test pehle test ke response se id nahi nikalta. Chhota example do cards aur do calls dikhata hai, aur static id nahi rakhta.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-row-method-ke-argument-mein-aati-hai"><a href="#hi-row-method-ke-argument-mein-aati-hai">Row method ke argument mein aati hai</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-row-method-ke-argument-mein-aati-hai"><a href="#hi-row-method-ke-argument-mein-aati-hai" tabindex="-1">Row method ke argument mein aati hai</a></h3>
 <p><code>@ParameterizedTest</code> method ko har row pe ek baar chalata hai. <code>@CsvSource</code> woh rows text mein rakhta hai. <code>&quot;1, Meera, 40&quot;</code> pehli row hai. <code>&quot;2, Asha, 50&quot;</code> doosri row hai. JUnit columns ko <code>int id</code>, <code>String name</code>, aur <code>int fee</code> mein baantta hai. Method ke andar <code>get(&quot;/cards/&quot; + id)</code> usi row ka card maangta hai. <code>body(&quot;name&quot;, equalTo(name))</code> usi row ka naam maangta hai. <code>body(&quot;fee&quot;, equalTo(fee))</code> usi row ka fee maangta hai.</p>
 <p>Arguments isliye hain kyunki expected usi call ke andar hai. Aap rows ka order badal do to har call phir bhi apna card check karti hai. Pehli row doosri ko chhuti nahi. Id 2 kabhi id 1 ki body nahi padhti. Yahi azadi flake rokti hai. Shared field ulta karta hai. Pehla test id ko static mein likh deta hai. Doosra test us static ko padhta hai. Pehla test chala hi nahi, to static 0 hota hai ya pichhli run ki value rehti hai. GET galat path pe chali jaati hai.</p>
-<h3 id="hi-doosra-test-pehle-test-ka-id-kyun-nahi-padhta"><a href="#hi-doosra-test-pehle-test-ka-id-kyun-nahi-padhta">Doosra test pehle test ka id kyun nahi padhta</a></h3>
+<h3 id="hi-doosra-test-pehle-test-ka-id-kyun-nahi-padhta"><a href="#hi-doosra-test-pehle-test-ka-id-kyun-nahi-padhta" tabindex="-1">Doosra test pehle test ka id kyun nahi padhta</a></h3>
 <p>Pehla test POST karke naya id pa sakta hai, jaise 17. Woh 17 sirf us response mein hai. Use <code>savedId</code> mein rakhoge to doosra test <code>get(&quot;/cards/&quot; + savedId)</code> karega. Doosra test akela chale to <code>savedId</code> khali hota hai. Suite ka order badle to doosra test pehle chal sakta hai, aur id abhi bani hi nahi. Pass bhi jhoot ho sakta hai. Aap card 1 check kar rahe ho jab row card 2 kehti hai, aur naam kebhi mil jaaye to green galat card ka hota hai.</p>
 <p>Fail bhi galat test ko blame karta hai. Report kehti hai doosra test toota, asal mein data pehle test ka tha. Apni row yeh blame rokti hai. Csv ki doosri line id 2 khud likhti hai. Use pehli line ke response ki zaroorat nahi hoti. Isliye doosra test pehle test ka id nahi padhta. Dono tests ek dusre ke bina sach bolte hain.</p>
 <p>Fee bhi row ka hissa hai. Meera ke saath 40 hai. Asha ke saath 50 hai. Ek hi <code>fee</code> field dono rows padhen to doosri row pehli ka number le aayegi. Woh bhi shared data hai. Number ko argument mein rakho, class ke field mein nahi rakhte. Aadhi row shared aur aadhi apni, yeh bhi dependence hai. Is page ki har row teen columns poori laati hai.</p>
-<h3 id="hi-static-id-wala-shape-mat-chalao"><a href="#hi-static-id-wala-shape-mat-chalao">Static id wala shape mat chalao</a></h3>
+<h3 id="hi-static-id-wala-shape-mat-chalao"><a href="#hi-static-id-wala-shape-mat-chalao" tabindex="-1">Static id wala shape mat chalao</a></h3>
 <p>Galat shape do <code>@Test</code> methods rakhta hai. Pehla POST karta hai aur <code>extract().path(&quot;id&quot;)</code> se <code>savedId</code> bharta hai. Doosra us id pe GET karta hai aur naam Asha maangta hai, jab pehle card ka naam Meera tha. Do galtiyan ek saath hain. Id shared hai, aur expected doosre card ka hai. Csv shape in dono ko hata deta hai. Id, name, aur fee ek line mein hain. Koi extract doosre test ko khila nahi raha.</p>
 <p><code>extract</code> tab theek hai jab usi test ko id chahiye, jaise pehle POST karo aur usi method mein GET karo. Doosre test ko woh id mat do. Do methods ka shared static order pe tika hai. Parameterized method order pe nahi tikta. Yahi farak interview mein bolo. Runner methods ko alag alag chala sakta hai. Aapka data us order ke bina poora hona chahiye.</p>
-<table><thead><tr><th></th><th>Apni row</th><th>Shared id</th></tr></thead><tbody><tr><td>Kya hai</td><td>Har call apna id, name, aur fee laati hai</td><td>Doosra test pehle test ka id padhta hai</td></tr><tr><td>Syntax</td><td><code>@CsvSource</code> ki alag line</td><td><code>static int savedId</code></td></tr><tr><td>Kab use karo</td><td>Jab do cards alag hon</td><td>Kabhi nahi, jab doosra test ho</td></tr><tr><td>Speed ya memory</td><td>Ek method, do chhoti calls</td><td>Ek static, agla test uspe tika</td></tr><tr><td>Common pitfall</td><td>Dono fees ko ek number banana</td><td>Akela chalne pe purana id padh lena</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Apni row</th><th scope="col">Shared id</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Har call apna id, name, aur fee laati hai</td><td>Doosra test pehle test ka id padhta hai</td></tr><tr><th scope="row">Syntax</th><td><code>@CsvSource</code> ki alag line</td><td><code>static int savedId</code></td></tr><tr><th scope="row">Kab use karo</th><td>Jab do cards alag hon</td><td>Kabhi nahi, jab doosra test ho</td></tr><tr><th scope="row">Speed ya memory</th><td>Ek method, do chhoti calls</td><td>Ek static, agla test uspe tika</td></tr><tr><th scope="row">Common pitfall</th><td>Dono fees ko ek number banana</td><td>Akela chalne pe purana id padh lena</td></tr></tbody></table></div>
 <p>Apni row chuno, kyunki doosra test pehle test ke skip hone pe bhi id 2 rakhta hai. Shared id tab tootti hai jab pehla test na chale.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p><code>@CsvSource</code> do cards deta hai. Har row apni GET chalati hai.</p>
 <figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
 <span class="tok-k">import</span> <span class="tok-k">static</span> org.hamcrest.Matchers.equalTo;
@@ -177,17 +187,17 @@ row 2 name Asha fee 50</code></pre></figure>
 <p><code>readsWhatTheFirstTestSaved</code> tab chalti hai jab <code>createsFirstCard</code> pehle <code>savedId</code> bhar de. Akela chale to path galat id pe jaata hai. Expected Asha hai, jabki pehle POST ne Meera banaya. Doosra test pehle test ka id isliye nahi padhna chahiye.</p>
 <p>Khud try karo. Doosri row id 2 aur name Asha hai. Woh pehli row ka id 1 kyun nahi leti?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Id 2 usi <code>@CsvSource</code> line mein likha hai. Method <code>get(&quot;/cards/&quot; + id)</code> argument se path banata hai, static se nahi banata. Pehli row skip ho to doosri row phir bhi id 2 rakhti hai. Shared <code>savedId</code> yeh nahi kar pata.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Doosre test ko <code>savedId</code> se pehle test ka id padhane dena.</li><li>Meera aur Asha ke liye ek hi fee rakhna.</li><li>Shared id ke fail ko doosre test ki galti kehna, jab data pehle test ka hai.</li><li><code>extract().path(&quot;id&quot;)</code> ko doosre test tak pahuncha dena.</li><li>Row ka order badalne ko result ka badalna samajhna, jab har row poori ho.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Row.</strong> Test data id, name, aur fee hai jo <code>@CsvSource</code> har call ko deta hai.</li><li><strong>Do cards.</strong> Id 1 Meera fee 40 hai, aur id 2 Asha fee 50 hai. Dono apni GET hain.</li><li><strong>Id mat lo.</strong> Doosra test pehle test ka id nahi padhta, kyunki akela chalne pe woh id gayab hoti hai.</li><li><strong>Poori line.</strong> Fee bhi argument hai, class ka field nahi hota.</li><li><strong>Order.</strong> Rows ka order badalne se path nahi badalta, kyunki id usi line mein hai.</li></ul>
 <p>Agla chapter API Contracts hai. Wahan required keys aur state ki allowed list aati hai.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>@CsvSource</code> ki doosri row kaun sa path padhti hai, aur kaun sa naam maangti hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Path <code>/cards/2</code> hai, kyunki id 2 hai. Naam Asha hai aur fee 50 hai. <code>equalTo(name)</code> aur <code>equalTo(fee)</code> usi row ke arguments se aate hain. Pehli row ka id 1 is call mein nahi aata.</p></div></details>
 <ol start="2"><li><code>savedId</code> pehle test se aaye aur doosra test use padhe. Akela doosra test kya galat karta hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Uske paas apna id nahi hota. Static 0 ho sakta hai ya purani run ki value ho sakti hai. GET galat card maangti hai. Expected Asha tab bhi pehle card ke Meera se mil sakta hai, ya path toot sakta hai. Row apna id khud laati hai, isliye yeh dependence nahi chahiye.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Test data REST Assured ke saath kaise aata hai?</summary><div class="qa__a prose"><p><code>@CsvSource</code> har row ko text mein rakhta hai, aur <code>@ParameterizedTest</code> method ko us row pe ek baar chalata hai. Is page pe pehli row id 1, Meera, fee 40 hai. Doosri row id 2, Asha, fee 50 hai. <code>get(&quot;/cards/&quot; + id)</code> usi id ko path mein lagata hai. Body matchers usi name aur fee ko maangte hain. Koi static id beech mein nahi hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Doosra test pehle test ka id kyun nahi padhta?</summary><div class="qa__a prose"><p>Pehle test ka id tab banta hai jab pehla test chalta hai. Use <code>savedId</code> mein rakhoge to doosra test us field pe tik jaata hai. Doosra test akela chale to id gayab hota hai ya purana hota hai. GET galat card check karti hai. Pass jhoot ho sakta hai, kyunki aap card 1 padh rahe ho aur row card 2 kehti hai. Csv ki line id khud likhti hai.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Fee alag column kyun hai?</summary><div class="qa__a prose"><p>Meera ka fee 40 hai aur Asha ka fee 50 hai. Ek shared number doosri row ko pehli ka fee de deta hai. Woh bhi dependence hai, sirf id jaisi. <code>equalTo(fee)</code> argument padhta hai, class ka field nahi hota. Aadhi row apni aur aadhi shared, yeh bhi flake hai. Har line teen columns poori rakhti hai.</p></div></details>
@@ -203,25 +213,25 @@ row 2 name Asha fee 50</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=test-data">test-data</a> <a class="tag" href="../../../search/?tag=csvsource">csvsource</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-row-arrives-as-method-arguments">The row arrives as method arguments</a></li><li><a href="#en-why-the-second-test-must-not-read-the-first-tests-id">Why the second test must not read the first test's id</a></li><li><a href="#en-do-not-run-the-static-id-shape">Do not run the static-id shape</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>On one shared id the first test creates a card and the second test reads that same id. If the first test is skipped, the second test is left with id 0 or an old number. The GET then asks for the wrong card, and Meera arrives where Asha was required. Each row brings its own id, its own name, and its own fee. Where you'll see this in a real job, a shared id makes the suite flaky, so the second test does not read the first test's id. An interviewer asks why a change in order should not change the result.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>Test data is the row the check compares. The English term is test data. Each case brings its own row. A shared id makes the next case depend on the first case.</p>
 <p>On this page <code>@CsvSource</code> supplies two rows. The first row is id 1, name Meera, and fee 40. The second row is id 2, name Asha, and fee 50. REST Assured reads <code>/cards/</code> plus that id on every row. The second test does not pull an id out of the first test's response. A small example: two cards, two calls, and no static id.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-the-row-arrives-as-method-arguments"><a href="#en-the-row-arrives-as-method-arguments">The row arrives as method arguments</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-the-row-arrives-as-method-arguments"><a href="#en-the-row-arrives-as-method-arguments" tabindex="-1">The row arrives as method arguments</a></h3>
 <p><code>@ParameterizedTest</code> runs the method once per row. <code>@CsvSource</code> keeps those rows as text. <code>&quot;1, Meera, 40&quot;</code> is the first row. <code>&quot;2, Asha, 50&quot;</code> is the second row. JUnit splits the columns into <code>int id</code>, <code>String name</code>, and <code>int fee</code>. Inside the method, <code>get(&quot;/cards/&quot; + id)</code> asks for that row's card. <code>body(&quot;name&quot;, equalTo(name))</code> asks for that row's name. <code>body(&quot;fee&quot;, equalTo(fee))</code> asks for that row's fee.</p>
 <p>The arguments exist because the expected value is inside the same call. Change the order of the rows and each call still checks its own card. The first row does not touch the second. Id 2 never reads the body of id 1. That independence stops the flake. A shared field does the opposite. The first test writes the id into a static field. The second test reads that static field. If the first test never ran, the static is 0 or it still holds the value from the previous run. The GET goes to the wrong path.</p>
-<h3 id="en-why-the-second-test-must-not-read-the-first-tests-id"><a href="#en-why-the-second-test-must-not-read-the-first-tests-id">Why the second test must not read the first test's id</a></h3>
+<h3 id="en-why-the-second-test-must-not-read-the-first-tests-id"><a href="#en-why-the-second-test-must-not-read-the-first-tests-id" tabindex="-1">Why the second test must not read the first test's id</a></h3>
 <p>The first test can POST and receive a new id, such as 17. That 17 exists only in that response. If you keep it in <code>savedId</code>, the second test calls <code>get(&quot;/cards/&quot; + savedId)</code>. If the second test runs alone, <code>savedId</code> is empty. If the suite order changes, the second test can run first, and the id does not exist yet. A pass can be a lie too. You are checking card 1 while the row says card 2, and if the name happens to match, the green belongs to the wrong card.</p>
 <p>A fail also blames the wrong test. The report says the second test broke, when the data belonged to the first test. Its own row stops that blame. The second line of the csv writes id 2 itself. It does not need the first line's response. That is why the second test does not read the first test's id. Both tests tell the truth without each other.</p>
 <p>The fee is part of the row too. Meera comes with 40. Asha comes with 50. If both rows read one <code>fee</code> field, the second row picks up the first row's number. That is shared data as well. Keep the number in the argument, not in a field of the class. Half a row shared and half a row owned is still a dependency. Every row on this page brings all three columns.</p>
-<h3 id="en-do-not-run-the-static-id-shape"><a href="#en-do-not-run-the-static-id-shape">Do not run the static-id shape</a></h3>
+<h3 id="en-do-not-run-the-static-id-shape"><a href="#en-do-not-run-the-static-id-shape" tabindex="-1">Do not run the static-id shape</a></h3>
 <p>The wrong shape keeps two <code>@Test</code> methods. The first POSTs and fills <code>savedId</code> with <code>extract().path(&quot;id&quot;)</code>. The second GETs that id and asks for the name Asha, while the first card was named Meera. Two mistakes sit together. The id is shared, and the expected value belongs to the other card. The csv shape removes both. Id, name, and fee are on one line. No extract feeds the second test.</p>
 <p><code>extract</code> is fine when the same test needs the id, such as a POST and a GET in one method. Do not hand that id to another test. A static shared by two methods depends on order. A parameterized method does not. Say that difference in the interview. The runner can run methods separately. Your data has to be complete without that order.</p>
-<table><thead><tr><th></th><th>Own row</th><th>Shared id</th></tr></thead><tbody><tr><td>What it is</td><td>Each call brings its own id, name, and fee</td><td>The second test reads the first test's id</td></tr><tr><td>Syntax</td><td>A separate <code>@CsvSource</code> line</td><td><code>static int savedId</code></td></tr><tr><td>When to use</td><td>When the two cards differ</td><td>Not when a second test exists</td></tr><tr><td>Speed or memory</td><td>One method, two short calls</td><td>One static, and the next test depends on it</td></tr><tr><td>Common pitfall</td><td>Turning both fees into one number</td><td>Reading an old id when the test runs alone</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Own row</th><th scope="col">Shared id</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>Each call brings its own id, name, and fee</td><td>The second test reads the first test's id</td></tr><tr><th scope="row">Syntax</th><td>A separate <code>@CsvSource</code> line</td><td><code>static int savedId</code></td></tr><tr><th scope="row">When to use</th><td>When the two cards differ</td><td>Not when a second test exists</td></tr><tr><th scope="row">Speed or memory</th><td>One method, two short calls</td><td>One static, and the next test depends on it</td></tr><tr><th scope="row">Common pitfall</th><td>Turning both fees into one number</td><td>Reading an old id when the test runs alone</td></tr></tbody></table></div>
 <p>Pick the own row, because the second test still has id 2 when the first test is skipped. A shared id breaks when the first test does not run.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p><code>@CsvSource</code> supplies two cards. Each row runs its own GET.</p>
 <figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> io.restassured.RestAssured.given;
 <span class="tok-k">import</span> <span class="tok-k">static</span> org.hamcrest.Matchers.equalTo;
@@ -269,17 +279,17 @@ row 2 name Asha fee 50</code></pre></figure>
 <p><code>readsWhatTheFirstTestSaved</code> runs only after <code>createsFirstCard</code> has filled <code>savedId</code>. Alone, the path goes to the wrong id. Expected is Asha, while the first POST created Meera. The second test must not read the first test's id.</p>
 <p>Try it yourself. The second row is id 2 and the name Asha. Why does it not take id 1 from the first row?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Id 2 is written on that same <code>@CsvSource</code> line. The method builds <code>get(&quot;/cards/&quot; + id)</code> from the argument, not from a static field. If the first row is skipped, the second row still has id 2. A shared <code>savedId</code> cannot do that.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Letting the second test read the first test's id from <code>savedId</code>.</li><li>Keeping one fee for both Meera and Asha.</li><li>Blaming the second test for a shared-id fail, when the data belonged to the first test.</li><li>Passing <code>extract().path(&quot;id&quot;)</code> across to the second test.</li><li>Treating a change in row order as a change in the result, when each row is complete.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Row.</strong> Test data is the id, the name, and the fee that <code>@CsvSource</code> gives each call.</li><li><strong>Two cards.</strong> Id 1 is Meera with fee 40, and id 2 is Asha with fee 50. Each has its own GET.</li><li><strong>Do not take the id.</strong> The second test does not read the first test's id, because that id is missing when the test runs alone.</li><li><strong>Full line.</strong> The fee is an argument too, not a field of the class.</li><li><strong>Order.</strong> Changing row order does not change the path, because the id is on that line.</li></ul>
 <p>The next chapter is API Contracts. Required keys and the allowed list of states come there.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Which path does the second <code>@CsvSource</code> row read, and which name does it ask for?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The path is <code>/cards/2</code>, because the id is 2. The name is Asha and the fee is 50. <code>equalTo(name)</code> and <code>equalTo(fee)</code> come from that row's arguments. The first row's id 1 does not enter this call.</p></div></details>
 <ol start="2"><li><code>savedId</code> comes from the first test and the second test reads it. What does the second test get wrong when it runs alone?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It has no id of its own. The static can be 0, or it can hold a value from an old run. The GET asks for the wrong card. Expected Asha can still meet Meera from the first card, or the path can break. A row brings its own id, so this dependency is not wanted.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>How does test data arrive with REST Assured?</summary><div class="qa__a prose"><p><code>@CsvSource</code> keeps each row as text, and <code>@ParameterizedTest</code> runs the method once on that row. On this page the first row is id 1, Meera, and fee 40. The second row is id 2, Asha, and fee 50. <code>get(&quot;/cards/&quot; + id)</code> puts that id on the path. The body matchers ask for that same name and fee. There is no static id in between.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why must the second test not read the first test's id?</summary><div class="qa__a prose"><p>The first test's id exists only when the first test runs. If you keep it in <code>savedId</code>, the second test depends on that field. When the second test runs alone, the id is missing or old. The GET checks the wrong card. A pass can be a lie, because you are reading card 1 while the row says card 2. The csv line writes the id itself.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Why is the fee its own column?</summary><div class="qa__a prose"><p>Meera's fee is 40 and Asha's fee is 50. One shared number gives the second row the first row's fee. That is a dependency too, the same kind as the id. <code>equalTo(fee)</code> reads the argument, not a field of the class. Half a row owned and half shared is still a flake. Each line keeps all three columns.</p></div></details>
@@ -311,6 +321,6 @@ row 2 name Asha fee 50</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

@@ -11,7 +11,7 @@ template: concept
 
 Before Java 8, if you wanted to pass a small piece of behaviour—like "check if marks are at least 40" or "print a user's name"—you had to invent your own interface (`Checker`, `Transformer`, `Printer`) every single time. Across a real codebase, you would end up with dozens of identical one-method interfaces that cannot talk to each other.
 
-Instead of letting every developer reinvent the wheel, Java ships four standard shapes in `java.util.function` that cover almost every callback you will ever write, and APIs like Streams and `Optional` are built directly on top of them.
+Instead of letting every developer reinvent the wheel, Java ships four core shapes in `java.util.function` (plus specialized variants like `BiFunction`, `UnaryOperator`, and primitive types) that cover almost every callback you will ever write, and APIs like Streams (ch43) and `Optional` (ch44) are built directly on top of them.
 
 ## Definition
 
@@ -41,7 +41,7 @@ Predicate<Integer> pass = marks -> marks >= 40;
 boolean ok = pass.and(m -> m < 100).test(86); // true
 ```
 
-### Comparing the four standard interfaces
+### Comparing the four core interfaces
 
 | | Predicate | Function | Consumer | Supplier |
 | --- | --- | --- | --- | --- |
@@ -50,11 +50,19 @@ boolean ok = pass.and(m -> m < 100).test(86); // true
 | When to use | Filtering / validation | Mapping / conversion | Logging / saving | Lazy defaults / factories |
 | Common pitfall | Calling `apply` instead of `test` | Returning `void` | Expecting a return value | Eagerly computing fallback |
 
-Keep custom `@FunctionalInterface` types (like a domain-specific `DiscountRule`) only when a domain-specific method name makes the call site genuinely clearer to read. For everything else, stick to the four standard interfaces so your code plugs straight into Streams and `Optional`.
+Keep custom `@FunctionalInterface` types (like a domain-specific `DiscountRule`) only when a domain-specific method name makes the call site genuinely clearer to read. For everything else, stick to the built-in `java.util.function` interfaces so your code plugs straight into Streams (ch43) and `Optional` (ch44).
+
+### Composing `Function`s and avoiding autoboxing with primitive variants
+
+`Function<T, R>` includes two `default` composition methods:
+- **`f.andThen(g)`** runs `f` first, then passes its result to `g` (`g(f(x))`).
+- **`f.compose(g)`** runs `g` first, then passes its result to `f` (`f(g(x))`).
+
+Beyond the four core shapes, `java.util.function` also provides two-argument and same-type variants (`BiFunction<T, U, R>`, `UnaryOperator<T>`) and **primitive specializations** such as `IntPredicate`, `IntFunction<R>`, and `ToIntFunction<T>`. Primitive variants take or return raw `int`, `long`, or `double` directly so tight loops and streams don't waste allocations boxing primitives into `Integer`.
 
 ## Example
 
-First, use all four standard functional interfaces together in one program.
+First, use all four core functional interfaces together in one program.
 
 ```java PredUse.java run
 import java.util.function.Consumer;
@@ -109,6 +117,39 @@ true
 false
 ```
 
+Finally, compose two `Function`s with `andThen` and `compose`, and check an `int` without boxing using `IntPredicate` and `IntFunction`.
+
+```java FuncCompose.java run
+import java.util.function.Function;
+import java.util.function.IntFunction;
+import java.util.function.IntPredicate;
+
+public class FuncCompose {
+    public static void main(String[] args) {
+        // andThen runs left-to-right; compose runs right-to-left
+        Function<Integer, Integer> addTwo = x -> x + 2;
+        Function<Integer, Integer> timesThree = x -> x * 3;
+        System.out.println(addTwo.andThen(timesThree).apply(4));
+        System.out.println(addTwo.compose(timesThree).apply(4));
+
+        // primitive variants avoid Integer boxing
+        IntPredicate isEven = n -> n % 2 == 0;
+        IntFunction<String> label = n -> "num=" + n;
+        System.out.println(isEven.test(4));
+        System.out.println(label.apply(4));
+    }
+}
+```
+
+**Expected output**
+
+```output
+18
+14
+true
+num=4
+```
+
 ### Try it yourself
 
 `pass.test(40)` runs `marks -> marks >= 40`. What boolean does it return?
@@ -130,7 +171,7 @@ false
 - `Predicate<T>.test(T)` returns a `boolean` for filtering and validation.
 - `Function<T, R>.apply(T)` converts an input `T` to an output `R`.
 - `Consumer<T>.accept(T)` performs a side effect and returns `void`.
-- `Supplier<T>.get()` takes no arguments and lazily produces a value on demand.
+- `Supplier<T>.get()` takes no arguments and lazily produces a value on demand; compose `Function`s with `andThen`/`compose` and use primitive variants (`IntPredicate`, `IntFunction`) to avoid autoboxing.
 
 ## Practice
 
@@ -172,7 +213,7 @@ What are the four abstract method names in java.util.function?
 The four core abstract methods are `Predicate.test(T)` (returns `boolean`), `Function.apply(T)` (returns `R`), `Consumer.accept(T)` (returns `void`), and `Supplier.get()` (returns `T`).
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "The four core `java.util.function` shapes are `Predicate<T>` (`T -> boolean`), `Function<T, R>` (`T -> R`), `Consumer<T>` (`T -> void`), and `Supplier<T>` (`() -> T`)."
 - "`default` and `static` methods on an interface—plus methods matching `java.lang.Object`—do not count against the single-abstract-method rule."

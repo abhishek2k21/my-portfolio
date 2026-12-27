@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="A Test Stage in Jenkins — Testing in CI/CD" data-title-en="A Test Stage in Jenkins — Testing in CI/CD" data-desc-hi="Jenkinsfile ka test stage mvn -B test chalata hai. Surefire XML likhta hai, aur junit step us XML ko job ki report mein publish karta hai." data-desc-en="The test stage in a Jenkinsfile runs mvn -B test. Surefire writes XML, and the junit step publishes that XML as the job report." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="A Test Stage in Jenkins — Testing in CI/CD" data-title-en="A Test Stage in Jenkins — Testing in CI/CD" data-desc-hi="Jenkinsfile ka test stage mvn -B test chalata hai. Surefire XML likhta hai, aur junit step us XML ko job ki report mein publish karta hai." data-desc-en="The test stage in a Jenkinsfile runs mvn -B test. Surefire writes XML, and the junit step publishes that XML as the job report." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>A Test Stage in Jenkins — Testing in CI/CD</title>
   <meta name="description" content="Jenkinsfile ka test stage mvn -B test chalata hai. Surefire XML likhta hai, aur junit step us XML ko job ki report mein publish karta hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-cicd/suites-in-jenkins/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="A Test Stage in Jenkins — Testing in CI/CD">
   <meta property="og:description" content="Jenkinsfile ka test stage mvn -B test chalata hai. Surefire XML likhta hai, aur junit step us XML ko job ki report mein publish karta hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-cicd/suites-in-jenkins/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="A Test Stage in Jenkins — Testing in CI/CD">
   <meta name="twitter:description" content="Jenkinsfile ka test stage mvn -B test chalata hai. Surefire XML likhta hai, aur junit step us XML ko job ki report mein publish karta hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"A Test Stage in Jenkins — Testing in CI/CD","description":"Jenkinsfile ka test stage mvn -B test chalata hai. Surefire XML likhta hai, aur junit step us XML ko job ki report mein publish karta hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/testing-cicd/suites-in-jenkins/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a><ol class="chapter-nav"><li><a href="../../../course/testing-cicd/suites-in-jenkins/" aria-current="page" data-chapter-link="testing-cicd/suites-in-jenkins"><span class="num">01</span><span class="nav-title"><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/github-actions-tests/" data-chapter-link="testing-cicd/github-actions-tests"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Tests in GitHub Actions</span><span class="lang-en">Tests in GitHub Actions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/reports/" data-chapter-link="testing-cicd/reports"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Reading a Test Report</span><span class="lang-en">Reading a Test Report</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/test-pyramid/" data-chapter-link="testing-cicd/test-pyramid"><span class="num">04</span><span class="nav-title"><span class="lang-hi">The Test Pyramid</span><span class="lang-en">The Test Pyramid</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/quality-gates/" data-chapter-link="testing-cicd/quality-gates"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="testing-cicd/suites-in-jenkins">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></h1>
       <div class="lang-hi">
@@ -110,25 +120,25 @@
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=jenkins">jenkins</a> <a class="tag" href="../../../search/?tag=stage">stage</a> <a class="tag" href="../../../search/?tag=surefire">surefire</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-pipeline-stage-ek-command-rakhti-hai">Pipeline stage ek command rakhti hai</a></li><li><a href="#hi-surefire-xml-likhta-hai">Surefire XML likhta hai</a></li><li><a href="#hi-junit-step-xml-ko-report-banata-hai">junit step XML ko report banata hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-pipeline-stage-ek-command-rakhti-hai">Pipeline stage ek command rakhti hai</a></li><li><a href="#hi-surefire-xml-likhta-hai">Surefire XML likhta hai</a></li><li><a href="#hi-junit-step-xml-ko-report-banata-hai">junit step XML ko report banata hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Test machine pe green dikhe aur job ki report khali ho, to review ko pata nahi chalta kaun sa method toota. Bina stage ke aap command chat mein chipka dete ho aur agla insaan use dhoondhta hai. Interviewer poochta hai ki Maven test kahan chalti hai aur XML report tak kaise pahunchti hai. Asli job mein <code>Jenkinsfile</code> repo mein rehti hai, aur stage wahi command chalata hai jo aap laptop pe chalate ho. Yeh page Jenkins start nahi karta.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Jenkins pipeline ek Groovy file hai jo stages ko order mein chalati hai. English mein ise Jenkinsfile kehte hain. Test stage woh hissa hai jo suite chalata hai. Is chapter ki suite <code>mvn -B test</code> hai. Maven Surefire test results ko XML files mein likhta hai. <code>junit</code> step un files ko job ki report banata hai. Chhota example: stage ka naam <code>test</code> hai, command <code>mvn -B test</code> hai, aur publish path <code>target/surefire-reports/*.xml</code> hai.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-pipeline-stage-ek-command-rakhti-hai"><a href="#hi-pipeline-stage-ek-command-rakhti-hai">Pipeline stage ek command rakhti hai</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-pipeline-stage-ek-command-rakhti-hai"><a href="#hi-pipeline-stage-ek-command-rakhti-hai" tabindex="-1">Pipeline stage ek command rakhti hai</a></h3>
 <p><code>pipeline</code> poori job ka root hai. <code>agent any</code> ka matlab koi bhi free machine yeh job le sakti hai. Machine ka label baad ka choice hai. Yahan <code>any</code> isliye hai taaki file ek agent ke naam pe atak na jaaye. <code>stages</code> ke andar ek <code>stage('test')</code> hai. Naam <code>test</code> deploy nahi banata. Deploy alag stage hota, aur woh is file mein hai hi nahi. Naam isliye zaroori hai kyunki job ki timeline stage ka naam dikhati hai. Naam <code>build</code> rakh doge to reader sochta hai ki yahan package ban raha hai, jabki command tests chala rahi hai. Steps ke andar <code>sh</code> shell command hai. <code>sh 'mvn -B test'</code> wahi Maven hai jo project ke tests chalata hai.</p>
 <p><code>-B</code> batch mode hai. Batch mode isliye hai kyunki Jenkins ke paas koi insaan nahi baitha hota jo prompt ka jawab de. Bina <code>-B</code> ke Maven kabhi version confirm karne ke liye ruk sakta hai, aur job wahin latak jaati hai. <code>-B</code> us rukne ko band karta hai. Test fail ho to Maven non-zero exit ke saath khatam hota hai, aur stage fail hoti hai. Pipeline agle stage pe nahi badhti jab tak aap us fail ko ignore na likho. Is file mein ignore nahi hai. Fail ka matlab suite rukti hai.</p>
-<h3 id="hi-surefire-xml-likhta-hai"><a href="#hi-surefire-xml-likhta-hai">Surefire XML likhta hai</a></h3>
+<h3 id="hi-surefire-xml-likhta-hai"><a href="#hi-surefire-xml-likhta-hai" tabindex="-1">Surefire XML likhta hai</a></h3>
 <p><code>mvn test</code> compile ke baad Surefire plugin ko tests dhoondhne ko kehta hai. Surefire <code>src/test/java</code> ke JUnit methods chalata hai aur har suite ki result file <code>target/surefire-reports</code> mein XML ke roop mein likhta hai. XML isliye hai kyunki result ko ek tool se doosre tool tak le jaana padta hai. Console ki coloured line copy karte waqt gir jaati hai. File repo ke workspace mein rehti hai, us machine pe jahan stage chali. File ka naam class ke naam se banta hai, jaise <code>TEST-desk.ui.LoginTest.xml</code>. Andar <code>testsuite</code> counts rakhta hai aur har <code>testcase</code> pass, failure, ya skipped batata hai. Aap yeh XML khud padh sakte ho. Jenkins ko bhi wahi file chahiye.</p>
 <p>Surefire XML tab bhi likhta hai jab koi test fail ho. Fail hone ka matlab file gayab nahi hoti. File mein <code>&lt;failure&gt;</code> element aa jaata hai. Agar plugin XML likhe bina exit kar jaaye, to baad ka step ke paas publish karne ko kuch nahi hota. Isliye path <code>target/surefire-reports/*.xml</code> un sab files ko pakadta hai jo Surefire ne likhi. Star isliye hai kyunki ek project mein kai test classes hoti hain aur kai files banti hain.</p>
-<h3 id="hi-junit-step-xml-ko-report-banata-hai"><a href="#hi-junit-step-xml-ko-report-banata-hai">junit step XML ko report banata hai</a></h3>
+<h3 id="hi-junit-step-xml-ko-report-banata-hai"><a href="#hi-junit-step-xml-ko-report-banata-hai" tabindex="-1">junit step XML ko report banata hai</a></h3>
 <p><code>post { always { junit 'target/surefire-reports/*.xml' } }</code> stage ke baad chalta hai. <code>always</code> isliye hai kyunki report success pe bhi chahiye aur fail pe bhi. Sirf <code>success</code> likhoge to fail wali XML publish nahi hogi, aur wahi woh run hai jismein aap failure padhna chahte ho. <code>junit</code> yahan Jenkins ka step hai, Java library ka annotation nahi. Step XML padhta hai aur job ke UI mein test report banata hai: kitne pass, kitne fail, kaun sa method, kaun sa message. Bina is step ke XML disk pe padhi reh jaati hai aur job sirf ek red ball dikhati hai. Red ball yeh nahi kehta ki <code>addsToFour</code> toota ya <code>headingAfterSignIn</code> toota. Report method ka naam kehti hai.</p>
 <p><code>post</code> stage ke andar hai, pipeline ke bahar nahi, is example mein. Stage ke andar rakhne se yeh publish isi test stage se judi rehti hai. Doosra stage baad mein jodein to uska apna post alag hota hai. Path galat ho to step file nahi dhoondhta aur report khali rehti hai, chahe tests chal chuke hon. Isliye path wahi folder hai jahan Surefire likhta hai.</p>
-<table><thead><tr><th></th><th>mvn -B test</th><th>junit publisher</th></tr></thead><tbody><tr><td>Kya hai</td><td>Tests chalaane ki command</td><td>XML ko job report banana</td></tr><tr><td>Syntax</td><td><code>sh 'mvn -B test'</code></td><td><code>junit 'target/surefire-reports/*.xml'</code></td></tr><tr><td>Kab use karo</td><td>Suite chalani ho</td><td>Method ka naam job mein dikhana ho</td></tr><tr><td>Speed ya memory</td><td>Compile aur test ka time</td><td>Files padhna, dubara test nahi</td></tr><tr><td>Common pitfall</td><td><code>-B</code> hata dena aur prompt pe rukna</td><td><code>always</code> ki jagah sirf success pe publish karna</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">mvn -B test</th><th scope="col">junit publisher</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Tests chalaane ki command</td><td>XML ko job report banana</td></tr><tr><th scope="row">Syntax</th><td><code>sh 'mvn -B test'</code></td><td><code>junit 'target/surefire-reports/*.xml'</code></td></tr><tr><th scope="row">Kab use karo</th><td>Suite chalani ho</td><td>Method ka naam job mein dikhana ho</td></tr><tr><th scope="row">Speed ya memory</th><td>Compile aur test ka time</td><td>Files padhna, dubara test nahi</td></tr><tr><th scope="row">Common pitfall</th><td><code>-B</code> hata dena aur prompt pe rukna</td><td><code>always</code> ki jagah sirf success pe publish karna</td></tr></tbody></table></div>
 <p>Dono rakho, kyunki command result banati hai aur publisher use dikhata hai. Ek ke bina ya to tests chalte hi nahi, ya chalte hain aur report khali rehti hai.</p>
 <p>Braces balance hone chahiye. <code>pipeline</code>, <code>stages</code>, <code>stage</code>, <code>steps</code>, aur <code>post</code> har ek ka band hissa hota hai. Ek brace kam ho to file parse hi nahi hoti, aur command tak pahunchti nahi. Secret, password, aur host is stage mein nahi hain. Command sirf Maven test hai.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Poori Jenkinsfile neeche hai. Ise repo ke root pe <code>Jenkinsfile</code> naam se rakho.</p>
 <figure class="code"><figcaption><span>Groovy</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pipeline {
   agent any
@@ -150,17 +160,17 @@
 <p><code>headingAfterSignIn</code> ke paas failure element nahi hai, isliye woh pass hai. <code>blankEmail</code> ke andar <code>&lt;failure&gt;</code> hai, isliye woh fail hai. <code>tests=&quot;2&quot;</code> aur <code>failures=&quot;1&quot;</code> lesson counts hain, kisi company ki weekly report nahi. <code>junit</code> step isi tarah ki file padhta hai aur method ka naam job ki report mein rakhta hai. Message <code>expected Cards but was Login</code> failure ka text hai.</p>
 <p>Khud try karo. <code>always</code> ko hata kar <code>post { success { junit 'target/surefire-reports/*.xml' } }</code> likh do. Fail wali run ki report ke saath kya hota hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>success block tabhi chalta hai jab stage pass ho. Test fail ho to stage fail hoti hai aur junit step chalta hi nahi. XML disk pe ho sakti hai, par job ki report mein blankEmail ka failure nahi dikhta. always isliye hai taaki fail wali file bhi publish ho.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li><code>sh 'mvn -B test'</code> ki jagah koi local class ka naam chala dena.</li><li><code>-B</code> hata dena, taaki Maven prompt pe ruk sake.</li><li>Surefire ki XML ko ignore karke sirf console ka colour padhna.</li><li><code>junit</code> step ko sirf success pe chalana, taaki fail chhup jaaye.</li><li>Publisher ka path <code>target/surefire-reports</code> se alag folder bana dena.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Stage.</strong> <code>stage('test')</code> suite chalata hai. Naam deploy ka naam nahi hai.</li><li><strong>Maven.</strong> <code>sh 'mvn -B test'</code> batch mode mein tests chalata hai, bina prompt ke.</li><li><strong>Surefire.</strong> Plugin result XML <code>target/surefire-reports</code> mein likhta hai, pass aur fail dono pe.</li><li><strong>Publisher.</strong> <code>junit</code> step un XML files ko job ki report banata hai. Yeh annotation nahi hai.</li><li><strong>Always.</strong> <code>post { always { ... } }</code> fail wali run ki XML ko bhi publish karta hai.</li></ul>
 <p>Agla chapter Tests in GitHub Actions hai. Wahan wahi <code>mvn -B test</code> ek workflow file mein rehti hai.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>mvn -B test</code> aur <code>junit 'target/surefire-reports/*.xml'</code> alag-alag kya karte hain?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>mvn -B test Surefire se tests chalata hai aur XML target/surefire-reports mein likhta hai. -B batch mode hai, taaki koi prompt na aaye. junit step un XML files ko padh kar job ki report banata hai. Step tests dubara nahi chalata. Bina publisher ke job sirf pass ya fail dikhati hai, method ka naam nahi.</p></div></details>
 <ol start="2"><li>Test fail ho jaaye to <code>always</code> kyun zaroori hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Fail pe Maven non-zero exit deta hai aur stage fail hoti hai. Surefire phir bhi XML likhta hai, aur usme failure element hota hai. always woh file publish karta hai. success sirf green run pe publish karta hai, isliye blankEmail jaisa failure report se gayab ho sakta hai.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Yeh Jenkinsfile test stage mein kya chalati hai?</summary><div class="qa__a prose"><p>Stage ka naam test hai. steps ke andar sh mvn -B test hai. -B batch mode hai, taaki Maven kisi insaan ka jawab na maange. Maven Surefire tests chalata hai aur XML target/surefire-reports mein likhta hai. post always ke andar junit step un files ko job ki report banata hai. Agent any koi bhi free machine choose kar sakta hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Surefire aur Jenkins ka junit step alag kyun hain?</summary><div class="qa__a prose"><p>Surefire tests chalata hai aur result XML likhta hai. Jenkins ka junit step woh XML padhta hai aur job ke UI mein method ka naam, failure message, aur counts dikhata hai. Step tests dubara nahi chalata. Dono ke bina aap ya to suite chala nahi paate, ya chala kar sirf red ball dekhte ho. Red ball yeh nahi kehta ki kaun sa testcase toota.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>post always success se kaise alag hai?</summary><div class="qa__a prose"><p>always stage ke baad chalta hai, chahe tests pass hon ya fail. success sirf tab chalta hai jab stage green ho. Failure wali XML tabhi kaam ki hai jab aap use report mein dekho. Sirf success pe publish karoge to sab se zaroori run ki report khali reh jaati hai. Is file mein always hai.</p></div></details>
@@ -176,24 +186,24 @@
         <li><a class="tag" href="../../../search/?tag=jenkins">jenkins</a> <a class="tag" href="../../../search/?tag=stage">stage</a> <a class="tag" href="../../../search/?tag=surefire">surefire</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-a-pipeline-stage-holds-one-command">A pipeline stage holds one command</a></li><li><a href="#en-surefire-writes-xml">Surefire writes XML</a></li><li><a href="#en-the-junit-step-turns-xml-into-a-report">The junit step turns XML into a report</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>A green test on your machine and an empty job report leave a review with no way to see which method broke. Without a stage you paste the command into chat and the next person has to hunt for it. An interviewer asks where Maven test runs and how the XML becomes a report. Where you'll see this in a real job: the <code>Jenkinsfile</code> lives in the repo, and the stage runs the same command you run on a laptop. This page does not start Jenkins.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>A Jenkins pipeline is a Groovy file that runs stages in order. The English name is Jenkinsfile. The test stage is the part that runs the suite. The suite in this chapter is <code>mvn -B test</code>. The Maven Surefire plugin writes test results as XML files. The <code>junit</code> step turns those files into the job report. Tiny example: the stage name is <code>test</code>, the command is <code>mvn -B test</code>, and the publish path is <code>target/surefire-reports/*.xml</code>.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-a-pipeline-stage-holds-one-command"><a href="#en-a-pipeline-stage-holds-one-command">A pipeline stage holds one command</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-a-pipeline-stage-holds-one-command"><a href="#en-a-pipeline-stage-holds-one-command" tabindex="-1">A pipeline stage holds one command</a></h3>
 <p><code>pipeline</code> is the root of the whole job. <code>agent any</code> means any free machine can take this job. A machine label is a later choice. <code>any</code> is here so the file does not stick to one agent name. Inside <code>stages</code> there is one <code>stage('test')</code>. The name <code>test</code> does not turn the stage into a deploy. A deploy would be another stage, and that stage is not in this file. The name matters because the job timeline shows the stage name. Name it <code>build</code> and a reader thinks a package is being made, while the command is running tests. Inside steps, <code>sh</code> is a shell command. <code>sh 'mvn -B test'</code> is the Maven command that runs the project's tests.</p>
 <p><code>-B</code> is batch mode. Batch mode exists because nobody sits in front of Jenkins to answer a prompt. Without <code>-B</code>, Maven can stop to confirm a version, and the job hangs there. <code>-B</code> turns that stop off. If a test fails, Maven exits with a non-zero code and the stage fails. The pipeline does not move to a later stage unless you write an ignore for that fail. This file has no ignore. A fail means the suite stops the line.</p>
-<h3 id="en-surefire-writes-xml"><a href="#en-surefire-writes-xml">Surefire writes XML</a></h3>
+<h3 id="en-surefire-writes-xml"><a href="#en-surefire-writes-xml" tabindex="-1">Surefire writes XML</a></h3>
 <p>After compile, <code>mvn test</code> tells the Surefire plugin to find tests. Surefire runs the JUnit methods under <code>src/test/java</code> and writes each suite result as XML in <code>target/surefire-reports</code>. XML exists because the result has to travel from one tool to another. A coloured console line falls off when someone copies it. The file stays in the workspace on the machine where the stage ran. The file name comes from the class name, such as <code>TEST-desk.ui.LoginTest.xml</code>. Inside, <code>testsuite</code> holds the counts and each <code>testcase</code> says pass, failure, or skipped. You can read this XML yourself. Jenkins needs that same file.</p>
 <p>Surefire still writes XML when a test fails. A failure does not mean the file is missing. A <code>&lt;failure&gt;</code> element appears inside the file. If the plugin exits without writing XML, the later step has nothing to publish. That is why the path <code>target/surefire-reports/*.xml</code> picks up every file Surefire wrote. The star is there because one project has many test classes and many files.</p>
-<h3 id="en-the-junit-step-turns-xml-into-a-report"><a href="#en-the-junit-step-turns-xml-into-a-report">The junit step turns XML into a report</a></h3>
+<h3 id="en-the-junit-step-turns-xml-into-a-report"><a href="#en-the-junit-step-turns-xml-into-a-report" tabindex="-1">The junit step turns XML into a report</a></h3>
 <p><code>post { always { junit 'target/surefire-reports/*.xml' } }</code> runs after the stage. <code>always</code> is there because the report is needed on success and on failure. Write only <code>success</code> and the failed XML never gets published, which is the run where you most want to read the failure. <code>junit</code> here is a Jenkins step, not an annotation from the Java library. The step reads the XML and builds the test report in the job UI: how many passed, how many failed, which method, which message. Without this step the XML sits on disk and the job shows only a red ball. A red ball does not say whether <code>addsToFour</code> broke or <code>headingAfterSignIn</code> broke. The report says the method name.</p>
 <p>In this example, <code>post</code> is inside the stage, not outside the pipeline. Keeping it inside the stage ties this publish to the test stage. If you add another stage later, that stage gets its own post. If the path is wrong, the step finds no file and the report stays empty, even though the tests already ran. That is why the path is the folder where Surefire writes.</p>
-<table><thead><tr><th></th><th>mvn -B test</th><th>junit publisher</th></tr></thead><tbody><tr><td>What it is</td><td>The command that runs tests</td><td>Turning XML into the job report</td></tr><tr><td>Syntax</td><td><code>sh 'mvn -B test'</code></td><td><code>junit 'target/surefire-reports/*.xml'</code></td></tr><tr><td>When to use</td><td>You need to run the suite</td><td>You need the method name in the job</td></tr><tr><td>Speed or memory</td><td>Compile and test time</td><td>Reading files, not running tests again</td></tr><tr><td>Common pitfall</td><td>Dropping <code>-B</code> and stopping on a prompt</td><td>Publishing only on success instead of always</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">mvn -B test</th><th scope="col">junit publisher</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>The command that runs tests</td><td>Turning XML into the job report</td></tr><tr><th scope="row">Syntax</th><td><code>sh 'mvn -B test'</code></td><td><code>junit 'target/surefire-reports/*.xml'</code></td></tr><tr><th scope="row">When to use</th><td>You need to run the suite</td><td>You need the method name in the job</td></tr><tr><th scope="row">Speed or memory</th><td>Compile and test time</td><td>Reading files, not running tests again</td></tr><tr><th scope="row">Common pitfall</th><td>Dropping <code>-B</code> and stopping on a prompt</td><td>Publishing only on success instead of always</td></tr></tbody></table></div>
 <p>Keep both, because the command makes the result and the publisher shows it. Without one of them, either the tests never run, or they run and the report stays empty.</p>
 <p>The braces have to balance. <code>pipeline</code>, <code>stages</code>, <code>stage</code>, <code>steps</code>, and <code>post</code> each close. One missing brace and the file does not parse, so the command never starts. This stage has no secret, no password, and no host. The command is only Maven test.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>The full Jenkinsfile is below. Keep it at the root of the repo as <code>Jenkinsfile</code>.</p>
 <figure class="code"><figcaption><span>Groovy</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pipeline {
   agent any
@@ -215,17 +225,17 @@
 <p><code>headingAfterSignIn</code> has no failure element, so it passed. <code>blankEmail</code> contains <code>&lt;failure&gt;</code>, so it failed. <code>tests=&quot;2&quot;</code> and <code>failures=&quot;1&quot;</code> are lesson counts, not a weekly report from a company. The <code>junit</code> step reads a file like this and puts the method name in the job report. The message <code>expected Cards but was Login</code> is the failure text.</p>
 <p>Try it yourself. Remove <code>always</code> and write <code>post { success { junit 'target/surefire-reports/*.xml' } }</code>. What happens to the report of a failed run?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The success block runs only when the stage passes. When a test fails, the stage fails and the junit step does not run. The XML can still sit on disk, but the job report does not show the blankEmail failure. always exists so the failed file is published too.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Running some local class name instead of <code>sh 'mvn -B test'</code>.</li><li>Dropping <code>-B</code>, so Maven can stop on a prompt.</li><li>Ignoring Surefire XML and reading only the colour of the console.</li><li>Running the <code>junit</code> step only on success, so the fail stays hidden.</li><li>Pointing the publisher at a folder other than <code>target/surefire-reports</code>.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Stage.</strong> <code>stage('test')</code> runs the suite. The name is not a deploy name.</li><li><strong>Maven.</strong> <code>sh 'mvn -B test'</code> runs tests in batch mode, with no prompt.</li><li><strong>Surefire.</strong> The plugin writes result XML under <code>target/surefire-reports</code>, on pass and on fail.</li><li><strong>Publisher.</strong> The <code>junit</code> step turns those XML files into the job report. It is not an annotation.</li><li><strong>Always.</strong> <code>post { always { ... } }</code> publishes the XML of a failed run as well.</li></ul>
 <p>The next chapter is Tests in GitHub Actions. There the same <code>mvn -B test</code> lives in a workflow file.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>What do <code>mvn -B test</code> and <code>junit 'target/surefire-reports/*.xml'</code> each do?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>mvn -B test runs the tests through Surefire and writes XML under target/surefire-reports. -B is batch mode, so no prompt appears. The junit step reads those XML files and builds the job report. The step does not run the tests again. Without the publisher, the job shows only pass or fail, not the method name.</p></div></details>
 <ol start="2"><li>Why is <code>always</code> required when a test fails?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>On a fail, Maven exits non-zero and the stage fails. Surefire still writes XML, and that file contains a failure element. always publishes that file. success publishes only a green run, so a failure such as blankEmail can disappear from the report.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What does this Jenkinsfile run in the test stage?</summary><div class="qa__a prose"><p>The stage name is test. Inside steps, the command is sh mvn -B test. -B is batch mode, so Maven does not wait for a person to answer. Maven Surefire runs the tests and writes XML under target/surefire-reports. Inside post always, the junit step turns those files into the job report. agent any can choose any free machine.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why are Surefire and the Jenkins junit step different?</summary><div class="qa__a prose"><p>Surefire runs the tests and writes the result XML. The Jenkins junit step reads that XML and shows the method name, the failure message, and the counts in the job UI. The step does not run the tests again. Without both, you either cannot run the suite, or you run it and see only a red ball. A red ball does not say which testcase broke.</p></div></details>
 <details class="note qa" id="en-q3"><summary>How is post always different from success?</summary><div class="qa__a prose"><p>always runs after the stage, whether the tests passed or failed. success runs only when the stage is green. The failed XML is useful when you can see it in the report. Publish only on success and the report of the most important run stays empty. This file uses always.</p></div></details>
@@ -257,6 +267,6 @@
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

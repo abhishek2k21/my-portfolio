@@ -55,11 +55,11 @@ Aakhir mein `sameId(LibraryCard other)` `==` ke bajay `id.equals(other.id)` use 
 
 ### Sab mila kar ek program kaise banta hai
 
-Neeche ke chaar programs alag-alag snippets nahi hain—yeh ek hi `LibraryCard` ki 4-step kahani hai:
+Neeche ke chaar standalone programs ek hi `LibraryCard` class par bane hain—har ek apni `main` mein naya `LibraryCard` instance banakar ek feature dikhata hai:
 1. **`IssueCard`** constructor validation ke saath ek naya valid card banata hai aur khaali slip print karta hai.
-2. **`BorrowSlip`** usi card par `borrow(...)` chala kar 3-book limit test karta hai aur `StringBuilder` se slip jodta hai.
+2. **`BorrowSlip`** ek card banakar `borrow(...)` se 3-book limit test karta hai aur `StringBuilder` se slip jodta hai.
 3. **`SameReader`** check karta hai ki do card objects ek hi reader ke hain ya nahi—`==` nahi, `.equals()` se ID milakar.
-4. **`InvalidCardInput`** usi class ko galat data (`""`, `null`) dekar prove karta hai ki guards invalid state ko andar nahi jaane dete.
+4. **`InvalidCardInput`** usi class ko galat data (`"   "`, `null`) dekar prove karta hai ki guards invalid state ko andar nahi jaane dete.
 
 Pehle ek naya card dekho jis par abhi koi kitaab nahi li gayi hai.
 

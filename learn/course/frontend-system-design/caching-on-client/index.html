@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Caching on the client — Frontend System Design" data-title-en="Caching on the client — Frontend System Design" data-desc-hi="Memory hit tab hai jab body expire na hui ho. Stale purani body hai. Miss ka matlab key nahi mili. Draft local storage mein reh sakta hai. Token aur password wahan nahi. Menu key mein city honi chahiye. Personal cart menu cache nahi hai." data-desc-en="A memory hit exists while the body has not expired. Stale is the old body. A miss means the key was absent. A draft can stay in local storage. A token and a password do not. The menu key should include the city. A personal cart is not the menu cache." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="Caching on the client — Frontend System Design" data-title-en="Caching on the client — Frontend System Design" data-desc-hi="Memory hit tab hai jab body expire na hui ho. Stale purani body hai. Miss ka matlab key nahi mili. Draft local storage mein reh sakta hai. Token aur password wahan nahi. Menu key mein city honi chahiye. Personal cart menu cache nahi hai." data-desc-en="A memory hit exists while the body has not expired. Stale is the old body. A miss means the key was absent. A draft can stay in local storage. A token and a password do not. The menu key should include the city. A personal cart is not the menu cache." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>Caching on the client — Frontend System Design</title>
   <meta name="description" content="Memory hit tab hai jab body expire na hui ho. Stale purani body hai. Miss ka matlab key nahi mili. Draft local storage mein reh sakta hai. Token aur password wahan nahi. Menu key mein city honi chahiye. Personal cart menu cache nahi hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/caching-on-client/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Caching on the client — Frontend System Design">
   <meta property="og:description" content="Memory hit tab hai jab body expire na hui ho. Stale purani body hai. Miss ka matlab key nahi mili. Draft local storage mein reh sakta hai. Token aur password wahan nahi. Menu key mein city honi chahiye. Personal cart menu cache nahi hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/caching-on-client/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Caching on the client — Frontend System Design">
   <meta name="twitter:description" content="Memory hit tab hai jab body expire na hui ho. Stale purani body hai. Miss ka matlab key nahi mili. Draft local storage mein reh sakta hai. Token aur password wahan nahi. Menu key mein city honi chahiye. Personal cart menu cache nahi hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Caching on the client — Frontend System Design","description":"Memory hit tab hai jab body expire na hui ho. Stale purani body hai. Miss ka matlab key nahi mili. Draft local storage mein reh sakta hai. Token aur password wahan nahi. Menu key mein city honi chahiye. Personal cart menu cache nahi hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/caching-on-client/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">Frontend</p><ol class="chapter-nav"><li><span class="soon"><span class="nav-title">HTML &amp; CSS from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">JavaScript from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">TypeScript</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">React</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Next.js</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Frontend System Design</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Web Accessibility &amp; Browser Internals</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="frontend-system-design/caching-on-client">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Caching on the client</span><span class="lang-en">Caching on the client</span></h1>
       <div class="lang-hi">
@@ -111,12 +121,12 @@
         <li>16 min read</li>
         <li><a class="tag" href="../../../search/?tag=cache">cache</a> <a class="tag" href="../../../search/?tag=memory">memory</a> <a class="tag" href="../../../search/?tag=local-storage">local-storage</a> <a class="tag" href="../../../search/?tag=stale">stale</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-memory">1. Memory</a><ol><li><a href="#hi-11-teen-results">1.1 Teen results</a></li><li><a href="#hi-12-key">1.2 Key</a></li></ol></li><li><a href="#hi-2-kahan-rakhein">2. Kahan rakhein</a><ol><li><a href="#hi-21-local-ya-memory">2.1 Local ya memory</a></li><li><a href="#hi-22-logout">2.2 Logout</a></li></ol></li><li><a href="#hi-3-stale-dikhana">3. Stale dikhana</a><ol><li><a href="#hi-31-refresh">3.1 Refresh</a></li><li><a href="#hi-32-writes">3.2 Writes</a></li></ol></li><li><a href="#hi-4-kaise-bolein">4. Kaise bolein</a><ol><li><a href="#hi-41-teen-points">4.1 Teen points</a></li><li><a href="#hi-42-model">4.2 Model</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-memory">1. Memory</a><ol><li><a href="#hi-11-teen-results">1.1 Teen results</a></li><li><a href="#hi-12-key">1.2 Key</a></li></ol></li><li><a href="#hi-2-kahan-rakhein">2. Kahan rakhein</a><ol><li><a href="#hi-21-local-ya-memory">2.1 Local ya memory</a></li><li><a href="#hi-22-logout">2.2 Logout</a></li></ol></li><li><a href="#hi-3-stale-dikhana">3. Stale dikhana</a><ol><li><a href="#hi-31-refresh">3.1 Refresh</a></li><li><a href="#hi-32-writes">3.2 Writes</a></li></ol></li><li><a href="#hi-4-kaise-bolein">4. Kaise bolein</a><ol><li><a href="#hi-41-teen-points">4.1 Teen points</a></li><li><a href="#hi-42-model">4.2 Model</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>A client cache woh idea hai jiska naam pehle lena chahiye. Client cache response ko browser mein rakhta hai taaki agla read network ko tab tak skip kar sake jab tak expire na ho. Swiggy menu time 5 pe hit:idli, time 10 pe stale, aur kabhi store na hue cart ke liye miss print karta hai. Draft local storage mein reh sakta hai. Token memory mein rehta hai. Password rejected hai. Stale-while-revalidate purana menu dikhata hai aur naya laata hai. Order post ko success bankar cache mat karo. Bolte waqt hit ko miss se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Payment token local storage mein likh diya jaata hai taaki tab jaldi khule. Us origin ki koi bhi script local storage padh sakti hai. Token memory mein rakho. Local storage mein sirf non-secret draft rakho. Swiggy draft ke liye local, token ke liye memory, aur password ke liye rejected print karta hai. Main menu cache karta hoon. Token ya password local storage mein nahi rakhta.</p>
-<h2 id="hi-1-memory"><a href="#hi-1-memory">1. Memory</a></h2>
-<h3 id="hi-11-teen-results"><a href="#hi-11-teen-results">1.1 Teen results</a></h3>
+<h2 id="hi-1-memory"><a href="#hi-1-memory" tabindex="-1">1. Memory</a></h2>
+<h3 id="hi-11-teen-results"><a href="#hi-11-teen-results" tabindex="-1">1.1 Teen results</a></h3>
 <p>Hit, stale, miss woh idea hai jiska naam pehle lena chahiye. Hit stored body hai expires se pehle. Stale ka matlab clock expires ke baad hai. Miss ka matlab key hai hi nahi. Swiggy ka menu time 5 pe idli hai aur time 10 pe stale. Is model mein now &gt;= expires stale hai, isliye time 10 hit nahi hai. Stale data sirf refresh ke saath dikhao, ya chhupa do agar galat price spinner se bura ho. Bolte waqt hit ko stale se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Stale menu live ki tarah dikhta hai, isliye band restaurant ab bhi khula lagta hai. Clock nikal chuka tha aur UI ne yeh nahi kaha. Use stale mark karo aur refresh karo, ya refresh fail ho to clear empty state dikhao. Swiggy menu ko band kitchen ko khula nahi dikhana chahiye. Hit kaafi fresh hai. Stale row ko refresh hona chahiye ya label hona chahiye.</p>
 <p>Yeh file plain Node hai. Time 5 pe menu hit hai, time 10 pe stale hai, cart miss hai kyunki store mein nahi. Comment compile-time idea batata hai, aur print runtime result hai, isliye dono ko milao.</p>
@@ -137,11 +147,11 @@ console.log(read(&quot;cart&quot;, 5));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>hit:idli
 stale
 miss</code></pre></figure>
-<h3 id="hi-12-key"><a href="#hi-12-key">1.2 Key</a></h3>
+<h3 id="hi-12-key"><a href="#hi-12-key" tabindex="-1">1.2 Key</a></h3>
 <p>Tools se pehle picture ka naam lo. Naam The cache key hai. Key mein woh facts hain jo body badalte hain, jaise city. Public menu ke liye user id nahi hoti. Do cities ka Swiggy ek menu body share nahi karna chahiye. Agar har filter daal do, lagbhag har read miss ho jaata hai. Logout un keys ko hata de jinme user ho, chahe menu key mein user na ho. Bolte waqt city ko user id se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Key sirf menu shabd hai, isliye Delhi ki list doosri city mein dikh jaati hai. Body city pe depend karti thi aur key ne use ignore kiya. City ko key mein rakho. Ek city ka Swiggy menu doosri city ka menu nahi hai. Key mein woh hai jo body badalta hai. Public menu key mein user id nahi.</p>
-<h2 id="hi-2-kahan-rakhein"><a href="#hi-2-kahan-rakhein">2. Kahan rakhein</a></h2>
-<h3 id="hi-21-local-ya-memory"><a href="#hi-21-local-ya-memory">2.1 Local ya memory</a></h3>
+<h2 id="hi-2-kahan-rakhein"><a href="#hi-2-kahan-rakhein" tabindex="-1">2. Kahan rakhein</a></h2>
+<h3 id="hi-21-local-ya-memory"><a href="#hi-21-local-ya-memory" tabindex="-1">2.1 Local ya memory</a></h3>
 <p>Agar aap ek case dobara suna sako to samajh aa gaya hai ki The store kya hai. Local storage reload ke baad rehti hai aur origin ki koi script use padh sakti hai. Memory page ke saath jaati hai aur token ki jagah hai. Password store nahi hota. Swiggy local, memory, aur rejected print karta hai. Draft address local storage mein theek hai. Card number nahi. Session storage bhi page ki scripts padh sakti hain. Yeh secret box nahi hai. Bolte waqt local storage ko memory se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Galat move likh lo, phir use badal do. Yeh isliye karo. Card number local storage mein save ho jaata hai taaki agla checkout tez ho. Stored card number browser ke disk pe secret hai. Use reject karo. Payment host ko card yaad rakhne do agar user maange. Swiggy checkout ko card number local storage mein nahi rakhna chahiye. Drafts local ho sakte hain. Tokens memory mein rehte hain. Passwords aur card numbers rejected hain.</p>
 <p>Yeh file plain Node hai. Draft local storage mein reh sakta hai. Token memory mein rehta hai. Password rejected hai. Comment compile-time idea batata hai, aur print runtime result hai, isliye dono ko milao.</p>
@@ -160,24 +170,24 @@ console.log(place(&quot;password&quot;));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>local
 memory
 rejected</code></pre></figure>
-<h3 id="hi-22-logout"><a href="#hi-22-logout">2.2 Logout</a></h3>
+<h3 id="hi-22-logout"><a href="#hi-22-logout" tabindex="-1">2.2 Logout</a></h3>
 <p>Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Logout hai. Logout un keys ko hataata hai jo user ki hain. Public menu reh sakta hai. Agla insaan pichhla cart nahi dekhna chahiye. Swiggy city menu rakh sakta hai aur logout pe cart clear kar sakta hai. Memory tokens bhi clear karo, sirf local storage nahi. Shared computer woh case hai jo isko saaf dikhata hai. Bolte waqt cart ko public menu se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Logout sirf button chhupata hai aur cart memory mein chhod deta hai. Us tab pe agla login purani list padh sakta hai. Logout pe personal keys aur tokens delete karo. Shared phone pe agle insaan ke liye Swiggy cart khaali hona chahiye. Logout personal cache aur tokens clear karta hai. Public menu reh sakta hai.</p>
-<h2 id="hi-3-stale-dikhana"><a href="#hi-3-stale-dikhana">3. Stale dikhana</a></h2>
-<h3 id="hi-31-refresh"><a href="#hi-31-refresh">3.1 Refresh</a></h3>
+<h2 id="hi-3-stale-dikhana"><a href="#hi-3-stale-dikhana" tabindex="-1">3. Stale dikhana</a></h2>
+<h3 id="hi-31-refresh"><a href="#hi-31-refresh" tabindex="-1">3.1 Refresh</a></h3>
 <p>Stale while revalidate woh idea hai jiska naam pehle lena chahiye. Cached body dikhao, naya fetch karo, aur result replace ya label karo. Fail refresh ko naya mat banao. Swiggy pichhla menu dikha kar aaj ki prices swap kar sakta hai. Agar galat price nuksaan kare, stale ki jagah spinner dikhao. Jab purani price matter kare, user ko batao refresh chal raha hai. Bolte waqt purana menu ko fresh read se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Stale price bina label dikhti hai aur user galat amount order kar deta hai. UI ne expire data ko current maan liya. Use label karo ya order ko tab tak roko jab tak fresh price na aaye. Swiggy checkout ko stale menu price se charge nahi karna chahiye. Main list ke liye stale data dikha sakta hoon. Usse charge nahi karta.</p>
-<h3 id="hi-32-writes"><a href="#hi-32-writes">3.2 Writes</a></h3>
+<h3 id="hi-32-writes"><a href="#hi-32-writes" tabindex="-1">3.2 Writes</a></h3>
 <p>Tools se pehle picture ka naam lo. Naam Reads and writes hai. Service worker cached read dubara de sakta hai. Order jaisa write server tak pahunchna chahiye. Cached post order nahi hai. Swiggy cached menu offline dikha sakta hai aur order ko placed mark karne se mana kar sakta hai. Agar network down ho, order pending rehta hai ya fail hota hai. Cache se success nahi banta. Purana cached shell naye API se mismatch kar sakta hai. Version plan karo. Bolte waqt cached read ko post se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Offline button kehta hai order placed hai kyunki post cache ho gaya. Kitchen ko woh mila hi nahi. Jab tak server post accept na kare, pending ya failed dikhao. Swiggy order tabhi real hai jab server kahe. Main reads cache karta hoon. Cached write ko success nahi maanta.</p>
-<h2 id="hi-4-kaise-bolein"><a href="#hi-4-kaise-bolein">4. Kaise bolein</a></h2>
-<h3 id="hi-41-teen-points"><a href="#hi-41-teen-points">4.1 Teen points</a></h3>
+<h2 id="hi-4-kaise-bolein"><a href="#hi-4-kaise-bolein" tabindex="-1">4. Kaise bolein</a></h2>
+<h3 id="hi-41-teen-points"><a href="#hi-41-teen-points" tabindex="-1">4.1 Teen points</a></h3>
 <p>Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Hit versus stale versus miss kaho, kaho secret kahan nahi rehta, aur kaho write cached success nahi hai. Swiggy ki do files clock aur store dikhati hain. Agar menu city se badle to key mein city ka zikr karo. Hit rate quote mat karo. Bolte waqt read ko write se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai hum speed ke liye sab local storage mein cache karte hain. Sab mein token aur order post bhi hain. Menu, draft, aur jinhe reject karte ho unka naam lo. Swiggy answer fail hai agar token local storage mein ho. Main public reads cache karta hoon. Secrets local storage se bahar rakhta hoon. Writes server pe jaate hain.</p>
-<h3 id="hi-42-model"><a href="#hi-42-model">4.2 Model</a></h3>
+<h3 id="hi-42-model"><a href="#hi-42-model" tabindex="-1">4.2 Model</a></h3>
 <p>Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The model hai. Files hit, stale, miss, aur value kahan reh sakti hai yeh print karti hain. Yeh browser storage API nahi hain. MenuMemory.js aur StorePlace.js Swiggy lesson hain. idli label hai, live menu nahi. App mein aap memory, local storage, ya worker use karoge, rules wahi rahenge. Bolte waqt label ko live menu se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. expires 10 ko Swiggy ki asli cache setting bata diya jaata hai. Yeh chhoti clock hai taaki teen prints aa jayein. Rule kaho. Lesson number ko company fact mat banao. Swiggy menu versus cart ki picture hai. Prints client cache ke lesson labels hain, live menu nahi.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -189,9 +199,9 @@ rejected</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A hit is fresh. Stale means the clock passed. A miss means no key." aria-label="Play: A hit is fresh. Stale means the clock passed. A miss means no key.">🔊</button><span class="speak__say">A hit is fresh. Stale means the clock passed. A miss means no key.</span><span class="speak__gloss">Time 10 pe menu stale hota hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A draft can be local. A token stays in memory." aria-label="Play: A draft can be local. A token stays in memory.">🔊</button><span class="speak__say">A draft can be local. A token stays in memory.</span><span class="speak__gloss">Password local storage mein nahi jaata.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The key includes the city when the menu changes by city." aria-label="Play: The key includes the city when the menu changes by city.">🔊</button><span class="speak__say">The key includes the city when the menu changes by city.</span><span class="speak__gloss">User id public menu key mein nahi hota.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I can show a stale list and refresh it. I do not charge from it." aria-label="Play: I can show a stale list and refresh it. I do not charge from it.">🔊</button><span class="speak__say">I can show a stale list and refresh it. I do not charge from it.</span><span class="speak__gloss">Galat price spinner se bhi bura ho sakta hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Logout clears personal keys. A public menu can stay." aria-label="Play: Logout clears personal keys. A public menu can stay.">🔊</button><span class="speak__say">Logout clears personal keys. A public menu can stay.</span><span class="speak__gloss">Agla user purana cart nahi dekhta.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A cached read can be offline. A cached post is not an order." aria-label="Play: A cached read can be offline. A cached post is not an order.">🔊</button><span class="speak__say">A cached read can be offline. A cached post is not an order.</span><span class="speak__gloss">Order tabhi real hota hai jab server kahe.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Memory.</strong> Hit, stale, miss woh idea hai jiska naam pehle lena chahiye. Hit stored body hai expires se pehle. Stale ka matlab clock expires ke baad hai. Miss ka matlab key hai hi nahi. Swiggy ka menu time 5 pe idli hai aur time 10 pe stale. Is model mein now &gt;= expires stale hai, isliye time 10 hit nahi hai. Stale data sirf refresh ke saath dikhao, ya chhupa do agar galat price spinner se bura ho. Bolte waqt hit ko stale se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>2. Kahan rakhein.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki The store kya hai. Local storage reload ke baad rehti hai aur origin ki koi script use padh sakti hai. Memory page ke saath jaati hai aur token ki jagah hai. Password store nahi hota. Swiggy local, memory, aur rejected print karta hai. Draft address local storage mein theek hai. Card number nahi. Session storage bhi page ki scripts padh sakti hain. Yeh secret box nahi hai. Bolte waqt local storage ko memory se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>3. Stale dikhana.</strong> Stale while revalidate woh idea hai jiska naam pehle lena chahiye. Cached body dikhao, naya fetch karo, aur result replace ya label karo. Fail refresh ko naya mat banao. Swiggy pichhla menu dikha kar aaj ki prices swap kar sakta hai. Agar galat price nuksaan kare, stale ki jagah spinner dikhao. Jab purani price matter kare, user ko batao refresh chal raha hai. Bolte waqt purana menu ko fresh read se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>4. Kaise bolein.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Hit versus stale versus miss kaho, kaho secret kahan nahi rehta, aur kaho write cached success nahi hai. Swiggy ki do files clock aur store dikhati hain. Agar menu city se badle to key mein city ka zikr karo. Hit rate quote mat karo. Bolte waqt read ko write se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>5. Edge.</strong> Stale menu purana price dikha sakta hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Memory hit stale aur miss kya hain?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Hit stored body deta hai jab tak expires na ho. Stale ka matlab time nikal gaya. Miss ka matlab key thi hi nahi.</p>
 <ol><li>time 5 hit:idli hai.</li><li>time 10 stale hai.</li><li>cart miss hai.</li></ol>
@@ -216,9 +226,9 @@ rejected</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Key mein woh cheez honi chahiye jo body badal de, jaise city. Sirf menu naam kaafi nahi jab city alag ho.</p>
 <ol><li>Same city same body de sakti hai.</li><li>Doosri city doosri key hai.</li><li>User id public menu key mein nahi aata.</li></ol>
 <p><strong>Edges:</strong> Bahut lambi key cache ko bekar kar deti hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Aaj ek chhoti file khud likho aur chalao. Menu ko expires 10 ke saath rakho. time 5, time 10, aur missing cart ke labels print karo. Output ko chapter ke sample se milao. Agar line alag aaye to pehle check dekho, phir value. Yeh Swiggy ka interview task nahi hai, sirf aapki practice hai, isliye koi private number guess mat karo.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Menu doosri baar network kyun nahi maangta?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Hit stored body deta hai jab tak expires na ho. Stale ka matlab time nikal gaya. Miss ka matlab key thi hi nahi. time 5 hit:idli hai. Swiggy jaisa chhota scene yeh point pakad leta hai. time 10 stale hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Stale menu purana price dikha sakta hai. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. cart miss hai. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab menu dikhao, stale ko refresh karo.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Token ko local storage mein kyun nahi rakhte?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Draft note local mein reh sakta hai kyunki woh secret nahi. Token memory mein rehta hai taaki page band hone pe script use na padhe. draft local hai. Swiggy jaisa chhota scene yeh point pakad leta hai. token memory hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
@@ -242,11 +252,11 @@ rejected</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=cache">cache</a> <a class="tag" href="../../../search/?tag=memory">memory</a> <a class="tag" href="../../../search/?tag=local-storage">local-storage</a> <a class="tag" href="../../../search/?tag=stale">stale</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-memory">1. Memory</a><ol><li><a href="#en-11-three-results">1.1 Three results</a></li><li><a href="#en-12-the-key">1.2 The key</a></li></ol></li><li><a href="#en-2-where-to-keep-it">2. Where to keep it</a><ol><li><a href="#en-21-local-or-memory">2.1 Local or memory</a></li><li><a href="#en-22-logout">2.2 Logout</a></li></ol></li><li><a href="#en-3-showing-stale">3. Showing stale</a><ol><li><a href="#en-31-refresh">3.1 Refresh</a></li><li><a href="#en-32-writes">3.2 Writes</a></li></ol></li><li><a href="#en-4-how-to-say-it">4. How to say it</a><ol><li><a href="#en-41-three-points">4.1 Three points</a></li><li><a href="#en-42-the-model">4.2 The model</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>A client cache is the idea to name first. A client cache keeps a response in the browser so the next read can skip the network until it expires. A Swiggy menu prints hit:idli at time 5, stale at time 10, and miss for a cart that was never stored. A draft can sit in local storage. A token stays in memory. A password is rejected. Stale-while-revalidate shows the old menu and fetches a new one. Do not cache an order post as success. When you speak, keep a hit separate from a miss.</p>
 <p>Retire this slip before it becomes a habit. The payment token is written to local storage so the tab can reopen faster. Any script on the origin can read local storage. Keep the token in memory. Keep only a non-secret draft in local storage. Swiggy prints local for a draft, memory for a token, and rejected for a password. I cache the menu. I do not put a token or a password in local storage.</p>
-<h2 id="en-1-memory"><a href="#en-1-memory">1. Memory</a></h2>
-<h3 id="en-11-three-results"><a href="#en-11-three-results">1.1 Three results</a></h3>
+<h2 id="en-1-memory"><a href="#en-1-memory" tabindex="-1">1. Memory</a></h2>
+<h3 id="en-11-three-results"><a href="#en-11-three-results" tabindex="-1">1.1 Three results</a></h3>
 <p>Hit, stale, miss is the idea to name first. A hit is a stored body before expires. Stale means the clock passed expires. A miss means the key is absent. Swiggy's menu is idli at time 5 and stale at time 10. now &gt;= expires is stale in this model, so time 10 does not count as a hit. Show stale data only with a refresh, or hide it if a wrong price is worse than a spinner. When you speak, keep a hit separate from stale.</p>
 <p>Retire this slip before it becomes a habit. The stale menu is shown as live, so a closed restaurant still looks open. The clock had passed and the UI did not say so. Mark it stale and refresh, or show a clear empty state if the refresh fails. A Swiggy menu should not pretend a closed kitchen is open. A hit is fresh enough. A stale row must refresh or be labeled.</p>
 <p>This file is plain Node. At time 5 the menu is a hit, at time 10 it is stale, and the cart is a miss because it was never stored. The comment states the compile-time idea, and the print is the runtime result, so match the two.</p>
@@ -267,11 +277,11 @@ console.log(read(&quot;cart&quot;, 5));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>hit:idli
 stale
 miss</code></pre></figure>
-<h3 id="en-12-the-key"><a href="#en-12-the-key">1.2 The key</a></h3>
+<h3 id="en-12-the-key"><a href="#en-12-the-key" tabindex="-1">1.2 The key</a></h3>
 <p>Give the picture a name before you touch the tools. The name is The cache key. The key includes the facts that change the body, such as the city. It does not include a user id for a public menu. Swiggy in two cities should not share one menu body. If you add every filter, almost every read is a miss. Logout should drop keys that include a user, even if the menu key does not. When you speak, keep the city separate from a user id.</p>
 <p>Say the trap out loud so you can hear it. The key is only the word menu, so Delhi's list shows in another city. The body depended on the city and the key ignored it. Put the city in the key. A Swiggy menu for one city is not the menu for another. The key includes what changes the body. A public menu key has no user id.</p>
-<h2 id="en-2-where-to-keep-it"><a href="#en-2-where-to-keep-it">2. Where to keep it</a></h2>
-<h3 id="en-21-local-or-memory"><a href="#en-21-local-or-memory">2.1 Local or memory</a></h3>
+<h2 id="en-2-where-to-keep-it"><a href="#en-2-where-to-keep-it" tabindex="-1">2. Where to keep it</a></h2>
+<h3 id="en-21-local-or-memory"><a href="#en-21-local-or-memory" tabindex="-1">2.1 Local or memory</a></h3>
 <p>One case you can retell is enough to show that you understand The store. Local storage survives a reload and any script on the origin can read it. Memory dies with the page and is the place for a token. A password is not stored. Swiggy prints local, memory, and rejected. A draft address is acceptable in local storage. A card number is not. Session storage is still readable by scripts on the page. It is not a secret box. When you speak, keep local storage separate from memory.</p>
 <p>Write the wrong move down, then replace it. The card number is saved in local storage so checkout is faster next time. A stored card number is a secret on disk in the browser. Reject it. Let the payment host remember the card if the user asks. Swiggy checkout should not keep a card number in local storage. Drafts can be local. Tokens stay in memory. Passwords and card numbers are rejected.</p>
 <p>This file is plain Node. A draft can stay in local storage. A token stays in memory. A password is rejected. The comment states the compile-time idea, and the print is the runtime result, so match the two.</p>
@@ -290,24 +300,24 @@ console.log(place(&quot;password&quot;));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>local
 memory
 rejected</code></pre></figure>
-<h3 id="en-22-logout"><a href="#en-22-logout">2.2 Logout</a></h3>
+<h3 id="en-22-logout"><a href="#en-22-logout" tabindex="-1">2.2 Logout</a></h3>
 <p>Start with the definition, then place it on a real screen. This definition is Logout. Logout removes keys that belong to the user. A public menu can stay. The next person must not see the previous cart. Swiggy can keep a city menu and still clear the cart on logout. Clear memory tokens too, not only local storage. A shared computer is the case that makes this obvious. When you speak, keep the cart separate from the public menu.</p>
 <p>In review, hunt for this pattern first. Logout only hides the button and leaves the cart in memory. The next login on that tab can read the old list. Delete personal keys and tokens on logout. A Swiggy cart must be empty for the next person on a shared phone. Logout clears personal cache and tokens. The public menu can remain.</p>
-<h2 id="en-3-showing-stale"><a href="#en-3-showing-stale">3. Showing stale</a></h2>
-<h3 id="en-31-refresh"><a href="#en-31-refresh">3.1 Refresh</a></h3>
+<h2 id="en-3-showing-stale"><a href="#en-3-showing-stale" tabindex="-1">3. Showing stale</a></h2>
+<h3 id="en-31-refresh"><a href="#en-31-refresh" tabindex="-1">3.1 Refresh</a></h3>
 <p>Stale while revalidate is the idea to name first. Show the cached body, fetch a new one, and replace or label the result. A failed refresh should not pretend to be new. Swiggy can show the last menu and then swap in today's prices. If a wrong price is harmful, show a spinner instead of stale. Tell the user a refresh is running when the old price might matter. When you speak, keep the old menu separate from a fresh read.</p>
 <p>Retire this slip before it becomes a habit. The stale price is shown with no label and the user orders the wrong amount. The UI treated expired data as current. Label it or block the order until the fresh price arrives. A Swiggy checkout should not charge from a stale menu price. I can show stale data for a list. I do not charge from it.</p>
-<h3 id="en-32-writes"><a href="#en-32-writes">3.2 Writes</a></h3>
+<h3 id="en-32-writes"><a href="#en-32-writes" tabindex="-1">3.2 Writes</a></h3>
 <p>Give the picture a name before you touch the tools. The name is Reads and writes. A service worker can replay a cached read. A write such as placing an order must reach the server. A cached post is not an order. Swiggy can show a cached menu offline and still refuse to mark an order as placed. If the network is down, the order stays pending or fails. It does not become success from cache. An old cached shell can mismatch a new API. Plan a version. When you speak, keep a cached read separate from a post.</p>
 <p>Say the trap out loud so you can hear it. The offline button says the order is placed because the post was cached. The kitchen never received it. Show pending or failed until the server accepts the post. A Swiggy order is real only after the server says so. I cache reads. I do not treat a cached write as success.</p>
-<h2 id="en-4-how-to-say-it"><a href="#en-4-how-to-say-it">4. How to say it</a></h2>
-<h3 id="en-41-three-points"><a href="#en-41-three-points">4.1 Three points</a></h3>
+<h2 id="en-4-how-to-say-it"><a href="#en-4-how-to-say-it" tabindex="-1">4. How to say it</a></h2>
+<h3 id="en-41-three-points"><a href="#en-41-three-points" tabindex="-1">4.1 Three points</a></h3>
 <p>One case you can retell is enough to show that you understand Three points. Say hit versus stale versus miss, say where a secret must not live, and say a write is not a cached success. Swiggy's two files show the clock and the store. Mention the city in the key if the menu changes by city. Do not quote a hit rate. When you speak, keep a read separate from a write.</p>
 <p>Write the wrong move down, then replace it. The answer says we cache everything in local storage for speed. Everything includes the token and the order post. Name the menu, the draft, and the things you reject. A Swiggy answer fails if the token is in local storage. I cache public reads. I keep secrets out of local storage. Writes go to the server.</p>
-<h3 id="en-42-the-model"><a href="#en-42-the-model">4.2 The model</a></h3>
+<h3 id="en-42-the-model"><a href="#en-42-the-model" tabindex="-1">4.2 The model</a></h3>
 <p>Start with the definition, then place it on a real screen. This definition is The model. The files print hit, stale, miss, and where a value may live. They are not the browser storage API. MenuMemory.js and StorePlace.js are the Swiggy lesson. idli is a label, not a live menu. In the app you would use memory, local storage, or a worker with the same rules. When you speak, keep the label separate from a live menu.</p>
 <p>In review, hunt for this pattern first. expires 10 is described as Swiggy's real cache setting. It is a small clock so the three prints fit. Say the rule. Do not quote the lesson number as a company fact. Swiggy is the picture of a menu versus a cart. The prints are lesson labels for a client cache, not a live menu.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -319,9 +329,9 @@ rejected</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A hit is fresh. Stale means the clock passed. A miss means no key." aria-label="Play: A hit is fresh. Stale means the clock passed. A miss means no key.">🔊</button><span class="speak__say">A hit is fresh. Stale means the clock passed. A miss means no key.</span><span class="speak__gloss">At time 10 the menu is stale.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A draft can be local. A token stays in memory." aria-label="Play: A draft can be local. A token stays in memory.">🔊</button><span class="speak__say">A draft can be local. A token stays in memory.</span><span class="speak__gloss">A password does not go into local storage.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The key includes the city when the menu changes by city." aria-label="Play: The key includes the city when the menu changes by city.">🔊</button><span class="speak__say">The key includes the city when the menu changes by city.</span><span class="speak__gloss">A user id is not part of a public menu key.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I can show a stale list and refresh it. I do not charge from it." aria-label="Play: I can show a stale list and refresh it. I do not charge from it.">🔊</button><span class="speak__say">I can show a stale list and refresh it. I do not charge from it.</span><span class="speak__gloss">A wrong price can be worse than a spinner.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Logout clears personal keys. A public menu can stay." aria-label="Play: Logout clears personal keys. A public menu can stay.">🔊</button><span class="speak__say">Logout clears personal keys. A public menu can stay.</span><span class="speak__gloss">The next user does not see the old cart.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A cached read can be offline. A cached post is not an order." aria-label="Play: A cached read can be offline. A cached post is not an order.">🔊</button><span class="speak__say">A cached read can be offline. A cached post is not an order.</span><span class="speak__gloss">An order is real only when the server says so.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Memory.</strong> Hit, stale, miss is the idea to name first. A hit is a stored body before expires. Stale means the clock passed expires. A miss means the key is absent. Swiggy's menu is idli at time 5 and stale at time 10. now &gt;= expires is stale in this model, so time 10 does not count as a hit. Show stale data only with a refresh, or hide it if a wrong price is worse than a spinner. When you speak, keep a hit separate from stale.</li><li><strong>2. Where to keep it.</strong> One case you can retell is enough to show that you understand The store. Local storage survives a reload and any script on the origin can read it. Memory dies with the page and is the place for a token. A password is not stored. Swiggy prints local, memory, and rejected. A draft address is acceptable in local storage. A card number is not. Session storage is still readable by scripts on the page. It is not a secret box. When you speak, keep local storage separate from memory.</li><li><strong>3. Showing stale.</strong> Stale while revalidate is the idea to name first. Show the cached body, fetch a new one, and replace or label the result. A failed refresh should not pretend to be new. Swiggy can show the last menu and then swap in today's prices. If a wrong price is harmful, show a spinner instead of stale. Tell the user a refresh is running when the old price might matter. When you speak, keep the old menu separate from a fresh read.</li><li><strong>4. How to say it.</strong> One case you can retell is enough to show that you understand Three points. Say hit versus stale versus miss, say where a secret must not live, and say a write is not a cached success. Swiggy's two files show the clock and the store. Mention the city in the key if the menu changes by city. Do not quote a hit rate. When you speak, keep a read separate from a write.</li><li><strong>5. Edge.</strong> A stale menu can show an old price.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>What are a memory hit, a stale row, and a miss?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A hit returns the stored body until it expires. Stale means the time has passed. A miss means the key was never stored.</p>
 <ol><li>time 5 is hit:idli.</li><li>time 10 is stale.</li><li>cart is a miss.</li></ol>
@@ -346,9 +356,9 @@ rejected</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The key should include whatever changes the body, such as the city. The word menu alone is not enough when the city differs.</p>
 <ol><li>The same city can share a body.</li><li>Another city is another key.</li><li>A user id does not belong on a public menu key.</li></ol>
 <p><strong>Edges:</strong> A very long key makes the cache useless.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>Write one small file yourself today and run it. Store a menu with expires 10. Print the labels for time 5, time 10, and a missing cart. Match your output with the sample in this chapter. If a line differs, look at the check first and the value second. This is not an interview task from Swiggy. It is your practice, so do not invent a private number.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>Why does the menu not ask the network the second time?</summary><div class="qa__a prose"><p>The direct answer is this. A hit returns the stored body until it expires. Stale means the time has passed. A miss means the key was never stored. time 5 is hit:idli. A small Swiggy scene makes the point concrete. time 10 is stale. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. A stale menu can show an old price. It matters because a later review gets stuck on this part. cart is a miss. If that part is missing, the happy path still sounds fine and the review fails later. When you show the menu, refresh a stale row.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why not keep a token in local storage?</summary><div class="qa__a prose"><p>The direct answer is this. A draft note can stay in local storage because it is not a secret. A token stays in memory so a script cannot read it after you treat the page as closed. draft is local. A small Swiggy scene makes the point concrete. token is memory. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
@@ -379,6 +389,6 @@ rejected</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

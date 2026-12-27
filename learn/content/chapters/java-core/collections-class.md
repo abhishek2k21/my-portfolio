@@ -23,7 +23,7 @@ Aur utna hi zaroori yeh samajhna bhi hai ki yeh methods andar se kaise chalte ha
 
 ### `binarySearch` ko sorted list hi kyun chahiye
 
-`Collections.sort(list)` elements ko unke natural order (`Comparable`—jo `String` aur `Integer` mein pehle se hota hai) ke hisaab se in-place sort karta hai. Ek baar list ascending sort ho gayi, to `Collections.binarySearch(list, key)` beech wale element par jaata hai, check karta hai ki aapki key chhoti hai ya badi, aur har step par aadhi list chhod deta hai.
+`Collections.sort(list)` elements ko unke natural order (`Comparable`—jo `String` aur `Integer` mein pehle se hota hai; detail chapter 35 mein aayegi) ke hisaab se in-place sort karta hai. Ek baar list ascending sort ho gayi, to `Collections.binarySearch(list, key)` beech wale element par jaata hai, check karta hai ki aapki key chhoti hai ya badi, aur har step par aadhi list chhod deta hai. Yeh `O(log n)` speed sirf tab milti hai jab list `RandomAccess` marker interface implement karti ho (jaise `ArrayList`). `LinkedList` jaisi non-`RandomAccess` list par `binarySearch` sahi result to deta hai (agar sorted ho), par `O(n)` iterator walk par gir jaata hai—isliye `RandomAccess` speed ke liye hai, correctness ke liye nahi.
 
 Ab dekho galti kahan hoti hai: agar aap pehle sort karna bhool jaao, ya `Collections.reverse(names)` chalane ke baad `binarySearch` call kar do, to yeh halving logic toot jaata hai kyunki woh maan kar chalta hai ki chhoti values left mein aur badi values right mein hain. Aisi haalat mein `binarySearch` exception nahi fekta—woh chupchaap galat result de deta hai. Aur jab key list mein na mile, tab `binarySearch` ek negative number (`-(insertionPoint) - 1`) deta hai, isliye bina `idx >= 0` check kiye use kabhi `list.get(i)` mein mat daalna.
 
@@ -218,5 +218,5 @@ Collection aur Collections mein kya antar hai?
 ### Interview me ye bolo:
 
 - "`Collection` root interface hai, jabki `Collections` (ant mein `s`) static helper methods wali utility class hai."
-- "`Collections.binarySearch` ke liye list ka pehle se sorted aur `RandomAccess` hona zaroori hai, warna unsorted list par result undefined hota hai."
+- "`Collections.binarySearch` sorted `RandomAccess` list par `O(log n)` deta hai; `LinkedList` jaisi non-`RandomAccess` list par bhi sahi chalta hai par `O(n)` ho jaata hai, aur unsorted list par result undefined hota hai."
 - "`Collections.unmodifiableList` copy nahi banata balki original list ke upar read-only wrapper lagata hai."

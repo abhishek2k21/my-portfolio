@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Load Scenarios — Performance Testing with JMeter &amp; k6" data-title-en="Load Scenarios — Performance Testing with JMeter &amp; k6" data-desc-hi="Scenario ek path hai jo chune hue count pe chalta hai. Path same rehta hai. Count sawal badalta hai. 10, 50, 100, aur 20 lesson numbers hain." data-desc-en="A scenario is one path run at a chosen count. The path stays the same. The count changes the question. 10, 50, 100, and 20 are lesson numbers." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Load Scenarios — Performance Testing with JMeter &amp; k6" data-title-en="Load Scenarios — Performance Testing with JMeter &amp; k6" data-desc-hi="Scenario ek path hai jo chune hue count pe chalta hai. Path same rehta hai. Count sawal badalta hai. 10, 50, 100, aur 20 lesson numbers hain." data-desc-en="A scenario is one path run at a chosen count. The path stays the same. The count changes the question. 10, 50, 100, and 20 are lesson numbers." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Load Scenarios — Performance Testing with JMeter &amp; k6</title>
   <meta name="description" content="Scenario ek path hai jo chune hue count pe chalta hai. Path same rehta hai. Count sawal badalta hai. 10, 50, 100, aur 20 lesson numbers hain.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/performance-testing/scenarios/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Load Scenarios — Performance Testing with JMeter &amp; k6">
   <meta property="og:description" content="Scenario ek path hai jo chune hue count pe chalta hai. Path same rehta hai. Count sawal badalta hai. 10, 50, 100, aur 20 lesson numbers hain.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/performance-testing/scenarios/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Load Scenarios — Performance Testing with JMeter &amp; k6">
   <meta name="twitter:description" content="Scenario ek path hai jo chune hue count pe chalta hai. Path same rehta hai. Count sawal badalta hai. 10, 50, 100, aur 20 lesson numbers hain.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Load Scenarios — Performance Testing with JMeter & k6","description":"Scenario ek path hai jo chune hue count pe chalta hai. Path same rehta hai. Count sawal badalta hai. 10, 50, 100, aur 20 lesson numbers hain.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/performance-testing/scenarios/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/" data-chapter-link="performance-testing/why-performance-tests"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/jmeter/" data-chapter-link="performance-testing/jmeter"><span class="num">02</span><span class="nav-title"><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/k6/" data-chapter-link="performance-testing/k6"><span class="num">03</span><span class="nav-title"><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/scenarios/" aria-current="page" data-chapter-link="performance-testing/scenarios"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/reading-results/" data-chapter-link="performance-testing/reading-results"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/" data-chapter-link="performance-testing/finding-bottlenecks"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="performance-testing/scenarios">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></h1>
       <div class="lang-hi">
@@ -110,25 +120,25 @@
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=scenario">scenario</a> <a class="tag" href="../../../search/?tag=load">load</a> <a class="tag" href="../../../search/?tag=soak">soak</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-path-same-kyun-rehta-hai">Path same kyun rehta hai</a></li><li><a href="#hi-count-sawal-badalta-hai">Count sawal badalta hai</a></li><li><a href="#hi-soak-wahi-path-ek-count">Soak wahi path, ek count</a></li><li><a href="#hi-lesson-word-usi-line-pe">Lesson word usi line pe</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-path-same-kyun-rehta-hai">Path same kyun rehta hai</a></li><li><a href="#hi-count-sawal-badalta-hai">Count sawal badalta hai</a></li><li><a href="#hi-soak-wahi-path-ek-count">Soak wahi path, ek count</a></li><li><a href="#hi-lesson-word-usi-line-pe">Lesson word usi line pe</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Agar aap path aur count ek saath badal do, result yeh nahi kehta ki dheere kaun si change ki wajah se aaya. Checkout 10 pe aur search 100 pe do alag sawal hain, aur unhe ek scenario keh doge to report mix ho jaati hai. Interviewer poochta hai ki scenario kya hai, aur count badalne se sawal kyun badalta hai jab path wahi ho. Asli job mein ek scenario file ek path rakhti hai aur count ko alag line pe likhti hai, taaki review sirf size badle, destination nahi. Is page ke counts lesson numbers hain, kisi company ka measured traffic nahi.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Scenario ek path hai jo ek chune hue count pe chalta hai. Path wahi rehta hai. Count sawal ko badalta hai. English mein ise scenario kehte hain. Path woh request hai, jaise checkout. Count woh scripts hain jo wahi path chalate hain.</p>
 <p>Chhota example: checkout 10 pe, 50 pe, aur 100 pe, har line ke saath word <code>lesson</code>. Soak wahi path 20 pe pakadta hai. 10, 50, 100, aur 20 lesson numbers hain. Yeh measurement nahi hai.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-path-same-kyun-rehta-hai"><a href="#hi-path-same-kyun-rehta-hai">Path same kyun rehta hai</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-path-same-kyun-rehta-hai"><a href="#hi-path-same-kyun-rehta-hai" tabindex="-1">Path same kyun rehta hai</a></h3>
 <p>Path scenario ki identity hai. Checkout ka matlab cart se order tak ki request hai. Search ka matlab doosri request hai. Agar aap dono ko ek naam de do, to dheera result yeh nahi bata payega ki kaun sa path wait kar raha tha. Isliye lesson path ko checkout pe rokta hai. Count badalta hai, path nahi. Yeh rule isliye hai kyunki aap ek waqt pe ek sawal padhna chahte ho. Do changes ek saath hon to aap cause nahi keh sakte. Aap sirf itna keh sakte ho ki kuch badla. Interview mein yeh line kaafi hai: the path stays, the count changes the question.</p>
-<h3 id="hi-count-sawal-badalta-hai"><a href="#hi-count-sawal-badalta-hai">Count sawal badalta hai</a></h3>
+<h3 id="hi-count-sawal-badalta-hai"><a href="#hi-count-sawal-badalta-hai" tabindex="-1">Count sawal badalta hai</a></h3>
 <p>10 scripts ka checkout aur 100 scripts ka checkout same path hai, alag sawal hai. Chhota count yeh dekhta hai ki path chal bhi raha hai ya nahi. Bada count yeh dekhta hai ki wahi path expected size pe limit ke andar hai ya nahi. Is lesson mein teeno counts 10, 50, aur 100 hain, aur har line pe word <code>lesson</code> hai. Yeh kisi run ki table nahi hai. Yeh kisi company ka peak nahi hai. Label isliye har line pe hai kyunki reader sirf number yaad rakhta hai. Word lesson us yaad ko measurement banne se rokta hai. Aap 10 ko &quot;the site has 10 users&quot; nahi kehte. Aap kehte ho checkout at 10, lesson.</p>
-<h3 id="hi-soak-wahi-path-ek-count"><a href="#hi-soak-wahi-path-ek-count">Soak wahi path, ek count</a></h3>
+<h3 id="hi-soak-wahi-path-ek-count"><a href="#hi-soak-wahi-path-ek-count" tabindex="-1">Soak wahi path, ek count</a></h3>
 <p>Soak naya path nahi hai. Soak wahi checkout hai, count 20 pe ruka hua. Count climb nahi karta. Sawal time ka hai, size ka nahi. Soak ki line <code>soak checkout 20</code> path ko wahi rakhti hai aur count ko ek hi number pe rakhti hai. 20 bhi lesson number hai. Agar aap soak mein count 10 se 100 tak badalte ho, to woh soak nahi raha. Woh doosra scenario ban gaya, jismein size bhi badal raha hai. Naam alag rakho. Path alag mat karo jab tak aap jaan boojh kar naya sawal na likho.</p>
-<h3 id="hi-lesson-word-usi-line-pe"><a href="#hi-lesson-word-usi-line-pe">Lesson word usi line pe</a></h3>
+<h3 id="hi-lesson-word-usi-line-pe"><a href="#hi-lesson-word-usi-line-pe" tabindex="-1">Lesson word usi line pe</a></h3>
 <p>Word <code>lesson</code> footnote mein nahi hai. Woh usi line pe hai jis pe count hai. Footnote copy karte waqt gir jaati hai. Koi ek line slide pe chipka de, <code>checkout 100</code>, aur 100 measured peak ban jaaye. Usi line pe lesson ho to copy ke saath label bhi jaata hai. Isliye teen lines aur soak line, chaaron pe label hai, soak pe word soak bhi hai taaki time wala sawal size wale sawal se alag dikhe. 20 ko 100 ke beech ka step mat samajhna. Soak climb nahi karta. 10, 50, aur 100 size badalte hain. 20 ek count pe rukta hai. Charon numbers lesson assumptions hain. Tool ne inhe produce nahi kiya.</p>
-<table><thead><tr><th></th><th>Same path, new count</th><th>New path and new count</th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek scenario, size badla</td><td>Do changes ek saath</td></tr><tr><td>Syntax</td><td><code>checkout 10 lesson</code></td><td><code>checkout</code> phir <code>search</code></td></tr><tr><td>Kab use karo</td><td>Size ka asar dekhna ho</td><td>Naya path alag sawal ho</td></tr><tr><td>Speed ya memory</td><td>Ek request shape, naya count</td><td>Do shapes, compare mushkil</td></tr><tr><td>Common pitfall</td><td>10, 50, 100 ko measured peak keh dena</td><td>Dono changes ko ek cause keh dena</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Same path, new count</th><th scope="col">New path and new count</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Ek scenario, size badla</td><td>Do changes ek saath</td></tr><tr><th scope="row">Syntax</th><td><code>checkout 10 lesson</code></td><td><code>checkout</code> phir <code>search</code></td></tr><tr><th scope="row">Kab use karo</th><td>Size ka asar dekhna ho</td><td>Naya path alag sawal ho</td></tr><tr><th scope="row">Speed ya memory</th><td>Ek request shape, naya count</td><td>Do shapes, compare mushkil</td></tr><tr><th scope="row">Common pitfall</th><td>10, 50, 100 ko measured peak keh dena</td><td>Dono changes ko ek cause keh dena</td></tr></tbody></table></div>
 <p>Same path aur naya count chuno jab aap size ka sawal padh rahe ho, kyunki tab sirf count badla hai aur path pehle jaisa hai.</p>
 <p>Is page ke 10, 50, 100, aur 20 lesson assumptions hain. Inhe kisi company ke sale day ka number mat banao.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Neeche wali lines ek lesson sample hain. Teesri line ka count kya hai, yeh guess karo.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>checkout 10 lesson
 checkout 50 lesson
@@ -137,17 +147,17 @@ soak checkout 20 lesson</code></pre></figure>
 <p>Path pehli teen lines pe <code>checkout</code> hai. Count 10, phir 50, phir 100 hai. Word <code>lesson</code> har line pe hai. 10, 50, aur 100 lesson numbers hain, measurement nahi. Path same hai aur count sawal badalta hai. Chauthi line soak kehti hai, path checkout hai, count 20 hai. Count climb nahi kar raha. 20 bhi lesson number hai. Yeh label hai ki same path ek count pe held hai.</p>
 <p>Khud try karo. Checkout ko 50 pe hi rakho aur word lesson hata do. Line padhne wala kya galat samajh sakta hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Line <code>checkout 50</code> ban jaati hai. Path aur count to hain, par label lesson nahi hai. Reader 50 ko measured traffic samajh sakta hai. Is page pe 50 lesson number hai. Word lesson hataane se number measurement jaisa dikhne lagta hai.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Path aur count ek saath badal dena, phir ek cause bata dena.</li><li>10, 50, aur 100 ko kisi company ka peak keh dena. Yeh lesson numbers hain.</li><li>Har line se word lesson hata dena. Number akela measurement jaisa dikhta hai.</li><li>Soak mein count ko 10 se 100 tak badalte jaana. Woh soak nahi raha.</li><li>Checkout aur search ko ek scenario keh dena. Do path do sawal hain.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Scenario.</strong> Ek path, ek chuna hua count. Path identity hai. Count sawal ka size hai.</li><li><strong>Same path.</strong> Checkout 10, 50, aur 100 pe wahi path hai. Sirf count badla hai.</li><li><strong>Lesson label.</strong> Har line pe <code>lesson</code> hai. 10, 50, 100, aur 20 measured result nahi hain.</li><li><strong>Soak.</strong> Wahi checkout, count 20 pe ruka hua. Count climb nahi karta.</li><li><strong>One change.</strong> Ek waqt pe ek change padho. Do changes ko ek cause mat kaho.</li></ul>
 <p>Agla chapter Reading a Result Table hai. Wahan aap samples, errors, aur p95 ko lesson row ki tarah padhoge, average ko tail mat samajhna.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Checkout 10 aur checkout 100 same scenario kyun hain, aur sawal alag kyun hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Path dono mein checkout hai, isliye scenario ki identity same hai. Count 10 se 100 ho gaya, isliye sawal ka size badal gaya. 10 aur 100 lesson numbers hain, measurement nahi. Word lesson har line pe isi liye hai taaki number live traffic na ban jaye.</p></div></details>
 <ol start="2"><li><code>soak checkout 20</code> mein count climb kyun nahi karta?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Soak wahi path ko ek count pe pakadta hai. Sawal time ka hai, size badalne ka nahi. 20 lesson number hai. Agar count 10 se 100 tak badle, to woh naya scenario ban jaata hai. Line sirf label hai.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Scenario kya hota hai?</summary><div class="qa__a prose"><p>Scenario ek path hai jo ek chune hue count pe chalta hai. Path same rehta hai, jaise checkout. Count sawal ko badalta hai. Is lesson mein checkout 10, 50, aur 100 pe hai, har line pe word lesson ke saath. Yeh numbers lesson assumptions hain. Yeh kisi company ka measured traffic nahi hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Path aur count ek saath kyun nahi badalte?</summary><div class="qa__a prose"><p>Do changes ek saath hon to result yeh nahi kehta ki dheera kis change ki wajah se aaya. Aap sirf itna keh sakte ho ki kuch badla. Same path rakhoge to count hi naya sawal hai. Naya path alag scenario hai, aur use alag naam chahiye. Ek waqt pe ek sawal padho.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>10, 50, aur 100 ko peak kyun nahi kehte?</summary><div class="qa__a prose"><p>Teeno lesson numbers hain. Kisi company ka traffic measure hoke yeh numbers nahi bane. Word lesson har line pe hai taaki number akela measurement na lage. Jab team real target de, tab count badalta hai. Tab tak aap kehte ho checkout at this count, lesson.</p></div></details>
@@ -163,24 +173,24 @@ soak checkout 20 lesson</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=scenario">scenario</a> <a class="tag" href="../../../search/?tag=load">load</a> <a class="tag" href="../../../search/?tag=soak">soak</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-why-the-path-stays-the-same">Why the path stays the same</a></li><li><a href="#en-the-count-changes-the-question">The count changes the question</a></li><li><a href="#en-soak-is-the-same-path-at-one-count">Soak is the same path at one count</a></li><li><a href="#en-the-lesson-word-is-on-the-same-line">The lesson word is on the same line</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>If you change the path and the count together, the result does not say which change made things slow. Checkout at 10 and search at 100 are two different questions, and if you call them one scenario the report gets mixed. An interviewer asks what a scenario is, and why the question changes when the count changes and the path stays. Where you'll see this in a real job: one scenario file keeps one path and writes the count on a separate line, so a review changes only the size, not the destination. The counts on this page are lesson numbers, not measured traffic from a company.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>A scenario is one path run at a chosen count. The path stays the same. The count changes the question. The English term is scenario. The path is the request, such as checkout. The count is the scripts that run that same path.</p>
 <p>Tiny example: checkout at 10, at 50, and at 100, with the word <code>lesson</code> on each line. Soak holds the same path at 20. 10, 50, 100, and 20 are lesson numbers. They are not a measurement.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-why-the-path-stays-the-same"><a href="#en-why-the-path-stays-the-same">Why the path stays the same</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-why-the-path-stays-the-same"><a href="#en-why-the-path-stays-the-same" tabindex="-1">Why the path stays the same</a></h3>
 <p>The path is the identity of the scenario. Checkout means the request from the cart to the order. Search means a different request. If you give both one name, a slow result cannot say which path was waiting. That is why the lesson keeps the path on checkout. The count changes, the path does not. The rule exists because you want to read one question at a time. When two changes happen together, you cannot name a cause. You can only say that something changed. In an interview this line is enough: the path stays, the count changes the question.</p>
-<h3 id="en-the-count-changes-the-question"><a href="#en-the-count-changes-the-question">The count changes the question</a></h3>
+<h3 id="en-the-count-changes-the-question"><a href="#en-the-count-changes-the-question" tabindex="-1">The count changes the question</a></h3>
 <p>Checkout with 10 scripts and checkout with 100 scripts are the same path and a different question. A small count checks that the path runs at all. A larger count checks whether that same path stays inside the limit at the expected size. In this lesson the three counts are 10, 50, and 100, and each line carries the word <code>lesson</code>. This is not a table from a run. This is not a company's peak. The label is on every line because a reader remembers the number alone. The word lesson stops that memory from becoming a measurement. You do not say the site has 10 users. You say checkout at 10, lesson.</p>
-<h3 id="en-soak-is-the-same-path-at-one-count"><a href="#en-soak-is-the-same-path-at-one-count">Soak is the same path at one count</a></h3>
+<h3 id="en-soak-is-the-same-path-at-one-count"><a href="#en-soak-is-the-same-path-at-one-count" tabindex="-1">Soak is the same path at one count</a></h3>
 <p>Soak is not a new path. Soak is the same checkout, held at a count of 20. The count does not climb. The question is time, not size. The soak line <code>soak checkout 20</code> keeps the path the same and holds the count at one number. 20 is a lesson number too. If you move the count from 10 to 100 inside a soak, it is no longer a soak. It became another scenario, one where the size is also changing. Keep the name separate. Do not change the path unless you mean to write a new question.</p>
-<h3 id="en-the-lesson-word-is-on-the-same-line"><a href="#en-the-lesson-word-is-on-the-same-line">The lesson word is on the same line</a></h3>
+<h3 id="en-the-lesson-word-is-on-the-same-line"><a href="#en-the-lesson-word-is-on-the-same-line" tabindex="-1">The lesson word is on the same line</a></h3>
 <p>The word <code>lesson</code> is not in a footnote. It is on the same line as the count. A footnote falls off when someone copies. A person pastes one line onto a slide, <code>checkout 100</code>, and 100 becomes a measured peak. With lesson on the same line, the label travels with the copy. That is why the three lines and the soak line all carry a label, and the soak line also says soak, so the time question stays visible next to the size question. Do not read 20 as a step between 10 and 100. A soak does not climb. 10, 50, and 100 change the size. 20 holds one count. All four numbers are lesson assumptions.</p>
-<table><thead><tr><th></th><th>Same path, new count</th><th>New path and new count</th></tr></thead><tbody><tr><td>What it is</td><td>One scenario, a new size</td><td>Two changes at once</td></tr><tr><td>Syntax</td><td><code>checkout 10 lesson</code></td><td><code>checkout</code> then <code>search</code></td></tr><tr><td>When to use</td><td>You want the effect of size</td><td>A new path is a separate question</td></tr><tr><td>Speed or memory</td><td>One request shape, a new count</td><td>Two shapes, hard to compare</td></tr><tr><td>Common pitfall</td><td>Calling 10, 50, 100 a measured peak</td><td>Calling both changes one cause</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Same path, new count</th><th scope="col">New path and new count</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>One scenario, a new size</td><td>Two changes at once</td></tr><tr><th scope="row">Syntax</th><td><code>checkout 10 lesson</code></td><td><code>checkout</code> then <code>search</code></td></tr><tr><th scope="row">When to use</th><td>You want the effect of size</td><td>A new path is a separate question</td></tr><tr><th scope="row">Speed or memory</th><td>One request shape, a new count</td><td>Two shapes, hard to compare</td></tr><tr><th scope="row">Common pitfall</th><td>Calling 10, 50, 100 a measured peak</td><td>Calling both changes one cause</td></tr></tbody></table></div>
 <p>Pick the same path and a new count when you are reading a question about size, because then only the count changed and the path is as it was.</p>
 <p>10, 50, 100, and 20 on this page are lesson assumptions. Do not turn them into a number from a company's sale day.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>The lines below are a lesson sample. Guess the count on the third line.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>checkout 10 lesson
 checkout 50 lesson
@@ -189,17 +199,17 @@ soak checkout 20 lesson</code></pre></figure>
 <p>The path is <code>checkout</code> on the first three lines. The count is 10, then 50, then 100. The word <code>lesson</code> is on every line. 10, 50, and 100 are lesson numbers, not a measurement. The path stays the same and the count changes the question. The fourth line says soak, the path is checkout, and the count is 20. The count is not climbing. 20 is a lesson number too. It is the label that the same path is held at one count.</p>
 <p>Try it yourself. Keep checkout at 50 and drop the word lesson. What can a reader get wrong?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The line becomes <code>checkout 50</code>. The path and the count are still there, but the label lesson is gone. A reader can treat 50 as measured traffic. On this page 50 is a lesson number. Dropping the word lesson makes the number look like a measurement.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Changing the path and the count together, then naming one cause.</li><li>Calling 10, 50, and 100 a company's peak. They are lesson numbers.</li><li>Dropping the word lesson from each line. The number alone looks like a measurement.</li><li>Climbing the count from 10 to 100 inside a soak. That is no longer a soak.</li><li>Calling checkout and search one scenario. Two paths are two questions.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Scenario.</strong> One path, one chosen count. The path is the identity. The count is the size of the question.</li><li><strong>Same path.</strong> Checkout at 10, 50, and 100 is the same path. Only the count changed.</li><li><strong>Lesson label.</strong> Each line says <code>lesson</code>. 10, 50, 100, and 20 are not a measured result.</li><li><strong>Soak.</strong> The same checkout, held at a count of 20. The count does not climb.</li><li><strong>One change.</strong> Read one change at a time. Do not call two changes one cause.</li></ul>
 <p>The next chapter is Reading a Result Table. There you will read samples, errors, and p95 as a lesson row, and you will not treat the average as the tail.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why are checkout at 10 and checkout at 100 the same scenario, and why is the question different?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The path is checkout in both, so the identity of the scenario is the same. The count went from 10 to 100, so the size of the question changed. 10 and 100 are lesson numbers, not a measurement. The word lesson is on each line so the number does not become live traffic.</p></div></details>
 <ol start="2"><li>Why does the count not climb in <code>soak checkout 20</code>?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Soak holds the same path at one count. The question is time, not a changing size. 20 is a lesson number. If the count moved from 10 to 100, that would become a new scenario. The line is only a label.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What is a scenario?</summary><div class="qa__a prose"><p>A scenario is one path run at a chosen count. The path stays the same, such as checkout. The count changes the question. In this lesson checkout is at 10, 50, and 100, with the word lesson on each line. These numbers are lesson assumptions. They are not measured traffic from a company.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why do you not change the path and the count together?</summary><div class="qa__a prose"><p>When two changes happen together, the result does not say which change made things slow. You can only say that something changed. If you keep the path, the count is the new question. A new path is a separate scenario, and it needs its own name. Read one question at a time.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Why do you not call 10, 50, and 100 a peak?</summary><div class="qa__a prose"><p>All three are lesson numbers. They were not measured from a company's traffic. The word lesson is on every line so the number alone does not look like a measurement. When a team gives a real target, the count changes. Until then you say checkout at this count, lesson.</p></div></details>
@@ -231,6 +241,6 @@ soak checkout 20 lesson</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

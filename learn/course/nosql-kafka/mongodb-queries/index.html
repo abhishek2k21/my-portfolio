@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Filter aur projection — NoSQL, Redis &amp; Kafka" data-title-en="Filter and projection — NoSQL, Redis &amp; Kafka" data-desc-hi="Filter kaun se documents laata hai. Projection kaun se fields laata hai. Index us filter ko seedha karta hai." data-desc-en="A filter chooses the documents. A projection chooses the fields. An index makes that filter direct." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Filter aur projection — NoSQL, Redis &amp; Kafka" data-title-en="Filter and projection — NoSQL, Redis &amp; Kafka" data-desc-hi="Filter kaun se documents laata hai. Projection kaun se fields laata hai. Index us filter ko seedha karta hai." data-desc-en="A filter chooses the documents. A projection chooses the fields. An index makes that filter direct." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Filter aur projection — NoSQL, Redis &amp; Kafka</title>
   <meta name="description" content="Filter kaun se documents laata hai. Projection kaun se fields laata hai. Index us filter ko seedha karta hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/mongodb-queries/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Filter aur projection — NoSQL, Redis &amp; Kafka">
   <meta property="og:description" content="Filter kaun se documents laata hai. Projection kaun se fields laata hai. Index us filter ko seedha karta hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/mongodb-queries/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Filter aur projection — NoSQL, Redis &amp; Kafka">
   <meta name="twitter:description" content="Filter kaun se documents laata hai. Projection kaun se fields laata hai. Index us filter ko seedha karta hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Filter aur projection — NoSQL, Redis & Kafka","description":"Filter kaun se documents laata hai. Projection kaun se fields laata hai. Index us filter ko seedha karta hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/mongodb-queries/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a><ol class="chapter-nav"><li><a href="../../../course/nosql-kafka/nosql-kinds/" data-chapter-link="nosql-kafka/nosql-kinds"><span class="num">01</span><span class="nav-title"><span class="lang-hi">NoSQL ke chaar roop</span><span class="lang-en">Four shapes of NoSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-documents/" data-chapter-link="nosql-kafka/mongodb-documents"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Document aur embed</span><span class="lang-en">Document and embed</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-queries/" aria-current="page" data-chapter-link="nosql-kafka/mongodb-queries"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filter aur projection</span><span class="lang-en">Filter and projection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-types/" data-chapter-link="nosql-kafka/redis-types"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Redis ke types</span><span class="lang-en">Redis types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-patterns/" data-chapter-link="nosql-kafka/redis-patterns"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Cache, lock, aur rate</span><span class="lang-en">Cache, lock, and rate</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-topics/" data-chapter-link="nosql-kafka/kafka-topics"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Topic ek log hai</span><span class="lang-en">A topic is a log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-partitions/" data-chapter-link="nosql-kafka/kafka-partitions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Partition aur offset</span><span class="lang-en">Partition and offset</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-consumer-groups/" data-chapter-link="nosql-kafka/kafka-consumer-groups"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Consumer group</span><span class="lang-en">Consumer group</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-delivery/" data-chapter-link="nosql-kafka/kafka-delivery"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Delivery teen tarah</span><span class="lang-en">Three kinds of delivery</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/choosing-a-store/" data-chapter-link="nosql-kafka/choosing-a-store"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Store kaise chunen</span><span class="lang-en">How to choose a store</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/cassandra/" data-chapter-link="nosql-kafka/cassandra"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Cassandra</span><span class="lang-en">Cassandra</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/rabbitmq/" data-chapter-link="nosql-kafka/rabbitmq"><span class="num">12</span><span class="nav-title"><span class="lang-hi">RabbitMQ</span><span class="lang-en">RabbitMQ</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/activemq/" data-chapter-link="nosql-kafka/activemq"><span class="num">13</span><span class="nav-title"><span class="lang-hi">ActiveMQ</span><span class="lang-en">ActiveMQ</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="nosql-kafka/mongodb-queries">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Filter aur projection</span><span class="lang-en">Filter and projection</span></h1>
       <div class="lang-hi">
@@ -110,25 +120,25 @@
         <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=mongodb">mongodb</a> <a class="tag" href="../../../search/?tag=filter">filter</a> <a class="tag" href="../../../search/?tag=projection">projection</a> <a class="tag" href="../../../search/?tag=index">index</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-filter-pehle-kaam-karta-hai">Filter pehle kaam karta hai</a></li><li><a href="#hi-index-aur-explain">Index aur explain</a></li><li><a href="#hi-aggregate-tab-jab-total-chahiye">Aggregate tab jab total chahiye</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-filter-pehle-kaam-karta-hai">Filter pehle kaam karta hai</a></li><li><a href="#hi-index-aur-explain">Index aur explain</a></li><li><a href="#hi-aggregate-tab-jab-total-chahiye">Aggregate tab jab total chahiye</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Maan lijiye collection mein sau orders hain aur screen ko sirf <code>Pune</code> ke orders chahiye, aur unmein se bhi sirf <code>name</code> aur <code>price</code>. Poora document bhejne par chef ka naam aur spice jaisi faltu details client tak chali jaati hain, galat filter se total galat banta hai, aur bina index ke query har document ko scan karti hai. Interviews mein filter, projection, aur <code>explain</code> ke baare mein poocha jaata hai, aur asli kaam mein har list screen isi <code>find</code> pattern par chalti hai.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p><em>Filter</em> woh query object hai jo batata hai ki kaun se documents chahiye, jabki <em>projection</em> yeh tay karta hai ki un documents ke kaun se fields laane hain. Jaise <code>{ city: &quot;Pune&quot; }</code> ek filter hai aur <code>{ name: 1, price: 1, _id: 0 }</code> ek projection hai. <em>Index</em> kisi field par bani ek ordered list hoti hai taaki filter ko poori collection scan na karni pade.</p>
 <p>Chhote example se samjhein: Pune ke orders mein sirf <code>name</code> aur <code>price</code> wapas aate hain, jabki <code>chef</code> aur <code>_id</code> (kyunki projection ne <code>_id: 0</code> kiya hai) nahi aate.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-filter-pehle-kaam-karta-hai"><a href="#hi-filter-pehle-kaam-karta-hai">Filter pehle kaam karta hai</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-filter-pehle-kaam-karta-hai"><a href="#hi-filter-pehle-kaam-karta-hai" tabindex="-1">Filter pehle kaam karta hai</a></h3>
 <p><code>find</code> ka pehla argument filter hota hai: <code>{ city: &quot;Pune&quot; }</code> sirf wahi documents laata hai jahan <code>city</code> bilkul <code>&quot;Pune&quot;</code> ho, isliye Kabir ka Delhi order bahar rehta hai aur Asha ke orders wapas aate hain. Filter ko hamesha structured object ke roop mein pass karein, user string ko query text mein jodne ki galti na karein taaki driver <code>&quot;Pune&quot;</code> ko sirf ek value maane.</p>
 <p><code>find</code> ka doosra argument projection hota hai, jahan <code>1</code> field ko rakhta hai aur <code>0</code> use hata deta hai. Kyunki <code>_id</code> default mein aata hai, jab client ko ID nahi chahiye ho to <code>_id: 0</code> likhna padta hai—isse <code>name</code> aur <code>price</code> aate hain aur <code>chef</code> ya <code>spice</code> network par nahi jaate.</p>
-<h3 id="hi-index-aur-explain"><a href="#hi-index-aur-explain">Index aur explain</a></h3>
+<h3 id="hi-index-aur-explain"><a href="#hi-index-aur-explain" tabindex="-1">Index aur explain</a></h3>
 <p><code>createIndex({ city: 1 })</code> <code>city</code> field par ascending index banata hai. Bina index ke <code>find</code> poori collection scan (<code>COLLSCAN</code>) karta hai, matlab har document padhta hai. Index ke saath query plan (<code>IXSCAN</code>) seedha matching documents par jaata hai, aur <code>explain(&quot;executionStats&quot;)</code> mein <code>totalDocsExamined</code> dikhata hai ki poori collection ke bajay sirf Pune ke documents padhe gaye.</p>
 <p>Dhyan rakhein ki <code>explain</code> us query ka execution plan dikhata hai na ki live production traffic, aur interview mein <code>IXSCAN</code> aur <code>COLLSCAN</code> ka farak samjhana aksar kaafi hota hai.</p>
-<h3 id="hi-aggregate-tab-jab-total-chahiye"><a href="#hi-aggregate-tab-jab-total-chahiye">Aggregate tab jab total chahiye</a></h3>
+<h3 id="hi-aggregate-tab-jab-total-chahiye"><a href="#hi-aggregate-tab-jab-total-chahiye" tabindex="-1">Aggregate tab jab total chahiye</a></h3>
 <p><code>aggregate</code> ek multi-stage pipeline chalata hai: pehla stage <code>$match</code> documents ko filter karta hai aur <code>$group</code> total nikalta hai—Pune ke <code>40</code> aur <code>70</code> wale rows ka <code>$sum</code> <code>110</code> (ya alag dataset par 250) aata hai, jahan <code>_id: &quot;$city&quot;</code> grouping key hoti hai. <code>find</code> projection se fields chhaant-ta hai, jabki <code>aggregate</code> hisaab-kitaab karta hai.</p>
-<table><thead><tr><th></th><th>Filter</th><th>Projection</th><th>Index</th></tr></thead><tbody><tr><td>Kya hai</td><td>Kaun se documents</td><td>Kaun se fields</td><td>Filter ki seedhi list</td></tr><tr><td>Syntax</td><td><code>{ city: &quot;Pune&quot; }</code></td><td><code>{ name: 1, price: 1, _id: 0 }</code></td><td><code>createIndex({ city: 1 })</code></td></tr><tr><td>Kab use karo</td><td>List ko kaatna ho</td><td>Client ko kam fields chahiye</td><td>Wahi filter roz chale</td></tr><tr><td>Speed ya memory</td><td>Kam documents</td><td>Kam bytes</td><td>Kam padhai</td></tr><tr><td>Common pitfall</td><td>String jodna</td><td><code>_id</code> bhool kar chhod dena</td><td>Bin index COLLSCAN</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Filter</th><th scope="col">Projection</th><th scope="col">Index</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Kaun se documents</td><td>Kaun se fields</td><td>Filter ki seedhi list</td></tr><tr><th scope="row">Syntax</th><td><code>{ city: &quot;Pune&quot; }</code></td><td><code>{ name: 1, price: 1, _id: 0 }</code></td><td><code>createIndex({ city: 1 })</code></td></tr><tr><th scope="row">Kab use karo</th><td>List ko kaatna ho</td><td>Client ko kam fields chahiye</td><td>Wahi filter roz chale</td></tr><tr><th scope="row">Speed ya memory</th><td>Kam documents</td><td>Kam bytes</td><td>Kam padhai</td></tr><tr><th scope="row">Common pitfall</th><td>String jodna</td><td><code>_id</code> bhool kar chhod dena</td><td>Bin index COLLSCAN</td></tr></tbody></table></div>
 <p>Kaun sa chunein? Filter se documents chhaantein, projection se fields kam karein, aur roz chalne wale filter par index lagayein.</p>
 <p>Roz ki list screen yahi teen kaam karti hai: pehle <code>city</code> filter taaki Delhi bahar rahe, phir projection taaki <code>chef</code> jaisa internal field JSON mein na jaaye, aur phir index taaki sau documents mein se sirf matching Pune rows padhi jaayein. Har release se pehle <code>explain(&quot;executionStats&quot;)</code> chalayein—agar <code>COLLSCAN</code> dikhe to index missing hai ya filter uska use nahi kar raha. <code>aggregate</code> pipeline mein bhi <code>$match</code> ko sabse pehle rakhein taaki use index ka fayda mile; <code>$group</code> ko aage rakhne par index kaam nahi karta. Saath hi tests mein sirf status code nahi balki expected keys ki list lock karein taaki koi extra debug ya sensitive field galti se client tak na pahunche. Agar aap <code>city</code> ke saath <code>price</code> par sort bhi karte hain, to <code>{ city: 1, price: 1 }</code> jaisa compound index filter aur sort dono ko ek saath fast kar deta hai aur alag in-memory sort se bachata hai.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Pehle socho: chef client tak jaayega ya nahi.</p>
 <figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy>Copy</button></figcaption><pre><code>db.orders.insertMany([
   { name: &quot;idli&quot;, price: 40, city: &quot;Pune&quot;, chef: &quot;Asha&quot; },
@@ -156,17 +166,17 @@ db.orders.find({ city: &quot;Pune&quot; }).explain(&quot;executionStats&quot;)</
 <p>Find sirf Pune laata hai. Delhi ka meals nahi aata. Projection chef ko hata deti hai. Aggregate 40 aur 70 ka sum 110 dikhata hai. Pehle wale chapter ka 250 ek doosri list thi. Yahan inserted rows 40 aur 70 hain, isliye total 110 hai.</p>
 <p>Khud try karo. <code>{ city: &quot;Pune&quot; }</code> hata do aur projection wahi rakho. Client ko kya milta hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Teeno documents, sirf name aur price ke saath. Delhi ka meals bhi aa jaata hai, kyunki filter nahi raha. Projection chef ko phir bhi hataati hai. Filter aur projection alag kaam hain.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>User ki string ko query ke text mein jod dena.</li><li>Filter hata kar sirf projection par bharosa karna.</li><li><code>_id</code> ko projection mein chhod dena jab client ko id nahi chahiye.</li><li>Roz ke <code>city</code> filter par index na banana, phir COLLSCAN dekh kar heran hona.</li><li>List screen ke liye aggregate likhna jab find kaafi hai.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Filter.</strong> <code>{ city: &quot;Pune&quot; }</code> sirf Pune ke documents laata hai.</li><li><strong>Projection.</strong> <code>name</code> aur <code>price</code> rehte hain. <code>chef</code> aur <code>_id</code> nahi jaate.</li><li><strong>Index.</strong> <code>createIndex({ city: 1 })</code> us filter ko seedha karta hai.</li><li><strong>Explain.</strong> <code>IXSCAN</code> index hai. <code>COLLSCAN</code> poori collection hai.</li><li><strong>Aggregate.</strong> <code>$match</code> phir <code>$group</code> prices ka sum deta hai.</li></ul>
 <p>Agla chapter Redis ke types hai, jahan string, list, hash, set, aur sorted set alag sawal ke liye hain.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Pune ke orders mein se client ko kaun se fields milte hain?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>name aur price. idli 40 aur dosa 70. chef nahi aata, kyunki projection mein woh field nahi hai. _id bhi nahi aata, kyunki use 0 kiya gaya hai. Delhi ka meals nahi aata, kyunki filter city Pune hai.</p></div></details>
 <ol start="2"><li><code>explain</code> mein <code>COLLSCAN</code> ka matlab kya hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Plan ne index use nahi kiya. MongoDB ne collection ka har document padha. city par createIndex ke baad wahi find IXSCAN dikha sakta hai, aur totalDocsExamined Pune ke orders ke kareeb hota hai.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Filter aur projection ka farak kya hai?</summary><div class="qa__a prose"><p>Filter kaun se documents laata hai. { city: &quot;Pune&quot; } Delhi ko bahar rakhta hai. Projection kaun se fields laata hai. { name: 1, price: 1, _id: 0 } chef ko hata deta hai. Dono ek saath lagte hain. Ek ko hataoge to doosra kaam nahi karega.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>User ki string ko query mein kyun nahi jodte?</summary><div class="qa__a prose"><p>Filter ek object hai. Driver value ko alag bhejta hai. String jodoge to user ki value command ban sakti hai. { city: city } mein city ek value rehti hai. Yahi object style injection ko query text se alag rakhta hai.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>createIndex kya karta hai?</summary><div class="qa__a prose"><p>Woh field par ek ordered list banata hai. createIndex({ city: 1 }) city ko ascending rakhta hai. find us list se Pune ke documents tak seedha jaata hai. Bina index ke plan COLLSCAN hota hai aur har document padhta hai.</p></div></details>
@@ -182,24 +192,24 @@ db.orders.find({ city: &quot;Pune&quot; }).explain(&quot;executionStats&quot;)</
         <li><a class="tag" href="../../../search/?tag=mongodb">mongodb</a> <a class="tag" href="../../../search/?tag=filter">filter</a> <a class="tag" href="../../../search/?tag=projection">projection</a> <a class="tag" href="../../../search/?tag=index">index</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-filter-runs-first">The filter runs first</a></li><li><a href="#en-index-and-explain">Index and explain</a></li><li><a href="#en-aggregate-when-you-need-a-total">Aggregate when you need a total</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Suppose a collection holds a hundred orders, and the screen needs only the <code>Pune</code> orders—and from those, only the <code>name</code> and <code>price</code>. Loading whole documents leaks unnecessary fields like the chef's name and spice level to the client, while a wrong filter computes the wrong total and an unindexed filter scans every document. Interviewers ask about filters, projections, and <code>explain</code>, and in production every list screen relies on this <code>find</code> pattern.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>A <em>filter</em> is the query object that selects which documents to return, while a <em>projection</em> specifies which fields of those documents to include or exclude. For instance, <code>{ city: &quot;Pune&quot; }</code> is a filter and <code>{ name: 1, price: 1, _id: 0 }</code> is a projection. An <em>index</em> is an ordered structure on a field so the filter does not have to scan the entire collection.</p>
 <p>For example, querying Pune orders returns only <code>name</code> and <code>price</code>, omitting <code>chef</code> as well as <code>_id</code> because the projection sets <code>_id</code> to <code>0</code>.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-the-filter-runs-first"><a href="#en-the-filter-runs-first">The filter runs first</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-the-filter-runs-first"><a href="#en-the-filter-runs-first" tabindex="-1">The filter runs first</a></h3>
 <p>The first argument to <code>find</code> is the filter: <code>{ city: &quot;Pune&quot; }</code> matches only documents whose <code>city</code> equals <code>&quot;Pune&quot;</code>, keeping Kabir's Delhi order out and returning Asha's orders. Always pass the filter as a structured object rather than concatenating user strings into query text, so the driver treats <code>&quot;Pune&quot;</code> strictly as a value rather than executable syntax.</p>
 <p>The second argument to <code>find</code> is the projection, where <code>1</code> keeps a field and <code>0</code> drops it. Because <code>_id</code> is returned by default, you explicitly set <code>_id: 0</code> when the client does not need it—leaving <code>name</code> and <code>price</code> while keeping <code>chef</code> and <code>spice</code> off the wire.</p>
-<h3 id="en-index-and-explain"><a href="#en-index-and-explain">Index and explain</a></h3>
+<h3 id="en-index-and-explain"><a href="#en-index-and-explain" tabindex="-1">Index and explain</a></h3>
 <p>Calling <code>createIndex({ city: 1 })</code> builds an ascending index on <code>city</code>. Without an index, <code>find</code> performs a collection scan (<code>COLLSCAN</code>), reading every document in the collection. With an index, the query plan (<code>IXSCAN</code>) jumps straight to matching documents, and <code>explain(&quot;executionStats&quot;)</code> confirms via <code>totalDocsExamined</code> that MongoDB read only the Pune documents rather than the whole collection.</p>
 <p>Remember that <code>explain</code> shows the execution plan for that specific query rather than live production traffic, and knowing <code>IXSCAN</code> versus <code>COLLSCAN</code> is usually what interviewers look for.</p>
-<h3 id="en-aggregate-when-you-need-a-total"><a href="#en-aggregate-when-you-need-a-total">Aggregate when you need a total</a></h3>
+<h3 id="en-aggregate-when-you-need-a-total"><a href="#en-aggregate-when-you-need-a-total" tabindex="-1">Aggregate when you need a total</a></h3>
 <p><code>aggregate</code> runs a multi-stage pipeline: <code>$match</code> filters documents first, and <code>$group</code> computes totals—summing <code>price</code> for Pune returns <code>110</code> when the inserted rows are <code>40</code> and <code>70</code>, with <code>_id: &quot;$city&quot;</code> as the grouping key. While <code>find</code> with a projection trims fields for a list screen, <code>aggregate</code> computes totals.</p>
-<table><thead><tr><th></th><th>Filter</th><th>Projection</th><th>Index</th></tr></thead><tbody><tr><td>What it is</td><td>Which documents</td><td>Which fields</td><td>An ordered list for the filter</td></tr><tr><td>Syntax</td><td><code>{ city: &quot;Pune&quot; }</code></td><td><code>{ name: 1, price: 1, _id: 0 }</code></td><td><code>createIndex({ city: 1 })</code></td></tr><tr><td>When to use</td><td>Cutting the list</td><td>The client wants fewer fields</td><td>That filter runs every day</td></tr><tr><td>Speed or memory</td><td>Fewer documents</td><td>Fewer bytes</td><td>Less reading</td></tr><tr><td>Common pitfall</td><td>Joining a string</td><td>Leaving <code>_id</code> on</td><td>A COLLSCAN with no index</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Filter</th><th scope="col">Projection</th><th scope="col">Index</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>Which documents</td><td>Which fields</td><td>An ordered list for the filter</td></tr><tr><th scope="row">Syntax</th><td><code>{ city: &quot;Pune&quot; }</code></td><td><code>{ name: 1, price: 1, _id: 0 }</code></td><td><code>createIndex({ city: 1 })</code></td></tr><tr><th scope="row">When to use</th><td>Cutting the list</td><td>The client wants fewer fields</td><td>That filter runs every day</td></tr><tr><th scope="row">Speed or memory</th><td>Fewer documents</td><td>Fewer bytes</td><td>Less reading</td></tr><tr><th scope="row">Common pitfall</th><td>Joining a string</td><td>Leaving <code>_id</code> on</td><td>A COLLSCAN with no index</td></tr></tbody></table></div>
 <p>Which one should you pick? Narrow documents with a filter, trim fields with a projection, and index the filters you run every day.</p>
 <p>A daily list screen combines all three: first filter by <code>city</code> to exclude Delhi, then project out internal fields like <code>chef</code>, and finally add an index so querying a hundred documents touches only the matching Pune rows. Run <code>explain(&quot;executionStats&quot;)</code> before each release—if you spot <code>COLLSCAN</code>, the index is missing or the filter does not use it. In an <code>aggregate</code> pipeline, placing <code>$match</code> first lets it use the same index, whereas putting <code>$group</code> ahead of it prevents index usage, so always filter early before grouping. Also lock your projection in automated tests by asserting the exact list of expected response keys (not just HTTP status codes) so no extra debug, internal, or sensitive field ever leaks to the client later when someone adds a new property to the collection or updates a document schema during a future release in production. When you also sort Pune orders by price, a compound index like <code>{ city: 1, price: 1 }</code> lets MongoDB filter and return sorted results without an extra in-memory sort stage, keeping latency predictable as the collection grows.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>Guess first: does the chef reach the client?</p>
 <figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy>Copy</button></figcaption><pre><code>db.orders.insertMany([
   { name: &quot;idli&quot;, price: 40, city: &quot;Pune&quot;, chef: &quot;Asha&quot; },
@@ -227,17 +237,17 @@ db.orders.find({ city: &quot;Pune&quot; }).explain(&quot;executionStats&quot;)</
 <p>Find returns only Pune. Delhi's meals stay out. The projection drops the chef. Aggregate shows the sum of 40 and 70, which is 110. An earlier lesson used a different list that summed to 250. The rows inserted here are 40 and 70, so the total is 110.</p>
 <p>Try it yourself. Drop <code>{ city: &quot;Pune&quot; }</code> and keep the same projection. What does the client get?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>All three documents, with only name and price. Delhi's meals come back too, because the filter is gone. The projection still drops the chef. Filter and projection do different jobs.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Joining the user's string into the query text.</li><li>Trusting the projection alone after you remove the filter.</li><li>Leaving <code>_id</code> in the projection when the client does not want the id.</li><li>Skipping the index on a daily <code>city</code> filter, then being surprised by COLLSCAN.</li><li>Writing aggregate for a list screen when find is enough.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Filter.</strong> <code>{ city: &quot;Pune&quot; }</code> returns only the Pune documents.</li><li><strong>Projection.</strong> <code>name</code> and <code>price</code> stay. <code>chef</code> and <code>_id</code> do not travel.</li><li><strong>Index.</strong> <code>createIndex({ city: 1 })</code> makes that filter direct.</li><li><strong>Explain.</strong> <code>IXSCAN</code> is the index. <code>COLLSCAN</code> is the whole collection.</li><li><strong>Aggregate.</strong> <code>$match</code> then <code>$group</code> returns the sum of the prices.</li></ul>
 <p>The next chapter is Redis types, where string, list, hash, set, and sorted set answer different questions.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Which fields does the client get from the Pune orders?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>name and price. idli at 40 and dosa at 70. The chef does not come back, because that field is not in the projection. _id does not come back either, because it was set to 0. Delhi's meals stay out, because the filter is city Pune.</p></div></details>
 <ol start="2"><li>What does <code>COLLSCAN</code> mean in <code>explain</code>?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The plan did not use an index. MongoDB read every document in the collection. After createIndex on city, the same find can show IXSCAN, and totalDocsExamined stays close to the Pune orders.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What is the difference between a filter and a projection?</summary><div class="qa__a prose"><p>A filter chooses the documents. { city: &quot;Pune&quot; } leaves Delhi out. A projection chooses the fields. { name: 1, price: 1, _id: 0 } drops the chef. They run together. Removing one does not make the other do its job.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why do you not join the user's string into the query?</summary><div class="qa__a prose"><p>The filter is an object. The driver sends the value separately. If you join the string, the user's value can become a command. In { city: city } the city stays a value. That object style keeps injection out of the query text.</p></div></details>
 <details class="note qa" id="en-q3"><summary>What does createIndex do?</summary><div class="qa__a prose"><p>It builds an ordered list on a field. createIndex({ city: 1 }) keeps city ascending. find walks that list straight to the Pune documents. Without the index the plan is COLLSCAN and reads every document.</p></div></details>
@@ -269,6 +279,6 @@ db.orders.find({ city: &quot;Pune&quot; }).explain(&quot;executionStats&quot;)</
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

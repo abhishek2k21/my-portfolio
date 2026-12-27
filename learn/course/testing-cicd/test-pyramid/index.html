@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="The Test Pyramid — Testing in CI/CD" data-title-en="The Test Pyramid — Testing in CI/CD" data-desc-hi="Pyramid kehta hai zyada checks chhote aur tez hon, kam API se guzrein, aur sab se kam UI chalayein. 70, 20, 10 lesson shape hai, law nahi." data-desc-en="The pyramid says most checks are small and fast, fewer go through the API, and the fewest drive the UI. 70, 20, 10 is a lesson shape, not a law." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="The Test Pyramid — Testing in CI/CD" data-title-en="The Test Pyramid — Testing in CI/CD" data-desc-hi="Pyramid kehta hai zyada checks chhote aur tez hon, kam API se guzrein, aur sab se kam UI chalayein. 70, 20, 10 lesson shape hai, law nahi." data-desc-en="The pyramid says most checks are small and fast, fewer go through the API, and the fewest drive the UI. 70, 20, 10 is a lesson shape, not a law." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>The Test Pyramid — Testing in CI/CD</title>
   <meta name="description" content="Pyramid kehta hai zyada checks chhote aur tez hon, kam API se guzrein, aur sab se kam UI chalayein. 70, 20, 10 lesson shape hai, law nahi.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-cicd/test-pyramid/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="The Test Pyramid — Testing in CI/CD">
   <meta property="og:description" content="Pyramid kehta hai zyada checks chhote aur tez hon, kam API se guzrein, aur sab se kam UI chalayein. 70, 20, 10 lesson shape hai, law nahi.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-cicd/test-pyramid/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="The Test Pyramid — Testing in CI/CD">
   <meta name="twitter:description" content="Pyramid kehta hai zyada checks chhote aur tez hon, kam API se guzrein, aur sab se kam UI chalayein. 70, 20, 10 lesson shape hai, law nahi.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The Test Pyramid — Testing in CI/CD","description":"Pyramid kehta hai zyada checks chhote aur tez hon, kam API se guzrein, aur sab se kam UI chalayein. 70, 20, 10 lesson shape hai, law nahi.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/testing-cicd/test-pyramid/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a><ol class="chapter-nav"><li><a href="../../../course/testing-cicd/suites-in-jenkins/" data-chapter-link="testing-cicd/suites-in-jenkins"><span class="num">01</span><span class="nav-title"><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/github-actions-tests/" data-chapter-link="testing-cicd/github-actions-tests"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Tests in GitHub Actions</span><span class="lang-en">Tests in GitHub Actions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/reports/" data-chapter-link="testing-cicd/reports"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Reading a Test Report</span><span class="lang-en">Reading a Test Report</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/test-pyramid/" aria-current="page" data-chapter-link="testing-cicd/test-pyramid"><span class="num">04</span><span class="nav-title"><span class="lang-hi">The Test Pyramid</span><span class="lang-en">The Test Pyramid</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/quality-gates/" data-chapter-link="testing-cicd/quality-gates"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="testing-cicd/test-pyramid">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">The Test Pyramid</span><span class="lang-en">The Test Pyramid</span></h1>
       <div class="lang-hi">
@@ -110,25 +120,25 @@
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=pyramid">pyramid</a> <a class="tag" href="../../../search/?tag=unit">unit</a> <a class="tag" href="../../../search/?tag=ui">ui</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-unit-chhote-aur-tez-kyun-hain">Unit chhote aur tez kyun hain</a></li><li><a href="#hi-api-beech-mein-hai">API beech mein hai</a></li><li><a href="#hi-ui-sab-se-kam-kyun">UI sab se kam kyun</a></li><li><a href="#hi-70-quota-nahi-hai">70 quota nahi hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-unit-chhote-aur-tez-kyun-hain">Unit chhote aur tez kyun hain</a></li><li><a href="#hi-api-beech-mein-hai">API beech mein hai</a></li><li><a href="#hi-ui-sab-se-kam-kyun">UI sab se kam kyun</a></li><li><a href="#hi-70-quota-nahi-hai">70 quota nahi hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Agar zyada checks UI chalayein, to ek chhoti change pe poori screen dubara chalani padti hai, aur suite dheemi ho jaati hai. Chhota check ek method ko seedha poochta hai, aur UI check poori screen ko. Interviewer poochta hai unit, API, aur UI mein se kaun sa hissa sab se bada hona chahiye, aur 70 ko law kyun nahi kehte. Asli job mein suite ka mix review hota hai: bahut se chhote checks, kam API checks, aur kuch UI checks. Is page ka 70, 20, 10 lesson shape hai, kisi company ka measured mix nahi.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Test pyramid yeh kehta hai ki zyada checks chhote aur tez hon, kam checks API se guzrein, aur sab se kam checks UI chalayein. English mein ise test pyramid kehte hain. Picture 70, 20, 10 ek lesson shape hai, law nahi.</p>
 <p>Chhota example: lesson sample <code>unit 70</code>, <code>api 20</code>, <code>ui 10</code>, aur word <code>lesson</code> dikhata hai. UI 70 aur unit 10 ho to word <code>warn</code> hai. 70, 20, aur 10 lesson numbers hain, measurement nahi.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-unit-chhote-aur-tez-kyun-hain"><a href="#hi-unit-chhote-aur-tez-kyun-hain">Unit chhote aur tez kyun hain</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-unit-chhote-aur-tez-kyun-hain"><a href="#hi-unit-chhote-aur-tez-kyun-hain" tabindex="-1">Unit chhote aur tez kyun hain</a></h3>
 <p>Unit check ek method ko seedha call karta hai. Screen nahi khulti, server nahi jaagta. Isliye yeh tez hota hai aur roz kai baar chal sakta hai. Pyramid is hisse ko sab se bada isliye rakhta hai kyunki yahi checks bug ko us method ke paas pakadte hain jahan woh bana. Is lesson mein unit 70 hai. 70 percent nahi, ek picture ka number hai, aur word lesson uske saath hai. Aap 70 ko &quot;hamari team ka rule&quot; nahi kehte. Aap kehte ho lesson shape. Jab team apna mix de, number badal sakta hai. Shape ka idea rehta hai: chhote checks zyada hon.</p>
-<h3 id="hi-api-beech-mein-hai"><a href="#hi-api-beech-mein-hai">API beech mein hai</a></h3>
+<h3 id="hi-api-beech-mein-hai"><a href="#hi-api-beech-mein-hai" tabindex="-1">API beech mein hai</a></h3>
 <p>API check request bhejta hai aur response padhta hai. Woh unit se bada rasta hai, kyunki do hisse milte hain. Woh UI se chhota rasta hai, kyunki screen ke buttons nahi chalte. Isliye pyramid beech ka hissa API ko deta hai. Is lesson mein woh 20 hai. 20 bhi lesson number hai. API checks isliye kam hain unit se, zyada hain UI se, is picture mein. Har API ko unit se replace nahi kar sakte, kyunki milne ka bug unit mein nahi dikhta. Har API ko UI bhi nahi banana, kyunki screen dheemi hai. Beech ka hissa wahi balance hai.</p>
-<h3 id="hi-ui-sab-se-kam-kyun"><a href="#hi-ui-sab-se-kam-kyun">UI sab se kam kyun</a></h3>
+<h3 id="hi-ui-sab-se-kam-kyun"><a href="#hi-ui-sab-se-kam-kyun" tabindex="-1">UI sab se kam kyun</a></h3>
 <p>UI check screen chalata hai. Woh sab se mehnga time hai, kyunki window, click, aur wait sab aate hain. Aap count ka idea padhte ho. Lesson mein UI 10 hai. Agar UI 70 ho aur unit 10, to picture ulti ho gayi. Signal <code>warn</code> hai. Warn law ka fine nahi hai. Warn yeh kehta hai ki shape lesson se ulti hai: dheeme checks zyada hain, tez checks kam. Aap phir bhi 70, 20, 10 ko company ka target nahi kehte. Woh lesson picture hai. Koi team 60, 30, 10 chun sakti hai. Idea yahi rehta hai ki UI sab se chhota hissa ho.</p>
-<h3 id="hi-70-quota-nahi-hai"><a href="#hi-70-quota-nahi-hai">70 quota nahi hai</a></h3>
+<h3 id="hi-70-quota-nahi-hai"><a href="#hi-70-quota-nahi-hai" tabindex="-1">70 quota nahi hai</a></h3>
 <p>Koi 70 ko quota maan kar API checks mita de, taaki unit ka hissa badh jaaye, to shape jeet gayi aur suite kamzor ho gayi. Milne wala bug unit mein nahi dikhta. API ka hissa isliye beech mein hai. Picture quota nahi hai jise aap number ke peeche bhaag kar poora karo. 60, 30, 10 bhi tab theek picture hai jab UI sab se chhota ho aur unit sab se bada. Warn tab hai jab UI 70 ho aur unit 10. Matlab dheema hissa bada ho gaya. Aap 70 ko company ke dashboard se match nahi karte. Aap shape bolte ho, percent ka ilm nahi. Is page pe koi suite itni checks chala kar 70 measure nahi karti. Program numbers print karta hai aur word lesson laga deta hai.</p>
-<table><thead><tr><th></th><th>Unit</th><th>API</th><th>UI</th></tr></thead><tbody><tr><td>Kya hai</td><td>Seedha method check</td><td>Request aur response</td><td>Screen chalaane wala check</td></tr><tr><td>Syntax</td><td><code>unit 70</code></td><td><code>api 20</code></td><td><code>ui 10</code></td></tr><tr><td>Kab use karo</td><td>Roz, kai baar</td><td>Do hisse milte hon</td><td>Poora rasta dekhna ho</td></tr><tr><td>Speed ya memory</td><td>Chhota aur tez</td><td>Beech ka rasta</td><td>Sab se dheema</td></tr><tr><td>Common pitfall</td><td>70 ko law keh dena</td><td>Har milne ko UI bana dena</td><td>UI 70 pe warn na padhna</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Unit</th><th scope="col">API</th><th scope="col">UI</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Seedha method check</td><td>Request aur response</td><td>Screen chalaane wala check</td></tr><tr><th scope="row">Syntax</th><td><code>unit 70</code></td><td><code>api 20</code></td><td><code>ui 10</code></td></tr><tr><th scope="row">Kab use karo</th><td>Roz, kai baar</td><td>Do hisse milte hon</td><td>Poora rasta dekhna ho</td></tr><tr><th scope="row">Speed ya memory</th><td>Chhota aur tez</td><td>Beech ka rasta</td><td>Sab se dheema</td></tr><tr><th scope="row">Common pitfall</th><td>70 ko law keh dena</td><td>Har milne ko UI bana dena</td><td>UI 70 pe warn na padhna</td></tr></tbody></table></div>
 <p>Unit ko sab se bada hissa chuno, kyunki woh tez hai aur bug ko method ke paas pakadta hai. 70 lesson shape hai, law nahi. UI 10 isliye chhota hai kyunki screen ka time bada hai, chahe check ki ginti kam ho. Kam ginti aur bada time, yahi wajah hai warn ki jab ginti ulti ho jaaye.</p>
 <p>70, 20, aur 10 lesson numbers hain. Yeh kisi company ka measured mix nahi hai.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Neeche wali lines ek lesson sample hain. UI ka number kya hai, yeh guess karo. 70, 20, aur 10 lesson numbers hain.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>unit 70 lesson
 api 20 lesson
@@ -137,17 +147,17 @@ warn when ui 70 and unit 10</code></pre></figure>
 <p>Unit 70 sab se bada hai. API 20 beech mein hai. UI 10 sab se chhota hai. Word <code>lesson</code> kehta hai ki yeh picture hai, law nahi. 70, 20, aur 10 kisi company ka mix nahi. Jab UI 70 ho aur unit 10 ho, line <code>warn</code> hai. Picture ulti hai: dheema hissa bada hai, tez hissa chhota. Yeh law todne ka fine nahi hai. Yeh lesson ka signal hai.</p>
 <p>Khud try karo. Unit 70, API 20, UI 10 pe word <code>warn</code> kyun nahi hota?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>warn tab hota hai jab ui 70 ho aur unit 10 ho. Lesson shape mein ui 10 hai aur unit 70 hai, isliye woh pair ulta nahi hai. Sample un lines pe lesson kehta hai. 70, 20, 10 lesson numbers hain, law nahi.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>70, 20, 10 ko law ya kisi company ka target keh dena.</li><li>UI checks ko sab se bada hissa bana dena. Program us pair pe <code>warn</code> kehta hai.</li><li>Har API check ko UI check bana dena. Screen dheemi hai.</li><li>Unit ko zero rakh dena aur sirf screen pe bharosa karna.</li><li>Word lesson hata dena. Number akela measurement jaisa dikhta hai.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Pyramid.</strong> Zyada checks chhote aur tez, kam API, sab se kam UI.</li><li><strong>Lesson shape.</strong> Unit 70, API 20, UI 10, aur word lesson. Yeh law nahi hai.</li><li><strong>Unit.</strong> Seedha method, screen nahi. Isliye yeh sab se bada hissa hai is picture mein.</li><li><strong>API.</strong> Beech ka rasta hai. Do hisse milte hain, screen nahi chalti.</li><li><strong>Warn.</strong> UI 70 aur unit 10 pe signal <code>warn</code> hai. Picture ulti hai.</li></ul>
 <p>Agla chapter Quality Gates hai. Wahan merge tab rukta hai jab chuna hua check pass na ho, aur not-run ko pass nahi kahenge.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>70, 20, 10 law kyun nahi hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Yeh lesson shape hai. Unit sab se bada, API beech mein, UI sab se chhota, yeh idea hai. Number 70 kisi company ne measure nahi kiya is page pe. Team doosra mix chun sakti hai. Word lesson har baar yeh yaad dilata hai. UI 70 aur unit 10 pe warn hai, kyunki picture ulti hai.</p></div></details>
 <ol start="2"><li>UI check unit check se dheema kyun maana jaata hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>UI check screen chalata hai, isliye window aur click ka time aata hai. Unit check method ko seedha poochta hai, screen nahi kholta. Is page pe browser khulta nahi. Aap sirf count ka idea padhte ho. Lesson mein UI 10 hai, unit 70.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Test pyramid kya kehta hai?</summary><div class="qa__a prose"><p>Zyada checks chhote aur tez hon, kam checks API se guzrein, aur sab se kam checks UI chalayein. Is lesson ki picture unit 70, api 20, ui 10 hai, aur word lesson saath hai. Yeh law nahi hai aur kisi company ka measured mix nahi hai. UI 70 aur unit 10 pe program warn kehta hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Unit ko sab se bada hissa kyun rakhte hain?</summary><div class="qa__a prose"><p>Unit check ek method ko seedha call karta hai. Screen nahi khulti aur server nahi jaagta, isliye yeh tez hai aur roz kai baar chal sakta hai. Bug us method ke paas pakda jaata hai. API aur UI lambe raste hain. Picture unhe chhota hissa deti hai. 70 lesson number hai, team ka measured percent nahi.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>API beech mein kyun hai?</summary><div class="qa__a prose"><p>API check request aur response dekhta hai. Woh unit se lamba hai, kyunki do hisse milte hain. Woh UI se chhota hai, kyunki screen ke buttons nahi chalte. Isliye lesson mein api 20 hai, unit 70 aur ui 10 ke beech. Har milne ko UI mat banao. Har milne ko sirf unit se bhi mat chhupao.</p></div></details>
@@ -163,24 +173,24 @@ warn when ui 70 and unit 10</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=pyramid">pyramid</a> <a class="tag" href="../../../search/?tag=unit">unit</a> <a class="tag" href="../../../search/?tag=ui">ui</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-why-unit-checks-are-small-and-fast">Why unit checks are small and fast</a></li><li><a href="#en-the-api-sits-in-the-middle">The API sits in the middle</a></li><li><a href="#en-why-the-ui-is-the-smallest">Why the UI is the smallest</a></li><li><a href="#en-70-is-not-a-quota">70 is not a quota</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>If most checks drive the UI, a small change makes the whole screen run again, and the suite gets slow. A small check asks one method directly, and a UI check asks the whole screen. An interviewer asks which of unit, API, and UI should be the largest share, and why 70 is not a law. Where you'll see this in a real job: a review looks at the mix of the suite, many small checks, fewer API checks, and a few UI checks. The 70, 20, 10 on this page is a lesson shape, not a measured mix from a company.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>The test pyramid says most checks are small and fast, fewer checks go through the API, and the fewest checks drive the UI. The English name is test pyramid. The picture 70, 20, 10 is a lesson shape, not a law.</p>
 <p>Tiny example: the lesson sample shows <code>unit 70</code>, <code>api 20</code>, <code>ui 10</code>, and the word <code>lesson</code>. When UI is 70 and unit is 10, the word is <code>warn</code>. 70, 20, and 10 are lesson numbers, not a measurement.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-why-unit-checks-are-small-and-fast"><a href="#en-why-unit-checks-are-small-and-fast">Why unit checks are small and fast</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-why-unit-checks-are-small-and-fast"><a href="#en-why-unit-checks-are-small-and-fast" tabindex="-1">Why unit checks are small and fast</a></h3>
 <p>A unit check calls one method directly. No screen opens, and no server wakes up. That is why it is fast and can run many times a day. The pyramid keeps this share the largest because these checks catch a bug next to the method where it was made. In this lesson unit is 70. 70 is not a percent from a study. It is a number in a picture, and the word lesson sits with it. You do not say 70 is our team's rule. You say lesson shape. When a team gives its own mix, the number can change. The idea of the shape stays: small checks are the most.</p>
-<h3 id="en-the-api-sits-in-the-middle"><a href="#en-the-api-sits-in-the-middle">The API sits in the middle</a></h3>
+<h3 id="en-the-api-sits-in-the-middle"><a href="#en-the-api-sits-in-the-middle" tabindex="-1">The API sits in the middle</a></h3>
 <p>An API check sends a request and reads the response. That is a longer path than a unit check, because two parts meet. It is a shorter path than the UI, because the screen's buttons do not run. That is why the pyramid gives the middle share to the API. In this lesson that share is 20. 20 is a lesson number too. In this picture, API checks are fewer than unit checks and more than UI checks. You cannot replace every API check with a unit check, because a bug in the meeting of two parts does not show in one method. You also do not turn every API check into a UI check, because the screen is slow. The middle share is that balance.</p>
-<h3 id="en-why-the-ui-is-the-smallest"><a href="#en-why-the-ui-is-the-smallest">Why the UI is the smallest</a></h3>
+<h3 id="en-why-the-ui-is-the-smallest"><a href="#en-why-the-ui-is-the-smallest" tabindex="-1">Why the UI is the smallest</a></h3>
 <p>A UI check drives the screen. That is the most expensive time, because a window, a click, and a wait all show up. You read the idea of the count. In the lesson the UI is 10. If the UI is 70 and the unit share is 10, the picture is upside down. The signal is <code>warn</code>. Warn is not a fine for breaking a law. Warn says the shape is the reverse of the lesson: the slow checks are many, and the fast checks are few. You still do not call 70, 20, 10 a company target. It is a lesson picture. A team can choose 60, 30, 10. The idea stays that the UI is the smallest share.</p>
-<h3 id="en-70-is-not-a-quota"><a href="#en-70-is-not-a-quota">70 is not a quota</a></h3>
+<h3 id="en-70-is-not-a-quota"><a href="#en-70-is-not-a-quota" tabindex="-1">70 is not a quota</a></h3>
 <p>If someone treats 70 as a quota and deletes API checks so the unit share grows, the shape looks won and the suite gets weaker. A bug where two parts meet does not show in a unit check. That is why the API share sits in the middle. The picture is not a quota you complete by chasing a number. 60, 30, 10 is still a fair picture when the UI is the smallest share and unit is the largest. Warn is for the case when the UI is 70 and unit is 10. That means the slow share got large. You do not match 70 to a company's dashboard. You say the shape, not a measured percent. No suite on this page runs enough checks to measure 70. The program prints the numbers and adds the word lesson.</p>
-<table><thead><tr><th></th><th>Unit</th><th>API</th><th>UI</th></tr></thead><tbody><tr><td>What it is</td><td>A direct method check</td><td>Request and response</td><td>A check that drives the screen</td></tr><tr><td>Syntax</td><td><code>unit 70</code></td><td><code>api 20</code></td><td><code>ui 10</code></td></tr><tr><td>When to use</td><td>Daily, many times</td><td>Two parts meet</td><td>You need the whole path</td></tr><tr><td>Speed or memory</td><td>Small and fast</td><td>The middle path</td><td>The slowest</td></tr><tr><td>Common pitfall</td><td>Calling 70 a law</td><td>Turning every meeting into UI</td><td>Missing warn when UI is 70</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Unit</th><th scope="col">API</th><th scope="col">UI</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>A direct method check</td><td>Request and response</td><td>A check that drives the screen</td></tr><tr><th scope="row">Syntax</th><td><code>unit 70</code></td><td><code>api 20</code></td><td><code>ui 10</code></td></tr><tr><th scope="row">When to use</th><td>Daily, many times</td><td>Two parts meet</td><td>You need the whole path</td></tr><tr><th scope="row">Speed or memory</th><td>Small and fast</td><td>The middle path</td><td>The slowest</td></tr><tr><th scope="row">Common pitfall</th><td>Calling 70 a law</td><td>Turning every meeting into UI</td><td>Missing warn when UI is 70</td></tr></tbody></table></div>
 <p>Pick unit as the largest share, because it is fast and it catches a bug next to the method. 70 is a lesson shape, not a law.</p>
 <p>70, 20, and 10 are lesson numbers. They are not a measured mix from a company.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>The lines below are a lesson sample. Guess the UI number. 70, 20, and 10 are lesson numbers.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>unit 70 lesson
 api 20 lesson
@@ -189,17 +199,17 @@ warn when ui 70 and unit 10</code></pre></figure>
 <p>Unit 70 is the largest. API 20 is in the middle. UI 10 is the smallest. The word <code>lesson</code> says this is a picture, not a law. 70, 20, and 10 are not a company's mix. When UI is 70 and unit is 10, the line is <code>warn</code>. The picture is upside down: the slow share is large, and the fast share is small. This is not a fine for breaking a law. It is the lesson's signal.</p>
 <p>Try it yourself. Why is the word not <code>warn</code> for unit 70, API 20, and UI 10?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>warn is for ui 70 and unit 10. In the lesson shape ui is 10 and unit is 70, so that pair is not the upside-down one. The sample says lesson on the 70, 20, 10 lines. 70, 20, and 10 are lesson numbers, not a law.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Calling 70, 20, 10 a law or a company's target.</li><li>Making UI checks the largest share. The program says <code>warn</code> on that pair.</li><li>Turning every API check into a UI check. The screen is slow.</li><li>Leaving unit at zero and trusting only the screen.</li><li>Dropping the word lesson. The number alone looks like a measurement.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Pyramid.</strong> Most checks are small and fast, fewer go through the API, and the fewest drive the UI.</li><li><strong>Lesson shape.</strong> Unit 70, API 20, UI 10, and the word lesson. This is not a law.</li><li><strong>Unit.</strong> A direct method, no screen. That is why it is the largest share in this picture.</li><li><strong>API.</strong> The middle path. Two parts meet, and the screen does not run.</li><li><strong>Warn.</strong> When UI is 70 and unit is 10, the signal is <code>warn</code>. The picture is upside down.</li></ul>
 <p>The next chapter is Quality Gates. There the merge stops when a chosen check did not pass, and not-run will not be called a pass.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why are 70, 20, and 10 not a law?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>This is a lesson shape. The idea is that unit is the largest, API is in the middle, and UI is the smallest. The number 70 was not measured from a company on this page. A team can choose another mix. The word lesson is the reminder. UI 70 and unit 10 is a warn, because the picture is upside down.</p></div></details>
 <ol start="2"><li>Why is a UI check treated as slower than a unit check?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A UI check drives the screen, so the time of a window and a click shows up. A unit check asks a method directly and does not open a screen. No browser opens on this page. You only read the idea of the count. In the lesson the UI is 10 and unit is 70.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What does the test pyramid say?</summary><div class="qa__a prose"><p>Most checks are small and fast, fewer checks go through the API, and the fewest checks drive the UI. In this lesson the picture is unit 70, api 20, ui 10, with the word lesson. This is not a law and it is not a measured mix from a company. When UI is 70 and unit is 10, the program says warn.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why is the unit share the largest?</summary><div class="qa__a prose"><p>A unit check calls one method directly. No screen opens and no server wakes up, so it is fast and can run many times a day. A bug is caught next to that method. API and UI are longer paths. The picture gives them a smaller share. 70 is a lesson number, not a team's measured percent.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Why does the API sit in the middle?</summary><div class="qa__a prose"><p>An API check looks at a request and a response. It is longer than a unit check, because two parts meet. It is shorter than the UI, because the screen's buttons do not run. That is why the lesson has api 20, between unit 70 and ui 10. Do not turn every meeting into UI. Do not hide every meeting inside only a unit check either.</p></div></details>
@@ -231,6 +241,6 @@ warn when ui 70 and unit 10</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

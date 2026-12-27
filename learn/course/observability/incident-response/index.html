@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Incident response — Observability &amp; Incident Handling" data-title-en="Incident response — Observability &amp; Incident Handling" data-desc-hi="Incident detect, mitigate, resolve, communicate hai. Impact number tab likho jab measure ho." data-desc-en="An incident is detect, mitigate, resolve, and communicate. Write an impact number only when you measured it." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="Incident response — Observability &amp; Incident Handling" data-title-en="Incident response — Observability &amp; Incident Handling" data-desc-hi="Incident detect, mitigate, resolve, communicate hai. Impact number tab likho jab measure ho." data-desc-en="An incident is detect, mitigate, resolve, and communicate. Write an impact number only when you measured it." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>Incident response — Observability &amp; Incident Handling</title>
   <meta name="description" content="Incident detect, mitigate, resolve, communicate hai. Impact number tab likho jab measure ho.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/observability/incident-response/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Incident response — Observability &amp; Incident Handling">
   <meta property="og:description" content="Incident detect, mitigate, resolve, communicate hai. Impact number tab likho jab measure ho.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/observability/incident-response/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Incident response — Observability &amp; Incident Handling">
   <meta name="twitter:description" content="Incident detect, mitigate, resolve, communicate hai. Impact number tab likho jab measure ho.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Incident response — Observability & Incident Handling","description":"Incident detect, mitigate, resolve, communicate hai. Impact number tab likho jab measure ho.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/observability/incident-response/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="observability/incident-response">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Incident response</span><span class="lang-en">Incident response</span></h1>
       <div class="lang-hi">
@@ -111,41 +121,41 @@
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=incident">incident</a> <a class="tag" href="../../../search/?tag=severity">severity</a> <a class="tag" href="../../../search/?tag=mitigate">mitigate</a> <a class="tag" href="../../../search/?tag=comms">comms</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-four-jobs">1. Four jobs</a><ol><li><a href="#hi-11-detect-and-mitigate">1.1 Detect and mitigate</a></li><li><a href="#hi-12-communicate">1.2 Communicate</a></li></ol></li><li><a href="#hi-2-severity">2. Severity</a><ol><li><a href="#hi-21-label">2.1 Label</a></li><li><a href="#hi-22-timeline">2.2 Timeline</a></li></ol></li><li><a href="#hi-3-during">3. During</a><ol><li><a href="#hi-31-one-channel">3.1 One channel</a></li><li><a href="#hi-32-mitigation-ideas">3.2 Mitigation ideas</a></li></ol></li><li><a href="#hi-4-read-the-template">4. Read the template</a><ol><li><a href="#hi-41-fields">4.1 Fields</a></li><li><a href="#hi-42-after">4.2 After</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-four-jobs">1. Four jobs</a><ol><li><a href="#hi-11-detect-and-mitigate">1.1 Detect and mitigate</a></li><li><a href="#hi-12-communicate">1.2 Communicate</a></li></ol></li><li><a href="#hi-2-severity">2. Severity</a><ol><li><a href="#hi-21-label">2.1 Label</a></li><li><a href="#hi-22-timeline">2.2 Timeline</a></li></ol></li><li><a href="#hi-3-during">3. During</a><ol><li><a href="#hi-31-one-channel">3.1 One channel</a></li><li><a href="#hi-32-mitigation-ideas">3.2 Mitigation ideas</a></li></ol></li><li><a href="#hi-4-read-the-template">4. Read the template</a><ol><li><a href="#hi-41-fields">4.1 Fields</a></li><li><a href="#hi-42-after">4.2 After</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>Incident woh waqt hota hai jab users ko service mein dikkat aati hai aur engineering team use theek karne mein lagti hai. Ismein char main kaam hote hain: detect, mitigate, resolve, aur communicate. Mitigate ka matlab hai user ko turant raahat dena, jabki poora root cause baad mein dhoonda jata hai. Yahan Ola ka koi live outage nahi hai, aur is page par Jaeger ya collector start nahi hota.</p>
 <p>Sample template mein incident ka naam <code>demo-checkout-slow</code> hai, status <code>template</code> hai, aur <code>impact</code> field yaad dilata hai ki sirf wahi likho jo aapne sach mein measure kiya ho. Yahan koi customer count, rupee loss, ya downtime minutes nahi diye gaye hain, aur <code>sev2</code> sirf runbook se match karne wala ek lesson label hai.</p>
-<h2 id="hi-1-four-jobs"><a href="#hi-1-four-jobs">1. Four jobs</a></h2>
-<h3 id="hi-11-detect-and-mitigate"><a href="#hi-11-detect-and-mitigate">1.1 Detect and mitigate</a></h3>
+<h2 id="hi-1-four-jobs"><a href="#hi-1-four-jobs" tabindex="-1">1. Four jobs</a></h2>
+<h3 id="hi-11-detect-and-mitigate"><a href="#hi-11-detect-and-mitigate" tabindex="-1">1.1 Detect and mitigate</a></h3>
 <p>Detection alert, user report, ya dashboard par anomaly se hoti hai, jabki mitigation rollback, feature flag toggle, ya traffic shift ho sakti hai. Hamara sample runbook se rollback leta hai taaki root cause dhoondte waqt users ko intezar na karna pade. Yaad rakho ki on-call ek role hai, kisi ka private phone number nahi.</p>
 <p>Resolve ka matlab hai ki mitigation stable ho chuki hai aur system normal par wapas aa gaya hai. Mitigate aur resolve alag steps hain: mitigate turant lagaya gaya bandage hai, aur resolve is baat ki confirmation hai ki bandage kaam kar raha hai. Iske baad postmortem seekhne ke liye likha jata hai, blame ke liye nahi.</p>
-<h3 id="hi-12-communicate"><a href="#hi-12-communicate">1.2 Communicate</a></h3>
+<h3 id="hi-12-communicate"><a href="#hi-12-communicate" tabindex="-1">1.2 Communicate</a></h3>
 <p>Incident ke teen common roles hain: <code>incident-lead</code>, <code>comms</code>, aur <code>operator</code>. Lead priority set karta hai, comms bina andaze lagaye status update likhta hai, aur operator runbook chalata hai. Sample mein sirf yeh roles diye gaye hain, kisi insaan ka naam nahi.</p>
 <p>Har status update mein saaf likho ki aapko kya pata hai aur kya abhi check ho raha hai. Bina measure kiye &quot;10,000 users affected&quot; mat likhna—template ka <code>impact</code> field yahi yaad dilata hai.</p>
-<h2 id="hi-2-severity"><a href="#hi-2-severity">2. Severity</a></h2>
-<h3 id="hi-21-label"><a href="#hi-21-label">2.1 Label</a></h3>
+<h2 id="hi-2-severity"><a href="#hi-2-severity" tabindex="-1">2. Severity</a></h2>
+<h3 id="hi-21-label"><a href="#hi-21-label" tabindex="-1">2.1 Label</a></h3>
 <p><code>sev2</code> shuruat ka severity label hai, aur incident ke dauran agar user impact badle to aap ise update kar sakte ho—bas badlav ko openly note karo, chupke se nahi. Kyunki sample status <code>template</code> hai, isliye yeh koi active incident nahi hai, aur spans ya notes mein secrets, phone numbers, ya customer data kabhi mat daalna.</p>
 <p>Apna severity level Ola ke trip count jaisi kisi aur company ke data se mat banao; use hamesha apne measured user impact par base karo.</p>
-<h3 id="hi-22-timeline"><a href="#hi-22-timeline">2.2 Timeline</a></h3>
+<h3 id="hi-22-timeline"><a href="#hi-22-timeline" tabindex="-1">2.2 Timeline</a></h3>
 <p>Timeline mein exact time ke saath verified facts likho—jaise alert kab aaya ya rollback kab shuru hua—kisi andaze ko fact mat banao. Kyunki yahan koi real incident nahi hua, sample mein timeline nahi di gayi hai.</p>
 <p>Hamesha clock ka timezone (jaise UTC) zaroor likho taaki alag-alag jagah ke log timestamps se confuse na hon.</p>
-<h2 id="hi-3-during"><a href="#hi-3-during">3. During</a></h2>
-<h3 id="hi-31-one-channel"><a href="#hi-31-one-channel">3.1 One channel</a></h3>
+<h2 id="hi-3-during"><a href="#hi-3-during" tabindex="-1">3. During</a></h2>
+<h3 id="hi-31-one-channel"><a href="#hi-31-one-channel" tabindex="-1">3.1 One channel</a></h3>
 <p>Poori coordination ek dedicated incident channel mein rakho, kyunki private DMs mein liye gaye faisle kho jaate hain. Sample mein channel ka naam nahi diya gaya hai kyunki woh aapka apna workspace hota hai.</p>
 <p>Incident notes mein command output chhota rakho aur kabhi bhi poora customer dump ya PII incident log mein paste mat karo.</p>
-<h3 id="hi-32-mitigation-ideas"><a href="#hi-32-mitigation-ideas">3.2 Mitigation ideas</a></h3>
+<h3 id="hi-32-mitigation-ideas"><a href="#hi-32-mitigation-ideas" tabindex="-1">3.2 Mitigation ideas</a></h3>
 <p>Agar pehle se feature flag maujood ho, to use band karna sabse kam risk wali mitigation hoti hai; warna rollback kiya jata hai ya dusra region hone par traffic shift karte hain. Is sample mein koi dusra region nahi hai, isliye rollback likha gaya hai.</p>
 <p>Mitigation apply karte hi turant <code>resolve</code> mat likho; pehle kuch minute dashboards aur logs watch karo taaki confirm ho jaye ki sab stable hai.</p>
-<h2 id="hi-4-read-the-template"><a href="#hi-4-read-the-template">4. Read the template</a></h2>
-<h3 id="hi-41-fields"><a href="#hi-41-fields">4.1 Fields</a></h3>
+<h2 id="hi-4-read-the-template"><a href="#hi-4-read-the-template" tabindex="-1">4. Read the template</a></h2>
+<h3 id="hi-41-fields"><a href="#hi-41-fields" tabindex="-1">4.1 Fields</a></h3>
 <p>JSON template mein <code>name</code>, <code>severity</code>, <code>status: &quot;template&quot;</code>, <code>impact</code> instruction, aur teen <code>roles</code> diye gaye hain. Example output confirm karta hai ki yeh active incident nahi hai aur koi impact ya rupee loss measure nahi hua.</p>
 <p><code>demo-checkout-slow</code> ko ek placeholder samjho, Ola ki slow trip ya asli incident nahi—jab aapka asli incident ho tab apna naam daalein.</p>
-<h3 id="hi-42-after"><a href="#hi-42-after">4.2 After</a></h3>
+<h3 id="hi-42-after"><a href="#hi-42-after" tabindex="-1">4.2 After</a></h3>
 <p>Incident close hone ke baad blameless postmortem likha jata hai, aur isliye template mein <code>impact</code> field tab tak khali chhoda jata hai jab tak aap numbers verify na kar lein.</p>
 <p>Incident ke baad on-call engineer ko rest dena bhi zaroori hai; agli hi subah unpar naya project mat daal dena.</p>
-<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config">5. Commands aur config</a></h2>
+<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config" tabindex="-1">5. Commands aur config</a></h2>
 <p>Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.</p>
-<h3 id="hi-51-file"><a href="#hi-51-file">5.1 File</a></h3>
+<h3 id="hi-51-file"><a href="#hi-51-file" tabindex="-1">5.1 File</a></h3>
 <p>Yeh incident template asli shape hai. Koi trace count, outage cost, ya private phone number yahan nahi hai. Yeh site Jaeger ya collector start nahi karti.</p>
 <figure class="code"><figcaption><span>incident.json</span><span class="code__lang">JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
   &quot;name&quot;: &quot;demo-checkout-slow&quot;,
@@ -159,9 +169,9 @@
 severity sev2 lesson label
 impact not measured
 not an active incident</code></pre></figure>
-<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></h3>
+<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho" tabindex="-1">5.2 Aap agla kya type karte ho</a></h3>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -173,9 +183,9 @@ not an active incident</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Mitigate first. Find the root cause after the user is safe." aria-label="Play: Mitigate first. Find the root cause after the user is safe.">🔊</button><span class="speak__say">Mitigate first. Find the root cause after the user is safe.</span><span class="speak__gloss">Pehle mitigate. Root cause tab jab user safe ho.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Write an impact number only after you measure it." aria-label="Play: Write an impact number only after you measure it.">🔊</button><span class="speak__say">Write an impact number only after you measure it.</span><span class="speak__gloss">Impact ka number tab likho jab measure kar lo.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="sev2 here is a label, not a customer count." aria-label="Play: sev2 here is a label, not a customer count.">🔊</button><span class="speak__say">sev2 here is a label, not a customer count.</span><span class="speak__gloss">sev2 yahan label hai, customer count nahi.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This template is not an active incident." aria-label="Play: This template is not an active incident.">🔊</button><span class="speak__say">This template is not an active incident.</span><span class="speak__gloss">Yeh template active incident nahi hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Keep one incident channel, not a private DM." aria-label="Play: Keep one incident channel, not a private DM.">🔊</button><span class="speak__say">Keep one incident channel, not a private DM.</span><span class="speak__gloss">Ek incident channel rakho, private DM nahi.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This is not a live Ola outage." aria-label="Play: This is not a live Ola outage.">🔊</button><span class="speak__say">This is not a live Ola outage.</span><span class="speak__gloss">Yeh Ola ka live outage nahi hai.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Four jobs.</strong> Detect alert, user report, ya dashboard se hota hai. Mitigate rollback, feature flag, ya traffic shift ho sakta hai. Sample rollback runbook se aata hai. Root cause dhoondte hue user ko wait mat karao. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>2. Severity.</strong> sev2 shuruat ka label hai. Incident ke dauran use badal sakte ho agar impact badle. Badlav likho, chupke se mat badlo. Sample status template hai, active incident nahi. Secret, phone number, ya customer body span mein mat daalna.</li><li><strong>3. During.</strong> Ek incident channel rakho. Private DM se faisla kho jaata hai. Sample channel name nahi deta. Aapka workspace hai. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.</li><li><strong>4. Read the template.</strong> JSON name, severity, status template, impact instruction, aur teen roles. Example output kehta hai not an active incident, impact not measured. Koi rupee nahi.</li><li><strong>5. Edge.</strong> Flag sabse kam nuksan ho sakta hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Mitigate aur resolve?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Mitigate jaldi raahat. Resolve confirm ki kaafi hai.</p>
 <ol><li>Root cause baad mein.</li><li>User wait na kare.</li><li>Rollback ek mitigate hai.</li></ol>
@@ -200,9 +210,9 @@ not an active incident</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Faisla kho jaata hai.</p>
 <ol><li>Ek channel.</li><li>PII mat paste karo.</li><li>Chhota output.</li></ol>
 <p><strong>Edges:</strong> Customer dump nahi.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Paper pe incident template likho: name demo-login-slow, severity sev3, status template, impact write what you measured. Teen roles likho. Koi user count ya rupee mat likhna. Ek line likho mitigate pehle, root cause baad.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Incident ke char kaam?</summary><div class="qa__a prose"><p>Detect, mitigate, resolve, communicate. Mitigate user ko jaldi raahat deta hai. Root cause baad mein.</p>
 <p>Ola ka live outage nahi hai. Template hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Impact number kab likhein?</summary><div class="qa__a prose"><p>Jab measure kar lo. Template kehta hai write what you measured. 10000 users ya rupee loss invent mat karo.</p>
@@ -226,40 +236,40 @@ not an active incident</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=incident">incident</a> <a class="tag" href="../../../search/?tag=severity">severity</a> <a class="tag" href="../../../search/?tag=mitigate">mitigate</a> <a class="tag" href="../../../search/?tag=comms">comms</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-four-jobs">1. Four jobs</a><ol><li><a href="#en-11-detect-and-mitigate">1.1 Detect and mitigate</a></li><li><a href="#en-12-communicate">1.2 Communicate</a></li></ol></li><li><a href="#en-2-severity">2. Severity</a><ol><li><a href="#en-21-label">2.1 Label</a></li><li><a href="#en-22-timeline">2.2 Timeline</a></li></ol></li><li><a href="#en-3-during">3. During</a><ol><li><a href="#en-31-one-channel">3.1 One channel</a></li><li><a href="#en-32-mitigation-ideas">3.2 Mitigation ideas</a></li></ol></li><li><a href="#en-4-read-the-template">4. Read the template</a><ol><li><a href="#en-41-fields">4.1 Fields</a></li><li><a href="#en-42-after">4.2 After</a></li></ol></li><li><a href="#en-5-commands-and-config">5. Commands and config</a><ol><li><a href="#en-51-the-file">5.1 The file</a></li><li><a href="#en-52-what-you-type-next">5.2 What you type next</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>An incident is any period when a service degrades for users and the engineering team steps in to restore it. Incident response revolves around four core jobs: detect, mitigate, resolve, and communicate. Mitigating means giving users quick relief right away, while investigating the full root cause comes later. This chapter uses static templates rather than a live Ola outage, and neither Jaeger nor a collector runs on this page.</p>
 <p>In our sample template, the incident name is <code>demo-checkout-slow</code>, the status is <code>template</code>, and the <code>impact</code> field reminds you to write only what you actually measured. No customer count, rupee loss, or downtime duration is included here, and <code>sev2</code> is simply a lesson label matching the runbook.</p>
-<h2 id="en-1-four-jobs"><a href="#en-1-four-jobs">1. Four jobs</a></h2>
-<h3 id="en-11-detect-and-mitigate"><a href="#en-11-detect-and-mitigate">1.1 Detect and mitigate</a></h3>
+<h2 id="en-1-four-jobs"><a href="#en-1-four-jobs" tabindex="-1">1. Four jobs</a></h2>
+<h3 id="en-11-detect-and-mitigate"><a href="#en-11-detect-and-mitigate" tabindex="-1">1.1 Detect and mitigate</a></h3>
 <p>Detection starts from an alert, a user report, or a dashboard anomaly, whereas mitigation can be a rollback, a feature flag toggle, or a traffic shift. Our sample uses a rollback from the runbook so users are not left waiting while engineers hunt for the root cause. Remember that on-call is a rotating role rather than a specific person's private phone number.</p>
 <p>Resolution means the mitigation is holding steady and the system has returned to normal. Mitigation and resolution are distinct steps: mitigation is the immediate bandage, while resolution confirms that the bandage is working. Afterward, a postmortem captures lessons without blame, and you should never invent an impact number.</p>
-<h3 id="en-12-communicate"><a href="#en-12-communicate">1.2 Communicate</a></h3>
+<h3 id="en-12-communicate"><a href="#en-12-communicate" tabindex="-1">1.2 Communicate</a></h3>
 <p>Typical incident roles include <code>incident-lead</code>, <code>comms</code>, and <code>operator</code>: the lead sets priorities, comms writes status updates without guessing numbers, and the operator executes the runbook. Our sample lists those three role names rather than real people, and every value remains an illustrative example rather than a live outage.</p>
 <p>In every status update, state clearly what you know and what you do not know yet. Never write &quot;10,000 users affected&quot; until you have measured it—which is exactly what the template's <code>impact</code> instruction reinforces.</p>
-<h2 id="en-2-severity"><a href="#en-2-severity">2. Severity</a></h2>
-<h3 id="en-21-label"><a href="#en-21-label">2.1 Label</a></h3>
+<h2 id="en-2-severity"><a href="#en-2-severity" tabindex="-1">2. Severity</a></h2>
+<h3 id="en-21-label"><a href="#en-21-label" tabindex="-1">2.1 Label</a></h3>
 <p><code>sev2</code> serves as the starting severity label, and you can upgrade or downgrade it during the incident if user impact changes—just document the change openly rather than altering it silently. Because the sample status is <code>template</code>, it does not represent an active incident, and you should never put secrets, phone numbers, or customer payloads into spans or incident notes.</p>
 <p>Do not derive severity from another company's metrics like Ola trip counts; base your severity on your own measured user impact.</p>
-<h3 id="en-22-timeline"><a href="#en-22-timeline">2.2 Timeline</a></h3>
+<h3 id="en-22-timeline"><a href="#en-22-timeline" tabindex="-1">2.2 Timeline</a></h3>
 <p>In an incident timeline, record timestamps alongside verified facts—such as when the alert fired or when the rollback started—without turning guesses into facts. Because no real incident occurred here, the sample omits a timeline, which you will fill in during your own run.</p>
 <p>Always include the timezone (such as UTC for consistency) so engineers across locations do not misread log timestamps.</p>
-<h2 id="en-3-during"><a href="#en-3-during">3. During</a></h2>
-<h3 id="en-31-one-channel"><a href="#en-31-one-channel">3.1 One channel</a></h3>
+<h2 id="en-3-during"><a href="#en-3-during" tabindex="-1">3. During</a></h2>
+<h3 id="en-31-one-channel"><a href="#en-31-one-channel" tabindex="-1">3.1 One channel</a></h3>
 <p>Keep all incident coordination in a single dedicated incident channel, because decisions made in private DMs get lost and confuse responders. The sample omits a channel name since that belongs to your team's workspace.</p>
 <p>Keep pasted command output brief in your incident notes, and never dump full customer records or PII into the incident log.</p>
-<h3 id="en-32-mitigation-ideas"><a href="#en-32-mitigation-ideas">3.2 Mitigation ideas</a></h3>
+<h3 id="en-32-mitigation-ideas"><a href="#en-32-mitigation-ideas" tabindex="-1">3.2 Mitigation ideas</a></h3>
 <p>Toggling an existing feature flag is often the lowest-risk mitigation, whereas a rollback works when no flag exists and a traffic shift helps when you have a healthy secondary region. Since this sample has no secondary region, it uses a rollback.</p>
 <p>Do not mark an incident as resolved the second you apply a mitigation; keep watching your dashboards and logs for several minutes to confirm stability before closing.</p>
-<h2 id="en-4-read-the-template"><a href="#en-4-read-the-template">4. Read the template</a></h2>
-<h3 id="en-41-fields"><a href="#en-41-fields">4.1 Fields</a></h3>
+<h2 id="en-4-read-the-template"><a href="#en-4-read-the-template" tabindex="-1">4. Read the template</a></h2>
+<h3 id="en-41-fields"><a href="#en-41-fields" tabindex="-1">4.1 Fields</a></h3>
 <p>The JSON template defines <code>name</code>, <code>severity</code>, <code>status: &quot;template&quot;</code>, an <code>impact</code> reminder, and the three <code>roles</code>. The example output confirms this is not an active incident and that no impact or rupee loss was measured.</p>
 <p>Treat <code>demo-checkout-slow</code> purely as a placeholder rather than a real incident or a slow Ola trip, and substitute your own incident name when an actual event occurs.</p>
-<h3 id="en-42-after"><a href="#en-42-after">4.2 After</a></h3>
+<h3 id="en-42-after"><a href="#en-42-after" tabindex="-1">4.2 After</a></h3>
 <p>Once the incident is closed, the team writes a blameless postmortem—which is why the template leaves <code>impact</code> empty until you have verified numbers.</p>
 <p>Just as importantly, give the on-call engineer time to rest after a stressful page instead of piling new project work onto them the next morning.</p>
-<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config">5. Commands and config</a></h2>
+<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config" tabindex="-1">5. Commands and config</a></h2>
 <p>These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.</p>
-<h3 id="en-51-the-file"><a href="#en-51-the-file">5.1 The file</a></h3>
+<h3 id="en-51-the-file"><a href="#en-51-the-file" tabindex="-1">5.1 The file</a></h3>
 <p>This incident template is a real shape. There is no trace count, outage cost, or private phone number here. This site does not start Jaeger or a collector.</p>
 <figure class="code"><figcaption><span>incident.json</span><span class="code__lang">JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
   &quot;name&quot;: &quot;demo-checkout-slow&quot;,
@@ -273,9 +283,9 @@ not an active incident</code></pre></figure>
 severity sev2 lesson label
 impact not measured
 not an active incident</code></pre></figure>
-<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next">5.2 What you type next</a></h3>
+<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next" tabindex="-1">5.2 What you type next</a></h3>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -287,9 +297,9 @@ not an active incident</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Mitigate first. Find the root cause after the user is safe." aria-label="Play: Mitigate first. Find the root cause after the user is safe.">🔊</button><span class="speak__say">Mitigate first. Find the root cause after the user is safe.</span><span class="speak__gloss">Use this at the start of an incident.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Write an impact number only after you measure it." aria-label="Play: Write an impact number only after you measure it.">🔊</button><span class="speak__say">Write an impact number only after you measure it.</span><span class="speak__gloss">Use this in status updates.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="sev2 here is a label, not a customer count." aria-label="Play: sev2 here is a label, not a customer count.">🔊</button><span class="speak__say">sev2 here is a label, not a customer count.</span><span class="speak__gloss">Use this about severity.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This template is not an active incident." aria-label="Play: This template is not an active incident.">🔊</button><span class="speak__say">This template is not an active incident.</span><span class="speak__gloss">Use this about the sample.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Keep one incident channel, not a private DM." aria-label="Play: Keep one incident channel, not a private DM.">🔊</button><span class="speak__say">Keep one incident channel, not a private DM.</span><span class="speak__gloss">Use this about comms.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This is not a live Ola outage." aria-label="Play: This is not a live Ola outage.">🔊</button><span class="speak__say">This is not a live Ola outage.</span><span class="speak__gloss">Use this about the company box.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Four jobs.</strong> Detect comes from an alert, a user report, or a dashboard. Mitigate can be a rollback, a feature flag, or a traffic shift. The sample rollback comes from the runbook. Do not make the user wait while you hunt the root cause. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>2. Severity.</strong> sev2 is the starting label. During the incident you can change it if impact changes. Write the change. Do not change it quietly. The sample status is template, not an active incident. Do not put a secret, a phone number, or a customer body in a span.</li><li><strong>3. During.</strong> Keep one incident channel. A decision gets lost in a private DM. The sample does not give a channel name. That is your workspace. On-call is a role, not a person's private number.</li><li><strong>4. Read the template.</strong> The JSON has a name, a severity, status template, an impact instruction, and three roles. The example output says it is not an active incident and impact was not measured. There are no rupees.</li><li><strong>5. Edge.</strong> A flag can be the lowest harm.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>What is the difference between mitigate and resolve?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Mitigate is quick relief. Resolve is confirmation that it is enough.</p>
 <ol><li>Root cause comes later.</li><li>The user should not wait.</li><li>Rollback is one mitigation.</li></ol>
@@ -314,9 +324,9 @@ not an active incident</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The decision gets lost.</p>
 <ol><li>One channel.</li><li>Do not paste PII.</li><li>Keep output short.</li></ol>
 <p><strong>Edges:</strong> No customer dump.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>On paper, write an incident template: name demo-login-slow, severity sev3, status template, impact write what you measured. Write the three roles. Do not write a user count or a rupee amount. Write one line that mitigation comes first and root cause later.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What are the four jobs in an incident?</summary><div class="qa__a prose"><p>Detect, mitigate, resolve, and communicate. Mitigate gives the user quick relief. The root cause comes later.</p>
 <p>This is not a live Ola outage. It is a template.</p></div></details>
 <details class="note qa" id="en-q2"><summary>When do you write an impact number?</summary><div class="qa__a prose"><p>When you have measured it. The template says write what you measured. Do not invent 10000 users or a rupee loss.</p>
@@ -347,6 +357,6 @@ not an active incident</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

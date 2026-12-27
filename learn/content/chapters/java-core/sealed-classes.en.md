@@ -15,7 +15,7 @@ With a normal Java interface, any class in any package can implement it tomorrow
 
 A **`sealed`** class or interface uses a `permits` clause to declare the exact list of subtypes allowed to extend or implement it.
 
-Every permitted subtype must explicitly choose one of three modifiers: `final` (no further subclassing, which `record` gets automatically), `sealed` (continues the closed list), or `non-sealed` (reopens that branch). Because the hierarchy is closed and known at compile time, pattern-matching `switch` expressions (`case Student s -> s.name()`) over a sealed type need **no `default` branch**, and they test and bind the typed variable without manual casts.
+Every permitted subtype must explicitly choose one of three modifiers: `final` (no further subclassing, which `record` and plain `enum` without constant-specific class bodies get automatically), `sealed` (continues the closed list), or `non-sealed` (reopens that branch). Because the hierarchy is closed and known at compile time, pattern-matching `switch` expressions (`case Student s -> s.name()`, finalized in **Java 21** after previews in 17–20) over a sealed type need **no `default` branch**, and they test and bind the typed variable without manual casts.
 
 ## How it works
 
@@ -27,7 +27,7 @@ record Student(String name) implements Pass {} // implicitly final
 record Staff(String desk) implements Pass {}   // implicitly final
 ```
 
-If some unrelated class `Guest` tries to write `implements Pass`, `javac` rejects it immediately because `Guest` isn't in the `permits` list. Notice also why permitted classes must declare `final`, `sealed`, or `non-sealed`: without that rule, someone could subclass a permitted class and sneak a new unpermitted type into the hierarchy through the back door. Records are already `final` by definition, so they satisfy the rule automatically.
+If some unrelated class `Guest` tries to write `implements Pass`, `javac` rejects it immediately because `Guest` isn't in the `permits` list. Notice also why permitted classes must declare `final`, `sealed`, or `non-sealed`: without that rule, someone could subclass a permitted class and sneak a new unpermitted type into the hierarchy through the back door. Records and plain `enum`s are already `final` by definition, so they satisfy the rule automatically. Note that `sealed` types were finalized in **Java 17**, while exhaustive pattern-matching `switch` over sealed hierarchies was finalized in **Java 21** (preview in 17–20).
 
 ### How `javac` checks exhaustive pattern switches
 
@@ -113,7 +113,7 @@ What do `label(new Student("Meera"))` and `label(new Staff("gate"))` print?
 
 ## Common mistakes
 
-- Forgetting `final`, `sealed`, or `non-sealed` on a regular permitted class—only `record` types are implicitly `final`.
+- Forgetting `final`, `sealed`, or `non-sealed` on a regular permitted class—only `record` types and plain `enum`s (without constant-specific class bodies) are implicitly `final`.
 - Adding a `default` branch to a `switch` over a sealed type, which hides missing cases if you add a new permitted subtype later.
 - Trying to implement a `sealed` interface from an unlisted class that is not named in `permits`.
 - Writing manual casts inside a pattern arm when `case Student s` has already bound `s` as a `Student`.
@@ -121,7 +121,7 @@ What do `label(new Student("Meera"))` and `label(new Staff("gate"))` print?
 ## Summary
 
 - `sealed` + `permits` restricts inheritance to an explicit list of subtypes.
-- Permitted subtypes must be `final`, `sealed`, or `non-sealed` (records are implicitly `final`).
+- Permitted subtypes must be `final`, `sealed`, or `non-sealed` (records and plain enums are implicitly `final`).
 - Exhaustive `switch` expressions over sealed types require no `default` branch.
 - Pattern arms (`case Student s -> ...`) test the type, bind the variable, and prevent fall-through.
 - Adding a new permitted subtype produces compile errors in every switch until handled.
@@ -157,7 +157,7 @@ Because `Pass` is sealed, the compiler knows `Student` and `Staff` are the only 
 :::qa
 What are the three allowed modifiers on a permitted subtype?
 ---
-`final` (no further subclasses; implicit for `record`), `sealed` (with its own `permits` list), or `non-sealed` (reopens that branch for arbitrary subclassing).
+`final` (no further subclasses; implicit for `record` and plain `enum`), `sealed` (with its own `permits` list), or `non-sealed` (reopens that branch for arbitrary subclassing).
 :::
 
 :::qa
@@ -166,7 +166,7 @@ What does case Student student -> ... do?
 It matches when the runtime object is a `Student` and binds the typed variable `student` within that arm's scope, eliminating manual casts and fall-through.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "A `sealed` class or interface (Java 17) restricts inheritance using `permits`, and every permitted subtype must be `final`, `sealed`, or `non-sealed` (records and enums are implicitly final)."
 - "Exhaustive pattern matching over `sealed` hierarchies in `switch` expressions without a `default` branch became final in Java 21."

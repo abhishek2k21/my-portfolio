@@ -113,7 +113,7 @@ record Staff(String desk) implements Pass {}
 
 ## Common mistakes
 
-- Regular permitted class par `final`, `sealed`, ya `non-sealed` likhna bhool jaana—sirf `record` types apne aap `final` hote hain.
+- Regular permitted class par `final`, `sealed`, ya `non-sealed` likhna bhool jaana—sirf `record` types aur plain `enum`s (bina constant-specific class body ke) apne aap `final` hote hain.
 - Sealed type ke `switch` mein `default` branch daal dena, jisse baad mein naya subtype jodne par missing cases chhup jaate hain.
 - `permits` list mein shamil na hone wali class se `sealed` interface implement karne ki koshish karna.
 - Pattern arm ke andar manual cast karna, jabki `case Student s` ne pehle hi `s` ko `Student` ke roop mein bind kar diya hai.
@@ -121,7 +121,7 @@ record Staff(String desk) implements Pass {}
 ## Summary
 
 - `sealed` + `permits` inheritance ko subtypes ki ek explicit list tak seemit rakhta hai.
-- Permitted subtypes ka `final`, `sealed`, ya `non-sealed` hona zaroori hai (records implicitly `final` hote hain).
+- Permitted subtypes ka `final`, `sealed`, ya `non-sealed` hona zaroori hai (records aur plain enums implicitly `final` hote hain).
 - Sealed types par exhaustive `switch` expressions ko `default` branch ki zaroorat nahi hoti.
 - Pattern arms (`case Student s -> ...`) type test karte hain, variable bind karte hain, aur fall-through rokte hain.
 - Naya permitted subtype jodne par har switch mein compile error aata hai jab tak handle na kiya jaaye.
@@ -157,7 +157,7 @@ Kyunki `Pass` sealed hai, compiler jaanta hai ki `Student` aur `Staff` hi ekmatr
 :::qa
 Permitted subtype par kaun se teen modifiers allowed hain?
 ---
-`final` (aage koi subclasses nahi; `record` ke liye implicit), `sealed` (apni `permits` list ke saath), ya `non-sealed` (arbitrary subclassing ke liye us branch ko reopen karta hai).
+`final` (aage koi subclasses nahi; `record` aur plain `enum` ke liye implicit), `sealed` (apni `permits` list ke saath), ya `non-sealed` (arbitrary subclassing ke liye us branch ko reopen karta hai).
 :::
 
 :::qa

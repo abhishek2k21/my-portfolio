@@ -11,11 +11,11 @@ template: concept
 
 Suppose your program needs to track two students—Meera and Rahul—each with a name and a mark. If you only use local variables like `name` and `marks`, you cannot store both students at once without creating `name1`, `marks1`, `name2`, `marks2`, and so on. That falls apart the moment you have 50 students or an `Order` with ten attributes.
 
-A **class** solves this by letting you design one blueprint for a `Student`, and then stamp out as many independent **objects** as you need with `new`. Once you picture what lives on the stack (the reference variable) versus what lives on the heap (the object's fields), aliasing bugs and `NullPointerException`s make complete sense.
+A **class** solves this by letting you design one blueprint for a `Student`, and then stamp out as many independent **objects** as you need with `new`. Once you picture the simple mental model of what lives on the stack (the local reference variable) versus what lives on the heap (the object's fields), aliasing bugs and `NullPointerException`s make complete sense.
 
 ## Definition
 
-A **class** is a blueprint that declares **fields** (the data an entity holds) and **methods** (the actions it can perform). An **object** is a concrete instance of that class created in heap memory using `new`.
+A **class** is a blueprint that declares **fields** (the data an entity holds) and **methods** (the actions it can perform). An **object** is a concrete instance of that class created with `new` (conceptually in heap memory).
 
 Every time `new Student()` runs, Java allocates a fresh block of memory with its own separate copy of the fields—and any field you do not assign immediately starts at Java's type default (`0` for numbers, `false` for `boolean`, `null` for object references like `String`).
 
@@ -25,7 +25,9 @@ Every time `new Student()` runs, Java allocates a fresh block of memory with its
 
 When you write `Student meera = new Student();`, two things happen:
 1. `new Student()` allocates an object on the **heap** with its own `name` (`null`) and `marks` (`0`) slots.
-2. `Student meera` creates a reference variable on the **stack** that stores the memory address of that heap object.
+2. `Student meera` creates a local reference variable, conceptually on the **stack**, that refers to that heap object.
+
+This stack/heap picture is a conceptual model, not an absolute law. The JIT compiler may use escape analysis to scalar-replace an object that never leaves a method, so no heap allocation happens at all. References are not always on the stack either: they can sit in CPU registers, or inside heap objects as fields.
 
 Now watch what happens if you write `Student rahul = meera;`. There is no `new` keyword here, so **no second object is created**. Java simply copies the address from `meera` into `rahul`, meaning both variables point to the exact same `Student` on the heap. Change `rahul.marks` and `meera.marks` changes too! To get an independent student, you must call `new Student()` a second time.
 
@@ -163,10 +165,10 @@ Suppose you write `Student a = new Student(); a.name = "Meera"; Student b = a; b
 
 ## Summary
 
-- A class is the blueprint declaring fields and methods, while `new` allocates an independent object instance on the heap.
+- A class is the blueprint declaring fields and methods, while `new` creates an independent object instance (conceptually on the heap).
 - Calling `new` twice creates two separate objects, whereas `Student b = a;` only copies the reference to the same object.
 - Unassigned fields automatically start at `0` for numbers, `false` for `boolean`, and `null` for object references.
-- Fields live on the heap as long as the object exists, whereas local variables and parameters live on the stack for a single method call.
+- In the conceptual model, fields live with the object on the heap, while local variables and parameters live in a stack frame for one call (the JIT may optimize this).
 - Instance methods operate on the object before the dot, which is why `static main` needs an instance before calling them.
 
 ## Practice
@@ -182,7 +184,7 @@ With `new Student()`, `b.marks` prints `0` (the default for `int`) because `b` i
 :::qa
 What is the difference between a class and an object?
 ---
-A class is the blueprint or template that defines what fields and methods an entity has. An object is a concrete instance of that class allocated in heap memory with `new`, holding its own actual field values.
+A class is the blueprint or template that defines what fields and methods an entity has. An object is a concrete instance of that class created with `new`, conceptually in heap memory, holding its own actual field values.
 :::
 
 :::qa
@@ -194,7 +196,7 @@ Numeric fields default to `0` (or `0.0` for floating-point), `boolean` fields de
 :::qa
 What is the difference between a field and a local variable?
 ---
-A field is declared inside a class, lives on the heap with the object, and receives a default value automatically. A local variable is declared inside a method, lives on the stack only for that method call, and must be initialized before being read.
+A field is declared inside a class, lives as long as its object (conceptually on the heap), and receives a default value automatically. A local variable is declared inside a method, lives only for that method call (conceptually in its stack frame), and must be initialized before being read. The JIT may optimize where these actually live.
 :::
 
 :::qa
@@ -203,8 +205,8 @@ Why can't main call an instance method directly without an object?
 Because `main` is `static`, meaning it belongs to the class itself rather than any specific object instance. Instance methods need a target object's fields to read or modify, so you must create an object with `new` first and call `obj.method()`.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
-- "A class is a type blueprint defining fields and behavior, while each `new` call allocates an independent object instance on the heap."
+- "A class is a type blueprint defining fields and behavior, while each `new` call creates an independent object instance, conceptually on the heap, though JIT escape analysis can avoid the allocation."
 - "Multiple reference variables can alias the same heap object, so mutating through one reference is visible through the other."
 - "Calling a method or reading a field on a `null` reference throws `NullPointerException` at runtime."

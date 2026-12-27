@@ -41,7 +41,7 @@ if (payload instanceof String name && !name.isBlank()) {
 }
 ```
 
-Dhyan do yahan `&&` chalta hai par `||` nahi chalega: `&&` mein right side tabhi chalta hai jab `payload instanceof String name` `true` ho, yani `name` pakka bound hai. `||` mein right side `false` hone par chalta, jahan `name` bana hi nahi hota!
+Dhyan do yahan `&&` kyun chalta hai: right side tabhi chalta hai jab `payload instanceof String name` `true` ho, yani `name` pakka bound hai. `||` ka rule iska ulta hai: uska right side tabhi chalta hai jab left side `false` ho. Isliye `payload instanceof String name || name.isBlank()` compile nahi hota (`cannot find symbol`), kyunki left `false` matlab match fail hua. Lekin `!(payload instanceof String name) || name.isBlank()` bilkul legal hai, kyunki yahan left `false` matlab match pass hua. Binding wahin scope mein hai jahan compiler prove kar sake ki pattern match hua—`||` banned nahi hai, bas use negated form chahiye.
 
 ### Flow scoping aur `else` mein `name` kyun nahi milta
 

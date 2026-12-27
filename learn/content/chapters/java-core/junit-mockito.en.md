@@ -32,10 +32,10 @@ For exception checks, you must pass an `Executable` lambda: `assertThrows(Illega
 
 ### Tracing Mockito's `@Mock`, strict stubs, `verify`, and `spy`
 
-Annotating a field with `@Mock Mailer mailer;` is only half the setup—on its own, `@Mock` is just a marker, so `mailer` stays `null` and throws `NullPointerException`. Putting `@ExtendWith(MockitoExtension.class)` on the test class initializes every `@Mock` before each `@Test` **and** turns on **strict stubbing** by default: if you stub a method that the test never calls (or call it with different arguments), Mockito fails the test with `UnnecessaryStubbingException` so dead or mismatched stubs never hide bugs.
+Annotating a field with `@Mock Mailer mailer;` is only half the setup—on its own, `@Mock` is just a marker, so `mailer` stays `null` and throws `NullPointerException`. Putting `@ExtendWith(MockitoExtension.class)` on the test class initializes every `@Mock` before each `@Test` **and** turns on **strict stubbing** by default: if you stub a method that the test never calls, Mockito fails with `UnnecessaryStubbingException`, and if you call a stubbed method with different arguments than configured, it fails with `PotentialStubbingProblem` so dead or mismatched stubs never hide bugs.
 
 Once your test doubles are ready, choose the right tool:
-- **Stubbing with `when(...).thenReturn(...)`:** For `@Mock` methods that return a value, like `when(mailer.fee()).thenReturn(40)`, you program the answer in advance. Unstubbed methods return the type's default (`0`, `false`, or `null`).
+- **Stubbing with `when(...).thenReturn(...)`:** For `@Mock` methods that return a value, like `when(mailer.fee()).thenReturn(40)`, you program the answer in advance. Unstubbed methods return smart defaults (`0` for numbers, `false` for `boolean`, empty collections for `List`/`Set`/`Map`, `Optional.empty()` for `Optional`, and `null` for other object types).
 - **Verifying with `verify(...)`:** You cannot write `when(mailer.send("Meera"))` because `send` returns `void`. Instead, execute the call in **Act** and run `verify(mailer).send("Meera")` in **Assert**.
 - **Partial mocking with `Mockito.spy(...)`:** Whereas a `@Mock` fakes every method, a **`spy`** wraps a real object so real methods execute unless explicitly overridden. When stubbing a spy, prefer **`doReturn(10).when(spy).baseFee()`** over `when(spy.baseFee()).thenReturn(10)`—with `when(spy.baseFee())`, Java calls the *real* `spy.baseFee()` first (which can trigger real side effects or throw an exception) before Mockito intercepts it, whereas `doReturn(...).when(spy)` stubs the method safely without executing real code.
 
@@ -225,10 +225,10 @@ A `@Mock` fakes every method, whereas `Mockito.spy` wraps a real instance so uns
 :::qa
 What happens if you call an unstubbed method on a Mockito mock?
 ---
-Mockito returns the type's default value (`0` for `int`, `false` for `boolean`, `null` for objects). If a test unexpectedly sees `0`, check whether you forgot a `when(...).thenReturn(...)` stub.
+Mockito returns smart defaults: `0` for numbers, `false` for `boolean`, empty collections (`[]`, `{}`) for `List`/`Set`/`Map`, `Optional.empty()` for `Optional`, and `null` for other object types. If a test unexpectedly sees a default value, check whether you forgot a `when(...).thenReturn(...)` stub.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Structure unit tests with AAA (*Arrange, Act, Assert*): JUnit 5 runs `@Test` assertions while Mockito stubs external collaborators (`when(...).thenReturn(...)`) and verifies interactions."
 - "`assertThrows(Ex.class, () -> service.call())` requires a lambda (`Executable`) so JUnit invokes and catches the failure—passing `service.call()` directly fails to compile (or runs too early)."

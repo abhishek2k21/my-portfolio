@@ -18,7 +18,7 @@ Virtual threads solve that bottleneck: they let you write simple, readable block
 
 A **virtual thread** (finalized in **Java 21**) is a lightweight `Thread` scheduled by the JVM rather than the operating system, mounted onto a small pool of OS **carrier threads**.
 
-You launch one with `Thread.startVirtualThread(runnable)` and wait for it to finish with `worker.join()`. Whenever a virtual thread hits a blocking operation like `Thread.sleep` or network/DB I/O, the JVM **unmounts** it from its carrier thread so another virtual thread can immediately use that carrier. Because of that, virtual threads scale **waiting/I/O concurrency**, not CPU-bound math loops.
+You launch one with `Thread.startVirtualThread(runnable)` and wait for it to finish with `worker.join()`. Whenever a virtual thread hits a JDK-managed blocking operation like `Thread.sleep`, `ReentrantLock`, or socket I/O, the JVM **unmounts** it from its carrier thread so another virtual thread can immediately use that carrier (note that some file I/O or native calls can still block/pin a carrier). Because of that, virtual threads scale **waiting/I/O concurrency**, not CPU-bound math loops.
 
 ## How it works
 
@@ -37,7 +37,7 @@ worker.join(); // main pauses here until worker finishes
 2. While `worker` runs Java code, it sits on one OS carrier thread. The moment it blocks on `Thread.sleep(...)`, a socket read, or `join()`, the JVM parks `worker`'s stack in the heap and frees the carrier thread for another virtual thread.
 3. Once the I/O finishes, the JVM remounts `worker` onto an available carrier thread and resumes right where it left off.
 
-Always call `worker.join()` (or use a structured scope/executor) before reading results or exiting `main`. Virtual threads are daemon threads by default, so if `main` finishes first, the JVM shuts down immediately without waiting for `worker` to complete. Also, never rely on `System.out.println` inside multiple virtual threads for ordering—lines can interleave in any order unless `main` prints after `join()`.
+Always call `worker.join()` (or use a structured scope/executor) before reading results or exiting `main`. Virtual threads are daemon threads by default, so if `main` finishes first, the JVM shuts down immediately without waiting for `worker` to complete. Also, never rely on `System.out.println` inside multiple virtual threads for ordering—each `println` is synchronized internally so characters do not interleave mid-line, yet lines can still appear in any order unless `main` prints after `join()`.
 
 ### Carrier thread pinning (`synchronized` in Java 21 vs `ReentrantLock`)
 
@@ -49,7 +49,7 @@ To avoid pinning on Java 21, guard blocking I/O sections with `ReentrantLock` in
 
 Even though virtual threads are lightweight, they still share the exact same heap memory as platform threads. If two virtual threads both run `count++` on a plain `int`, both can read `0` at the same time, add `1`, and write `1` back—losing an update.
 
-Calling `count.addAndGet(1)` on an `AtomicInteger` safely increments without locks: instead of a single non-retrying CPU instruction, it uses a hardware atomic primitive in a **CAS (`compare-and-swap`) retry loop** under contention (re-reading and retrying if another thread updated the value first), so two concurrent virtual threads always land on `2`.
+Calling `count.addAndGet(1)` on an `AtomicInteger` safely increments without locks: the Java spec guarantees atomic read-modify-write semantics (on x86-64, HotSpot commonly compiles it to a single `LOCK XADD` instruction rather than a CAS loop), so two concurrent virtual threads always land on `2`.
 
 | | Virtual thread | Platform thread |
 | --- | --- | --- |
@@ -135,7 +135,7 @@ Without `join()`, `main` does not wait for the worker to finish, so the schedule
 ## Summary
 
 - `Thread.startVirtualThread` launches a lightweight JVM-managed thread (Java 21+) and `join()` waits for it to finish deterministically.
-- Virtual threads share heap state, and `AtomicInteger.addAndGet(1)` reaches `2` safely via a lock-free hardware CAS (`compare-and-swap`) retry loop.
+- Virtual threads share heap state, and `AtomicInteger.addAndGet(1)` reaches `2` safely via atomic hardware primitives (e.g., `LOCK XADD` on x86-64).
 - Blocking virtual threads unmount from their OS carrier thread, letting thousands of waiting I/O tasks share a small carrier pool.
 - In Java 21, blocking inside `synchronized` (or native code) **pins** the carrier thread—prefer `ReentrantLock` around blocking I/O (Java 24 fixes `synchronized` pinning).
 - Virtual threads do not speed up CPU-bound work; their win is low stack footprint and high-concurrency I/O scalability.
@@ -165,13 +165,13 @@ What do startVirtualThread and join do together?
 :::qa
 How do two virtual threads reliably produce 2 on an AtomicInteger?
 ---
-`addAndGet(1)` updates the `volatile`-backed value atomically using a hardware CAS (`compare-and-swap`) retry loop under contention (retrying if another thread modified the value first), and `join()` ensures both threads finish before `main` reads `count.get()`.
+`addAndGet(1)` performs an atomic read-modify-write (the Java spec guarantees atomicity; on x86-64 HotSpot commonly emits a single `LOCK XADD` instruction rather than a CAS retry loop), and `join()` ensures both threads finish before `main` reads `count.get()`.
 :::
 
 :::qa
 Why doesn't a virtual thread make a CPU-bound loop faster?
 ---
-A CPU-bound loop keeps its carrier thread busy the entire time. Virtual threads only improve throughput when tasks block on I/O or `Thread.sleep`, because the JVM unmounts the waiting virtual thread so another can use the carrier.
+A CPU-bound loop keeps its carrier thread busy the entire time. Virtual threads only improve throughput when tasks unmount while waiting (such as on socket I/O, `Thread.sleep`, or `ReentrantLock`—not all file or native I/O unmounts), letting another virtual thread use the carrier.
 :::
 
 :::qa
@@ -186,7 +186,7 @@ What is the memory difference between a virtual thread and a platform thread?
 A platform thread reserves roughly 1 MB of virtual address space for its OS stack (committing physical RAM pages as stack depth grows) plus kernel scheduling state, making thousands of idle threads costly. A virtual thread uses a small, growable heap-allocated stack, allowing massive numbers of concurrent waiting tasks on a small carrier pool.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Virtual threads (final in Java 21) are lightweight JVM-managed threads ideal for high-concurrency blocking I/O, unmounting from OS carrier threads while waiting."
 - "In Java 21, blocking inside a `synchronized` block pins the virtual thread to its carrier OS thread, so prefer `ReentrantLock` around blocking I/O (synchronized pinning was lifted in Java 24)."

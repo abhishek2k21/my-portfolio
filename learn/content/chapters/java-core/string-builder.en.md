@@ -40,7 +40,7 @@ By default, `new StringBuilder()` allocates `16` slots. If you pass an initial s
 | Overhead | New object per concatenation | Fast in-place edits | Lock overhead on every call |
 | Common pitfall | Using `+` inside a loop | Forgetting `.toString()` | Using it on one thread out of habit |
 
-Use `String` for fixed text. Default to `StringBuilder` whenever you build text in loops or multiple steps. Save `StringBuffer` for rare cases where two threads share one buffer.
+Use `String` for fixed text. Default to `StringBuilder` whenever you build text in loops or multiple steps. Save `StringBuffer` for rare cases where two threads share one buffer. Also remember: `StringBuilder` does **not** override `Object.equals()`, so `sb1.equals(sb2)` checks object identity (`==`) rather than text content—convert with `.toString().equals(...)` first.
 
 ## Example
 
@@ -182,6 +182,7 @@ Both lines print `idli vada`. Calling `toString()` reads the current `length()` 
 - Concatenating `String` with `+` inside a loop instead of `StringBuilder`, creating O(n²) temporary allocations.
 - Mixing up `length()` (characters currently stored) with `capacity()` (total allocated buffer room).
 - Assuming `delete(start, end)` includes `end`, when `end` is actually exclusive just like in `substring`.
+- Calling `sb1.equals(sb2)` directly—`StringBuilder` inherits `Object.equals()` (reference identity), so two builders with identical text return `false`; compare `sb1.toString().equals(sb2.toString())` instead.
 - Reaching for `StringBuffer` on a single-threaded task, which pays `synchronized` lock overhead on every `append` for zero benefit.
 
 ## Summary
@@ -189,7 +190,7 @@ Both lines print `idli vada`. Calling `toString()` reads the current `length()` 
 - `StringBuilder` edits text in place inside a single mutable buffer using `append`, `insert`, `delete`, and `reverse`.
 - Using `StringBuilder` instead of `+` inside loops avoids O(n²) temporary `String` allocations and copies.
 - `length()` counts stored characters, while `capacity()` starts at `16` (or `initial.length() + 16`) and grows via `(oldCapacity * 2) + 2`.
-- Calling `.toString()` snapshots the current characters into an immutable `String` without clearing the builder.
+- Calling `.toString()` snapshots the current characters into an immutable `String` without clearing the builder—and use `a.toString().equals(b.toString())` to compare text, because `StringBuilder.equals()` checks reference identity.
 - `StringBuffer` is the thread-safe `synchronized` counterpart; prefer `StringBuilder` for normal single-threaded code.
 
 ## Practice
@@ -226,7 +227,13 @@ Does calling toString() clear the StringBuilder?
 No. `toString()` copies the current `length()` characters into a new immutable `String` and leaves the `StringBuilder` buffer untouched.
 :::
 
-### Interview me ye bolo:
+:::qa
+Why does sb1.equals(sb2) return false even when both hold the same text?
+---
+`StringBuilder` does not override `Object.equals()`, so `equals()` checks reference identity (`==`), not characters. Call `sb1.toString().equals(sb2.toString())` (or `CharSequence.compare(sb1, sb2) == 0`) to compare text content.
+:::
+
+### Say this in the interview:
 
 - "Repeated `+` concatenation inside a loop copies characters on every step (`O(n^2)`), whereas `StringBuilder.append` mutates one resizable buffer in amortized `O(n)`."
 - "`StringBuilder` does not override `Object.equals()`, so compare built text via `a.toString().equals(b.toString())` or `CharSequence.compare`."

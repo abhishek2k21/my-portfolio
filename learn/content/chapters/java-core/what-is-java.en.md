@@ -47,7 +47,7 @@ These days Java ships a new version every six months, but real backend teams don
 | Execution | Compiles to bytecode, run by JVM | Compiles to native OS machine code | Compiled to bytecode, interpreted |
 | Typing & Memory | Static types; garbage collected | Static types; manual memory control | Dynamic types; garbage collected |
 | Best fit | Long-running backend services | Game engines, OS/hardware code | Quick scripts, data tasks, prototypes |
-| Trade-off | JVM startup cost; fast long-term | No runtime needed; leak risk | Fast to write; slower tight loops |
+| Trade-off | JVM startup cost; fast long-term | Native code, no VM (still links a runtime library); leak risk | Fast to write; slower tight loops |
 | Common pitfall | Assuming "run anywhere" needs no runtime | Memory leaks or dangling pointers | Shipping a quick script as a service |
 
 In practice, reach for **Java** when you are building long-running backend APIs or prepping for backend SDE interviews, **C++** when you need bare-metal control for engines or systems code, and **Python** when you want a quick automation script or data prototype.
@@ -125,7 +125,7 @@ Which Java version should you target for backend development?
 Target an LTS release—**JDK 21** (or 17 in many existing production services, with 25 as the newer LTS). Core language fundamentals remain identical across Java 8, 11, 17, 21, and 25.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Java compiles `.java` source code into platform-neutral `.class` bytecode, and each OS's JVM executes that bytecode."
 - "Java is statically typed, so `javac` catches type mismatches at compile time before the application starts."

@@ -53,6 +53,14 @@ Kyun? Kyunki local variables `main` ke stack frame par rehte hain jo `main` khat
 
 Chhote inline behavior ke liye lambda use karo, reusable ya complex domain logic ke liye named method, aur anonymous class sirf tab jab aapko fields ya ek se zyada abstract methods chahiye hon.
 
+### `@FunctionalInterface`, `this`, aur lambda ko argument mein pass karna
+
+- **`@FunctionalInterface` optional hai.** Upar `Greeting` aur `Charge` par koi annotation nahi hai, phir bhi lambda chal jaata hai kyunki dono mein exactly ek abstract method hai. `@FunctionalInterface` lagane se bas itna hota hai ki agar koi baad mein doosra abstract method jode to `javac` turant error de.
+- **`this` matlab enclosing object.** Lambda naya object scope nahi banata, isliye uske andar `this` us class ke instance ko point karta hai jisme lambda likha hai. Anonymous class ke andar `this` khud anonymous object hota hai.
+- **Lambda argument ki tarah pass hota hai.** Sabse common use hai kisi method ko behavior dena jiska parameter functional interface ho, jaise `format("Meera", s -> this.prefix + s)`. Parameter ka type hi lambda ka target type ban jaata hai.
+
+Example section ka `LambdaThisDemo` program teeno cheezein ek saath dikhata hai.
+
 ## Example
 
 Pehle do single-method interfaces (`Greeting` aur `Charge`) ko lambdas se implement karein, jisme effectively final local variable `fee` capture hota hai.
@@ -155,6 +163,7 @@ HI Meera
 
 - Aise interface par lambda lagana jisme do ya zyada abstract methods hon—lambdas sirf single-abstract-method interfaces par compile hote hain.
 - Lambda ke andar use hone wale local variable ko reassign karna, jisse effectively final rule toot jaata hai.
+- Ye sochna ki lambda sirf `@FunctionalInterface` wale interfaces par chalta hai—exactly ek abstract method wala koi bhi interface valid target hai.
 - Multi-line business logic ko lambda mein bhar dena, jabki use named method mein nikaalna chahiye.
 - Non-`void` method ke liye `{ ... }` block body likhna aur explicit `return` lagana bhool jaana.
 
@@ -163,7 +172,7 @@ HI Meera
 - Lambda bina anonymous-class boilerplate ke functional interface ke single abstract method ko implement karta hai.
 - Single expression ke liye `param -> expr` aur multi-statement blocks ke liye `(params) -> { return ...; }` use karein.
 - Captured local variables ka effectively final hona zaroori hai (ek baar assign, kabhi reassign nahi).
-- Compiler target interface se parameter aur return types apne aap infer kar leta hai.
+- Koi bhi single-abstract-method interface lambda target ban sakta hai (`@FunctionalInterface` optional hai), lambda ke andar `this` enclosing instance hota hai, aur lambda aksar seedha method argument mein pass hota hai.
 - Inline behavior ke liye lambdas ko chhota rakhein aur complex logic named methods mein le jaayein.
 
 ## Practice
@@ -197,7 +206,7 @@ Lambda ke dwara capture kiya gaya local variable enclosing method mein dubara re
 :::qa
 Lambda anonymous class se kaise alag hai?
 ---
-Anonymous class fields define kar sakti hai aur multiple abstract methods implement kar sakti hai, jabki lambda minimal syntax ke saath sirf ek abstract method implement karta hai. Dono effectively final local variables capture kar sakte hain.
+Anonymous class fields define kar sakti hai aur multiple abstract methods implement kar sakti hai, jabki lambda minimal syntax ke saath sirf ek abstract method implement karta hai. Anonymous class ke andar `this` anonymous object hota hai; lambda ke andar `this` enclosing class ka instance hota hai. Dono effectively final local variables capture kar sakte hain.
 :::
 
 :::qa

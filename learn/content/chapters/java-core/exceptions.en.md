@@ -15,25 +15,25 @@ Throwing a named exception aborts the broken path immediately and unwinds the ca
 
 ## Definition
 
-An **exception** is a Java object that represents a failure and immediately interrupts normal execution when thrown. Using `throw` exits the current method right away, `try` / `catch` runs risky code and handles matching failure types, `finally` executes cleanup code whether an error occurred or not, and **try-with-resources** (`try (Gate g = new Gate())`) automatically closes any `AutoCloseable` resource when the block ends.
+An **exception** is a Java object that represents a failure and immediately interrupts normal execution when thrown. Using `throw` exits the current method right away, `try` / `catch` runs risky code and handles matching failure types, `finally` executes cleanup code whether an error occurred or not (unless the JVM halts abruptly, e.g. `System.exit(...)`, a crash, or a kill signal), and **try-with-resources** (`try (Gate g = new Gate())`) automatically closes any `AutoCloseable` resource when the block ends.
 
 ## How it works
 
 ### Checked vs. unchecked exceptions on the call stack
 
-When a method hits `throw new BadFee("negative")`, the JVM stops executing that method on the spot and walks backward up the call stack looking for a matching `catch` block. Java splits these exception objects into two families:
+When a method hits `throw new BadFee("negative")`, the JVM stops executing that method on the spot and walks backward up the call stack looking for a matching `catch` block. Every exception class sits under `Throwable`, which has two branches: `Error` (JVM-level failures such as `OutOfMemoryError`) and `Exception`. Java splits these into two families:
 
-| | Checked (`extends Exception`, excluding `RuntimeException`) | Unchecked (`extends RuntimeException`) |
+| | Checked (`Exception` subclasses, excluding `RuntimeException` and its subclasses) | Unchecked (`RuntimeException` subclasses, plus every `Error`) |
 | --- | --- | --- |
 | Compiler enforcement | Must declare `throws` or `catch` | No `throws` or `catch` required |
-| When to use | Recoverable caller/input failures (`BadFee`) | Programming bugs (`BadSlot`, `NullPointerException`) |
+| When to use | Recoverable caller/input failures (`BadFee`) | Programming bugs and broken method contracts (`BadSlot`, `NullPointerException`, `IllegalArgumentException`) |
 | Common pitfall | Declaring `throws Exception` everywhere | Empty `catch` block that swallows errors |
 
-Why does the compiler force you to handle checked exceptions? Because they model recoverable conditions—like a bad user input or a missing file—where the caller *should* decide what to do next. Unchecked exceptions (`RuntimeException`) represent bugs like reading past the end of an array, where forcing `try/catch` around every array lookup would clutter all your code.
+Why does the compiler force you to handle checked exceptions? Because they model recoverable conditions—like a bad user input or a missing file—where the caller *should* decide what to do next. Unchecked exceptions (`RuntimeException`) represent bugs like reading past the end of an array, where forcing `try/catch` around every array lookup would clutter all your code. "Programming bug" includes a caller breaking a method's contract: `IllegalArgumentException` is unchecked and is the standard way to reject an invalid argument (the `MultiCatchDemo` below uses it for a negative count). The caller is expected to pass valid values, not to wrap every call in `try/catch`.
 
 ### Why `finally` and try-with-resources matter
 
-Suppose you open a file or database gate inside `try`, and the next line throws an exception. Any manual `gate.close()` sitting after the failing line is skipped, leaking that resource. Putting cleanup in `finally` guarantees it runs on both the normal path and the exception path—just never put a `return` inside `finally`, because a `return` there silently swallows any exception or return value from `try` and `catch`.
+Suppose you open a file or database gate inside `try`, and the next line throws an exception. Any manual `gate.close()` sitting after the failing line is skipped, leaking that resource. Putting cleanup in `finally` makes it run on both the normal path and the exception path (the only exceptions are an abrupt JVM halt: `System.exit(...)`, a JVM crash, or the process being killed)—just never put a `return` inside `finally`, because a `return` there silently swallows any exception or return value from `try` and `catch`.
 
 For `AutoCloseable` resources, **try-with-resources** is even cleaner:
 
@@ -185,7 +185,7 @@ closed
 If `pay(40)` is called inside the same `try / catch / finally` block as `FeeCheck`, what prints, and does `finally` still run?
 
 :::answer
-It prints `40` followed by `done`. `pay(40)` succeeds so `catch` is skipped, and `finally` runs on both normal and exception exits (except on `System.exit(...)` or a JVM crash).
+It prints `40` followed by `done`. `pay(40)` succeeds so `catch` is skipped, and `finally` runs on both normal and exception exits (except on `System.exit(...)`, a JVM crash, or the process being killed).
 :::
 
 ## Common mistakes
@@ -195,12 +195,13 @@ It prints `40` followed by `done`. `pay(40)` succeeds so `catch` is skipped, and
 - Putting a `return` statement inside `finally`, which silently overrides the return value or exception from `try` and `catch`.
 - Catching or declaring broad `throws Exception` everywhere instead of specific exception types, which hides what can actually fail.
 - Calling `close()` manually at the end of a `try` block instead of using try-with-resources, so an earlier exception skips the close.
+- Catching `Throwable` or `Error` in normal code, or listing a subclass and its parent in one multi-catch (`catch (RuntimeException | IllegalArgumentException e)` is a compile error); multi-catch alternatives must be unrelated types.
 
 ## Summary
 
 - `throw` exits a method immediately with an exception object instead of a magic return code.
-- **Checked exceptions** (`extends Exception`, excluding `RuntimeException`) require `throws` and caller handling; **unchecked** (`extends RuntimeException`) do not.
-- `finally` runs after `try`/`catch` regardless of outcome; never `return` from `finally`.
+- `Throwable` splits into `Error` and `Exception`; **checked exceptions** (`Exception` subclasses excluding `RuntimeException`) require `throws` or a `catch`, while **unchecked** ones (`RuntimeException` subclasses such as `IllegalArgumentException`, plus every `Error`) do not.
+- `finally` runs after `try`/`catch` on normal and exception exits (not on `System.exit(...)`, a JVM crash, or a kill); never `return` from `finally`. Use multi-catch (`A | B`) when unrelated exceptions share one handler.
 - **Try-with-resources** automatically closes `AutoCloseable` resources when the `try` block finishes.
 - Never write empty `catch` blocks—log, handle, or rethrow.
 
@@ -223,7 +224,13 @@ It prints `40` followed by `done`. `pay(40)` succeeds so `catch` is skipped, and
 :::qa
 What is the difference between checked and unchecked exceptions?
 ---
-Checked exceptions (`extends Exception`, excluding `RuntimeException`) are enforced by the compiler—methods must declare `throws` and callers must catch or propagate them. Unchecked exceptions (`extends RuntimeException`) have no compiler enforcement and typically represent programming bugs.
+Checked exceptions (`Exception` subclasses, excluding `RuntimeException`) are enforced by the compiler—methods must declare `throws` and callers must catch or propagate them. Unchecked exceptions (`RuntimeException` subclasses, plus every `Error`) have no compiler enforcement and typically represent programming bugs or broken contracts, such as `IllegalArgumentException` for an invalid argument.
+:::
+
+:::qa
+What is the `Throwable` hierarchy, and when do you use multi-catch?
+---
+`Throwable` has two branches: `Error` (unrecoverable JVM failures like `OutOfMemoryError`, not caught in normal code) and `Exception` (checked exceptions plus unchecked `RuntimeException`s). Multi-catch (`catch (IllegalArgumentException | IllegalStateException e)`) lets unrelated exception types share one handler; the types must not be subclass and parent of each other.
 :::
 
 :::qa
@@ -244,8 +251,9 @@ Why is an empty `catch` block dangerous?
 It silently discards the error and lets execution continue in an invalid state, making production bugs nearly impossible to diagnose.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
-- "`Throwable` splits into `Error` (unrecoverable JVM failures) and `Exception`, where checked exceptions exclude `RuntimeException` and `Error`."
+- "`Throwable` splits into `Error` (unrecoverable JVM failures) and `Exception`; checked exceptions are `Exception` subclasses excluding `RuntimeException`, and every `Error` is unchecked."
+- "Unchecked exceptions signal bugs or contract violations, which is why `IllegalArgumentException` is the standard way to reject a bad argument."
 - "Prefer `try-with-resources` for `AutoCloseable` handles so resources close deterministically and secondary close errors attach as suppressed exceptions."
 - "`finally` runs on normal and exception exits, except when the JVM halts abruptly via `System.exit(...)`, a fatal crash, or an OS kill signal."

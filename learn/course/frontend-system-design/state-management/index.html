@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="State management — Frontend System Design" data-title-en="State management — Frontend System Design" data-desc-hi="Jo sirf ek jagah padhe woh local hai. Jo do screens padhein woh lifted hai. Theme jaisa rare value context ho sakta hai. Fare server ki hai, draft client ki. City URL mein reh sakti hai. Do copies disagree karti hain." data-desc-en="What only one place reads stays local. What two screens read is lifted. A rare value such as theme can be context. The fare belongs to the server, and a draft belongs to the client. A city can live in the URL. Two copies disagree." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="State management — Frontend System Design" data-title-en="State management — Frontend System Design" data-desc-hi="Jo sirf ek jagah padhe woh local hai. Jo do screens padhein woh lifted hai. Theme jaisa rare value context ho sakta hai. Fare server ki hai, draft client ki. City URL mein reh sakti hai. Do copies disagree karti hain." data-desc-en="What only one place reads stays local. What two screens read is lifted. A rare value such as theme can be context. The fare belongs to the server, and a draft belongs to the client. A city can live in the URL. Two copies disagree." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>State management — Frontend System Design</title>
   <meta name="description" content="Jo sirf ek jagah padhe woh local hai. Jo do screens padhein woh lifted hai. Theme jaisa rare value context ho sakta hai. Fare server ki hai, draft client ki. City URL mein reh sakti hai. Do copies disagree karti hain.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/state-management/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="State management — Frontend System Design">
   <meta property="og:description" content="Jo sirf ek jagah padhe woh local hai. Jo do screens padhein woh lifted hai. Theme jaisa rare value context ho sakta hai. Fare server ki hai, draft client ki. City URL mein reh sakti hai. Do copies disagree karti hain.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/state-management/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="State management — Frontend System Design">
   <meta name="twitter:description" content="Jo sirf ek jagah padhe woh local hai. Jo do screens padhein woh lifted hai. Theme jaisa rare value context ho sakta hai. Fare server ki hai, draft client ki. City URL mein reh sakti hai. Do copies disagree karti hain.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"State management — Frontend System Design","description":"Jo sirf ek jagah padhe woh local hai. Jo do screens padhein woh lifted hai. Theme jaisa rare value context ho sakta hai. Fare server ki hai, draft client ki. City URL mein reh sakti hai. Do copies disagree karti hain.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/frontend-system-design/state-management/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">Frontend</p><ol class="chapter-nav"><li><span class="soon"><span class="nav-title">HTML &amp; CSS from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">JavaScript from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">TypeScript</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">React</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Next.js</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Frontend System Design</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Web Accessibility &amp; Browser Internals</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="frontend-system-design/state-management">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">State management</span><span class="lang-en">State management</span></h1>
       <div class="lang-hi">
@@ -111,12 +121,12 @@
         <li>16 min read</li>
         <li><a class="tag" href="../../../search/?tag=state">state</a> <a class="tag" href="../../../search/?tag=context">context</a> <a class="tag" href="../../../search/?tag=url">url</a> <a class="tag" href="../../../search/?tag=server">server</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-kaun-rakhe">1. Kaun rakhe</a><ol><li><a href="#hi-11-teen-owners">1.1 Teen owners</a></li><li><a href="#hi-12-url">1.2 URL</a></li></ol></li><li><a href="#hi-2-server-ya-client">2. Server ya client</a><ol><li><a href="#hi-21-source">2.1 Source</a></li><li><a href="#hi-22-optimistic">2.2 Optimistic</a></li></ol></li><li><a href="#hi-3-ek-owner">3. Ek owner</a><ol><li><a href="#hi-31-disagree">3.1 Disagree</a></li><li><a href="#hi-32-derived">3.2 Derived</a></li></ol></li><li><a href="#hi-4-kaise-bolein">4. Kaise bolein</a><ol><li><a href="#hi-41-teen-points">4.1 Teen points</a></li><li><a href="#hi-42-model">4.2 Model</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-kaun-rakhe">1. Kaun rakhe</a><ol><li><a href="#hi-11-teen-owners">1.1 Teen owners</a></li><li><a href="#hi-12-url">1.2 URL</a></li></ol></li><li><a href="#hi-2-server-ya-client">2. Server ya client</a><ol><li><a href="#hi-21-source">2.1 Source</a></li><li><a href="#hi-22-optimistic">2.2 Optimistic</a></li></ol></li><li><a href="#hi-3-ek-owner">3. Ek owner</a><ol><li><a href="#hi-31-disagree">3.1 Disagree</a></li><li><a href="#hi-32-derived">3.2 Derived</a></li></ol></li><li><a href="#hi-4-kaise-bolein">4. Kaise bolein</a><ol><li><a href="#hi-41-teen-points">4.1 Teen points</a></li><li><a href="#hi-42-model">4.2 Model</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>State ownership woh idea hai jiska naam pehle lena chahiye. State ownership ka matlab hai yeh decide karna ki value kahan rehti hai taaki har reader same cheez dekhe. Uber screen open panel ke liye local, pickup ke liye lifted, aur theme ke liye context print karti hai. Fare server state hai. Draft address client state hai. Secret rejected hai, state bankar store nahi. City URL mein reh sakti hai taaki refresh use rakhe. Panel flag ya token query mein mat daalo. Bolte waqt ek owner ko doosri copy se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Map aur list dono apna pickup rakhte hain, isliye do alag corners dikhte hain. Do owners the. Pickup ko shared parent mein lift karo, ya server se padho. Uber ko map aur list mein ek pickup dikhana chahiye. Ek value ka ek owner hota hai. Doosri screen use padhti hai.</p>
-<h2 id="hi-1-kaun-rakhe"><a href="#hi-1-kaun-rakhe">1. Kaun rakhe</a></h2>
-<h3 id="hi-11-teen-owners"><a href="#hi-11-teen-owners">1.1 Teen owners</a></h3>
+<h2 id="hi-1-kaun-rakhe"><a href="#hi-1-kaun-rakhe" tabindex="-1">1. Kaun rakhe</a></h2>
+<h3 id="hi-11-teen-owners"><a href="#hi-11-teen-owners" tabindex="-1">1.1 Teen owners</a></h3>
 <p>Where it lives woh idea hai jiska naam pehle lena chahiye. Local state ek jagah padhi jaati hai. Lifted state siblings padhte hain. Context us rare value ke liye hai jo kai jagah padhi jaaye. Uber local, lifted, aur context print karta hai. Pickup ko context mein sirf props se bachne ke liye mat daalo. Do screens ke liye props saaf hain. Jo value har map move pe badle woh context ke liye kamzor hai. Bolte waqt lifted state ko context se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Har field ek context mein chali jaati hai, open panel aur fare bhi. Panel ka change us context ke har reader ko dubara render karta hai. Open ko local rakho, pickup lifted, theme context mein, aur fare server pe. Uber panel ko poora trip tree dubara render nahi karna chahiye. Main sabse chhota owner chunta hoon. Context rare aur widely read values ke liye hai.</p>
 <p>Yeh file plain Node hai. Panel ka open local hai. Pickup lifted hai kyunki do screens use padhti hain. Theme context hai. Comment compile-time idea batata hai, aur print runtime result hai, isliye dono ko milao.</p>
@@ -135,11 +145,11 @@ console.log(owner(&quot;theme&quot;));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>local
 lifted
 context</code></pre></figure>
-<h3 id="hi-12-url"><a href="#hi-12-url">1.2 URL</a></h3>
+<h3 id="hi-12-url"><a href="#hi-12-url" tabindex="-1">1.2 URL</a></h3>
 <p>Tools se pehle picture ka naam lo. Naam URL state hai. URL state us value ke liye hai jise share karna ho ya refresh ke baad rakhna ho, jaise city. Yeh panel ya secret ke liye nahi. Uber city link wahi area dubara khol sakta hai. Query history aur logs mein dikhti hai. Token wahan mat daalo. Pickup id URL mein ho sakti hai agar support ko link chahiye. Fare phir bhi server se aati hai. Bolte waqt URL ko memory se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Access token query mein store ho jaata hai taaki refresh session rakhe. Query logs, chats, aur history mein copy ho jaati hai. Session ko safe cookie ya memory mein rakho. URL mein sirf public city rakho. Uber link city ka naam le sakta hai aur token nahi le jaana chahiye. URL shareable facts rakhta hai. Secrets nahi rakhta.</p>
-<h2 id="hi-2-server-ya-client"><a href="#hi-2-server-ya-client">2. Server ya client</a></h2>
-<h3 id="hi-21-source"><a href="#hi-21-source">2.1 Source</a></h3>
+<h2 id="hi-2-server-ya-client"><a href="#hi-2-server-ya-client" tabindex="-1">2. Server ya client</a></h2>
+<h3 id="hi-21-source"><a href="#hi-21-source" tabindex="-1">2.1 Source</a></h3>
 <p>Agar aap ek case dobara suna sako to samajh aa gaya hai ki Server state kya hai. Server state woh fact hai jo server decide karta hai, jaise fare. Client state woh draft hai jise server ne accept nahi kiya. Uber server, client, aur rejected print karta hai. Server reply ke baad client guess ko us reply se replace karo. Secret woh state field nahi hai jise aap render karo. Bolte waqt server state ko draft se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Galat move likh lo, phir use badal do. Yeh isliye karo. Client fare final dikhayi jaati hai jab rider pin hilaata hai. Server ne naye pickup ki price nahi nikali thi. Draft pin local dikhao aur server fare ka intezar karo. Uber ko woh fare charge nahi karna chahiye jo server ne return nahi ki. Pin draft ho sakta hai. Fare server state rehti hai.</p>
 <p>Yeh file plain Node hai. Fare server se aata hai. Draft client pe rehta hai. Secret state nahi hai. Comment compile-time idea batata hai, aur print runtime result hai, isliye dono ko milao.</p>
@@ -157,24 +167,24 @@ console.log(source(&quot;secret&quot;));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>server
 client
 rejected</code></pre></figure>
-<h3 id="hi-22-optimistic"><a href="#hi-22-optimistic">2.2 Optimistic</a></h3>
+<h3 id="hi-22-optimistic"><a href="#hi-22-optimistic" tabindex="-1">2.2 Optimistic</a></h3>
 <p>Pehle definition rakho, phir use asli screen pe baithao. Yeh definition An optimistic update hai. Optimistic update abhi guess dikhata hai aur server reply pe use theek karta hai. Failure rollback karta hai. Uber selected car turant dikha sakta hai aur fare ko server ke jawab pe theek kar sakta hai. Payment ko success bankar optimistic update mat karo. Request id rakho taaki late reply naye guess ko overwrite na kare. Bolte waqt guess ko server reply se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Purane pin ki late fare naye pin ko overwrite kar deti hai. Reply latest request se match nahi hui. Jis reply ki id current pin se purani ho use ignore karo. Uber map ko latest pin rakhna chahiye, pichhle pin ki late fare nahi. Main guess dikhata hoon, phir matching server reply pe bharosa karta hoon.</p>
-<h2 id="hi-3-ek-owner"><a href="#hi-3-ek-owner">3. Ek owner</a></h2>
-<h3 id="hi-31-disagree"><a href="#hi-31-disagree">3.1 Disagree</a></h3>
+<h2 id="hi-3-ek-owner"><a href="#hi-3-ek-owner" tabindex="-1">3. Ek owner</a></h2>
+<h3 id="hi-31-disagree"><a href="#hi-31-disagree" tabindex="-1">3.1 Disagree</a></h3>
 <p>One owner woh idea hai jiska naam pehle lena chahiye. Agar do jagah copy badal sakein, woh disagree karenge. Ek owner chuno aur baaki sab ko padhne do. Uber ka map aur list dono lifted pickup padhein. Derived label, jaise formatted fare, doosra owner nahi hai. Use compute karo. Jab owner na pata ho, design ready nahi hai. Bolte waqt owner ko copy se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. List apna pickup edit karti hai aur map kabhi sunta nahi. Write shared owner pe nahi gayi. Write parent ya server pe bhejo, phir dono views result padhein. Uber list tap usi pin ko hilaye jo map dikhata hai. Writes owner pe jaati hain. Readers private copy nahi rakhte.</p>
-<h3 id="hi-32-derived"><a href="#hi-32-derived">3.2 Derived</a></h3>
+<h3 id="hi-32-derived"><a href="#hi-32-derived" tabindex="-1">3.2 Derived</a></h3>
 <p>Tools se pehle picture ka naam lo. Naam Derived data hai. Fact store karo, jaise fare number. Label, jaise formatted string, render pe compute karo. Uber server se fare store kar sakta hai aur view mein format kar sakta hai. Agar number aur string dono store hon, ek stale ho jaayegi. Yahi rule stops ke count pe hai. Stops store karo, count compute karo. Bolte waqt fact ko label se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Formatted fare store ho jaati hai, phir number badalta hai aur label purana rehta hai. Do fields ek fact bata rahe the. Number store karo. Render pe format karo. Uber price label latest server number se aani chahiye. Main facts store karta hoon. Labels compute karta hoon.</p>
-<h2 id="hi-4-kaise-bolein"><a href="#hi-4-kaise-bolein">4. Kaise bolein</a></h2>
-<h3 id="hi-41-teen-points"><a href="#hi-41-teen-points">4.1 Teen points</a></h3>
+<h2 id="hi-4-kaise-bolein"><a href="#hi-4-kaise-bolein" tabindex="-1">4. Kaise bolein</a></h2>
+<h3 id="hi-41-teen-points"><a href="#hi-41-teen-points" tabindex="-1">4.1 Teen points</a></h3>
 <p>Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Owner ka naam lo, server fact ka naam lo, aur kaho URL mein kya allowed hai. Uber ki do files owner aur source cover karti hain. Kaho theme context kyun hai aur pickup kyun nahi. Agar woh moving pin poochein to late reply ka zikr karo. Bolte waqt owner ko source se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab library ka naam leta hai usse pehle ki owner ka naam le. Library yeh decide nahi karti ki pickup ka owner kaun hai. Local, lifted, context, ya server se shuru karo. Uber answer library ke naam ke bina complete ho sakta hai. Main pehle owner ka naam leta hoon. Library optional hai.</p>
-<h3 id="hi-42-model"><a href="#hi-42-model">4.2 Model</a></h3>
+<h3 id="hi-42-model"><a href="#hi-42-model" tabindex="-1">4.2 Model</a></h3>
 <p>Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The model hai. Files yeh label karti hain ki value kahan rehti hai. Yeh map render nahi karti. StateOwner.js aur StateSource.js Uber lesson hain. local lesson shabd hai, framework API call nahi. App mein yahi choice component state, parent, context, ya server response ban jaati hai. Bolte waqt label ko map se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. lifted ko asli Uber internal store bata diya jaata hai. Yeh lesson label hai. Kaho ek pickup, ek owner. Unki architecture invent mat karo. Uber us map aur list ki picture hai jo agree karein. Prints ownership ke lesson labels hain, live trip nahi.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -186,9 +196,9 @@ rejected</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="One place reads local state. Two screens need a lifted value." aria-label="Play: One place reads local state. Two screens need a lifted value.">🔊</button><span class="speak__say">One place reads local state. Two screens need a lifted value.</span><span class="speak__gloss">Open panel ko upar bhejna zaroori nahi hota.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Context fits a rare value such as theme, not a moving pin." aria-label="Play: Context fits a rare value such as theme, not a moving pin.">🔊</button><span class="speak__say">Context fits a rare value such as theme, not a moving pin.</span><span class="speak__gloss">Har click context ko bhaari bana sakta hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The fare is server state. A draft pin is client state." aria-label="Play: The fare is server state. A draft pin is client state.">🔊</button><span class="speak__say">The fare is server state. A draft pin is client state.</span><span class="speak__gloss">Secret state field nahi hota.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A city can live in the URL. A token cannot." aria-label="Play: A city can live in the URL. A token cannot.">🔊</button><span class="speak__say">A city can live in the URL. A token cannot.</span><span class="speak__gloss">Query logs mein dikhti hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="An optimistic guess waits for the matching server reply." aria-label="Play: An optimistic guess waits for the matching server reply.">🔊</button><span class="speak__say">An optimistic guess waits for the matching server reply.</span><span class="speak__gloss">Purani reply naye pin ko overwrite nahi karti.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I store the fare number and I compute the label." aria-label="Play: I store the fare number and I compute the label.">🔊</button><span class="speak__say">I store the fare number and I compute the label.</span><span class="speak__gloss">Do stored copies drift karti hain.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Kaun rakhe.</strong> Where it lives woh idea hai jiska naam pehle lena chahiye. Local state ek jagah padhi jaati hai. Lifted state siblings padhte hain. Context us rare value ke liye hai jo kai jagah padhi jaaye. Uber local, lifted, aur context print karta hai. Pickup ko context mein sirf props se bachne ke liye mat daalo. Do screens ke liye props saaf hain. Jo value har map move pe badle woh context ke liye kamzor hai. Bolte waqt lifted state ko context se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>2. Server ya client.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki Server state kya hai. Server state woh fact hai jo server decide karta hai, jaise fare. Client state woh draft hai jise server ne accept nahi kiya. Uber server, client, aur rejected print karta hai. Server reply ke baad client guess ko us reply se replace karo. Secret woh state field nahi hai jise aap render karo. Bolte waqt server state ko draft se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>3. Ek owner.</strong> One owner woh idea hai jiska naam pehle lena chahiye. Agar do jagah copy badal sakein, woh disagree karenge. Ek owner chuno aur baaki sab ko padhne do. Uber ka map aur list dono lifted pickup padhein. Derived label, jaise formatted fare, doosra owner nahi hai. Use compute karo. Jab owner na pata ho, design ready nahi hai. Bolte waqt owner ko copy se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>4. Kaise bolein.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Owner ka naam lo, server fact ka naam lo, aur kaho URL mein kya allowed hai. Uber ki do files owner aur source cover karti hain. Kaho theme context kyun hai aur pickup kyun nahi. Agar woh moving pin poochein to late reply ka zikr karo. Bolte waqt owner ko source se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>5. Edge.</strong> Baad mein do screens chahiye to tab lift karo.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Local state kab kaafi hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Agar sirf ek component padhta hai to state local rehti hai. Open panel doosri screen ko nahi chahiye.</p>
 <ol><li>open local hai.</li><li>Doosri screen use nahi padhti.</li><li>Upar bhejna extra renders la sakta hai.</li></ol>
@@ -213,9 +223,9 @@ rejected</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Agar dono ke paas apni copy ho to ek update doosre tak nahi pahunchta. Ek owner hona chahiye.</p>
 <ol><li>Ek owner lifted ya server hota hai.</li><li>Doosri jagah sirf padhti hai.</li><li>Likhte waqt wahi owner update hota hai.</li></ol>
 <p><strong>Edges:</strong> Optimistic copy ko server reply se milao.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Aaj ek chhoti file khud likho aur chalao. open, pickup, aur theme ke owners print karo. Labels local, lifted, context hone chahiye. Output ko chapter ke sample se milao. Agar line alag aaye to pehle check dekho, phir value. Yeh Uber ka interview task nahi hai, sirf aapki practice hai, isliye koi private number guess mat karo.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Panel open ko upar kyun nahi bhejte?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Agar sirf ek component padhta hai to state local rehti hai. Open panel doosri screen ko nahi chahiye. open local hai. Uber jaisa chhota scene yeh point pakad leta hai. Doosri screen use nahi padhti. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Baad mein do screens chahiye to tab lift karo. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Upar bhejna extra renders la sakta hai. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab sirf ek jagah padhe, local rakho.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Pickup ko map aur list dono kaise padhte hain?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Jab do screens ek value padhein, state unke shared parent mein hoti hai. Pickup lifted hai. pickup lifted hai. Uber jaisa chhota scene yeh point pakad leta hai. Map aur list same value dekhte hain. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
@@ -239,11 +249,11 @@ rejected</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=state">state</a> <a class="tag" href="../../../search/?tag=context">context</a> <a class="tag" href="../../../search/?tag=url">url</a> <a class="tag" href="../../../search/?tag=server">server</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-who-holds-it">1. Who holds it</a><ol><li><a href="#en-11-three-owners">1.1 Three owners</a></li><li><a href="#en-12-the-url">1.2 The URL</a></li></ol></li><li><a href="#en-2-server-or-client">2. Server or client</a><ol><li><a href="#en-21-the-source">2.1 The source</a></li><li><a href="#en-22-optimistic">2.2 Optimistic</a></li></ol></li><li><a href="#en-3-one-owner">3. One owner</a><ol><li><a href="#en-31-disagree">3.1 Disagree</a></li><li><a href="#en-32-derived">3.2 Derived</a></li></ol></li><li><a href="#en-4-how-to-say-it">4. How to say it</a><ol><li><a href="#en-41-three-points">4.1 Three points</a></li><li><a href="#en-42-the-model">4.2 The model</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>State ownership is the idea to name first. State ownership means deciding which place holds a value so every reader sees the same thing. An Uber screen prints local for an open panel, lifted for pickup, and context for theme. The fare is server state. A draft address is client state. A secret is rejected, not stored as state. A city can live in the URL so a refresh keeps it. Do not put a panel flag or a token in the query. When you speak, keep one owner separate from a second copy.</p>
 <p>Retire this slip before it becomes a habit. The map and the list each keep a pickup, so they show two different corners. There were two owners. Lift pickup to the shared parent, or read it from the server. Uber should show one pickup on the map and in the list. One value has one owner. The other screen reads it.</p>
-<h2 id="en-1-who-holds-it"><a href="#en-1-who-holds-it">1. Who holds it</a></h2>
-<h3 id="en-11-three-owners"><a href="#en-11-three-owners">1.1 Three owners</a></h3>
+<h2 id="en-1-who-holds-it"><a href="#en-1-who-holds-it" tabindex="-1">1. Who holds it</a></h2>
+<h3 id="en-11-three-owners"><a href="#en-11-three-owners" tabindex="-1">1.1 Three owners</a></h3>
 <p>Where it lives is the idea to name first. Local state is read in one place. Lifted state is read by siblings. Context is for a rare value read in many places. Uber prints local, lifted, and context. Do not put pickup in context just to avoid props. Props are clearer for two screens. A value that changes on every map move is a poor context value. When you speak, keep lifted state separate from context.</p>
 <p>Retire this slip before it becomes a habit. Every field goes into one context, including the open panel and the fare. A change to the panel rerenders every reader of that context. Keep open local, pickup lifted, theme in context, and fare on the server. An Uber panel should not rerender the whole trip tree. I pick the smallest owner. Context is for rare, widely read values.</p>
 <p>This file is plain Node. Whether a panel is open is local. Pickup is lifted because two screens read it. Theme is context. The comment states the compile-time idea, and the print is the runtime result, so match the two.</p>
@@ -262,11 +272,11 @@ console.log(owner(&quot;theme&quot;));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>local
 lifted
 context</code></pre></figure>
-<h3 id="en-12-the-url"><a href="#en-12-the-url">1.2 The URL</a></h3>
+<h3 id="en-12-the-url"><a href="#en-12-the-url" tabindex="-1">1.2 The URL</a></h3>
 <p>Give the picture a name before you touch the tools. The name is URL state. URL state is for a value you want to share or keep across refresh, such as a city. It is not for a panel or a secret. An Uber city link can reopen the same area. The query is visible in history and in logs. Do not put a token there. A pickup id can be in the URL if support needs the link. The fare still comes from the server. When you speak, keep the URL separate from memory.</p>
 <p>Say the trap out loud so you can hear it. The access token is stored in the query so refresh keeps the session. The query is copied into logs, chats, and history. Keep the session in a safe cookie or memory. Put only a public city in the URL. An Uber link can name a city and must not carry a token. The URL holds shareable facts. It does not hold secrets.</p>
-<h2 id="en-2-server-or-client"><a href="#en-2-server-or-client">2. Server or client</a></h2>
-<h3 id="en-21-the-source"><a href="#en-21-the-source">2.1 The source</a></h3>
+<h2 id="en-2-server-or-client"><a href="#en-2-server-or-client" tabindex="-1">2. Server or client</a></h2>
+<h3 id="en-21-the-source"><a href="#en-21-the-source" tabindex="-1">2.1 The source</a></h3>
 <p>One case you can retell is enough to show that you understand Server state. Server state is a fact the server decides, such as the fare. Client state is a draft the server has not accepted. Uber prints server, client, and rejected. After the server replies, replace the client guess with that reply. A secret is not a state field you render. When you speak, keep server state separate from a draft.</p>
 <p>Write the wrong move down, then replace it. The client fare is shown as final after the rider moves the pin. The server had not priced the new pickup. Show the draft pin locally and wait for the server fare. Uber should not charge a fare the server did not return. The pin can be a draft. The fare stays server state.</p>
 <p>This file is plain Node. The fare comes from the server. A draft stays on the client. A secret is not state. The comment states the compile-time idea, and the print is the runtime result, so match the two.</p>
@@ -284,24 +294,24 @@ console.log(source(&quot;secret&quot;));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>server
 client
 rejected</code></pre></figure>
-<h3 id="en-22-optimistic"><a href="#en-22-optimistic">2.2 Optimistic</a></h3>
+<h3 id="en-22-optimistic"><a href="#en-22-optimistic" tabindex="-1">2.2 Optimistic</a></h3>
 <p>Start with the definition, then place it on a real screen. This definition is An optimistic update. An optimistic update shows a guess now and corrects it when the server replies. Failure rolls back. Uber can show a selected car immediately and correct the fare when the server answers. Do not optimistic-update a payment as success. Keep the request id so a late reply does not overwrite a newer guess. When you speak, keep a guess separate from the server reply.</p>
 <p>In review, hunt for this pattern first. A late fare for the old pin overwrites the new pin. The reply was not matched to the latest request. Ignore a reply whose id is older than the current pin. An Uber map should keep the latest pin, not the late fare for the previous one. I show a guess, then I trust the matching server reply.</p>
-<h2 id="en-3-one-owner"><a href="#en-3-one-owner">3. One owner</a></h2>
-<h3 id="en-31-disagree"><a href="#en-31-disagree">3.1 Disagree</a></h3>
+<h2 id="en-3-one-owner"><a href="#en-3-one-owner" tabindex="-1">3. One owner</a></h2>
+<h3 id="en-31-disagree"><a href="#en-31-disagree" tabindex="-1">3.1 Disagree</a></h3>
 <p>One owner is the idea to name first. If two places can change a copy, they will disagree. Pick one owner and let everyone else read. Uber's map and list should both read the lifted pickup. A derived label, such as a formatted fare, is not a second owner. Compute it. When you cannot tell the owner, the design is not ready. When you speak, keep the owner separate from a copy.</p>
 <p>Retire this slip before it becomes a habit. The list edits its own pickup and the map never hears it. The write did not go to the shared owner. Send the write to the parent or the server, then both views read the result. An Uber list tap should move the same pin the map shows. Writes go to the owner. Readers do not keep a private copy.</p>
-<h3 id="en-32-derived"><a href="#en-32-derived">3.2 Derived</a></h3>
+<h3 id="en-32-derived"><a href="#en-32-derived" tabindex="-1">3.2 Derived</a></h3>
 <p>Give the picture a name before you touch the tools. The name is Derived data. Store the fact, such as the fare number. Compute the label, such as the formatted string, when you render. Uber can store the fare from the server and format it in the view. If both the number and the string are stored, one of them will be stale. The same rule applies to a count of stops. Store the stops, compute the count. When you speak, keep the fact separate from the label.</p>
 <p>Say the trap out loud so you can hear it. The formatted fare is stored, then the number changes and the label stays old. Two fields described one fact. Store the number. Format it at render. An Uber price label should come from the latest server number. I store facts. I compute labels.</p>
-<h2 id="en-4-how-to-say-it"><a href="#en-4-how-to-say-it">4. How to say it</a></h2>
-<h3 id="en-41-three-points"><a href="#en-41-three-points">4.1 Three points</a></h3>
+<h2 id="en-4-how-to-say-it"><a href="#en-4-how-to-say-it" tabindex="-1">4. How to say it</a></h2>
+<h3 id="en-41-three-points"><a href="#en-41-three-points" tabindex="-1">4.1 Three points</a></h3>
 <p>One case you can retell is enough to show that you understand Three points. Name the owner, name the server fact, and name what is allowed in the URL. Uber's two files cover the owner and the source. Say why theme is context and pickup is not. Mention a late reply if they ask about a moving pin. When you speak, keep the owner separate from the source.</p>
 <p>Write the wrong move down, then replace it. The answer names a library before it names the owner. The library does not decide who owns the pickup. Start with local, lifted, context, or server. An Uber answer can be complete without a library name. I name the owner first. A library is optional.</p>
-<h3 id="en-42-the-model"><a href="#en-42-the-model">4.2 The model</a></h3>
+<h3 id="en-42-the-model"><a href="#en-42-the-model" tabindex="-1">4.2 The model</a></h3>
 <p>Start with the definition, then place it on a real screen. This definition is The model. The files label where a value lives. They do not render a map. StateOwner.js and StateSource.js are the Uber lesson. local is a lesson word, not a framework API call. In the app, the same choice becomes component state, a parent, context, or a server response. When you speak, keep the label separate from a map.</p>
 <p>In review, hunt for this pattern first. lifted is described as a real Uber internal store. It is a lesson label. Say one pickup, one owner. Do not invent their architecture. Uber is the picture of a map and a list that must agree. The prints are lesson labels for ownership, not a live trip.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -313,9 +323,9 @@ rejected</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="One place reads local state. Two screens need a lifted value." aria-label="Play: One place reads local state. Two screens need a lifted value.">🔊</button><span class="speak__say">One place reads local state. Two screens need a lifted value.</span><span class="speak__gloss">An open panel does not need to move upward.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Context fits a rare value such as theme, not a moving pin." aria-label="Play: Context fits a rare value such as theme, not a moving pin.">🔊</button><span class="speak__say">Context fits a rare value such as theme, not a moving pin.</span><span class="speak__gloss">Every click can make context heavy.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The fare is server state. A draft pin is client state." aria-label="Play: The fare is server state. A draft pin is client state.">🔊</button><span class="speak__say">The fare is server state. A draft pin is client state.</span><span class="speak__gloss">A secret is not a state field.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A city can live in the URL. A token cannot." aria-label="Play: A city can live in the URL. A token cannot.">🔊</button><span class="speak__say">A city can live in the URL. A token cannot.</span><span class="speak__gloss">The query shows up in logs.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="An optimistic guess waits for the matching server reply." aria-label="Play: An optimistic guess waits for the matching server reply.">🔊</button><span class="speak__say">An optimistic guess waits for the matching server reply.</span><span class="speak__gloss">An old reply does not overwrite the new pin.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I store the fare number and I compute the label." aria-label="Play: I store the fare number and I compute the label.">🔊</button><span class="speak__say">I store the fare number and I compute the label.</span><span class="speak__gloss">Two stored copies drift.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Who holds it.</strong> Where it lives is the idea to name first. Local state is read in one place. Lifted state is read by siblings. Context is for a rare value read in many places. Uber prints local, lifted, and context. Do not put pickup in context just to avoid props. Props are clearer for two screens. A value that changes on every map move is a poor context value. When you speak, keep lifted state separate from context.</li><li><strong>2. Server or client.</strong> One case you can retell is enough to show that you understand Server state. Server state is a fact the server decides, such as the fare. Client state is a draft the server has not accepted. Uber prints server, client, and rejected. After the server replies, replace the client guess with that reply. A secret is not a state field you render. When you speak, keep server state separate from a draft.</li><li><strong>3. One owner.</strong> One owner is the idea to name first. If two places can change a copy, they will disagree. Pick one owner and let everyone else read. Uber's map and list should both read the lifted pickup. A derived label, such as a formatted fare, is not a second owner. Compute it. When you cannot tell the owner, the design is not ready. When you speak, keep the owner separate from a copy.</li><li><strong>4. How to say it.</strong> One case you can retell is enough to show that you understand Three points. Name the owner, name the server fact, and name what is allowed in the URL. Uber's two files cover the owner and the source. Say why theme is context and pickup is not. Mention a late reply if they ask about a moving pin. When you speak, keep the owner separate from the source.</li><li><strong>5. Edge.</strong> Lift it later if two screens need it.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>When is local state enough?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> If only one component reads it, the state stays local. An open panel is not needed by another screen.</p>
 <ol><li>open is local.</li><li>Another screen does not read it.</li><li>Sending it upward can cause extra renders.</li></ol>
@@ -340,9 +350,9 @@ rejected</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> If each has its own copy, an update does not reach the other. There should be one owner.</p>
 <ol><li>One owner is lifted or the server.</li><li>The other place only reads.</li><li>A write updates that same owner.</li></ol>
 <p><strong>Edges:</strong> Match an optimistic copy to the server reply.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>Write one small file yourself today and run it. Print the owners for open, pickup, and theme. The labels should be local, lifted, and context. Match your output with the sample in this chapter. If a line differs, look at the check first and the value second. This is not an interview task from Uber. It is your practice, so do not invent a private number.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>Why not send whether a panel is open upward?</summary><div class="qa__a prose"><p>The direct answer is this. If only one component reads it, the state stays local. An open panel is not needed by another screen. open is local. A small Uber scene makes the point concrete. Another screen does not read it. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. Lift it later if two screens need it. It matters because a later review gets stuck on this part. Sending it upward can cause extra renders. If that part is missing, the happy path still sounds fine and the review fails later. When only one place reads it, keep it local.</p></div></details>
 <details class="note qa" id="en-q2"><summary>How do the map and the list both read the pickup?</summary><div class="qa__a prose"><p>The direct answer is this. When two screens read one value, the state lives in their shared parent. Pickup is lifted. pickup is lifted. A small Uber scene makes the point concrete. The map and the list see the same value. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
@@ -373,6 +383,6 @@ rejected</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

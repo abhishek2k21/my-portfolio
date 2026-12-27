@@ -194,7 +194,7 @@ It compares `id`. Two distinct orders can both cost `40` rupees—if `compareTo`
 :::qa
 Why is `total` an `int` instead of `Integer`?
 ---
-The sum starts at `0` and is never `null`. Using `Integer` risks a `NullPointerException` on unboxing if `total` were ever uninitialized. Map values are `Integer` because generics require objects, which is why `getOrDefault` is safer than unboxing `get` on a missing key.
+The sum starts at `0` and is never `null`. Using `Integer` risks a `NullPointerException` on unboxing if it is ever `null` (for example, an `Integer` field before assignment; an uninitialized local variable won't even compile). Map values are `Integer` because generics require objects, which is why `getOrDefault` is safer than unboxing `get` on a missing key.
 :::
 
 :::qa
@@ -209,8 +209,8 @@ What does a duplicate id do to the total?
 `ArrayList` allows duplicates, so `Collections.sort` places both orders side by side and the loop adds both amounts. If duplicate IDs should be rejected, check a `HashSet<String>` of seen IDs before calling `add`.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
-- "Model line items with strongly typed generics like `List<Order>` and `Map<String, Integer>` so raw-type `ClassCastException`s become impossible."
+- "Model line items with strongly typed generics like `List<Order>` and `Map<String, Integer>` so type mismatches are caught at compile time (raw types or unchecked casts can still cause `ClassCastException` at runtime)."
 - "Aggregate per-key totals concisely with `totals.merge(item, qty, Integer::sum)` or `getOrDefault`."
 - "Sort a copy of the list when producing a ranked view so the original arrival log stays intact."

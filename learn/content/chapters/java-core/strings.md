@@ -2,7 +2,7 @@
 title: Strings
 slug: strings
 section: java-core
-description: String text ke liye ek immutable object hai—shared String pool mein rehta hai aur equals() se compare hota hai, == se nahi.
+description: String text ke liye ek immutable object hai—literals aur interned strings String pool mein rehte hain aur text equals() se compare hota hai, == se nahi.
 tags: [string, equals, immutability]
 template: concept
 ---
@@ -92,7 +92,7 @@ Ab `trim`, `toUpperCase`, `replace`, `isEmpty`, `isBlank`, aur `compareTo` ke sa
 ```java NameClean.java run
 public class NameClean {
     public static void main(String[] args) {
-        // trim and case methods return a new String
+        // trim and case methods leave raw unchanged (returning a new String when changed)
         String raw = "  meera  ";
         String clean = raw.trim();
         String loud = clean.toUpperCase();
@@ -183,7 +183,7 @@ Agar aap likho `String id = "  UPI  ".trim().toLowerCase();`, to `id` kya hoga a
 
 ## Summary
 
-- `String` immutable hai, isliye `trim()`, `replace()`, aur `toUpperCase()` jaise methods original ko nahi badalte balki naya `String` return karte hain.
+- `String` immutable hai, isliye `trim()`, `replace()`, aur `toUpperCase()` jaise methods original ko nahi badalte balki naya `String` (ya koi badlav na hone par `this`, jaise bina outer spaces par `trim()` ya `substring(0)`) return karte hain.
 - String literals String pool mein ek hi object share karte hain, jabki `new String(...)` aur runtime `+` heap mein naye objects banate hain.
 - Text compare karne ke liye hamesha `equals()` (behtar hai `"literal".equals(var)`) use karo, `==` kabhi nahi.
 - `length()` ek method hai, `substring(start, end)` mein `end` exclusive hota hai, aur `isBlank()` whitespace-only strings ko bhi pakadta hai.

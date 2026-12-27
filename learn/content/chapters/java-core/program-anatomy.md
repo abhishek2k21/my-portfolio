@@ -15,7 +15,7 @@ CLI tools aur backend services startup flags `String[] args` se leti hain aur ou
 
 ## Definition
 
-Har runnable Java program **`main`** method se shuru hota hai, jo ek **`class`** ke andar likha hota hai aur jiska naam `.java` file se match karta hai.
+Har runnable Java program **`main`** method se shuru hota hai, jo ek **`class`** ke andar likha hota hai. Agar woh class `public` hai (jaise hamare programs mein), to uska naam `.java` file ke naam se exact match hona chahiye; non-public top-level class pe ye rule nahi lagta.
 
 `public static void main(String[] args)` woh standard entry-point signature hai jise JVM sabse pehle dhoondhti hai, aur `System.out.println(...)` terminal pe text print karke cursor nayi line pe le jaata hai.
 
@@ -44,7 +44,7 @@ Ek classic interview detail: modifiers ko aage-peeche karke `static public void 
 | Kya hai | Text likh kar usi line pe rehta hai | Text likh kar newline deta hai | Placeholders ke saath formatted text likhta hai |
 | Syntax | `System.out.print("Gate ")` | `System.out.println("Walk in")` | `System.out.printf("Marks: %d%n", 86)` |
 | Kab use karo | Ek line ko tukdon mein jodna | Logs, slips, normal output | Fixed decimals (`%.2f`) ya aligned tables |
-| Common pitfall | Agla log isi line se chipak jaana | Do baar call pe extra blank line | `double` pe `%d` ya `%n` ki jagah `\n` |
+| Common pitfall | Agla log isi line se chipak jaana | Do baar call pe extra blank line | `double` pe `%d` lagana (`\n` bhi chalta hai, par platform line separator ke liye `%n` behtar hai) |
 
 Normal output ke liye `println` default rakho, ek hi line tukdon mein jodni ho to `print` use karo, aur decimals ya columns format karne hon to `%n` (OS-independent newline) ke saath `printf` chalao.
 
@@ -134,7 +134,7 @@ Aapko `Counter: 4` aur `Order: paneer roll` ek hi line mein space ke saath print
 
 ## Summary
 
-- Runnable Java program ek `class` ke andar `main` se shuru hota hai, aur class ka naam `.java` file se match karta hai.
+- Runnable Java program ek `class` ke andar `main` se shuru hota hai; sirf `public` top-level class ka naam `.java` file se match hona zaroori hai.
 - `public` JVM ko access deta hai, `static` bina object banaye chalata hai, aur `void` kuch return nahi karta.
 - `String[] args` command-line arguments rakhta hai aur `main` signature mein rehna zaroori hai.
 - `println` newline lagata hai, `print` usi line pe rehta hai, aur `printf` `%d`, `%.2f`, `%n` se format karta hai.

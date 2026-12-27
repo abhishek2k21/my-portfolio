@@ -18,7 +18,7 @@ Java 11 ne in roz ki dikkato ko seedha `String` par `isBlank()`, `strip()`, aur 
 
 Java 11 (September 2018 LTS release) ne `String` par teen kaam ke helper methods jode:
 
-`isBlank()` tab `true` deta hai jab string ki length `0` ho ya usmein **sirf whitespace** ho. `strip()` `Character.isWhitespace` use karke aage-peeche ka poora Unicode whitespace hatata hai (`trim()` ke ulta). Aur `lines()` multi-line string ko `\n`, `\r`, ya `\r\n` par tod kar bina line terminators ke ek lazy `Stream<String>` deta hai.
+`isBlank()` tab `true` deta hai jab string ki length `0` ho ya usmein **sirf whitespace** ho. `strip()` `Character.isWhitespace` use karke aage-peeche ka Unicode whitespace (jaise `U+2003`) hatata hai (`trim()` ke ulta); par non-breaking spaces `U+00A0`, `U+2007`, aur `U+202F` is rule mein whitespace nahi maane jaate, isliye woh bache rehte hain. Aur `lines()` multi-line string ko `\n`, `\r`, ya `\r\n` par tod kar bina line terminators ke ek lazy `Stream<String>` deta hai.
 
 ## How it works
 
@@ -39,9 +39,10 @@ Java 11 (September 2018 LTS release) ne `String` par teen kaam ke helper methods
 | Kya karta hai | Empty ya whitespace check | `length() == 0` check | Unicode whitespace hatata hai | `<= U+0020` hatata hai |
 | `"  "` par | `true` | `false` | `""` | `""` |
 | `U+2003` em space par | `true` | `false` | Hatt jata hai | Bacha rehta hai |
+| `U+00A0` no-break space par | `false` | `false` | Bacha rehta hai | Bacha rehta hai |
 | Common pitfall | `isEmpty` ke barabar samajhna | Forms mein `"  "` accept karna | Unicode par `trim()` lagana | `trim()` se `U+2003` hatne ki ummeed |
 
-`trim()` aur `strip()` ka farak samjho: `trim()` Java 1.0 se hai aur sirf `<= U+0020` wale characters (ASCII space aur control chars) hatata hai, isliye `U+2003` jaisa Unicode space bach jaata hai. `strip()` `Character.isWhitespace` use karta hai aur Unicode ko sahi se saaf karta hai. Wahin `lines()` ek lazy `Stream<String>` return karta hai aur single trailing newline ko aakhri line ka end maanta hai, nayi empty line nahi—isliye `"a\n".lines().count()` `1` hota hai, jabki `"a\nb".lines().count()` `2` hota hai.
+`trim()` aur `strip()` ka farak samjho: `trim()` Java 1.0 se hai aur sirf `<= U+0020` wale characters (ASCII space aur control chars) hatata hai, isliye `U+2003` jaisa Unicode space bach jaata hai. `strip()` `Character.isWhitespace` use karta hai, jo `U+2003` jaise Unicode space separators ko pehchanta hai par non-breaking spaces `U+00A0`, `U+2007`, aur `U+202F` ko jaan-boojh kar bahar rakhta hai—isliye `strip()` bhi in teeno ko chhod deta hai. Wahin `lines()` ek lazy `Stream<String>` return karta hai aur single trailing newline ko aakhri line ka end maanta hai, nayi empty line nahi—isliye `"a\n".lines().count()` `1` hota hai, jabki `"a\nb".lines().count()` `2` hota hai.
 
 ## Example
 
@@ -91,7 +92,7 @@ meera
 `"hi".isBlank()` `false` return karta hai kyunki ismein letters hain. `"a\n".lines().count()` `1` hota hai kyunki trailing newline bina extra empty line banaye `"a"` ko terminate karti hai.
 :::
 
-Saath hi Java 11 ke `String.repeat(int)` aur `Files.writeString` / `Files.readString` ka quick demo:
+Saath hi Java 11 ke `String.repeat(int)` aur `Files.writeString` / `Files.readString` ka quick demo, aur proof ki `strip()` non-breaking space ko nahi hatata:
 
 ```java Java11Extras.java run
 import java.nio.file.Files;
@@ -119,6 +120,8 @@ go!go!go!
 hello java 11
 ```
 
+`4` dikhata hai ki dono `U+00A0` characters `strip()` ke baad bhi bache, kyunki `Character.isWhitespace('\u00A0')` `false` hai.
+
 ## Common mistakes
 
 - DTO validation mein `s != null && !s.isEmpty()` likh kar yeh maan lena ki blank input ruk gaya—`"  "` is check ko aaraam se paar kar jaata hai, isliye `!s.isBlank()` lagao.
@@ -130,7 +133,7 @@ hello java 11
 
 - `isBlank()` empty ya whitespace-only strings ke liye `true` return karta hai; `isEmpty()` sirf `length() == 0` check karta hai.
 - `"  "` par `isBlank()` `true` hota hai jabki `isEmpty()` `false` hota hai.
-- `strip()` `Character.isWhitespace` use karta hai (`trim()` ke `<= U+0020` se zyada Unicode spaces hatata hai, par non-breaking space `U+00A0` survive karta hai).
+- `strip()` `Character.isWhitespace` use karta hai (`trim()` ke `<= U+0020` se zyada Unicode spaces hatata hai, par non-breaking spaces `U+00A0`, `U+2007`, aur `U+202F` survive karte hain).
 - `lines()` `\n`, `\r`, aur `\r\n` par split karke `Stream<String>` deta hai, aur trailing newline ke liye extra line nahi jodta.
 - `isBlank`, `strip`, aur `lines` Java 11 (September 2018 LTS) mein introduce hue the.
 
@@ -159,7 +162,7 @@ isBlank aur isEmpty mein kya farak hai?
 :::qa
 strip trim se kab alag hota hai?
 ---
-`strip()` `Character.isWhitespace` use karta hai aur saara Unicode whitespace (jaise em space `U+2003`) hatata hai, jabki `trim()` sirf `U+0020` ya usse neeche ke code points hatata hai.
+`strip()` `Character.isWhitespace` use karta hai aur Unicode whitespace (jaise em space `U+2003`) hatata hai—par non-breaking spaces `U+00A0`, `U+2007`, `U+202F` bache rehte hain kyunki `Character.isWhitespace` unhe exclude karta hai—jabki `trim()` sirf `U+0020` ya usse neeche ke code points hatata hai.
 :::
 
 :::qa
@@ -177,5 +180,5 @@ Yeh line terminators hata kar `\n`, `\r`, aur `\r\n` par split ki gayi lines ki 
 ### Interview me ye bolo:
 
 - "`isEmpty()` sirf `0` length dekhta hai, jabki `isBlank()` spaces/tabs wali string par bhi `true` deta hai."
-- "`strip()` Unicode whitespace pehchanta hai (`trim()` sirf `<= U+0020` hatata hai), halanki non-breaking space `U+00A0` ko `strip()` bhi nahi hatata."
+- "`strip()` Unicode whitespace pehchanta hai (`trim()` sirf `<= U+0020` hatata hai), halanki non-breaking spaces `U+00A0`, `U+2007`, `U+202F` ko `strip()` bhi nahi hatata."
 - "Java 11 mein `repeat(n)`, `lines()`, `Files.readString`/`writeString`, aur built-in `HttpClient` daily backend code ko bahut concise banate hain."

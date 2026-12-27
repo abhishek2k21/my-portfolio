@@ -11,7 +11,7 @@ template: concept
 
 Java 8 se pehle, agar aapko ek chhota sa behaviour pass karna hota—jaise "check karo marks 40 se upar hain ya nahi" ya "user ka naam print karo"—to har baar ek naya interface (`Checker`, `Transformer`, `Printer`) banana padta tha. Bade codebase mein aise hi ek-method wale darjanon interfaces jama ho jaate the jo aapas mein compatible bhi nahi hote the.
 
-Isliye har developer ko alag interface banane ke bajaye Java ne `java.util.function` mein chaar standard shapes de diye, aur Streams tatha `Optional` jaise APIs seedhe inhi par chalte hain.
+Isliye har developer ko alag interface banane ke bajaye Java ne `java.util.function` mein chaar core shapes (saath mein `BiFunction`, `UnaryOperator`, aur primitive variants) de diye, aur Streams (ch43) tatha `Optional` (ch44) jaise APIs seedhe inhi par chalte hain.
 
 ## Definition
 
@@ -41,7 +41,7 @@ Predicate<Integer> pass = marks -> marks >= 40;
 boolean ok = pass.and(m -> m < 100).test(86); // true
 ```
 
-### Chaaron standard interfaces ki tulna
+### Chaaron core interfaces ki tulna
 
 | | Predicate | Function | Consumer | Supplier |
 | --- | --- | --- | --- | --- |
@@ -50,11 +50,19 @@ boolean ok = pass.and(m -> m < 100).test(86); // true
 | Kab use karo | Filtering / validation | Mapping / conversion | Logging / saving | Lazy defaults / factories |
 | Common pitfall | `test` ke bajaye `apply` call | `void` return karna | Return value expect karna | Fallback pehle hi compute karna |
 
-Custom `@FunctionalInterface` (jaise koi domain-specific `DiscountRule`) sirf tabhi banao jab domain ka method name call site ko sach mein zyada readable banaye. Baaki har jagah inhi chaar standard interfaces ko use karo taaki tumhara code Streams aur `Optional` ke saath seedha fit ho jaye.
+Custom `@FunctionalInterface` (jaise koi domain-specific `DiscountRule`) sirf tabhi banao jab domain ka method name call site ko sach mein zyada readable banaye. Baaki har jagah built-in `java.util.function` interfaces ko use karo taaki tumhara code Streams (ch43) aur `Optional` (ch44) ke saath seedha fit ho jaye.
+
+### `Function` compose karna aur primitive variants se autoboxing bachana
+
+`Function<T, R>` mein do `default` composition methods hote hain:
+- **`f.andThen(g)`** pehle `f` chalata hai, phir uska result `g` ko deta hai (`g(f(x))`).
+- **`f.compose(g)`** pehle `g` chalata hai, phir uska result `f` ko deta hai (`f(g(x))`).
+
+Chaar core shapes ke alawa `java.util.function` mein do-argument aur same-type variants (`BiFunction<T, U, R>`, `UnaryOperator<T>`) aur **primitive specializations** jaise `IntPredicate`, `IntFunction<R>`, aur `ToIntFunction<T>` bhi milte hain. Primitive variants seedha `int`, `long`, ya `double` lete/dete hain taaki tight loops mein `Integer` boxing ka overhead na ho.
 
 ## Example
 
-Pehle chaaron standard functional interfaces ko ek hi program mein saath use karein.
+Pehle chaaron core functional interfaces ko ek hi program mein saath use karein.
 
 ```java PredUse.java run
 import java.util.function.Consumer;
@@ -109,6 +117,39 @@ true
 false
 ```
 
+Aakhiri example mein `andThen` aur `compose` se do `Function`s ko jodein, aur bina boxing ke `IntPredicate` tatha `IntFunction` chalayein.
+
+```java FuncCompose.java run
+import java.util.function.Function;
+import java.util.function.IntFunction;
+import java.util.function.IntPredicate;
+
+public class FuncCompose {
+    public static void main(String[] args) {
+        // andThen runs left-to-right; compose runs right-to-left
+        Function<Integer, Integer> addTwo = x -> x + 2;
+        Function<Integer, Integer> timesThree = x -> x * 3;
+        System.out.println(addTwo.andThen(timesThree).apply(4));
+        System.out.println(addTwo.compose(timesThree).apply(4));
+
+        // primitive variants avoid Integer boxing
+        IntPredicate isEven = n -> n % 2 == 0;
+        IntFunction<String> label = n -> "num=" + n;
+        System.out.println(isEven.test(4));
+        System.out.println(label.apply(4));
+    }
+}
+```
+
+**Expected output**
+
+```output
+18
+14
+true
+num=4
+```
+
 ### Khud try karo
 
 `pass.test(40)` `marks -> marks >= 40` chalata hai. Yeh kaun sa boolean return karega?
@@ -130,7 +171,7 @@ false
 - `Predicate<T>.test(T)` filtering aur validation ke liye `boolean` return karta hai.
 - `Function<T, R>.apply(T)` input `T` ko output `R` mein convert karta hai.
 - `Consumer<T>.accept(T)` side effect chalata hai aur `void` return karta hai.
-- `Supplier<T>.get()` bina arguments liye maange jaane par lazily value produce karta hai.
+- `Supplier<T>.get()` bina arguments liye maange jaane par lazily value produce karta hai; `Function`s ko `andThen`/`compose` se jodein aur autoboxing bachane ke liye primitive variants (`IntPredicate`, `IntFunction`) use karein.
 
 ## Practice
 

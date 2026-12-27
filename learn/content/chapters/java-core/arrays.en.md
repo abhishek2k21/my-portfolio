@@ -15,7 +15,7 @@ Once you picture how Java lays an array out in memory and why indexes start at `
 
 ## Definition
 
-An **array** is a fixed-size, contiguous block of memory holding values of the same type under a single variable name.
+An **array** is a fixed-size, indexed container holding values of the same type under a single variable name (primitive arrays are typically laid out contiguously by the JVM, while object and 2D arrays store references to separately allocated objects).
 
 Wait—why do indexes start at `0` instead of `1`? Because under the hood, an index is an *offset* from the start address of the array. The first element sits `0` steps away from the base address, so it lives at index `0`, and the last valid slot is always `length - 1`. Also note that `length` is a **field** on the array (no parentheses), and once an array is created, its size cannot change.
 
@@ -41,7 +41,7 @@ An array variable in Java holds a **reference** (a pointer) to the array object 
 
 To print the values, use `Arrays.toString(marks)` (or `Arrays.deepToString(grid)` for 2D arrays). The `java.util.Arrays` class also gives you four everyday helpers:
 - `Arrays.sort(arr)` sorts in place.
-- `Arrays.binarySearch(arr, key)` searches a **sorted** array.
+- `Arrays.binarySearch(arr, key)` searches a **sorted** array (returning the index if found, or `-(insertionPoint) - 1` if not found).
 - `Arrays.fill(arr, val)` fills every slot.
 - `Arrays.copyOf(arr, newLen)` creates a resized copy padded with `0` or `null`.
 
@@ -125,10 +125,10 @@ Notice `copyOfRange(marks, 0, 2)` stops before index `2`, and `==` returns `fals
 
 Finally, read a 2D array and print it with `Arrays.deepToString`.
 
-```java SeatGrid.java run
+```java MarksGrid.java run
 import java.util.Arrays;
 
-public class SeatGrid {
+public class MarksGrid {
     public static void main(String[] args) {
         // A 2D array is an array of arrays
         int[][] grid = { { 1, 2 }, { 3, 4 } };
@@ -204,8 +204,8 @@ What are the default values in a newly allocated array?
 Numeric arrays (`int[]`, `double[]`) default to `0` / `0.0`, `boolean[]` defaults to `false`, and object arrays (`String[]`) default to `null`.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
-- "A Java array is a fixed-length contiguous object whose valid indexes run from `0` to `array.length - 1`."
+- "A Java array is a fixed-length indexed object whose valid indexes run from `0` to `array.length - 1`."
 - "Array elements automatically initialize to type defaults (`0`, `false`, or `null`) when allocated with `new`."
 - "Use `Arrays.toString(arr)` to print contents and `Arrays.equals(a, b)` to compare elements, because `==` only compares array references."

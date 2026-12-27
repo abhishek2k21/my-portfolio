@@ -18,7 +18,7 @@ Virtual threads is problem ko jad se solve karte hain: aap bilkul simple blockin
 
 **Virtual thread** (jo **Java 21** mein final hua) ek lightweight `Thread` hai jise OS ke bajay JVM schedule karta hai, **carrier threads** ke chhote pool par.
 
-Ise `Thread.startVirtualThread(runnable)` se start karte hain aur `worker.join()` se khatam hone ka wait karte hain. Jab bhi virtual thread kisi blocking kaam (jaise `Thread.sleep` ya socket/DB I/O) par rukta hai, JVM use carrier thread se **unmount** kar deta hai taaki koi doosra virtual thread us carrier par chal sake. Isliye virtual threads **waiting/I/O concurrency** ko scale karte hain, CPU-bound math loops ko nahi.
+Ise `Thread.startVirtualThread(runnable)` se start karte hain aur `worker.join()` se khatam hone ka wait karte hain. Jab bhi virtual thread JDK-managed blocking kaam (jaise `Thread.sleep`, `ReentrantLock`, ya socket I/O) par rukta hai, JVM use carrier thread se **unmount** kar deta hai taaki koi doosra virtual thread us carrier par chal sake (dhyan rahe kuch file I/O ya native calls ab bhi carrier ko block/pin kar sakte hain). Isliye virtual threads **waiting/I/O concurrency** ko scale karte hain, CPU-bound math loops ko nahi.
 
 ## How it works
 
@@ -37,19 +37,19 @@ worker.join(); // main yahan rukta hai jab tak worker khatam na ho
 2. Jab tak `worker` Java code chala raha hai, woh ek OS carrier thread par baitha rehta hai. Jaise hi woh `Thread.sleep(...)`, DB call, ya socket read par block hota hai, JVM uski stack ko heap mein park kar deta hai aur carrier thread turant free ho jaata hai.
 3. I/O poora hote hi JVM `worker` ko kisi free carrier thread par wapas mount karta hai aur wahin se aage chalata hai.
 
-Results padhne ya `main` exit karne se pehle hamesha `worker.join()` lagao. Virtual threads default mein daemon threads hote hain—agar `main` pehle khatam ho gaya, to JVM turant band ho jayega bina `worker` ka wait kiye. Aur ordering ke liye multiple virtual threads ke andar `System.out.println` par bharosa mat karo; `join()` ke baad `main` se print karna sabse safe hai.
+Results padhne ya `main` exit karne se pehle hamesha `worker.join()` lagao. Virtual threads default mein daemon threads hote hain—agar `main` pehle khatam ho gaya, to JVM turant band ho jayega bina `worker` ka wait kiye. Aur ordering ke liye multiple virtual threads ke andar `System.out.println` par bharosa mat karo; har `println` andar se synchronized hota hai isliye ek line ke beech characters mix nahi hote, par lines kisi bhi order mein aa sakti hain—`join()` ke baad `main` se print karna sabse safe hai.
 
 ### Carrier thread pinning (`Java 21` mein `synchronized` vs `ReentrantLock`)
 
 **Java 21** mein unmounting ki ek badi saavdhani hai: **pinning**. Agar koi virtual thread `synchronized` block ya method ke andar (ya native/JNI call ke dauran) socket/DB I/O ya `Thread.sleep` par block ho jaaye, to woh apne OS carrier thread se **pin** ho jaata hai aur unmount *nahi* kar paata. Jab tak I/O khatam nahi hota, woh carrier thread bhi block rehta hai aur doosre virtual threads ko mauka nahi milta.
 
-Java 21 mein pinning se bachne ke liye blocking I/O ke aas-paas `synchronized` ki jagah `ReentrantLock` use karein—`ReentrantLock` par wait karte waqt ya uske andar block hone par virtual thread aasaani se unmount ho jaata hai. (Bina blocking wale chhote in-memory `synchronized` blocks theek hain, aur **Java 24** mein `synchronized` pinning fix kar di gayi hai.)
+Java 21 mein pinning se bachne ke liye blocking I/O ke aas-paas `synchronized` ki jagah `ReentrantLock` use karein—`ReentrantLock` par wait karte waqt ya uske andar block hone par virtual thread aasaani se unmount ho jaata hai. (Bina blocking wale chhote in-memory `synchronized` blocks theek hain, aur **Java 24** mein JEP 491 ke saath `synchronized` pinning fix kar di gayi hai.)
 
 ### `AtomicInteger` ke saath shared heap state safe rakhna
 
 Virtual threads lightweight zaroor hain, par woh ab bhi wahi heap memory share karte hain. Agar do virtual threads ek plain `int` par `count++` chalayein, to dono ek saath `0` padh kar `1` likh sakti hain—ek update gayab!
 
-`AtomicInteger` par `count.addAndGet(1)` bina lock ke safe increment karta hai: yeh koi single non-retrying CPU instruction nahi hai, balki contention hone par hardware atomic primitive ke saath **CAS (`compare-and-swap`) retry loop** chalaata hai (agar beech mein kisi doosre thread ne value badal di ho to nayi value padh kar retry karta hai), isliye do concurrent virtual threads milkar hamesha `2` hi banayengi.
+`AtomicInteger` par `count.addAndGet(1)` bina lock ke safe increment karta hai: Java spec ismein atomicity ki guarantee deta hai (x86-64 par HotSpot ise aam taur par CAS loop ke bajay ek single `LOCK XADD` instruction mein compile karta hai), isliye do concurrent virtual threads milkar hamesha `2` hi banayengi.
 
 | | Virtual thread | Platform thread |
 | --- | --- | --- |
@@ -135,7 +135,7 @@ Bina `join()` ke `main` worker ke khatam hone ka wait nahi karta, isliye schedul
 ## Summary
 
 - `Thread.startVirtualThread` ek lightweight JVM-managed thread (Java 21+) start karta hai aur `join()` deterministic ordering ke liye uske khatam hone ka wait karta hai.
-- Virtual threads heap state share karte hain, aur `AtomicInteger.addAndGet(1)` hardware CAS (`compare-and-swap`) retry loop se safely `2` tak pahunchta hai.
+- Virtual threads heap state share karte hain, aur `AtomicInteger.addAndGet(1)` atomic hardware primitives (jaise x86-64 par `LOCK XADD`) se safely `2` tak pahunchta hai.
 - Blocking virtual threads apne OS carrier thread se unmount ho jaate hain, jisse hazaaron waiting I/O tasks chhota carrier pool share kar paate hain.
 - Java 21 mein `synchronized` (ya native call) ke andar block hone se carrier thread **pin** ho jaata hai—blocking I/O ke liye `ReentrantLock` chunein (Java 24 mein `synchronized` pinning fix ho chuki hai).
 - Virtual threads CPU-bound kaam ko tez nahi karte; unka fayda kam stack overhead aur high-concurrency I/O scalability hai.
@@ -165,13 +165,13 @@ startVirtualThread aur join milkar kya karte hain?
 :::qa
 Do virtual threads AtomicInteger par pakka 2 kaise banate hain?
 ---
-`addAndGet(1)` `volatile`-backed value ko contention mein hardware CAS (`compare-and-swap`) retry loop ke zariye atomically update karta hai (agar kisi doosre thread ne value badal di ho to retry karta hai), aur `join()` ensure karta hai ki `main` ke `count.get()` padhne se pehle dono threads finish hon.
+`addAndGet(1)` atomic read-modify-write karta hai (Java spec atomicity guarantee karta hai; x86-64 par HotSpot ise aksar CAS retry loop ke bajay ek `LOCK XADD` instruction mein compile karta hai), aur `join()` ensure karta hai ki `main` ke `count.get()` padhne se pehle dono threads finish hon.
 :::
 
 :::qa
 Virtual thread CPU-bound loop ko tez kyun nahi karta?
 ---
-CPU-bound loop poore time apne carrier thread ko busy rakhta hai. Virtual threads sirf tab throughput badhate hain jab tasks I/O ya `Thread.sleep` par block hon, kyunki JVM wait karte virtual thread ko unmount kar deta hai taaki doosra virtual thread carrier use kar sake.
+CPU-bound loop poore time apne carrier thread ko busy rakhta hai. Virtual threads sirf tab throughput badhate hain jab tasks wait karte waqt unmount hon (jaise socket I/O, `Thread.sleep`, ya `ReentrantLock` par—har file ya native I/O unmount nahi hota), taaki doosra virtual thread carrier use kar sake.
 :::
 
 :::qa
@@ -189,5 +189,5 @@ Platform thread apni OS stack ke liye ~1 MB virtual address space reserve karta 
 ### Interview me ye bolo:
 
 - "Virtual threads (Java 21) lightweight JVM-scheduled threads hain jo blocking I/O ke waqt OS carrier thread ko free (unmount) kar dete hain."
-- "Java 21 mein `synchronized` ke andar blocking call carrier thread ko pin kar deti hai, isliye wahan `ReentrantLock` बेहतर hai (Java 24 mein yeh fix ho gaya)."
+- "Java 21 mein `synchronized` ke andar blocking call carrier thread ko pin kar deti hai, isliye wahan `ReentrantLock` behtar hai (Java 24 JEP 491 mein yeh fix ho gaya)."
 - "Virtual threads CPU-bound math fast nahi karte aur inhe pool nahi karna chahiye—per-task virtual thread banao aur DB limit ke liye `Semaphore` lagao."

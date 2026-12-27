@@ -15,7 +15,7 @@ Yet one bug catches almost every Java learner off guard: you override `equals()`
 
 ## Definition
 
-A **`Set<E>`** is a collection that stores unique elements with no index-based access (`get(index)` does not exist), treating two objects as duplicates when `equals()` returns `true`. `HashSet` stores entries in hash buckets for O(1) average lookup with no order guarantee, `LinkedHashSet` layers a doubly-linked list on top to preserve first-insertion order, and `TreeSet` keeps elements sorted in a red-black tree in O(log n) time.
+A **`Set<E>`** is a collection that stores unique elements with no index-based access (`get(index)` does not exist). `HashSet` and `LinkedHashSet` treat two objects as duplicates when `equals()` returns `true` (with matching `hashCode()`), whereas `TreeSet` decides duplicates using `compareTo` / `Comparator.compare(...) == 0`. `HashSet` stores entries in hash buckets for O(1) average lookup with no order guarantee, `LinkedHashSet` layers a doubly-linked list on top to preserve first-insertion order, and `TreeSet` keeps elements sorted in a red-black tree in O(log n) time.
 
 ## How it works
 
@@ -44,11 +44,11 @@ That is why Java's contract states: if `a.equals(b)` is `true`, then `a.hashCode
 | --- | --- | --- | --- |
 | What it is | Hash table | Hash table + linked list | Red-black tree |
 | Order | Unpredictable | First-insertion order | Sorted order |
-| Null elements | Allows 1 `null` | Allows 1 `null` | Rejects `null` |
+| Null elements | Allows 1 `null` | Allows 1 `null` | Rejects `null` in natural order (`null`-allowing `Comparator` accepts 1 `null`) |
 | Lookup / Add | O(1) average | O(1) average | O(log n) |
 | Common pitfall | Relying on print order | Paying link overhead unused | Adding unsortable custom types |
 
-Use `HashSet` by default for fast membership checks, `LinkedHashSet` when you need to preserve arrival order, and `TreeSet` when elements must stay sorted or you need range queries (note that `TreeSet` requires `Comparable` or a `Comparator` and rejects `null`).
+Use `HashSet` by default for fast membership checks, `LinkedHashSet` when you need to preserve arrival order, and `TreeSet` when elements must stay sorted or you need range queries (note that `TreeSet` requires `Comparable` or a `Comparator`—covered in chapter 35; it rejects `null` under natural ordering, though a `null`-allowing `Comparator` like `Comparator.nullsFirst(...)` accepts one `null`).
 
 ## Example
 
@@ -206,7 +206,7 @@ class Good {
 1
 ```
 
-- `Card` uses `Object`'s default `hashCode()`, placing two `"L18"` instances in separate buckets (`size` `2`). `Good` hashes `id`, collapsing them into `size` `1`.
+- `Card` uses `Object`'s identity-based default `hashCode()`, which usually places two `"L18"` instances in separate buckets (`size` `2`), though identity hash codes can theoretically collide. `Good` hashes `id`, deterministically collapsing them into `size` `1`.
 
 ### Try it yourself
 
@@ -221,14 +221,15 @@ A `LinkedHashSet` adds `"Aman"`, then `"Meera"`, then `"Aman"`. What does it pri
 - Expecting `HashSet` to print or iterate in insertion order; use `LinkedHashSet` or `TreeSet` whenever order matters.
 - Overriding `equals()` on a custom class without overriding `hashCode()`, causing equal objects to land in different buckets and duplicate inside `HashSet`.
 - Mutating a field used in `hashCode()` after inserting the object into a `HashSet`, which strands the entry in the wrong bucket so `contains()` and `remove()` can no longer find it.
-- Inserting `null` or objects without `Comparable` / `Comparator` into a `TreeSet`, which throws `NullPointerException` or `ClassCastException`.
+- Inserting `null` or objects without `Comparable` / `Comparator` (chapter 35) into a naturally ordered `TreeSet`, which throws `NullPointerException` or `ClassCastException` (one `null` is only allowed if a `null`-allowing `Comparator` is passed).
+- Assuming `TreeSet` deduplicates by `equals()`; it uses `compareTo` / `Comparator.compare(...) == 0` (e.g., `BigDecimal("1.0")` vs `"1.00"`).
 
 ## Summary
 
 - `Set<E>` stores unique values; duplicate `add` calls return `false` and leave `size()` unchanged.
-- `HashSet` offers O(1) average lookup with no guaranteed iteration order.
-- `LinkedHashSet` preserves first-insertion order for unique elements.
-- `TreeSet` keeps elements sorted in O(log n) time and rejects `null`.
+- `HashSet` offers O(1) average lookup with no guaranteed iteration order, while `LinkedHashSet` preserves first-insertion order; both deduplicate via `hashCode()` + `equals()`.
+- `TreeSet` keeps elements sorted in O(log n) time and decides duplicates via `compare == 0`.
+- `TreeSet` rejects `null` under natural ordering, though a `null`-allowing `Comparator` accepts one `null`.
 - Equal objects must return the same `hashCode()`, and hash-key fields should remain immutable.
 
 ## Practice
@@ -242,7 +243,7 @@ A `LinkedHashSet` adds `"Aman"`, then `"Meera"`, then `"Aman"`. What does it pri
 2. Two `Good` cards with ID `"L18"` are added to a `HashSet` vs. two `Card` instances (which omit `hashCode`). What are the two sizes?
 
 :::answer
-`1` for `Good` (both `equals` and `hashCode` match) and `2` for `Card` (default `hashCode` puts them in different buckets).
+`1` for `Good` (both `equals` and `hashCode` match) and usually `2` for `Card` (`Object`'s identity-based `hashCode()` typically puts them in different buckets, though identity hashes can collide).
 :::
 
 ## Interview Q&A
@@ -256,7 +257,7 @@ Why must hashCode match equals?
 :::qa
 How do HashSet, LinkedHashSet, and TreeSet differ?
 ---
-`HashSet` gives O(1) average lookup with no order guarantee. `LinkedHashSet` adds a doubly-linked list to preserve first-insertion order. `TreeSet` uses a red-black tree to keep elements sorted in O(log n) time and rejects `null`.
+`HashSet` gives O(1) average lookup with no order guarantee and deduplicates using `hashCode()` + `equals()`. `LinkedHashSet` adds a doubly-linked list to preserve first-insertion order. `TreeSet` uses a red-black tree to keep elements sorted in O(log n) time, decides duplicates via `compareTo` / `compare == 0`, and rejects `null` under natural ordering (a `null`-allowing `Comparator` accepts one `null`).
 :::
 
 :::qa
@@ -271,7 +272,7 @@ Can you mutate an object's ID after inserting it into a HashSet?
 No. Changing a field used in `hashCode()` shifts the object's expected bucket, so `contains()` and `remove()` will check the new bucket and fail to find it. Keep hash fields `final`.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "`HashSet` deduplicates in average `O(1)` time using `hashCode()` to locate a bucket and `equals()` to confirm equality."
 - "`LinkedHashSet` preserves insertion order, whereas `TreeSet` keeps elements sorted in `O(log n)` and decides duplicates using `compareTo / compare == 0` rather than `equals()`."

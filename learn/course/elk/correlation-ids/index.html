@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Correlation ids — Logging with ELK / Kibana" data-title-en="Correlation ids — Logging with ELK / Kibana" data-desc-hi="Correlation id ek request ka naam hai jo har service ki line pe jaata hai." data-desc-en="A correlation id is the name of one request that travels on every service line." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="Correlation ids — Logging with ELK / Kibana" data-title-en="Correlation ids — Logging with ELK / Kibana" data-desc-hi="Correlation id ek request ka naam hai jo har service ki line pe jaata hai." data-desc-en="A correlation id is the name of one request that travels on every service line." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>Correlation ids — Logging with ELK / Kibana</title>
   <meta name="description" content="Correlation id ek request ka naam hai jo har service ki line pe jaata hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/elk/correlation-ids/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Correlation ids — Logging with ELK / Kibana">
   <meta property="og:description" content="Correlation id ek request ka naam hai jo har service ki line pe jaata hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/elk/correlation-ids/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Correlation ids — Logging with ELK / Kibana">
   <meta name="twitter:description" content="Correlation id ek request ka naam hai jo har service ki line pe jaata hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Correlation ids — Logging with ELK / Kibana","description":"Correlation id ek request ka naam hai jo har service ki line pe jaata hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/elk/correlation-ids/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="elk/correlation-ids">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Correlation ids</span><span class="lang-en">Correlation ids</span></h1>
       <div class="lang-hi">
@@ -111,39 +121,39 @@
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=correlation-id">correlation-id</a> <a class="tag" href="../../../search/?tag=logging">logging</a> <a class="tag" href="../../../search/?tag=json">json</a> <a class="tag" href="../../../search/?tag=tracing">tracing</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-where-the-id-starts">1. Where the id starts</a><ol><li><a href="#hi-11-edge-then-services">1.1 Edge then services</a></li><li><a href="#hi-12-not-a-user-id">1.2 Not a user id</a></li></ol></li><li><a href="#hi-2-the-json-line">2. The JSON line</a><ol><li><a href="#hi-21-four-fields">2.1 Four fields</a></li><li><a href="#hi-22-one-line-per-event">2.2 One line per event</a></li></ol></li><li><a href="#hi-3-passing-it-on">3. Passing it on</a><ol><li><a href="#hi-31-copy-the-header">3.1 Copy the header</a></li><li><a href="#hi-32-missing-id">3.2 Missing id</a></li></ol></li><li><a href="#hi-4-read-the-json">4. Read the JSON</a><ol><li><a href="#hi-41-keys">4.1 Keys</a></li><li><a href="#hi-42-search-later">4.2 Search later</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-where-the-id-starts">1. Where the id starts</a><ol><li><a href="#hi-11-edge-then-services">1.1 Edge then services</a></li><li><a href="#hi-12-not-a-user-id">1.2 Not a user id</a></li></ol></li><li><a href="#hi-2-the-json-line">2. The JSON line</a><ol><li><a href="#hi-21-four-fields">2.1 Four fields</a></li><li><a href="#hi-22-one-line-per-event">2.2 One line per event</a></li></ol></li><li><a href="#hi-3-passing-it-on">3. Passing it on</a><ol><li><a href="#hi-31-copy-the-header">3.1 Copy the header</a></li><li><a href="#hi-32-missing-id">3.2 Missing id</a></li></ol></li><li><a href="#hi-4-read-the-json">4. Read the JSON</a><ol><li><a href="#hi-41-keys">4.1 Keys</a></li><li><a href="#hi-42-search-later">4.2 Search later</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>Correlation ID ek single request ka unique naam hota hai, jise API gateway request aate hi banata hai aur header ke zariye har downstream service tak bhejta hai. Jab har service apni har log line mein wahi ID print karti hai, to aap checkout, payment, aur notification ke sabhi logs ek saath dhoondh sakte ho. Yahan <code>ord-1042</code> sirf ek placeholder hai, PhonePe ka koi asli payment ID nahi, aur yeh page Elasticsearch start nahi karti.</p>
 <p>User ID ko kabhi correlation ID mat samajhna: ek user din mein kai requests bhejta hai, isliye agar aap sirf <code>user_id</code> log karoge to aaj ki failed request aur kal ki successful request aapas mein mix ho jayengi. Request ki <code>cid</code> hamesha alag JSON field mein rakho, aur logs mein kabhi secrets, passwords, ya customer body mat daalna.</p>
-<h2 id="hi-1-where-the-id-starts"><a href="#hi-1-where-the-id-starts">1. Where the id starts</a></h2>
-<h3 id="hi-11-edge-then-services"><a href="#hi-11-edge-then-services">1.1 Edge then services</a></h3>
+<h2 id="hi-1-where-the-id-starts"><a href="#hi-1-where-the-id-starts" tabindex="-1">1. Where the id starts</a></h2>
+<h3 id="hi-11-edge-then-services"><a href="#hi-11-edge-then-services" tabindex="-1">1.1 Edge then services</a></h3>
 <p>Correlation ID hamesha edge par (jaise API gateway mein) create karo, aur andar ki services ko kaho ki woh naya ID banane ke bajaye aaye hue header ko hi aage pass karein, warna poori chain toot jayegi. Naya ID tabhi banao jab incoming header khali ho.</p>
 <p>Header ka naam <code>X-Request-Id</code> ho ya <code>cid</code>, isse zyada zaroori yeh hai ki har service wahi same header padhe aur aage bheje. Hamare sample mein header-parsing code ke bajaye sirf JSON log ka structure dikhaya gaya hai.</p>
-<h3 id="hi-12-not-a-user-id"><a href="#hi-12-not-a-user-id">1.2 Not a user id</a></h3>
+<h3 id="hi-12-not-a-user-id"><a href="#hi-12-not-a-user-id" tabindex="-1">1.2 Not a user id</a></h3>
 <p><code>user_id</code> debugging mein kaam aata hai, lekin use apni ek alag JSON key mein rakho, <code>cid</code> ke saath merge mat karo. Alag keys rakhne se search seedha aur fast hota hai, aur correlation ID har log line par hona chahiye—sirf error lines par nahi.</p>
 <p>Is sample mein koi user field nahi rakha gaya hai taaki koi real user record na samjhe; yahan sirf <code>cid</code>, <code>level</code>, <code>service</code>, aur <code>msg</code> hain.</p>
-<h2 id="hi-2-the-json-line"><a href="#hi-2-the-json-line">2. The JSON line</a></h2>
-<h3 id="hi-21-four-fields"><a href="#hi-21-four-fields">2.1 Four fields</a></h3>
+<h2 id="hi-2-the-json-line"><a href="#hi-2-the-json-line" tabindex="-1">2. The JSON line</a></h2>
+<h3 id="hi-21-four-fields"><a href="#hi-21-four-fields" tabindex="-1">2.1 Four fields</a></h3>
 <p>Structured JSON logs machines ke liye padhna aasan hota hai kyunki <code>level</code>, <code>cid</code>, <code>service</code>, aur <code>msg</code> alag keys mein hote hain jinhe Elasticsearch alag fields ki tarah index karta hai. Abhi ke liye yeh sirf ek example document ka shape hai, kisi index ka count nahi.</p>
 <p><code>msg</code> ko stable aur chhota rakho—jaise <code>&quot;order placed&quot;</code>—uske andar <code>cid</code> chhupane ya har baar naya sentence likhne se search mushkil ho jati hai.</p>
-<h3 id="hi-22-one-line-per-event"><a href="#hi-22-one-line-per-event">2.2 One line per event</a></h3>
+<h3 id="hi-22-one-line-per-event"><a href="#hi-22-one-line-per-event" tabindex="-1">2.2 One line per event</a></h3>
 <p>Har event ke liye apni alag JSON log line likho—jaise placed, captured, aur failed—ek hi JSON object mein teen events mat bharo. Aisa karne par jab aap <code>cid</code> se search karoge to teen alag aur saaf documents milenge.</p>
 <p>Asli production logs mein <code>@timestamp</code> field bhi hota hai, jise yahan chhoda gaya hai taaki aap pehle <code>cid</code> par focus kar sakein.</p>
-<h2 id="hi-3-passing-it-on"><a href="#hi-3-passing-it-on">3. Passing it on</a></h2>
-<h3 id="hi-31-copy-the-header"><a href="#hi-31-copy-the-header">3.1 Copy the header</a></h3>
+<h2 id="hi-3-passing-it-on"><a href="#hi-3-passing-it-on" tabindex="-1">3. Passing it on</a></h2>
+<h3 id="hi-31-copy-the-header"><a href="#hi-31-copy-the-header" tabindex="-1">3.1 Copy the header</a></h3>
 <p>Service ko jo correlation ID header mila hai, wahi har outgoing HTTP call aur har log line par copy karo. Agar beech ki kisi service ne naya UUID bana diya, to aadhi logs purani ID par aur aadhi nayi ID par chali jayengi.</p>
 <p>Agar woh request koi background job trigger karti hai, to us job ko bhi wahi <code>cid</code> pass karo taaki async kaam ka context na khoye.</p>
-<h3 id="hi-32-missing-id"><a href="#hi-32-missing-id">3.2 Missing id</a></h3>
+<h3 id="hi-32-missing-id"><a href="#hi-32-missing-id" tabindex="-1">3.2 Missing id</a></h3>
 <p>Agar kabhi <code>cid</code> khali aaye, to log line ko chhupao mat—<code>cid=missing</code> likho taaki turant pakad mein aaye ki edge par propagation kahan toota. Aage Logstash chapter mein yahi rule ek filter mein dikhaya gaya hai.</p>
 <p><code>cid=missing</code> ko normal traffic ke bajaye ek propagation bug ka signal samjho, halanki yahan koi cluster missing lines count karne ke liye nahi chal raha.</p>
-<h2 id="hi-4-read-the-json"><a href="#hi-4-read-the-json">4. Read the JSON</a></h2>
-<h3 id="hi-41-keys"><a href="#hi-41-keys">4.1 Keys</a></h3>
+<h2 id="hi-4-read-the-json"><a href="#hi-4-read-the-json" tabindex="-1">4. Read the JSON</a></h2>
+<h3 id="hi-41-keys"><a href="#hi-41-keys" tabindex="-1">4.1 Keys</a></h3>
 <p>Sample JSON mein char keys hain: <code>level</code> (<code>INFO</code>), <code>cid</code> (<code>ord-1042</code>), <code>service</code> (<code>checkout</code>), aur <code>msg</code> (<code>order placed</code>), jismein koi phone number ya payment amount nahi hai. Yahan <code>checkout</code> sirf ek lesson service naam hai, PhonePe ke internal architecture ka koi claim nahi.</p>
-<h3 id="hi-42-search-later"><a href="#hi-42-search-later">4.2 Search later</a></h3>
+<h3 id="hi-42-search-later"><a href="#hi-42-search-later" tabindex="-1">4.2 Search later</a></h3>
 <p>Agle chapter mein <code>cid</code> ko Elasticsearch mein <code>keyword</code> mapping milegi taaki index banne par exact-match search sahi chale. Uske baad KQL chapter mein aap <code>level</code> aur <code>cid</code> ko milakar filter query likhoge—yaad rakho ki query ko ek filter ki tarah padhna hai, kisi hit count ki tarah nahi.</p>
-<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config">5. Commands aur config</a></h2>
+<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config" tabindex="-1">5. Commands aur config</a></h2>
 <p>Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.</p>
-<h3 id="hi-51-file"><a href="#hi-51-file">5.1 File</a></h3>
+<h3 id="hi-51-file"><a href="#hi-51-file" tabindex="-1">5.1 File</a></h3>
 <p>Yeh JSON log line asli config ka shape hai. Koi cluster stat invent nahi kiya gaya. Neeche ka output example hai, kyunki yeh site Elasticsearch, Logstash, ya Kibana start nahi karti.</p>
 <figure class="code"><figcaption><span>log-line.json</span><span class="code__lang">JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
   &quot;level&quot;: &quot;INFO&quot;,
@@ -156,9 +166,9 @@
 cid ord-1042
 service checkout
 msg order placed</code></pre></figure>
-<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></h3>
+<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho" tabindex="-1">5.2 Aap agla kya type karte ho</a></h3>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -170,9 +180,9 @@ msg order placed</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A correlation id is the name of one request." aria-label="Play: A correlation id is the name of one request.">🔊</button><span class="speak__say">A correlation id is the name of one request.</span><span class="speak__gloss">Correlation id ek request ka naam hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Create it at the edge and pass the same header on." aria-label="Play: Create it at the edge and pass the same header on.">🔊</button><span class="speak__say">Create it at the edge and pass the same header on.</span><span class="speak__gloss">Edge pe banao aur wahi header aage do.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A user id is not a correlation id." aria-label="Play: A user id is not a correlation id.">🔊</button><span class="speak__say">A user id is not a correlation id.</span><span class="speak__gloss">User id correlation id nahi hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="ord-1042 is a placeholder." aria-label="Play: ord-1042 is a placeholder.">🔊</button><span class="speak__say">ord-1042 is a placeholder.</span><span class="speak__gloss">ord-1042 placeholder hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="If the id is empty, log cid=missing." aria-label="Play: If the id is empty, log cid=missing.">🔊</button><span class="speak__say">If the id is empty, log cid=missing.</span><span class="speak__gloss">Agar id khali ho to cid=missing likho.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This JSON is an example document, not a hit count." aria-label="Play: This JSON is an example document, not a hit count.">🔊</button><span class="speak__say">This JSON is an example document, not a hit count.</span><span class="speak__gloss">Yeh JSON example document hai, hit count nahi.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Where the id starts.</strong> Id ko sabse pehle edge pe banao, jaise API gateway. Andar ki service nayi id na banaye warna chain toot jaati hai. Agar header mein id already hai to use hi aage badhao. Nayi tab banao jab header khali ho. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya.</li><li><strong>2. The JSON line.</strong> JSON line machine ke liye aasan hai. level, cid, service, msg alag keys hain. Baad mein Elasticsearch inhe fields maanega. Abhi yeh sirf ek example document ka shape hai, kisi index ka count nahi. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.</li><li><strong>3. Passing it on.</strong> Service ko jo header mila, wahi next HTTP call pe lagao aur wahi log pe. Beech mein naya UUID bana doge to aadhi line purani id pe reh jayegi aur aadhi nayi pe. Chain ek id ki honi chahiye. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya.</li><li><strong>4. Read the JSON.</strong> Char keys: level INFO, cid ord-1042, service checkout, msg order placed. Koi phone number nahi. Koi amount nahi. Example output wahi char fields kehta hai. Yeh live search result nahi hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>5. Edge.</strong> Sample mein header code nahi hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Correlation id kahan banti hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Edge pe, jaise gateway, aur phir header mein aage.</p>
 <ol><li>Andar nayi id mat banao.</li><li>Khali ho tab hi nayi.</li><li>Log pe wahi id.</li></ol>
@@ -197,9 +207,9 @@ msg order placed</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson placeholder, PhonePe ka payment nahi.</p>
 <ol><li>Service naam bhi lesson hai.</li><li>Amount field nahi hai.</li><li>Live search result nahi.</li></ol>
 <p><strong>Edges:</strong> Apna naam use karo.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Teen JSON lines likho, same cid demo-22 ke saath: order placed, payment captured, notify sent. User id mat jodo. Neeche likho ki id gateway pe kyun banti hai aur khali cid pe kya likhoge. Koi document count mat likhna. Yeh lines example hain, kisi live index ka result nahi.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Correlation id ki definition?</summary><div class="qa__a prose"><p>Ek request ka naam jo edge pe banta hai aur har service ki log line aur next call pe jaata hai.</p>
 <p>User id nahi hai, kyunki ek user ki kai requests hoti hain. ord-1042 placeholder hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Beech mein nayi id kyun nahi banate?</summary><div class="qa__a prose"><p>Chain toot jaati hai. Aadhi lines purani id pe, aadhi nayi pe. Jo header aaya wahi aage do.</p>
@@ -223,38 +233,38 @@ msg order placed</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=correlation-id">correlation-id</a> <a class="tag" href="../../../search/?tag=logging">logging</a> <a class="tag" href="../../../search/?tag=json">json</a> <a class="tag" href="../../../search/?tag=tracing">tracing</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-where-the-id-starts">1. Where the id starts</a><ol><li><a href="#en-11-edge-then-services">1.1 Edge then services</a></li><li><a href="#en-12-not-a-user-id">1.2 Not a user id</a></li></ol></li><li><a href="#en-2-the-json-line">2. The JSON line</a><ol><li><a href="#en-21-four-fields">2.1 Four fields</a></li><li><a href="#en-22-one-line-per-event">2.2 One line per event</a></li></ol></li><li><a href="#en-3-passing-it-on">3. Passing it on</a><ol><li><a href="#en-31-copy-the-header">3.1 Copy the header</a></li><li><a href="#en-32-missing-id">3.2 Missing id</a></li></ol></li><li><a href="#en-4-read-the-json">4. Read the JSON</a><ol><li><a href="#en-41-keys">4.1 Keys</a></li><li><a href="#en-42-search-later">4.2 Search later</a></li></ol></li><li><a href="#en-5-commands-and-config">5. Commands and config</a><ol><li><a href="#en-51-the-file">5.1 The file</a></li><li><a href="#en-52-what-you-type-next">5.2 What you type next</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>A correlation ID is a unique identifier assigned to a single request when it enters your system at the API gateway and passed forward in a header to every downstream service. When every service prints that same ID on every log line, you can pull together checkout, payment, and notification logs for that request in one search. Here, <code>ord-1042</code> is simply a placeholder rather than a real PhonePe payment ID, and this page does not start Elasticsearch.</p>
 <p>Never confuse a user ID with a correlation ID: one user makes many requests over time, so logging only <code>user_id</code> mixes today's failed request with yesterday's successful one. Keep the request's <code>cid</code> in its own JSON field, and never put secrets, passwords, or customer payloads in log lines.</p>
-<h2 id="en-1-where-the-id-starts"><a href="#en-1-where-the-id-starts">1. Where the id starts</a></h2>
-<h3 id="en-11-edge-then-services"><a href="#en-11-edge-then-services">1.1 Edge then services</a></h3>
+<h2 id="en-1-where-the-id-starts"><a href="#en-1-where-the-id-starts" tabindex="-1">1. Where the id starts</a></h2>
+<h3 id="en-11-edge-then-services"><a href="#en-11-edge-then-services" tabindex="-1">1.1 Edge then services</a></h3>
 <p>Generate the correlation ID at the edge—such as an API gateway—and have internal services forward the incoming header rather than minting a new ID, which would break the chain. Create a new ID only when the incoming header is empty.</p>
 <p>Whether you name the header <code>X-Request-Id</code> or <code>cid</code> matters less than ensuring every service reads and forwards the exact same header name. Our sample focuses on the resulting JSON log shape rather than header-parsing code.</p>
-<h3 id="en-12-not-a-user-id"><a href="#en-12-not-a-user-id">1.2 Not a user id</a></h3>
+<h3 id="en-12-not-a-user-id"><a href="#en-12-not-a-user-id" tabindex="-1">1.2 Not a user id</a></h3>
 <p>A <code>user_id</code> is useful for debugging, but it belongs in its own separate JSON key rather than being merged into <code>cid</code>. Separate keys make filtering clean and direct, and a correlation ID should appear on every log line for the request—not only on errors.</p>
 <p>Our sample omits a user field so nobody imagines a real user record, keeping only <code>cid</code>, <code>level</code>, <code>service</code>, and <code>msg</code>.</p>
-<h2 id="en-2-the-json-line"><a href="#en-2-the-json-line">2. The JSON line</a></h2>
-<h3 id="en-21-four-fields"><a href="#en-21-four-fields">2.1 Four fields</a></h3>
+<h2 id="en-2-the-json-line"><a href="#en-2-the-json-line" tabindex="-1">2. The JSON line</a></h2>
+<h3 id="en-21-four-fields"><a href="#en-21-four-fields" tabindex="-1">2.1 Four fields</a></h3>
 <p>Structured JSON logs are easy for machines to parse because <code>level</code>, <code>cid</code>, <code>service</code>, and <code>msg</code> sit in separate keys that Elasticsearch can index as distinct fields. At this stage, the sample represents the shape of a single example document rather than an index count.</p>
 <p>Keep <code>msg</code> concise and consistent—like <code>&quot;order placed&quot;</code>—instead of embedding the <code>cid</code> inside the message string or changing the sentence on every request, which makes searching harder.</p>
-<h3 id="en-22-one-line-per-event"><a href="#en-22-one-line-per-event">2.2 One line per event</a></h3>
+<h3 id="en-22-one-line-per-event"><a href="#en-22-one-line-per-event" tabindex="-1">2.2 One line per event</a></h3>
 <p>Emit one JSON log line per event—such as placed, captured, and failed—rather than stuffing three events into a single log object. Searching by <code>cid</code> then returns three separate, ordered documents.</p>
 <p>Real production logs also include an <code>@timestamp</code> field, which is omitted here so you can focus on <code>cid</code> first without asserting a fixed timestamp string.</p>
-<h2 id="en-3-passing-it-on"><a href="#en-3-passing-it-on">3. Passing it on</a></h2>
-<h3 id="en-31-copy-the-header"><a href="#en-31-copy-the-header">3.1 Copy the header</a></h3>
+<h2 id="en-3-passing-it-on"><a href="#en-3-passing-it-on" tabindex="-1">3. Passing it on</a></h2>
+<h3 id="en-31-copy-the-header"><a href="#en-31-copy-the-header" tabindex="-1">3.1 Copy the header</a></h3>
 <p>Copy the incoming correlation ID header onto every outgoing HTTP call and every log entry. If an intermediate service generates a fresh UUID, half of your trace ends up under the old ID and half under the new one.</p>
 <p>Pass the same <code>cid</code> into any background jobs triggered by that request so asynchronous work does not lose its request context.</p>
-<h3 id="en-32-missing-id"><a href="#en-32-missing-id">3.2 Missing id</a></h3>
+<h3 id="en-32-missing-id"><a href="#en-32-missing-id" tabindex="-1">3.2 Missing id</a></h3>
 <p>If a service receives a request with an empty <code>cid</code>, do not silently drop or hide the log line—write <code>cid=missing</code> so you can immediately spot where edge propagation broke. Later, the Logstash sample applies this same rule in a filter.</p>
 <p>Treat <code>cid=missing</code> as a propagation bug signal rather than normal traffic, even though no cluster ran here to count missing lines.</p>
-<h2 id="en-4-read-the-json"><a href="#en-4-read-the-json">4. Read the JSON</a></h2>
-<h3 id="en-41-keys"><a href="#en-41-keys">4.1 Keys</a></h3>
+<h2 id="en-4-read-the-json"><a href="#en-4-read-the-json" tabindex="-1">4. Read the JSON</a></h2>
+<h3 id="en-41-keys"><a href="#en-41-keys" tabindex="-1">4.1 Keys</a></h3>
 <p>The sample JSON contains four keys: <code>level</code> (<code>INFO</code>), <code>cid</code> (<code>ord-1042</code>), <code>service</code> (<code>checkout</code>), and <code>msg</code> (<code>order placed</code>), with no phone numbers or payment amounts. Here, <code>checkout</code> is purely a lesson service name rather than a claim about PhonePe's internal architecture.</p>
-<h3 id="en-42-search-later"><a href="#en-42-search-later">4.2 Search later</a></h3>
+<h3 id="en-42-search-later"><a href="#en-42-search-later" tabindex="-1">4.2 Search later</a></h3>
 <p>In the next chapter, <code>cid</code> receives a <code>keyword</code> mapping in Elasticsearch so that exact-match lookups work reliably when an index exists. Later, in the KQL chapter, you will combine <code>level</code> and <code>cid</code> in a filter query—remembering to read a query as a filter rather than an invented hit count.</p>
-<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config">5. Commands and config</a></h2>
+<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config" tabindex="-1">5. Commands and config</a></h2>
 <p>These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.</p>
-<h3 id="en-51-the-file"><a href="#en-51-the-file">5.1 The file</a></h3>
+<h3 id="en-51-the-file"><a href="#en-51-the-file" tabindex="-1">5.1 The file</a></h3>
 <p>This JSON log line is the shape of real config. No cluster stat was invented. The output below is an example, because this site does not start Elasticsearch, Logstash, or Kibana.</p>
 <figure class="code"><figcaption><span>log-line.json</span><span class="code__lang">JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
   &quot;level&quot;: &quot;INFO&quot;,
@@ -267,9 +277,9 @@ msg order placed</code></pre></figure>
 cid ord-1042
 service checkout
 msg order placed</code></pre></figure>
-<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next">5.2 What you type next</a></h3>
+<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next" tabindex="-1">5.2 What you type next</a></h3>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -281,9 +291,9 @@ msg order placed</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A correlation id is the name of one request." aria-label="Play: A correlation id is the name of one request.">🔊</button><span class="speak__say">A correlation id is the name of one request.</span><span class="speak__gloss">Use this as the definition.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Create it at the edge and pass the same header on." aria-label="Play: Create it at the edge and pass the same header on.">🔊</button><span class="speak__say">Create it at the edge and pass the same header on.</span><span class="speak__gloss">Use this about propagation.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A user id is not a correlation id." aria-label="Play: A user id is not a correlation id.">🔊</button><span class="speak__say">A user id is not a correlation id.</span><span class="speak__gloss">Use this when someone mixes them.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="ord-1042 is a placeholder." aria-label="Play: ord-1042 is a placeholder.">🔊</button><span class="speak__say">ord-1042 is a placeholder.</span><span class="speak__gloss">Use this before treating it as real.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="If the id is empty, log cid=missing." aria-label="Play: If the id is empty, log cid=missing.">🔊</button><span class="speak__say">If the id is empty, log cid=missing.</span><span class="speak__gloss">Use this when the header is blank.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This JSON is an example document, not a hit count." aria-label="Play: This JSON is an example document, not a hit count.">🔊</button><span class="speak__say">This JSON is an example document, not a hit count.</span><span class="speak__gloss">Use this about the sample.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Where the id starts.</strong> Create the id first at the edge, such as an API gateway. An inner service should not create a new one, or the chain breaks. If the header already has an id, keep passing that one. Create a new one only when the header is empty. The output below is an example. This site did not run a log cluster.</li><li><strong>2. The JSON line.</strong> A JSON line is easy for a machine. level, cid, service, and msg are separate keys. Later Elasticsearch will treat them as fields. For now this is only the shape of one example document, not a count of an index. Read the line out loud and point at the level and the message separately, because they do different jobs.</li><li><strong>3. Passing it on.</strong> Put the same header you received onto the next HTTP call and onto the log. If you create a new UUID in the middle, half the lines stay on the old id and half on the new one. The chain should be one id. The output below is an example. This site did not run a log cluster.</li><li><strong>4. Read the JSON.</strong> Four keys: level INFO, cid ord-1042, service checkout, msg order placed. There is no phone number. There is no amount. The example output names those four fields. It is not a live search result.</li><li><strong>5. Edge.</strong> The sample has no header code.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Where is a correlation id created?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> At the edge, such as a gateway, then forward in a header.</p>
 <ol><li>Do not create a new id inside.</li><li>Create a new one only when empty.</li><li>The same id goes on the log.</li></ol>
@@ -308,9 +318,9 @@ msg order placed</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson placeholder, not a PhonePe payment.</p>
 <ol><li>The service name is a lesson too.</li><li>There is no amount field.</li><li>It is not a live search result.</li></ol>
 <p><strong>Edges:</strong> Use your own name.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>Write three JSON lines with the same cid demo-22: order placed, payment captured, notify sent. Do not add a user id. Under them, write why the id is created at the gateway and what you write when cid is empty. Do not write a document count. These lines are examples, not a result from a live index.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What is the definition of a correlation id?</summary><div class="qa__a prose"><p>The name of one request, created at the edge, and carried on every service log line and on the next call.</p>
 <p>It is not a user id, because one user has many requests. ord-1042 is a placeholder.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why not create a new id in the middle?</summary><div class="qa__a prose"><p>The chain breaks. Half the lines stay on the old id and half on the new one. Pass on the header that arrived.</p>
@@ -341,6 +351,6 @@ msg order placed</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

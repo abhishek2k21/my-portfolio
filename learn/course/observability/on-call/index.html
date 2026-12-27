@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="On-call — Observability &amp; Incident Handling" data-title-en="On-call — Observability &amp; Incident Handling" data-desc-hi="On-call role hai: primary aur secondary. Kisi ka private phone number yahan nahi hai." data-desc-en="On-call is a role: primary and secondary. Nobody's private phone number is here." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="On-call — Observability &amp; Incident Handling" data-title-en="On-call — Observability &amp; Incident Handling" data-desc-hi="On-call role hai: primary aur secondary. Kisi ka private phone number yahan nahi hai." data-desc-en="On-call is a role: primary and secondary. Nobody's private phone number is here." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>On-call — Observability &amp; Incident Handling</title>
   <meta name="description" content="On-call role hai: primary aur secondary. Kisi ka private phone number yahan nahi hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/observability/on-call/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="On-call — Observability &amp; Incident Handling">
   <meta property="og:description" content="On-call role hai: primary aur secondary. Kisi ka private phone number yahan nahi hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/observability/on-call/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="On-call — Observability &amp; Incident Handling">
   <meta name="twitter:description" content="On-call role hai: primary aur secondary. Kisi ka private phone number yahan nahi hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"On-call — Observability & Incident Handling","description":"On-call role hai: primary aur secondary. Kisi ka private phone number yahan nahi hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/observability/on-call/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="observability/on-call">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">On-call</span><span class="lang-en">On-call</span></h1>
       <div class="lang-hi">
@@ -111,41 +121,41 @@
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=on-call">on-call</a> <a class="tag" href="../../../search/?tag=incident">incident</a> <a class="tag" href="../../../search/?tag=roles">roles</a> <a class="tag" href="../../../search/?tag=handoff">handoff</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-two-roles">1. Two roles</a><ol><li><a href="#hi-11-primary">1.1 Primary</a></li><li><a href="#hi-12-secondary">1.2 Secondary</a></li></ol></li><li><a href="#hi-2-handoff">2. Handoff</a><ol><li><a href="#hi-21-what-to-say">2.1 What to say</a></li><li><a href="#hi-22-tools">2.2 Tools</a></li></ol></li><li><a href="#hi-3-load">3. Load</a><ol><li><a href="#hi-31-fair-weeks">3.1 Fair weeks</a></li><li><a href="#hi-32-after-the-page">3.2 After the page</a></li></ol></li><li><a href="#hi-4-read-the-roles">4. Read the roles</a><ol><li><a href="#hi-41-sample">4.1 Sample</a></li><li><a href="#hi-42-next">4.2 Next</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-two-roles">1. Two roles</a><ol><li><a href="#hi-11-primary">1.1 Primary</a></li><li><a href="#hi-12-secondary">1.2 Secondary</a></li></ol></li><li><a href="#hi-2-handoff">2. Handoff</a><ol><li><a href="#hi-21-what-to-say">2.1 What to say</a></li><li><a href="#hi-22-tools">2.2 Tools</a></li></ol></li><li><a href="#hi-3-load">3. Load</a><ol><li><a href="#hi-31-fair-weeks">3.1 Fair weeks</a></li><li><a href="#hi-32-after-the-page">3.2 After the page</a></li></ol></li><li><a href="#hi-4-read-the-roles">4. Read the roles</a><ol><li><a href="#hi-41-sample">4.1 Sample</a></li><li><a href="#hi-42-next">4.2 Next</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>On-call ka matlab hai ki is shift mein production pages kaun handle karega: primary responder pehli call leta hai, aur agar primary jawab na de to secondary responder step in karta hai. Yeh rotating roles hain, kisi ek insaan ka naam nahi—yahan Zerodha ke engineers ki koi list nahi hai, aur lessons ya spans mein kabhi secrets ya phone numbers nahi daalte.</p>
 <p>Shift badalte waqt handoff hota hai, jismein outgoing primary agle primary ko batata hai ki kaun se issues abhi open hain. Hamare sample mein koi phone number, personal email, ya live calendar nahi hai; bas ek saaf role template hai jise aap apni team ke hisaab se adapt kar sakte ho.</p>
-<h2 id="hi-1-two-roles"><a href="#hi-1-two-roles">1. Two roles</a></h2>
-<h3 id="hi-11-primary"><a href="#hi-11-primary">1.1 Primary</a></h3>
+<h2 id="hi-1-two-roles"><a href="#hi-1-two-roles" tabindex="-1">1. Two roles</a></h2>
+<h3 id="hi-11-primary"><a href="#hi-11-primary" tabindex="-1">1.1 Primary</a></h3>
 <p>Primary responder alert aate hi page ko acknowledge karta hai taaki kisi doosre engineer ko usi alert par na jagaya jaye. Acknowledge (&quot;ack&quot;) karne ka matlab sirf itna hai ki aapne alert dekh liya hai—yeh nahi ki issue fix ho gaya.</p>
 <p>Agar primary 15 minute mein ack na kare, to alert secondary responder ko escalate ho jata hai. Yahan <code>15m</code> sirf seekhne ke liye ek choice hai, kisi company ka SLA nahi—apni team ke hisaab se sahi window choose karo.</p>
-<h3 id="hi-12-secondary"><a href="#hi-12-secondary">1.2 Secondary</a></h3>
+<h3 id="hi-12-secondary"><a href="#hi-12-secondary" tabindex="-1">1.2 Secondary</a></h3>
 <p>Secondary responder ko bina poochhe parallel mein debugging shuru nahi karni chahiye, kyunki ek saath do log system chhedenge to outage aur badh sakta hai. Jab tak primary madad na maange, secondary ready rahe aur relevant docs ya runbooks padhe.</p>
 <p>Har hafte rotation (&quot;swap&quot;) karne se ek hi engineer ko har raat nahi jagna padta. Sample mein kisi specific calendar week ya holiday ka zikr nahi hai.</p>
-<h2 id="hi-2-handoff"><a href="#hi-2-handoff">2. Handoff</a></h2>
-<h3 id="hi-21-what-to-say"><a href="#hi-21-what-to-say">2.1 What to say</a></h3>
+<h2 id="hi-2-handoff"><a href="#hi-2-handoff" tabindex="-1">2. Handoff</a></h2>
+<h3 id="hi-21-what-to-say"><a href="#hi-21-what-to-say" tabindex="-1">2.1 What to say</a></h3>
 <p>Ek achhe handoff note mein alert ka naam, uski severity, aur ek clear next step likho—kabhi customer ka phone number ya order list mat likho. Hamare sample mein <code>checkout-primary</code> role diya gaya hai, jo runbook ke owner field se match karta hai.</p>
 <p>Agar sab kuch shaant ho tab bhi <code>nothing open</code> zaroor likho, warna agla primary samajh sakta hai ki aap handoff note likhna bhool gaye. <code>nothing open</code> ek valid status line hai, koi count nahi.</p>
-<h3 id="hi-22-tools"><a href="#hi-22-tools">2.2 Tools</a></h3>
+<h3 id="hi-22-tools"><a href="#hi-22-tools" tabindex="-1">2.2 Tools</a></h3>
 <p>Paging channel ko normal team chat se alag rakho, aur kabhi bhi private DM mein incident mat chalao kyunki wahan liye gaye faisle kho jaate hain. Sample mein channel ka naam nahi hai kyunki woh aapke workspace par depend karta hai.</p>
 <p>Is lesson ya Git repository mein kisi ka mobile number paste mat karo; yahan sirf role likho aur asli phone numbers apni team ke private paging roster mein rakho.</p>
-<h2 id="hi-3-load"><a href="#hi-3-load">3. Load</a></h2>
-<h3 id="hi-31-fair-weeks"><a href="#hi-31-fair-weeks">3.1 Fair weeks</a></h3>
+<h2 id="hi-3-load"><a href="#hi-3-load" tabindex="-1">3. Load</a></h2>
+<h3 id="hi-31-fair-weeks"><a href="#hi-31-fair-weeks" tabindex="-1">3.1 Fair weeks</a></h3>
 <p>Ek hi engineer ko har hafte primary mat banao; fair rotation se on-call sustainable rehta hai. Rotation mein kitne log chahiye yeh team ki size par depend karta hai, aur yahan koi fixed headcount nahi diya gaya hai.</p>
 <p>Jab do alag timezones mein teams hon, to &quot;follow-the-sun&quot; model mein raat ki shift doosre timezone ki team sambhalti hai. Hamara sample ek hi team ke do roles tak seemit hai.</p>
-<h3 id="hi-32-after-the-page"><a href="#hi-32-after-the-page">3.2 After the page</a></h3>
+<h3 id="hi-32-after-the-page"><a href="#hi-32-after-the-page" tabindex="-1">3.2 After the page</a></h3>
 <p>Raat ko bada page handle karne ke baad primary ko rest chahiye—agli hi subah turant unpar naya heavy feature mat daal do. Yeh ek practical health principle hai, koi medical rule nahi.</p>
 <p>Jo kuch hua uska ek chhota note likh lo taaki postmortem mein sahi timeline mil sake, aur impacted users jaise numbers tabhi likho jab aapne unhe sach mein measure kiya ho.</p>
-<h2 id="hi-4-read-the-roles"><a href="#hi-4-read-the-roles">4. Read the roles</a></h2>
-<h3 id="hi-41-sample"><a href="#hi-41-sample">4.1 Sample</a></h3>
+<h2 id="hi-4-read-the-roles"><a href="#hi-4-read-the-roles" tabindex="-1">4. Read the roles</a></h2>
+<h3 id="hi-41-sample"><a href="#hi-41-sample" tabindex="-1">4.1 Sample</a></h3>
 <p>Example output sirf roles (<code>primary</code>, <code>secondary</code>) dikhata hai aur confirm karta hai ki yahan koi phone number stored nahi hai. Ise ek live roster ke bajaye apne paging tool mein configure karne ka pattern samjho.</p>
 <p>Yaad rakho ki <code>15m</code> escalation sirf ek lesson choice hai, kisi company ka SLA ya Zerodha ka response metric nahi.</p>
-<h3 id="hi-42-next"><a href="#hi-42-next">4.2 Next</a></h3>
+<h3 id="hi-42-next"><a href="#hi-42-next" tabindex="-1">4.2 Next</a></h3>
 <p>Bina runbook ke on-call engineer page aane par andhere mein rehta hai. Agle chapter mein hum pehla check aur next mitigation step dekhenge, jahan wahi <code>checkout-primary</code> owner role use hoga.</p>
 <p>Uske baad incident-response chapter severity labels ko jodega taaki on-call responders ko pata rahe ki kitni tezi se react karna hai.</p>
-<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config">5. Commands aur config</a></h2>
+<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config" tabindex="-1">5. Commands aur config</a></h2>
 <p>Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.</p>
-<h3 id="hi-51-file"><a href="#hi-51-file">5.1 File</a></h3>
+<h3 id="hi-51-file"><a href="#hi-51-file" tabindex="-1">5.1 File</a></h3>
 <p>Yeh on-call role note asli shape hai. Koi trace count, outage cost, ya private phone number yahan nahi hai. Yeh site Jaeger ya collector start nahi karti.</p>
 <figure class="code code--out"><figcaption><span>oncall.txt</span><span class="code__lang">Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>primary: checkout-primary
 secondary: checkout-secondary
@@ -155,9 +165,9 @@ phone: not stored here</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>roles only
 no phone number
 15m is a lesson choice</code></pre></figure>
-<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></h3>
+<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho" tabindex="-1">5.2 Aap agla kya type karte ho</a></h3>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -169,9 +179,9 @@ no phone number
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Primary takes the page. Secondary is the backup." aria-label="Play: Primary takes the page. Secondary is the backup.">🔊</button><span class="speak__say">Primary takes the page. Secondary is the backup.</span><span class="speak__gloss">Primary page leti hai. Secondary backup hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Ack means I saw it. It does not mean it is fixed." aria-label="Play: Ack means I saw it. It does not mean it is fixed.">🔊</button><span class="speak__say">Ack means I saw it. It does not mean it is fixed.</span><span class="speak__gloss">Ack matlab maine dekha. Fix nahi.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Fifteen minutes here is a lesson choice, not an SLA." aria-label="Play: Fifteen minutes here is a lesson choice, not an SLA.">🔊</button><span class="speak__say">Fifteen minutes here is a lesson choice, not an SLA.</span><span class="speak__gloss">Pandrah minute yahan lesson choice hai, SLA nahi.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Write nothing open if nothing is open." aria-label="Play: Write nothing open if nothing is open.">🔊</button><span class="speak__say">Write nothing open if nothing is open.</span><span class="speak__gloss">Agar kuch open na ho to nothing open likho.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Do not put a phone number in the lesson." aria-label="Play: Do not put a phone number in the lesson.">🔊</button><span class="speak__say">Do not put a phone number in the lesson.</span><span class="speak__gloss">Phone number lesson mein mat daalo.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="There is no Zerodha engineer list here." aria-label="Play: There is no Zerodha engineer list here.">🔊</button><span class="speak__say">There is no Zerodha engineer list here.</span><span class="speak__gloss">Yahan Zerodha ki engineer list nahi hai.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Two roles.</strong> Primary page ka acknowledgement deti hai taaki doosra insaan same page pe na jaage. Ack ka matlab fix nahi hai. Fix baad mein. Pehle bolo ki tumne dekha. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>2. Handoff.</strong> Handoff note mein alert ka naam, severity, aur ek next step likho. Customer ka phone ya order list mat likho. Sample note roles use karta hai: checkout-primary, jo runbook ke owner se milta hai. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna.</li><li><strong>3. Load.</strong> Ek insaan ko har hafte primary mat banao. Rotation fairness ka idea hai. Kitne log chahiye, yeh team size pe depend karta hai. Yahan headcount nahi diya gaya. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota.</li><li><strong>4. Read the roles.</strong> Example output roles kehta hai: primary, secondary, no phone number. Yeh roster file nahi hai. Aap apne tool mein roles bharoge.</li><li><strong>5. Edge.</strong> Rest ka idea hai, medical claim nahi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Primary aur secondary?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Primary pehli page. Secondary jab primary na uthaye.</p>
 <ol><li>Ack matlab dekha, fix nahi.</li><li>15m lesson hai.</li><li>Parallel debug mat karo.</li></ol>
@@ -196,9 +206,9 @@ no phone number
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Role, insaan nahi.</p>
 <ol><li>Runbook owner se milta hai.</li><li>Phone yahan nahi.</li><li>Zerodha list nahi.</li></ol>
 <p><strong>Edges:</strong> Agla chapter runbook hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Paper pe do roles likho: primary aur secondary. Escalate 10 minute rakho aur likho ki 10 lesson choice hai. Handoff ki ek line likho: nothing open. Koi phone number ya asli naam mat likhna. Zerodha ka response time mat likhna.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>On-call kya hai?</summary><div class="qa__a prose"><p>Is hafte page kaun uthayega, role ke roop mein. Primary pehli, secondary backup. Naam aur phone yahan nahi hain.</p>
 <p>Zerodha ki employee list nahi hai. Homepage example hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Ack aur fix?</summary><div class="qa__a prose"><p>Ack matlab page dekhi. Fix baad mein hota hai. Ack se doosra insaan same page pe nahi jaagta.</p>
@@ -222,40 +232,40 @@ no phone number
         <li><a class="tag" href="../../../search/?tag=on-call">on-call</a> <a class="tag" href="../../../search/?tag=incident">incident</a> <a class="tag" href="../../../search/?tag=roles">roles</a> <a class="tag" href="../../../search/?tag=handoff">handoff</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-two-roles">1. Two roles</a><ol><li><a href="#en-11-primary">1.1 Primary</a></li><li><a href="#en-12-secondary">1.2 Secondary</a></li></ol></li><li><a href="#en-2-handoff">2. Handoff</a><ol><li><a href="#en-21-what-to-say">2.1 What to say</a></li><li><a href="#en-22-tools">2.2 Tools</a></li></ol></li><li><a href="#en-3-load">3. Load</a><ol><li><a href="#en-31-fair-weeks">3.1 Fair weeks</a></li><li><a href="#en-32-after-the-page">3.2 After the page</a></li></ol></li><li><a href="#en-4-read-the-roles">4. Read the roles</a><ol><li><a href="#en-41-sample">4.1 Sample</a></li><li><a href="#en-42-next">4.2 Next</a></li></ol></li><li><a href="#en-5-commands-and-config">5. Commands and config</a><ol><li><a href="#en-51-the-file">5.1 The file</a></li><li><a href="#en-52-what-you-type-next">5.2 What you type next</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>On-call defines who is responsible for answering production pages during a given shift: the primary responder takes the initial alert, and the secondary responder steps in if the primary does not answer. These are rotating roles rather than specific individuals—there is no Zerodha engineer roster here, and you should never put secrets or phone numbers into spans or lessons.</p>
 <p>A handoff happens at shift change, when the outgoing primary tells the incoming primary what issues are still open. Our sample omits phone numbers, personal emails, and live calendars, giving you a clean role template to adapt for your own team.</p>
-<h2 id="en-1-two-roles"><a href="#en-1-two-roles">1. Two roles</a></h2>
-<h3 id="en-11-primary"><a href="#en-11-primary">1.1 Primary</a></h3>
+<h2 id="en-1-two-roles"><a href="#en-1-two-roles" tabindex="-1">1. Two roles</a></h2>
+<h3 id="en-11-primary"><a href="#en-11-primary" tabindex="-1">1.1 Primary</a></h3>
 <p>The primary responder acknowledges the page right away so that a second person is not woken up for the same alert. Acknowledging (&quot;ack&quot;) simply means you have seen the page—not that the issue is already fixed.</p>
 <p>If the primary does not acknowledge within 15 minutes, the alert escalates to the secondary responder. Here, <code>15m</code> is simply a lesson choice rather than a company SLA, so choose an escalation window that fits your team.</p>
-<h3 id="en-12-secondary"><a href="#en-12-secondary">1.2 Secondary</a></h3>
+<h3 id="en-12-secondary"><a href="#en-12-secondary" tabindex="-1">1.2 Secondary</a></h3>
 <p>The secondary responder should not jump in and debug in parallel right away, because two people changing things simultaneously can make an outage worse. Until the primary asks for help, the secondary stays ready and reviews relevant docs or runbooks.</p>
 <p>Weekly rotation (&quot;swap&quot;) ensures that no single engineer wakes up every night. Our sample does not name specific calendar weeks or holidays.</p>
-<h2 id="en-2-handoff"><a href="#en-2-handoff">2. Handoff</a></h2>
-<h3 id="en-21-what-to-say"><a href="#en-21-what-to-say">2.1 What to say</a></h3>
+<h2 id="en-2-handoff"><a href="#en-2-handoff" tabindex="-1">2. Handoff</a></h2>
+<h3 id="en-21-what-to-say"><a href="#en-21-what-to-say" tabindex="-1">2.1 What to say</a></h3>
 <p>A clear handoff note includes the alert name, its severity, and one concrete next step—never customer phone numbers or order lists. Our sample uses the role <code>checkout-primary</code>, which matches the owner field in the runbook.</p>
 <p>Even when everything is quiet, explicitly write <code>nothing open</code> so the incoming primary knows you did not simply forget the handoff. <code>nothing open</code> is a valid status line rather than a count.</p>
-<h3 id="en-22-tools"><a href="#en-22-tools">2.2 Tools</a></h3>
+<h3 id="en-22-tools"><a href="#en-22-tools" tabindex="-1">2.2 Tools</a></h3>
 <p>Keep your paging channel separate from casual team chat, and never run an active incident inside private DMs where decisions get lost. The sample leaves out specific channel names because those belong to your workspace.</p>
 <p>Never paste anyone's mobile number into a lesson or Git repository; write the role name here and keep actual phone numbers in your team's private paging roster.</p>
-<h2 id="en-3-load"><a href="#en-3-load">3. Load</a></h2>
-<h3 id="en-31-fair-weeks"><a href="#en-31-fair-weeks">3.1 Fair weeks</a></h3>
+<h2 id="en-3-load"><a href="#en-3-load" tabindex="-1">3. Load</a></h2>
+<h3 id="en-31-fair-weeks"><a href="#en-31-fair-weeks" tabindex="-1">3.1 Fair weeks</a></h3>
 <p>Never leave the same engineer as primary week after week; fair rotation keeps on-call sustainable. How many engineers you need in the rotation depends on your team size, and no headcount is prescribed here.</p>
 <p>A &quot;follow-the-sun&quot; rotation hands night shifts to a sister team in another timezone when you have multi-region coverage. Our sample stops at two roles within a single team without inventing timezones.</p>
-<h3 id="en-32-after-the-page"><a href="#en-32-after-the-page">3.2 After the page</a></h3>
+<h3 id="en-32-after-the-page"><a href="#en-32-after-the-page" tabindex="-1">3.2 After the page</a></h3>
 <p>After handling a stressful page, the primary responder needs rest rather than being immediately assigned a heavy new feature the next morning. This is a practical health principle rather than a medical rule with a fixed hour count.</p>
 <p>Write a brief note of what happened so the postmortem has an accurate timeline, and only record impact numbers (such as affected users) after you have actually measured them.</p>
-<h2 id="en-4-read-the-roles"><a href="#en-4-read-the-roles">4. Read the roles</a></h2>
-<h3 id="en-41-sample"><a href="#en-41-sample">4.1 Sample</a></h3>
+<h2 id="en-4-read-the-roles"><a href="#en-4-read-the-roles" tabindex="-1">4. Read the roles</a></h2>
+<h3 id="en-41-sample"><a href="#en-41-sample" tabindex="-1">4.1 Sample</a></h3>
 <p>The example output lists only the roles (<code>primary</code>, <code>secondary</code>) and confirms there is no phone number stored here. Treat this as a role pattern to configure in your own paging tool rather than a live roster.</p>
 <p>Remember that <code>15m</code> is a lesson escalation choice rather than a company SLA or a Zerodha response metric.</p>
-<h3 id="en-42-next"><a href="#en-42-next">4.2 Next</a></h3>
+<h3 id="en-42-next"><a href="#en-42-next" tabindex="-1">4.2 Next</a></h3>
 <p>An on-call responder without a runbook is flying blind when a page arrives. The next chapter covers the first check and next mitigation step, using the same <code>checkout-primary</code> owner role.</p>
 <p>Later, the incident-response chapter ties in severity labels so on-call responders know how urgently to act.</p>
-<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config">5. Commands and config</a></h2>
+<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config" tabindex="-1">5. Commands and config</a></h2>
 <p>These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.</p>
-<h3 id="en-51-the-file"><a href="#en-51-the-file">5.1 The file</a></h3>
+<h3 id="en-51-the-file"><a href="#en-51-the-file" tabindex="-1">5.1 The file</a></h3>
 <p>This on-call role note is a real shape. There is no trace count, outage cost, or private phone number here. This site does not start Jaeger or a collector.</p>
 <figure class="code code--out"><figcaption><span>oncall.txt</span><span class="code__lang">Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>primary: checkout-primary
 secondary: checkout-secondary
@@ -265,9 +275,9 @@ phone: not stored here</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>roles only
 no phone number
 15m is a lesson choice</code></pre></figure>
-<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next">5.2 What you type next</a></h3>
+<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next" tabindex="-1">5.2 What you type next</a></h3>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -279,9 +289,9 @@ no phone number
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Primary takes the page. Secondary is the backup." aria-label="Play: Primary takes the page. Secondary is the backup.">🔊</button><span class="speak__say">Primary takes the page. Secondary is the backup.</span><span class="speak__gloss">Use this about roles.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Ack means I saw it. It does not mean it is fixed." aria-label="Play: Ack means I saw it. It does not mean it is fixed.">🔊</button><span class="speak__say">Ack means I saw it. It does not mean it is fixed.</span><span class="speak__gloss">Use this on a page.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Fifteen minutes here is a lesson choice, not an SLA." aria-label="Play: Fifteen minutes here is a lesson choice, not an SLA.">🔊</button><span class="speak__say">Fifteen minutes here is a lesson choice, not an SLA.</span><span class="speak__gloss">Use this about escalate.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Write nothing open if nothing is open." aria-label="Play: Write nothing open if nothing is open.">🔊</button><span class="speak__say">Write nothing open if nothing is open.</span><span class="speak__gloss">Use this at handoff.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Do not put a phone number in the lesson." aria-label="Play: Do not put a phone number in the lesson.">🔊</button><span class="speak__say">Do not put a phone number in the lesson.</span><span class="speak__gloss">Use this about privacy.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="There is no Zerodha engineer list here." aria-label="Play: There is no Zerodha engineer list here.">🔊</button><span class="speak__say">There is no Zerodha engineer list here.</span><span class="speak__gloss">Use this about the company box.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Two roles.</strong> Primary acknowledges the page so a second person does not wake on the same page. Ack is not the fix. The fix comes later. First say that you saw it. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>2. Handoff.</strong> In the handoff note, write the alert name, the severity, and one next step. Do not write a customer's phone or an order list. The sample note uses roles: checkout-primary, which matches the runbook owner. This is an example, not a company's live trace or outage, so do not treat a number as a measurement.</li><li><strong>3. Load.</strong> Do not make one person primary every week. Rotation is the idea of fairness. How many people you need depends on team size. No headcount is given here. The output below is an example. Jaeger or a collector does not start here.</li><li><strong>4. Read the roles.</strong> The example output names the roles: primary, secondary, no phone number. This is not a roster file. You will fill roles in your own tool.</li><li><strong>5. Edge.</strong> Do not run an incident in a private DM.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>What is the difference between primary and secondary?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Primary takes the first page. Secondary comes when primary does not pick up.</p>
 <ol><li>Ack means seen, not fixed.</li><li>15m is a lesson.</li><li>Do not debug in parallel.</li></ol>
@@ -306,9 +316,9 @@ no phone number
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A role, not a person.</p>
 <ol><li>It matches the runbook owner.</li><li>The phone is not here.</li><li>There is no Zerodha list.</li></ol>
 <p><strong>Edges:</strong> The next chapter is the runbook.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>On paper, write two roles: primary and secondary. Set escalate to 10 minutes and write that 10 is a lesson choice. Write one handoff line: nothing open. Do not write a phone number or a real name. Do not write a Zerodha response time.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What is on-call?</summary><div class="qa__a prose"><p>Who picks up the page this week, as a role. Primary is first, secondary is backup. Names and phones are not here.</p>
 <p>There is no Zerodha employee list. The homepage is the example.</p></div></details>
 <details class="note qa" id="en-q2"><summary>What is the difference between ack and fix?</summary><div class="qa__a prose"><p>Ack means the page was seen. The fix happens later. Ack stops a second person from waking on the same page.</p>
@@ -339,6 +349,6 @@ no phone number
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

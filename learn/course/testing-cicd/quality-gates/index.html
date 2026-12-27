@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Quality Gates — Testing in CI/CD" data-title-en="Quality Gates — Testing in CI/CD" data-desc-hi="Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Jo check chala hi nahi, woh pass nahi hai." data-desc-en="A quality gate is a rule that blocks the merge when a chosen check did not pass. A check that did not run is not a pass." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Quality Gates — Testing in CI/CD" data-title-en="Quality Gates — Testing in CI/CD" data-desc-hi="Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Jo check chala hi nahi, woh pass nahi hai." data-desc-en="A quality gate is a rule that blocks the merge when a chosen check did not pass. A check that did not run is not a pass." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Quality Gates — Testing in CI/CD</title>
   <meta name="description" content="Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Jo check chala hi nahi, woh pass nahi hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-cicd/quality-gates/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Quality Gates — Testing in CI/CD">
   <meta property="og:description" content="Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Jo check chala hi nahi, woh pass nahi hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-cicd/quality-gates/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Quality Gates — Testing in CI/CD">
   <meta name="twitter:description" content="Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Jo check chala hi nahi, woh pass nahi hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Quality Gates — Testing in CI/CD","description":"Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Jo check chala hi nahi, woh pass nahi hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/testing-cicd/quality-gates/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a><ol class="chapter-nav"><li><a href="../../../course/testing-cicd/suites-in-jenkins/" data-chapter-link="testing-cicd/suites-in-jenkins"><span class="num">01</span><span class="nav-title"><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/github-actions-tests/" data-chapter-link="testing-cicd/github-actions-tests"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Tests in GitHub Actions</span><span class="lang-en">Tests in GitHub Actions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/reports/" data-chapter-link="testing-cicd/reports"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Reading a Test Report</span><span class="lang-en">Reading a Test Report</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/test-pyramid/" data-chapter-link="testing-cicd/test-pyramid"><span class="num">04</span><span class="nav-title"><span class="lang-hi">The Test Pyramid</span><span class="lang-en">The Test Pyramid</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-cicd/quality-gates/" aria-current="page" data-chapter-link="testing-cicd/quality-gates"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="testing-cicd/quality-gates">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></h1>
       <div class="lang-hi">
@@ -110,25 +120,25 @@
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=quality-gate">quality-gate</a> <a class="tag" href="../../../search/?tag=merge">merge</a> <a class="tag" href="../../../search/?tag=not-run">not-run</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-gate-ek-chuna-hua-check-padhta-hai">Gate ek chuna hua check padhta hai</a></li><li><a href="#hi-fail-block-hai">Fail block hai</a></li><li><a href="#hi-not-run-pass-nahi-hai">Not-run pass nahi hai</a></li><li><a href="#hi-ek-fail-kaafi-hai">Ek fail kaafi hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-gate-ek-chuna-hua-check-padhta-hai">Gate ek chuna hua check padhta hai</a></li><li><a href="#hi-fail-block-hai">Fail block hai</a></li><li><a href="#hi-not-run-pass-nahi-hai">Not-run pass nahi hai</a></li><li><a href="#hi-ek-fail-kaafi-hai">Ek fail kaafi hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Merge ho jaaye jab tests fail hon, to galat code agle insaan ki branch mein chala jaata hai, aur gate woh rule hai jo is merge ko rokta hai. Bina gate ke report ka fail sirf ek line reh jaata hai, rokne wala kaam nahi. Interviewer poochta hai not-run ko pass kyun nahi kehte, aur skip ko bhi pass kyun nahi likhte jab check chala hi nahi. Asli job mein gate chune hue checks padhta hai, aur unme se koi pass na ho to merge rukta hai. Is page pe koi server merge nahi karta, aap rule plain Java mein padhte ho.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Quality gate woh rule hai jo merge rokta hai jab chuna hua check pass na ho. Check jo chala hi nahi, woh pass nahi hai. English mein is rule ko quality gate kehte hain. Block ka matlab merge rukna hai. Pass ka matlab chuna hua check sahi nikla.</p>
 <p>Chhota example: tests <code>fail</code> hon to line <code>block</code> hai. Tests <code>not-run</code> hon to bhi <code>block</code> hai. Tests <code>pass</code> hon to hi line <code>pass</code> hai.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-gate-ek-chuna-hua-check-padhta-hai"><a href="#hi-gate-ek-chuna-hua-check-padhta-hai">Gate ek chuna hua check padhta hai</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-gate-ek-chuna-hua-check-padhta-hai"><a href="#hi-gate-ek-chuna-hua-check-padhta-hai" tabindex="-1">Gate ek chuna hua check padhta hai</a></h3>
 <p>Gate har file nahi padhta. Woh woh check padhta hai jo aapne chuna, is lesson mein tests. Tests ka word <code>pass</code>, <code>fail</code>, ya <code>not-run</code> ho sakta hai. Gate in teen ko alag rakhta hai. Agar aap doosra check baad mein jodna chaaho, use alag rule chahiye. Is page pe sirf tests hain, taaki ek rule saaf dikhe. Merge ka matlab hai code ko agle hisse mein jaane dena. Gate us jaane ko rokta hai jab word pass na ho. Koi git server yahan nahi chal raha. Program sirf word print karta hai.</p>
-<h3 id="hi-fail-block-hai"><a href="#hi-fail-block-hai">Fail block hai</a></h3>
+<h3 id="hi-fail-block-hai"><a href="#hi-fail-block-hai" tabindex="-1">Fail block hai</a></h3>
 <p>Tests <code>fail</code> hon to program <code>block</code> print karta hai. Wajah wahi hai jo stage mein thi: galat check ke baad aage badhna galat code ko aage le jaata hai. Gate stage se ek kadam aage hai. Stage pipeline rokta hai. Gate merge rokta hai. Dono ka idea same hai, jagah alag hai. Aap word <code>fail</code> se <code>block</code> dekhte ho. Fail ko warning mat banao jo merge hone de. Warning chhup jaati hai. Block rukta hai.</p>
-<h3 id="hi-not-run-pass-nahi-hai"><a href="#hi-not-run-pass-nahi-hai">Not-run pass nahi hai</a></h3>
+<h3 id="hi-not-run-pass-nahi-hai"><a href="#hi-not-run-pass-nahi-hai" tabindex="-1">Not-run pass nahi hai</a></h3>
 <p>Tests <code>not-run</code> hon to bhi <code>block</code> hai. Yeh is chapter ka naya hissa hai. Not-run ka matlab check chala hi nahi. Report wale chapter mein ise skip kaha gaya tha. Gate ke liye skip aur not-run dono ka matlab yahi hai: result bana hi nahi. Result bina pass nahi hota. Isliye gate use pass nahi maanta. Sirf word <code>pass</code> line <code>pass</code> deta hai. Program doosri file pehle not-run pe <code>block</code> print karta hai, phir pass pe <code>pass</code>. Dono lines isliye hain taaki aap dekh sako ki block default hai aur pass ek khaas word hai. Khaali report, gayab job, ya skip, teeno not-run ki tarah padhe jaate hain is lesson mein. Unhe green mat likho.</p>
-<h3 id="hi-ek-fail-kaafi-hai"><a href="#hi-ek-fail-kaafi-hai">Ek fail kaafi hai</a></h3>
+<h3 id="hi-ek-fail-kaafi-hai"><a href="#hi-ek-fail-kaafi-hai" tabindex="-1">Ek fail kaafi hai</a></h3>
 <p>Gate average nahi nikalta. Teen checks mein se do pass hon aur ek fail, to word pass nahi banta. Is lesson mein program ek hi check dikhata hai, tests, taaki rule saaf rahe. Wahi rule kai checks pe lagta hai: koi ek chosen check pass na ho, merge rukta hai. Khali string bhi pass nahi hai. <code>&quot;&quot;</code> word <code>pass</code> ke barabar nahi. Not-run, skip, aur khali, teeno block hain. Report ka green count gate ko dhokha de sakta hai agar us count mein skip chhupa ho. Gate count nahi padhta. Gate word padhta hai. Word pass ke alawa sab block hai. Isliye doosra program do cases print karta hai, ek block aur ek pass, taaki aap dekh sako pass kitna patla rule hai. Koi server is word ko merge button se nahi jodta. Yeh page sirf rule hai.</p>
-<table><thead><tr><th></th><th>Pass</th><th>Fail</th><th>Not-run</th></tr></thead><tbody><tr><td>Kya hai</td><td>Chuna hua check sahi nikla</td><td>Check chala, result galat</td><td>Check chala hi nahi</td></tr><tr><td>Syntax</td><td><code>pass</code></td><td><code>block</code></td><td><code>block</code></td></tr><tr><td>Kab use karo</td><td>Merge jaane de</td><td>Merge roko</td><td>Merge roko</td></tr><tr><td>Speed ya memory</td><td>Ek chala hua sahi check</td><td>Ek chala hua galat check</td><td>Koi run nahi</td></tr><tr><td>Common pitfall</td><td>Har green count ko pass kehna</td><td>Fail ko warning bana dena</td><td>Not-run ko pass likh dena</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Pass</th><th scope="col">Fail</th><th scope="col">Not-run</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Chuna hua check sahi nikla</td><td>Check chala, result galat</td><td>Check chala hi nahi</td></tr><tr><th scope="row">Syntax</th><td><code>pass</code></td><td><code>block</code></td><td><code>block</code></td></tr><tr><th scope="row">Kab use karo</th><td>Merge jaane de</td><td>Merge roko</td><td>Merge roko</td></tr><tr><th scope="row">Speed ya memory</th><td>Ek chala hua sahi check</td><td>Ek chala hua galat check</td><td>Koi run nahi</td></tr><tr><th scope="row">Common pitfall</th><td>Har green count ko pass kehna</td><td>Fail ko warning bana dena</td><td>Not-run ko pass likh dena</td></tr></tbody></table></div>
 <p>Sirf <code>pass</code> pe gate kholo, kyunki fail aur not-run dono ka matlab hai ki chuna hua check pass nahi hua. Agar report pass 2 dikhaye aur skip 1 chhupa de, gate phir bhi word maangta hai. Word pass na mile to block rehta hai. Count ka green hona gate ko nahi kholta. Yahi wajah hai ki gate words compare karta hai, totals nahi.</p>
 <p>Yeh words lesson rules hain. Koi company ki pipeline yahan merge nahi kar rahi.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Neeche wali lines ek lesson sample hain. <code>not-run</code> pe kaun sa word hai, yeh guess karo.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>tests fail -&gt; block
 tests not-run -&gt; block
@@ -136,17 +146,17 @@ tests pass -&gt; pass</code></pre></figure>
 <p>Tests <code>fail</code> hain, isliye line <code>block</code> hai. Merge nahi hota, is lesson ke rule mein. Gate average nahi nikalta, isliye ek fail kaafi hai. Doosre checks ka pass is line ko pass nahi bana deta. <code>not-run</code> bhi <code>block</code> hai, kyunki woh word <code>pass</code> nahi hai. Sirf exact word <code>pass</code> gate kholta hai. Khali string bhi pass nahi banti, kyunki woh <code>pass</code> ke barabar nahi hoti.</p>
 <p>Khud try karo. Tests ka word <code>skip</code> ho to gate use pass kyun nahi maanta?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>skip</code> word <code>pass</code> nahi hai, isliye line <code>block</code> hogi. Skip aur not-run dono ka matlab check chala nahi. Result bana hi nahi, isliye gate pass nahi deta. Sirf exact word pass merge ko is lesson mein jaane deta hai.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Tests fail hone pe bhi merge ko jaane dena.</li><li>Not-run ko pass likh dena. Check chala hi nahi.</li><li>Skip ko gate ke liye pass maan lena. Result hai hi nahi.</li><li>Green count ko gate ka pass keh dena jab usme skips hon.</li><li>Is page ke <code>block</code> ko kisi company ki live pipeline keh dena. Yeh lesson rule hai.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Gate.</strong> Chuna hua check pass na ho to merge rukta hai. Is lesson mein check tests hai.</li><li><strong>Fail.</strong> Tests fail hon to line <code>block</code> hai. Warning se kaam nahi chalta.</li><li><strong>Not-run.</strong> Tests not-run hon to bhi <code>block</code> hai. Chala hi nahi, woh pass nahi.</li><li><strong>Only pass.</strong> Word <code>pass</code> hi doosri line <code>pass</code> deta hai. Baaki block hai.</li><li><strong>Only the word.</strong> Gate totals nahi padhta. Sirf exact word <code>pass</code> merge ko jaane deta hai.</li></ul>
 <p>Agla kaam SDET project Desk suite hai. Wahan ek UI check aur ek API check ek main mein chalenge, phir gate dono words padhega.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Tests <code>fail</code> aur tests <code>not-run</code> dono pe gate kya karta hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Dono pe line <code>block</code> hai. Fail ka matlab check chala aur galat tha. Not-run ka matlab check chala hi nahi. Dono mein chuna hua check pass nahi hua, isliye merge rukta hai. Sirf word pass gate kholta hai. Koi server yahan merge nahi karta.</p></div></details>
 <ol start="2"><li>Skip gate ke liye pass kyun nahi hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Skip ka matlab check chala nahi, report wale chapter ki tarah. Result bana hi nahi. Gate pass sirf tab deta hai jab word pass ho. Skip us word ke barabar nahi hai, isliye block hai. Yeh lesson rule hai, live pipeline nahi.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Quality gate kya karta hai?</summary><div class="qa__a prose"><p>Quality gate merge rokta hai jab chuna hua check pass na ho. Is lesson mein woh check tests hai. Fail pe block hai, not-run pe bhi block hai, aur sirf word pass pe pass hai. Koi merge server is page pe nahi chal raha. Aap fixed strings se rule dikhate ho.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Not-run pass kyun nahi hai?</summary><div class="qa__a prose"><p>Not-run ka matlab check chala hi nahi. Result bana hi nahi, isliye use sahi nahi keh sakte. Report mein ise skip bhi kehte hain. Gate ke liye dono ka matlab same hai: pass nahi. Program pehli line block print karta hai jab word not-run ho. Green count is baat ko chhupa sakta hai, gate nahi chhupata.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Gate aur Jenkins stage mein farak kya hai?</summary><div class="qa__a prose"><p>Stage pipeline rokta hai jab suite fail ho. Gate merge rokta hai jab chuna hua check pass na ho. Idea same hai, jagah alag hai. Is page pe Jenkins nahi chal raha aur koi merge nahi ho raha. Dono rules lesson text hain. Fail ko warning mat banana, kyunki warning aage badhne deti hai.</p></div></details>
@@ -162,24 +172,24 @@ tests pass -&gt; pass</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=quality-gate">quality-gate</a> <a class="tag" href="../../../search/?tag=merge">merge</a> <a class="tag" href="../../../search/?tag=not-run">not-run</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-gate-reads-one-chosen-check">The gate reads one chosen check</a></li><li><a href="#en-fail-is-a-block">Fail is a block</a></li><li><a href="#en-not-run-is-not-a-pass">Not-run is not a pass</a></li><li><a href="#en-one-fail-is-enough">One fail is enough</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>If a merge happens while tests are fail, the wrong code moves into the next person's branch, and a gate is the rule that stops that merge. Without a gate, a fail in the report stays a line, not a stop. An interviewer asks why not-run is not a pass, and why a skip is not a pass when the check did not run. Where you'll see this in a real job: a gate reads the checks you chose, and the merge stops when one of them is not pass. You read the rule as the words pass, fail, and not-run.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>A quality gate is a rule that blocks the merge when a chosen check did not pass. A check that did not run is not a pass. The English name for this rule is quality gate. Block means the merge stops. Pass means the chosen check came out right.</p>
 <p>Tiny example: when tests are <code>fail</code>, the line is <code>block</code>. When tests are <code>not-run</code>, the line is also <code>block</code>. The line is <code>pass</code> only when tests are <code>pass</code>.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-the-gate-reads-one-chosen-check"><a href="#en-the-gate-reads-one-chosen-check">The gate reads one chosen check</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-the-gate-reads-one-chosen-check"><a href="#en-the-gate-reads-one-chosen-check" tabindex="-1">The gate reads one chosen check</a></h3>
 <p>The gate does not read every file. It reads the check you chose, tests in this lesson. The word for tests can be <code>pass</code>, <code>fail</code>, or <code>not-run</code>. The gate keeps the three apart. If you want to add another check later, it needs its own rule. This page has only tests, so one rule stays clear. A merge means letting the code move into the next part. The gate stops that move when the word is not pass. The lesson keeps the three words apart.</p>
-<h3 id="en-fail-is-a-block"><a href="#en-fail-is-a-block">Fail is a block</a></h3>
+<h3 id="en-fail-is-a-block"><a href="#en-fail-is-a-block" tabindex="-1">Fail is a block</a></h3>
 <p>When tests are <code>fail</code>, the program prints <code>block</code>. The reason is the same one the stage had: moving on after a wrong check carries the wrong code forward. The gate is one step past the stage. The stage stops a pipeline. The gate stops a merge. The idea is the same, and the place is different. Jenkins is not running on this page, and there is no merge button. You see <code>block</code> from the fixed string <code>fail</code>. Do not turn a fail into a warning that still allows the merge. A warning gets missed. A block stops.</p>
-<h3 id="en-not-run-is-not-a-pass"><a href="#en-not-run-is-not-a-pass">Not-run is not a pass</a></h3>
+<h3 id="en-not-run-is-not-a-pass"><a href="#en-not-run-is-not-a-pass" tabindex="-1">Not-run is not a pass</a></h3>
 <p>When tests are <code>not-run</code>, the line is still <code>block</code>. This is the new part of this chapter. Not-run means the check did not run. The report chapter called that a skip. For the gate, skip and not-run both mean the same thing: no result was produced. Without a result there is no pass. That is why the gate does not treat it as pass. Only the word <code>pass</code> produces the line <code>pass</code>. The second program prints <code>block</code> for not-run first, then <code>pass</code> for pass. Both lines are there so you can see that block is the ordinary answer and pass is one specific word. An empty report, a missing job, or a skip are all read like not-run in this lesson. Do not write them as green.</p>
-<h3 id="en-one-fail-is-enough"><a href="#en-one-fail-is-enough">One fail is enough</a></h3>
+<h3 id="en-one-fail-is-enough"><a href="#en-one-fail-is-enough" tabindex="-1">One fail is enough</a></h3>
 <p>The gate does not take an average. If two of three checks are pass and one is fail, the word pass is not earned. In this lesson the program shows one check, tests, so the rule stays clear. The same rule applies to many checks: if any one chosen check is not pass, the merge stops. An empty string is not pass either. <code>&quot;&quot;</code> is not equal to the word <code>pass</code>. Not-run, skip, and empty are all block. A green count in a report can fool the gate if a skip is hiding inside that count. The gate does not read the count. The gate reads the word. Everything other than the word pass is block. That is why the second program prints two cases, one block and one pass, so you can see how narrow pass is. No server joins this word to a merge button. This page is only the rule.</p>
-<table><thead><tr><th></th><th>Pass</th><th>Fail</th><th>Not-run</th></tr></thead><tbody><tr><td>What it is</td><td>The chosen check came out right</td><td>The check ran, the result was wrong</td><td>The check did not run</td></tr><tr><td>Syntax</td><td><code>pass</code></td><td><code>block</code></td><td><code>block</code></td></tr><tr><td>When to use</td><td>Let the merge move</td><td>Stop the merge</td><td>Stop the merge</td></tr><tr><td>Speed or memory</td><td>One check that ran and was right</td><td>One check that ran and was wrong</td><td>No run</td></tr><tr><td>Common pitfall</td><td>Calling every green count a pass</td><td>Turning a fail into a warning</td><td>Writing not-run as pass</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Pass</th><th scope="col">Fail</th><th scope="col">Not-run</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>The chosen check came out right</td><td>The check ran, the result was wrong</td><td>The check did not run</td></tr><tr><th scope="row">Syntax</th><td><code>pass</code></td><td><code>block</code></td><td><code>block</code></td></tr><tr><th scope="row">When to use</th><td>Let the merge move</td><td>Stop the merge</td><td>Stop the merge</td></tr><tr><th scope="row">Speed or memory</th><td>One check that ran and was right</td><td>One check that ran and was wrong</td><td>No run</td></tr><tr><th scope="row">Common pitfall</th><td>Calling every green count a pass</td><td>Turning a fail into a warning</td><td>Writing not-run as pass</td></tr></tbody></table></div>
 <p>Open the gate only on <code>pass</code>, because fail and not-run both mean the chosen check did not pass.</p>
 <p>These words are lesson rules. No company's pipeline is merging here.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>The lines below are a lesson sample. Guess the word for <code>not-run</code>.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>tests fail -&gt; block
 tests not-run -&gt; block
@@ -187,17 +197,17 @@ tests pass -&gt; pass</code></pre></figure>
 <p>Tests are <code>fail</code>, so the line is <code>block</code>. The merge does not happen, in this lesson's rule. The gate does not take an average, so one fail is enough. A pass on the other checks does not turn this line into pass. <code>not-run</code> is also <code>block</code>, because that word is not <code>pass</code>. Only the exact word <code>pass</code> opens the gate. An empty string is not a pass either, because it is not equal to <code>pass</code>.</p>
 <p>Try it yourself. If the tests word is <code>skip</code>, why does the gate not treat it as pass?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>skip</code> is not the word <code>pass</code>, so the line is <code>block</code>. Skip and not-run both mean the check did not run. No result was produced, so the gate does not give pass. Only the exact word pass lets the merge move in this lesson.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Letting the merge move when tests are fail.</li><li>Writing not-run as pass. The check did not run.</li><li>Treating a skip as pass for the gate. There is no result.</li><li>Calling a green count the gate's pass when that count includes skips.</li><li>Calling this page's <code>block</code> a company's live pipeline. It is a lesson rule.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Gate.</strong> The merge stops when the chosen check did not pass. In this lesson the check is tests.</li><li><strong>Fail.</strong> When tests are fail, the line is <code>block</code>. A warning does not do this job.</li><li><strong>Not-run.</strong> When tests are not-run, the line is still <code>block</code>. It did not run, so it is not a pass.</li><li><strong>Only pass.</strong> Only the word <code>pass</code> makes the second line <code>pass</code>. Everything else is block.</li><li><strong>Only the word.</strong> The gate does not read totals. Only the exact word <code>pass</code> lets the merge move.</li></ul>
 <p>The next piece of work is the SDET project Desk suite. There one UI check and one API check will run in one main, and then a gate will read both words.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>What does the gate do for tests <code>fail</code> and for tests <code>not-run</code>?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The line is <code>block</code> for both. Fail means the check ran and was wrong. Not-run means the check did not run. In both cases the chosen check did not pass, so the merge stops. Only the word pass opens the gate. No server merges anything here.</p></div></details>
 <ol start="2"><li>Why is a skip not a pass for the gate?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Skip means the check did not run, as in the report chapter. No result was produced. The gate gives pass only when the word is pass. Skip is not equal to that word, so the line is block. This is a lesson rule, not a live pipeline.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What does a quality gate do?</summary><div class="qa__a prose"><p>A quality gate blocks the merge when a chosen check did not pass. In this lesson that check is tests. Fail is block, not-run is also block, and only the word pass is pass. No merge server is running on this page. You show the rule with fixed strings.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why is not-run not a pass?</summary><div class="qa__a prose"><p>Not-run means the check did not run. No result was produced, so you cannot call it right. The report also calls that a skip. For the gate both mean the same thing: not a pass. The program prints block on the first line when the word is not-run. A green count can hide this. The gate does not hide it.</p></div></details>
 <details class="note qa" id="en-q3"><summary>What is the difference between the gate and a Jenkins stage?</summary><div class="qa__a prose"><p>A stage stops a pipeline when the suite fails. A gate stops a merge when a chosen check did not pass. The idea is the same, and the place is different. Jenkins is not running on this page, and no merge is happening. Both rules are lesson text. Do not turn a fail into a warning, because a warning still lets you move on.</p></div></details>
@@ -229,6 +239,6 @@ tests pass -&gt; pass</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

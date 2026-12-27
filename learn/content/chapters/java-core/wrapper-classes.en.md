@@ -9,9 +9,9 @@ template: concept
 
 ## Why it matters
 
-A primitive `int` lives directly on the stack as raw bits, so it can never be `null`—if a student's score is missing, `0` looks identical to a zero mark. Wrapping that `int` inside an `Integer` object lets you store `null` and put numbers inside generics like `ArrayList<Integer>`.
+A primitive `int` holds raw bits directly (a local `int` variable typically lives in the method's stack frame, while an `int` field lives inside its object on the heap), so it can never be `null`—if a student's score is missing, `0` looks identical to a zero mark. Wrapping that `int` inside an `Integer` object lets you store `null` and put numbers inside generics like `ArrayList<Integer>` (covered in the Lists chapter, chapter 29).
 
-Here is the catch that trips up almost every Java developer in an interview: write `Integer a = 127, b = 127;` and `a == b` prints `true`, then change `127` to `128` and `c == d` suddenly prints `false`. Once you trace what `Integer.valueOf()` does on the heap behind autoboxing, that mystery disappears.
+Here is the catch that trips up almost every Java developer in an interview: write `Integer a = 127, b = 127;` and `a == b` prints `true`, then change `127` to `128` and `c == d` suddenly prints `false` (on default JVM settings). Once you trace what `Integer.valueOf()` does on the heap behind autoboxing, that mystery disappears.
 
 ## Definition
 
@@ -23,7 +23,7 @@ A **wrapper class** (`Integer`, `Long`, `Double`, `Boolean`) wraps a primitive v
 
 When you write `Integer a = 127;`, the compiler rewrites it to `Integer.valueOf(127)`. Inside `Integer.valueOf`, Java keeps a pre-built cache of `Integer` objects for every value from `-128` through `127`. So `a` and `b` both receive a reference to the **exact same** cached object on the heap, and `a == b` checks whether the two references point to the same address—`true`.
 
-Now change the number to `128`. That sits outside `-128`..`127`, so `Integer.valueOf(128)` is *not* guaranteed to be cached (by default it allocates a new `Integer` each time, though a JVM flag like `-XX:AutoBoxCacheMax` can cache more). Now `c` and `d` hold two different heap addresses, so `c == d` returns `false` even though both hold `128`:
+Now change the number to `128`. That sits outside `-128`..`127`, so `Integer.valueOf(128)` is *not* guaranteed to be cached (by default it allocates a new `Integer` each time, though a JVM flag like `-XX:AutoBoxCacheMax` can cache more). Now `c` and `d` hold two different heap addresses, so on a default JVM `c == d` returns `false` even though both hold `128`:
 
 ```java
 Integer a = 127, b = 127;  // both point to cached Integer(127) -> a == b is true
@@ -32,6 +32,8 @@ c.equals(d);               // compares the inner int values -> true
 ```
 
 And watch out for unboxing `null`: when you write `int total = marks + 2;`, Java compiles it to `marks.intValue() + 2`. If `marks` is `null`, calling `.intValue()` crashes immediately with `NullPointerException`. Always guard with `marks != null` first, or stick to primitive `int` whenever "missing" is not a valid state.
+
+The same trap hits `.equals()`: `a.equals(b)` throws `NullPointerException` when `a` itself is `null`, because you are calling a method on a `null` reference. When either side may be `null`, use `java.util.Objects.equals(a, b)`, which returns `true` for two `null`s, `false` for one `null`, and otherwise calls `a.equals(b)`.
 
 ### `Integer.parseInt` vs `Integer.valueOf`
 
@@ -48,7 +50,7 @@ If you are doing arithmetic or loop counters, stay with primitive `int` and `par
 
 ## Example
 
-First, `127` hits the `Integer` cache (`==` is `true`), while `128` allocates separate objects (`==` is `false`).
+First, `127` hits the guaranteed `Integer` cache (`==` is `true`), while `128` gets separate objects on default JVM settings (`==` is `false`, but this result is not guaranteed by the spec).
 
 ```java CacheCheck.java run
 public class CacheCheck {
@@ -126,13 +128,14 @@ public class ParseCheck {
 Given `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`, what do `a == b`, `c == d`, and `c.equals(d)` print?
 
 :::answer
-`a == b` prints `true` (`100` is cached), `c == d` prints `false` (`200` allocates distinct objects), and `c.equals(d)` prints `true` (numeric values match).
+`a == b` prints `true` (`100` is cached), `c == d` prints `false` on default JVM settings (`200` is outside the guaranteed cache, so it usually gets distinct objects; a larger `-XX:AutoBoxCacheMax` could make it `true`), and `c.equals(d)` prints `true` (numeric values match).
 :::
 
 ## Common mistakes
 
 - Comparing two `Integer` objects with `==` instead of `.equals()`, which passes in tests with small numbers (`-128`..`127`) and silently fails in production with larger IDs.
-- Unboxing a `null` wrapper in an expression like `marks + 1` or `int x = map.get("missing")`, which throws `NullPointerException`.
+- Unboxing a `null` wrapper in an expression like `marks + 1` or `int x = map.get("missing")` (maps are covered in chapter 31; `get` returns `null` for a missing key), which throws `NullPointerException`.
+- Calling `a.equals(b)` when `a` may be `null`, which throws `NullPointerException`; use `Objects.equals(a, b)` instead.
 - Using `Integer` everywhere for loop counters and local math instead of primitive `int`, paying unnecessary heap allocations and risking `NullPointerException`.
 - Mixing up `Integer.parseInt` (returns primitive `int`) and `Integer.valueOf` (returns `Integer` object).
 
@@ -140,7 +143,7 @@ Given `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`, wha
 
 - Wrapper classes (`Integer`, `Long`, `Double`) wrap primitives as nullable objects for generics and collections.
 - `Integer.valueOf()` caches `-128` through `127`; outside that range caching is JVM-dependent (do not rely on `==`).
-- Always compare wrapper values with `.equals()`, never `==`.
+- Always compare wrapper values with `.equals()` (or `Objects.equals(a, b)` when `a` may be `null`), never `==`.
 - Arithmetic on a `null` wrapper throws `NullPointerException` when Java unboxes it; check for `null` first.
 - Use `Integer.parseInt` for primitive `int` and `Integer.valueOf` when you need an `Integer` object.
 
@@ -149,7 +152,7 @@ Given `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`, wha
 1. Given `Integer a = 127; Integer b = 127; Integer c = 128; Integer d = 128;`, what do `a == b`, `c == d`, and `c.equals(d)` print?
 
 :::answer
-`true`, `false`, and `true`. `127` is cached (`==` is `true`), `128` allocates separate objects (`==` is `false`), and `equals` compares values (`true`).
+`true`, `false`, and `true` on default JVM settings. `127` is in the guaranteed cache (`==` is `true`), `128` is outside it so a default JVM creates separate objects (`==` is `false`, but not guaranteed), and `equals` compares values (`true`).
 :::
 
 2. Suppose `Integer marks = null;` and the next line is `int total = marks + 2;`. What happens at runtime, and how do you prevent it?
@@ -184,7 +187,7 @@ Why keep local counters as `int` instead of `Integer`?
 Primitive `int` uses less memory, avoids boxing allocations, cannot throw `NullPointerException` on unboxing, and compares directly with `==`.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Generics and collections work with object references, so wrapper types like `Integer` and `Double` box primitive values."
 - "`Integer.valueOf` is guaranteed by the JLS to cache `-128` to `127`, so `==` is only guaranteed inside `-128`..`127` (a JVM may cache more)—always compare wrappers with `.equals()`."

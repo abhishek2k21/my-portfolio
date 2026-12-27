@@ -25,7 +25,7 @@ Boundary par callers simple domain actions call karte hain—jaise `withdraw(200
 
 Socho ek `Atm` class kaise design karni chahiye. Agar `Atm` `getNotes()` aur `setNotes()` de de, to `main` ko khud `int needed = rupees / 100;` aur `atm.setNotes(atm.getNotes() - needed)` likhna padega. Isse note ki denomination har jagah leak ho gayi.
 
-Iske bajay `notes` ko `private` rakho aur `withdraw(int rupees)` method do. Caller bas apni zaroorat batata hai ("200 rupaye do"), aur `Atm` pehle request validate karta hai (`rupees <= 0` par `IllegalArgumentException` throw karke taaki `withdraw(-100)` kabhi notes badha na sake, aur stock se zyada maangne par mana karke), phir division aur notes ghatana khud sambhalta hai. Kal ko aap `withdraw` ke andar 50 ke note ka logic daal do, tab bhi caller code ki ek line nahi badlegi.
+Iske bajay `notes` ko `private` rakho aur `withdraw(int rupees)` method do. Caller bas apni zaroorat batata hai ("200 rupaye do"), aur `Atm` pehle request validate karta hai (`rupees <= 0` ya `100` ka multiple na hone par `IllegalArgumentException` throw karke taaki `withdraw(-100)`, `withdraw(50)` aur `withdraw(150)` kabhi stock kharab na kar sakein, aur stock se zyada maangne par mana karke), phir division aur notes ghatana khud sambhalta hai. Kal ko aap `withdraw` ke andar 50 ke note ka logic daal do, tab bhi caller code ki ek line nahi badlegi. (Ye ch27 me detail me hai, abhi sirf naam yaad rakho.)
 
 ### Abstraction vs encapsulation
 
@@ -186,20 +186,28 @@ receipt
 
 - Kal ko agar aap ek `Kiosk` subclass jodte ho, to `use(Machine)` bina ek bhi badlav ke uske saath chalega.
 
-Aakhiri example mein `Car` steering-rack ya wheel linkage ke bajay seedha `turn(String side)` action deti hai.
+Aakhiri example mein `Car` steering-rack ya wheel linkage ke bajay seedha `turn(String side)` action deti hai. Achha action apna input bhi check karta hai: sirf `"left"` aur `"right"` allowed hain, isliye `turn("banana")` `IllegalArgumentException` ke saath reject hota hai.
 
 ```java SteerOnly.java run
 public class SteerOnly {
     public static void main(String[] args) {
-        // turn hides the wheels
+        // turn hides the wheels and rejects unknown directions
         Car car = new Car();
         System.out.println(car.turn("left"));
         System.out.println(car.turn("right"));
+        try {
+            car.turn("banana");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Rejected: " + e.getMessage());
+        }
     }
 }
 
 class Car {
     String turn(String side) {
+        if (!side.equals("left") && !side.equals("right")) {
+            throw new IllegalArgumentException("Unknown direction: " + side);
+        }
         return "turned " + side;
     }
 }
@@ -210,9 +218,10 @@ class Car {
 ```output
 turned left
 turned right
+Rejected: Unknown direction: banana
 ```
 
-- Driver bas batata hai ki kis taraf mudna hai (*kya*); wheels kaise ghoomte hain (*kaise*) woh `Car` ke andar rehta hai.
+- Driver bas batata hai ki kis taraf mudna hai (*kya*); wheels kaise ghoomte hain (*kaise*) woh `Car` ke andar rehta hai, aur galat direction wheels tak pahunchti hi nahi.
 
 ### Khud try karo
 
@@ -228,6 +237,7 @@ Ek `Atm` `5` notes se shuru hota hai aur aap ek baar `withdraw(100)` call karte 
 - `getNotes()` aur `setNotes()` dekar internal mechanics leak karna, jisse caller ko ATM ka math khud karna padta hai.
 - `use(Machine)` ke andar `if (machine instanceof Atm)` likhna—isse abstraction toot-ta hai aur har naye subtype par code edit karna padta hai.
 - `main` mein `rupees / 100` jaise internal rules hardcode karna, jo callers ko note denomination se baandh deta hai.
+- Public action mein koi bhi input accept kar lena—`withdraw(150)` ya `turn("banana")` ko `IllegalArgumentException` se reject karna chahiye, chupchap process nahi.
 
 ## Summary
 
@@ -280,5 +290,5 @@ Kyunki `use` ko sirf `press()` chahiye. General `Machine` type par depend karne 
 ### Interview me ye bolo:
 
 - "Abstraction caller ko sirf zaroori contract (*kya karta hai*) dikhata hai aur andar ki implementation (*kaise karta hai*) chhupa leta hai."
-- "Public methods mein invariants enforce karna zaroori hai, jaise ATM `withdraw` mein negative ya zero amount ko turant reject karna."
+- "Public methods mein invariants enforce karna zaroori hai: ATM `withdraw` zero, negative ya 100 ka multiple na hone wale amount ko turant reject karta hai, aur available notes se zyada nahi deta."
 - "Abstraction design boundary tay karta hai, aur encapsulation `private` access se andar ke data ko protect karta hai."

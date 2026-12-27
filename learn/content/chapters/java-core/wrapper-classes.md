@@ -9,9 +9,9 @@ template: concept
 
 ## Why it matters
 
-Primitive `int` seedha stack par raw bits ki tarah rehta hai, isliye woh kabhi `null` nahi ho sakta—agar kisi student ka score missing hai, to `0` aur "missing" ek jaise lagenge. `int` ko `Integer` object mein wrap karne se aap `null` rakh sakte ho aur `ArrayList<Integer>` jaise generics mein numbers daal sakte ho.
+Primitive `int` seedhe raw bits rakhta hai (local `int` variable aam taur par method ke stack frame mein rehta hai, jabki `int` field apne object ke andar heap par rehta hai), isliye woh kabhi `null` nahi ho sakta—agar kisi student ka score missing hai, to `0` aur "missing" ek jaise lagenge. `int` ko `Integer` object mein wrap karne se aap `null` rakh sakte ho aur `ArrayList<Integer>` jaise generics mein numbers daal sakte ho (Lists chapter, chapter 29 mein detail aayegi).
 
-Par yahan ek aisa trap hai jo lagbhag har Java developer ko interview mein phansata hai: `Integer a = 127, b = 127;` par `a == b` `true` deta hai, lekin number `128` karte hi `c == d` `false` ho jaata hai! Ek baar aap heap memory mein `Integer.valueOf()` ka cache dekh lo, to yeh poora jaadu samajh aa jayega.
+Par yahan ek aisa trap hai jo lagbhag har Java developer ko interview mein phansata hai: `Integer a = 127, b = 127;` par `a == b` `true` deta hai, lekin number `128` karte hi `c == d` `false` ho jaata hai (default JVM settings par)! Ek baar aap heap memory mein `Integer.valueOf()` ka cache dekh lo, to yeh poora jaadu samajh aa jayega.
 
 ## Definition
 
@@ -33,6 +33,8 @@ c.equals(d);               // andar ki int value compare karta hai -> true
 
 Aur `null` ko unbox karne se bachna: `int total = marks + 2;` likhne par Java use `marks.intValue() + 2` mein badalta hai. Agar `marks` `null` hua, to `.intValue()` turant `NullPointerException` throw kar dega. Isliye pehle `marks != null` check karo, ya jab "missing" valid hi na ho tab primitive `int` hi use karo.
 
+Yahi trap `.equals()` par bhi hai: agar `a` khud `null` hai to `a.equals(b)` `NullPointerException` throw karta hai, kyunki `null` reference par method call ho raha hai. Jab koi bhi side `null` ho sakti ho, to `java.util.Objects.equals(a, b)` use karo—do `null` par `true`, ek `null` par `false`, warna woh `a.equals(b)` call karta hai.
+
 ### `Integer.parseInt` vs `Integer.valueOf`
 
 Dono `"86"` jaisi `String` parse karte hain aur `"8a"` par `NumberFormatException` dete hain, par return type alag hai:
@@ -48,7 +50,7 @@ Math ya loop counters ke liye hamesha primitive `int` aur `parseInt` rakho—na 
 
 ## Example
 
-Pehle, `127` `Integer` cache hit karta hai (`==` `true` hai), jabki `128` alag objects banata hai (`==` `false` hai).
+Pehle, `127` guaranteed `Integer` cache hit karta hai (`==` `true` hai), jabki `128` default JVM settings par alag objects banata hai (`==` `false` hai, par spec isko guarantee nahi karta).
 
 ```java CacheCheck.java run
 public class CacheCheck {
@@ -126,13 +128,14 @@ public class ParseCheck {
 Diya hai `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`. `a == b`, `c == d`, aur `c.equals(d)` kya print karenge?
 
 :::answer
-`a == b` `true` print karega (`100` cached hai), `c == d` `false` print karega (`200` alag objects banata hai), aur `c.equals(d)` `true` print karega (numeric values match karti hain).
+`a == b` `true` print karega (`100` cached hai), `c == d` default JVM settings par `false` print karega (`200` guaranteed cache ke bahar hai, isliye aam taur par alag objects bante hain; bada `-XX:AutoBoxCacheMax` ise `true` bana sakta hai), aur `c.equals(d)` `true` print karega (numeric values match karti hain).
 :::
 
 ## Common mistakes
 
 - Do `Integer` objects ko `.equals()` ke bajay `==` se compare karna, jo chhote numbers (`-128`..`127`) par chal jaata hai aur bade IDs par silently fail hota hai.
-- `marks + 1` ya `int x = map.get("missing")` jaise expression mein `null` wrapper unbox karna, jisse `NullPointerException` aata hai.
+- `marks + 1` ya `int x = map.get("missing")` (maps chapter 31 mein aayenge; missing key par `get` `null` deta hai) jaise expression mein `null` wrapper unbox karna, jisse `NullPointerException` aata hai.
+- Jab `a` `null` ho sakta ho tab `a.equals(b)` call karna, jo `NullPointerException` deta hai; iski jagah `Objects.equals(a, b)` use karo.
 - Loop counters aur normal math ke liye bhi `int` ki jagah `Integer` use karna, jisse faltu heap allocations aur `NPE` ka risk badhta hai.
 - `Integer.parseInt` (primitive `int` deta hai) aur `Integer.valueOf` (`Integer` object deta hai) mein confuse hona.
 
@@ -140,7 +143,7 @@ Diya hai `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`. 
 
 - Wrapper classes (`Integer`, `Long`, `Double`) generics aur collections ke liye primitives ko nullable objects mein wrap karti hain.
 - `Integer.valueOf()` `-128` se `127` tak cache karta hai; iske bahar caching JVM-dependent hoti hai (`==` par bharosa mat karo).
-- Wrapper values ko hamesha `.equals()` se compare karo, `==` se kabhi nahi.
+- Wrapper values ko hamesha `.equals()` (ya `a` `null` ho sakta ho to `Objects.equals(a, b)`) se compare karo, `==` se kabhi nahi.
 - `null` wrapper par arithmetic karne se unboxing ke waqt `NullPointerException` aata hai; pehle `null` check karo.
 - Primitive `int` ke liye `Integer.parseInt` aur `Integer` object ke liye `Integer.valueOf` use karo.
 
@@ -149,7 +152,7 @@ Diya hai `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`. 
 1. Diya hai `Integer a = 127; Integer b = 127; Integer c = 128; Integer d = 128;`. `a == b`, `c == d`, aur `c.equals(d)` kya print karenge?
 
 :::answer
-`true`, `false`, aur `true`. `127` cached hai (`==` `true` hai), `128` alag objects banata hai (`==` `false` hai), aur `equals` values compare karta hai (`true`).
+Default JVM settings par `true`, `false`, aur `true`. `127` guaranteed cache mein hai (`==` `true` hai), `128` uske bahar hai isliye default JVM alag objects banata hai (`==` `false` hai, par guaranteed nahi), aur `equals` values compare karta hai (`true`).
 :::
 
 2. Maan lo `Integer marks = null;` aur agli line `int total = marks + 2;` hai. Runtime par kya hoga, aur ise kaise rokein?
@@ -187,5 +190,5 @@ Primitive `int` kam memory leta hai, boxing allocations se bachta hai, unboxing 
 ### Interview me ye bolo:
 
 - "Collections primitives store nahi karti, isliye `int` aur `double` ke liye `Integer` aur `Double` wrapper classes use hoti hain."
-- "`Integer.valueOf` sirf `-128` se `127` tak cache guarantee karta hai, isliye wrappers par `==` ke bajay hamesha `.equals()` lagana chahiye."
+- "`Integer.valueOf` sirf `-128` se `127` tak cache guarantee karta hai (JVM zyada cache kar sakta hai), isliye wrappers par `==` ke bajay hamesha `.equals()` lagana chahiye."
 - "Agar `Integer` variable `null` ho aur use `int` mein unbox kiya jaaye, to turant `NullPointerException` aata hai."

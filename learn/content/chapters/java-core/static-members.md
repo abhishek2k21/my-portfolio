@@ -17,7 +17,7 @@ Doosri taraf, agar aapko yeh ginti rakhni hai ki *total kitne visitors* ab tak a
 
 **`static`** member kisi ek object ka nahi, balki poori class ka hota hai.
 
-Jab koi field `static` hota hai, to JVM class load karte waqt class par **ek shared slot** banata hai—chahe aap `new` se zero objects banao ya das hazaar. Jab koi method `static` hota hai, to woh bina kisi object ke class par chalta hai, matlab uske paas koi `this` reference nahi hota aur woh instance fields ko seedhe nahi padh sakta.
+Jab koi field `static` hota hai, to class par **ek shared slot** hota hai—chahe aap `new` se zero objects banao ya das hazaar. Uska initializer (aur koi bhi `static` block) sirf ek baar chalta hai, jab JVM class ko *initialize* karta hai uske pehle active use par (object banana, static method call karna, ya non-constant static field padhna/assign karna)—sirf class load hone par nahi. Jab koi method `static` hota hai, to woh bina kisi object ke class par chalta hai, matlab uske paas koi `this` reference nahi hota aur woh instance fields ko seedhe nahi padh sakta.
 
 ## How it works
 
@@ -32,7 +32,7 @@ a (Visitor)     -->  name: "Meera"  (instance a par apna slot)
 b (Visitor)     -->  name: "Rahul"  (instance b par apna slot)
 ```
 
-Farak dekho: `inside` tabhi ek baar ban jaata hai jab JVM `Visitor` class load karta hai (`int` ke liye `0`, `String` ke liye `null`), jabki `name` har `new Visitor(...)` object ke andar naya banta hai. Java `a.inside` ko compile kar deta hai, jisse kai log confuse ho jaate hain ki `a` ke paas apna `inside` hai—aisa nahi hai, `a.inside` bhi `Visitor.inside` hi padhta hai. Hamesha `Visitor.inside` likho taaki code padhne wale ko turant pata chale ki yeh state shared hai.
+Farak dekho: `inside` ek baar tab set hota hai jab JVM `Visitor` class ko uske pehle active use par initialize karta hai—yahan pehle `new Visitor(...)` par (`int` ke liye `0`, `String` ke liye `null` se shuru), jabki `name` har `new Visitor(...)` object ke andar naya banta hai. Java `a.inside` ko compile kar deta hai, jisse kai log confuse ho jaate hain ki `a` ke paas apna `inside` hai—aisa nahi hai, `a.inside` bhi `Visitor.inside` hi padhta hai. Hamesha `Visitor.inside` likho taaki code padhne wale ko turant pata chale ki yeh state shared hai.
 
 ### `static` methods mein `this` kyun nahi hota (aur `main` `static` kyun hai)
 
@@ -156,7 +156,7 @@ Meera
 
 `shout` ke paas `this` nahi hai, isliye woh pass kiye gaye `Visitor` reference se `card.name` padhta hai.
 
-`static { ... }` **initialization block** tab sirf ek baar chalta hai jab JVM class ko initialize karta hai—`main` ke object banane se bhi pehle.
+`static { ... }` **initialization block** tab sirf ek baar chalta hai jab JVM class ko uske pehle active use par initialize karta hai—yahan jab JVM static method `main` call karta hai—kisi bhi object ke banne se pehle. Sirf class load hone se yeh nahi chalta.
 
 ```java StaticInitBlock.java run
 public class StaticInitBlock {
@@ -198,7 +198,7 @@ Do `Visitor` objects (`Meera` aur `Rahul`) ek-ek baar `enter()` call karte hain,
 
 ## Summary
 
-- `static` field ki class par ek shared copy hoti hai, jo JVM ke class load karte hi ek baar banti hai.
+- `static` field ki class par ek shared copy hoti hai; uska initializer aur `static` blocks class initialization (pehle active use) par ek baar chalte hain, sirf class load par nahi.
 - Per-object attributes (`name`, `balance`, `orderId`) instance fields mein aate hain, `static` slots mein kabhi nahi.
 - `static` method mein `this` nahi hota, isliye instance field padhne ke liye object parameter lena padta hai.
 - Shared state saaf dikhane ke liye `instance.member` ki jagah hamesha `ClassName.member` likho.
@@ -244,8 +244,14 @@ Kya `a.inside` se object `a` ko `static` field ki apni alag copy milti hai?
 Nahi. Java syntax ke taur par `a.inside` allow karta hai, par woh bilkul wahi class-level `Visitor.inside` slot hota hai. Clarity ke liye hamesha `Visitor.inside` likho.
 :::
 
+:::qa
+`static` block ya static field initializer theek kab chalta hai?
+---
+Class initialization par, sirf class loading par nahi. JVM class ko uske pehle active use par initialize karta hai: object banana, static method call karna, ya non-constant static field padhna/assign karna. Compile-time constant jaise `static final int MAX = 10;` padhne se initialization trigger nahi hota.
+:::
+
 ### Interview me ye bolo:
 
 - "`static` field har object mein alag banne ke bajay poori class ke liye ek hi shared copy rakhta hai."
-- "`static { ... }` block class initialize hote waqt sirf ek baar chalta hai, kisi bhi object ke banne se pehle."
+- "Static field initializers aur `static { ... }` block class initialization par sirf ek baar chalte hain—pehle active use jaise `new`, static method call, ya non-constant static field access par—sirf class load hone par nahi."
 - "`static` members ko hamesha `ClassName.member` likh kar call karna chahiye taaki saaf dikhe ki yeh class-level state hai."

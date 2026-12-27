@@ -152,7 +152,7 @@ Why must the opening """ be followed by a newline?
 Java requires a line terminator immediately after the opening `"""` so the content block starts cleanly on the next line; putting content on the opening line is a compile error.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Text blocks (`"""`) preserve multi-line JSON, SQL, and HTML cleanly without manual `\n` concatenations or escaped double quotes."
 - "Java strips incidental indentation using the leftmost non-blank line—including the closing `"""` line—so shifting the closing delimiter left adds leading spaces."

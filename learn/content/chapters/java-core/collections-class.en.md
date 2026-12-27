@@ -23,7 +23,7 @@ Calling `sort(list)` or `reverse(list)` modifies the passed `List` in place rath
 
 ### Why `binarySearch` demands a sorted list
 
-`Collections.sort(list)` arranges elements in place using their natural order (`Comparable`—which `String` and `Integer` already implement). Once the list is sorted ascending, `Collections.binarySearch(list, key)` jumps to the middle element, checks whether your key is smaller or larger, and throws away half the list on every step.
+`Collections.sort(list)` arranges elements in place using their natural order (`Comparable`—which `String` and `Integer` already implement; covered in detail in chapter 35). Once the list is sorted ascending, `Collections.binarySearch(list, key)` jumps to the middle element, checks whether your key is smaller or larger, and throws away half the list on every step. That `O(log n)` speed relies on the list implementing the `RandomAccess` marker interface (like `ArrayList`). On a non-`RandomAccess` list (like `LinkedList`), `binarySearch` still returns the right answer if sorted, but falls back to an `O(n)` iterator walk—so `RandomAccess` is about speed, not correctness.
 
 Notice what happens if you forget to sort first, or if you call `Collections.reverse(names)` and then run `binarySearch`: the halving logic assumes smaller values sit on the left and larger values sit on the right. When that assumption is broken, `binarySearch` does not throw an exception—it silently returns a wrong answer. Also, when a key is missing, `binarySearch` returns a negative number encoding `-(insertionPoint) - 1`, so never pass its return value directly into `list.get(i)` without checking `idx >= 0`.
 
@@ -215,7 +215,7 @@ What is the difference between Collection and Collections?
 `Collection` is the root interface implemented by `List`, `Set`, and `Queue`. `Collections` is a utility class containing static helper methods (`sort`, `reverse`, `binarySearch`, `unmodifiableList`) that operate on collections.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "`Collection` is the root container interface, whereas `Collections` is a utility class offering static helpers like `sort`, `binarySearch`, and `unmodifiableList`."
 - "`Collections.binarySearch` achieves `O(log n)` only on a sorted `RandomAccess` list; unsorted input produces undefined results and linked lists degrade to `O(n)`."

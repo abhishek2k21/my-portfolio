@@ -156,7 +156,7 @@ Pehle `row = 1` ke liye inner loop `seat = 1, 2, 3` poora chalata hai, phir `pri
 
 ### Khud try karo
 
-Agar `while (cups <= 3)` loop `cups` print kare aur `cups` ko kabhi update na kare, to kya hoga?
+`cups = 1` se shuru karke agar `while (cups <= 3)` loop `cups` print kare aur `cups` ko kabhi update na kare, to kya hoga?
 
 :::answer
 Woh hamesha ke liye `1` print karta rahega (infinite loop) jab tak process kill na karo, kyunki `cups <= 3` kabhi `false` nahi hoga.

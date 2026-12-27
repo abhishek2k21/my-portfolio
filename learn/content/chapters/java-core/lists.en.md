@@ -11,7 +11,7 @@ template: concept
 
 Fixed-size arrays break down the moment you do not know upfront how many items are coming back from a database query or user form. `ArrayList` solves that by growing automatically on `add` while still giving you O(1) direct index reads with `get(index)`.
 
-Two things still catch almost everyone off guard when moving from arrays to `List`: calling `list.remove(...)` inside a for-each loop crashes with `ConcurrentModificationException`, and `Arrays.asList(...)` looks like a normal list until `add` throws `UnsupportedOperationException`. Once you see how `ArrayList` and `LinkedList` lay out memory and how an `Iterator` tracks changes, both behaviors make complete sense.
+Two things still catch almost everyone off guard when moving from arrays to `List`: calling `list.remove(...)` inside a for-each loop usually crashes with `ConcurrentModificationException` (and sometimes silently skips elements instead), and `Arrays.asList(...)` looks like a normal list until `add` throws `UnsupportedOperationException`. Once you see how `ArrayList` and `LinkedList` lay out memory and how an `Iterator` tracks changes, both behaviors make complete sense.
 
 ## Definition
 
@@ -23,7 +23,7 @@ A **`List<E>`** is an ordered collection that preserves insertion order, allows 
 
 Always put the element type inside angle brackets (`ArrayList<String>` or `ArrayList<Integer>`) so the compiler blocks wrong types before your code ever runs—never use raw `ArrayList`.
 
-Behind the scenes, `new ArrayList<>()` starts with a shared empty backing array and allocates default capacity `10` on the **first `add`**. As you call `add(x)`, elements go into the next free slot in O(1). When that array fills up, `ArrayList` does not grow by just 1 slot (which would copy the entire array on every `add`); instead, it allocates a new array of size `old + (old >> 1)` (~`1.5x`) and copies elements over once, keeping `add` O(1) amortized. Calling `remove(i)` deletes slot `i` and shifts every element to its right one step left.
+Behind the scenes (this is the OpenJDK implementation, not something the `List` specification guarantees), `new ArrayList<>()` starts with a shared empty backing array and allocates default capacity `10` on the **first `add`**. As you call `add(x)`, elements go into the next free slot in O(1). When that array fills up, `ArrayList` does not grow by just 1 slot (which would copy the entire array on every `add`); instead, it allocates a new array of size `old + (old >> 1)` (~`1.5x`) and copies elements over once, keeping `add` O(1) amortized. The exact numbers (`10`, ~`1.5x`) can differ between JDK vendors and versions; only the amortized O(1) `add` is the documented promise. Calling `remove(i)` deletes slot `i` and shifts every element to its right one step left.
 
 ### `ArrayList` vs. `LinkedList` in memory
 
@@ -39,9 +39,13 @@ Behind the scenes, `new ArrayList<>()` starts with a shared empty backing array 
 
 Unless you specifically need a queue or deque touching only the ends, `ArrayList` is the better default—it uses less memory per element and hits CPU cache lines cleanly.
 
+### `remove(int)` vs. `remove(Object)` and `List.of`
+
+`List` has two `remove` overloads: `remove(int index)` and `remove(Object o)`. On a `List<Integer>`, `nums.remove(1)` picks the `int` version and deletes **index 1**; to delete the **value 1** you must pass an object: `nums.remove(Integer.valueOf(1))`. Also, `List.of(...)` returns an **unmodifiable** list: `add`, `remove`, and `set` throw `UnsupportedOperationException`, and it rejects `null` elements with `NullPointerException`. Copy it with `new ArrayList<>(List.of(...))` when you need to change it.
+
 ### Safe removal with `Iterator` and the `Arrays.asList` trap
 
-A for-each loop (`for (String s : names)`) secretly creates an `Iterator` that records the list's modification count. If you call `names.remove(...)` directly inside the loop, the list changes behind the iterator's back, so on the next step it usually throws `ConcurrentModificationException` (note: fail-fast detection is **best-effort**, not guaranteed—for instance removing the second-to-last element can sometimes finish without throwing). Use an explicit `Iterator` and call `it.remove()` instead:
+A for-each loop (`for (String s : names)`) secretly creates an `Iterator` that records the list's modification count. If you call `names.remove(...)` directly inside the loop, the list changes behind the iterator's back, so on the next step it usually throws `ConcurrentModificationException` (note: fail-fast detection is **best-effort**, not guaranteed—for instance removing the second-to-last element can sometimes finish without throwing). Use an explicit `Iterator` and call `it.remove()` instead (the `SilentSkip` program below shows both the crash and the silent skip):
 
 ```java
 Iterator<String> it = names.iterator();
@@ -192,11 +196,18 @@ import java.util.List;
 public class ListRemoveTrap {
     public static void main(String[] args) {
         // remove(1) hits index 1; remove(Integer.valueOf(1)) hits value 1
-        List<Integer> nums = new ArrayList<>(List.of(10, 1, 20));
-        nums.remove(Integer.valueOf(1));
-        System.out.println(nums);
+        List<Integer> byIndex = new ArrayList<>(List.of(1, 5, 20));
+        byIndex.remove(1);
+        System.out.println(byIndex);
+        List<Integer> byValue = new ArrayList<>(List.of(1, 5, 20));
+        byValue.remove(Integer.valueOf(1));
+        System.out.println(byValue);
         List<String> fixed = List.of("Java", "SQL");
-        System.out.println(fixed.size());
+        try {
+            fixed.add("DSA");
+        } catch (UnsupportedOperationException e) {
+            System.out.println("List.of is unmodifiable");
+        }
     }
 }
 ```
@@ -204,24 +215,65 @@ public class ListRemoveTrap {
 **Expected output**
 
 ```output
-[10, 20]
-2
+[1, 20]
+[5, 20]
+List.of is unmodifiable
 ```
+
+Finally, see why for-each removal is dangerous in two different ways. Removing the first of three elements throws; removing the second-to-last element ends the loop early with **no exception**, silently skipping the last element. (This exact behavior comes from OpenJDK's `ArrayList` iterator; the fail-fast check is best-effort, so never rely on it.)
+
+```java SilentSkip.java run
+import java.util.ArrayList;
+import java.util.ConcurrentModificationException;
+import java.util.List;
+
+public class SilentSkip {
+    public static void main(String[] args) {
+        // removing inside for-each: sometimes a crash, sometimes a silent skip
+        List<String> a = new ArrayList<>(List.of("A", "B", "C"));
+        try {
+            for (String s : a) {
+                if (s.equals("A")) a.remove(s);
+            }
+        } catch (ConcurrentModificationException e) {
+            System.out.println("CME thrown");
+        }
+        List<String> b = new ArrayList<>(List.of("A", "B", "C"));
+        for (String s : b) {
+            System.out.println("visit " + s);
+            if (s.equals("B")) b.remove(s);
+        }
+        System.out.println(b);
+    }
+}
+```
+
+**Expected output**
+
+```output
+CME thrown
+visit A
+visit B
+[A, C]
+```
+
+- The second loop never visited `"C"` and threw nothing: after the removal, `size()` dropped to `2`, so `hasNext()` returned `false` one step early.
 
 ## Common mistakes
 
 - Omitting `<Type>` and using a raw `ArrayList`, which disables compile-time type safety and pushes bugs to runtime.
 - Calling `list.get(list.size())` instead of `list.size() - 1`, which throws `IndexOutOfBoundsException`.
-- Calling `list.remove(...)` inside a `for (String s : list)` loop instead of using `Iterator.remove()`, which triggers `ConcurrentModificationException`.
+- Calling `list.remove(...)` inside a `for (String s : list)` loop instead of using `Iterator.remove()`, which usually triggers `ConcurrentModificationException`—and when it does not (e.g. removing the second-to-last element), the loop silently skips the remaining element.
+- Writing `nums.remove(1)` on a `List<Integer>` to delete the value `1`; it deletes index `1`. Use `remove(Integer.valueOf(1))`.
 - Calling `add` or `remove` on the view returned by `Arrays.asList(...)`, which throws `UnsupportedOperationException` because it is backed by a fixed-size array.
 - Picking `LinkedList` by default for index-heavy lookups, paying O(n) node traversal on every `get(i)`.
 
 ## Summary
 
-- `ArrayList` is a resizable array with O(1) `get(index)` and ~`1.5x` capacity growth when full.
+- `ArrayList` is a resizable array with O(1) `get(index)` and amortized O(1) `add` (OpenJDK grows it by ~`1.5x` when full; that factor is an implementation detail).
 - `LinkedList` is a doubly-linked node chain suited only for end-only operations, with O(n) middle lookups.
 - Always parameterize lists (`ArrayList<String>`, `ArrayList<Integer>`) to keep compile-time type safety.
-- Use `Iterator.remove()` when deleting items during iteration to avoid `ConcurrentModificationException`.
+- Use `Iterator.remove()` when deleting during iteration; for-each removal usually throws `ConcurrentModificationException`, but the check is best-effort and can silently skip elements instead.
 - `Arrays.asList` returns a fixed-size view backed by the original array where `set` mutates both.
 
 ## Practice
@@ -232,10 +284,10 @@ public class ListRemoveTrap {
 `[Meera, Ravi]`. `set(1, "Ravi")` replaces `"Rahul"` in place, and `remove(2)` deletes `"Aman"`.
 :::
 
-2. A for-each loop walks a list and calls `names.remove(...)` in the loop body. What exception is thrown, and how do you fix it?
+2. A for-each loop walks `[A, B, C]` and calls `names.remove("A")` in the loop body. What happens, would removing `"B"` behave the same, and how do you fix it?
 
 :::answer
-`ConcurrentModificationException`. Fix it by using `Iterator<String> it = names.iterator()` and calling `it.remove()` right after `it.next()`.
+Removing `"A"` throws `ConcurrentModificationException` on the next step. Removing `"B"` (the second-to-last element) does not throw on OpenJDK: the loop ends early and silently skips `"C"`, because fail-fast detection is best-effort. Fix both by using `Iterator<String> it = names.iterator()` and calling `it.remove()` right after `it.next()`, or `names.removeIf(...)`.
 :::
 
 ## Interview Q&A
@@ -243,7 +295,7 @@ public class ListRemoveTrap {
 :::qa
 Why does ArrayList grow by about 1.5x instead of one slot at a time?
 ---
-Growing by one slot would force a full array allocation and copy on every `add`, making appends O(n). Growing by `old + (old >> 1)` (~`1.5x`) amortizes resize copies to O(1) per append while keeping wasted spare capacity bounded.
+Growing by one slot would force a full array allocation and copy on every `add`, making appends O(n). OpenJDK grows by `old + (old >> 1)` (~`1.5x`), which amortizes resize copies to O(1) per append while keeping wasted spare capacity bounded. The `1.5x` factor and the default capacity `10` are OpenJDK implementation details, not guarantees of the `List` specification.
 :::
 
 :::qa
@@ -261,11 +313,11 @@ It returns a fixed-size `List` view backed directly by the original array. `set`
 :::qa
 Why does calling remove inside a for-each loop fail?
 ---
-A for-each loop uses an `Iterator` internally. Calling `list.remove` modifies the list's structure outside the iterator, triggering `ConcurrentModificationException` on the next step. Use `Iterator.remove()` or `removeIf(...)` instead.
+A for-each loop uses an `Iterator` internally. Calling `list.remove` modifies the list's structure outside the iterator, which usually triggers `ConcurrentModificationException` on the next step. The check is best-effort, not guaranteed: removing the second-to-last element can end the loop silently and skip the last element. Use `Iterator.remove()` or `removeIf(...)` instead.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
-- "`new ArrayList<>()` starts with a shared empty backing array and grows to default capacity `10` on the first `add`, giving `O(1)` index reads and amortized `O(1)` appends."
+- "In OpenJDK, `new ArrayList<>()` starts with a shared empty backing array and grows to capacity `10` on the first `add` (an implementation detail, not a spec guarantee), giving `O(1)` index reads and amortized `O(1)` appends."
 - "On `List<Integer>`, `remove(1)` removes index `1` whereas `remove(Integer.valueOf(1))` removes the value `1`."
 - "`List.of(...)` creates an unmodifiable list that rejects `null` elements and throws `UnsupportedOperationException` on mutation."

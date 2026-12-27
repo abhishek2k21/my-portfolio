@@ -21,7 +21,7 @@ A reading log is simply a plain-text file with one book title per line. Our prog
 
 ### Writing the list to disk, then reading it back
 
-Start with an `ArrayList<String>` holding `"Java"` and `"Mess"` in that exact order. Before calling `Files.writeString`, we loop over the titles and join them in a `StringBuilder`, appending `'\n'` after each one. Why `StringBuilder` instead of `+=` on a `String`? Because string concatenation inside a loop allocates a new `String` copy on every iteration, whereas `StringBuilder` grows one buffer and hands `Files.writeString` a single finished string: `"Java\nMess\n"`.
+Start with an `ArrayList<String>` holding `"Java"` and `"Mess"` in that exact order. Before calling `Files.writeString`, we loop over the titles, skip any `null` or blank entries so `"null"` or empty lines never pollute `books.txt`, and join the valid ones in a `StringBuilder`, appending `'\n'` after each one. Why `StringBuilder` instead of `+=` on a `String`? Because string concatenation inside a loop allocates a new `String` copy on every iteration, whereas `StringBuilder` grows one buffer and hands `Files.writeString` a single finished string: `"Java\nMess\n"`.
 
 Notice the relative path `Path.of("books.txt")`. Because there is no hardcoded `/Users/...` prefix, it resolves cleanly in whatever working directory the program runs in (including temporary sandbox directories).
 
@@ -29,7 +29,7 @@ When reading back, we wrap `Files.newBufferedReader(note)` in try-with-resources
 
 ### Searching without crashing or leaking handles
 
-Now trace `find(Path note, String want)`. It opens a `BufferedReader` inside try-with-resources and checks each non-null line with `line.equals(want)`. Remember from the strings chapter: always use `.equals()` for content comparison, never `==`, because `readLine()` creates brand-new `String` objects on the heap whose references won't match string literals.
+Now trace `find(Path note, String want)`. First it validates `want`: if `want == null || want.isBlank()`, it returns `"no"` immediately instead of scanning or matching blank lines. Otherwise it opens a `BufferedReader` inside try-with-resources and checks each non-null line with `line.equals(want)`. Remember from the strings chapter: always use `.equals()` for content comparison, never `==`, because `readLine()` creates brand-new `String` objects on the heap whose references won't match string literals.
 
 Here is the subtle part: when `find(note, "Mess")` hits `"Mess"` on the second line, it executes `return "yes";` right in the middle of the `while` loop. Does that leak the open file handle? No—because `reader` is declared in the `try (...)` header, Java automatically calls `reader.close()` on the way out of the `try` block, even on an early `return`. And when `find(note, "Lab")` finds no match, `readLine()` eventually returns `null`, the loop exits normally, and the method returns `"no"`. A missing book title is a normal lookup result, not an error worth throwing an exception over.
 
@@ -59,6 +59,9 @@ public class ReadingLog {
         titles.add("Mess");
         StringBuilder body = new StringBuilder();
         for (String title : titles) {
+            if (title == null || title.isBlank()) {
+                continue; // skip null/blank titles so "null" is never written
+            }
             body.append(title);
             body.append('\n');
         }
@@ -67,7 +70,9 @@ public class ReadingLog {
         try (BufferedReader reader = Files.newBufferedReader(note)) {
             String line = reader.readLine();
             while (line != null) {
-                back.add(line);
+                if (!line.isBlank()) {
+                    back.add(line);
+                }
                 line = reader.readLine();
             }
         }
@@ -88,17 +93,30 @@ Java
 import java.io.BufferedReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 
 public class FindTitle {
     public static void main(String[] args) throws Exception {
-        // yes when the line matches, no when it never does
+        // build the file from the list, then search with null/blank validation
         Path note = Path.of("books.txt");
-        Files.writeString(note, "Java\nMess\n");
+        ArrayList<String> titles = new ArrayList<String>();
+        titles.add("Java");
+        titles.add("Mess");
+        StringBuilder body = new StringBuilder();
+        for (String title : titles) {
+            if (title != null && !title.isBlank()) {
+                body.append(title).append('\n');
+            }
+        }
+        Files.writeString(note, body.toString());
         System.out.println(find(note, "Mess"));
         System.out.println(find(note, "Lab"));
     }
 
     static String find(Path note, String want) throws Exception {
+        if (want == null || want.isBlank()) {
+            return "no";
+        }
         try (BufferedReader reader = Files.newBufferedReader(note)) {
             String line = reader.readLine();
             while (line != null) {
@@ -193,7 +211,7 @@ Who closes the reader when `find` returns early?
 Try-with-resources. Because `reader` is declared in the `try (...)` header, Java guarantees `close()` runs when leaving the block—even on an early `return "yes";` inside the loop—so no file handle leaks.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Separate file persistence from in-memory lookup logic so each concern stays easy to test and maintain."
 - "Normalize lines with `.strip()` and skip blank lines when reading back text records."

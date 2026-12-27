@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Parallel Runs — Test Frameworks: JUnit 5 &amp; TestNG" data-title-en="Parallel Runs — Test Frameworks: JUnit 5 &amp; TestNG" data-desc-hi="junit.jupiter.execution.parallel.enabled=true tests ko saath chala sakta hai. Har test apna result store karta hai. Shared counter race karta hai." data-desc-en="junit.jupiter.execution.parallel.enabled=true can run tests together. Each test stores its own result. A shared counter races." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Parallel Runs — Test Frameworks: JUnit 5 &amp; TestNG" data-title-en="Parallel Runs — Test Frameworks: JUnit 5 &amp; TestNG" data-desc-hi="junit.jupiter.execution.parallel.enabled=true tests ko saath chala sakta hai. Har test apna result store karta hai. Shared counter race karta hai." data-desc-en="junit.jupiter.execution.parallel.enabled=true can run tests together. Each test stores its own result. A shared counter races." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Parallel Runs — Test Frameworks: JUnit 5 &amp; TestNG</title>
   <meta name="description" content="junit.jupiter.execution.parallel.enabled=true tests ko saath chala sakta hai. Har test apna result store karta hai. Shared counter race karta hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/test-frameworks/parallel-runs/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Parallel Runs — Test Frameworks: JUnit 5 &amp; TestNG">
   <meta property="og:description" content="junit.jupiter.execution.parallel.enabled=true tests ko saath chala sakta hai. Har test apna result store karta hai. Shared counter race karta hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/test-frameworks/parallel-runs/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Parallel Runs — Test Frameworks: JUnit 5 &amp; TestNG">
   <meta name="twitter:description" content="junit.jupiter.execution.parallel.enabled=true tests ko saath chala sakta hai. Har test apna result store karta hai. Shared counter race karta hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Parallel Runs — Test Frameworks: JUnit 5 & TestNG","description":"junit.jupiter.execution.parallel.enabled=true tests ko saath chala sakta hai. Har test apna result store karta hai. Shared counter race karta hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/test-frameworks/parallel-runs/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a><ol class="chapter-nav"><li><a href="../../../course/test-frameworks/junit5-structure/" data-chapter-link="test-frameworks/junit5-structure"><span class="num">01</span><span class="nav-title"><span class="lang-hi">JUnit 5 Structure</span><span class="lang-en">JUnit 5 Structure</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/test-frameworks/assertions/" data-chapter-link="test-frameworks/assertions"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Assertions</span><span class="lang-en">Assertions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/test-frameworks/data-driven/" data-chapter-link="test-frameworks/data-driven"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Data-Driven Tests</span><span class="lang-en">Data-Driven Tests</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/test-frameworks/parallel-runs/" aria-current="page" data-chapter-link="test-frameworks/parallel-runs"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Parallel Runs</span><span class="lang-en">Parallel Runs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/test-frameworks/testng/" data-chapter-link="test-frameworks/testng"><span class="num">05</span><span class="nav-title"><span class="lang-hi">TestNG</span><span class="lang-en">TestNG</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/test-frameworks/mockito/" data-chapter-link="test-frameworks/mockito"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Mockito</span><span class="lang-en">Mockito</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="test-frameworks/parallel-runs">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Parallel Runs</span><span class="lang-en">Parallel Runs</span></h1>
       <div class="lang-hi">
@@ -110,26 +120,26 @@
         <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=parallel">parallel</a> <a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=result">result</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-property-mode-kholti-hai">Property mode kholti hai</a></li><li><a href="#hi-shared-counter-race-karta-hai">Shared counter race karta hai</a></li><li><a href="#hi-har-test-apna-result-rakhta-hai">Har test apna result rakhta hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-property-mode-kholti-hai">Property mode kholti hai</a></li><li><a href="#hi-shared-counter-race-karta-hai">Shared counter race karta hai</a></li><li><a href="#hi-har-test-apna-result-rakhta-hai">Har test apna result rakhta hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Agar test suite lambi ho to ek ke baad ek tests chalane mein bahut time lagta hai, isliye teams parallel mode on kar deti hain. Par agar us mode mein do tests ek hi shared counter badhayein, to dono ek hi purani value padh kar ek doosre ko overwrite kar sakte hain—kabhi result <code>2</code> aayega aur kabhi <code>1</code>. Interviews mein poochha jaata hai ki parallel property kahan likhte hain aur shared state kyun toot-ti hai, kyunki asli job mein har test apna local result rakhta hai taaki koi aur test use badal na sake.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Parallel execution ka matlab hai ki JUnit kai test methods ko ek ke baad ek ke bajaye ek saath chala sakta hai. <code>junit-platform.properties</code> mein <code>junit.jupiter.execution.parallel.enabled=true</code> is mode ko on karta hai, aur har test apna result alag rakhta hai taaki shared counter jaisi race condition na bane.</p>
 <p>Chhota example: <code>cardA</code> apni local variable mein <code>&quot;a&quot;</code> rakhta hai aur <code>cardB</code> <code>&quot;b&quot;</code>—dono ek saath chalne par bhi ek doosre ko nahi chhoote.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-property-mode-kholti-hai"><a href="#hi-property-mode-kholti-hai">Property mode kholti hai</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-property-mode-kholti-hai"><a href="#hi-property-mode-kholti-hai" tabindex="-1">Property mode kholti hai</a></h3>
 <p>JUnit default mein tests ko ek ke baad ek chalata hai. Parallel tab chalta hai jab aap use maango. Maang <code>src/test/resources/junit-platform.properties</code> mein ek line hai.</p>
 <figure class="code"><figcaption><span>Code</span><button type="button" data-copy>Copy</button></figcaption><pre><code>junit.jupiter.execution.parallel.enabled=true</code></pre></figure>
 <p><code>true</code> parallel support on karta hai, aur uske saath <code>junit.jupiter.execution.parallel.mode.default=concurrent</code> likhne se methods sach mein ek saath chalte hain—bina is doosri line ke <code>enabled=true</code> hone par bhi methods ek ke baad ek hi chalenge kyunki default mode <code>same_thread</code> hota hai. Is file ko <code>src/test/resources/</code> mein rakho taaki production JAR mein na jaaye aur JUnit ise load kar sake; galat folder mein rakhne par parallel mode chupchaap off hi rehta hai.</p>
-<h3 id="hi-shared-counter-race-karta-hai"><a href="#hi-shared-counter-race-karta-hai">Shared counter race karta hai</a></h3>
+<h3 id="hi-shared-counter-race-karta-hai"><a href="#hi-shared-counter-race-karta-hai" tabindex="-1">Shared counter race karta hai</a></h3>
 <p>Maan lo dono tests ek shared <code>static int counter</code> pe <code>counter++</code> karte hain: ek thread mein pehle <code>1</code> aur phir <code>2</code> banta hai, par do threads ek saath chalne par dono purana <code>0</code> padh kar <code>1</code> likh sakte hain. Isse bina code badle test kabhi pass aur kabhi fail hota hai—isi ko race condition kehte hain.</p>
 <p>Shared counter isliye fail hota hai kyunki parallel threads ek hi shared memory ko ek saath chhooti hain. JUnit har test ke liye naya class object banata hai, par <code>static</code> field object se bahar hoti hai isliye naya object use nahi bacha sakta. Seedha rule yahi hai: har test ka result usi method ke local variable mein rakho.</p>
-<h3 id="hi-har-test-apna-result-rakhta-hai"><a href="#hi-har-test-apna-result-rakhta-hai">Har test apna result rakhta hai</a></h3>
+<h3 id="hi-har-test-apna-result-rakhta-hai"><a href="#hi-har-test-apna-result-rakhta-hai" tabindex="-1">Har test apna result rakhta hai</a></h3>
 <p><code>cardA</code> ke andar <code>String result = &quot;a&quot;</code> ek local variable hai jise <code>cardB</code> na dekh sakta hai aur na badal sakta hai, aur <code>assertEquals(&quot;a&quot;, result)</code> seedha usi local value ko check karta hai. Ek test ka result doosre test ko kabhi mat do—parallel mode mein ho sakta hai doosra test pehle wale ke khatam hone se pehle hi chal pade. Pehle results ko independent rakho, tabhi parallel execution tez aur bharosemand hoti hai.</p>
-<table><thead><tr><th></th><th>Local result</th><th>Shared counter</th></tr></thead><tbody><tr><td>Kya hai</td><td>Method ke andar ek variable</td><td><code>static int</code> jo dono badalte hain</td></tr><tr><td>Syntax</td><td><code>String result = &quot;a&quot;</code></td><td><code>counter++</code></td></tr><tr><td>Kab use karo</td><td>Parallel mode on ho</td><td>Kabhi nahi, jab do tests saath chalen</td></tr><tr><td>Speed ya memory</td><td>Ek chhoti string, koi lock nahi</td><td>Do likhaai ek number pe</td></tr><tr><td>Common pitfall</td><td>Result ko static bana dena</td><td>Aakhri number ko hamesha 2 maan lena</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Local result</th><th scope="col">Shared counter</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Method ke andar ek variable</td><td><code>static int</code> jo dono badalte hain</td></tr><tr><th scope="row">Syntax</th><td><code>String result = &quot;a&quot;</code></td><td><code>counter++</code></td></tr><tr><th scope="row">Kab use karo</th><td>Parallel mode on ho</td><td>Kabhi nahi, jab do tests saath chalen</td></tr><tr><th scope="row">Speed ya memory</th><td>Ek chhoti string, koi lock nahi</td><td>Do likhaai ek number pe</td></tr><tr><th scope="row">Common pitfall</th><td>Result ko static bana dena</td><td>Aakhri number ko hamesha 2 maan lena</td></tr></tbody></table></div>
 <p>Local result chuno, kyunki parallel mode mein wahi value doosre test se safe rehti hai. Shared counter kabhi 2 dikhta hai aur kabhi 1.</p>
 <p><code>enabled=true</code> suite ko tez kar sakta hai, kyunki intezaar ek line mein nahi rehta. Tez tabhi sach hai jab tests ek doosre ki memory na chhooen. Race wali suite tez bhi hai aur jhoothi bhi. Pehle result alag rakho, phir property on karo.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Properties file aur test neeche hain. Test koi thread start nahi karta. Woh result store karta hai.</p>
 <figure class="code"><figcaption><span>Code</span><button type="button" data-copy>Copy</button></figcaption><pre><code>junit.jupiter.execution.parallel.enabled=true
 junit.jupiter.execution.parallel.mode.default=concurrent</code></pre></figure>
@@ -156,17 +166,17 @@ cardA: pass</code></pre></figure>
 <p>Sample mein <code>cardB</code> pehle hai. Dono pass hain, kyunki har ek ne apna result dekha. Agli run pe order ulat sakta hai. Result <code>&quot;a&quot;</code> aur <code>&quot;b&quot;</code> ulat nahi hote, kyunki woh share nahi hote. Yeh kisi company ki timing report nahi hai.</p>
 <p>Khud try karo. Dono methods ek <code>static int counter</code> ko <code>++</code> karenge aur aakhri value 2 expect karenge. Parallel mode mein woh expect kyun pakka nahi?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Do threads purana 0 padh sakte hain aur dono 1 likh sakte hain. Aakhri value 2 bhi ho sakti hai aur 1 bhi. Test kabhi pass hota hai aur kabhi fail, bina body ke rule badle. Local string yeh race nahi karti, kyunki doosra method use dekhta hi nahi.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li><code>static int counter</code> ko do tests se badalna aur hamesha 2 expect karna.</li><li>Parallel on karke <code>System.out</code> ke order ko saboot maan lena.</li><li>Properties file ko <code>src/main/resources</code> mein rakh dena.</li><li>Sirf <code>enabled=true</code> likhna aur <code>mode.default=concurrent</code> bhool jaana.</li><li>Ek test ka result doosre test ko return karke dena.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Property.</strong> <code>junit.jupiter.execution.parallel.enabled=true</code> parallel mode kholta hai.</li><li><strong>Mode.</strong> <code>mode.default=concurrent</code> methods ko saath chalne deta hai.</li><li><strong>Local result.</strong> <code>cardA</code> <code>&quot;a&quot;</code> rakhta hai aur <code>cardB</code> <code>&quot;b&quot;</code> rakhta hai.</li><li><strong>Race.</strong> Shared <code>counter++</code> kabhi 2 hota hai aur kabhi 1.</li><li><strong>No print order.</strong> Yahan koi thread print nahi karta, kyunki print ka order race karta hai.</li></ul>
 <p>Agla chapter TestNG hai. Wahan <code>@Test(priority = 1, groups = &quot;smoke&quot;)</code> method pe lagta hai, aur JUnit tag se farak dikhta hai.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>enabled=true</code> ke baad <code>mode.default</code> <code>concurrent</code> kyun likhte ho?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>enabled true runner ko parallel ki ijazat deta hai. Default mode same_thread ho to methods phir bhi ek ke baad ek chal sakte hain. concurrent methods ko saath chalne deta hai. Dono lines junit-platform.properties mein test resources ke andar rehti hain. Galat folder pe runner file dekhta hi nahi.</p></div></details>
 <ol start="2"><li><code>cardA</code> ka result <code>cardB</code> kyun nahi badal sakta?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>result ek local string hai. cardB us variable ko dekh nahi sakta. assertEquals usi method ki string se compare karta hai. Static counter is protection ko todta hai, kyunki static naya object banne pe bhi share rehta hai. Is test mein koi static field nahi hai.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Parallel execution JUnit 5 mein kaise on hota hai?</summary><div class="qa__a prose"><p>src/test/resources/junit-platform.properties mein junit.jupiter.execution.parallel.enabled=true likhte ho. Methods ko saath chalne ke liye mode.default=concurrent bhi likhte ho. Bina doosri line ke default same_thread reh sakta hai. File test resources mein rehti hai, main resources mein nahi. Runner us file ko test ke waqt padhta hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Shared counter parallel mode mein kyun toot jaata hai?</summary><div class="qa__a prose"><p>Do tests ek static int ko increment karte hain. Do threads purana value padh sakte hain aur dono wahi naya value likh sakte hain. Aakhri number 2 bhi ho sakta hai aur 1 bhi. Test kabhi pass hota hai aur kabhi fail. JUnit har test ka naya object banata hai, par static us object se bahar hota hai. Isliye counter share rehta hai.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>cardA aur cardB result ko kaise alag rakhte hain?</summary><div class="qa__a prose"><p>Har method apni local string store karta hai. cardA &quot;a&quot; rakhta hai aur assertEquals(&quot;a&quot;, result) usi se compare karta hai. cardB &quot;b&quot; rakhta hai. Doosra method pehli string dekh nahi sakta. Saath chalne pe bhi &quot;a&quot; &quot;b&quot; nahi banta. Koi Thread start nahi hota aur koi print order saboot nahi hai.</p></div></details>
@@ -182,25 +192,25 @@ cardA: pass</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=parallel">parallel</a> <a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=result">result</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-property-opens-the-mode">The property opens the mode</a></li><li><a href="#en-a-shared-counter-races">A shared counter races</a></li><li><a href="#en-each-test-keeps-its-own-result">Each test keeps its own result</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>A large test suite takes too long when tests run one after another, so teams turn on parallel execution. But if two parallel tests increment a shared counter, both can read the same value and overwrite each other—producing <code>2</code> on one run and <code>1</code> on the next. Interviewers ask where you configure parallel mode and why shared state breaks it, because on a real team each test keeps its own local result so another test can never corrupt it.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>Parallel execution allows JUnit to run multiple test methods concurrently instead of sequentially. Setting <code>junit.jupiter.execution.parallel.enabled=true</code> in <code>junit-platform.properties</code> enables this mode, while each test stores its own isolated result so a shared counter never introduces a race condition.</p>
 <p>For example, <code>cardA</code> keeps <code>&quot;a&quot;</code> and <code>cardB</code> keeps <code>&quot;b&quot;</code> in local variables—neither touches the other even when both execute at the exact same time.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-the-property-opens-the-mode"><a href="#en-the-property-opens-the-mode">The property opens the mode</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-the-property-opens-the-mode"><a href="#en-the-property-opens-the-mode" tabindex="-1">The property opens the mode</a></h3>
 <p>By default JUnit runs tests one after another. Parallel runs only when you ask for it. The request is one line in <code>src/test/resources/junit-platform.properties</code>.</p>
 <figure class="code"><figcaption><span>Code</span><button type="button" data-copy>Copy</button></figcaption><pre><code>junit.jupiter.execution.parallel.enabled=true</code></pre></figure>
 <p><code>true</code> enables parallel support, and pairing it with <code>junit.jupiter.execution.parallel.mode.default=concurrent</code> lets test methods actually execute concurrently—without that second line, <code>enabled=true</code> still runs methods sequentially because the default mode is <code>same_thread</code>. Place this file under <code>src/test/resources/</code> so it stays out of your production JAR and JUnit actually loads it; putting it in the wrong directory silently leaves tests sequential.</p>
-<h3 id="en-a-shared-counter-races"><a href="#en-a-shared-counter-races">A shared counter races</a></h3>
+<h3 id="en-a-shared-counter-races"><a href="#en-a-shared-counter-races" tabindex="-1">A shared counter races</a></h3>
 <p>Imagine both tests increment a shared <code>static int counter</code>: on a single thread, the first write produces <code>1</code> and the second produces <code>2</code>. On two threads running together, both can read <code>0</code> at the same time and both write <code>1</code>—making the test pass or fail unpredictably with zero code changes, which is a classic race condition.</p>
 <p>A shared counter fails because it sits in shared memory touched simultaneously by parallel threads. Even though JUnit creates a fresh class instance per test, <code>static</code> fields live outside the instance, so a new instance doesn't protect them. The simplest rule is to keep each test's result in a local variable inside that method, and reserve <code>@Execution(ExecutionMode.SAME_THREAD)</code> only for tests that genuinely must serialize around a shared resource.</p>
-<h3 id="en-each-test-keeps-its-own-result"><a href="#en-each-test-keeps-its-own-result">Each test keeps its own result</a></h3>
+<h3 id="en-each-test-keeps-its-own-result"><a href="#en-each-test-keeps-its-own-result" tabindex="-1">Each test keeps its own result</a></h3>
 <p>Inside <code>cardA</code>, <code>String result = &quot;a&quot;</code> is a local variable that <code>cardB</code> can never see or overwrite, and <code>assertEquals(&quot;a&quot;, result)</code> verifies that local value directly. Never pass a result from one test to another—in parallel mode, the second test may run before the first has even finished. Keeping results independent first is what makes parallel execution both fast and trustworthy.</p>
-<table><thead><tr><th></th><th>Local result</th><th>Shared counter</th></tr></thead><tbody><tr><td>What it is</td><td>A variable inside the method</td><td>A <code>static int</code> that both tests change</td></tr><tr><td>Syntax</td><td><code>String result = &quot;a&quot;</code></td><td><code>counter++</code></td></tr><tr><td>When to use</td><td>Parallel mode is on</td><td>Not when two tests run together</td></tr><tr><td>Speed or memory</td><td>One small string, no lock</td><td>Two writes on one number</td></tr><tr><td>Common pitfall</td><td>Making the result static</td><td>Assuming the final number is always 2</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Local result</th><th scope="col">Shared counter</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>A variable inside the method</td><td>A <code>static int</code> that both tests change</td></tr><tr><th scope="row">Syntax</th><td><code>String result = &quot;a&quot;</code></td><td><code>counter++</code></td></tr><tr><th scope="row">When to use</th><td>Parallel mode is on</td><td>Not when two tests run together</td></tr><tr><th scope="row">Speed or memory</th><td>One small string, no lock</td><td>Two writes on one number</td></tr><tr><th scope="row">Common pitfall</th><td>Making the result static</td><td>Assuming the final number is always 2</td></tr></tbody></table></div>
 <p>Choose a local result, because in parallel mode that value stays safe from the other test. A shared counter sometimes shows 2 and sometimes shows 1.</p>
 <p><code>enabled=true</code> can make a suite faster, because the wait is no longer one line. Faster is real only when the tests do not touch each other's memory. A suite with a race is fast and also false. Keep the results apart first, then turn the property on.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>The properties file and the test are below. The test starts no thread. It stores a result.</p>
 <figure class="code"><figcaption><span>Code</span><button type="button" data-copy>Copy</button></figcaption><pre><code>junit.jupiter.execution.parallel.enabled=true
 junit.jupiter.execution.parallel.mode.default=concurrent</code></pre></figure>
@@ -227,17 +237,17 @@ cardA: pass</code></pre></figure>
 <p>In the sample, <code>cardB</code> is first. Both pass, because each one looked at its own result. The next run can reverse the order. The results <code>&quot;a&quot;</code> and <code>&quot;b&quot;</code> do not reverse, because they are not shared. This is not a timing report from a company.</p>
 <p>Try it yourself. Both methods will <code>++</code> one <code>static int counter</code> and expect a final value of 2. Why is that expect not solid in parallel mode?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Two threads can read the old 0 and both can write 1. The final value can be 2 or 1. The test sometimes passes and sometimes fails, with no change to the rule in the body. A local string does not race, because the other method never sees it.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Changing a <code>static int counter</code> from two tests and always expecting 2.</li><li>Turning parallel on and treating the order of <code>System.out</code> as proof.</li><li>Putting the properties file in <code>src/main/resources</code>.</li><li>Writing only <code>enabled=true</code> and forgetting <code>mode.default=concurrent</code>.</li><li>Returning one test's result and handing it to the other test.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Property.</strong> <code>junit.jupiter.execution.parallel.enabled=true</code> opens parallel mode.</li><li><strong>Mode.</strong> <code>mode.default=concurrent</code> lets the methods run together.</li><li><strong>Local result.</strong> <code>cardA</code> keeps <code>&quot;a&quot;</code> and <code>cardB</code> keeps <code>&quot;b&quot;</code>.</li><li><strong>Race.</strong> A shared <code>counter++</code> is sometimes 2 and sometimes 1.</li><li><strong>No print order.</strong> Nothing here prints from a thread, because print order races.</li></ul>
 <p>The next chapter is TestNG. There <code>@Test(priority = 1, groups = &quot;smoke&quot;)</code> sits on a method, and the difference from a JUnit tag shows up.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why do you write <code>mode.default</code> as <code>concurrent</code> after <code>enabled=true</code>?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>enabled true gives the runner permission for parallel. If the default mode is same_thread, the methods can still run one after another. concurrent lets the methods run together. Both lines live in junit-platform.properties under test resources. In the wrong folder the runner never sees the file.</p></div></details>
 <ol start="2"><li>Why can the result in <code>cardA</code> not be changed by <code>cardB</code>?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>result is a local string. cardB cannot see that variable. assertEquals compares the string from that same method. A static counter breaks this protection, because static stays shared even when a new instance is built. This test has no static field.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>How do you turn parallel execution on in JUnit 5?</summary><div class="qa__a prose"><p>In src/test/resources/junit-platform.properties you write junit.jupiter.execution.parallel.enabled=true. To let methods run together you also write mode.default=concurrent. Without the second line the default can stay same_thread. The file lives in test resources, not in main resources. The runner reads that file when the tests run.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why does a shared counter break in parallel mode?</summary><div class="qa__a prose"><p>Two tests increment one static int. Two threads can read the old value and both can write the same new value. The final number can be 2 or 1. The test sometimes passes and sometimes fails. JUnit builds a new instance for each test, but static sits outside that instance. The counter stays shared.</p></div></details>
 <details class="note qa" id="en-q3"><summary>How do cardA and cardB keep their results apart?</summary><div class="qa__a prose"><p>Each method stores its own local string. cardA keeps &quot;a&quot; and assertEquals(&quot;a&quot;, result) compares that same string. cardB keeps &quot;b&quot;. The other method cannot see the first string. Running together still does not turn &quot;a&quot; into &quot;b&quot;. No Thread is started, and a print order is not the proof.</p></div></details>
@@ -269,6 +279,6 @@ cardA: pass</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

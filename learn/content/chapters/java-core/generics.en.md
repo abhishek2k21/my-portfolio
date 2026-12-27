@@ -33,7 +33,7 @@ Here is the part that catches most people off guard: generics are a **compile-ti
 
 1. **Type check:** `javac` verifies that `new Box<String>("Meera")` receives a `String` and rejects `new Box<String>(86)`.
 2. **Insert casts:** Wherever your code calls `box.get()`, `javac` quietly inserts a `(String)` cast in the bytecode.
-3. **Erase `<T>`:** `javac` strips `<T>` out. In the compiled `.class` file, both `Box<String>` and `Box<Integer>` share the exact same runtime `Box` class, where `T` becomes `Object` (or its upper bound).
+3. **Erase `<T>`:** `javac` strips `<T>` out. In the compiled `.class` file, both `Box<String>` and `Box<Integer>` share the exact same runtime `Box` class, where `T` becomes `Object` (or its upper bound). (The `.class` file still keeps generic **`Signature` metadata** in class, field, and method declarations for compilers and reflection, but runtime object instances do not know their `T`.)
 
 Because `<T>` no longer exists at runtime, three things fail to compile:
 - You cannot write `new T()` inside `Box<T>`—the JVM wouldn't know which class constructor to call. Pass the object in from outside instead.
@@ -250,7 +250,7 @@ Why is `List<String>` not a `List<Object>`, and what does PECS mean?
 Generics are invariant: allowing `List<String>` as `List<Object>` would let callers insert an `Integer` into a `String` list. To accept subtypes or supertypes safely, follow PECS (*Producer Extends, Consumer Super*): use `? extends T` when reading `T` values out of a collection, and `? super T` when inserting `T` values into a collection.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Generics are invariant—`List<Integer>` is not a `List<Number>`—and use compile-time checking plus type erasure (while keeping generic `Signature` metadata in class headers)."
 - "Follow PECS (*Producer Extends, Consumer Super*): read items out of `? extends T` and insert items into `? super T`."

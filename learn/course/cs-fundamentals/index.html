@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="CS Fundamentals for Interviews — Course" data-title-en="CS Fundamentals for Interviews — Course" data-desc-hi="Process, scheduling, memory, deadlock, aur network. OS internals se lekar browser mein URL type karne tak har layer ka practical walkthrough." data-desc-en="Processes, scheduling, memory, deadlock, and the network. A practical walkthrough from OS internals to typing a URL in the browser.">
+<html lang="hi-Latn" data-title-hi="CS Fundamentals for Interviews — Course" data-title-en="CS Fundamentals for Interviews — Course" data-desc-hi="Process, scheduling, memory, deadlock, aur network. OS internals se lekar browser mein URL type karne tak har layer ka practical walkthrough." data-desc-en="Processes, scheduling, memory, deadlock, and the network. A practical walkthrough from OS internals to typing a URL in the browser.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>CS Fundamentals for Interviews — Course</title>
   <meta name="description" content="Process, scheduling, memory, deadlock, aur network. OS internals se lekar browser mein URL type karne tak har layer ka practical walkthrough.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/cs-fundamentals/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="CS Fundamentals for Interviews — Course">
   <meta property="og:description" content="Process, scheduling, memory, deadlock, aur network. OS internals se lekar browser mein URL type karne tak har layer ka practical walkthrough.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/cs-fundamentals/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CS Fundamentals for Interviews — Course">
   <meta name="twitter:description" content="Process, scheduling, memory, deadlock, aur network. OS internals se lekar browser mein URL type karne tak har layer ka practical walkthrough.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"CS Fundamentals for Interviews — Course","description":"Process, scheduling, memory, deadlock, aur network. OS internals se lekar browser mein URL type karne tak har layer ka practical walkthrough.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/cs-fundamentals/","provider":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../search-index.json" data-root="../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../course/java-core/">Java Core</a></li><li><a href="../../course/dsa/">DSA in Java</a></li><li><a href="../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../course/spring/">Spring Boot</a></li><li><a href="../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../course/cs-fundamentals/" aria-current="page">CS Fundamentals for Interviews</a><ol class="chapter-nav"><li><a href="../../course/cs-fundamentals/process-and-thread/" data-chapter-link="cs-fundamentals/process-and-thread"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Process aur thread</span><span class="lang-en">Process and thread</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/cs-fundamentals/cpu-scheduling/" data-chapter-link="cs-fundamentals/cpu-scheduling"><span class="num">02</span><span class="nav-title"><span class="lang-hi">CPU scheduling</span><span class="lang-en">CPU scheduling</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/cs-fundamentals/virtual-memory/" data-chapter-link="cs-fundamentals/virtual-memory"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Virtual memory</span><span class="lang-en">Virtual memory</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/cs-fundamentals/os-deadlock/" data-chapter-link="cs-fundamentals/os-deadlock"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Deadlock</span><span class="lang-en">Deadlock</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/cs-fundamentals/osi-and-tcpip/" data-chapter-link="cs-fundamentals/osi-and-tcpip"><span class="num">05</span><span class="nav-title"><span class="lang-hi">OSI aur TCP/IP</span><span class="lang-en">OSI and TCP/IP</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/cs-fundamentals/http-and-https/" data-chapter-link="cs-fundamentals/http-and-https"><span class="num">06</span><span class="nav-title"><span class="lang-hi">HTTP aur HTTPS</span><span class="lang-en">HTTP and HTTPS</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/cs-fundamentals/dns/" data-chapter-link="cs-fundamentals/dns"><span class="num">07</span><span class="nav-title"><span class="lang-hi">DNS: naam se address</span><span class="lang-en">DNS: name to address</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/cs-fundamentals/tcp-vs-udp/" data-chapter-link="cs-fundamentals/tcp-vs-udp"><span class="num">08</span><span class="nav-title"><span class="lang-hi">TCP aur UDP</span><span class="lang-en">TCP and UDP</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/cs-fundamentals/typing-a-url/" data-chapter-link="cs-fundamentals/typing-a-url"><span class="num">09</span><span class="nav-title"><span class="lang-hi">URL type karna</span><span class="lang-en">Typing a URL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/cs-fundamentals/ports-and-sockets/" data-chapter-link="cs-fundamentals/ports-and-sockets"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Port aur socket</span><span class="lang-en">Ports and sockets</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <header class="page-head">
       <p class="kicker">SDE</p>
       <h1>CS Fundamentals for Interviews</h1>
@@ -111,6 +121,6 @@
       <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../assets/site.js" defer></script>
+  <script src="../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

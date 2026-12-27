@@ -25,7 +25,7 @@ At the boundary, callers invoke meaningful domain actions like `withdraw(200)`, 
 
 Think about how you design a class's public API. A poorly abstracted `Atm` exposes `getNotes()` and `setNotes()`, forcing `main` to do `int needed = rupees / 100;` and `atm.setNotes(atm.getNotes() - needed)`. Now the note denomination is leaked everywhere.
 
-Instead, keep `notes` `private` and expose `withdraw(int rupees)`. The caller simply states the intent ("give me 200 rupees"), and `Atm` validates the request (rejecting `rupees <= 0` or non-multiples of `100` with `IllegalArgumentException` so `withdraw(-100)`, `withdraw(50)`, and `withdraw(150)` can never corrupt stock, and refusing requests that exceed available notes) before handling the division and deduction internally. Tomorrow you can swap in 50-rupee notes or a multi-denomination algorithm inside `withdraw`, and not a single line of caller code needs to change.
+Instead, keep `notes` `private` and expose `withdraw(int rupees)`. The caller simply states the intent ("give me 200 rupees"), and `Atm` validates the request (rejecting `rupees <= 0` or non-multiples of `100` with `IllegalArgumentException` so `withdraw(-100)`, `withdraw(50)`, and `withdraw(150)` can never corrupt stock, and refusing requests that exceed available notes) before handling the division and deduction internally. Tomorrow you can swap in 50-rupee notes or a multi-denomination algorithm inside `withdraw`, and not a single line of caller code needs to change. (Exceptions are covered in detail in ch27; for now just remember the name.)
 
 ### Abstraction vs encapsulation
 
@@ -186,20 +186,28 @@ receipt
 
 - If you add a `Kiosk` subclass tomorrow, `use(Machine)` works on it immediately with zero edits.
 
-Finally, `Car` exposes a simple `turn(String side)` action instead of steering-rack angles or wheel linkages.
+Finally, `Car` exposes a simple `turn(String side)` action instead of steering-rack angles or wheel linkages. A good action also guards its input: only `"left"` and `"right"` are allowed, so `turn("banana")` is rejected with `IllegalArgumentException`.
 
 ```java SteerOnly.java run
 public class SteerOnly {
     public static void main(String[] args) {
-        // turn hides the wheels
+        // turn hides the wheels and rejects unknown directions
         Car car = new Car();
         System.out.println(car.turn("left"));
         System.out.println(car.turn("right"));
+        try {
+            car.turn("banana");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Rejected: " + e.getMessage());
+        }
     }
 }
 
 class Car {
     String turn(String side) {
+        if (!side.equals("left") && !side.equals("right")) {
+            throw new IllegalArgumentException("Unknown direction: " + side);
+        }
         return "turned " + side;
     }
 }
@@ -210,9 +218,10 @@ class Car {
 ```output
 turned left
 turned right
+Rejected: Unknown direction: banana
 ```
 
-- The driver says *what* direction to turn; *how* the wheels angle and rotate stays inside `Car`.
+- The driver says *what* direction to turn; *how* the wheels angle and rotate stays inside `Car`, and invalid directions never reach the wheels.
 
 ### Try it yourself
 
@@ -228,6 +237,7 @@ It prints `cash 100`. The caller does not know how many notes remain because `no
 - Leaking internal mechanics through `getNotes()` and `setNotes()`, which forces callers to do the ATM's math themselves.
 - Writing `if (machine instanceof Atm)` inside `use(Machine)`, which breaks the abstraction and fails every time a new subtype is added.
 - Hardcoding internal rules like `rupees / 100` in `main`, coupling callers to note denominations.
+- Accepting any input in a public action—`withdraw(150)` or `turn("banana")` must be rejected with `IllegalArgumentException`, not silently processed.
 
 ## Summary
 
@@ -277,8 +287,8 @@ Why accept a `Machine` parameter instead of `Atm` in `use(Machine)`?
 Because `use` only needs `press()`. Depending on the general `Machine` type decouples `use` from concrete implementations so new machine types can be added without modifying `use`.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Abstraction hides internal implementation details behind a clean contract so callers depend on *what* an operation promises, not *how* it works."
-- "Every public operation on an abstraction must defend its invariants, such as rejecting negative or zero withdrawal amounts."
+- "Every public operation on an abstraction must defend its invariants: `withdraw` rejects amounts that are zero, negative, or not a multiple of 100, and refuses more than the available notes."
 - "Abstraction is the design boundary, while encapsulation is the access-control mechanism that keeps the internals hidden."

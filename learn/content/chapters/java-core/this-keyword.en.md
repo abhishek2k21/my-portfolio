@@ -15,7 +15,7 @@ Why? Because inside that constructor, Java sees two variables named `name`—the
 
 ## Definition
 
-**`this`** is a hidden reference variable that points to the current object—the specific instance on which a constructor or instance method is running.
+**`this`** is a `final` reference passed implicitly to every constructor and instance method, pointing to the current object—the specific instance on which the constructor or method is running. Because it is `final`, you cannot reassign `this` (writing `this = other;` fails to compile).
 
 Whenever you call `meera.print()`, Java secretly passes `meera` as `this` into `print()`. That is why `this.name` reaches the field on `meera`, why `this(...)` can forward work to another constructor in the same class, and why `static` methods cannot use `this` at all (they have no object attached to them).
 
@@ -177,7 +177,7 @@ The field stays `null` because bare `name` on both sides refers to the parameter
 
 ## Summary
 
-- `this` is a reference to the current object instance executing a constructor or instance method.
+- `this` is an implicit `final` reference to the current object instance executing a constructor or instance method (it cannot be reassigned).
 - Writing `this.field = field` breaks parameter shadowing and writes into the object's field.
 - Inside an instance method, bare field names automatically mean `this.field` as long as no local variable shares the name.
 - `this(...)` chains one constructor to another in the same class and must be the very first statement.
@@ -223,7 +223,7 @@ When is `this` optional vs required?
 `this` is optional when reading or writing an unshadowed field inside an instance method (`name` vs `this.name`). It is required when a parameter or local variable shadows the field, when chaining constructors with `this(...)`, or when passing the current object reference to another method.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "`this` refers to the current object instance, disambiguating instance fields when constructor or method parameters shadow their names."
 - "Constructor chaining via `this(...)` reuses initialization logic in one primary constructor so validation is never duplicated."

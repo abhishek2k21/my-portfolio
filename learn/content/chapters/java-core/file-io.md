@@ -26,7 +26,7 @@ Shuruat mein zyada tar log ya to purane `java.io.File` ke boilerplate mein ulajh
 
 `Path.of("note.txt")` ko aise samjho jaise kisi lifafe par pata likhna. Isse na ghar banta hai aur na aapne darwaza khatkhataya hai. Yeh aapke program ki current working directory ke hisaab se path resolve karta hai.
 
-Asli disk I/O tab shuru hota hai jab aap yeh `Path` `Files` ko dete ho. `Files.writeString(note, "hello")` OS se kehta hai ki `note.txt` banao (ya pehle se ho to overwrite karo), `"hello"` ko UTF-8 bytes mein likho, aur file descriptor band kar do. `Files.readString(note)` woh saare bytes wapas padh kar heap memory mein ek `String` bana deta hai. Kyunki disk operations fail ho sakte hain (permission nahi hai, storage full hai), dono methods checked `IOException` throw karte hain—isliye aapko ise handle ya declare karna padta hai.
+Asli disk I/O tab shuru hota hai jab aap yeh `Path` `Files` ko dete ho. `Files.writeString(note, "hello")` OS se kehta hai ki `note.txt` banao (ya pehle se ho to overwrite karo), `"hello"` ko UTF-8 bytes mein badal kar OS ko de do, aur file descriptor band kar do. Bytes OS ko dena aur disk par save hona ek baat nahi hai: OS unhein kuch der apne page cache mein rakh sakta hai, isliye `writeString` (ya `flush()`) ke turant baad bijli gayi to data phir bhi kho sakta hai. Jab durability sach mein zaroori ho, tab `FileChannel.force(true)` call karo ya file ko `StandardOpenOption.SYNC` / `DSYNC` ke saath kholo, taaki bytes storage device tak pahunchein. `Files.readString(note)` woh saare bytes wapas padh kar heap memory mein ek `String` bana deta hai. Kyunki disk operations fail ho sakte hain (permission nahi hai, storage full hai), dono methods checked `IOException` throw karte hain—isliye aapko ise handle ya declare karna padta hai. Har `Files` method aisa nahi karta: `Files.exists(path)` sirf `true` ya `false` return karta hai (permission error jaise case mein jab pata na chale to `false`) aur kabhi `IOException` throw nahi karta.
 
 ### `BufferedReader` se line-by-line streaming
 
@@ -121,6 +121,7 @@ Yeh `null` return karegi, jo `BufferedReader.readLine()` ka end-of-file (EOF) si
 - `BufferedReader` ko bina try-with-resources ke kholna, jisse exception ya early `return` par OS file handles leak ho jaate hain.
 - Kai sau MB ki log file par `Files.readString` chalakar heap memory bhar dena, jabki wahan `BufferedReader` se line-by-line stream karna chahiye.
 - `null` check kiye bina `reader.readLine()` print karna, jisse file khatam hone par `"null"` print ho jaata hai.
+- Maan lena ki `flush()` (ya `writeString` return ho gaya) matlab data disk par safe hai; woh sirf OS tak pahuncha hai, isliye crash mein data bachana ho to `FileChannel.force(true)` ya `StandardOpenOption.SYNC` use karo.
 - `/Users/rajnish/data.txt` jaise machine-specific absolute paths hardcode karna jo kisi aur ke laptop ya server par fail ho jaayein.
 
 ## Summary
@@ -129,7 +130,7 @@ Yeh `null` return karegi, jo `BufferedReader.readLine()` ka end-of-file (EOF) si
 - `Files.writeString` aur `Files.readString` chhoti UTF-8 text files ko ek hi call mein read/write karke handle band kar dete hain.
 - `Files.newBufferedReader` badi files ko `readLine()` se line-by-line stream karta hai aur EOF par `null` deta hai.
 - `BufferedReader` ko try-with-resources mein rakhne se exception ya early return par bhi `close()` pakka chalta hai.
-- `Files` methods checked `IOException` throw karte hain, isliye unhein explicitly handle ya declare karna zaroori hai.
+- `readString`, `writeString`, aur `newBufferedReader` jaise I/O methods checked `IOException` throw karte hain, jabki `Files.exists` sirf `boolean` deta hai; `flush()` data OS ko deta hai, aur `FileChannel.force` use durable banata hai.
 
 ## Practice
 

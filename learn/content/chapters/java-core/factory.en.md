@@ -212,7 +212,7 @@ Is a factory faster than calling new directly?
 No—it allocates the exact same object plus one extra method call. Its benefit is decoupling callers from concrete implementations.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "A static `make(type)` helper is a Simple Factory (static factory method) that centralizes `new` calls behind an interface; GoF Factory Method instead uses an abstract creator method overridden by subclasses."
 - "Returning the interface type rather than concrete classes decouples callers from implementation classes."

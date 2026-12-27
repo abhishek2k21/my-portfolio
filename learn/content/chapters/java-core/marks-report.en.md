@@ -202,7 +202,7 @@ Which foundational concepts does this project tie together?
 It combines variables and casting (`(double) total`), `Scanner` input, `int[]` array allocation and indexing, `for` loops for accumulation and filtering, and `if` / `else if` branching—everything covered in Chapters 5 through 10.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Initialize `highest` and `lowest` from `marks[0]` rather than `0` so all-positive or all-negative inputs never skew the result."
 - "Cast before dividing—`(double) total / marks.length`—so Java performs floating-point division instead of truncating the fraction."

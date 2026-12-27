@@ -201,7 +201,7 @@ If `StaffCard` only defines `StaffCard(String name, String desk)`, what happens 
 ## Summary
 
 - `extends` creates an **is-a** child class that inherits the parent's non-private methods and fields.
-- Constructors are not inherited; a child constructor must call `super(...)` on line 1 to initialize the parent state first.
+- Constructors are not inherited; if the parent has no accessible no-arg constructor, the child must declare a constructor calling `super(...)` on line 1 (otherwise `javac` inserts a default constructor with an implicit `super()`).
 - A parent's `private` fields stay hidden from subclasses and must be accessed through parent methods.
 - Use `extends` for **is-a** subtypes and fields (composition) for **has-a** attributes like `desk`.
 - Inheriting fields shares the class structure, not the memory—each child object still holds its own separate copy of instance fields.
@@ -246,7 +246,7 @@ Do two child objects share a parent's instance fields?
 No. They share the parent's method definitions, but each `new` call allocates its own instance fields in memory (unless a field is `static`).
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Use `extends` only for genuine `is-a` relationships; prefer composition (`has-a`) whenever you simply want to reuse helper code."
 - "Constructors are never inherited—every child constructor chains to a parent constructor via `super(...)` (explicitly or implicitly when a no-arg parent constructor exists)."

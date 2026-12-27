@@ -58,6 +58,18 @@ card.gate() // "staff"   (runtime object StaffPass se resolve hua)
 
 Kyunki fields runtime vtable se nahi guzarte, `javac` compile time par hi `card.kind` ko `Pass.kind` se jod deta hai. Isliye jab bhi kisi value ko runtime object ke hisaab se badalna ho, to use overridden method se expose karo, hidden field se kabhi nahi.
 
+### Casting: upcast aur downcast
+
+**Casting** sirf woh reference type badalta hai jisse aap object ko dekh rahe ho; object khud kabhi nahi badalta.
+
+- **Upcast** (child se parent) implicit aur hamesha safe hai: `Pass card = new StaffPass();` mein cast syntax ki zaroorat nahi, kyunki har `StaffPass` ek `Pass` hai.
+- **Downcast** (parent se child) explicit likhna padta hai: `StaffPass s = (StaffPass) card;`. Compiler aap par bharosa kar leta hai, par JVM runtime par asli object check karti hai. Agar `card` mein asal mein plain `Pass` (ya koi doosra child) hai, to cast `ClassCastException` throw karta hai.
+- Har downcast ko `instanceof` se guard karo. Java 16 se **pattern matching** ek hi step mein check aur cast dono karta hai: `if (card instanceof StaffPass s) { ... }` — `if` ke andar `s` already `StaffPass` hai.
+
+### Static methods hide hote hain, override nahi
+
+Agar `Pass` aur `StaffPass` dono `static String type()` declare karte hain, to child ka version parent ke version ko **hide** karta hai, override nahi. Static methods class ke hote hain, object ke nahi, isliye unpar dynamic dispatch nahi hota. Call compile time par **reference type** se resolve hoti hai: `Pass card = new StaffPass(); card.type()` `Pass.type()` chalata hai. Confusion se bachne ke liye static methods hamesha class name se call karo (`StaffPass.type()`).
+
 ## Example
 
 Pehle runtime dispatch dekhte hain: do `Pass` variables heap mein alag objects ko point kar rahe hain, aur `gate()` apne aap sahi body chunta hai.
@@ -136,7 +148,7 @@ staff
 
 - Dhyan do ki `card` aur `staff` memory mein bilkul ek hi object ko point kar rahe hain! Phir bhi `card.kind` `"student"` print karta hai kyunki `card` ka type `Pass` hai, jabki `card.gate()` `"staff"` print karta hai kyunki methods object ko follow karte hain.
 
-Aakhiri example mein dekho ki parameter badalne se override ki jagah overload kaise ban jaata hai.
+Ab dekho ki parameter badalne se override ki jagah overload kaise ban jaata hai.
 
 ```java ExtraGate.java run
 public class ExtraGate {
@@ -171,7 +183,7 @@ desk 2
 
 - `StaffPass` ne bina parameter wala `gate()` override hi nahi kiya, isliye `card.gate()` `Pass.gate()` par chala jaata hai. `card.gate(2)` to compile bhi nahi hoga kyunki `Pass` ke paas `gate(int)` hai hi nahi.
 
-Interviews mein dono naam saaf bolo: method **overloading** **compile-time polymorphism** hai, aur method **overriding** **runtime polymorphism** (dynamic dispatch) hai. **Casting** bhi dhyan rakho: child ko parent mein rakhna (**upcasting**) hamesha safe hai, par galat child type mein **downcast** karne par runtime mein `ClassCastException` aata hai:
+Interviews mein dono naam saaf bolo: method **overloading** **compile-time polymorphism** hai, aur method **overriding** **runtime polymorphism** (dynamic dispatch) hai. Ab **casting** dekho: `Shape` mein upcast implicit aur safe hai, galat explicit downcast runtime par `ClassCastException` deta hai, aur `instanceof` pattern check downcast ko safe bana deta hai:
 
 ```java CastTrap.java run
 public class CastTrap {
@@ -184,11 +196,19 @@ public class CastTrap {
         } catch (ClassCastException e) {
             System.out.println("Bad downcast caught");
         }
+        // instanceof pattern matching checks and casts in one step
+        if (s instanceof Circle c) {
+            System.out.println("Safe downcast: " + c.name());
+        }
     }
 }
 
 class Shape {}
-class Circle extends Shape {}
+class Circle extends Shape {
+    String name() {
+        return "circle";
+    }
+}
 class Square extends Shape {}
 ```
 
@@ -196,7 +216,52 @@ class Square extends Shape {}
 
 ```output
 Bad downcast caught
+Safe downcast: circle
 ```
+
+Aakhir mein static method hiding dekho: static call reference type ko follow karti hai, jabki instance method ab bhi object ko follow karta hai.
+
+```java StaticHide.java run
+public class StaticHide {
+    public static void main(String[] args) {
+        // static methods are hidden, so the reference type decides
+        Pass card = new StaffPass();
+        System.out.println(card.type());
+        System.out.println(StaffPass.type());
+        System.out.println(card.gate());
+    }
+}
+
+class Pass {
+    static String type() {
+        return "Pass.type";
+    }
+
+    String gate() {
+        return "student";
+    }
+}
+
+class StaffPass extends Pass {
+    static String type() {
+        return "StaffPass.type";
+    }
+
+    String gate() {
+        return "staff";
+    }
+}
+```
+
+**Expected output**
+
+```output
+Pass.type
+StaffPass.type
+staff
+```
+
+- `card.type()` compile hokar `Pass.type()` ban jaata hai kyunki `card` ka declared type `Pass` hai; static methods par runtime dispatch nahi hota.
 
 ### Khud try karo
 
@@ -212,14 +277,16 @@ Maan lo `Pass card = new StaffPass();` hai, jahan `StaffPass` `gate()` ko overri
 - Parent variable se `card.kind` padh kar child ki field value expect karna; fields hide hote hain, override nahi.
 - Parent variable par child-only method call karne ki koshish karna—compiler sirf variable ke type par declared methods hi allow karta hai.
 - Same naam aur parameters ke saath sirf return type badal dena; jab tak naya return type purane ka subtype na ho, code compile nahi hoga.
+- Bina `instanceof` check ke downcast karna—agar object koi doosra subtype hai, to cast runtime par `ClassCastException` dega.
+- Child ke `static` method se parent ka method override hone ki ummeed rakhna—static methods hide hote hain, aur reference type tay karta hai kaun sa chalega.
 
 ## Summary
 
 - Parent variable kisi bhi child object ko hold kar sakta hai, aur overridden methods runtime par child ki body chalate hain.
 - Variable type tay karta hai kya compile hoga; runtime object type tay karta hai kaun sa overridden method chalega.
-- Overloading (alag parameters) compile time par aur overriding (exact same signature) runtime par resolve hota hai.
-- Fields hide hote hain, override nahi—woh hamesha variable ke declared type se resolve hote hain.
-- Polymorphism brittle `if/else` type checks ko uniform parent-method calls se replace karta hai.
+- Overloading compile-time polymorphism hai; overriding (exact same signature) dynamic dispatch wala runtime polymorphism hai.
+- Fields aur `static` methods hide hote hain, override nahi—woh hamesha reference type se resolve hote hain.
+- Upcasting implicit aur safe hai; downcasting explicit hai aur `ClassCastException` de sakta hai, isliye use `instanceof` se guard karo.
 
 ## Practice
 
@@ -258,7 +325,13 @@ Fields compile time par variable ke declared type se statically resolve hote hai
 :::qa
 Kya parent-type variable aisa method call kar sakta hai jo sirf child par ho?
 ---
-Nahi. Compiler sirf variable ke type par declared methods allow karta hai. Jo bhi method polymorphically call karna ho, use parent class ya interface par declare karna chahiye.
+Nahi. Compiler sirf variable ke type par declared methods allow karta hai. Jo bhi method polymorphically call karna ho, use parent class ya interface par declare karna chahiye. Child-only method tak pahunchna ho to `instanceof` pattern check ke saath safe downcast karo.
+:::
+
+:::qa
+Kya static method override ho sakta hai?
+---
+Nahi. Same signature wala child `static` method parent wale ko hide karta hai. Call compile time par reference type se resolve hoti hai, isliye `Pass card = new StaffPass(); card.type()` `Pass.type()` chalata hai.
 :::
 
 ### Interview me ye bolo:
@@ -266,3 +339,4 @@ Nahi. Compiler sirf variable ke type par declared methods allow karta hai. Jo bh
 - "Method overloading compile-time polymorphism hai, aur overriding runtime polymorphism (dynamic dispatch) hai."
 - "Compile time par reference type check hota hai ki method exist karta hai ya nahi, aur runtime par actual heap object ka overridden method chalta hai."
 - "Fields aur `static` methods override nahi hote; woh reference type ke hisaab se hide hote hain."
+- "Upcasting implicit aur safe hai; downcasting explicit hai, `ClassCastException` de sakta hai, isliye use `instanceof` pattern matching se guard karo."

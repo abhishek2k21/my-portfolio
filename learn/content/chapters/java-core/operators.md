@@ -40,7 +40,7 @@ Zero se divide karne par integers aur floating-point ka behavior bhi bilkul alag
 
 ### Assignment, compound operators, aur comparison
 
-Ek single `=` variable mein value daalta hai (`roll = 18;`), jabki `==` do primitive values ko compare karta hai (`roll == 18`). Kisi variable ko uski current value se update karne ke liye Java mein paanch arithmetic **compound assignment operators** hain: `+=`, `-=`, `*=`, `/=`, aur `%=` (jaise `balance += 20`, `balance -= 10`, `balance *= 2`, `balance /= 5`, `balance %= 7`). Ek bada misconception yaad rakhna: akeli line mein `cups + 1;` likhna "compute karke discard" nahi karta—Java mein `cups + 1;` valid standalone statement hi nahi hai aur `error: not a statement` dekar compile fail ho jaata hai (`cups++;` ya `cups += 1;` ke ulat).
+Ek single `=` variable mein value daalta hai (`roll = 18;`), jabki `==` do primitive values ko compare karta hai (`roll == 18`) ya objects ke reference equality check karta hai. Kisi variable ko uski current value se update karne ke liye Java mein paanch arithmetic **compound assignment operators** hain: `+=`, `-=`, `*=`, `/=`, aur `%=` (jaise `balance += 20`, `balance -= 10`, `balance *= 2`, `balance /= 5`, `balance %= 7`). `x = x + 2.5;` (agar `x` `int` ho) ke ulat, compound assignment left-hand type mein **implicit cast** bhi kar deta hai—isliye `int x = 10; x += 2.5;` compile ho jaata hai aur `x` truncate hokar `12` ban jaata hai. Ek bada misconception yaad rakhna: akeli line mein `cups + 1;` likhna "compute karke discard" nahi karta—Java mein `cups + 1;` valid standalone statement hi nahi hai aur `error: not a statement` dekar compile fail ho jaata hai (`cups++;` ya `cups += 1;` ke ulat).
 
 Backend projects mein ek rule hamesha yaad rakhna: paise ke liye `double` par `==` kabhi mat lagao. Floating-point numbers mein chhota-mota rounding drift hota hai, isliye currency ko whole paise (`int` ya `long`) mein rakhna safe rehta hai.
 
@@ -146,6 +146,11 @@ public class CompoundAndZero {
         balance %= 7;
         System.out.println(balance);
 
+        // Compound assignment includes an implicit cast to the left-hand type
+        int whole = 10;
+        whole += 2.5;
+        System.out.println(whole);
+
         // Floating-point vs integer division by zero
         System.out.println(1.0 / 0.0);
         System.out.println(0.0 / 0.0);
@@ -163,12 +168,13 @@ public class CompoundAndZero {
 
 ```output
 2
+12
 Infinity
 NaN
 int / 0 caught
 ```
 
-`balance` step by step `120 -> 110 -> 220 -> 44 -> 2` banta hai. Phir `1.0 / 0.0` `Infinity` aur `0.0 / 0.0` `NaN` print karta hai, jabki `10 / zero` `ArithmeticException` throw karta hai jise `catch` block sambhal leta hai.
+`balance` step by step `120 -> 110 -> 220 -> 44 -> 2` banta hai, aur `whole += 2.5` implicitly `int` mein cast hokar `12` print karta hai. Phir `1.0 / 0.0` `Infinity` aur `0.0 / 0.0` `NaN` print karta hai, jabki `10 / zero` `ArithmeticException` throw karta hai jise `catch` block sambhal leta hai (`try/catch` ch27 me detail me hai, abhi sirf naam yaad rakho).
 
 ### Khud try karo
 
@@ -182,7 +188,7 @@ int / 0 caught
 
 - `int / int` se decimal ki ummeed rakhna—`100 / 3` `33` ban jaata hai; fraction chahiye to ek operand ko `double` mein cast karo.
 - Akeli line mein `cups + 1;` likhna—`cups++;` ke ulat yeh valid Java statement nahi hai aur compile hi nahi hota (`error: not a statement`); variable update karne ke liye `cups += 1;` ya `cups = cups + 1;` likho.
-- `==` ki jagah `=` lagana—`=` assignment hai, `==` primitive comparison hai.
+- `==` ki jagah `=` lagana—`=` assignment hai, `==` primitives (aur objects par reference identity) compare karta hai.
 - `double` money ko `==` se compare karna. Floating-point rounding se galti hoti hai, isliye paise ko `int` ya `long` mein store karo.
 
 ## Summary

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Finding the Slow Part — Performance Testing with JMeter &amp; k6" data-title-en="Finding the Slow Part — Performance Testing with JMeter &amp; k6" data-desc-hi="Bottleneck woh hissa hai jis pe baaki wait karte hain. Pehle signal padho, phir part ka naam. Server guess nahi karte. Confirm baad ke real run pe hoga." data-desc-en="A bottleneck is the part that makes the rest wait. Read the signal first, then name the part. Do not guess a server. You would confirm on a real run later." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Finding the Slow Part — Performance Testing with JMeter &amp; k6" data-title-en="Finding the Slow Part — Performance Testing with JMeter &amp; k6" data-desc-hi="Bottleneck woh hissa hai jis pe baaki wait karte hain. Pehle signal padho, phir part ka naam. Server guess nahi karte. Confirm baad ke real run pe hoga." data-desc-en="A bottleneck is the part that makes the rest wait. Read the signal first, then name the part. Do not guess a server. You would confirm on a real run later." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Finding the Slow Part — Performance Testing with JMeter &amp; k6</title>
   <meta name="description" content="Bottleneck woh hissa hai jis pe baaki wait karte hain. Pehle signal padho, phir part ka naam. Server guess nahi karte. Confirm baad ke real run pe hoga.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/performance-testing/finding-bottlenecks/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Finding the Slow Part — Performance Testing with JMeter &amp; k6">
   <meta property="og:description" content="Bottleneck woh hissa hai jis pe baaki wait karte hain. Pehle signal padho, phir part ka naam. Server guess nahi karte. Confirm baad ke real run pe hoga.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/performance-testing/finding-bottlenecks/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Finding the Slow Part — Performance Testing with JMeter &amp; k6">
   <meta name="twitter:description" content="Bottleneck woh hissa hai jis pe baaki wait karte hain. Pehle signal padho, phir part ka naam. Server guess nahi karte. Confirm baad ke real run pe hoga.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Finding the Slow Part — Performance Testing with JMeter & k6","description":"Bottleneck woh hissa hai jis pe baaki wait karte hain. Pehle signal padho, phir part ka naam. Server guess nahi karte. Confirm baad ke real run pe hoga.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/performance-testing/finding-bottlenecks/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/" data-chapter-link="performance-testing/why-performance-tests"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/jmeter/" data-chapter-link="performance-testing/jmeter"><span class="num">02</span><span class="nav-title"><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/k6/" data-chapter-link="performance-testing/k6"><span class="num">03</span><span class="nav-title"><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/scenarios/" data-chapter-link="performance-testing/scenarios"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/reading-results/" data-chapter-link="performance-testing/reading-results"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/" aria-current="page" data-chapter-link="performance-testing/finding-bottlenecks"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="performance-testing/finding-bottlenecks">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></h1>
       <div class="lang-hi">
@@ -110,25 +120,25 @@
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=bottleneck">bottleneck</a> <a class="tag" href="../../../search/?tag=signal">signal</a> <a class="tag" href="../../../search/?tag=pool">pool</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-signal-pehle-kyun">Signal pehle kyun</a></li><li><a href="#hi-p95-up-aur-db-is-lesson-mein">p95-up aur db, is lesson mein</a></li><li><a href="#hi-errors-up-aur-pool">errors-up aur pool</a></li><li><a href="#hi-do-lines-ek-word-nahi">Do lines, ek word nahi</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-signal-pehle-kyun">Signal pehle kyun</a></li><li><a href="#hi-p95-up-aur-db-is-lesson-mein">p95-up aur db, is lesson mein</a></li><li><a href="#hi-errors-up-aur-pool">errors-up aur pool</a></li><li><a href="#hi-do-lines-ek-word-nahi">Do lines, ek word nahi</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Naam pehle bol doge to aap ek server ko blame kar dete ho, aur signal abhi table mein pada hai. p95 up hai ya errors up hain, yeh do alag signals hain, aur dono ka part same nahi hota. Interviewer poochta hai ki aap pehle kya padhte ho, signal ya machine ka naam. Asli job mein aap result row se signal likhte ho, phir us signal ke saath ek part ka naam rakhte ho, aur us naam ko tab tak guess kehte ho jab tak real run use confirm na kare. Is page pe woh confirm nahi hota, yahan sirf padhne ka order hai.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Bottleneck woh hissa hai jis pe baaki system wait karta hai. Aap pehle signal padhte ho, phir part ka naam rakhte ho. Aap server guess nahi karte. English mein is hisse ko bottleneck kehte hain. Signal woh badlaav hai jo result row dikhati hai, jaise p95 up ya errors up.</p>
 <p>Chhota example: signal <code>p95-up</code> ke saath part <code>db</code> hai. Signal <code>errors-up</code> ke saath part <code>pool</code> hai. Yeh lesson pairs hain. Aap inhe real run pe baad mein confirm karoge. Yeh page sirf order sikhata hai.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-signal-pehle-kyun"><a href="#hi-signal-pehle-kyun">Signal pehle kyun</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-signal-pehle-kyun"><a href="#hi-signal-pehle-kyun" tabindex="-1">Signal pehle kyun</a></h3>
 <p>Signal woh column hai jo badla. p95 up ka matlab is lesson mein tail aur slow ho gayi. Errors up ka matlab fails badh gaye. Dono ko ek hi naam &quot;slow&quot; mat do. Slow time ho sakta hai, ya fail ho sakta hai. Order isliye signal se shuru hota hai kyunki naam signal ke bina ek guess hai. Guess galat part pe time barbaad karta hai. Aap table kholte ho, signal likhte ho, phir part. Ulta order yeh kehta hai ki aapne machine pehle choose kar li aur table baad mein fit ki. Interview mein yahi farak poochte hain.</p>
-<h3 id="hi-p95-up-aur-db-is-lesson-mein"><a href="#hi-p95-up-aur-db-is-lesson-mein">p95-up aur db, is lesson mein</a></h3>
+<h3 id="hi-p95-up-aur-db-is-lesson-mein"><a href="#hi-p95-up-aur-db-is-lesson-mein" tabindex="-1">p95-up aur db, is lesson mein</a></h3>
 <p>Is lesson ka pehla pair signal <code>p95-up</code> aur part <code>db</code> hai. Database woh jagah hai jahan query wait kar sakti hai, aur tail us wait ko dikha sakti hai. Yeh wajah lesson ke pair ki hai, kisi live server ki diagnosis nahi. Aap yeh nahi kehte ki har slow tail database hai. Aap yeh kehte ho ki is page pe signal pehle aaya, phir part ka naam. Real run pe aap query time, lock, ya index alag se dekho ge. Woh confirm is page pe nahi hai. Aap use baad mein karoge. Order yaad is tarah rehta hai: signal, phir part.</p>
-<h3 id="hi-errors-up-aur-pool"><a href="#hi-errors-up-aur-pool">errors-up aur pool</a></h3>
+<h3 id="hi-errors-up-aur-pool"><a href="#hi-errors-up-aur-pool" tabindex="-1">errors-up aur pool</a></h3>
 <p>Doosra pair signal <code>errors-up</code> aur part <code>pool</code> hai. Pool woh seats hain jo connection ke liye rakhi jaati hain. Seats khatam hon to nayi request error paa sakti hai, jabki CPU theek dikhe. Isliye errors up is lesson mein pool ki taraf ishara karta hai. Yeh phir bhi lesson pair hai. Aap yeh nahi jaante ki kisi company ka pool chhota hai. Aap sirf reading order practice kar rahe ho. Errors up ko database guess se mat badlo, aur p95 up ko pool guess se mat badlo, is page ke pairs mein. Signal decide karta hai kaun sa naam aage aayega. Confirm real run pe hoga.</p>
-<h3 id="hi-do-lines-ek-word-nahi"><a href="#hi-do-lines-ek-word-nahi">Do lines, ek word nahi</a></h3>
+<h3 id="hi-do-lines-ek-word-nahi"><a href="#hi-do-lines-ek-word-nahi" tabindex="-1">Do lines, ek word nahi</a></h3>
 <p>Ek word &quot;slow&quot; signal ko mita deta hai. p95 up time hai. Errors up fail hai. Pehli line signal ka naam hai. Doosri line part ka naam hai. Aap unhe ek string mein chipkaoge to order gayab ho jaata hai, aur reader part ko pehle padh leta hai. Baad ke real run pe aap wahi order dobara lagate ho. Aap row kholte ho aur dekhte ho kaun sa column badla. Agar p95 ab bhi upar hai, lesson pair db tab tak rehta hai jab tak query time us pair ko confirm na kare. Agar errors upar hain, pair pool hai. Aap order ko do lines mein dekhte ho. Part ko host name mat banao. <code>db</code> aur <code>pool</code> hisse hain, machine ka address nahi. Address bina signal ke wahi guess hai jise yeh page mana karta hai. Confirm baad mein hoga. Abhi naam signal ke baad aata hai.</p>
-<table><thead><tr><th></th><th>Signal first</th><th>Server guess</th></tr></thead><tbody><tr><td>Kya hai</td><td>Pehle row ka badlaav</td><td>Pehle machine ka naam</td></tr><tr><td>Syntax</td><td><code>signal p95-up</code> then <code>part db</code></td><td>A server name with no signal</td></tr><tr><td>Kab use karo</td><td>Result table ke baad</td><td>Jab signal na ho</td></tr><tr><td>Speed ya memory</td><td>Ek column padhna</td><td>Galat hissa pe time</td></tr><tr><td>Common pitfall</td><td>Part ko signal se pehle likh dena</td><td>Bina signal ke server blame karna</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Signal first</th><th scope="col">Server guess</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Pehle row ka badlaav</td><td>Pehle machine ka naam</td></tr><tr><th scope="row">Syntax</th><td><code>signal p95-up</code> then <code>part db</code></td><td>A server name with no signal</td></tr><tr><th scope="row">Kab use karo</th><td>Result table ke baad</td><td>Jab signal na ho</td></tr><tr><th scope="row">Speed ya memory</th><td>Ek column padhna</td><td>Galat hissa pe time</td></tr><tr><th scope="row">Common pitfall</th><td>Part ko signal se pehle likh dena</td><td>Bina signal ke server blame karna</td></tr></tbody></table></div>
 <p>Signal first chuno, kyunki part ka naam signal se aata hai. Bina signal ke server ka naam ek guess hai.</p>
 <p>Aap is pair ko real run pe baad mein confirm karoge. Yeh page sirf padhne ka order sikhata hai. Yeh kisi company ka incident nahi hai.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Neeche ke pairs ek lesson sample hain. p95-up ke saath kaun sa part hai, yeh guess karo.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>signal p95-up
 part db
@@ -137,17 +147,17 @@ part pool</code></pre></figure>
 <p>Pehli line signal hai, p95 up. Doosri line part hai, db. Order signal phir part hai. Yeh lesson pair hai, live diagnosis nahi. Aap ise real run pe baad mein confirm karoge. Signal <code>errors-up</code> hai aur part <code>pool</code> hai. Errors badhne ko is lesson mein pool se joda gaya hai, database se nahi. Yeh bhi lesson pair hai. Confirm baad mein hoga.</p>
 <p>Khud try karo. Agar aap pehle <code>part db</code> likho aur signal na likho, woh line kis column ki hai, signal ya guess?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Woh guess hai. Part ka naam signal ke bina table se nahi aaya. Is page ka order pehle <code>signal p95-up</code> hai, phir <code>part db</code>. Signal hataoge to naam ek server guess ban jaata hai. Bina signal ke confirm ka column hai hi nahi.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Server ka naam signal se pehle bol dena.</li><li>Har slow tail ko database keh dena. Is page pe woh ek lesson pair hai.</li><li>Errors up ko p95 up ka hi naam de dena. Dono signals alag hain.</li><li>Lesson pair ko kisi company ka incident keh dena. Confirm baad ke real run pe hoga.</li><li>CPU theek hai isliye pool ko chhod dena. Errors up is lesson mein pool ki taraf ishara karta hai.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Bottleneck.</strong> Woh hissa hai jis pe baaki wait karte hain. Naam signal ke baad aata hai.</li><li><strong>Order.</strong> Pehle signal, phir part. Server guess is page ka pehla step nahi hai.</li><li><strong>p95-up.</strong> Is lesson mein part <code>db</code> hai. Yeh diagnosis nahi, reading pair hai.</li><li><strong>errors-up.</strong> Is lesson mein part <code>pool</code> hai. Fails aur slow tail alag signals hain.</li><li><strong>Confirm later.</strong> Real run pe aap pair ko confirm karoge. Yeh page sirf order sikhata hai.</li></ul>
 <p>Agla course Testing in CI/CD hai. Wahan aap suite ko ek stage mein chalana seekhoge, aur Jenkins is build mein start nahi hoga.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>p95-up aur errors-up ka lesson part alag kyun hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>p95-up tail ka signal hai, isliye is lesson ka part db hai. errors-up fails ka signal hai, isliye is lesson ka part pool hai. Dono ko ek naam slow mat do. Yeh pairs reading exercise hain. Aap inhe real run pe baad mein confirm karoge. Yeh page sirf order sikhata hai.</p></div></details>
 <ol start="2"><li>Bina signal ke <code>part db</code> kyun guess hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Part ka naam tab banta hai jab signal pehle likha ho. Signal na ho to db ek machine ka naam hai jo aapne choose kiya. Is page ka order <code>signal p95-up</code> phir <code>part db</code> hai. Ulta order table ko baad mein fit karta hai. Confirm is page pe nahi hota.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Bottleneck kya hai, aur aap use kaise naam dete ho?</summary><div class="qa__a prose"><p>Bottleneck woh hissa hai jis pe baaki system wait karta hai. Aap pehle signal padhte ho, jaise p95-up ya errors-up, phir part ka naam rakhte ho. Is lesson mein p95-up ka part db hai aur errors-up ka part pool hai. Yeh reading pairs hain. Aap inhe real run pe baad mein confirm karoge. Yeh page sirf order sikhata hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Server ka naam pehle kyun nahi bolte?</summary><div class="qa__a prose"><p>Naam signal ke bina ek guess hai. Guess galat part pe time le jaata hai. Order yeh hai ki table se signal likho, phir part. Ulta order yeh kehta hai ki machine pehle choose ho gayi aur row baad mein fit hui. Koi incident file is lesson ka hissa nahi hai.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>p95-up ko pool se kyun nahi jodte, is lesson mein?</summary><div class="qa__a prose"><p>Is page pe p95-up ka pair db hai, kyunki tail wait ko dikhati hai aur lesson us wait ko database se jodta hai. errors-up ka pair pool hai, kyunki fails seats khatam hone pe aa sakte hain. Signals ko aapas mein mat badlo. Yeh diagnosis nahi hai. Confirm real run pe hoga.</p></div></details>
@@ -163,24 +173,24 @@ part pool</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=bottleneck">bottleneck</a> <a class="tag" href="../../../search/?tag=signal">signal</a> <a class="tag" href="../../../search/?tag=pool">pool</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-why-the-signal-comes-first">Why the signal comes first</a></li><li><a href="#en-p95-up-and-db-in-this-lesson">p95-up and db, in this lesson</a></li><li><a href="#en-errors-up-and-the-pool">errors-up and the pool</a></li><li><a href="#en-two-lines-not-one-word">Two lines, not one word</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>If you say the name first, you blame a server while the signal is still sitting in the table. p95 up and errors up are two different signals, and they do not get the same part. An interviewer asks what you read first, the signal or the name of a machine. Where you'll see this in a real job: you write the signal from the result row, then you place a part name next to that signal, and you keep calling that name a guess until a real run confirms it. The lesson only teaches that reading order.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>A bottleneck is the part that makes the rest of the system wait. You read the signal first, then you name the part. You do not guess a server. The English term for this part is bottleneck. The signal is the change the result row shows, such as p95 up or errors up.</p>
 <p>Tiny example: the signal <code>p95-up</code> goes with the part <code>db</code>. The signal <code>errors-up</code> goes with the part <code>pool</code>. These are lesson pairs. You would confirm them on a real run later. This page only teaches the order.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-why-the-signal-comes-first"><a href="#en-why-the-signal-comes-first">Why the signal comes first</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-why-the-signal-comes-first"><a href="#en-why-the-signal-comes-first" tabindex="-1">Why the signal comes first</a></h3>
 <p>The signal is the column that changed. p95 up means, in this lesson, that the tail got slower. Errors up means the fails grew. Do not give both the one name slow. Slow can be time, or it can be a fail. The order starts with the signal because a name without a signal is a guess. A guess spends time on the wrong part. You open the table, you write the signal, then you write the part. The reverse order says you chose a machine first and fitted the table later. An interview asks for that difference.</p>
-<h3 id="en-p95-up-and-db-in-this-lesson"><a href="#en-p95-up-and-db-in-this-lesson">p95-up and db, in this lesson</a></h3>
+<h3 id="en-p95-up-and-db-in-this-lesson"><a href="#en-p95-up-and-db-in-this-lesson" tabindex="-1">p95-up and db, in this lesson</a></h3>
 <p>The first pair in this lesson is the signal <code>p95-up</code> and the part <code>db</code>. A database is a place where a query can wait, and the tail can show that wait. That reason belongs to the lesson pair, not to a diagnosis of a live server. You do not say every slow tail is a database. You say that on this page the signal came first, then the part name. On a real run you would look at query time, a lock, or an index separately. You would do that confirm later. For now the order stays as two names: signal, then part.</p>
-<h3 id="en-errors-up-and-the-pool"><a href="#en-errors-up-and-the-pool">errors-up and the pool</a></h3>
+<h3 id="en-errors-up-and-the-pool"><a href="#en-errors-up-and-the-pool" tabindex="-1">errors-up and the pool</a></h3>
 <p>The second pair is the signal <code>errors-up</code> and the part <code>pool</code>. A pool is the seats kept for connections. When the seats are gone, a new request can get an error while the CPU still looks fine. That is why errors up points at the pool in this lesson. This is still a lesson pair. You do not know that a company's pool is small. You are only practicing the reading order. Do not swap errors up onto a database guess, and do not swap p95 up onto a pool guess, inside this page's pairs. The signal decides which name comes next. The confirm happens on a real run.</p>
-<h3 id="en-two-lines-not-one-word"><a href="#en-two-lines-not-one-word">Two lines, not one word</a></h3>
+<h3 id="en-two-lines-not-one-word"><a href="#en-two-lines-not-one-word" tabindex="-1">Two lines, not one word</a></h3>
 <p>One word, slow, erases the signal. p95 up is time. Errors up is a fail. The first line is the name of the signal. The second line is the name of the part. If you glue them into one string, the order disappears, and a reader reads the part first. On a later real run you apply the same order again. You open the row and see which column moved. If p95 is still up, the lesson pair stays db until query time confirms that pair. If errors are up, the pair is the pool. You see the order in two lines. Do not turn the part into a host name. <code>db</code> and <code>pool</code> are parts, not a machine address. An address with no signal is the same guess this page refuses. The confirm comes later. For now the name comes after the signal.</p>
-<table><thead><tr><th></th><th>Signal first</th><th>Server guess</th></tr></thead><tbody><tr><td>What it is</td><td>The change in the row, first</td><td>The name of a machine, first</td></tr><tr><td>Syntax</td><td><code>signal p95-up</code> then <code>part db</code></td><td>A server name with no signal</td></tr><tr><td>When to use</td><td>After a result table</td><td>When the signal is missing</td></tr><tr><td>Speed or memory</td><td>Read one column</td><td>Time spent on the wrong part</td></tr><tr><td>Common pitfall</td><td>Writing the part before the signal</td><td>Blaming a server with no signal</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Signal first</th><th scope="col">Server guess</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>The change in the row, first</td><td>The name of a machine, first</td></tr><tr><th scope="row">Syntax</th><td><code>signal p95-up</code> then <code>part db</code></td><td>A server name with no signal</td></tr><tr><th scope="row">When to use</th><td>After a result table</td><td>When the signal is missing</td></tr><tr><th scope="row">Speed or memory</th><td>Read one column</td><td>Time spent on the wrong part</td></tr><tr><th scope="row">Common pitfall</th><td>Writing the part before the signal</td><td>Blaming a server with no signal</td></tr></tbody></table></div>
 <p>Pick signal first, because the part name comes from the signal. A server name with no signal is a guess.</p>
 <p>You would confirm this pair on a real run later. This page only teaches the reading order. It is not an incident at a company.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>The pairs below are a lesson sample. Guess the part that sits with p95-up.</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>signal p95-up
 part db
@@ -189,17 +199,17 @@ part pool</code></pre></figure>
 <p>The first line is the signal, p95 up. The second line is the part, db. The order is signal, then part. This is a lesson pair, not a live diagnosis. You would confirm it on a real run later. The signal <code>errors-up</code> pairs with the part <code>pool</code>. Rising errors are paired with the pool in this lesson, not with the database. This is a lesson pair too. The confirm comes later.</p>
 <p>Try it yourself. If you write <code>part db</code> first and you do not write a signal, is that line a signal or a guess?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It is a guess. The part name did not come from the table, because the signal is missing. The order on this page is <code>signal p95-up</code>, then <code>part db</code>. Drop the signal and the name becomes a server guess. Without the signal there is no column to confirm.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Saying a server name before the signal.</li><li>Calling every slow tail a database. On this page that is one lesson pair.</li><li>Giving errors up the same name as p95 up. The two signals are different.</li><li>Calling a lesson pair an incident at a company. You would confirm on a real run later.</li><li>Skipping the pool because the CPU looks fine. Errors up points at the pool in this lesson.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Bottleneck.</strong> The part that makes the rest wait. The name comes after the signal.</li><li><strong>Order.</strong> Signal first, then the part. A server guess is not the first step on this page.</li><li><strong>p95-up.</strong> In this lesson the part is <code>db</code>. That is a reading pair, not a diagnosis.</li><li><strong>errors-up.</strong> In this lesson the part is <code>pool</code>. Fails and a slow tail are different signals.</li><li><strong>Confirm later.</strong> You would confirm the pair on a real run. This page only teaches the order.</li></ul>
 <p>The next course is Testing in CI/CD. There you will learn to run a suite in a stage, and Jenkins will not start in this build.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why does p95-up have a different lesson part from errors-up?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>p95-up is the tail's signal, so the lesson part is db. errors-up is the fails' signal, so the lesson part is pool. Do not give both the name slow. These pairs are a reading exercise. You would confirm them on a real run later. This page only teaches the order.</p></div></details>
 <ol start="2"><li>Why is <code>part db</code> a guess when there is no signal?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The part name is earned when the signal is written first. With no signal, db is a machine name you chose. The order on this page is <code>signal p95-up</code> then <code>part db</code>. The reverse order fits the table afterward. Without the signal there is no column to confirm.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What is a bottleneck, and how do you name it?</summary><div class="qa__a prose"><p>A bottleneck is the part that makes the rest of the system wait. You read the signal first, such as p95-up or errors-up, then you name the part. In this lesson the part for p95-up is db and the part for errors-up is pool. These are reading pairs. You would confirm them on a real run later. This page only teaches the order.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why do you not say a server name first?</summary><div class="qa__a prose"><p>A name without a signal is a guess. A guess spends time on the wrong part. The order is to write the signal from the table, then the part. The reverse order says the machine was chosen first and the row was fitted later. An incident file is not part of this lesson.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Why do you not pair p95-up with the pool in this lesson?</summary><div class="qa__a prose"><p>On this page p95-up pairs with db, because the tail shows a wait and the lesson joins that wait to the database. errors-up pairs with the pool, because fails can arrive when the seats are gone. Do not swap the signals. This is not a diagnosis. The confirm happens on a real run.</p></div></details>
@@ -231,6 +241,6 @@ part pool</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

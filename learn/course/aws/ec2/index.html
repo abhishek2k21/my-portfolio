@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="EC2 — Cloud Basics with AWS" data-title-en="EC2 — Cloud Basics with AWS" data-desc-hi="EC2 virtual machine hai. ami-placeholder asli AMI id nahi hai, aur file mein account id nahi hai." data-desc-en="EC2 is a virtual machine. ami-placeholder is not a real AMI id, and the file has no account id." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="EC2 — Cloud Basics with AWS" data-title-en="EC2 — Cloud Basics with AWS" data-desc-hi="EC2 virtual machine hai. ami-placeholder asli AMI id nahi hai, aur file mein account id nahi hai." data-desc-en="EC2 is a virtual machine. ami-placeholder is not a real AMI id, and the file has no account id." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>EC2 — Cloud Basics with AWS</title>
   <meta name="description" content="EC2 virtual machine hai. ami-placeholder asli AMI id nahi hai, aur file mein account id nahi hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/aws/ec2/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="EC2 — Cloud Basics with AWS">
   <meta property="og:description" content="EC2 virtual machine hai. ami-placeholder asli AMI id nahi hai, aur file mein account id nahi hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/aws/ec2/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="EC2 — Cloud Basics with AWS">
   <meta name="twitter:description" content="EC2 virtual machine hai. ami-placeholder asli AMI id nahi hai, aur file mein account id nahi hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"EC2 — Cloud Basics with AWS","description":"EC2 virtual machine hai. ami-placeholder asli AMI id nahi hai, aur file mein account id nahi hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/aws/ec2/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/" aria-current="page" data-chapter-link="aws/ec2"><span class="num">01</span><span class="nav-title"><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/s3/" data-chapter-link="aws/s3"><span class="num">02</span><span class="nav-title"><span class="lang-hi">S3</span><span class="lang-en">S3</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/rds/" data-chapter-link="aws/rds"><span class="num">03</span><span class="nav-title"><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/iam/" data-chapter-link="aws/iam"><span class="num">04</span><span class="nav-title"><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/vpc/" data-chapter-link="aws/vpc"><span class="num">05</span><span class="nav-title"><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/load-balancer/" data-chapter-link="aws/load-balancer"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/autoscaling/" data-chapter-link="aws/autoscaling"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/aws/lambda/" data-chapter-link="aws/lambda"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="aws/ec2">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></h1>
       <div class="lang-hi">
@@ -110,28 +120,28 @@
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=ec2">ec2</a> <a class="tag" href="../../../search/?tag=aws">aws</a> <a class="tag" href="../../../search/?tag=ami">ami</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-image-type-aur-count">Image, type, aur count</a></li><li><a href="#hi-name-tag-security-nahi-hai">Name tag security nahi hai</a></li><li><a href="#hi-keys-aur-secrets-file-mein-nahi-jaate">Keys aur secrets file mein nahi jaate</a></li><li><a href="#hi-stop-aur-terminate-alag-hain">Stop aur terminate alag hain</a></li><li><a href="#hi-jo-file-mein-nahi-hai">Jo file mein nahi hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-image-type-aur-count">Image, type, aur count</a></li><li><a href="#hi-name-tag-security-nahi-hai">Name tag security nahi hai</a></li><li><a href="#hi-keys-aur-secrets-file-mein-nahi-jaate">Keys aur secrets file mein nahi jaate</a></li><li><a href="#hi-stop-aur-terminate-alag-hain">Stop aur terminate alag hain</a></li><li><a href="#hi-jo-file-mein-nahi-hai">Jo file mein nahi hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Agar aap EC2 instance start karke band karna bhool jaao, to bill chalta rehta hai—chahe machine bilkul idle hi kyun na ho. Isi tarah, kisi tutorial se purana AMI ID copy karne par galat OS image boot ho sakti hai. Real projects mein aap apne region ke hisaab se image, instance size, aur ek clear name tag chunte ho, aur account ID ya secrets ko config files se bahar rakhte ho. Interviewer aksar AMI, instance type, aur stop vs terminate ke farq par sawaal poochta hai.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p><strong>Amazon EC2 (Elastic Compute Cloud)</strong> cloud mein resizable virtual machines (instances) deta hai taaki aap bina hardware khareede apne workloads chala sako. Aap ek OS image aur compute/memory size chunte ho, aur AWS instance boot kar deta hai. <strong>AMI (Amazon Machine Image)</strong> ek prepackaged disk template hai jisme operating system aur initial software hota hai.</p>
 <p>Neeche diye gaye chhote example mein <code>ImageId</code> ko <code>ami-placeholder</code> rakha gaya hai, <code>InstanceType</code> <code>t3.micro</code> hai, <code>MinCount</code> aur <code>MaxCount</code> dono <code>1</code> hain, aur <code>Name</code> tag <code>demo-web</code> hai. Account ID, security group ID, aur private key jaise sensitive ya account-specific fields is JSON mein jaan-boojh kar nahi diye gaye hain.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-image-type-aur-count"><a href="#hi-image-type-aur-count">Image, type, aur count</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-image-type-aur-count"><a href="#hi-image-type-aur-count" tabindex="-1">Image, type, aur count</a></h3>
 <p><code>ImageId</code> batata hai ki instance kis disk image se boot hoga. Kyunki har AWS region mein AMI IDs alag hoti hain, isliye real launch ke waqt hamesha apne current region ke catalog se asli <code>ami-...</code> ID lo. <code>t3.micro</code> chhote tests ke liye kaafi hai, lekin production mein instance type hamesha actual CPU aur memory load dekh kar choose karna chahiye.</p>
 <p><code>MinCount</code> aur <code>MaxCount</code> <code>1</code> rakhe gaye hain kyunki yeh lesson ek single demo machine samjhaata hai. Yaad rakho ki akela EC2 instance ek single point of failure hota hai—production traffic ke liye load balancer aur Auto Scaling group lagaya jaata hai. Saare API fields aap <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html" rel="noopener noreferrer" target="_blank">EC2 concepts</a> mein dekh sakte ho.</p>
-<h3 id="hi-name-tag-security-nahi-hai"><a href="#hi-name-tag-security-nahi-hai">Name tag security nahi hai</a></h3>
+<h3 id="hi-name-tag-security-nahi-hai"><a href="#hi-name-tag-security-nahi-hai" tabindex="-1">Name tag security nahi hai</a></h3>
 <p><code>TagSpecifications</code> instance par <code>Name: demo-web</code> tag lagata hai taaki aap console mein use aasani se pehchaan sako. Tags sirf labels hote hain; network security ka kaam alag se security groups aur subnets karte hain. Region aur 12-digit account ID bhi is JSON mein nahi rakhe gaye taaki template portable rahe.</p>
-<h3 id="hi-keys-aur-secrets-file-mein-nahi-jaate"><a href="#hi-keys-aur-secrets-file-mein-nahi-jaate">Keys aur secrets file mein nahi jaate</a></h3>
+<h3 id="hi-keys-aur-secrets-file-mein-nahi-jaate"><a href="#hi-keys-aur-secrets-file-mein-nahi-jaate" tabindex="-1">Keys aur secrets file mein nahi jaate</a></h3>
 <p>SSH login ke liye key pair use hota hai, lekin private key ko kabhi launch config mein mat likho aur na hi Git mein commit karo. Is sample mein <code>KeyName</code> nahi diya gaya hai, aur agar aap baad mein user data startup script likho to usme bhi passwords ya tokens mat daalna kyunki user data logs mein dikh sakta hai.</p>
 <p>Apne account ke liye is JSON ko use karte waqt valid JSON syntax (double quotes aur bina trailing comma) rakho, aur <code>ImageId</code>, <code>InstanceType</code>, aur <code>Name</code> tag ko apne workload ke hisaab se update karo.</p>
-<h3 id="hi-stop-aur-terminate-alag-hain"><a href="#hi-stop-aur-terminate-alag-hain">Stop aur terminate alag hain</a></h3>
+<h3 id="hi-stop-aur-terminate-alag-hain"><a href="#hi-stop-aur-terminate-alag-hain" tabindex="-1">Stop aur terminate alag hain</a></h3>
 <p>Jab tak instance running rehta hai, uska compute bill banta rehta hai, isliye practice ke baad instance ko stop ya terminate karna zaroori hai. <strong>Stop</strong> karne par machine band ho jaati hai par attached EBS disk bachi rehti hai (jiska storage charge lagta hai), jabki <strong>Terminate</strong> karne par instance aur uska root volume permanently delete ho jaata hai. Dono ke liye alag API calls hoti hain.</p>
-<table><thead><tr><th></th><th>Stop</th><th>Terminate</th></tr></thead><tbody><tr><td>Kya hai</td><td>Instance band, disk aksar rehta hai</td><td>Instance hata diya jaata hai</td></tr><tr><td>Syntax</td><td>Alag stop API, is JSON mein nahi</td><td>Alag terminate API, is JSON mein nahi</td></tr><tr><td>Kab use karo</td><td>Practice ke baad, disk chahiye ho</td><td>Jab demo machine khatam karni ho</td></tr><tr><td>Speed ya memory</td><td>Compute band, storage reh sakti hai</td><td>Compute aur instance dono jaate hain</td></tr><tr><td>Common pitfall</td><td>Band samajh kar bill ignore kar dena</td><td>Bina soch ke disk ka data chala jaata hai</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Stop</th><th scope="col">Terminate</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Instance band, disk aksar rehta hai</td><td>Instance hata diya jaata hai</td></tr><tr><th scope="row">Syntax</th><td>Alag stop API, is JSON mein nahi</td><td>Alag terminate API, is JSON mein nahi</td></tr><tr><th scope="row">Kab use karo</th><td>Practice ke baad, disk chahiye ho</td><td>Jab demo machine khatam karni ho</td></tr><tr><th scope="row">Speed ya memory</th><td>Compute band, storage reh sakti hai</td><td>Compute aur instance dono jaate hain</td></tr><tr><th scope="row">Common pitfall</th><td>Band samajh kar bill ignore kar dena</td><td>Bina soch ke disk ka data chala jaata hai</td></tr></tbody></table></div>
 <p>Practice ke baad stop choose karo jab disk chahiye, aur terminate jab demo machine khatam karni ho, kyunki running instance paise leti rehti hai.</p>
-<h3 id="hi-jo-file-mein-nahi-hai"><a href="#hi-jo-file-mein-nahi-hai">Jo file mein nahi hai</a></h3>
+<h3 id="hi-jo-file-mein-nahi-hai"><a href="#hi-jo-file-mein-nahi-hai" tabindex="-1">Jo file mein nahi hai</a></h3>
 <p>Account ID, password, asli bucket name, aur security group ID jaan-boojh kar bahar rakhe gaye hain taaki template safe aur reusable rahe. JSON ko upar se neeche—image, type, counts, aur tag—padho; neeche dikhaya gaya <code>shape accepted</code> output sirf request structure ko validate karne ka example hai, koi live AWS response nahi.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Neeche ki request run-instances ka shape hai. Bucket yahan nahi hai. Account id gayab hai. Docs ke field naam se match kar lena, yaad se mat banana.</p>
 <figure class="code"><figcaption><span>run-instances.json</span><span class="code__lang">JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
   &quot;ImageId&quot;: &quot;ami-placeholder&quot;,
@@ -155,17 +165,17 @@ no account id in file</code></pre></figure>
 <p>Output shape dikhata hai. <code>ami-placeholder</code> asli id nahi hai. <code>t3.micro</code> lesson choice hai. Account id file mein nahi hai. Yeh site ne AWS call nahi kiya.</p>
 <p>Khud try karo. Stop aur terminate mein disk ka kya farak hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Stop instance ko band karta hai aur disk aksar rehta hai. Terminate instance ko hata deta hai. Dono is start JSON mein nahi hain. Running instance paise leti hai, isliye practice ke baad ek action chuno. Sample ne koi instance start nahi kiya.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li><code>ami-placeholder</code> ko asli AMI id samajh kar chala dena. Catalog se apni region ki id lo.</li><li>Account id ya security group id invent kar dena. Woh account ke andar banti hai.</li><li>Private key ko git mein commit kar dena. Key download ke baad sirf aapke paas rehti hai.</li><li>Running instance ko bhool jaana. Bill tab bhi banta hai jab aap use na karo.</li><li>Stop aur terminate ko ek hi kaam samajhna. Terminate instance hata deta hai.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Instance.</strong> EC2 virtual machine hai. Image aur size aap chunte ho.</li><li><strong>AMI.</strong> Disk ka template hai. <code>ami-placeholder</code> asli id nahi hai.</li><li><strong>Size.</strong> <code>t3.micro</code> lesson choice hai, measured load nahi. Count 1 hai.</li><li><strong>Tag.</strong> <code>demo-web</code> sirf naam hai. Security group id is file mein nahi hai.</li><li><strong>Bill.</strong> Running paise leta hai. Stop disk rakhta hai. Terminate instance hataata hai.</li></ul>
 <p>Agle chapter S3 mein aap bucket, object, aur HTTPS deny padhoge.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>ami-placeholder</code> ko catalog ki id kyun nahi maante?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Asli AMI id <code>ami-</code> se shuru hoti hai aur region ke catalog mein hoti hai. <code>ami-placeholder</code> jaan boojh kar fake hai, taaki koi is page se copy karke galat image start na kar de. Region badle to id bhi badalti hai. Apni id catalog se lo, aur use is lesson mein wapas mat likho.</p></div></details>
 <ol start="2"><li>Practice ke baad stop kab choose karoge, terminate kab?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Stop tab jab machine band karni ho aur disk aksar rehna chahiye. Terminate tab jab demo instance hata dena ho. Dono start JSON ke fields nahi hain. Running state paise leti hai, chahe aap login na karo. Sample ne koi instance start nahi kiya, isliye yahan se bill nahi banta.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>EC2 instance ko ek line mein kaise explain karoge?</summary><div class="qa__a prose"><p>EC2 ek virtual machine hai. Aap AMI se disk chunte ho, instance type se CPU aur memory ka size chunte ho, aur ek instance start karte ho. Sample mein ImageId ami-placeholder hai, jo asli id nahi hai, aur type t3.micro lesson choice hai. Account id, security group id, aur private key is file mein nahi hain. Running instance paise leti hai, isliye practice ke baad stop ya terminate karte hain.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>AMI aur instance type alag kyun hain?</summary><div class="qa__a prose"><p>AMI disk ka template hai, jisme operating system ho sakta hai. Instance type size hai, jaise t3.micro. Dono alag choices hain. AMI id region ke saath badalti hai, isliye ami-placeholder ko catalog ki id mat samajhna. Type ka naam real ho sakta hai, lekin production size aapke load se aani chahiye. Yahan koi load measure nahi hua.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Private key JSON mein kyun nahi hai?</summary><div class="qa__a prose"><p>SSH key login ke liye hoti hai, lekin private key download ke baad sirf aapke paas rehti hai. Use git mein commit karna leak hai. Sample mein KeyName field hi nahi, taaki fake naam official na lage. Password se roz ka login mat banao. User data mein bhi secret mat daalna, kyunki woh log mein dikh sakta hai.</p></div></details>
@@ -181,27 +191,27 @@ no account id in file</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=ec2">ec2</a> <a class="tag" href="../../../search/?tag=aws">aws</a> <a class="tag" href="../../../search/?tag=ami">ami</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-image-type-and-count">Image, type, and count</a></li><li><a href="#en-name-tags-are-labels-not-security">Name tags are labels, not security</a></li><li><a href="#en-keys-and-secrets-stay-out-of-the-config">Keys and secrets stay out of the config</a></li><li><a href="#en-stop-and-terminate-are-different">Stop and terminate are different</a></li><li><a href="#en-what-the-file-leaves-out">What the file leaves out</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Leaving an EC2 instance running continues to generate charges even when it sits completely idle, and copying a stale AMI ID from a tutorial can boot the wrong operating system image. In a real workflow, you pick a region-specific AMI, an instance type, and a descriptive name tag while keeping account IDs and secrets out of your config files. Interviewers ask about AMIs, instance types, and the difference between stopping and terminating an instance to check your operational fundamentals.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p><strong>Amazon EC2 (Elastic Compute Cloud)</strong> provides resizable virtual machines (instances) in the AWS cloud so you can run workloads without buying physical hardware. You choose an operating system image, select a compute and memory size, and launch the instance. An <strong>AMI (Amazon Machine Image)</strong> is the prepackaged disk template containing the OS and initial software used to boot that machine.</p>
 <p>In the sample request below, <code>ImageId</code> is set to <code>ami-placeholder</code> as a non-functional stand-in, <code>InstanceType</code> is <code>t3.micro</code> for lightweight testing, <code>MinCount</code> and <code>MaxCount</code> are both <code>1</code>, and the <code>Name</code> tag is <code>demo-web</code>. Account-specific values such as a security group ID, key pair, and AWS account ID are intentionally omitted.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-image-type-and-count"><a href="#en-image-type-and-count">Image, type, and count</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-image-type-and-count"><a href="#en-image-type-and-count" tabindex="-1">Image, type, and count</a></h3>
 <p><code>ImageId</code> tells EC2 which disk image to boot from. Because AMI IDs vary by AWS region, you should always look up a valid <code>ami-...</code> ID from the current region's catalog rather than copying a placeholder from an example. <code>t3.micro</code> is a real instance type suitable for small experiments, though production sizing should be driven by actual CPU and memory measurements.</p>
 <p><code>MinCount</code> and <code>MaxCount</code> are both <code>1</code> because this example focuses on launching a single demo machine. A single EC2 instance is still a single point of failure, so production workloads typically place multiple instances behind a load balancer and an Auto Scaling group. You can check the full parameter list in the <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html" rel="noopener noreferrer" target="_blank">EC2 concepts guide</a>.</p>
-<h3 id="en-name-tags-are-labels-not-security"><a href="#en-name-tags-are-labels-not-security">Name tags are labels, not security</a></h3>
+<h3 id="en-name-tags-are-labels-not-security"><a href="#en-name-tags-are-labels-not-security" tabindex="-1">Name tags are labels, not security</a></h3>
 <p><code>TagSpecifications</code> attaches <code>Name: demo-web</code> so you can easily identify the instance in the AWS Console. Tags are purely organizational metadata—they do not control network access, which is handled separately by security groups and subnets. Region values and 12-digit account IDs are also kept out of the sample JSON so the template stays portable and account-agnostic.</p>
-<h3 id="en-keys-and-secrets-stay-out-of-the-config"><a href="#en-keys-and-secrets-stay-out-of-the-config">Keys and secrets stay out of the config</a></h3>
+<h3 id="en-keys-and-secrets-stay-out-of-the-config"><a href="#en-keys-and-secrets-stay-out-of-the-config" tabindex="-1">Keys and secrets stay out of the config</a></h3>
 <p>An SSH key pair lets you log in to an instance, but you should never embed a private key in a launch config or commit it to Git. This sample omits <code>KeyName</code> to avoid fake key references, and if you add a user data startup script later, keep secrets out of it as well since user data can appear in instance logs.</p>
 <p>When adapting this JSON for your own account, keep valid JSON syntax (double quotes, no trailing commas) and update <code>ImageId</code> from the catalog, <code>InstanceType</code> for your workload, and the <code>Name</code> tag value while leaving <code>MinCount</code> at <code>1</code> during initial testing.</p>
-<h3 id="en-stop-and-terminate-are-different"><a href="#en-stop-and-terminate-are-different">Stop and terminate are different</a></h3>
+<h3 id="en-stop-and-terminate-are-different"><a href="#en-stop-and-terminate-are-different" tabindex="-1">Stop and terminate are different</a></h3>
 <p>A running instance costs money whether or not it serves traffic, so remember to stop or terminate practice instances as soon as you finish. <strong>Stopping</strong> an instance shuts down the compute layer while keeping the attached EBS root volume (which still incurs storage charges), whereas <strong>terminating</strong> permanently deletes the instance and, by default, its root volume. Both actions are separate API calls from launching an instance.</p>
-<table><thead><tr><th></th><th>Stop</th><th>Terminate</th></tr></thead><tbody><tr><td>What it is</td><td>Instance off, disk often remains</td><td>The instance is removed</td></tr><tr><td>Syntax</td><td>A separate stop API, not in this JSON</td><td>A separate terminate API, not in this JSON</td></tr><tr><td>When to use</td><td>After practice, when you still need the disk</td><td>When the demo machine should end</td></tr><tr><td>Speed or memory</td><td>Compute stops, storage can remain</td><td>Compute and the instance both go</td></tr><tr><td>Common pitfall</td><td>Treating off as a reason to ignore the bill</td><td>Data on the disk goes without a second thought</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Stop</th><th scope="col">Terminate</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>Instance off, disk often remains</td><td>The instance is removed</td></tr><tr><th scope="row">Syntax</th><td>A separate stop API, not in this JSON</td><td>A separate terminate API, not in this JSON</td></tr><tr><th scope="row">When to use</th><td>After practice, when you still need the disk</td><td>When the demo machine should end</td></tr><tr><th scope="row">Speed or memory</th><td>Compute stops, storage can remain</td><td>Compute and the instance both go</td></tr><tr><th scope="row">Common pitfall</th><td>Treating off as a reason to ignore the bill</td><td>Data on the disk goes without a second thought</td></tr></tbody></table></div>
 <p>After practice, choose stop when you still need the disk, and terminate when the demo machine should end, because a running instance keeps costing money.</p>
-<h3 id="en-what-the-file-leaves-out"><a href="#en-what-the-file-leaves-out">What the file leaves out</a></h3>
+<h3 id="en-what-the-file-leaves-out"><a href="#en-what-the-file-leaves-out" tabindex="-1">What the file leaves out</a></h3>
 <p>Account IDs, passwords, real bucket names, and security group IDs are omitted so the template stays safe and reusable. Read the JSON from top to bottom—image, type, counts, and tag—and remember that the <code>shape accepted</code> output below only illustrates a valid request structure rather than a live AWS response.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>The request below is the shape of run-instances. There is no bucket here. The account id is absent. Match field names to the docs, and do not invent them from memory.</p>
 <figure class="code"><figcaption><span>run-instances.json</span><span class="code__lang">JSON</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{
   &quot;ImageId&quot;: &quot;ami-placeholder&quot;,
@@ -225,17 +235,17 @@ no account id in file</code></pre></figure>
 <p>The output shows the shape. <code>ami-placeholder</code> is not a real id. <code>t3.micro</code> is a lesson choice. The file has no account id. This site did not call AWS.</p>
 <p>Try it yourself. What is the difference for the disk between stop and terminate?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Stop turns the instance off and the disk often remains. Terminate removes the instance. Neither action is in this start JSON. A running instance costs money, so choose one action after practice. The sample did not start an instance.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Running <code>ami-placeholder</code> as if it were a real AMI id. Take the id for your region from the catalog.</li><li>Inventing an account id or a security group id. Those are created inside an account.</li><li>Committing a private key to git. After download, the key stays with you.</li><li>Forgetting a running instance. The bill continues even when you are not using it.</li><li>Treating stop and terminate as the same action. Terminate removes the instance.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Instance.</strong> EC2 is a virtual machine. You choose the image and the size.</li><li><strong>AMI.</strong> It is a disk template. <code>ami-placeholder</code> is not a real id.</li><li><strong>Size.</strong> <code>t3.micro</code> is a lesson choice, not a measured load. The count is 1.</li><li><strong>Tag.</strong> <code>demo-web</code> is only a name. A security group id is not in this file.</li><li><strong>Bill.</strong> Running costs money. Stop keeps the disk. Terminate removes the instance.</li></ul>
 <p>In the next chapter, S3, you will read a bucket, an object, and an HTTPS deny.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why is <code>ami-placeholder</code> not a catalog id?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A real AMI id starts with <code>ami-</code> and lives in the catalog for a region. <code>ami-placeholder</code> is fake on purpose, so nobody copies this page and starts the wrong image. When the region changes, the id changes too. Take your id from the catalog, and do not write it back into this lesson.</p></div></details>
 <ol start="2"><li>After practice, when do you choose stop, and when terminate?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Choose stop when the machine should be off and the disk should usually remain. Choose terminate when the demo instance should be removed. Neither field is in the start JSON. The running state costs money even when you do not log in. The sample did not start an instance, so no bill comes from this page.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>How would you explain an EC2 instance in one answer?</summary><div class="qa__a prose"><p>EC2 is a virtual machine. You choose a disk with an AMI, choose CPU and memory with an instance type, and start one instance. In the sample, ImageId is ami-placeholder, which is not a real id, and the type t3.micro is a lesson choice. The account id, a security group id, and a private key are not in this file. A running instance costs money, so after practice you stop or terminate it.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why are an AMI and an instance type different?</summary><div class="qa__a prose"><p>An AMI is a disk template, and it can hold an operating system. An instance type is the size, such as t3.micro. They are two choices. An AMI id changes with the region, so do not treat ami-placeholder as a catalog id. The type name can be real, but a production size should come from your own load. No load was measured here.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Why is the private key absent from the JSON?</summary><div class="qa__a prose"><p>An SSH key is for login, but after download the private key stays with you. Committing it to git is a leak. The sample has no KeyName field, so a fake name does not look official. Do not make a password the daily login. Do not put a secret in user data either, because user data can show up in a log.</p></div></details>
@@ -267,6 +277,6 @@ no account id in file</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="GitHub Actions — CI/CD with Jenkins &amp; GitHub Actions" data-title-en="GitHub Actions — CI/CD with Jenkins &amp; GitHub Actions" data-desc-hi="Workflow YAML mein trigger, job, aur steps hote hain. Runner woh machine hai jo steps chalati hai." data-desc-en="A workflow YAML file has a trigger, a job, and steps. The runner is the machine that runs the steps." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="GitHub Actions — CI/CD with Jenkins &amp; GitHub Actions" data-title-en="GitHub Actions — CI/CD with Jenkins &amp; GitHub Actions" data-desc-hi="Workflow YAML mein trigger, job, aur steps hote hain. Runner woh machine hai jo steps chalati hai." data-desc-en="A workflow YAML file has a trigger, a job, and steps. The runner is the machine that runs the steps." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>GitHub Actions — CI/CD with Jenkins &amp; GitHub Actions</title>
   <meta name="description" content="Workflow YAML mein trigger, job, aur steps hote hain. Runner woh machine hai jo steps chalati hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/cicd/github-actions/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="GitHub Actions — CI/CD with Jenkins &amp; GitHub Actions">
   <meta property="og:description" content="Workflow YAML mein trigger, job, aur steps hote hain. Runner woh machine hai jo steps chalati hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/cicd/github-actions/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GitHub Actions — CI/CD with Jenkins &amp; GitHub Actions">
   <meta name="twitter:description" content="Workflow YAML mein trigger, job, aur steps hote hain. Runner woh machine hai jo steps chalati hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"GitHub Actions — CI/CD with Jenkins & GitHub Actions","description":"Workflow YAML mein trigger, job, aur steps hote hain. Runner woh machine hai jo steps chalati hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/cicd/github-actions/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a><ol class="chapter-nav"><li><a href="../../../course/cicd/pipeline-basics/" data-chapter-link="cicd/pipeline-basics"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Pipeline basics</span><span class="lang-en">Pipeline basics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/jenkinsfile/" data-chapter-link="cicd/jenkinsfile"><span class="num">02</span><span class="nav-title"><span class="lang-hi">The Jenkinsfile</span><span class="lang-en">The Jenkinsfile</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/jenkins-agents/" data-chapter-link="cicd/jenkins-agents"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Jenkins agents</span><span class="lang-en">Jenkins agents</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/stages/" data-chapter-link="cicd/stages"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Stages and when</span><span class="lang-en">Stages and when</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/artifacts/" data-chapter-link="cicd/artifacts"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Build artifacts</span><span class="lang-en">Build artifacts</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/test-gates/" data-chapter-link="cicd/test-gates"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Test gates</span><span class="lang-en">Test gates</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/deployments/" data-chapter-link="cicd/deployments"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Deployments</span><span class="lang-en">Deployments</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/github-actions/" aria-current="page" data-chapter-link="cicd/github-actions"><span class="num">08</span><span class="nav-title"><span class="lang-hi">GitHub Actions</span><span class="lang-en">GitHub Actions</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="cicd/github-actions">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">GitHub Actions</span><span class="lang-en">GitHub Actions</span></h1>
       <div class="lang-hi">
@@ -110,31 +120,31 @@
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=github-actions">github-actions</a> <a class="tag" href="../../../search/?tag=workflow">workflow</a> <a class="tag" href="../../../search/?tag=runner">runner</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-teen-naam-mix-mat-karo">Teen naam mix mat karo</a></li><li><a href="#hi-runner-aapka-laptop-nahi-hai">Runner aapka laptop nahi hai</a></li><li><a href="#hi-trigger-aur-permissions">Trigger aur permissions</a></li><li><a href="#hi-checkout-aur-setup-java">checkout aur setup-java</a></li><li><a href="#hi-jenkins-se-milta-julta-idea">Jenkins se milta-julta idea</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-teen-naam-mix-mat-karo">Teen naam mix mat karo</a></li><li><a href="#hi-runner-aapka-laptop-nahi-hai">Runner aapka laptop nahi hai</a></li><li><a href="#hi-trigger-aur-permissions">Trigger aur permissions</a></li><li><a href="#hi-checkout-aur-setup-java">checkout aur setup-java</a></li><li><a href="#hi-jenkins-se-milta-julta-idea">Jenkins se milta-julta idea</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Bina workflow ke har pull request pe alag command chalti hai, aur agar runner pe JDK na ho to jo test laptop pe green tha woh yahan red ho jaata hai—ya phir aap checkout step hi bhool jaate ho. Asli job mein <code>.github/workflows</code> ki file har push aur pull request pe wahi steps chalati hai. Interviewer aksar trigger, permissions, aur <code>uses</code> versus <code>run</code> ke baare mein poochta hai. Yeh chapter wahi YAML padhna sikhata hai; yeh site Actions start nahi karti hai.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>GitHub Actions mein workflow ek YAML file hoti hai jo repo ke <code>.github/workflows</code> folder mein rehti hai. Trigger batata hai ki workflow kab chale, job steps ka ek group hai, aur runner woh machine hai jo un steps ko chalati hai. Runner Jenkins agent jaisa hai: schedule GitHub karta hai, aur kaam runner pe hota hai.</p>
 <p>Chhota example <code>order-service-ci</code> hai, jo <code>main</code> par <code>push</code> aur <code>pull_request</code> ke liye chalta hai aur permissions ko <code>contents: read</code> tak rakhta hai. Steps mein checkout, JDK 21, aur ek echo test hain. Echo sirf placeholder hai, aur yeh site Actions start nahi karti.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-teen-naam-mix-mat-karo"><a href="#hi-teen-naam-mix-mat-karo">Teen naam mix mat karo</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-teen-naam-mix-mat-karo"><a href="#hi-teen-naam-mix-mat-karo" tabindex="-1">Teen naam mix mat karo</a></h3>
 <p>Workflow file ka naam <code>order-service-ci</code> hai, uske andar ek hi job <code>build</code> hai, aur job ke andar steps ki list hai. Yeh teen layers alag hain: Jenkins mein pipeline, stage, aur step the, jabki yahan workflow, job, aur step hain. Naam alag hain, lekin idea lagbhag wahi hai. Ek job ek runner pe chalti hai; doosri job parallel chal sakti hai, lekin is sample mein ek hi hai taaki list seedhi dikhe.</p>
 <p>Step ya to <code>uses</code> se ek action bulata hai, ya <code>run</code> se ek shell command. Sample mein dono tarah ke steps hain. <code>uses</code> kisi aur ki likhi hui action ko version ke saath bulata hai. <code>run</code> aapka command hai. Dono ko ek line mein mat mila dena. Action tab lo jab kaam common ho, jaise checkout. Command tab likho jab test aapka ho.</p>
-<h3 id="hi-runner-aapka-laptop-nahi-hai"><a href="#hi-runner-aapka-laptop-nahi-hai">Runner aapka laptop nahi hai</a></h3>
+<h3 id="hi-runner-aapka-laptop-nahi-hai"><a href="#hi-runner-aapka-laptop-nahi-hai" tabindex="-1">Runner aapka laptop nahi hai</a></h3>
 <p><code>runs-on: ubuntu-latest</code> GitHub-hosted runner maangta hai. Jo command yahan chalegi woh us fresh machine pe chalegi, aapke installed tools pe nahi. Isliye JDK step alag se hai. Laptop pe Java hona kaafi nahi. <code>ubuntu-latest</code> ek moving label hai. GitHub use ek current Ubuntu image se jodta hai, aur image time ke saath badalti hai. Shuruat ke liye yeh theek hai. Baad mein pinned image tab sochna jab ek update ne build todi ho. Abhi label padhna kaafi hai.</p>
 <p>Fail hua step agla step rok deta hai, bilkul Jenkins ki tarah. Echo hamesha zero exit deta hai, isliye aakhri step gate nahi ban sakta. Apni repo mein yahan wahi command likho jo fail pe non-zero de: zero exit job ko green karta hai, aur non-zero exit job ko red karta hai. Hamesha green rehne wale echo se yeh mat maan lena ki poora test suite pass ho gaya.</p>
-<h3 id="hi-trigger-aur-permissions"><a href="#hi-trigger-aur-permissions">Trigger aur permissions</a></h3>
+<h3 id="hi-trigger-aur-permissions"><a href="#hi-trigger-aur-permissions" tabindex="-1">Trigger aur permissions</a></h3>
 <p><code>on</code> ke neeche <code>push</code> aur <code>pull_request</code> dono hain, aur dono ki branches list mein sirf <code>main</code> hai. Push ka matlab branch update. Pull request ka matlab review event. Dono pe tests chalne chahiye. Sirf push pe test rakhoge to pull request pe bug chhup jayega. Feature branch ka pull request <code>main</code> ko target kare to yeh filter us pull request ko pakadta hai. Yeh Jenkins ke <code>when</code> ka poora substitute nahi hai. Yahan trigger hi decide karta hai ki workflow start ho. Deploy is sample mein hai hi nahi, taaki har pull request pe ship na ho.</p>
 <p><code>permissions: contents: read</code> ka matlab default token repo padh sakta hai, likh nahi sakta. Checkout aur tests ke liye read kaafi hai. Extra write tab do jab aap jaan boojh kar release banao. Shuruat mein chhoti permission kam nuksan karti hai. Token ko log mein print mat karna. YAML mein koi password nahi hai. Secret chahiye ho to GitHub secret store use karo, file mein value mat likho. Sample mein aisa step hai hi nahi.</p>
-<h3 id="hi-checkout-aur-setup-java"><a href="#hi-checkout-aur-setup-java">checkout aur setup-java</a></h3>
+<h3 id="hi-checkout-aur-setup-java"><a href="#hi-checkout-aur-setup-java" tabindex="-1">checkout aur setup-java</a></h3>
 <p><code>actions/checkout@v4</code> runner pe repo laata hai. Bina is step ke baad ki commands ko code dikhta hi nahi. <code>actions/setup-java@v4</code> Temurin distribution se Java 21 lagata hai. <code>java-version: &quot;21&quot;</code> is site ke JDK se match karti hai, kisi account id se nahi. <code>@v4</code> major version pin hai. Woh moving tag hai, commit SHA nahi. Shuruat mein v4 theek hai. Baad mein teams kabhi SHA pin karti hain taaki action update chupke se na badle. Abhi itna jaanna kaafi hai ki <code>uses</code> ek action ko bulata hai.</p>
 <p>YAML mein tabs nahi hone chahiye. Indent do spaces ka hai. Site ka parser yahi simple subset padhta hai. Tab daaloge to file runner tak pahunche bina fail ho sakti hai. Koi account id, asli bucket, ya token value is file mein nahi hai.</p>
-<table><thead><tr><th></th><th><code>uses</code></th><th><code>run</code></th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek published action ko bulata hai</td><td>Runner pe aapki shell command</td></tr><tr><td>Syntax</td><td><code>uses: actions/checkout@v4</code></td><td><code>run: echo &quot;unit tests passed&quot;</code></td></tr><tr><td>Kab use karo</td><td>Checkout ya JDK jaisa common kaam</td><td>Apni test command</td></tr><tr><td>Speed ya memory</td><td>Action download, phir uska kaam</td><td>Sirf aapki process</td></tr><tr><td>Common pitfall</td><td><code>@v4</code> ko SHA samajh lena</td><td>Echo hamesha zero, gate nahi</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col"><code>uses</code></th><th scope="col"><code>run</code></th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Ek published action ko bulata hai</td><td>Runner pe aapki shell command</td></tr><tr><th scope="row">Syntax</th><td><code>uses: actions/checkout@v4</code></td><td><code>run: echo &quot;unit tests passed&quot;</code></td></tr><tr><th scope="row">Kab use karo</th><td>Checkout ya JDK jaisa common kaam</td><td>Apni test command</td></tr><tr><th scope="row">Speed ya memory</th><td>Action download, phir uska kaam</td><td>Sirf aapki process</td></tr><tr><th scope="row">Common pitfall</th><td><code>@v4</code> ko SHA samajh lena</td><td>Echo hamesha zero, gate nahi</td></tr></tbody></table></div>
 <p>Checkout aur JDK ke liye <code>uses</code> choose karo, aur test ke liye <code>run</code>, kyunki suite aapki command hai aur echo gate nahi ban sakta.</p>
-<h3 id="hi-jenkins-se-milta-julta-idea"><a href="#hi-jenkins-se-milta-julta-idea">Jenkins se milta-julta idea</a></h3>
+<h3 id="hi-jenkins-se-milta-julta-idea"><a href="#hi-jenkins-se-milta-julta-idea" tabindex="-1">Jenkins se milta-julta idea</a></h3>
 <p>Dono tools ka idea ek hai: fixed order, fail par rukna, secret file se bahar, aur wahi tests har change pe. Jenkins agent hai, Actions runner hai. Jenkins stage hai, Actions job aur step hai. Interview mein tool ka naam badal kar bhi gate same rakho. Is course ne Jenkins ya Actions start nahi kiye. Aapne files padhi hain. Jab tool ho, ek chhoti repo pe hello workflow chalao aur phir echo ko asli test se badlo. Usse pehle password YAML mein mat daalna.</p>
 <p>Example output teen lines dikhata hai: checkout, JDK 21, aur unit tests passed. Yeh steps ka order hai. Live log mein timestamps aur download lines extra hoti hain. Order match karo, har extra line nahi.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Neeche ki workflow <code>.github/workflows</code> ka shape hai. Syntax <a href="https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions" rel="noopener noreferrer" target="_blank">workflow syntax</a> pe hai. AWS agle course ka topic hai. Yahan sirf CI workflow hai.</p>
 <figure class="code"><figcaption><span>ci.yml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name: order-service-ci
 on:
@@ -166,17 +176,17 @@ unit tests passed</code></pre></figure>
 <p>Pehli line checkout step ki hai. Doosri JDK step ki hai. Teesri echo ki hai, asli suite ki nahi. Yeh site ne GitHub ko call nahi kiya. Live log lamba hoga. Order wahi rehna chahiye.</p>
 <p>Khud try karo. <code>contents: read</code> write se kam nuksan kyun karta hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Default token repo padh sakta hai, likh nahi sakta. Checkout aur tests ke liye read kaafi hai. Write tab do jab release jaan boojh kar banani ho. Chhoti permission galat step ko repo badalne se rokati hai. Token ki value YAML mein mat likho.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Checkout bhool dena. Baad ki command ko repo dikhti hi nahi.</li><li>Laptop pe Java hone ko kaafi maan lena. Runner fresh machine hai, JDK step alag se chahiye.</li><li>Sirf <code>push</code> pe test rakhna. Pull request pe bug chhup jaata hai.</li><li><code>permissions</code> ko write kar dena jab sirf test chal raha ho. Token ko kam hak do.</li><li>Echo ko suite ka pass samajhna. Echo hamesha zero exit deta hai.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Workflow.</strong> YAML trigger, job, aur steps rakhti hai. File <code>.github/workflows</code> mein rehti hai.</li><li><strong>Runner.</strong> <code>ubuntu-latest</code> aapka laptop nahi hai. Tools yahin install hote hain.</li><li><strong>Trigger.</strong> <code>push</code> aur <code>pull_request</code> dono <code>main</code> pe tests chalate hain.</li><li><strong>Read.</strong> <code>contents: read</code> token ko likhne se rokta hai.</li><li><strong>uses aur run.</strong> Checkout aur JDK action hain. Test aapki command hai, echo gate nahi.</li></ul>
 <p>Agle course Cloud Basics with AWS mein aap EC2 se shuru karke cloud ki basic services padhoge.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Runner laptop se alag kyun hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>runs-on: ubuntu-latest</code> ek fresh GitHub-hosted machine maangta hai. Aapke laptop ke installed tools uspe nahi hote. Isliye checkout aur setup-java alag steps hain. Laptop pe green hone se workflow green nahi hoti. Command us runner pe chalti hai, aur fail pe job red hoti hai.</p></div></details>
 <ol start="2"><li>Echo test gate kyun nahi ban sakta?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Echo hamesha zero exit deta hai, chahe suite fail honi chahiye thi. Zero job ko green karta hai. Non-zero job ko red karta hai. Sample ka echo sirf step ki jagah dikhata hai. Apni repo mein uski jagah wahi command likho jo assertion fail pe non-zero de. Pehle ek jaana hua failing test se red dekh lo.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>GitHub Actions workflow ke teen hisson ko kaise bolo ge?</summary><div class="qa__a prose"><p>Workflow YAML file hai jo .github/workflows mein rehti hai aur trigger se start hoti hai. Job uske andar steps ka group hai, aur ek job ek runner pe chalti hai. Step ya to uses se action bulata hai, jaise checkout, ya run se shell command. Runner Jenkins agent jaisa hai. Fail hua step agla step rok deta hai. Secret file mein nahi, GitHub secret store mein rehta hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>push aur pull_request dono kyun hain?</summary><div class="qa__a prose"><p>Push branch update pe tests chalata hai. Pull request review event pe wahi tests chalata hai, taaki merge se pehle bug dikhe. Sirf push pe test rakhoge to pull request pe bug chhup jayega. Sample dono ko main branch tak limit karta hai. Deploy is file mein hai hi nahi, taaki har pull request ship na kare. Trigger Jenkins ke when ka poora substitute nahi hai.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>contents read shuruat mein write se kam nuksan kyun karti hai?</summary><div class="qa__a prose"><p>Read token ko repo padhne deta hai, likhne nahi. Checkout aur tests ke liye itna kaafi hai. Write tab do jab aap jaan boojh kar release banao. Chhoti permission galat step ka nuksan kam karti hai. Token ko log mein print mat karna. YAML mein password nahi hota. Sample mein secret step hai hi nahi.</p></div></details>
@@ -192,30 +202,30 @@ unit tests passed</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=github-actions">github-actions</a> <a class="tag" href="../../../search/?tag=workflow">workflow</a> <a class="tag" href="../../../search/?tag=runner">runner</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-do-not-mix-the-three-names">Do not mix the three names</a></li><li><a href="#en-the-runner-is-not-your-laptop">The runner is not your laptop</a></li><li><a href="#en-trigger-and-permissions">Trigger and permissions</a></li><li><a href="#en-checkout-and-setup-java">checkout and setup-java</a></li><li><a href="#en-the-idea-next-to-jenkins">The idea next to Jenkins</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Without a workflow, every pull request runs a different command, and a test that is green on a laptop goes red here when the runner has no JDK, or you might forget checkout altogether. Where you'll see this in a real job: the file under <code>.github/workflows</code> runs the same steps on every push and pull request. An interviewer often asks about the trigger, permissions, and <code>uses</code> versus <code>run</code>. This chapter teaches you how to read that YAML.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>In GitHub Actions, a workflow is a YAML file that lives in the repo under <code>.github/workflows</code>. A trigger says when it runs, a job is a group of steps, and a runner is the machine that executes those steps. A runner is like a Jenkins agent: GitHub does the scheduling, and the work happens on the runner.</p>
 <p>A small example is <code>order-service-ci</code>, which runs on <code>push</code> and <code>pull_request</code> for <code>main</code> with permissions limited to <code>contents: read</code>. The steps are checkout, JDK 21, and an echo test. Echo is just a placeholder, and this site does not start Actions.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-do-not-mix-the-three-names"><a href="#en-do-not-mix-the-three-names">Do not mix the three names</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-do-not-mix-the-three-names"><a href="#en-do-not-mix-the-three-names" tabindex="-1">Do not mix the three names</a></h3>
 <p>The workflow file is named <code>order-service-ci</code>. Inside it there is one job, <code>build</code>, and the job has a list of steps. Those three layers are separate: in Jenkins you had a pipeline, a stage, and a step, while here you have a workflow, a job, and a step. The names differ, though the idea is very close. One job runs on one runner; a second job can run in parallel, but this sample has only one so the list stays straight.</p>
 <p>A step either calls an action with <code>uses</code>, or runs a shell command with <code>run</code>. The sample has both kinds. <code>uses</code> calls an action someone else wrote, with a version. <code>run</code> is your command. Do not merge the two into one line. Take an action when the work is common, such as checkout. Write a command when the test is yours.</p>
-<h3 id="en-the-runner-is-not-your-laptop"><a href="#en-the-runner-is-not-your-laptop">The runner is not your laptop</a></h3>
+<h3 id="en-the-runner-is-not-your-laptop"><a href="#en-the-runner-is-not-your-laptop" tabindex="-1">The runner is not your laptop</a></h3>
 <p><code>runs-on: ubuntu-latest</code> asks for a GitHub-hosted runner. The command here runs on that fresh machine, not on the tools installed on your laptop. That is why the JDK step is separate. Java on a laptop is not enough. <code>ubuntu-latest</code> is a moving label. GitHub ties it to a current Ubuntu image, and the image changes over time. That is fine at the start. Think about a pinned image later, when an update breaks the build. Reading the label is enough for now.</p>
 <p>A failed step stops the next step, as in Jenkins. Echo always exits zero, so the last step cannot be the gate. In your repo, write a command there that exits non-zero on failure. A zero exit makes the job green. A non-zero exit makes the job red. Do not treat an always-green echo as a passing suite.</p>
-<h3 id="en-trigger-and-permissions"><a href="#en-trigger-and-permissions">Trigger and permissions</a></h3>
+<h3 id="en-trigger-and-permissions"><a href="#en-trigger-and-permissions" tabindex="-1">Trigger and permissions</a></h3>
 <p>Under <code>on</code> you have both <code>push</code> and <code>pull_request</code>, and both branch lists contain only <code>main</code>. Push means a branch update. A pull request means a review event. Tests should run on both. Keep tests only on push and a bug hides on the pull request. A feature-branch pull request that targets <code>main</code> is caught by this filter. This is not a full substitute for Jenkins <code>when</code>. Here the trigger itself decides that the workflow starts. Deploy is not in this sample, so a pull request does not ship.</p>
 <p><code>permissions: contents: read</code> means the default token can read the repo and cannot write it. Read access is enough for checkout and tests; grant write access only when you deliberately create a release. A small permission does less damage at the start. Do not print the token in the log, and notice there is no password in the YAML. If a step needs a secret, use the GitHub secret store rather than writing the value in the file; this sample has no such step.</p>
-<h3 id="en-checkout-and-setup-java"><a href="#en-checkout-and-setup-java">checkout and setup-java</a></h3>
+<h3 id="en-checkout-and-setup-java"><a href="#en-checkout-and-setup-java" tabindex="-1">checkout and setup-java</a></h3>
 <p><code>actions/checkout@v4</code> brings the repo onto the runner. Without this step the later commands never see the code. <code>actions/setup-java@v4</code> installs Java 21 from the Temurin distribution. <code>java-version: &quot;21&quot;</code> matches the JDK on this site, not an account id. <code>@v4</code> is a major-version pin. It is a moving tag, not a commit SHA. v4 is fine at the start. Later a team sometimes pins a SHA so an action update does not change the build quietly. For now it is enough to know that <code>uses</code> calls an action.</p>
 <p>YAML must not contain tabs. The indent is two spaces. The site parser reads this simple subset. A tab can fail the file before it reaches a runner. This file has no account id, no real bucket, and no token value.</p>
-<table><thead><tr><th></th><th><code>uses</code></th><th><code>run</code></th></tr></thead><tbody><tr><td>What it is</td><td>Calls a published action</td><td>Your shell command on the runner</td></tr><tr><td>Syntax</td><td><code>uses: actions/checkout@v4</code></td><td><code>run: echo &quot;unit tests passed&quot;</code></td></tr><tr><td>When to use</td><td>Common work such as checkout or a JDK</td><td>Your own test command</td></tr><tr><td>Speed or memory</td><td>Download the action, then its work</td><td>Only your process</td></tr><tr><td>Common pitfall</td><td>Treating <code>@v4</code> as a SHA</td><td>Echo is always zero, so it is not a gate</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col"><code>uses</code></th><th scope="col"><code>run</code></th></tr></thead><tbody><tr><th scope="row">What it is</th><td>Calls a published action</td><td>Your shell command on the runner</td></tr><tr><th scope="row">Syntax</th><td><code>uses: actions/checkout@v4</code></td><td><code>run: echo &quot;unit tests passed&quot;</code></td></tr><tr><th scope="row">When to use</th><td>Common work such as checkout or a JDK</td><td>Your own test command</td></tr><tr><th scope="row">Speed or memory</th><td>Download the action, then its work</td><td>Only your process</td></tr><tr><th scope="row">Common pitfall</th><td>Treating <code>@v4</code> as a SHA</td><td>Echo is always zero, so it is not a gate</td></tr></tbody></table></div>
 <p>Choose <code>uses</code> for checkout and the JDK, and <code>run</code> for the test, because the suite is your command and echo cannot be the gate.</p>
-<h3 id="en-the-idea-next-to-jenkins"><a href="#en-the-idea-next-to-jenkins">The idea next to Jenkins</a></h3>
+<h3 id="en-the-idea-next-to-jenkins"><a href="#en-the-idea-next-to-jenkins" tabindex="-1">The idea next to Jenkins</a></h3>
 <p>Both tools share one idea: a fixed order, a stop on failure, a secret kept out of the file, and the same tests on every change. A Jenkins agent corresponds to the Actions runner, and a Jenkins stage corresponds to an Actions job and step. In an interview, change the tool name and keep the gate the same. This course did not start Jenkins or Actions; you have been reading the configuration files. When you have the tool, run a hello workflow on a small repo and then replace echo with a real test, without putting a password in the YAML before that.</p>
 <p>The example output shows three lines: checkout, JDK 21, and unit tests passed. That is the order of the steps. A live log adds timestamps and download lines. Match the order, not every extra line.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>The workflow below is the shape of a file under <code>.github/workflows</code>. The syntax page is <a href="https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions" rel="noopener noreferrer" target="_blank">workflow syntax</a>. AWS is the next course. Here you only have a CI workflow.</p>
 <figure class="code"><figcaption><span>ci.yml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name: order-service-ci
 on:
@@ -247,17 +257,17 @@ unit tests passed</code></pre></figure>
 <p>The first line is the checkout step. The second line is the JDK step. The third line is echo, not a real suite. This site did not call GitHub. A live log will be longer. The order should stay the same.</p>
 <p>Try it yourself. Why does <code>contents: read</code> do less damage than write?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The default token can read the repo and cannot write it. Read is enough for checkout and tests. Give write only when you deliberately create a release. A small permission stops a wrong step from changing the repo. Do not write a token value in the YAML.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Forgetting checkout. Later commands never see the repo.</li><li>Treating Java on a laptop as enough. The runner is a fresh machine, so the JDK step is separate.</li><li>Keeping tests only on <code>push</code>. A bug hides on the pull request.</li><li>Setting <code>permissions</code> to write when you are only running tests. Give the token fewer rights.</li><li>Treating echo as a passing suite. Echo always exits zero.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Workflow.</strong> The YAML holds a trigger, a job, and steps. The file lives under <code>.github/workflows</code>.</li><li><strong>Runner.</strong> <code>ubuntu-latest</code> is not your laptop. Tools are installed here.</li><li><strong>Trigger.</strong> Both <code>push</code> and <code>pull_request</code> run tests on <code>main</code>.</li><li><strong>Read.</strong> <code>contents: read</code> stops the token from writing.</li><li><strong>uses and run.</strong> Checkout and the JDK are actions. The test is your command, and echo is not a gate.</li></ul>
 <p>In the next course, Cloud Basics with AWS, you will start with EC2 and read the basic cloud services.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why is the runner different from a laptop?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>runs-on: ubuntu-latest</code> asks for a fresh GitHub-hosted machine. The tools installed on your laptop are not on it. That is why checkout and setup-java are separate steps. Green on a laptop does not make the workflow green. The command runs on that runner, and a failure turns the job red.</p></div></details>
 <ol start="2"><li>Why can echo not be the test gate?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Echo always exits zero, even when the suite should fail. Zero makes the job green. Non-zero makes the job red. The sample echo only shows where the step sits. In your repo, replace it with a command that exits non-zero when an assertion fails. First watch a known failing test go red.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>How would you name the three parts of a GitHub Actions workflow?</summary><div class="qa__a prose"><p>A workflow is the YAML file under .github/workflows, and a trigger starts it. A job is the group of steps inside it, and one job runs on one runner. A step either calls an action with uses, such as checkout, or runs a shell command with run. A runner is like a Jenkins agent. A failed step stops the next step. A secret stays in the GitHub secret store, not in the file.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why are both push and pull_request present?</summary><div class="qa__a prose"><p>Push runs the tests on a branch update. A pull request runs the same tests on the review event, so a bug shows up before the merge. Keep tests only on push and the bug hides on the pull request. The sample limits both to the main branch. Deploy is not in this file, so a pull request does not ship. The trigger is not a full substitute for Jenkins when.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Why does contents read do less damage than write at the start?</summary><div class="qa__a prose"><p>Read lets the token read the repo and does not let it write. That is enough for checkout and tests. Give write only when you deliberately create a release. A small permission limits the damage of a wrong step. Do not print the token in the log. The YAML has no password. The sample has no secret step.</p></div></details>
@@ -289,6 +299,6 @@ unit tests passed</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Routing — React" data-title-en="Routing — React" data-desc-hi="URL path component chunta hai. place id path param hai, search query filter hai. not-found alag hai. Back history entry se chalta hai." data-desc-en="The URL path chooses a component. A place id is a path param, and a search query is a filter. not-found is separate. Back works from a history entry." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="Routing — React" data-title-en="Routing — React" data-desc-hi="URL path component chunta hai. place id path param hai, search query filter hai. not-found alag hai. Back history entry se chalta hai." data-desc-en="The URL path chooses a component. A place id is a path param, and a search query is a filter. not-found is separate. Back works from a history entry." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>Routing — React</title>
   <meta name="description" content="URL path component chunta hai. place id path param hai, search query filter hai. not-found alag hai. Back history entry se chalta hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/react/routing/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Routing — React">
   <meta property="og:description" content="URL path component chunta hai. place id path param hai, search query filter hai. not-found alag hai. Back history entry se chalta hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/react/routing/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Routing — React">
   <meta name="twitter:description" content="URL path component chunta hai. place id path param hai, search query filter hai. not-found alag hai. Back history entry se chalta hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Routing — React","description":"URL path component chunta hai. place id path param hai, search query filter hai. not-found alag hai. Back history entry se chalta hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/react/routing/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">Frontend</p><ol class="chapter-nav"><li><span class="soon"><span class="nav-title">HTML &amp; CSS from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">JavaScript from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">TypeScript</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">React</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Next.js</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Frontend System Design</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Web Accessibility &amp; Browser Internals</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="react/routing">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Routing</span><span class="lang-en">Routing</span></h1>
       <div class="lang-hi">
@@ -111,12 +121,12 @@
         <li>13 min read</li>
         <li><a class="tag" href="../../../search/?tag=react">react</a> <a class="tag" href="../../../search/?tag=routing">routing</a> <a class="tag" href="../../../search/?tag=url">url</a> <a class="tag" href="../../../search/?tag=history">history</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-path">1. Path</a><ol><li><a href="#hi-11-match">1.1 Match</a></li><li><a href="#hi-12-param">1.2 Param</a></li></ol></li><li><a href="#hi-2-query">2. Query</a><ol><li><a href="#hi-21-q">2.1 q</a></li><li><a href="#hi-22-filter-vs-id">2.2 Filter vs id</a></li></ol></li><li><a href="#hi-3-history">3. History</a><ol><li><a href="#hi-31-push-aur-replace">3.1 push aur replace</a></li><li><a href="#hi-32-link">3.2 Link</a></li></ol></li><li><a href="#hi-4-render">4. Render</a><ol><li><a href="#hi-41-screen">4.1 Screen</a></li><li><a href="#hi-42-model">4.2 Model</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-path">1. Path</a><ol><li><a href="#hi-11-match">1.1 Match</a></li><li><a href="#hi-12-param">1.2 Param</a></li></ol></li><li><a href="#hi-2-query">2. Query</a><ol><li><a href="#hi-21-q">2.1 q</a></li><li><a href="#hi-22-filter-vs-id">2.2 Filter vs id</a></li></ol></li><li><a href="#hi-3-history">3. History</a><ol><li><a href="#hi-31-push-aur-replace">3.1 push aur replace</a></li><li><a href="#hi-32-link">3.2 Link</a></li></ol></li><li><a href="#hi-4-render">4. Render</a><ol><li><a href="#hi-41-screen">4.1 Screen</a></li><li><a href="#hi-42-model">4.2 Model</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>Route woh rule hai jo URL padhta hai aur tay karta hai ki kaun sa component dikhana hai, taaki address bar hamesha screen se match kare. Google Maps <code>/</code> ke liye <code>home</code>, <code>/place/delhi</code> ke liye <code>place:delhi</code>, aur <code>/nope</code> ke liye <code>not-found</code> print karta hai. ID ko URL path mein rakhne se page refresh karne ya link share karne par bhi bilkul wahi jagah khulti hai. Asli router browser navigation events sunta hai, jabki hamara Node model sirf pure matching function chalata hai taaki CI use test kar sake. URL aur usse render hone wale component ko alag-alag samjho.</p>
 <p>Kabhi bhi URL ko <code>/</code> par chhod kar sirf local component state se screen ki jagah mat badlo. Agar address bar ko <code>delhi</code> ke baare mein pata nahi hoga, to page refresh karne par jagah gayab ho jayegi—hamesha URL ko hi open screen ka source of truth maano.</p>
-<h2 id="hi-1-path"><a href="#hi-1-path">1. Path</a></h2>
-<h3 id="hi-11-match"><a href="#hi-11-match">1.1 Match</a></h3>
+<h2 id="hi-1-path"><a href="#hi-1-path" tabindex="-1">1. Path</a></h2>
+<h3 id="hi-11-match"><a href="#hi-11-match" tabindex="-1">1.1 Match</a></h3>
 <p>Route match karne ke liye URL path ko split karo, khaali tukde hatao, aur screen ke naam ke saath nikli hui ID return karo. Google Maps <code>/place/delhi</code> ko <code>place:delhi</code> banata hai aur <code>/nope</code> ko <code>not-found</code>. <code>/place</code> ya <code>/place/</code> jaisa adhoora path bina ID ke koi valid place nahi ban sakta. Kyunki matcher pure hai, wahi URL hamesha bilkul wahi screen naam deta hai.</p>
 <p>Har anjaan URL par fallback karke <code>home</code> mat dikhao, warna user toote hue link aur asli home screen mein farq nahi kar payega. <code>not-found</code> return karo aur ek saaf missing-page message dikhao taaki Google Maps link mein typo hone par bhi chupchap default map na khul jaye.</p>
 <p>Yeh file ek concept model hai, asli React ya Next runtime nahi. URL path component chunta hai: home, place id, ya not-found. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.</p>
@@ -135,11 +145,11 @@ console.log(match(&quot;/nope&quot;));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>home
 place:delhi
 not-found</code></pre></figure>
-<h3 id="hi-12-param"><a href="#hi-12-param">1.2 Param</a></h3>
+<h3 id="hi-12-param"><a href="#hi-12-param" tabindex="-1">1.2 Param</a></h3>
 <p>Path param woh URL segment hai jo kisi ek resource ko identify karta hai, jaise <code>/place/delhi</code> mein <code>delhi</code>. Google Maps place screen ko kisi chhupe hue variable ki bajaye seedha URL ke <code>delhi</code> se fetch karta hai, isliye refresh aur link sharing dono sahi kaam karte hain. Dhyan rakho ki screen par dikhane se pehle URL-encoded segments ko decode karo taaki <code>%20</code> jaisa text seedha na dikhe.</p>
 <p>URL ko ignore karke pichhle click se set hue kisi global variable se place ID mat padho. Naye tab ya page reload mein koi purana global nahi hota—har render par ID ko seedha route match se padho.</p>
-<h2 id="hi-2-query"><a href="#hi-2-query">2. Query</a></h2>
-<h3 id="hi-21-q"><a href="#hi-21-q">2.1 q</a></h3>
+<h2 id="hi-2-query"><a href="#hi-2-query" tabindex="-1">2. Query</a></h2>
+<h3 id="hi-21-q"><a href="#hi-21-q" tabindex="-1">2.1 q</a></h3>
 <p>Query string optional filters rakhti hai jaise search text ke liye <code>q</code>; pehle use trim karo aur sirf spaces hone par empty maano. Google Maps <code>&quot;&quot;</code> ke liye <code>empty</code>, <code>?q=cafe</code> ke liye <code>query:cafe</code>, aur <code>&quot;?q=%20&quot;</code> ke liye <code>empty</code> print karta hai. Trimmed query khaali hone par kabhi search request mat bhejo, aur dhyan do ki <code>q</code> badalne par bhi path <code>/place/delhi</code> hi reh sakta hai.</p>
 <p>Bina trim kiye raw <code>q</code> value par search mat chalao. Bhale hi <code>URLSearchParams</code> <code>%20</code> ko space mein decode kar deta hai, phir bhi <code>.trim()</code> zaroori hai taaki sirf space wale Google Maps search box se faltu suggestion requests na jayein.</p>
 <p>Yeh file ek concept model hai, asli React ya Next runtime nahi. Search query trim ke baad empty ya query text hoti hai. Print ko screen ka stand-in samajh kar padho, kyunki CI mein framework nahi chalta.</p>
@@ -158,24 +168,24 @@ console.log(read(&quot;?q=%20&quot;));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>empty
 query:cafe
 empty</code></pre></figure>
-<h3 id="hi-22-filter-vs-id"><a href="#hi-22-filter-vs-id">2.2 Filter vs id</a></h3>
+<h3 id="hi-22-filter-vs-id"><a href="#hi-22-filter-vs-id" tabindex="-1">2.2 Filter vs id</a></h3>
 <p>Resource ki identity path mein hoti hai, jabki optional filters query string mein hote hain taaki zaroorat na hone par unhe hataya ja sake. Google Maps <code>/place/delhi?q=cafe</code> ko ek link mein share karta hai jo batata hai ki kaun si jagah kholni hai aur uske andar kya search karna hai. Agar kisi hisse ko hatane par bhi jagah khul jaye to woh filter hai, aur agar page toot jaye to woh identity hai.</p>
 <p>Code review mein dhyan rakho ki primary place ID sirf <code>?id=delhi</code> mein na rakhi ho. Query parameters aasani se mit ya chhoot sakte hain, jisse khaali search missing place jaisa dikhega—<code>delhi</code> ko path mein rakho taaki search text clear karne par bhi jagah khuli rahe.</p>
-<h2 id="hi-3-history"><a href="#hi-3-history">3. History</a></h2>
-<h3 id="hi-31-push-aur-replace"><a href="#hi-31-push-aur-replace">3.1 push aur replace</a></h3>
+<h2 id="hi-3-history"><a href="#hi-3-history" tabindex="-1">3. History</a></h2>
+<h3 id="hi-31-push-aur-replace"><a href="#hi-31-push-aur-replace" tabindex="-1">3.1 push aur replace</a></h3>
 <p><code>pushState</code> ek nayi history entry jodta hai taaki browser ka Back button pichhli screen par laut sake, jabki <code>replaceState</code> current entry ko overwrite karta hai. Google Maps home se <code>delhi</code> kholne par push karta hai taaki Back dabane par home wapas aaye. <code>popstate</code> par purani local state par bharosa karne ki bajaye naya URL padho aur route matcher dubara chalao.</p>
 <p>Search box ke har keystroke par nayi history entry push mat karo, warna Back dabane par search se bahar aane ki bajaye <code>cafe</code>, <code>caf</code>, <code>ca</code> par peeche jana padega. Jagah badalne par push karo, aur search query edits ke liye <code>replaceState</code> (ya debounced update) use karo.</p>
-<h3 id="hi-32-link"><a href="#hi-32-link">3.2 Link</a></h3>
+<h3 id="hi-32-link"><a href="#hi-32-link" tabindex="-1">3.2 Link</a></h3>
 <p>In-app client link click ko intercept karke full browser navigation rokta hai, history update karta hai, aur JavaScript se agli screen render karti hai—jisse Google Maps <code>/</code> se <code>/place/delhi</code> par bina app state khoye ja sakta hai. External links ko normal <code>&lt;a href&gt;</code> anchors hi rehne do taaki browser unhe bahar le ja sake.</p>
 <p>Doosri websites ke links samet har <code>&lt;a&gt;</code> click ko bina soche intercept mat karo, warna user aapke router ke andar hi phans jayega. Sirf unhi links ko intercept karo jo aapke app routes se match karein, aur external links ko browser ke hawale chhod do.</p>
-<h2 id="hi-4-render"><a href="#hi-4-render">4. Render</a></h2>
-<h3 id="hi-41-screen"><a href="#hi-41-screen">4.1 Screen</a></h3>
+<h2 id="hi-4-render"><a href="#hi-4-render" tabindex="-1">4. Render</a></h2>
+<h3 id="hi-41-screen"><a href="#hi-41-screen" tabindex="-1">4.1 Screen</a></h3>
 <p>Aapka render function route match ka result padhta hai aur seedha sahi component return karta hai—pichhle click se andaza nahi lagata. Google Maps place screen tabhi dikhata hai jab match <code>place:</code> se shuru ho aur usmein valid ID ho, jabki <code>not-found</code> par blank <code>div</code> ki bajaye ek saaf message dikhta hai.</p>
 <p>Match <code>not-found</code> hone par <code>undefined</code> ID ke saath place component render mat karo. Isse <code>undefined</code> ke liye fetch chal jayega aur aisa error dikhega jo network bug lage—place screen tabhi mount karo jab match mein valid ID ho.</p>
-<h3 id="hi-42-model"><a href="#hi-42-model">4.2 Model</a></h3>
+<h3 id="hi-42-model"><a href="#hi-42-model" tabindex="-1">4.2 Model</a></h3>
 <p>Yeh Node stand-in ek pure matching function hai jo <code>popstate</code> nahi sunta, jabki asli router browser history events sunta hai. <code>PlaceRoute.js</code> aur <code>SearchQuery.js</code> bina browser ke Google Maps routing cases dikhate hain, aur asli app mein aap bilkul yahi <code>match</code> logic live location aur <code>popstate</code> par chalate ho.</p>
 <p>In chhote teaching functions (<code>home</code>, <code>place:delhi</code>, <code>not-found</code>) ko Google Maps ki private routing table mat batao. Yeh bas ek minimal model hai jo dikhata hai ki URL paths aur query parameters screens se kaise map hote hain.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -187,9 +197,9 @@ empty</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The URL chooses the screen, so refresh keeps the place." aria-label="Play: The URL chooses the screen, so refresh keeps the place.">🔊</button><span class="speak__say">The URL chooses the screen, so refresh keeps the place.</span><span class="speak__gloss">Id path mein rehni chahiye.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Unknown paths are not-found, not home." aria-label="Play: Unknown paths are not-found, not home.">🔊</button><span class="speak__say">Unknown paths are not-found, not home.</span><span class="speak__gloss">Toota link home nahi hota.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The path is identity. The query is a filter." aria-label="Play: The path is identity. The query is a filter.">🔊</button><span class="speak__say">The path is identity. The query is a filter.</span><span class="speak__gloss">q khaali ho to search nahi chalani chahiye.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I push history for a new place, not for every keystroke." aria-label="Play: I push history for a new place, not for every keystroke.">🔊</button><span class="speak__say">I push history for a new place, not for every keystroke.</span><span class="speak__gloss">Back pichhli jagah kholta hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I preventDefault only for in-app links." aria-label="Play: I preventDefault only for in-app links.">🔊</button><span class="speak__say">I preventDefault only for in-app links.</span><span class="speak__gloss">Bahar ka link browser ke paas rehta hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I render the place component only when the match has an id." aria-label="Play: I render the place component only when the match has an id.">🔊</button><span class="speak__say">I render the place component only when the match has an id.</span><span class="speak__gloss">undefined id se fetch nahi karte.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Path.</strong> Path match woh idea hai jiska naam pehle lena chahiye. Path ko todo, khaali tukde chhodo, aur screen ka naam aur mili hui id return karo. Google Maps /place/delhi ko place:delhi banata hai aur /nope ko not-found chhodta hai. Khaali id, jaise /place ya /place/, ko place banne ka natak nahi karna chahiye. Function pure hai. Wahi URL hamesha wahi screen naam deta hai. Bolte waqt path ko screen ka naam se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>2. Query.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki A query kya hai. Query string optional filters rakhti hai. q search text hai. Use trim karo, aur blank ko empty maano. Google Maps empty, query:cafe, aur space ke liye empty print karta hai. Jab trimmed query khaali ho, search request mat chalao. Path /place/delhi reh sakta hai jab q badle. Woh alag sawal hain. Bolte waqt path ko query se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>3. History.</strong> History entries woh idea hai jiska naam pehle lena chahiye. pushState ek entry jodta hai jahan back button laut sake. replaceState current entry ko overwrite karta hai. Google Maps ko push karna chahiye jab aap home se delhi kholo, taaki back home laute. Agar back app se bahar nikal jaye, to aapne push nahi kiya aur browser ne poora load kiya. popstate pe naya URL padho aur phir match karo. Purani jagah sirf state mein mat rakho. Bolte waqt push ko replace se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>4. Render.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki Render from match kya hai. Render match result padhta hai aur ek component return karta hai. Woh pichhle click se guess nahi karta. Google Maps place screen tabhi dikhata hai jab result place: se shuru ho aur id ho. not-found asli screen hai jisme sentence ho, khaali div nahi. Place component phir us id ko fetch kar sakta hai, data chapter ki loading aur error states se. Bolte waqt match ko component se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>5. Edge.</strong> Har click pe poora document load karna client route nahi hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Client route kya hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Client route URL ko dekhta hai aur bina poora page reload kiye sahi component dikhata hai.</p>
 <ol><li>/ home print karta hai.</li><li>/place/delhi place:delhi print karta hai.</li><li>/nope not-found hai.</li></ol>
@@ -214,9 +224,9 @@ empty</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Trim ke baad khaali query empty hoti hai, aur cafe wala text query:cafe ban jaata hai.</p>
 <ol><li>Bina q ke empty hai.</li><li>cafe trim ke baad rehta hai.</li><li>Sirf space empty hai.</li></ol>
 <p><strong>Edges:</strong> Encoded space ko asal search mat banao.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Aaj ek chhoti file khud likho aur chalao. Ek match function likho jo /, /place/delhi, aur /nope ke liye home, place:delhi, aur not-found print kare. Output ko chapter ke sample se milao. Agar line alag aaye to pehle check dekho, phir value. Yeh Google Maps ka interview task nahi hai, sirf aapki practice hai, isliye koi private number guess mat karo.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>URL component se kaise judta hai?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Client route URL ko dekhta hai aur bina poora page reload kiye sahi component dikhata hai. / home print karta hai. Google Maps jaisa chhota scene yeh point pakad leta hai. /place/delhi place:delhi print karta hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Har click pe poora document load karna client route nahi hai. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. /nope not-found hai. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab place khule, URL mein id rakho.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>delhi path mein hai aur cafe query mein kyun?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Path param resource ki identity hai, jaise place id. Query filter hai, jaise search text. place:delhi identity hai. Google Maps jaisa chhota scene yeh point pakad leta hai. query:cafe filter hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
@@ -240,11 +250,11 @@ empty</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=react">react</a> <a class="tag" href="../../../search/?tag=routing">routing</a> <a class="tag" href="../../../search/?tag=url">url</a> <a class="tag" href="../../../search/?tag=history">history</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-the-path">1. The path</a><ol><li><a href="#en-11-match">1.1 Match</a></li><li><a href="#en-12-a-param">1.2 A param</a></li></ol></li><li><a href="#en-2-the-query">2. The query</a><ol><li><a href="#en-21-q">2.1 q</a></li><li><a href="#en-22-filter-versus-id">2.2 Filter versus id</a></li></ol></li><li><a href="#en-3-history">3. History</a><ol><li><a href="#en-31-push-and-replace">3.1 push and replace</a></li><li><a href="#en-32-a-link">3.2 A link</a></li></ol></li><li><a href="#en-4-render">4. Render</a><ol><li><a href="#en-41-the-screen">4.1 The screen</a></li><li><a href="#en-42-the-model">4.2 The model</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>A route is a rule that reads the URL and decides which component to display so the address bar always matches the screen. Google Maps prints <code>home</code> for <code>/</code>, <code>place:delhi</code> for <code>/place/delhi</code>, and <code>not-found</code> for <code>/nope</code>. Placing the ID in the URL path ensures that refreshing or sharing the page opens the exact same place. While a real router listens to browser navigation events, our Node model runs the pure matching function so CI can test it. Keep the URL distinct from the component it renders.</p>
 <p>Never change the screen's place using only local component state while leaving the URL stuck on <code>/</code>. If the address bar does not know about <code>delhi</code>, refreshing the page loses the place—treat the URL as the source of truth for which screen is open.</p>
-<h2 id="en-1-the-path"><a href="#en-1-the-path">1. The path</a></h2>
-<h3 id="en-11-match"><a href="#en-11-match">1.1 Match</a></h3>
+<h2 id="en-1-the-path"><a href="#en-1-the-path" tabindex="-1">1. The path</a></h2>
+<h3 id="en-11-match"><a href="#en-11-match" tabindex="-1">1.1 Match</a></h3>
 <p>To match a route, split the URL path, drop empty segments, and return the screen name along with any extracted ID. Google Maps turns <code>/place/delhi</code> into <code>place:delhi</code> and returns <code>not-found</code> for <code>/nope</code>. An incomplete path like <code>/place</code> or <code>/place/</code> has no ID and should not pretend to be a valid place. Because the matcher is pure, the same URL always yields the same screen name.</p>
 <p>Do not fall back to <code>home</code> for every unknown URL, or users cannot tell a broken link apart from the real home screen. Return <code>not-found</code> and render a clear missing-page message so a typo in a Google Maps link never silently shows the default map.</p>
 <p>This file is a concept model, not the real React or Next runtime. The URL path chooses a component: home, a place id, or not-found. Read the print as a stand-in for the screen, because CI does not start the framework.</p>
@@ -263,11 +273,11 @@ console.log(match(&quot;/nope&quot;));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>home
 place:delhi
 not-found</code></pre></figure>
-<h3 id="en-12-a-param"><a href="#en-12-a-param">1.2 A param</a></h3>
+<h3 id="en-12-a-param"><a href="#en-12-a-param" tabindex="-1">1.2 A param</a></h3>
 <p>A path param is a URL segment that identifies a specific resource, such as <code>delhi</code> in <code>/place/delhi</code>. Google Maps fetches the place screen using <code>delhi</code> directly from the URL rather than a hidden variable, which is why both refresh and link-sharing work. Remember to decode URL-encoded segments before displaying them so <code>%20</code> does not appear literally on screen.</p>
 <p>Never read the place ID from a global variable set by the previous click while ignoring the URL. A fresh tab or page reload has no leftover global—read the ID from the route match on every render.</p>
-<h2 id="en-2-the-query"><a href="#en-2-the-query">2. The query</a></h2>
-<h3 id="en-21-q"><a href="#en-21-q">2.1 q</a></h3>
+<h2 id="en-2-the-query"><a href="#en-2-the-query" tabindex="-1">2. The query</a></h2>
+<h3 id="en-21-q"><a href="#en-21-q" tabindex="-1">2.1 q</a></h3>
 <p>A query string holds optional filters such as <code>q</code> for search text; trim it first and treat a blank result as empty. Google Maps prints <code>empty</code>, <code>query:cafe</code>, and <code>empty</code> for <code>&quot;%20&quot;</code> (a single space). Never fire a search request when the trimmed query is empty, and notice that the path can stay <code>/place/delhi</code> while <code>q</code> changes.</p>
 <p>Do not search using raw <code>q</code> values without trimming. Even though <code>URLSearchParams</code> decodes <code>%20</code> into a space, you still need <code>.trim()</code> so a space-only Google Maps search box does not fire unnecessary suggestion requests.</p>
 <p>This file is a concept model, not the real React or Next runtime. A search query is empty or query text after trim. Read the print as a stand-in for the screen, because CI does not start the framework.</p>
@@ -286,24 +296,24 @@ console.log(read(&quot;?q=%20&quot;));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>empty
 query:cafe
 empty</code></pre></figure>
-<h3 id="en-22-filter-versus-id"><a href="#en-22-filter-versus-id">2.2 Filter versus id</a></h3>
+<h3 id="en-22-filter-versus-id"><a href="#en-22-filter-versus-id" tabindex="-1">2.2 Filter versus id</a></h3>
 <p>Resource identity belongs in the path, while optional filters belong in the query string so they can be omitted cleanly. Google Maps shares <code>/place/delhi?q=cafe</code> as a single link encoding both which place to open and what to search inside it. If removing a part leaves the place intact, it is a filter; if removing it breaks the page, it is identity.</p>
 <p>In code reviews, watch out for placing the primary place ID only in <code>?id=delhi</code>. Query parameters are easy to clear or drop, making an empty search look like a missing place—keep <code>delhi</code> in the path so clearing the search text still keeps the place open.</p>
-<h2 id="en-3-history"><a href="#en-3-history">3. History</a></h2>
-<h3 id="en-31-push-and-replace"><a href="#en-31-push-and-replace">3.1 push and replace</a></h3>
+<h2 id="en-3-history"><a href="#en-3-history" tabindex="-1">3. History</a></h2>
+<h3 id="en-31-push-and-replace"><a href="#en-31-push-and-replace" tabindex="-1">3.1 push and replace</a></h3>
 <p><code>pushState</code> adds a new history entry so the browser's Back button can return to the previous screen, whereas <code>replaceState</code> overwrites the current entry. Google Maps pushes a new entry when navigating from home to <code>delhi</code> so Back returns home. On <code>popstate</code>, read the updated URL and re-run your route matcher rather than relying on stale local state.</p>
 <p>Do not push a new history entry on every single keystroke in a search box, or hitting Back will step backward through <code>cafe</code>, <code>caf</code>, and <code>ca</code> instead of leaving the search. Push when the place changes, and use <code>replaceState</code> (or a debounced update) for search query edits.</p>
-<h3 id="en-32-a-link"><a href="#en-32-a-link">3.2 A link</a></h3>
+<h3 id="en-32-a-link"><a href="#en-32-a-link" tabindex="-1">3.2 A link</a></h3>
 <p>An in-app client link intercepts the click, prevents full browser navigation, updates history, and lets your JavaScript render the next screen—letting Google Maps move from <code>/</code> to <code>/place/delhi</code> without losing app state. External links, on the other hand, should remain normal <code>&lt;a href&gt;</code> anchors so the browser navigates away normally.</p>
 <p>Never intercept every <code>&lt;a&gt;</code> click indiscriminately, including links to external websites, or users will be trapped inside your router. Intercept only links that match your own app routes and let external links navigate through the browser as usual.</p>
-<h2 id="en-4-render"><a href="#en-4-render">4. Render</a></h2>
-<h3 id="en-41-the-screen"><a href="#en-41-the-screen">4.1 The screen</a></h3>
+<h2 id="en-4-render"><a href="#en-4-render" tabindex="-1">4. Render</a></h2>
+<h3 id="en-41-the-screen"><a href="#en-41-the-screen" tabindex="-1">4.1 The screen</a></h3>
 <p>Your render function reads the route match result and returns the corresponding component directly—never guessing from a previous click. Google Maps renders the place screen only when the match starts with <code>place:</code> and carries a valid ID, while <code>not-found</code> renders a clear message rather than a blank <code>div</code>.</p>
 <p>Do not render the place component when the match is <code>not-found</code> with an <code>undefined</code> ID. Doing so fires a fetch for <code>undefined</code> and displays an error that looks like a network bug—only mount the place screen when the match includes a valid ID.</p>
-<h3 id="en-42-the-model"><a href="#en-42-the-model">4.2 The model</a></h3>
+<h3 id="en-42-the-model"><a href="#en-42-the-model" tabindex="-1">4.2 The model</a></h3>
 <p>The Node stand-in is a pure matching function that does not listen to <code>popstate</code>, whereas a real router subscribes to browser history events. <code>PlaceRoute.js</code> and <code>SearchQuery.js</code> demonstrate Google Maps routing cases without a browser, and in a real app you call the exact same <code>match</code> logic on the live location and <code>popstate</code>.</p>
 <p>Do not describe these tiny teaching functions (<code>home</code>, <code>place:delhi</code>, <code>not-found</code>) as Google Maps' private routing table. They are simply a minimal model showing how URL paths and query parameters map to screens.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -315,9 +325,9 @@ empty</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The URL chooses the screen, so refresh keeps the place." aria-label="Play: The URL chooses the screen, so refresh keeps the place.">🔊</button><span class="speak__say">The URL chooses the screen, so refresh keeps the place.</span><span class="speak__gloss">The id should stay in the path.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Unknown paths are not-found, not home." aria-label="Play: Unknown paths are not-found, not home.">🔊</button><span class="speak__say">Unknown paths are not-found, not home.</span><span class="speak__gloss">A broken link is not home.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The path is identity. The query is a filter." aria-label="Play: The path is identity. The query is a filter.">🔊</button><span class="speak__say">The path is identity. The query is a filter.</span><span class="speak__gloss">Do not search when q is blank.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I push history for a new place, not for every keystroke." aria-label="Play: I push history for a new place, not for every keystroke.">🔊</button><span class="speak__say">I push history for a new place, not for every keystroke.</span><span class="speak__gloss">Back opens the previous place.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I preventDefault only for in-app links." aria-label="Play: I preventDefault only for in-app links.">🔊</button><span class="speak__say">I preventDefault only for in-app links.</span><span class="speak__gloss">An external link stays with the browser.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I render the place component only when the match has an id." aria-label="Play: I render the place component only when the match has an id.">🔊</button><span class="speak__say">I render the place component only when the match has an id.</span><span class="speak__gloss">Do not fetch an undefined id.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. The path.</strong> Path match is the idea to name first. Split the path, ignore empty pieces, and return a name for the screen plus any id you found. Google Maps turns /place/delhi into place:delhi and leaves /nope as not-found. An empty id, such as /place or /place/, should not pretend to be a place. The function is pure. The same URL always returns the same screen name. When you speak, keep the path separate from the screen name.</li><li><strong>2. The query.</strong> One case you can retell is enough to show that you understand A query. A query string holds optional filters. q is the search text. Trim it, and treat blank as empty. Google Maps prints empty, query:cafe, and empty for a space. Do not fire a search request when the trimmed query is empty. The path can stay /place/delhi while q changes. They answer different questions. When you speak, keep the path separate from the query.</li><li><strong>3. History.</strong> History entries is the idea to name first. pushState adds an entry the back button can return to. replaceState overwrites the current entry. Google Maps should push when you open delhi from home, so back returns home. If back leaves the app, you never pushed and the browser did a full load. On popstate, read the new URL and match again. Do not keep the old place in state alone. When you speak, keep push separate from replace.</li><li><strong>4. Render.</strong> One case you can retell is enough to show that you understand Render from match. The render reads the match result and returns one component. It does not guess from a previous click. Google Maps shows the place screen only when the result starts with place: and has an id. not-found is a real screen with a sentence, not a blank div. The place component can then fetch that id, using the loading and error states from the data chapter. When you speak, keep the match separate from the component.</li><li><strong>5. Edge.</strong> Loading the whole document on every click is not a client route.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>What is a client route?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A client route reads the URL and shows the matching component without a full page reload.</p>
 <ol><li>/ prints home.</li><li>/place/delhi prints place:delhi.</li><li>/nope is not-found.</li></ol>
@@ -342,9 +352,9 @@ empty</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A query that is empty after trim is empty, and the cafe text becomes query:cafe.</p>
 <ol><li>With no q, the result is empty.</li><li>cafe remains after trim.</li><li>A space alone is empty.</li></ol>
 <p><strong>Edges:</strong> Do not turn an encoded space into a real search.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>Write one small file yourself today and run it. Write a match function that prints home, place:delhi, and not-found for /, /place/delhi, and /nope. Match your output with the sample in this chapter. If a line differs, look at the check first and the value second. This is not an interview task from Google Maps. It is your practice, so do not invent a private number.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>How does the URL connect to a component?</summary><div class="qa__a prose"><p>The direct answer is this. A client route reads the URL and shows the matching component without a full page reload. / prints home. A small Google Maps scene makes the point concrete. /place/delhi prints place:delhi. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. Loading the whole document on every click is not a client route. It matters because a later review gets stuck on this part. /nope is not-found. If that part is missing, the happy path still sounds fine and the review fails later. When a place opens, keep the id in the URL.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why is delhi in the path and cafe in the query?</summary><div class="qa__a prose"><p>The direct answer is this. A path param is the identity of a resource, such as a place id. A query is a filter, such as search text. place:delhi is identity. A small Google Maps scene makes the point concrete. query:cafe is a filter. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
@@ -375,6 +385,6 @@ empty</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

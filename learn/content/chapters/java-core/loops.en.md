@@ -156,7 +156,7 @@ For `row = 1`, the inner loop runs `seat = 1, 2, 3`, then `println()` moves to a
 
 ### Try it yourself
 
-If a `while (cups <= 3)` loop prints `cups` and never updates `cups`, what happens?
+Starting with `cups = 1`, if a `while (cups <= 3)` loop prints `cups` and never updates `cups`, what happens?
 
 :::answer
 It runs forever (an infinite loop) printing `1` until you kill the process, because `cups <= 3` never becomes `false`.
@@ -211,7 +211,7 @@ Does the for update run if the condition is false initially?
 No. The condition is checked before the first pass; if it is `false`, neither the body nor the update executes.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Use a `for` loop when the iteration count or index bounds are clear, and a `while` loop when stopping depends on a changing condition."
 - "`break` exits the innermost enclosing loop immediately, whereas `continue` skips the rest of the current iteration and advances to the next."

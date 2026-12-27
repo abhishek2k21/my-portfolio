@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Store kaise chunen — NoSQL, Redis &amp; Kafka" data-title-en="How to choose a store — NoSQL, Redis &amp; Kafka" data-desc-hi="Sawaal pehle aata hai. Balance table hai, menu document hai, session key hai, aur events log hain." data-desc-en="The question comes first. A balance is a table, a menu is a document, a session is a key, and events are a log." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Store kaise chunen — NoSQL, Redis &amp; Kafka" data-title-en="How to choose a store — NoSQL, Redis &amp; Kafka" data-desc-hi="Sawaal pehle aata hai. Balance table hai, menu document hai, session key hai, aur events log hain." data-desc-en="The question comes first. A balance is a table, a menu is a document, a session is a key, and events are a log." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Store kaise chunen — NoSQL, Redis &amp; Kafka</title>
   <meta name="description" content="Sawaal pehle aata hai. Balance table hai, menu document hai, session key hai, aur events log hain.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/choosing-a-store/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Store kaise chunen — NoSQL, Redis &amp; Kafka">
   <meta property="og:description" content="Sawaal pehle aata hai. Balance table hai, menu document hai, session key hai, aur events log hain.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/choosing-a-store/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Store kaise chunen — NoSQL, Redis &amp; Kafka">
   <meta name="twitter:description" content="Sawaal pehle aata hai. Balance table hai, menu document hai, session key hai, aur events log hain.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Store kaise chunen — NoSQL, Redis & Kafka","description":"Sawaal pehle aata hai. Balance table hai, menu document hai, session key hai, aur events log hain.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/choosing-a-store/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a><ol class="chapter-nav"><li><a href="../../../course/nosql-kafka/nosql-kinds/" data-chapter-link="nosql-kafka/nosql-kinds"><span class="num">01</span><span class="nav-title"><span class="lang-hi">NoSQL ke chaar roop</span><span class="lang-en">Four shapes of NoSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-documents/" data-chapter-link="nosql-kafka/mongodb-documents"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Document aur embed</span><span class="lang-en">Document and embed</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-queries/" data-chapter-link="nosql-kafka/mongodb-queries"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filter aur projection</span><span class="lang-en">Filter and projection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-types/" data-chapter-link="nosql-kafka/redis-types"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Redis ke types</span><span class="lang-en">Redis types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-patterns/" data-chapter-link="nosql-kafka/redis-patterns"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Cache, lock, aur rate</span><span class="lang-en">Cache, lock, and rate</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-topics/" data-chapter-link="nosql-kafka/kafka-topics"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Topic ek log hai</span><span class="lang-en">A topic is a log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-partitions/" data-chapter-link="nosql-kafka/kafka-partitions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Partition aur offset</span><span class="lang-en">Partition and offset</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-consumer-groups/" data-chapter-link="nosql-kafka/kafka-consumer-groups"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Consumer group</span><span class="lang-en">Consumer group</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-delivery/" data-chapter-link="nosql-kafka/kafka-delivery"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Delivery teen tarah</span><span class="lang-en">Three kinds of delivery</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/choosing-a-store/" aria-current="page" data-chapter-link="nosql-kafka/choosing-a-store"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Store kaise chunen</span><span class="lang-en">How to choose a store</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/cassandra/" data-chapter-link="nosql-kafka/cassandra"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Cassandra</span><span class="lang-en">Cassandra</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/rabbitmq/" data-chapter-link="nosql-kafka/rabbitmq"><span class="num">12</span><span class="nav-title"><span class="lang-hi">RabbitMQ</span><span class="lang-en">RabbitMQ</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/activemq/" data-chapter-link="nosql-kafka/activemq"><span class="num">13</span><span class="nav-title"><span class="lang-hi">ActiveMQ</span><span class="lang-en">ActiveMQ</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="nosql-kafka/choosing-a-store">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Store kaise chunen</span><span class="lang-en">How to choose a store</span></h1>
       <div class="lang-hi">
@@ -110,25 +120,25 @@
         <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=nosql">nosql</a> <a class="tag" href="../../../search/?tag=choice">choice</a> <a class="tag" href="../../../search/?tag=store">store</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-char-sawaal">Char sawaal</a></li><li><a href="#hi-ek-id-ek-source">Ek id, ek source</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-char-sawaal">Char sawaal</a></li><li><a href="#hi-ek-id-ek-source">Ek id, ek source</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Ek hi order mein balance, menu, session, aur events chaaron cheezein aati hain. Agar aap chaaron ko ek hi database mein daal denge, to ya to joins slow ho jayenge ya events ko dubara padhna toot jayega. Alag-alag sawalon ke liye alag data shapes chahiye hoti hain. Interviewer chaar facts sun kar chaar stores nahi maangta, woh yeh dekhta hai ki kaun sa fact kis command se seedha nikalta hai. Asli kaam mein bill table se aata hai, screen ka data document se, login session key se, aur <code>paid</code> event log se.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Store chunne ka sahi tareeka hai ki roz chalne wale sawal ki command pehle likhein aur product ka naam baad mein sochein. Data modeling mein balance update ek row hai, menu ek JSON document hai, session ek key hai, aur events ek append-only log hain. Ek hi ID jaise <code>o1</code> alag-alag shapes mein ho sakti hai, par har fact ka source of truth ek hi hona chahiye.</p>
 <p>Chhote example se samjhein: <code>SELECT balance FROM accounts WHERE id = 7</code> bill nikalta hai, <code>findOne</code> menu laata hai, <code>GET session:s1</code> login check karta hai, aur consumer <code>paid</code> event padhta hai.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-char-sawaal"><a href="#hi-char-sawaal">Char sawaal</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-char-sawaal"><a href="#hi-char-sawaal" tabindex="-1">Char sawaal</a></h3>
 <p>Balance kabhi galat nahi hona chahiye—agar do updates mein se ek kho gaya to paise ka hisaab bigad jayega, isliye table aur transaction hi ise bachate hain. Redis key yahan risky hai kyunki eviction use mita sakti hai, aur document par shared balance mein bhi lost update ka khatra rehta hai, isliye balance relational table mein hi rehta hai.</p>
 <p>Menu ko ek screen par naam aur prices ek saath chahiye hote hain, jo <code>findOne</code> ek document mein de deta hai, jabki table mein wahi menu kai joins bana sakta hai. Document tab fit baithta hai jab menu chhota ho aur usi restaurant ka ho; agar city jaisa data shared ho to use ID se reference karein, jaisa pichhle chapter mein dekha tha.</p>
 <p>Session ek key se ek user ID maangta hai, jiske liye <code>GET session:s1</code> bilkul seedha hai. Ise table mein rakhenge to har request par ek chhoti-umr wali row query karni padegi, jabki Redis key par <code>EX</code> laga dene se session khud expire ho jaata hai.</p>
 <p>Events ko aksar ek se zyada consumers ko padhna hota hai—billing aur analytics dono <code>paid</code> chahte hain. <code>LPOP</code> message ek ko dekar mita deta hai, jabki topic padhne ke baad bhi message ko rakhta hai, isliye events log mein rehte hain.</p>
-<h3 id="hi-ek-id-ek-source"><a href="#hi-ek-id-ek-source">Ek id, ek source</a></h3>
+<h3 id="hi-ek-id-ek-source"><a href="#hi-ek-id-ek-source" tabindex="-1">Ek id, ek source</a></h3>
 <p><code>o1</code> ka balance table mein ho sakta hai aur menu document mein, par bill dono jagah se mat padhein. Menu ki price sirf screen par dikhane ke liye hai; pakka balance table mein hi rehta hai. Do sources banane se do alag sach ban jaate hain—cache sirf ek copy ho sakti hai, source nahi, aur log events ka record hai, balance rakhne ki jagah nahi.</p>
 <p>Jab bhi koi naya feature aaye, pehle apna sawal likhein: &quot;Kya ise ek se zyada consumers dubara padhenge?&quot; matlab log; &quot;Kya yeh ek key lookup hai?&quot; matlab Redis; &quot;Kya yeh ek screen ka record hai?&quot; matlab document; aur &quot;Kya galat update se bada nuksan hoga?&quot; matlab table.</p>
-<table><thead><tr><th></th><th>Table</th><th>Document</th><th>Key</th><th>Log</th></tr></thead><tbody><tr><td>Kya hai</td><td>Row aur transaction</td><td>JSON record</td><td>Ek key, ek value</td><td>Append-only events</td></tr><tr><td>Syntax</td><td><code>SELECT</code></td><td><code>findOne</code></td><td><code>GET</code></td><td>consumer</td></tr><tr><td>Kab use karo</td><td>Balance</td><td>Menu</td><td>Session</td><td><code>paid</code> dubara</td></tr><tr><td>Speed ya memory</td><td>Update pakka</td><td>Ek read</td><td>Seedha</td><td>Do readers</td></tr><tr><td>Common pitfall</td><td>Menu ke liye paanch joins</td><td>Balance copy</td><td>City search</td><td>Log ko queue samajhna</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Table</th><th scope="col">Document</th><th scope="col">Key</th><th scope="col">Log</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Row aur transaction</td><td>JSON record</td><td>Ek key, ek value</td><td>Append-only events</td></tr><tr><th scope="row">Syntax</th><td><code>SELECT</code></td><td><code>findOne</code></td><td><code>GET</code></td><td>consumer</td></tr><tr><th scope="row">Kab use karo</th><td>Balance</td><td>Menu</td><td>Session</td><td><code>paid</code> dubara</td></tr><tr><th scope="row">Speed ya memory</th><td>Update pakka</td><td>Ek read</td><td>Seedha</td><td>Do readers</td></tr><tr><th scope="row">Common pitfall</th><td>Menu ke liye paanch joins</td><td>Balance copy</td><td>City search</td><td>Log ko queue samajhna</td></tr></tbody></table></div>
 <p>Kaun sa chunein? Har fact ka sawal alag likhein—ek hi database mein chaaron rakhne ki koi majboori nahi hai.</p>
 <p>Ek chhote app mein aksar do stores kaafi hote hain: ek relational table aur Redis. Document store ya log tabhi jodein jab menu bada ho jaaye ya do consumers ko wahi events chahiye hon; day one par chaar products kholne se har store ka backup, password, aur on-call badhta hai. Agar <code>SELECT</code> aur <code>GET</code> se kaam chal raha hai to wahin ruk jaayein. Cassandra tab aata hai jab ek key ke neeche bahut saari ordered rows hon aur joins ki zaroorat na ho (jise agle chapter mein padhenge), aur graph tab jab roz ka sawal ho ki kaun kis se juda hai—menu aur balance us sawal mein nahi aate. Jab team naya store maange to unse pehle uski command likhwa kar dekhein; agar command na bane to naye store ki zaroorat nahi hai. Interview mein bhi bina sawal likhe Redis ya Kafka bolna adhoora jawab hai—pehle yeh bataein ki fact kaise padhenge, uske baad command aur store ka naam lein.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Chaar commands, chaar sawaal. Pehle socho kaun si command balance hai.</p>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE accounts (id INTEGER PRIMARY KEY, balance INTEGER NOT NULL);
 INSERT INTO accounts (id, balance) VALUES (7, 40);
@@ -144,17 +154,17 @@ paid</code></pre></figure>
 <p><code>SELECT</code> balance 40 deta hai. <code>findOne</code> menu laata hai. <code>GET</code> session ki user id deta hai. Consumer <code>created</code> phir <code>paid</code> dikhata hai, aur message nahi mitaata. Bill <code>SELECT</code> se aata hai, menu document se nahi.</p>
 <p>Khud try karo. Session Redis mein hai aur balance bhi Redis mein rakh do. Kya galat ho sakta hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Eviction ya EX session ki tarah balance ki key mita sakta hai. Paise gayab ho jaate hain. Session ka loss dubara login se theek hota hai. Balance ka loss theek nahi hota. Balance table mein rakho.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Chaaron facts ko ek product mein daal dena.</li><li>Menu document se bill padhna jab balance table mein hai.</li><li>Session ko table ki row bana dena.</li><li>Events ko <code>LPOP</code> se padhna jab do consumers hain.</li><li>Cache ki copy ko source keh dena.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Sawaal.</strong> Pehle command likho, phir product ka naam.</li><li><strong>Balance.</strong> <code>SELECT</code> table se aata hai, kyunki update galat nahi ho sakta.</li><li><strong>Menu.</strong> <code>findOne</code> ek document laata hai.</li><li><strong>Session.</strong> <code>GET session:s1</code> user id deta hai aur <code>EX</code> use mita sakta hai.</li><li><strong>Events.</strong> Consumer <code>paid</code> padhta hai aur message rakhta hai.</li></ul>
 <p>Agla chapter Cassandra hai, jahan partition key node chunti hai aur clustering rows ko order karti hai.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Balance aur session alag stores mein kyun hain?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Balance galat nahi ho sakta, isliye SELECT wali table use karti hai. Session ek key hai aur thodi der mein mar sakta hai, isliye GET aur EX theek hain. Redis eviction balance ke liye loss hai. Session ke liye dubara login kaafi hai.</p></div></details>
 <ol start="2"><li><code>o1</code> document aur table dono mein ho to bill kahan se padhoge?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Table se. Document menu dikhane ke liye hai. Balance ki source table hai. Document se bill padhoge to purani price dikh sakti hai. Ek fact ki ek source rakho.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Store chunne ka pehla kadam kya hai?</summary><div class="qa__a prose"><p>Roz wala sawaal likho aur uski command likho. Balance SELECT hai. Menu findOne hai. Session GET hai. Events consumer hain. Product ka naam command ke baad aata hai. Ek database charon sawaal ki majboori nahi hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Balance Redis mein kyun nahi?</summary><div class="qa__a prose"><p>Redis key eviction ya EX se mit sakti hai. Session ke liye yeh theek hai, kyunki user dubara login karta hai. Balance ke liye yeh paise gayab kar deta hai. Table transaction do updates ko ek saath rakhti hai. Shared balance document par bhi lost update ka risk hai.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Events list mein kyun nahi?</summary><div class="qa__a prose"><p>LPOP item mita deta hai. Billing aur analytics dono ko paid chahiye. Topic consumer message rakhta hai aur doosra group dubara padhta hai. Queue ek worker ke liye hai. Do readers ke liye log hai.</p></div></details>
@@ -170,24 +180,24 @@ paid</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=nosql">nosql</a> <a class="tag" href="../../../search/?tag=choice">choice</a> <a class="tag" href="../../../search/?tag=store">store</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-four-questions">Four questions</a></li><li><a href="#en-one-id-one-source">One id, one source</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>A single order touches a balance, a menu, a session, and events. Forcing all four into one database means either complex joins slow you down or replaying events breaks. Different access patterns need different shapes. An interviewer does not ask for four stores just because you memorized four names—they ask which fact maps cleanly to which command. In production, the bill comes from a table, the screen from a document, login from a key, and the <code>paid</code> event from a log.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>Choosing a store means writing the command for your daily question first, and picking the product name second. In data modeling, a balance update belongs in a row, a menu in a JSON document, a session in a key, and events in an append-only log. Even if one ID like <code>o1</code> appears across several shapes, there should be only one source of truth for each fact.</p>
 <p>For example, <code>SELECT balance FROM accounts WHERE id = 7</code> fetches the bill, <code>findOne</code> loads the menu, <code>GET session:s1</code> checks login, and a consumer reads <code>paid</code>.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-four-questions"><a href="#en-four-questions">Four questions</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-four-questions"><a href="#en-four-questions" tabindex="-1">Four questions</a></h3>
 <p>A balance must never be wrong—if two concurrent updates overwrite each other, the money is off. A relational table with transactions protects that invariant. Keeping a balance in a Redis key is risky because eviction can drop it, and a shared balance inside a document risks lost updates, so the balance stays in a relational table.</p>
 <p>A menu needs its item names and prices together on one screen, which <code>findOne</code> returns in a single document read instead of scattering across multiple table joins. A document fits well when the menu is compact and belongs to that restaurant; if data like a city is shared across records, reference it by ID as covered in the earlier chapter.</p>
 <p>A session only needs a user ID for a given key, making <code>GET session:s1</code> direct. Storing short-lived sessions in a table forces every request to query a row, whereas setting <code>EX</code> on a Redis key lets the session expire automatically.</p>
 <p>Events often need to be read by more than one consumer—both billing and analytics want <code>paid</code>. <code>LPOP</code> hands a message to one reader and deletes it, whereas a topic keeps the message after reading, so events belong in a log.</p>
-<h3 id="en-one-id-one-source"><a href="#en-one-id-one-source">One id, one source</a></h3>
+<h3 id="en-one-id-one-source"><a href="#en-one-id-one-source" tabindex="-1">One id, one source</a></h3>
 <p><code>o1</code> can have a balance in a table and a menu in a document, but you must never read the bill from both. The menu price is for display; the authoritative balance lives in the table. Having two sources creates two conflicting truths—a cache can hold a copy, never the source of truth, and a log records events rather than storing current balances.</p>
 <p>Whenever a new feature arrives, write the question first: &quot;Will multiple consumers read this again?&quot; means a log; &quot;Is this a single-key lookup?&quot; points to Redis; &quot;Is this one screen's self-contained record?&quot; fits a document; and &quot;Would a lost update cause real damage?&quot; calls for a table.</p>
-<table><thead><tr><th></th><th>Table</th><th>Document</th><th>Key</th><th>Log</th></tr></thead><tbody><tr><td>What it is</td><td>A row and a transaction</td><td>A JSON record</td><td>One key, one value</td><td>Append-only events</td></tr><tr><td>Syntax</td><td><code>SELECT</code></td><td><code>findOne</code></td><td><code>GET</code></td><td>a consumer</td></tr><tr><td>When to use</td><td>A balance</td><td>A menu</td><td>A session</td><td><code>paid</code>, read again</td></tr><tr><td>Speed or memory</td><td>The update stays right</td><td>One read</td><td>Direct</td><td>Two readers</td></tr><tr><td>Common pitfall</td><td>Five joins for a menu</td><td>Copying the balance</td><td>A city search</td><td>Treating the log as a queue</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Table</th><th scope="col">Document</th><th scope="col">Key</th><th scope="col">Log</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>A row and a transaction</td><td>A JSON record</td><td>One key, one value</td><td>Append-only events</td></tr><tr><th scope="row">Syntax</th><td><code>SELECT</code></td><td><code>findOne</code></td><td><code>GET</code></td><td>a consumer</td></tr><tr><th scope="row">When to use</th><td>A balance</td><td>A menu</td><td>A session</td><td><code>paid</code>, read again</td></tr><tr><th scope="row">Speed or memory</th><td>The update stays right</td><td>One read</td><td>Direct</td><td>Two readers</td></tr><tr><th scope="row">Common pitfall</th><td>Five joins for a menu</td><td>Copying the balance</td><td>A city search</td><td>Treating the log as a queue</td></tr></tbody></table></div>
 <p>Which one should you pick? Write a separate question for each fact—there is no rule that one database must hold all four.</p>
 <p>A small app often needs just two stores: a relational table and Redis. Add a document store or a log only when menus grow complex or multiple consumers need the same events, rather than spinning up four products on day one. Every extra store adds backups, credentials, and on-call overhead. If <code>SELECT</code> and <code>GET</code> cover your needs, stop there. Cassandra enters the picture when many ordered rows sit under one key without joins (covered in the next chapter), and a graph database fits when your daily query is who connects to whom—neither of which applies to a simple menu and balance.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>Four commands, four questions. Guess which command is the balance.</p>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE accounts (id INTEGER PRIMARY KEY, balance INTEGER NOT NULL);
 INSERT INTO accounts (id, balance) VALUES (7, 40);
@@ -203,17 +213,17 @@ paid</code></pre></figure>
 <p><code>SELECT</code> returns balance 40. <code>findOne</code> returns the menu. <code>GET</code> returns the user id of the session. The consumer shows <code>created</code> then <code>paid</code>, and does not delete the message. The bill comes from <code>SELECT</code>, not from the menu document.</p>
 <p>Try it yourself. The session is in Redis and you also put the balance in Redis. What can go wrong?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Eviction, or EX, can delete the balance key the way it deletes a session. The money disappears. Losing a session is fixed by logging in again. Losing a balance is not. Keep the balance in a table.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Putting all four facts in one product.</li><li>Reading the bill from the menu document when the balance is in the table.</li><li>Making a session a table row.</li><li>Reading events with <code>LPOP</code> when there are two consumers.</li><li>Calling a cache copy the source.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Question.</strong> Write the command first, then the product name.</li><li><strong>Balance.</strong> <code>SELECT</code> comes from a table, because the update must not be wrong.</li><li><strong>Menu.</strong> <code>findOne</code> returns one document.</li><li><strong>Session.</strong> <code>GET session:s1</code> returns a user id, and <code>EX</code> can delete it.</li><li><strong>Events.</strong> The consumer reads <code>paid</code> and keeps the message.</li></ul>
 <p>The next chapter is Cassandra, where the partition key chooses the node and clustering orders the rows.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why are the balance and the session in different stores?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A balance must not be wrong, so it uses the table behind SELECT. A session is one key and can die soon, so GET and EX fit. Redis eviction is loss for a balance. For a session, logging in again is enough.</p></div></details>
 <ol start="2"><li>If <code>o1</code> is in both a document and a table, where do you read the bill?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>From the table. The document is for showing the menu. The source of the balance is the table. Read the bill from the document and you can show an old price. Keep one source for one fact.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What is the first step in choosing a store?</summary><div class="qa__a prose"><p>Write the daily question and its command. A balance is SELECT. A menu is findOne. A session is GET. Events are a consumer. The product name comes after the command. One database is not required for all four questions.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why not put the balance in Redis?</summary><div class="qa__a prose"><p>A Redis key can disappear through eviction or EX. That is fine for a session, because the user logs in again. For a balance it deletes money. A table transaction keeps two updates together. A shared balance on a document also risks a lost update.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Why not put events in a list?</summary><div class="qa__a prose"><p>LPOP deletes the item. Billing and analytics both need paid. A topic consumer keeps the message and a second group reads it again. A queue is for one worker. A log is for two readers.</p></div></details>
@@ -245,6 +255,6 @@ paid</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

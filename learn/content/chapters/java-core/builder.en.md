@@ -252,7 +252,7 @@ When is a plain constructor better than a builder?
 When a class has only 2–3 required arguments with distinct types, a plain constructor is simpler and avoids extra boilerplate.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "The Builder pattern replaces error-prone telescoping constructors when an object has several optional or same-typed configuration fields."
 - "Always validate required fields and cross-field invariants inside `build()` so an incomplete builder throws immediately rather than producing corrupt state."

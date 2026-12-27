@@ -40,7 +40,7 @@ Default `new StringBuilder()` `16` slots ke saath banta hai. Agar aap initial te
 | Overhead | Har join par naya object | Fast in-place edits | Har call par lock overhead |
 | Common pitfall | Loop mein `+` use karna | `.toString()` bhoolna | Single thread par aadat se lena |
 
-Simple rule yeh hai: jab text fixed ho to `String` rakho, loops ya multiple steps mein text jodna ho to default `StringBuilder` chuno, aur `StringBuffer` sirf tab use karo jab multiple threads ek saath ek hi buffer ko mutate kar rahe hon.
+Simple rule yeh hai: jab text fixed ho to `String` rakho, loops ya multiple steps mein text jodna ho to default `StringBuilder` chuno, aur `StringBuffer` sirf tab use karo jab multiple threads ek saath ek hi buffer ko mutate kar rahe hon. Yeh bhi yaad rakho ki `StringBuilder` ne `Object.equals()` override nahi kiya hai—isliye `sb1.equals(sb2)` text nahi balki object identity (`==`) check karta hai; text compare karne ke liye `.toString().equals(...)` lagao.
 
 ## Example
 
@@ -182,6 +182,7 @@ Dono lines `idli vada` print karengi. `toString()` current `length()` characters
 - Loop ke andar `StringBuilder` ke bajaye `+` se `String` jodna, jisse O(n²) temporary allocations bante hain.
 - `length()` (abhi stored characters) aur `capacity()` (total allocated buffer room) ko ek samajhna.
 - `delete(start, end)` mein `end` ko inclusive maan lena, jabki `substring` ki tarah `end` exclusive hota hai.
+- Seedha `sb1.equals(sb2)` call karna—`StringBuilder` `Object.equals()` inherit karta hai (reference identity), isliye same text wale do builders bhi `false` dete hain; compare karne ke liye `sb1.toString().equals(sb2.toString())` use karo.
 - Single-threaded code mein `StringBuffer` use karna, jisse bina kisi fayde ke har `append` par `synchronized` lock overhead lagta hai.
 
 ## Summary
@@ -189,7 +190,7 @@ Dono lines `idli vada` print karengi. `toString()` current `length()` characters
 - `StringBuilder` ek hi mutable buffer mein `append`, `insert`, `delete`, aur `reverse` se text ko in-place edit karta hai.
 - Loops mein `+` ki jagah `StringBuilder` use karne se O(n²) temporary `String` allocations aur copying bachti hai.
 - `length()` stored characters ginta hai, jabki `capacity()` `16` (ya `initial.length() + 16`) se shuru hokar `(oldCapacity * 2) + 2` se badhti hai.
-- `.toString()` current characters ka ek immutable `String` snapshot deta hai aur builder ko clear nahi karta.
+- `.toString()` current characters ka ek immutable `String` snapshot deta hai aur builder ko clear nahi karta—text compare karne ke liye `a.toString().equals(b.toString())` use karo kyunki `StringBuilder.equals()` reference identity check karta hai.
 - `StringBuffer` `synchronized` thread-safe version hai; normal single-threaded code mein `StringBuilder` hi use karo.
 
 ## Practice
@@ -224,6 +225,12 @@ Sirf tab jab multiple threads ek hi buffer ko share aur mutate kar rahe hon, kyu
 Kya toString() call karne se StringBuilder clear ho jaata hai?
 ---
 Nahi. `toString()` current `length()` characters ko ek naye immutable `String` mein copy karta hai aur `StringBuilder` buffer ko waise hi chhod deta hai.
+:::
+
+:::qa
+Same text hone par bhi sb1.equals(sb2) false kyun deta hai?
+---
+`StringBuilder` ne `Object.equals()` override nahi kiya hai, isliye `equals()` characters ke bajaye reference identity (`==`) check karta hai. Text compare karne ke liye `sb1.toString().equals(sb2.toString())` (ya `CharSequence.compare(sb1, sb2) == 0`) call karo.
 :::
 
 ### Interview me ye bolo:

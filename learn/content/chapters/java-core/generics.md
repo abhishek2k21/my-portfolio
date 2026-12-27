@@ -33,7 +33,7 @@ Yahan ek aisi baat hai jo aksar logon ko surprise karti hai: generics sirf **com
 
 1. **Type check:** `javac` check karta hai ki `new Box<String>("Meera")` ko `String` hi mile aur `new Box<String>(86)` ko reject kar deta hai.
 2. **Casts lagana:** Jahan bhi aap `box.get()` call karte ho, `javac` chupchaap bytecode mein `(String)` cast daal deta hai.
-3. **`<T>` mitana:** `javac` `<T>` ko hata deta hai. Compiled `.class` file mein `Box<String>` aur `Box<Integer>` dono runtime par ek hi `Box` class share karte hain, jahan `T` `Object` (ya apne upper bound) mein badal jaata hai.
+3. **`<T>` mitana:** `javac` `<T>` ko hata deta hai. Compiled `.class` file mein `Box<String>` aur `Box<Integer>` dono runtime par ek hi `Box` class share karte hain, jahan `T` `Object` (ya apne upper bound) mein badal jaata hai. (Halaanki `.class` file ke class/method headers mein **`Signature` attribute** ke roop mein generic metadata bacha rehta hai, jise compiler aur reflection dekh sakte hain—par runtime object instances ko apna `T` pata nahi hota.)
 
 Kyunki runtime par `<T>` bachta hi nahi, teen cheezein compile nahi hoti:
 - Aap `Box<T>` ke andar `new T()` nahi likh sakte—JVM ko pata hi nahi hoga kaun si class ka constructor chalana hai. Object bahar se constructor mein pass karo.

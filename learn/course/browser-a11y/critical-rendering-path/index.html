@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="The critical rendering path — Web Accessibility &amp; Browser Internals" data-title-en="The critical rendering path — Web Accessibility &amp; Browser Internals" data-desc-hi="Critical rendering path pehli paint se pehle ka kaam hai. DOM aur CSS ke bina paint blocked ya rejected rehta hai. display-none render tree se bahar hai. Layout size nikaalta hai, paint pixels bharta hai. Critical CSS chhota hona chahiye." data-desc-en="The critical rendering path is the work before the first paint. Without the DOM and CSS, paint stays blocked or rejected. display-none is outside the render tree. Layout finds size, and paint fills pixels. Critical CSS should stay small." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="The critical rendering path — Web Accessibility &amp; Browser Internals" data-title-en="The critical rendering path — Web Accessibility &amp; Browser Internals" data-desc-hi="Critical rendering path pehli paint se pehle ka kaam hai. DOM aur CSS ke bina paint blocked ya rejected rehta hai. display-none render tree se bahar hai. Layout size nikaalta hai, paint pixels bharta hai. Critical CSS chhota hona chahiye." data-desc-en="The critical rendering path is the work before the first paint. Without the DOM and CSS, paint stays blocked or rejected. display-none is outside the render tree. Layout finds size, and paint fills pixels. Critical CSS should stay small." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>The critical rendering path — Web Accessibility &amp; Browser Internals</title>
   <meta name="description" content="Critical rendering path pehli paint se pehle ka kaam hai. DOM aur CSS ke bina paint blocked ya rejected rehta hai. display-none render tree se bahar hai. Layout size nikaalta hai, paint pixels bharta hai. Critical CSS chhota hona chahiye.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/browser-a11y/critical-rendering-path/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="The critical rendering path — Web Accessibility &amp; Browser Internals">
   <meta property="og:description" content="Critical rendering path pehli paint se pehle ka kaam hai. DOM aur CSS ke bina paint blocked ya rejected rehta hai. display-none render tree se bahar hai. Layout size nikaalta hai, paint pixels bharta hai. Critical CSS chhota hona chahiye.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/browser-a11y/critical-rendering-path/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="The critical rendering path — Web Accessibility &amp; Browser Internals">
   <meta name="twitter:description" content="Critical rendering path pehli paint se pehle ka kaam hai. DOM aur CSS ke bina paint blocked ya rejected rehta hai. display-none render tree se bahar hai. Layout size nikaalta hai, paint pixels bharta hai. Critical CSS chhota hona chahiye.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The critical rendering path — Web Accessibility & Browser Internals","description":"Critical rendering path pehli paint se pehle ka kaam hai. DOM aur CSS ke bina paint blocked ya rejected rehta hai. display-none render tree se bahar hai. Layout size nikaalta hai, paint pixels bharta hai. Critical CSS chhota hona chahiye.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/browser-a11y/critical-rendering-path/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">Frontend</p><ol class="chapter-nav"><li><span class="soon"><span class="nav-title">HTML &amp; CSS from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">JavaScript from Zero</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">TypeScript</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">React</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Next.js</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Frontend System Design</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Web Accessibility &amp; Browser Internals</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="browser-a11y/critical-rendering-path">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">The critical rendering path</span><span class="lang-en">The critical rendering path</span></h1>
       <div class="lang-hi">
@@ -111,12 +121,12 @@
         <li>16 min read</li>
         <li><a class="tag" href="../../../search/?tag=crp">crp</a> <a class="tag" href="../../../search/?tag=render-tree">render-tree</a> <a class="tag" href="../../../search/?tag=layout">layout</a> <a class="tag" href="../../../search/?tag=paint">paint</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-paint-tak">1. Paint tak</a><ol><li><a href="#hi-11-gate">1.1 Gate</a></li><li><a href="#hi-12-chhota-path">1.2 Chhota path</a></li></ol></li><li><a href="#hi-2-render-tree">2. Render tree</a><ol><li><a href="#hi-21-visible">2.1 Visible</a></li><li><a href="#hi-22-image">2.2 Image</a></li></ol></li><li><a href="#hi-3-layout-aur-paint">3. Layout aur paint</a><ol><li><a href="#hi-31-do-phases">3.1 Do phases</a></li><li><a href="#hi-32-measure">3.2 Measure</a></li></ol></li><li><a href="#hi-4-kaise-bolein">4. Kaise bolein</a><ol><li><a href="#hi-41-teen-points">4.1 Teen points</a></li><li><a href="#hi-42-model">4.2 Model</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-paint-tak">1. Paint tak</a><ol><li><a href="#hi-11-gate">1.1 Gate</a></li><li><a href="#hi-12-chhota-path">1.2 Chhota path</a></li></ol></li><li><a href="#hi-2-render-tree">2. Render tree</a><ol><li><a href="#hi-21-visible">2.1 Visible</a></li><li><a href="#hi-22-image">2.2 Image</a></li></ol></li><li><a href="#hi-3-layout-aur-paint">3. Layout aur paint</a><ol><li><a href="#hi-31-do-phases">3.1 Do phases</a></li><li><a href="#hi-32-measure">3.2 Measure</a></li></ol></li><li><a href="#hi-4-kaise-bolein">4. Kaise bolein</a><ol><li><a href="#hi-41-teen-points">4.1 Teen points</a></li><li><a href="#hi-42-model">4.2 Model</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>The critical rendering path woh idea hai jiska naam pehle lena chahiye. Critical rendering path woh kaam hai jo browser pehli paint se pehle khatam kare: HTML se DOM, CSS se CSSOM, render tree, layout, phir paint. Amazon product page paint tab print karti hai jab dono hon, CSS ke bina blocked, aur DOM ke bina rejected. display-none render tree se bahar rehta hai. Image tree mein reh sakti hai aur box ki size na ho to layout kuda sakti hai. Colour change aksar sirf paint hai. Width change layout dubara chalata hai. Company paint time invent mat karo. Bolte waqt layout ko paint se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Badi stylesheet aur blocking script path pe hain, isliye product title rukta hai. Pehli paint ko woh files chahiye thi jo title nahi thi. Critical CSS chhota rakho aur jo script ruk sake use defer karo. Amazon ko product title reviews widget ke intezar ke bina paint karna chahiye. Main pehli paint tak ka path chhota karta hoon. Extra files rukti hain.</p>
-<h2 id="hi-1-paint-tak"><a href="#hi-1-paint-tak">1. Paint tak</a></h2>
-<h3 id="hi-11-gate"><a href="#hi-11-gate">1.1 Gate</a></h3>
+<h2 id="hi-1-paint-tak"><a href="#hi-1-paint-tak" tabindex="-1">1. Paint tak</a></h2>
+<h3 id="hi-11-gate"><a href="#hi-11-gate" tabindex="-1">1.1 Gate</a></h3>
 <p>The gate woh idea hai jiska naam pehle lena chahiye. Paint ko DOM aur CSS chahiye. CSS na ho to blocked hai. DOM na ho to rejected hai kyunki dikhane ko kuch nahi. Amazon paint, blocked, aur rejected print karta hai. Browser CSS ka intezar karta hai taaki tooti page paint karke phir jump na kare. Critical CSS us wait ka woh hissa hai jise aap chhota kar sakte ho. Bolte waqt blocked ko paint se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Page bina CSS paint hoti hai, phir asli rules aate hain aur har box kudta hai. Gate skip ho gaya. Pehli screen ke liye CSS render-blocking rakho, aur file chhoti rakho. Amazon title ko unstyled flash karke jump nahi karna chahiye. Main CSS ka intezar karta hoon, aur us CSS ko chhota rakhta hoon.</p>
 <p>Yeh file plain Node hai. DOM aur CSS dono hon to paint hota hai. CSS ke bina blocked hai. DOM ke bina rejected hai. Comment compile-time idea batata hai, aur print runtime result hai, isliye dono ko milao.</p>
@@ -134,11 +144,11 @@ console.log(frame(true, false));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>paint
 blocked
 rejected</code></pre></figure>
-<h3 id="hi-12-chhota-path"><a href="#hi-12-chhota-path">1.2 Chhota path</a></h3>
+<h3 id="hi-12-chhota-path"><a href="#hi-12-chhota-path" tabindex="-1">1.2 Chhota path</a></h3>
 <p>Tools se pehle picture ka naam lo. Naam A shorter path hai. Jo files paint se pehle baithi hon unhe chhota karo. Jo pehli screen pe na ho use defer karo. Hero jaldi bhejo. Amazon product ko chhoti stylesheet aur deferred reviews script se paint kar sakta hai. Har file ko critical kehna path ko lamba karta hai, safe nahi. Hero ke liye ek preload kaafi hai. Bolte waqt critical CSS ko deferred script se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Reviews widget critical CSS aur blocking script mein hai. Pehli paint product ke neeche ke section ka intezar karti rahi. Us widget ko path se hatao. Amazon product title ko reviews ka intezar nahi karna chahiye. Path sirf woh hai jo pehli paint ko chahiye.</p>
-<h2 id="hi-2-render-tree"><a href="#hi-2-render-tree">2. Render tree</a></h2>
-<h3 id="hi-21-visible"><a href="#hi-21-visible">2.1 Visible</a></h3>
+<h2 id="hi-2-render-tree"><a href="#hi-2-render-tree" tabindex="-1">2. Render tree</a></h2>
+<h3 id="hi-21-visible"><a href="#hi-21-visible" tabindex="-1">2.1 Visible</a></h3>
 <p>Agar aap ek case dobara suna sako to samajh aa gaya hai ki The render tree kya hai. Render tree un nodes ko rakhta hai jo dikh sakein. display-none hat jaata hai. Khaali visible list empty hai. Amazon html&gt;body&gt;h1, empty, aur html&gt;body&gt;img print karta hai. visibility hidden tree mein rehta hai aur jagah leta hai. display none nahi. Accessibility tree alag tree hai. Yeh pixels ke baare mein hai. Bolte waqt render tree ko DOM se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Galat move likh lo, phir use badal do. Yeh isliye karo. Hidden banner visibility hidden use karta hai aur product ko neeche dhakelta rehta hai. Box ab bhi render tree mein tha. display none use karo jab box ko jagah nahi leni chahiye. Band Amazon promo ko product ke upar gap nahi chhodna chahiye. display none render tree se bahar hai. visibility hidden box rakhta hai.</p>
 <p>Yeh file plain Node hai. display-none render tree se bahar hai. Sab hidden hon to empty hai. Image tree mein reh sakti hai. Comment compile-time idea batata hai, aur print runtime result hai, isliye dono ko milao.</p>
@@ -156,24 +166,24 @@ console.log(render([&quot;html&quot;, &quot;body&quot;, &quot;img&quot;]));</cod
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>html&gt;body&gt;h1
 empty
 html&gt;body&gt;img</code></pre></figure>
-<h3 id="hi-22-image"><a href="#hi-22-image">2.2 Image</a></h3>
+<h3 id="hi-22-image"><a href="#hi-22-image" tabindex="-1">2.2 Image</a></h3>
 <p>Pehle definition rakho, phir use asli screen pe baithao. Yeh definition An image box hai. Render tree ki image ko bhi box size chahiye. Bina uske file aane pe layout dubara chalta hai aur text hilta hai. Amazon price product photo load hote hue sthir rehni chahiye. Late hero ka matlab ho sakta hai paint ho chuka hai aur photo ab bhi gayab hai. Ratio box mein do, download ke baad nahi. Bolte waqt box ko file se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Photo aate hi buy button neeche sarak jaata hai. Layout ko height nahi pata thi. Aspect ratio reserve karo. Amazon checkout ko isliye nahi kudna chahiye ki photo ki size nahi thi. Main image box reserve karta hoon taaki layout dubara na chale.</p>
-<h2 id="hi-3-layout-aur-paint"><a href="#hi-3-layout-aur-paint">3. Layout aur paint</a></h2>
-<h3 id="hi-31-do-phases"><a href="#hi-31-do-phases">3.1 Do phases</a></h3>
+<h2 id="hi-3-layout-aur-paint"><a href="#hi-3-layout-aur-paint" tabindex="-1">3. Layout aur paint</a></h2>
+<h3 id="hi-31-do-phases"><a href="#hi-31-do-phases" tabindex="-1">3.1 Do phases</a></h3>
 <p>Layout and paint woh idea hai jiska naam pehle lena chahiye. Layout boxes nikaalta hai. Paint unhe bharta hai. Width badalne pe layout chalta hai. Colour badalne pe aksar nahi. Amazon badge ka colour badal sakta hai bina product title ko hilaye. Loop mein layout padhna, jaise scroll pe offsetWidth, extra layout karwata hai. Motion ke liye transform prefer karo taaki boxes sthir rahein. Bolte waqt layout ko paint se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Scroll handler box ki size padh kar wapas likhta hai, isliye page haklata hai. Har scroll pe layout force ho gaya. Ek baar padho, ya transform se animate karo. Amazon gallery scroll ko har tick pe har card nahi napna chahiye. Main scroll pe layout se bachta hoon. Colour dubara paint ho sakta hai. Size har frame nahi badalni chahiye.</p>
-<h3 id="hi-32-measure"><a href="#hi-32-measure">3.2 Measure</a></h3>
+<h3 id="hi-32-measure"><a href="#hi-32-measure" tabindex="-1">3.2 Measure</a></h3>
 <p>Tools se pehle picture ka naam lo. Naam A trace hai. Trace dikhati hai aap HTML, CSS, layout, ya hero ka intezar kar rahe the. Guessed millisecond trace nahi hai. Amazon page ke liye main stylesheet aur hero trace karunga, paint time invent nahi karunga. Public docs path batate hain. Woh is shop ko private number nahi dete. Blocked versus paint kaho, phir kaho path se kya hataoge. Bolte waqt trace ko guess se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Jawab kehta hai product 90 milliseconds mein paint hota hai. Woh number yahan measure nahi hua. Gate ka naam lo: DOM, CSS, tree, layout, paint. Amazon explanation blocked versus paint ki tarah saaf hai. Main phase ka naam leta hoon. Paint time invent nahi karta.</p>
-<h2 id="hi-4-kaise-bolein"><a href="#hi-4-kaise-bolein">4. Kaise bolein</a></h2>
-<h3 id="hi-41-teen-points"><a href="#hi-41-teen-points">4.1 Teen points</a></h3>
+<h2 id="hi-4-kaise-bolein"><a href="#hi-4-kaise-bolein" tabindex="-1">4. Kaise bolein</a></h2>
+<h3 id="hi-41-teen-points"><a href="#hi-41-teen-points" tabindex="-1">4.1 Teen points</a></h3>
 <p>Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Gate kaho, kaho render tree se kya bahar jaata hai, aur layout versus paint kaho. Amazon ki do files gate aur visible path dikhati hain. Agar woh jump poochein to reserved image box ka zikr karo. Millisecond quote mat karo. Bolte waqt path ko number se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab tool ka naam leta hai aur kabhi nahi kehta CSS paint kyun rokta hai. Reason unstyled jump hai. Kaho CSS tak blocked, phir chhoti critical file. Amazon answer ko yeh kehna chahiye ki product title CSS ka intezar karti hai. Paint CSS ka intezar karti hai. Main us CSS ko chhota rakhta hoon. Layout paint jaisa nahi hai.</p>
-<h3 id="hi-42-model"><a href="#hi-42-model">4.2 Model</a></h3>
+<h3 id="hi-42-model"><a href="#hi-42-model" tabindex="-1">4.2 Model</a></h3>
 <p>Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The model hai. Files paint ya blocked print karti hain, aur kaun se nodes visible rehte hain. Yeh pixels layout nahi karti. PaintGate.js aur RenderTree.js Amazon lesson hain. html&gt;body&gt;h1 lesson path hai, asli DOM dump nahi. Browser mein yahi rules pehli paint decide karte hain. Bolte waqt label ko pixel se alag rakho, kyunki yeh dono ek cheez nahi hote.</p>
 <p>Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. blocked ko Amazon ka production paint status bata diya jaata hai. Yeh lesson label hai. Gate kaho. Unka trace invent mat karo. Amazon us product page ki picture hai jo chhoti CSS file ke baad paint ho. Prints rendering path ke lesson labels hain, live trace nahi.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -185,9 +195,9 @@ html&gt;body&gt;img</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The critical path is HTML, CSS, the render tree, layout, then paint." aria-label="Play: The critical path is HTML, CSS, the render tree, layout, then paint.">🔊</button><span class="speak__say">The critical path is HTML, CSS, the render tree, layout, then paint.</span><span class="speak__gloss">CSS ke bina paint blocked rehti hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="display none leaves the render tree. visibility hidden keeps the box." aria-label="Play: display none leaves the render tree. visibility hidden keeps the box.">🔊</button><span class="speak__say">display none leaves the render tree. visibility hidden keeps the box.</span><span class="speak__gloss">Dono chhupane ke tareeke alag hain.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Layout finds size. Paint fills pixels." aria-label="Play: Layout finds size. Paint fills pixels.">🔊</button><span class="speak__say">Layout finds size. Paint fills pixels.</span><span class="speak__gloss">Width badalne pe layout dubara hota hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I keep critical CSS small and I defer extra scripts." aria-label="Play: I keep critical CSS small and I defer extra scripts.">🔊</button><span class="speak__say">I keep critical CSS small and I defer extra scripts.</span><span class="speak__gloss">Har file critical nahi hoti.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="An image needs a box size or the text jumps." aria-label="Play: An image needs a box size or the text jumps.">🔊</button><span class="speak__say">An image needs a box size or the text jumps.</span><span class="speak__gloss">Late hero ka matlab paint ho chuka ho sakta hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I name the phase. I do not invent a paint time." aria-label="Play: I name the phase. I do not invent a paint time.">🔊</button><span class="speak__say">I name the phase. I do not invent a paint time.</span><span class="speak__gloss">Guessed millisecond trace nahi hoti.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Paint tak.</strong> The gate woh idea hai jiska naam pehle lena chahiye. Paint ko DOM aur CSS chahiye. CSS na ho to blocked hai. DOM na ho to rejected hai kyunki dikhane ko kuch nahi. Amazon paint, blocked, aur rejected print karta hai. Browser CSS ka intezar karta hai taaki tooti page paint karke phir jump na kare. Critical CSS us wait ka woh hissa hai jise aap chhota kar sakte ho. Bolte waqt blocked ko paint se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>2. Render tree.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki The render tree kya hai. Render tree un nodes ko rakhta hai jo dikh sakein. display-none hat jaata hai. Khaali visible list empty hai. Amazon html&gt;body&gt;h1, empty, aur html&gt;body&gt;img print karta hai. visibility hidden tree mein rehta hai aur jagah leta hai. display none nahi. Accessibility tree alag tree hai. Yeh pixels ke baare mein hai. Bolte waqt render tree ko DOM se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>3. Layout aur paint.</strong> Layout and paint woh idea hai jiska naam pehle lena chahiye. Layout boxes nikaalta hai. Paint unhe bharta hai. Width badalne pe layout chalta hai. Colour badalne pe aksar nahi. Amazon badge ka colour badal sakta hai bina product title ko hilaye. Loop mein layout padhna, jaise scroll pe offsetWidth, extra layout karwata hai. Motion ke liye transform prefer karo taaki boxes sthir rahein. Bolte waqt layout ko paint se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>4. Kaise bolein.</strong> Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Gate kaho, kaho render tree se kya bahar jaata hai, aur layout versus paint kaho. Amazon ki do files gate aur visible path dikhati hain. Agar woh jump poochein to reserved image box ka zikr karo. Millisecond quote mat karo. Bolte waqt path ko number se alag rakho, kyunki yeh dono ek cheez nahi hote.</li><li><strong>5. Edge.</strong> Extra CSS is path ko lamba karti hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Critical rendering path kya hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Critical rendering path woh kaam hai jo pehli paint se pehle hota hai: HTML, CSS, render tree, layout, phir paint.</p>
 <ol><li>DOM aur CSS mil kar paint hote hain.</li><li>CSS ke bina blocked hai.</li><li>DOM ke bina rejected hai.</li></ol>
@@ -212,9 +222,9 @@ html&gt;body&gt;img</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Critical CSS chhota rakho, blocking script hatao, aur hero ko jaldi do. Jo pehli screen pe nahi woh baad mein aaye.</p>
 <ol><li>CSS blocked se paint tak ka farak yahi hai.</li><li>Defer script parse khula rakhta hai.</li><li>Ek hero preload kaafi hai.</li></ol>
 <p><strong>Edges:</strong> Sab kuch critical kehna path ko lamba karta hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Aaj ek chhoti file khud likho aur chalao. CSS true aur false, aur DOM missing, teeno frames ke labels print karo. Output ko chapter ke sample se milao. Agar line alag aaye to pehle check dekho, phir value. Yeh Amazon ka interview task nahi hai, sirf aapki practice hai, isliye koi private number guess mat karo.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Paint se pehle kaun si files zaroori hain?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Critical rendering path woh kaam hai jo pehli paint se pehle hota hai: HTML, CSS, render tree, layout, phir paint. DOM aur CSS mil kar paint hote hain. Amazon jaisa chhota scene yeh point pakad leta hai. CSS ke bina blocked hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Extra CSS is path ko lamba karti hai. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. DOM ke bina rejected hai. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab pehli paint late ho, is path ki files dekho.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>display none node paint kyun nahi hota?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Render tree woh nodes hain jo dikhte hain. display-none DOM mein reh kar bhi tree se bahar hai. html&gt;body&gt;h1 visible path hai. Amazon jaisa chhota scene yeh point pakad leta hai. Sirf display-none empty hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
@@ -238,11 +248,11 @@ html&gt;body&gt;img</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=crp">crp</a> <a class="tag" href="../../../search/?tag=render-tree">render-tree</a> <a class="tag" href="../../../search/?tag=layout">layout</a> <a class="tag" href="../../../search/?tag=paint">paint</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-up-to-paint">1. Up to paint</a><ol><li><a href="#en-11-the-gate">1.1 The gate</a></li><li><a href="#en-12-a-shorter-path">1.2 A shorter path</a></li></ol></li><li><a href="#en-2-the-render-tree">2. The render tree</a><ol><li><a href="#en-21-visible">2.1 Visible</a></li><li><a href="#en-22-an-image">2.2 An image</a></li></ol></li><li><a href="#en-3-layout-and-paint">3. Layout and paint</a><ol><li><a href="#en-31-two-phases">3.1 Two phases</a></li><li><a href="#en-32-measure">3.2 Measure</a></li></ol></li><li><a href="#en-4-how-to-say-it">4. How to say it</a><ol><li><a href="#en-41-three-points">4.1 Three points</a></li><li><a href="#en-42-the-model">4.2 The model</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>The critical rendering path is the idea to name first. The critical rendering path is the work the browser must finish before the first paint: HTML into a DOM, CSS into a CSSOM, a render tree, layout, then paint. An Amazon product page prints paint when both exist, blocked without CSS, and rejected without a DOM. display-none stays out of the render tree. An image can stay in and still jump layout if its box has no size. A colour change is often paint only. A width change runs layout again. Do not invent a company paint time. When you speak, keep layout separate from paint.</p>
 <p>Retire this slip before it becomes a habit. A huge stylesheet and a blocking script sit on the path, so the product title waits. The first paint needed files that were not the title. Keep critical CSS small and defer scripts that can wait. Amazon should paint the product title without waiting on a reviews widget. I shorten the path to the first paint. Extra files wait.</p>
-<h2 id="en-1-up-to-paint"><a href="#en-1-up-to-paint">1. Up to paint</a></h2>
-<h3 id="en-11-the-gate"><a href="#en-11-the-gate">1.1 The gate</a></h3>
+<h2 id="en-1-up-to-paint"><a href="#en-1-up-to-paint" tabindex="-1">1. Up to paint</a></h2>
+<h3 id="en-11-the-gate"><a href="#en-11-the-gate" tabindex="-1">1.1 The gate</a></h3>
 <p>The gate is the idea to name first. Paint needs a DOM and CSS. Missing CSS is blocked. Missing DOM is rejected because there is nothing to show. Amazon prints paint, blocked, and rejected. The browser waits on CSS so it does not paint a broken page and then jump. Critical CSS is the part of that wait you can shrink. When you speak, keep blocked separate from paint.</p>
 <p>Retire this slip before it becomes a habit. The page paints with no CSS, then the real rules arrive and every box jumps. The gate was skipped. Keep CSS render-blocking for the first screen, and keep that file small. An Amazon title should not flash unstyled and then jump. I wait for CSS, and I keep that CSS small.</p>
 <p>This file is plain Node. When both the DOM and CSS exist the result is paint. Without CSS it is blocked. Without the DOM it is rejected. The comment states the compile-time idea, and the print is the runtime result, so match the two.</p>
@@ -260,11 +270,11 @@ console.log(frame(true, false));</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>paint
 blocked
 rejected</code></pre></figure>
-<h3 id="en-12-a-shorter-path"><a href="#en-12-a-shorter-path">1.2 A shorter path</a></h3>
+<h3 id="en-12-a-shorter-path"><a href="#en-12-a-shorter-path" tabindex="-1">1.2 A shorter path</a></h3>
 <p>Give the picture a name before you touch the tools. The name is A shorter path. Shrink the files that sit before paint. Defer what is not on the first screen. Send the hero early. Amazon can paint the product with a small stylesheet and a deferred reviews script. Calling every file critical makes the path longer, not safer. One preload for the hero is enough. When you speak, keep critical CSS separate from a deferred script.</p>
 <p>Say the trap out loud so you can hear it. The reviews widget is in the critical CSS and a blocking script. The first paint waited on a section below the product. Move that widget off the path. An Amazon product title should not wait on reviews. The path is only what the first paint needs.</p>
-<h2 id="en-2-the-render-tree"><a href="#en-2-the-render-tree">2. The render tree</a></h2>
-<h3 id="en-21-visible"><a href="#en-21-visible">2.1 Visible</a></h3>
+<h2 id="en-2-the-render-tree"><a href="#en-2-the-render-tree" tabindex="-1">2. The render tree</a></h2>
+<h3 id="en-21-visible"><a href="#en-21-visible" tabindex="-1">2.1 Visible</a></h3>
 <p>One case you can retell is enough to show that you understand The render tree. The render tree keeps nodes that can be shown. display-none is removed. An empty visible list is empty. Amazon prints html&gt;body&gt;h1, empty, and html&gt;body&gt;img. visibility hidden is still in the tree and still takes space. display none does not. The accessibility tree is a different tree. This one is about pixels. When you speak, keep the render tree separate from the DOM.</p>
 <p>Write the wrong move down, then replace it. A hidden banner uses visibility hidden and still pushes the product down. The box was still in the render tree. Use display none when the box should not take space. An Amazon promo that is closed should not leave a gap above the product. display none leaves the render tree. visibility hidden keeps the box.</p>
 <p>This file is plain Node. display-none is outside the render tree. If everything is hidden the result is empty. An image can stay in the tree. The comment states the compile-time idea, and the print is the runtime result, so match the two.</p>
@@ -282,24 +292,24 @@ console.log(render([&quot;html&quot;, &quot;body&quot;, &quot;img&quot;]));</cod
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>html&gt;body&gt;h1
 empty
 html&gt;body&gt;img</code></pre></figure>
-<h3 id="en-22-an-image"><a href="#en-22-an-image">2.2 An image</a></h3>
+<h3 id="en-22-an-image"><a href="#en-22-an-image" tabindex="-1">2.2 An image</a></h3>
 <p>Start with the definition, then place it on a real screen. This definition is An image box. An image in the render tree still needs a box size. Without it, the file's arrival runs layout again and moves the text. An Amazon price should stay still while the product photo loads. A late hero can mean paint already happened and the photo is still missing. Give the ratio in the box, not after the download. When you speak, keep the box separate from the file.</p>
 <p>In review, hunt for this pattern first. The buy button slides down the page when the product photo finally arrives. Layout did not know the height of the image box ahead of time. Reserve the aspect ratio on the box before the file downloads. Amazon checkout should not jump because a photo had no size. I reserve the image box so layout does not run again when the file arrives.</p>
-<h2 id="en-3-layout-and-paint"><a href="#en-3-layout-and-paint">3. Layout and paint</a></h2>
-<h3 id="en-31-two-phases"><a href="#en-31-two-phases">3.1 Two phases</a></h3>
+<h2 id="en-3-layout-and-paint"><a href="#en-3-layout-and-paint" tabindex="-1">3. Layout and paint</a></h2>
+<h3 id="en-31-two-phases"><a href="#en-31-two-phases" tabindex="-1">3.1 Two phases</a></h3>
 <p>Layout and paint is the idea to name first. Layout computes boxes. Paint fills them. Changing width runs layout. Changing colour often does not. Amazon can recolour a badge without moving the product title. Reading layout in a loop, such as offsetWidth during scroll, forces extra layout. Prefer transform for motion so the boxes stay put. When you speak, keep layout separate from paint.</p>
 <p>Retire this slip before it becomes a habit. A scroll handler reads the box size and writes it back, so the page stutters. Layout was forced on every scroll. Read once, or animate with transform. An Amazon gallery scroll should not measure every card on each tick. I avoid layout on scroll. Colour can repaint. Size should not change every frame.</p>
-<h3 id="en-32-measure"><a href="#en-32-measure">3.2 Measure</a></h3>
+<h3 id="en-32-measure"><a href="#en-32-measure" tabindex="-1">3.2 Measure</a></h3>
 <p>Give the picture a name before you touch the tools. The name is A trace. A trace shows whether you waited on HTML, CSS, layout, or the hero. A guessed millisecond is not a trace. For an Amazon page I would trace the stylesheet and the hero, not invent a paint time. Public docs describe the path. They do not give this shop a private number. Say blocked versus paint, then what you would remove from the path. When you speak, keep a trace separate from a guess.</p>
 <p>Say the trap out loud so you can hear it. The answer says the product paints in 90 milliseconds. That number was not measured here. Name the gate: DOM, CSS, tree, layout, paint. An Amazon explanation is clearer as blocked versus paint. I name the phase. I do not invent a paint time.</p>
-<h2 id="en-4-how-to-say-it"><a href="#en-4-how-to-say-it">4. How to say it</a></h2>
-<h3 id="en-41-three-points"><a href="#en-41-three-points">4.1 Three points</a></h3>
+<h2 id="en-4-how-to-say-it"><a href="#en-4-how-to-say-it" tabindex="-1">4. How to say it</a></h2>
+<h3 id="en-41-three-points"><a href="#en-41-three-points" tabindex="-1">4.1 Three points</a></h3>
 <p>One case you can retell is enough to show that you understand Three points. Say the gate, say what leaves the render tree, and say layout versus paint. Amazon's two files show the gate and the visible path. Mention a reserved image box if they ask about jump. Do not quote a millisecond. When you speak, keep the path separate from a number.</p>
 <p>Write the wrong move down, then replace it. The answer names a tool and never says why CSS blocks paint. The reason is the unstyled jump. Say blocked until CSS, then a small critical file. An Amazon answer should mention the product title waiting on CSS. Paint waits for CSS. I keep that CSS small. Layout is not the same as paint.</p>
-<h3 id="en-42-the-model"><a href="#en-42-the-model">4.2 The model</a></h3>
+<h3 id="en-42-the-model"><a href="#en-42-the-model" tabindex="-1">4.2 The model</a></h3>
 <p>Start with the definition, then place it on a real screen. This definition is The model. The files print paint or blocked, and which nodes stay visible. They do not lay out pixels. PaintGate.js and RenderTree.js are the Amazon lesson. html&gt;body&gt;h1 is a lesson path, not a real DOM dump. In a browser the same rules decide the first paint. When you speak, keep the label separate from a pixel.</p>
 <p>In review, hunt for this pattern first. blocked is described as Amazon's production paint status. It is a lesson label. Say the gate. Do not invent their trace. Amazon is the picture of a product page that should paint after a small CSS file. The prints are lesson labels for the rendering path, not a live trace.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -311,9 +321,9 @@ html&gt;body&gt;img</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The critical path is HTML, CSS, the render tree, layout, then paint." aria-label="Play: The critical path is HTML, CSS, the render tree, layout, then paint.">🔊</button><span class="speak__say">The critical path is HTML, CSS, the render tree, layout, then paint.</span><span class="speak__gloss">Without CSS, paint stays blocked.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="display none leaves the render tree. visibility hidden keeps the box." aria-label="Play: display none leaves the render tree. visibility hidden keeps the box.">🔊</button><span class="speak__say">display none leaves the render tree. visibility hidden keeps the box.</span><span class="speak__gloss">The two ways of hiding are different.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Layout finds size. Paint fills pixels." aria-label="Play: Layout finds size. Paint fills pixels.">🔊</button><span class="speak__say">Layout finds size. Paint fills pixels.</span><span class="speak__gloss">When width changes, layout runs again.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I keep critical CSS small and I defer extra scripts." aria-label="Play: I keep critical CSS small and I defer extra scripts.">🔊</button><span class="speak__say">I keep critical CSS small and I defer extra scripts.</span><span class="speak__gloss">Not every file is critical.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="An image needs a box size or the text jumps." aria-label="Play: An image needs a box size or the text jumps.">🔊</button><span class="speak__say">An image needs a box size or the text jumps.</span><span class="speak__gloss">A late hero can mean paint already happened.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="I name the phase. I do not invent a paint time." aria-label="Play: I name the phase. I do not invent a paint time.">🔊</button><span class="speak__say">I name the phase. I do not invent a paint time.</span><span class="speak__gloss">A guessed millisecond is not a trace.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Up to paint.</strong> The gate is the idea to name first. Paint needs a DOM and CSS. Missing CSS is blocked. Missing DOM is rejected because there is nothing to show. Amazon prints paint, blocked, and rejected. The browser waits on CSS so it does not paint a broken page and then jump. Critical CSS is the part of that wait you can shrink. When you speak, keep blocked separate from paint.</li><li><strong>2. The render tree.</strong> One case you can retell is enough to show that you understand The render tree. The render tree keeps nodes that can be shown. display-none is removed. An empty visible list is empty. Amazon prints html&gt;body&gt;h1, empty, and html&gt;body&gt;img. visibility hidden is still in the tree and still takes space. display none does not. The accessibility tree is a different tree. This one is about pixels. When you speak, keep the render tree separate from the DOM.</li><li><strong>3. Layout and paint.</strong> Layout and paint is the idea to name first. Layout computes boxes. Paint fills them. Changing width runs layout. Changing colour often does not. Amazon can recolour a badge without moving the product title. Reading layout in a loop, such as offsetWidth during scroll, forces extra layout. Prefer transform for motion so the boxes stay put. When you speak, keep layout separate from paint.</li><li><strong>4. How to say it.</strong> One case you can retell is enough to show that you understand Three points. Say the gate, say what leaves the render tree, and say layout versus paint. Amazon's two files show the gate and the visible path. Mention a reserved image box if they ask about jump. Do not quote a millisecond. When you speak, keep the path separate from a number.</li><li><strong>5. Edge.</strong> Extra CSS makes this path longer.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>What is the critical rendering path?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The critical rendering path is the work before the first paint: HTML, CSS, the render tree, layout, then paint.</p>
 <ol><li>DOM and CSS together become paint.</li><li>Without CSS it is blocked.</li><li>Without the DOM it is rejected.</li></ol>
@@ -338,9 +348,9 @@ html&gt;body&gt;img</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Keep critical CSS small, remove a blocking script, and send the hero early. What is not on the first screen arrives later.</p>
 <ol><li>That is the gap between blocked and paint.</li><li>A defer script keeps parse open.</li><li>One hero preload is enough.</li></ol>
 <p><strong>Edges:</strong> Calling everything critical makes the path longer.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>Write one small file yourself today and run it. Print the labels for CSS true, CSS false, and a missing DOM. Match your output with the sample in this chapter. If a line differs, look at the check first and the value second. This is not an interview task from Amazon. It is your practice, so do not invent a private number.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>Which files are required before paint?</summary><div class="qa__a prose"><p>The direct answer is this. The critical rendering path is the work before the first paint: HTML, CSS, the render tree, layout, then paint. DOM and CSS together become paint. A small Amazon scene makes the point concrete. Without CSS it is blocked. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. Extra CSS makes this path longer. It matters because a later review gets stuck on this part. Without the DOM it is rejected. If that part is missing, the happy path still sounds fine and the review fails later. When the first paint is late, look at the files on this path.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why does a display none node not paint?</summary><div class="qa__a prose"><p>The direct answer is this. The render tree is the nodes that can show. display-none can stay in the DOM and still be outside the tree. html&gt;body&gt;h1 is the visible path. A small Amazon scene makes the point concrete. Only display-none is empty. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
@@ -371,6 +381,6 @@ html&gt;body&gt;img</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

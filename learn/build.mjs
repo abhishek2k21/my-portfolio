@@ -12,6 +12,7 @@
  */
 
 import { spawn } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -521,7 +522,7 @@ function buildToc(blocks) {
   return items;
 }
 
-function renderToc(items) {
+function renderToc(items, lang = "hi") {
   if (!items.length) return "";
   const lis = items
     .map((item) => {
@@ -533,7 +534,8 @@ function renderToc(items) {
       return `<li><a href="#${item.id}">${renderInline(item.text)}</a>${children}</li>`;
     })
     .join("");
-  return `<nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol>${lis}</ol></nav>`;
+  const label = lang === "en" ? "Contents" : "Is page mein";
+  return `<nav class="toc" aria-label="Table of contents"><p class="toc__label">${label}</p><ol>${lis}</ol></nav>`;
 }
 
 function highlightJava(code) {
@@ -871,7 +873,7 @@ function renderBlocks(blocks, options = {}) {
         if (level === 2 && block.text.trim().toLowerCase() === "summary") {
           inSummary = true;
         }
-        return `${before}<${tag} id="${block.id}"><a href="#${block.id}">${renderInline(block.text)}</a></${tag}>`;
+        return `${before}<${tag} id="${block.id}"><a href="#${block.id}" tabindex="-1">${renderInline(block.text)}</a></${tag}>`;
       }
       if (block.type === "p") return `<p>${renderInline(block.text)}</p>`;
       if (block.type === "quote") {
@@ -888,11 +890,26 @@ function renderBlocks(blocks, options = {}) {
       if (block.type === "hr") return "<hr>";
       if (block.type === "code") return renderCode(block);
       if (block.type === "table") {
-        const head = block.header.map((cell) => `<th>${renderInline(cell)}</th>`).join("");
-        const body = block.rows
-          .map((row) => `<tr>${row.map((cell) => `<td>${renderInline(cell)}</td>`).join("")}</tr>`)
+        const head = block.header
+          .map((cell) =>
+            cell.trim()
+              ? `<th scope="col">${renderInline(cell)}</th>`
+              : `<td aria-hidden="true"></td>`
+          )
           .join("");
-        return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+        const body = block.rows
+          .map((row) => {
+            const cells = row
+              .map((cell, idx) =>
+                idx === 0
+                  ? `<th scope="row">${renderInline(cell)}</th>`
+                  : `<td>${renderInline(cell)}</td>`
+              )
+              .join("");
+            return `<tr>${cells}</tr>`;
+          })
+          .join("");
+        return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
       }
       if (block.type === "answer") {
         const label = lang === "en" ? "Show answer" : "Jawab dikhao";
@@ -2460,18 +2477,54 @@ function tagsHtml(tags, depth) {
     .join(" ");
 }
 
+const ASSET_VERSION = (() => {
+  const map = {};
+  for (const file of ["site.css", "site.js"]) {
+    const p = path.join(SRC, file);
+    if (fs.existsSync(p)) {
+      map[file] = crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex").slice(0, 8);
+    }
+  }
+  return map;
+})();
+
 function socialTags({ title, description, path, ogType, noindex }) {
   const url = `${SITE_URL}${path}`;
+  const ogImage = "https://abhishek2k21.github.io/my-portfolio/og-image.png";
   const robots = noindex ? `\n  <meta name="robots" content="noindex, follow">` : "";
+  let ldJson = "";
+  if (ogType === "article") {
+    ldJson = `\n  <script type="application/ld+json">${JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: title,
+      description,
+      url,
+      author: { "@type": "Person", name: "Abhishek Kumar" },
+    })}</script>`;
+  } else if (path.startsWith("course/")) {
+    ldJson = `\n  <script type="application/ld+json">${JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Course",
+      name: title,
+      description,
+      url,
+      provider: { "@type": "Person", name: "Abhishek Kumar" },
+    })}</script>`;
+  }
   return `<link rel="canonical" href="${esc(url)}">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="${esc(ogType)}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${esc(url)}">
+  <meta property="og:image" content="${ogImage}">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
-  <meta name="twitter:description" content="${esc(description)}">${robots}${analyticsTags()}`;
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${ogImage}">${robots}${ldJson}${analyticsTags()}`;
 }
 
 function layout({ title, description, titleEn, descriptionEn, depth, active, main, extraHead = "", reading = false, path = "", ogType = "website", noindex = false }) {
@@ -2479,7 +2532,7 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
   const enDescription = descriptionEn || description;
   const home = rel(depth, "");
   const portfolio = "../".repeat(depth + 1);
-  const asset = (file) => `${"../".repeat(depth)}assets/${file}`;
+  const asset = (file) => `${"../".repeat(depth)}assets/${file}${ASSET_VERSION[file] ? `?v=${ASSET_VERSION[file]}` : ""}`;
   const nav = [
     ["home", "Home", ""],
     ["blog", "Blog", "blog/"],
@@ -2499,7 +2552,7 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
     })
     .join("");
   return `<!doctype html>
-<html lang="hi" data-title-hi="${esc(title)}" data-title-en="${esc(enTitle)}" data-desc-hi="${esc(description)}" data-desc-en="${esc(enDescription)}"${reading ? ' data-chapter="true"' : ""}${noindex ? ' data-noindex="true"' : ""}>
+<html lang="hi-Latn" data-title-hi="${esc(title)}" data-title-en="${esc(enTitle)}" data-desc-hi="${esc(description)}" data-desc-en="${esc(enDescription)}"${reading ? ' data-chapter="true"' : ""}${noindex ? ' data-noindex="true"' : ""}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2515,7 +2568,7 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -2563,7 +2616,11 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
       <nav class="topnav" aria-label="Learn">${topLinks}</nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="${esc(rel(depth, "search-index.json"))}" data-root="${esc(rel(depth, ""))}" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="${esc(portfolio)}">Portfolio</a>
@@ -2571,7 +2628,7 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -2583,6 +2640,7 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
       @@SIDEBAR@@
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       ${main}
     </main>
   </div>
@@ -2626,8 +2684,9 @@ function sitemapPaths(sections, posts) {
 }
 
 function renderSitemap(paths) {
+  const lastmod = new Date().toISOString().slice(0, 10);
   const urls = paths
-    .map((item) => `  <url><loc>${SITE_URL}${item}</loc></url>`)
+    .map((item) => `  <url><loc>${SITE_URL}${item}</loc><lastmod>${lastmod}</lastmod></url>`)
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -2976,8 +3035,8 @@ function renderPost(post, posts, index) {
         <li>${readingTime(post.words)} min read</li>
         <li>${tagsHtml(post.tags, 2)}</li>
       </ul>
-      ${post.blocks.some((block) => block.type === "heading") ? `<div class="lang-hi">${renderToc(toc)}</div>` : ""}
-      ${post.enBlocks && post.enBlocks.some((block) => block.type === "heading") ? `<div class="lang-en">${renderToc(buildToc(post.enBlocks))}</div>` : ""}
+      ${post.blocks.some((block) => block.type === "heading") ? `<div class="lang-hi">${renderToc(toc, "hi")}</div>` : ""}
+      ${post.enBlocks && post.enBlocks.some((block) => block.type === "heading") ? `<div class="lang-en">${renderToc(buildToc(post.enBlocks), "en")}</div>` : ""}
       <div class="prose lang-hi">${renderBlocks(post.blocks, { lang: "hi" })}</div>
       ${post.enBlocks ? `<div class="prose lang-en">${renderBlocks(post.enBlocks, { lang: "en" })}</div>` : ""}
       ${pager(
@@ -3172,7 +3231,7 @@ function chapterView(section, chapter, index, lang) {
         <li>${readingTime(words)} min read</li>
         <li>${tagsHtml(chapter.tags, 3)}</li>
       </ul>
-      ${renderToc(buildToc(blocks))}
+      ${renderToc(buildToc(blocks), lang)}
       <div class="prose">${renderBlocks(blocks, { lang, nextChapter: section.id === "java-core" ? next : null })}</div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       ${pager(
@@ -3196,7 +3255,7 @@ function readingTools(section, chapter) {
   return `<div class="read-tools" role="toolbar" aria-label="Reading tools">
       ${doneButton(section, chapter)}
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>`;
 }
 
@@ -3569,6 +3628,11 @@ async function main() {
     console.error(`Learn site build failed (${errors.length}):\n`);
     for (const error of errors) console.error(`- ${error}\n`);
     process.exit(1);
+  }
+
+  if (process.argv.includes("--validate-only")) {
+    console.log("Validation passed (no files written).");
+    process.exit(0);
   }
 
   cleanGenerated();

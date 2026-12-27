@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Test Plan — Software Testing Fundamentals" data-title-en="Test Plan — Software Testing Fundamentals" data-desc-hi="Test plan ek page hai. Woh kehta hai kya check hoga, kya nahi, risk kya hai, environment kaun sa hai, aur rukna kab hai." data-desc-en="A test plan is one page. It says what you will check, what you will not, the risk, the environment, and when you stop." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Test Plan — Software Testing Fundamentals" data-title-en="Test Plan — Software Testing Fundamentals" data-desc-hi="Test plan ek page hai. Woh kehta hai kya check hoga, kya nahi, risk kya hai, environment kaun sa hai, aur rukna kab hai." data-desc-en="A test plan is one page. It says what you will check, what you will not, the risk, the environment, and when you stop." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Test Plan — Software Testing Fundamentals</title>
   <meta name="description" content="Test plan ek page hai. Woh kehta hai kya check hoga, kya nahi, risk kya hai, environment kaun sa hai, aur rukna kab hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-basics/test-plan/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Test Plan — Software Testing Fundamentals">
   <meta property="og:description" content="Test plan ek page hai. Woh kehta hai kya check hoga, kya nahi, risk kya hai, environment kaun sa hai, aur rukna kab hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/testing-basics/test-plan/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Test Plan — Software Testing Fundamentals">
   <meta name="twitter:description" content="Test plan ek page hai. Woh kehta hai kya check hoga, kya nahi, risk kya hai, environment kaun sa hai, aur rukna kab hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Test Plan — Software Testing Fundamentals","description":"Test plan ek page hai. Woh kehta hai kya check hoga, kya nahi, risk kya hai, environment kaun sa hai, aur rukna kab hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/testing-basics/test-plan/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a><ol class="chapter-nav"><li><a href="../../../course/testing-basics/sdlc-stlc/" data-chapter-link="testing-basics/sdlc-stlc"><span class="num">01</span><span class="nav-title"><span class="lang-hi">SDLC and STLC</span><span class="lang-en">SDLC and STLC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/test-levels/" data-chapter-link="testing-basics/test-levels"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Test Levels</span><span class="lang-en">Test Levels</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/test-types/" data-chapter-link="testing-basics/test-types"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Test Types</span><span class="lang-en">Test Types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/boundary-values/" data-chapter-link="testing-basics/boundary-values"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Boundary Value Analysis</span><span class="lang-en">Boundary Value Analysis</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/equivalence-partition/" data-chapter-link="testing-basics/equivalence-partition"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Equivalence Partitioning</span><span class="lang-en">Equivalence Partitioning</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/decision-table/" data-chapter-link="testing-basics/decision-table"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Decision Tables</span><span class="lang-en">Decision Tables</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/bug-lifecycle/" data-chapter-link="testing-basics/bug-lifecycle"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Bug Life Cycle</span><span class="lang-en">Bug Life Cycle</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/bug-report/" data-chapter-link="testing-basics/bug-report"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Bug Report</span><span class="lang-en">Bug Report</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/test-plan/" aria-current="page" data-chapter-link="testing-basics/test-plan"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Test Plan</span><span class="lang-en">Test Plan</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/manual-testing/" data-chapter-link="testing-basics/manual-testing"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Manual Testing</span><span class="lang-en">Manual Testing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/testing-basics/test-case-quality/" data-chapter-link="testing-basics/test-case-quality"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Test Case Quality</span><span class="lang-en">Test Case Quality</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li><li><a href="../../../course/sdet-project/">SDET Project: Desk suite</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="testing-basics/test-plan">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Test Plan</span><span class="lang-en">Test Plan</span></h1>
       <div class="lang-hi">
@@ -110,45 +120,45 @@
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=test-plan">test-plan</a> <a class="tag" href="../../../search/?tag=scope">scope</a> <a class="tag" href="../../../search/?tag=exit">exit</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-andar-aur-bahar">Andar aur bahar</a></li><li><a href="#hi-risk-aur-environment">Risk aur environment</a></li><li><a href="#hi-kab-rukna-hai">Kab rukna hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-andar-aur-bahar">Andar aur bahar</a></li><li><a href="#hi-risk-aur-environment">Risk aur environment</a></li><li><a href="#hi-kab-rukna-hai">Kab rukna hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Test cases ki lambi list yeh nahi batati ki payments is round mein shamil hain ya nahi—log aksar maan lete hain ki jo list mein nahi hai woh bhi kisi tarah check ho gaya hoga. Ek page ka test plan saaf likhta hai ki kya andar hai, kya bahar hai, risk kya hai, environment kaun sa hai, aur testing kab rukegi. Interviews mein scope aur exit ek saath poochhe jaate hain, kyunki asli job mein &quot;login andar hai aur payments bahar&quot; tabhi pakka hota hai jab dono lines likhi hon.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Test plan ek chhota ek-page ka decision document hai jo batata hai ki is round mein kya test hoga, kya nahi hoga, main risks kya hain, environment kaun sa hai, aur testing kab rukegi. Yeh test cases ka dher nahi hai—detailed cases alag list mein rehte hain, jabki plan is round ke faisle record karta hai.</p>
 <p>Chhota example: <code>scope:login</code> andar hai, <code>out:payments</code> bahar hai, risk yeh hai ki galat password rule kisi ko login na kar de, environment staging build aur demo user hai, aur exit <code>no-open-blocker</code> hai. Paanch saaf lines, paanch pakke faisle.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-andar-aur-bahar"><a href="#hi-andar-aur-bahar">Andar aur bahar</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-andar-aur-bahar"><a href="#hi-andar-aur-bahar" tabindex="-1">Andar aur bahar</a></h3>
 <p>Scope ko vague naam dene ki jagah clear actions se likho—jaise &quot;is round mein login check hoga: page khule, demo user login kare, aur galat password block rahe.&quot; Yeh batana ki payments scope se bahar hain utna hi zaroori hai jitna andar wale items likhna; agar aap sirf andar ki cheezein likhoge to baaki log payments ko bhi covered maan lenge aur closure report mein contradiction aa jayega.</p>
 <p>Har out-of-scope item ke saath ek line ka reason zaroor likho—jaise &quot;payments bahar hain kyunki is build mein payment gateway connected nahi hai aur is round ka time login pe hai.&quot; Bina wajah &quot;baad mein&quot; likhna khali shabd hai; agar agle round ka owner tay hai to naam likho, aur nahi hai to likho ki owner missing hai.</p>
-<h3 id="hi-risk-aur-environment"><a href="#hi-risk-aur-environment">Risk aur environment</a></h3>
+<h3 id="hi-risk-aur-environment"><a href="#hi-risk-aur-environment" tabindex="-1">Risk aur environment</a></h3>
 <p>Risk ko &quot;login risky hai&quot; jaisi vague line ki jagah ek concrete scenario ki tarah likho, jaise &quot;galat password sahi user ko login na kar de&quot;—kyunki isi se seedha test case nikalta hai. Risks ko hamesha apne scope ke andar rakho; kyunki payments bahar hain, payments ka risk is page pe nahi aayega.</p>
 <p>Environment mein exact details likho: build ID (jaise staging <code>v1.4</code>), demo user ka naam, aur password kahan rakha hai (shared secret mein, kabhi chat ya plan mein paste nahi). Build ID likhe bina do log alag builds chala kar environment ke farq ko product bug samajh baithenge.</p>
 <p>Plan ko test cases ke dher se alag rakho: test case batata hai ek behaviour kaise chalega, jabki plan tay karta hai ki is round mein kaun se behaviours aayenge hi nahi. Neeche login cases ki list lambi ho sakti hai, par plan ek hi saaf page ka rehta hai.</p>
-<h3 id="hi-kab-rukna-hai"><a href="#hi-kab-rukna-hai">Kab rukna hai</a></h3>
+<h3 id="hi-kab-rukna-hai"><a href="#hi-kab-rukna-hai" tabindex="-1">Kab rukna hai</a></h3>
 <p>Exit line tay karti hai ki yeh round kab ruk sakta hai—yahan <code>exit:no-open-blocker</code>. Plan mein ise pehle se likh dene se release wale din koi naya rule nahi ghadh sakta. Agar saare test cases chal chuke hon par koi blocker bug abhi bhi open ho, to exit poori nahi hui aur rukna allowed nahi hai. Exit yeh promise nahi karta ki zero bugs hain; yeh sirf itna kehta hai ki is scope mein koi blocker open nahi bacha.</p>
 <p>Plan ko ek page ka rakhne se paanchon faisle ek nazar mein dikh jaate hain, jabki das page ka document ya cases ka dher kabhi nahi batata ki kya bahar hai, kaun sa risk pehle hai, kaun si build hai, aur kab rukna hai.</p>
-<table><thead><tr><th></th><th>Test plan</th><th>Pile of cases</th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek page, paanch faisle</td><td>Cases ki lambi list</td></tr><tr><td>Syntax</td><td><code>scope:login</code>, <code>out:payments</code>, <code>exit:no-open-blocker</code></td><td>title, steps, expected, bar bar</td></tr><tr><td>Kab use karo</td><td>Round shuru hone se pehle</td><td>Jab har behaviour ka case likhna ho</td></tr><tr><td>Speed ya memory</td><td>Ek nazar, chhota</td><td>Lambi file, bahar chhup jaata hai</td></tr><tr><td>Common pitfall</td><td>Sirf andar likhna</td><td>List ko plan maan lena</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Test plan</th><th scope="col">Pile of cases</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Ek page, paanch faisle</td><td>Cases ki lambi list</td></tr><tr><th scope="row">Syntax</th><td><code>scope:login</code>, <code>out:payments</code>, <code>exit:no-open-blocker</code></td><td>title, steps, expected, bar bar</td></tr><tr><th scope="row">Kab use karo</th><td>Round shuru hone se pehle</td><td>Jab har behaviour ka case likhna ho</td></tr><tr><th scope="row">Speed ya memory</th><td>Ek nazar, chhota</td><td>Lambi file, bahar chhup jaata hai</td></tr><tr><th scope="row">Common pitfall</th><td>Sirf andar likhna</td><td>List ko plan maan lena</td></tr></tbody></table></div>
 <p>Round ka faisla chahiye to test plan chuno, kyunki bahar, risk, environment, aur exit ek page pe hain. Cases ki list tab chuno jab behaviour likhna ho, plan ki jagah nahi.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Pehla table ek test plan ka scope dikhata hai—kya andar hai aur kya bahar hai.</p>
-<table><thead><tr><th>Area</th><th>Scope Status</th><th>Reason</th></tr></thead><tbody><tr><td><code>Login</code></td><td>In Scope</td><td>Is round mein login flow aur error rules check honge</td></tr><tr><td><code>Payments</code></td><td>Out of Scope</td><td>Payment gateway is build mein connected nahi hai</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">Area</th><th scope="col">Scope Status</th><th scope="col">Reason</th></tr></thead><tbody><tr><th scope="row"><code>Login</code></th><td>In Scope</td><td>Is round mein login flow aur error rules check honge</td></tr><tr><th scope="row"><code>Payments</code></th><td>Out of Scope</td><td>Payment gateway is build mein connected nahi hai</td></tr></tbody></table></div>
 <p>Pehli row <code>Login</code> ko andar rakhti hai: is round mein login check hoga. Doosri row <code>Payments</code> ko bahar rakhti hai: payments is round mein nahi. Dono rows saath isliye hain taaki sirf andar wali line plan na bane. Payments ko chhupao ge to log use cover maan lenge.</p>
 <p>Doosra table isi ek-page test plan ke baaki faisle aur <code>exit</code> gate dikhata hai.</p>
-<table><thead><tr><th>Plan Field</th><th>Decision</th></tr></thead><tbody><tr><td><strong>Risk</strong></td><td>Galat password sahi user ko login na kar de</td></tr><tr><td><strong>Environment</strong></td><td>Lesson staging build <code>v1.4</code>, demo user account</td></tr><tr><td><strong>Entry</strong></td><td>Build deploy ho chuki ho aur demo user active ho</td></tr><tr><td><strong>Exit</strong></td><td><code>no-open-blocker</code> (koi open blocker na bache)</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">Plan Field</th><th scope="col">Decision</th></tr></thead><tbody><tr><th scope="row"><strong>Risk</strong></th><td>Galat password sahi user ko login na kar de</td></tr><tr><th scope="row"><strong>Environment</strong></th><td>Lesson staging build <code>v1.4</code>, demo user account</td></tr><tr><th scope="row"><strong>Entry</strong></th><td>Build deploy ho chuki ho aur demo user active ho</td></tr><tr><th scope="row"><strong>Exit</strong></th><td><code>no-open-blocker</code> (koi open blocker na bache)</td></tr></tbody></table></div>
 <p><code>no-open-blocker</code> ka matlab hai koi open blocker nahi bacha. Cases ki ginti is line mein nahi hai. Blocker open ho to yeh exit nahi milti, chahe login ke cases chal chuke hon. Yeh promise nahi ki bug zero hain; yeh is scope ka stop hai.</p>
 <p>Khud try karo. Plan mein sirf <code>scope:login</code> hai, <code>out:payments</code> nahi. Reader payments ke baare mein kya maan lega?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Reader maan lega ki payments bhi cover hain, kyunki bahar wali line gayab hai. <code>out:payments</code> likho aur ek line mein reason likho. Sirf andar wali line plan adhoora chhodti hai.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Cases ki list ko plan maan lena.</li><li>Sirf andar likhna aur payments ko chhupa dena.</li><li>Risk ko &quot;login risky&quot; likhna, bina concrete line ke.</li><li>Environment aur build id khali chhod dena.</li><li>Exit ko yeh promise banana ki bug zero hain.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Ek page.</strong> Test plan paanch faisle hai, cases ka dher nahi.</li><li><strong>Scope.</strong> Login andar hai. Payments bahar hain.</li><li><strong>Risk.</strong> Galat password sahi user ko andar kar de, yeh concrete line hai.</li><li><strong>Environment.</strong> Lesson build aur demo user. Live payment bahar hai.</li><li><strong>Exit.</strong> Round tab rukta hai jab koi open blocker na bache.</li></ul>
 <p>Agla chapter Manual Testing hai. Wahan ek insaan check chalayega, likhe hue steps se ya ek charter se.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Login is round mein hai aur payments nahi. Plan ki kaun si do lines likhoge?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>scope:login</code> aur <code>out:payments</code>. Bahar wali line ke saath ek reason likho. Sirf andar likhoge to payments cover maan li jayengi. Dono lines ek page pe rehti hain.</p></div></details>
 <ol start="2"><li>Login ke saare cases chal gaye aur ek blocker open hai. Exit mili ya nahi?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Exit nahi mili. <code>no-open-blocker</code> ka matlab blocker open nahi hai. Cases khatam hona alag fact hai. Exit bug zero ka promise nahi hai. Open blocker ko report mein naam do.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Test plan cases ki list se alag kaise hai?</summary><div class="qa__a prose"><p>Plan ek page hai. Woh kehta hai kya check hoga, kya nahi, risk kya hai, environment kaun sa hai, aur kab rukna hai. Cases ki list har behaviour likhti hai. Woh yeh nahi kehti ki payments bahar hain. List ko plan mat kaho.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Out of scope kyun likhte hain?</summary><div class="qa__a prose"><p>Sirf andar likhoge to log baaki ko cover maan lenge. <code>out:payments</code> ek line mein kehti hai payments is round mein nahi. Reason bhi likho. Report mein wahi line wapas aati hai. Plan aur report alag bolen to plan jhootha hai.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Risk ki line kaisi honi chahiye?</summary><div class="qa__a prose"><p>Concrete, jaise galat password sahi user ko andar kar de. &quot;Login risky&quot; se expected result nahi nikalta. Risk scope ke andar hota hai. Payments bahar hain to unka risk is page ka kaam nahi. Ek line case ban sake, itna kaafi hai.</p></div></details>
@@ -164,44 +174,44 @@
         <li><a class="tag" href="../../../search/?tag=test-plan">test-plan</a> <a class="tag" href="../../../search/?tag=scope">scope</a> <a class="tag" href="../../../search/?tag=exit">exit</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-in-and-out">In and out</a></li><li><a href="#en-risk-and-environment">Risk and environment</a></li><li><a href="#en-when-you-stop">When you stop</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>A long list of test cases alone never tells anyone whether payments are included in this round—people naturally assume anything missing from the list was still somehow checked. A one-page test plan spells out what is in scope, what is out of scope, the key risks, the environment, and the exit criteria. Interviewers ask for scope and exit in one breath, because on a real team saying &quot;login is in and payments are out&quot; only holds when both lines are written down.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>A test plan is a concise one-page decision document stating what you will test, what you will not test, the main risks, the target environment, and when testing stops. It is not a pile of test cases—the detailed cases live in a separate list, while the plan records the team's decisions about that round.</p>
 <p>For example: <code>scope:login</code> is in, <code>out:payments</code> is out, the risk is a wrong password rule letting someone in, the environment is the staging build with a demo user, and the exit gate is <code>no-open-blocker</code>. Five clear lines, five clear decisions.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-in-and-out"><a href="#en-in-and-out">In and out</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-in-and-out"><a href="#en-in-and-out" tabindex="-1">In and out</a></h3>
 <p>Describe your scope with concrete actions rather than vague labels—for instance, &quot;this round checks login: the page opens, the demo user signs in, and a wrong password stays blocked.&quot; Explicitly stating that payments are out of scope is just as valuable as listing what is in. Leaving out-of-scope items unwritten tricks stakeholders into assuming payments were covered, and creates a contradiction if the final closure report later says payments were skipped.</p>
 <p>Always pair an out-of-scope item with a one-line reason, such as &quot;payments are out because the gateway isn't connected in this build and this round's time belongs to login.&quot; Writing &quot;later&quot; without a reason is empty; if someone owns the next round, name them, and if nobody owns it yet, note that an owner is missing so nothing falls through the cracks.</p>
-<h3 id="en-risk-and-environment"><a href="#en-risk-and-environment">Risk and environment</a></h3>
+<h3 id="en-risk-and-environment"><a href="#en-risk-and-environment" tabindex="-1">Risk and environment</a></h3>
 <p>Write each risk as a concrete failure scenario rather than a vague phrase like &quot;login is risky.&quot; Saying &quot;a wrong password lets a valid user sign in&quot; maps directly to a test case, whereas &quot;risky&quot; yields no expected result. Keep risks strictly inside your scope—since payments are out of scope, a payments risk doesn't belong on this page.</p>
 <p>Record the exact environment the run will use: the build ID (like staging <code>v1.4</code>), the demo user account, and a note on where credentials live (a shared secret manager, never pasted in chat or in the plan itself). Without a build ID, two people can test two different builds and mistake an environment mismatch for a product bug.</p>
 <p>Keep the test plan separate from the test-case pile. A test case describes how one behaviour works, while the plan decides which behaviours belong in this round at all. The login test-case list can grow to dozens of rows underneath, yet the plan itself stays a crisp single page.</p>
-<h3 id="en-when-you-stop"><a href="#en-when-you-stop">When you stop</a></h3>
+<h3 id="en-when-you-stop"><a href="#en-when-you-stop" tabindex="-1">When you stop</a></h3>
 <p>The exit line defines when the round is allowed to stop—here, <code>exit:no-open-blocker</code>. Writing it down in the plan prevents anyone from inventing a looser rule on release day. If all test cases have finished running yet a blocker bug is still open, exit is not met and stopping is not allowed. Exit never promises zero bugs; it simply confirms that no blocker within this scope remains open.</p>
 <p>Keeping the plan to one page ensures all five decisions are visible at a glance. A ten-page document buries the scope, and a raw pile of cases never tells you what is out, which risk comes first, which build was tested, or when to stop.</p>
-<table><thead><tr><th></th><th>Test plan</th><th>Pile of cases</th></tr></thead><tbody><tr><td>What it is</td><td>One page, five decisions</td><td>A long list of cases</td></tr><tr><td>Syntax</td><td><code>scope:login</code>, <code>out:payments</code>, <code>exit:no-open-blocker</code></td><td>title, steps, expected, again and again</td></tr><tr><td>When to use</td><td>Before the round starts</td><td>When each behaviour needs a case</td></tr><tr><td>Performance or memory</td><td>One look, short</td><td>A long file, and the outside hides</td></tr><tr><td>Common pitfall</td><td>Writing only what is in</td><td>Treating the list as the plan</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Test plan</th><th scope="col">Pile of cases</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>One page, five decisions</td><td>A long list of cases</td></tr><tr><th scope="row">Syntax</th><td><code>scope:login</code>, <code>out:payments</code>, <code>exit:no-open-blocker</code></td><td>title, steps, expected, again and again</td></tr><tr><th scope="row">When to use</th><td>Before the round starts</td><td>When each behaviour needs a case</td></tr><tr><th scope="row">Performance or memory</th><td>One look, short</td><td>A long file, and the outside hides</td></tr><tr><th scope="row">Common pitfall</th><td>Writing only what is in</td><td>Treating the list as the plan</td></tr></tbody></table></div>
 <p>Pick a test plan when you need the round's decision, because the outside, the risk, the environment, and the exit sit on one page. Pick the list of cases when you are writing behaviour, not in place of the plan.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>The first table shows the scope of a test plan—what is in and what is out.</p>
-<table><thead><tr><th>Area</th><th>Scope Status</th><th>Reason</th></tr></thead><tbody><tr><td><code>Login</code></td><td>In Scope</td><td>Login flow and error rules are checked in this round</td></tr><tr><td><code>Payments</code></td><td>Out of Scope</td><td>Payment gateway is not connected in this build</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">Area</th><th scope="col">Scope Status</th><th scope="col">Reason</th></tr></thead><tbody><tr><th scope="row"><code>Login</code></th><td>In Scope</td><td>Login flow and error rules are checked in this round</td></tr><tr><th scope="row"><code>Payments</code></th><td>Out of Scope</td><td>Payment gateway is not connected in this build</td></tr></tbody></table></div>
 <p>The first row keeps <code>Login</code> in: this round checks login. The second row puts <code>Payments</code> out: payments are not in this round. Both rows sit together so the inside line cannot pretend to be the whole plan. Hide payments and people will treat them as covered.</p>
 <p>The second table shows the remaining decisions and the <code>exit</code> gate of this one-page test plan.</p>
-<table><thead><tr><th>Plan Field</th><th>Decision</th></tr></thead><tbody><tr><td><strong>Risk</strong></td><td>A wrong password must not let a valid user sign in</td></tr><tr><td><strong>Environment</strong></td><td>Lesson staging build <code>v1.4</code>, demo user account</td></tr><tr><td><strong>Entry</strong></td><td>Build is deployed and the demo user is active</td></tr><tr><td><strong>Exit</strong></td><td><code>no-open-blocker</code> (no blocker remains open)</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">Plan Field</th><th scope="col">Decision</th></tr></thead><tbody><tr><th scope="row"><strong>Risk</strong></th><td>A wrong password must not let a valid user sign in</td></tr><tr><th scope="row"><strong>Environment</strong></th><td>Lesson staging build <code>v1.4</code>, demo user account</td></tr><tr><th scope="row"><strong>Entry</strong></th><td>Build is deployed and the demo user is active</td></tr><tr><th scope="row"><strong>Exit</strong></th><td><code>no-open-blocker</code> (no blocker remains open)</td></tr></tbody></table></div>
 <p><code>no-open-blocker</code> means no blocker is still open. The count of cases is not in this line. If a blocker is open, this exit is not met, even when the login cases have already run. It is not a promise of zero bugs; it is the stop for this scope.</p>
 <p>Try it yourself. The plan has only <code>scope:login</code> and no <code>out:payments</code>. What will a reader assume about payments?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The reader will assume payments are covered too, because the outside line is missing. Write <code>out:payments</code> and a one-line reason. An inside line alone leaves the plan unfinished.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Treating a list of cases as the plan.</li><li>Writing only what is in, and hiding payments.</li><li>Writing the risk as &quot;login is risky&quot;, with no concrete line.</li><li>Leaving the environment and the build id blank.</li><li>Turning the exit into a promise of zero bugs.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>One page.</strong> A test plan is five decisions, not a pile of cases.</li><li><strong>Scope.</strong> Login is in. Payments are out.</li><li><strong>Risk.</strong> A wrong password lets the right user in. That is a concrete line.</li><li><strong>Environment.</strong> The lesson build and a demo user. A live payment is out.</li><li><strong>Exit.</strong> The round stops when no blocker is still open.</li></ul>
 <p>The next chapter is Manual Testing. There a person runs the check, from written steps or from a charter.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Login is in this round and payments are not. Which two lines do you write on the plan?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>scope:login</code> and <code>out:payments</code>. Write a reason with the outside line. Write only the inside and payments will be treated as covered. Both lines stay on one page.</p></div></details>
 <ol start="2"><li>Every login case has run and one blocker is open. Is exit met?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Exit is not met. <code>no-open-blocker</code> means no blocker is open. Finished cases are a separate fact. Exit is not a promise of zero bugs. Name the open blocker in the report.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>How is a test plan different from a list of cases?</summary><div class="qa__a prose"><p>The plan is one page. It says what will be checked, what will not, the risk, the environment, and when to stop. A list of cases writes each behaviour. It does not say that payments are out. Do not call the list a plan.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why write what is out of scope?</summary><div class="qa__a prose"><p>Write only the inside and people treat the rest as covered. <code>out:payments</code> says in one line that payments are not in this round. Write the reason too. That line comes back in the report. If the plan and the report disagree, the plan is a lie.</p></div></details>
 <details class="note qa" id="en-q3"><summary>What does a risk line look like?</summary><div class="qa__a prose"><p>It is concrete, such as a wrong password letting the right user in. &quot;Login is risky&quot; does not produce an expected result. The risk sits inside the scope. Payments are out, so a payments risk is not this page's work. One line that can become a case is enough.</p></div></details>
@@ -233,6 +243,6 @@
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

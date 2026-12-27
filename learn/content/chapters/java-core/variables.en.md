@@ -36,7 +36,7 @@ Why does a 32-bit `int` max out at `2,147,483,647` instead of twice that? Becaus
 | `double` | 64 | ~`±1.8×10^308` (default for decimal literals) |
 | `boolean` | JVM-dependent | `true` or `false` (size not fixed by spec) |
 
-Here are three rules that trip people up early on. First, whole-number literals default to `int` and decimals default to `double`, so `3000000000L` needs an `L` and `18.5f` needs an `f`. Second, widening (`int` into `double`) happens automatically because nothing is lost, whereas narrowing (`(int) 86.9`) drops the `.9` toward zero (`86`) and requires an explicit cast. Third, marking a variable `final` (like `final int PASS_MARK = 40;`) locks the slot so `javac` rejects any later reassignment.
+Here are three rules that trip people up early on. First, whole-number literals default to `int` and decimals default to `double`, so `3000000000L` needs an `L` and `18.5f` needs an `f`. Second, widening (`int` into `double`) happens automatically and here nothing is lost (but `long` into `float`/`double` is also automatic and can lose precision in low-order digits), whereas narrowing (`(int) 86.9`) drops the `.9` toward zero (`86`) and requires an explicit cast. Third, marking a variable `final` (like `final int PASS_MARK = 40;`) locks the slot so `javac` rejects any later reassignment.
 
 ### Primitive vs Reference (`String`)
 
@@ -62,7 +62,7 @@ First, declare and print variables of different types (`long` with `L`, `boolean
 ```java TypeDemo.java run
 public class TypeDemo {
     public static void main(String[] args) {
-        // long needs L; char uses single quotes
+        // L is optional here (value fits in int); char uses single quotes
         long population = 1400000000L;
         boolean paid = true;
         char section = 'B';
@@ -81,7 +81,7 @@ true
 B
 ```
 
-`1400000000L` requires `L` when exceeding `int` range; `'B'` is a `char`, whereas `"B"` is a `String`.
+The `L` in `1400000000L` is optional because 1,400,000,000 fits in `int` (max 2,147,483,647); `L` is only required for literals beyond `int` range, like `3000000000L`. `'B'` is a `char`, whereas `"B"` is a `String`.
 
 Next, observe silent two's-complement overflow when adding `1` to `Integer.MAX_VALUE` or casting `128` to `byte`.
 
@@ -186,11 +186,11 @@ Primitives (`int`, `double`, `boolean`, `char`) store values directly and can ne
 :::qa
 What is the difference between widening and narrowing casts?
 ---
-Widening (e.g., `int` to `double`) happens automatically without data loss. Narrowing (e.g., `(int) 86.9`) requires an explicit cast and truncates the fractional part toward zero.
+Widening (e.g., `int` to `double`) happens automatically; `int` to `double` loses nothing, but `long` to `float` or `double` can silently lose precision for very large values. Narrowing (e.g., `(int) 86.9`) requires an explicit cast and truncates the fractional part toward zero.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Java has eight primitive types holding raw values directly, while reference variables hold pointers to objects on the heap."
-- "Widening conversions like `int` to `long` happen automatically, though `long` to `double` can lose precision in low-order bits."
+- "Widening conversions like `int` to `long` happen automatically, though `long` to `float` or `double` can lose precision in low-order bits."
 - "Local variables never receive default values; the compiler rejects reading a local variable before definite assignment."

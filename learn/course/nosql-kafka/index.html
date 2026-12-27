@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="NoSQL, Redis &amp; Kafka — Course" data-title-en="NoSQL, Redis &amp; Kafka — Course" data-desc-hi="Document, key-value, Redis patterns, aur Kafka ka log. Servers yahan nahi chalte. Programs concept-model hain." data-desc-en="Documents, key-value, Redis patterns, and the Kafka log. Servers do not run here. The programs are concept models.">
+<html lang="hi-Latn" data-title-hi="NoSQL, Redis &amp; Kafka — Course" data-title-en="NoSQL, Redis &amp; Kafka — Course" data-desc-hi="Document, key-value, Redis patterns, aur Kafka ka log. Servers yahan nahi chalte. Programs concept-model hain." data-desc-en="Documents, key-value, Redis patterns, and the Kafka log. Servers do not run here. The programs are concept models.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>NoSQL, Redis &amp; Kafka — Course</title>
   <meta name="description" content="Document, key-value, Redis patterns, aur Kafka ka log. Servers yahan nahi chalte. Programs concept-model hain.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="NoSQL, Redis &amp; Kafka — Course">
   <meta property="og:description" content="Document, key-value, Redis patterns, aur Kafka ka log. Servers yahan nahi chalte. Programs concept-model hain.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="NoSQL, Redis &amp; Kafka — Course">
   <meta name="twitter:description" content="Document, key-value, Redis patterns, aur Kafka ka log. Servers yahan nahi chalte. Programs concept-model hain.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"NoSQL, Redis & Kafka — Course","description":"Document, key-value, Redis patterns, aur Kafka ka log. Servers yahan nahi chalte. Programs concept-model hain.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/","provider":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../search-index.json" data-root="../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../course/java-core/">Java Core</a></li><li><a href="../../course/dsa/">DSA in Java</a></li><li><a href="../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../course/spring/">Spring Boot</a></li><li><a href="../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../course/nosql-kafka/" aria-current="page">NoSQL, Redis &amp; Kafka</a><ol class="chapter-nav"><li><a href="../../course/nosql-kafka/nosql-kinds/" data-chapter-link="nosql-kafka/nosql-kinds"><span class="num">01</span><span class="nav-title"><span class="lang-hi">NoSQL ke chaar roop</span><span class="lang-en">Four shapes of NoSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/nosql-kafka/mongodb-documents/" data-chapter-link="nosql-kafka/mongodb-documents"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Document aur embed</span><span class="lang-en">Document and embed</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/nosql-kafka/mongodb-queries/" data-chapter-link="nosql-kafka/mongodb-queries"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filter aur projection</span><span class="lang-en">Filter and projection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/nosql-kafka/redis-types/" data-chapter-link="nosql-kafka/redis-types"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Redis ke types</span><span class="lang-en">Redis types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/nosql-kafka/redis-patterns/" data-chapter-link="nosql-kafka/redis-patterns"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Cache, lock, aur rate</span><span class="lang-en">Cache, lock, and rate</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/nosql-kafka/kafka-topics/" data-chapter-link="nosql-kafka/kafka-topics"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Topic ek log hai</span><span class="lang-en">A topic is a log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/nosql-kafka/kafka-partitions/" data-chapter-link="nosql-kafka/kafka-partitions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Partition aur offset</span><span class="lang-en">Partition and offset</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/nosql-kafka/kafka-consumer-groups/" data-chapter-link="nosql-kafka/kafka-consumer-groups"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Consumer group</span><span class="lang-en">Consumer group</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/nosql-kafka/kafka-delivery/" data-chapter-link="nosql-kafka/kafka-delivery"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Delivery teen tarah</span><span class="lang-en">Three kinds of delivery</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/nosql-kafka/choosing-a-store/" data-chapter-link="nosql-kafka/choosing-a-store"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Store kaise chunen</span><span class="lang-en">How to choose a store</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/nosql-kafka/cassandra/" data-chapter-link="nosql-kafka/cassandra"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Cassandra</span><span class="lang-en">Cassandra</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/nosql-kafka/rabbitmq/" data-chapter-link="nosql-kafka/rabbitmq"><span class="num">12</span><span class="nav-title"><span class="lang-hi">RabbitMQ</span><span class="lang-en">RabbitMQ</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/nosql-kafka/activemq/" data-chapter-link="nosql-kafka/activemq"><span class="num">13</span><span class="nav-title"><span class="lang-hi">ActiveMQ</span><span class="lang-en">ActiveMQ</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <header class="page-head">
       <p class="kicker">SDE</p>
       <h1>NoSQL, Redis &amp; Kafka</h1>
@@ -111,6 +121,6 @@
       <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../assets/site.js" defer></script>
+  <script src="../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

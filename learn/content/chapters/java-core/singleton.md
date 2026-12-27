@@ -2,7 +2,7 @@
 title: "Eager Singleton"
 slug: singleton
 section: java-core
-description: "Eager singleton class load par ek shared object banata hai aur lazy double-checked locking mein volatile zaroori hai; tests mein shared mutable state se bachein."
+description: "Eager singleton class initialization par ek shared object banata hai aur lazy double-checked locking mein volatile zaroori hai; tests mein shared mutable state se bachein."
 tags: ["singleton", "static", "volatile", "test"]
 code: java
 template: concept
@@ -16,19 +16,19 @@ JVM level par eager singleton kaise banta hai—aur global mutable state tests k
 
 ## Definition
 
-**Eager singleton** JVM ke class load aur initialize karte hi ek single shared instance bana deta hai.
+**Eager singleton** JVM ke class initialize karte hi ek single shared instance bana deta hai.
 
-Ise teen cheezein lock karti hain: ek `private static final` field (`ONE = new Desk()`) jo class load hote hi object bana deti hai, ek **`private` constructor** taaki bahar se koi `new Desk()` na likh sake, aur ek `static get()` method jo hamesha wahi `ONE` reference wapas karta hai. Jab object pehli call par hi banana ho, to **lazy double-checked locking singleton** `private static volatile ConfigDesk instance;` ke saath `synchronized` block ke bahar aur andar do baar `null` check karta hai.
+Ise teen cheezein lock karti hain: ek `private static final` field (`ONE = new Desk()`) jo class initialization par object bana deti hai, ek **`private` constructor** taaki bahar se koi `new Desk()` na likh sake, aur ek `static get()` method jo hamesha wahi `ONE` reference wapas karta hai. Jab object pehli call par hi banana ho, to **lazy double-checked locking singleton** `private static volatile ConfigDesk instance;` ke saath `synchronized` block ke bahar aur andar do baar `null` check karta hai.
 
 ## How it works
 
-### Class-load initialization se ek hi instance kaise milta hai
+### Class initialization se ek hi instance kaise milta hai
 
-Jaise hi code pehli baar `Desk` ko chhoota hai, JVM `get()` return karne se pehle static initializers chala deta hai. Kyunki `ONE` class load par ek hi baar banta hai, har thread aur har caller ko bina kisi extra lock ke bilkul wahi ek object milta hai:
+Jaise hi code pehli baar `Desk` ko chhoota hai, JVM `get()` return karne se pehle static initializers chala deta hai. Kyunki `ONE` class initialization par ek hi baar banta hai, har thread aur har caller ko bina kisi extra lock ke bilkul wahi ek object milta hai:
 
 ```java
 class Desk {
-    private static final Desk ONE = new Desk(); // class load par banta hai
+    private static final Desk ONE = new Desk(); // class initialization par banta hai
     private Desk() {}                           // bahar se "new Desk()" rokta hai
     static Desk get() { return ONE; }
 }
@@ -68,7 +68,7 @@ Yahan `private static volatile ConfigDesk instance;` mein **`volatile` lagana ma
 
 | | Eager singleton | Lazy DCL singleton | Parameter se naya object (DI) |
 | --- | --- | --- | --- |
-| Kya hai | Class load par bana `static final` object | Pehli call par `volatile` + lock se bana object | Har caller/test ke liye naya instance |
+| Kya hai | Class initialization par bana `static final` object | Pehli call par `volatile` + lock se bana object | Har caller/test ke liye naya instance |
 | Test isolation | Test A ke changes Test B mein leak hote hain | Yahan bhi global state tests mein leak hoti hai | Har test ko isolated state milti hai |
 | Thread safety | JVM class load se safe | Sirf tab safe jab `instance` `volatile` ho | Default mein har caller ke liye alag |
 | Common pitfall | Shared mutable state se tests tootna | `volatile` bhoolna (half-initialized read) | Galti se `static` fields chhod dena |
@@ -247,7 +247,7 @@ Doosre `Desk` instance ka apna `label` field hota aur woh `""` return karta. `De
 
 ## Summary
 
-- Eager singleton class load hone par `private static final Desk ONE = new Desk()` safely instantiate karta hai.
+- Eager singleton class initialization par `private static final Desk ONE = new Desk()` safely instantiate karta hai.
 - `private` constructor bahar ki classes ko `new` se doosra instance banane se rokta hai.
 - `Desk.get()` hamesha `ONE` return karta hai, isliye ek call mein `setLabel("desk")` agli calls par dikhta hai.
 - Lazy double-checked locking mein `private static volatile ConfigDesk instance;` zaroori hai taaki reordering se constructor khatam hone se pehle adhoora object bahar na dikhe.

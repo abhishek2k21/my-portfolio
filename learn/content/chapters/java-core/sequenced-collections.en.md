@@ -32,11 +32,11 @@ String first = events.getFirst(); // "CREATED"
 String last = events.getLast();   // "SHIPPED"
 ```
 
-Under the hood, each collection uses its own fastest path. On an `ArrayList`, `getFirst()` and `getLast()` are O(1) array lookups. On a `LinkedList`, `getLast()` jumps straight to the tail pointer instead of walking nodes from index `0`. And if the collection is empty, you get a clear `NoSuchElementException` (meaning "there is no element") rather than `IndexOutOfBoundsException` for index `-1`.
+Under the hood, each collection uses its own fastest path. On an `ArrayList`, `getFirst()` and `getLast()` are O(1) array lookups. On a `LinkedList` (a doubly-linked list), `get(size() - 1)` is already O(1) because `get(index)` checks `index < size / 2` and starts from the tail when `index >= size / 2`—yet `getLast()` still reads more clearly and avoids manual `size() - 1` math. And if the collection is empty, you get a clear `NoSuchElementException` (meaning "there is no element") rather than `IndexOutOfBoundsException` for index `-1`.
 
 ### Why `reversed()` is a live view, not a copy
 
-When you call `names.reversed()`, Java does **not** allocate a second list in heap memory. It returns a lightweight wrapper backed by `names` whose front and back are flipped:
+When you call `names.reversed()`, Java does **not** copy the elements into a second list. It allocates only a lightweight view wrapper backed by `names` whose front and back are flipped:
 
 ```java
 List<String> rev = names.reversed();
@@ -50,7 +50,7 @@ Think about what that gives you—and what to watch out for. Iterating `names.re
 | What it is | Uniform Java 21+ endpoint and reverse-view API | Index arithmetic and manual list copying |
 | Empty behavior | Throws `NoSuchElementException` | `get(-1)` throws `IndexOutOfBoundsException` |
 | Memory | `reversed()` is a zero-copy live view | Copying allocates a second list in memory |
-| `LinkedList` tail | `getLast()` accesses tail node directly | `get(size() - 1)` may walk nodes |
+| `LinkedList` tail | `getLast()` accesses tail node directly (`O(1)`) | `get(size() - 1)` is also `O(1)` (starts from tail) |
 | Common pitfall | Mutating through `reversed()` changes original | Off-by-one bugs or `IndexOutOfBoundsException` |
 
 On Java 21+, use `getFirst()`, `getLast()`, and `reversed()` by default; you only fall back to `get(size() - 1)` if your project still targets Java 11 or 17.
@@ -165,7 +165,7 @@ Is reversed() a copy or a live view?
 :::qa
 Which Java release introduced SequencedCollection?
 ---
-Java 21. It introduced `SequencedCollection`, `SequencedSet`, and `SequencedMap`, adding `getFirst()`, `getLast()`, `addFirst()`, `addLast()`, and `reversed()` across ordered collections.
+Java 21. It introduced `SequencedCollection` and `SequencedSet` (adding `getFirst()`, `getLast()`, `addFirst()`, `addLast()`, and `reversed()`), along with `SequencedMap` (adding `firstEntry()`, `lastEntry()`, `putFirst()`, `putLast()`, and `reversed()`).
 :::
 
 :::qa
@@ -174,8 +174,8 @@ What happens when you call getFirst() on an empty list?
 It throws `NoSuchElementException` rather than returning `null`, matching `Deque.getFirst()` semantics.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
-- "Java 21 introduced `SequencedCollection`, `SequencedSet`, and `SequencedMap` to give ordered collections uniform `getFirst()`, `getLast()`, `addFirst()`, `addLast()`, and `reversed()` APIs."
-- "`.reversed()` returns a live reverse-ordered view backed by the original collection rather than copying elements."
+- "Java 21 introduced `SequencedCollection`/`SequencedSet` (`getFirst()`, `getLast()`, `addFirst()`, `addLast()`, `reversed()`) and `SequencedMap` (`firstEntry()`, `lastEntry()`, `putFirst()`, `putLast()`, `reversed()`)."
+- "`.reversed()` allocates a lightweight live view backed by the original collection rather than copying elements."
 - "Plain `HashSet` and `HashMap` do not implement `SequencedSet` or `SequencedMap` because they have no defined encounter order; `LinkedHashSet` and `LinkedHashMap` do."

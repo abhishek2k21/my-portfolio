@@ -11,11 +11,11 @@ template: concept
 
 Maan lo aapko apne program mein do students—Meera aur Rahul—ka naam aur marks track karne hain. Agar aap sirf local variables `name` aur `marks` use karoge, to aap dono ko ek saath nahi rakh sakte jab tak `name1`, `marks1`, `name2`, `marks2` na banao. Aur 50 students ya 10 attributes wale `Order` par yeh tareeka poori tarah toot jaata hai.
 
-**Class** iska solution deti hai: aap `Student` ka ek blueprint design karte ho, aur phir `new` se jitne chaho utne independent **objects** bana lete ho. Ek baar aap yeh samajh lo ki stack par kya rehta hai (reference variable) aur heap par kya banta hai (object ki fields), to aliasing bugs aur `NullPointerException` dono bilkul clear ho jaate hain.
+**Class** iska solution deti hai: aap `Student` ka ek blueprint design karte ho, aur phir `new` se jitne chaho utne independent **objects** bana lete ho. Ek baar aap yeh simple mental model samajh lo ki stack par kya rehta hai (local reference variable) aur heap par kya banta hai (object ki fields), to aliasing bugs aur `NullPointerException` dono bilkul clear ho jaate hain.
 
 ## Definition
 
-**Class** ek blueprint hai jo **fields** (object ka data) aur **methods** (object ke actions) declare karta hai. **Object** us class ka ek real instance hai jo `new` ke zariye heap memory mein banta hai.
+**Class** ek blueprint hai jo **fields** (object ka data) aur **methods** (object ke actions) declare karta hai. **Object** us class ka ek real instance hai jo `new` ke zariye banta hai (conceptually heap memory mein).
 
 Har baar jab `new Student()` chalta hai, Java memory mein ek naya block allocate karta hai jisme us object ki apni alag fields hoti hain—aur jo field aap assign nahi karte, woh Java ke type default (`0` numbers ke liye, `false` `boolean` ke liye, `null` `String` jaise references ke liye) se shuru hoti hai.
 
@@ -25,7 +25,9 @@ Har baar jab `new Student()` chalta hai, Java memory mein ek naya block allocate
 
 Jab aap `Student meera = new Student();` likhte ho, to memory mein do cheezein hoti hain:
 1. `new Student()` **heap** par ek object banata hai jisme uski apni `name` (`null`) aur `marks` (`0`) slots hoti hain.
-2. `Student meera` **stack** par ek reference variable banata hai jisme us heap object ka memory address store hota hai.
+2. `Student meera` ek local reference variable banata hai, conceptually **stack** par, jo us heap object ko refer karta hai.
+
+Yeh stack/heap picture ek conceptual model hai, absolute law nahi. JIT compiler escape analysis se aise object ko scalar-replace kar sakta hai jo method se bahar nahi jaata, yani heap allocation hota hi nahi. References bhi hamesha stack par nahi hote: woh CPU registers mein, ya heap objects ke andar fields ki tarah bhi reh sakte hain.
 
 Ab dhyan se dekho agar aap `Student rahul = meera;` likho to kya hoga. Yahan `new` nahi chala, isliye **koi doosra object nahi bana**. Java ne bas `meera` ka address `rahul` mein copy kar diya—ab dono variables heap par ek hi `Student` ko point kar rahe hain! `rahul.marks` badloge to `meera.marks` bhi badal jayega. Ek alag student banane ke liye doosri baar `new Student()` chalana zaroori hai.
 
@@ -163,10 +165,10 @@ Maan lo aap likhte ho `Student a = new Student(); a.name = "Meera"; Student b = 
 
 ## Summary
 
-- Class fields aur methods declare karne wala blueprint hai, jabki `new` heap par ek independent object instance banata hai.
+- Class fields aur methods declare karne wala blueprint hai, jabki `new` ek independent object instance banata hai (conceptually heap par).
 - Do baar `new` chalane se do alag objects bante hain, jabki `Student b = a;` sirf usi object ka reference copy karta hai.
 - Unassigned fields apne aap numbers ke liye `0`, `boolean` ke liye `false`, aur object references ke liye `null` se shuru hoti hain.
-- Fields object ke saath heap par rehti hain, jabki local variables aur parameters sirf ek method call ke liye stack par rehte hain.
+- Conceptual model mein fields object ke saath heap par rehti hain, jabki local variables aur parameters ek call ke stack frame mein rehte hain (JIT ise optimize kar sakta hai).
 - Instance methods dot ke pehle wale object par chalte hain, isliye `static main` ko unhe call karne ke liye pehle instance banana padta hai.
 
 ## Practice
@@ -182,7 +184,7 @@ Maan lo aap likhte ho `Student a = new Student(); a.name = "Meera"; Student b = 
 :::qa
 Class aur object mein kya farak hai?
 ---
-Class ek blueprint ya template hai jo batata hai ki entity mein kaun si fields aur methods honge. Object us class ka `new` se heap memory mein bana ek real instance hai jo apni actual field values rakhta hai.
+Class ek blueprint ya template hai jo batata hai ki entity mein kaun si fields aur methods honge. Object us class ka `new` se bana ek real instance hai (conceptually heap memory mein) jo apni actual field values rakhta hai.
 :::
 
 :::qa
@@ -194,7 +196,7 @@ Numeric fields `0` (ya floating-point ke liye `0.0`), `boolean` `false`, aur `St
 :::qa
 Field aur local variable mein kya farak hai?
 ---
-Field class ke andar declare hoti hai, object ke saath heap par rehti hai, aur automatic default value paati hai. Local variable method ke andar declare hota hai, sirf us call tak stack par rehta hai, aur padhne se pehle initialize karna zaroori hota hai.
+Field class ke andar declare hoti hai, object jitni der zinda rehti hai (conceptually heap par), aur automatic default value paati hai. Local variable method ke andar declare hota hai, sirf us call tak rehta hai (conceptually uske stack frame mein), aur padhne se pehle initialize karna zaroori hota hai. Asal mein kahan rehte hain, yeh JIT optimize kar sakta hai.
 :::
 
 :::qa
@@ -205,6 +207,6 @@ Kyunki `main` `static` hai—yani woh kisi ek object ka nahi balki poori class k
 
 ### Interview me ye bolo:
 
-- "Class ek blueprint hai aur `new` keyword har baar heap par alag instance memory ke saath object banata hai."
+- "Class ek blueprint hai aur `new` keyword har baar ek alag object banata hai, conceptually heap par, halaanki JIT escape analysis allocation avoid bhi kar sakta hai."
 - "Do reference variables ek hi object ko point kar sakte hain, jise aliasing kehte hain—ek se badlav doosre se bhi dikhega."
 - "Agar reference mein `null` hai, to us par dot laga kar field ya method access karne par `NullPointerException` aata hai."

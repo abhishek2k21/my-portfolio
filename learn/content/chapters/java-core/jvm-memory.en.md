@@ -2,7 +2,7 @@
 title: JVM memory and GC
 slug: jvm-memory
 section: java-core
-description: Local variables live on the stack, objects live on the heap, final locks assignment, finally always runs, and finalize is deprecated.
+description: Local variables live on the stack, objects live on the heap (unless JIT escape analysis optimizes them), final locks assignment, finally runs on exit unless the JVM halts, and finalize is deprecated.
 tags: [stack, heap, final, gc]
 template: concept
 ---
@@ -17,9 +17,9 @@ Once you picture how a method's stack frame points across to objects on the heap
 
 The JVM divides runtime memory between the **stack** (one per thread, holding method call frames) and the **heap** (shared across all threads, holding objects):
 - The stack stores local primitives and object references for the currently running method; when the method returns, its frame pops immediately.
-- The heap stores every object created with `new`; **Garbage Collection (GC)** reclaims objects once no **GC root** (such as an active stack frame or static field) can reach them.
+- The heap stores objects created with `new` (except when JIT escape analysis keeps a non-escaping object on the stack or in registers); **Garbage Collection (GC)** reclaims objects once no **GC root** (such as an active stack frame or static field) can reach them.
 - `final` locks a variable against reassignment (or prevents method overriding and class inheritance).
-- `finally` is a cleanup block attached to `try` that executes whenever control leaves the `try` block.
+- `finally` is a cleanup block attached to `try` that executes whenever control leaves the `try` block (unless `System.exit(...)` is called or the JVM crashes).
 - `finalize` is a deprecated `Object` method that should never be used for cleanup—use `try-with-resources` or `finally` instead.
 
 ## How it works
@@ -51,7 +51,7 @@ lane: Stack (main) -> int local = 3 | ref box -> | Heap -> Box(3) | GC when unre
 
 ### Untangling `final`, `finally`, and `finalize`
 
-These three keywords only share their first five letters—their jobs have nothing to do with one another. `final` is a compile-time restriction: `final int pass = 40;` means `pass` can only be assigned once. Be careful with object variables: `final` does **not** make an object immutable—it only stops you from reassigning the reference variable, while the object on the heap can still mutate (for example, a `final List<String>` cannot point to a new list, yet it still accepts `.add("Java")`). `finally` is a runtime control-flow guarantee: after `try`, the `finally` block runs whether `try` succeeded, threw an exception, or returned early (just never put a `return` inside `finally`, because it silently swallows exceptions from `try`). And `finalize()` was an old `Object` hook that GC *might* run before collecting an object—it is deprecated because there is no guarantee *when* or *if* it will ever run.
+These three keywords only share their first five letters—their jobs have nothing to do with one another. `final` is a compile-time restriction: `final int pass = 40;` means `pass` can only be assigned once. Be careful with object variables: `final` does **not** make an object immutable—it only stops you from reassigning the reference variable, while the object on the heap can still mutate (for example, a `final List<String>` cannot point to a new list, yet it still accepts `.add("Java")`). `finally` is a runtime control-flow guarantee: after `try`, the `finally` block runs whether `try` succeeded, threw an exception, or returned early—skipping only if `System.exit(...)` halts the JVM or the process crashes (and never put a `return` inside `finally`, because it silently swallows exceptions from `try`). And `finalize()` was an old `Object` hook that GC *might* run before collecting an object—it is deprecated because there is no guarantee *when* or *if* it will ever run.
 
 | | `final` | `finally` | `finalize` |
 | --- | --- | --- | --- |
@@ -132,9 +132,9 @@ With `final int pass = 40`, what is printed, and what happens if the next line t
 ## Summary
 
 - Local primitives (`int local = 3`) live directly in the thread's stack frame and vanish when the method returns.
-- Objects (`new Box(3)`) live on the shared heap and become eligible for GC once unreachable from any GC root.
+- Objects (`new Box(3)`) normally live on the shared heap (unless JIT escape analysis eliminates the allocation) and become eligible for GC once unreachable from any GC root.
 - `final` prevents reassigning a variable (`pass = 40`), though a `final` reference's heap object (such as a `final List<String>`) can still mutate.
-- `finally` always runs when leaving `try`, even when no `catch` block is present.
+- `finally` runs when leaving `try`—even without a `catch` block—unless `System.exit(...)` is called or the JVM crashes.
 - `finalize` is deprecated and must never be used for resource cleanup.
 
 ## Practice
@@ -162,7 +162,7 @@ A local primitive `int` lives directly in the method's stack frame. `new Box(3)`
 :::qa
 What is the difference between final, finally, and finalize?
 ---
-`final` is a modifier preventing reassignment/overriding/subclassing; `finally` is a `try` cleanup block that always runs on exit; `finalize` is a deprecated `Object` method that GC might call before reclaiming an object (never use it—use `try-with-resources`).
+`final` is a modifier preventing reassignment/overriding/subclassing; `finally` is a `try` cleanup block that runs on exit (unless `System.exit(...)` is called or the JVM crashes); `finalize` is a deprecated `Object` method that GC might call before reclaiming an object (never use it—use `try-with-resources`).
 :::
 
 :::qa
@@ -177,7 +177,7 @@ How do StackOverflowError and OutOfMemoryError differ?
 `StackOverflowError` happens when a thread's call stack fills up (e.g., infinite recursion without a base case), whereas `OutOfMemoryError` happens when the heap is full of reachable objects that GC cannot reclaim.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Each thread has its own call stack for frames and local primitives, while objects live in the shared heap (subject to JIT register allocation and escape analysis)."
 - "`final` on a reference variable locks the variable from being reassigned to another object; it does NOT make the pointed-to heap object immutable."

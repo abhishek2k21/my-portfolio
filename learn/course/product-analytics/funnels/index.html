@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Funnels — Product Analytics" data-title-en="Funnels — Product Analytics" data-desc-hi="Funnel ordered steps hain aur har step pe kitne log bache. 1000, 600, 200, 80 assumptions hain." data-desc-en="A funnel is ordered steps and how many people remain at each step. 1000, 600, 200, and 80 are assumptions." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="Funnels — Product Analytics" data-title-en="Funnels — Product Analytics" data-desc-hi="Funnel ordered steps hain aur har step pe kitne log bache. 1000, 600, 200, 80 assumptions hain." data-desc-en="A funnel is ordered steps and how many people remain at each step. 1000, 600, 200, and 80 are assumptions." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>Funnels — Product Analytics</title>
   <meta name="description" content="Funnel ordered steps hain aur har step pe kitne log bache. 1000, 600, 200, 80 assumptions hain.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/product-analytics/funnels/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Funnels — Product Analytics">
   <meta property="og:description" content="Funnel ordered steps hain aur har step pe kitne log bache. 1000, 600, 200, 80 assumptions hain.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/product-analytics/funnels/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Funnels — Product Analytics">
   <meta name="twitter:description" content="Funnel ordered steps hain aur har step pe kitne log bache. 1000, 600, 200, 80 assumptions hain.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Funnels — Product Analytics","description":"Funnel ordered steps hain aur har step pe kitne log bache. 1000, 600, 200, 80 assumptions hain.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/product-analytics/funnels/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="product-analytics/funnels">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Funnels</span><span class="lang-en">Funnels</span></h1>
       <div class="lang-hi">
@@ -111,41 +121,41 @@
         <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=funnel">funnel</a> <a class="tag" href="../../../search/?tag=analytics">analytics</a> <a class="tag" href="../../../search/?tag=product">product</a> <a class="tag" href="../../../search/?tag=assumptions">assumptions</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-order-of-steps">1. Order of steps</a><ol><li><a href="#hi-11-sequence">1.1 Sequence</a></li><li><a href="#hi-12-drop-off">1.2 Drop off</a></li></ol></li><li><a href="#hi-2-assumptions-stay-labeled">2. Assumptions stay labeled</a><ol><li><a href="#hi-21-label">2.1 Label</a></li><li><a href="#hi-22-time-window">2.2 Time window</a></li></ol></li><li><a href="#hi-3-do-not-fake-a-conversion-rate">3. Do not fake a conversion rate</a><ol><li><a href="#hi-31-arithmetic">3.1 Arithmetic</a></li><li><a href="#hi-32-segments-later">3.2 Segments later</a></li></ol></li><li><a href="#hi-4-read-the-file">4. Read the file</a><ol><li><a href="#hi-41-yaml">4.1 YAML</a></li><li><a href="#hi-42-next-retention">4.2 Next retention</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-order-of-steps">1. Order of steps</a><ol><li><a href="#hi-11-sequence">1.1 Sequence</a></li><li><a href="#hi-12-drop-off">1.2 Drop off</a></li></ol></li><li><a href="#hi-2-assumptions-stay-labeled">2. Assumptions stay labeled</a><ol><li><a href="#hi-21-label">2.1 Label</a></li><li><a href="#hi-22-time-window">2.2 Time window</a></li></ol></li><li><a href="#hi-3-do-not-fake-a-conversion-rate">3. Do not fake a conversion rate</a><ol><li><a href="#hi-31-arithmetic">3.1 Arithmetic</a></li><li><a href="#hi-32-segments-later">3.2 Segments later</a></li></ol></li><li><a href="#hi-4-read-the-file">4. Read the file</a><ol><li><a href="#hi-41-yaml">4.1 YAML</a></li><li><a href="#hi-42-next-retention">4.2 Next retention</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>Funnel ordered steps hain jo ek insaan goal tak leta hai, aur har step pe kitne log bache yeh dikhata hai. Open, search, add, pay ek lesson funnel hai. 1000, 600, 200, aur 80 lesson assumptions hain. Swiggy ke real orders nahi hain. Koi dashboard in numbers ko measure nahi karta is page pe. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao.</p>
 <p>Step ka naam tracking plan se aana chahiye. open_app, search, add_item, pay lesson names hain. Agar code mein naam alag ho to funnel tootta hai. Assumption file yeh clearly label karti hai. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
-<h2 id="hi-1-order-of-steps"><a href="#hi-1-order-of-steps">1. Order of steps</a></h2>
-<h3 id="hi-11-sequence"><a href="#hi-11-sequence">1.1 Sequence</a></h3>
+<h2 id="hi-1-order-of-steps"><a href="#hi-1-order-of-steps" tabindex="-1">1. Order of steps</a></h2>
+<h3 id="hi-11-sequence"><a href="#hi-11-sequence" tabindex="-1">1.1 Sequence</a></h3>
 <p>Order matter karta hai. Pay ko search se pehle rakhoge to funnel ulta sawal poochhega. Goal clearly likho: pay. Beech ke steps wahi rakho jo decision batayein. Extra steps noise hain. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
 <p>Same session ya same user, yeh aapka rule hona chahiye. Sample rule nahi chunta kyunki dono valid hain. Rule likh do taaki 1000 ka matlab clear ho. 1000 assumption hai, session count nahi. Neeche ka output example shape hai. Mixpanel ya GA yahan start nahi hote. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
-<h3 id="hi-12-drop-off"><a href="#hi-12-drop-off">1.2 Drop off</a></h3>
+<h3 id="hi-12-drop-off"><a href="#hi-12-drop-off" tabindex="-1">1.2 Drop off</a></h3>
 <p>1000 se 600, phir 200, phir 80. Sabse bada drop assumption mein search se add hai, 600 se 200. Yeh sawal hai, fact nahi. Asli product mein drop alag hoga. Use measure karo, yahan se copy mat karo. Docs link isliye hai taaki tool ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
 <p>Drop ko blame mat karo. Ho sakta hai step ka event fire hi na ho raha ho. Pehle tracking plan check karo, phir product. Broken event fake drop banata hai. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
-<h2 id="hi-2-assumptions-stay-labeled"><a href="#hi-2-assumptions-stay-labeled">2. Assumptions stay labeled</a></h2>
-<h3 id="hi-21-label"><a href="#hi-21-label">2.1 Label</a></h3>
+<h2 id="hi-2-assumptions-stay-labeled"><a href="#hi-2-assumptions-stay-labeled" tabindex="-1">2. Assumptions stay labeled</a></h2>
+<h3 id="hi-21-label"><a href="#hi-21-label" tabindex="-1">2.1 Label</a></h3>
 <p>Har jagah likho lesson assumption. Agar slide pe sirf 80 dikhe to log sochenge yeh live hai. Label hataoge to jhoot ho jaayega. Swiggy ke orders se compare mat karo. Assumption ko chart pe real company result ki tarah mat chipkana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
 <p>Round numbers isliye hain taaki calculation dikhe, realism ka claim nahi. 1000 easy hai. Aapka funnel 37 se shuru ho sakta hai. Woh aapka measure hoga. Yeh number lesson assumption hai, kisi dashboard ki live reading nahi, isliye use fact mat banana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
-<h3 id="hi-22-time-window"><a href="#hi-22-time-window">2.2 Time window</a></h3>
+<h3 id="hi-22-time-window"><a href="#hi-22-time-window" tabindex="-1">2.2 Time window</a></h3>
 <p>Funnel ka window likho, jaise same day. Bina window ke 1000 ka matlab mud jaata hai. Sample window nahi deta taaki aap assume na karo ki yeh ek hafta hai. Aap likhoge. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
 <p>Lambi window zyada log laati hai aur steps mix karti hai. Chhoti window kam log. Dono choices hain. Koi best window yahan measured nahi hai. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
-<h2 id="hi-3-do-not-fake-a-conversion-rate"><a href="#hi-3-do-not-fake-a-conversion-rate">3. Do not fake a conversion rate</a></h2>
-<h3 id="hi-31-arithmetic"><a href="#hi-31-arithmetic">3.1 Arithmetic</a></h3>
+<h2 id="hi-3-do-not-fake-a-conversion-rate"><a href="#hi-3-do-not-fake-a-conversion-rate" tabindex="-1">3. Do not fake a conversion rate</a></h2>
+<h3 id="hi-31-arithmetic"><a href="#hi-31-arithmetic" tabindex="-1">3.1 Arithmetic</a></h3>
 <p>80 divided by 1000 is 0.08, ya 8 percent, sirf is assumption par. Ise Swiggy conversion mat kehna. Ise class exercise kehna. Real rate aapke events se aayega. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
 <p>Beech ka step hide karke conversion accha dikhana galat hai. 1000 se 80 seedha dikhana search drop chhupa deta hai. Ordered steps isliye hain. Neeche ka output example shape hai. Mixpanel ya GA yahan start nahi hote. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
-<h3 id="hi-32-segments-later"><a href="#hi-32-segments-later">3.2 Segments later</a></h3>
+<h3 id="hi-32-segments-later"><a href="#hi-32-segments-later" tabindex="-1">3.2 Segments later</a></h3>
 <p>city property se segment ho sakta hai. Pehle overall funnel, phir ek city. Chhote segment mein 2 aur 1 jaise counts assumption ko bhi noisy bana dete hain. Sample overall hi rakhta hai. Docs link isliye hai taaki tool ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
 <p>Payment method optional tha plan mein. Use funnel step mat banao jab tak required na ho. Optional property missing rows chhodti hai. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.</p>
-<h2 id="hi-4-read-the-file"><a href="#hi-4-read-the-file">4. Read the file</a></h2>
-<h3 id="hi-41-yaml"><a href="#hi-41-yaml">4.1 YAML</a></h3>
+<h2 id="hi-4-read-the-file"><a href="#hi-4-read-the-file" tabindex="-1">4. Read the file</a></h2>
+<h3 id="hi-41-yaml"><a href="#hi-41-yaml" tabindex="-1">4.1 YAML</a></h3>
 <p>File steps aur assumptions dikhati hai aur label line kehti hai lesson assumption, not a live dashboard. Example output wahi dohraata hai. YAML do spaces. Assumption ko chart pe real company result ki tarah mat chipkana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
 <p>Numbers change karke practice kar sakte ho, lekin label mat hatana. 1000 ko 100 karoge to phir bhi assumption hai. Yeh number lesson assumption hai, kisi dashboard ki live reading nahi, isliye use fact mat banana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
-<h3 id="hi-42-next-retention"><a href="#hi-42-next-retention">4.2 Next retention</a></h3>
+<h3 id="hi-42-next-retention"><a href="#hi-42-next-retention" tabindex="-1">4.2 Next retention</a></h3>
 <p>Funnel ek journey hai us window mein. Agle chapter mein wapas aana, retention, alag sawal hai. Wahan starting group ki baat hogi. Cohort shabd agle definition chapter tak rok ke rakho taaki pehli definition saaf ho. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
 <p>Swiggy ke food orders se is funnel ko mat jodna. Open search add pay generic hai. Aapka product alag steps use kar sakta hai. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</p>
-<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config">5. Commands aur config</a></h2>
+<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config" tabindex="-1">5. Commands aur config</a></h2>
 <p>Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.</p>
-<h3 id="hi-51-file"><a href="#hi-51-file">5.1 File</a></h3>
+<h3 id="hi-51-file"><a href="#hi-51-file" tabindex="-1">5.1 File</a></h3>
 <p>Yeh funnel assumption file lesson ka shape hai. Jo count dikhe use assumption samajhna, live Mixpanel ya Google Analytics dashboard nahi. Yeh site un tools ko start nahi karti.</p>
 <figure class="code"><figcaption><span>funnel.yml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>steps:
   - open_app
@@ -162,9 +172,9 @@ label: lesson assumption, not a live dashboard</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>assumptions only
 1000 to 600 to 200 to 80
 not a live dashboard</code></pre></figure>
-<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></h3>
+<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho" tabindex="-1">5.2 Aap agla kya type karte ho</a></h3>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -176,9 +186,9 @@ not a live dashboard</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A funnel is ordered steps and how many people remain." aria-label="Play: A funnel is ordered steps and how many people remain.">🔊</button><span class="speak__say">A funnel is ordered steps and how many people remain.</span><span class="speak__gloss">Funnel ordered steps hain aur kitne log bache.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="One thousand, six hundred, two hundred, and eighty are assumptions." aria-label="Play: One thousand, six hundred, two hundred, and eighty are assumptions.">🔊</button><span class="speak__say">One thousand, six hundred, two hundred, and eighty are assumptions.</span><span class="speak__gloss">Hazaar, chhe sau, do sau, aur assi assumptions hain.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Do not call 8 percent a real conversion." aria-label="Play: Do not call 8 percent a real conversion.">🔊</button><span class="speak__say">Do not call 8 percent a real conversion.</span><span class="speak__gloss">8 percent ko real conversion mat kaho.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Check tracking before you blame a drop." aria-label="Play: Check tracking before you blame a drop.">🔊</button><span class="speak__say">Check tracking before you blame a drop.</span><span class="speak__gloss">Drop ko blame karne se pehle tracking check karo.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This is not Swiggy's order funnel." aria-label="Play: This is not Swiggy's order funnel.">🔊</button><span class="speak__say">This is not Swiggy's order funnel.</span><span class="speak__gloss">Yeh Swiggy ka order funnel nahi hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Write the time window next to the funnel." aria-label="Play: Write the time window next to the funnel.">🔊</button><span class="speak__say">Write the time window next to the funnel.</span><span class="speak__gloss">Funnel ke saath time window likho.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Order of steps.</strong> Order matter karta hai. Pay ko search se pehle rakhoge to funnel ulta sawal poochhega. Goal clearly likho: pay. Beech ke steps wahi rakho jo decision batayein. Extra steps noise hain. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>2. Assumptions stay labeled.</strong> Har jagah likho lesson assumption. Agar slide pe sirf 80 dikhe to log sochenge yeh live hai. Label hataoge to jhoot ho jaayega. Swiggy ke orders se compare mat karo. Assumption ko chart pe real company result ki tarah mat chipkana.</li><li><strong>3. Do not fake a conversion rate.</strong> 80 divided by 1000 is 0.08, ya 8 percent, sirf is assumption par. Ise Swiggy conversion mat kehna. Ise class exercise kehna. Real rate aapke events se aayega. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo.</li><li><strong>4. Read the file.</strong> File steps aur assumptions dikhati hai aur label line kehti hai lesson assumption, not a live dashboard. Example output wahi dohraata hai. YAML do spaces.</li><li><strong>5. Edge.</strong> Payment method required nahi tha.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Funnel ki definition?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ordered steps toward a goal, aur har step pe kitne log bache.</p>
 <ol><li>1000 se 80 assumption hai.</li><li>Swiggy orders nahi.</li><li>Naam plan se aayein.</li></ol>
@@ -203,9 +213,9 @@ not a live dashboard</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Phir bhi assumption, live nahi.</p>
 <ol><li>Label rakho.</li><li>Swiggy se compare mat karo.</li><li>Round number calculation ke liye hai.</li></ol>
 <p><strong>Edges:</strong> Dashboard nahi hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Paper pe char step funnel likho aur apne assumption numbers, jaise 200, 100, 40, 10. Har number ke paas lesson assumption likho. Ek line mein window same day likho. 8 percent ko real conversion mat kehna. Swiggy ka number mat use karna.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Funnel ko define kaise karoge?</summary><div class="qa__a prose"><p>Ordered steps jo goal tak le jaate hain, aur har step pe kitne log bache. Open search add pay lesson hai. Counts assumptions hain.</p>
 <p>Swiggy ke real orders nahi. Dashboard ne measure nahi kiya.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Drop ko product bug kyun nahi maante turant?</summary><div class="qa__a prose"><p>Event fire na ho to fake drop banta hai. Pehle tracking plan, phir product. Assumption wala drop fact hai hi nahi.</p>
@@ -229,40 +239,40 @@ not a live dashboard</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=funnel">funnel</a> <a class="tag" href="../../../search/?tag=analytics">analytics</a> <a class="tag" href="../../../search/?tag=product">product</a> <a class="tag" href="../../../search/?tag=assumptions">assumptions</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-order-of-steps">1. Order of steps</a><ol><li><a href="#en-11-sequence">1.1 Sequence</a></li><li><a href="#en-12-drop-off">1.2 Drop off</a></li></ol></li><li><a href="#en-2-assumptions-stay-labeled">2. Assumptions stay labeled</a><ol><li><a href="#en-21-label">2.1 Label</a></li><li><a href="#en-22-time-window">2.2 Time window</a></li></ol></li><li><a href="#en-3-do-not-fake-a-conversion-rate">3. Do not fake a conversion rate</a><ol><li><a href="#en-31-arithmetic">3.1 Arithmetic</a></li><li><a href="#en-32-segments-later">3.2 Segments later</a></li></ol></li><li><a href="#en-4-read-the-file">4. Read the file</a><ol><li><a href="#en-41-yaml">4.1 YAML</a></li><li><a href="#en-42-next-retention">4.2 Next retention</a></li></ol></li><li><a href="#en-5-commands-and-config">5. Commands and config</a><ol><li><a href="#en-51-the-file">5.1 The file</a></li><li><a href="#en-52-what-you-type-next">5.2 What you type next</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>A funnel is the ordered steps a person takes toward a goal, and how many people remain at each step. Open, search, add, and pay is a lesson funnel. 1000, 600, 200, and 80 are lesson assumptions. They are not Swiggy's real orders. No dashboard on this page measured these numbers. The event name should come from the tracking plan. Do not invent a new name on the spot.</p>
 <p>The step name should come from the tracking plan. open_app, search, add_item, and pay are lesson names. If the code uses a different name, the funnel breaks. The assumption file labels this clearly. Do not put a personal detail in the event. A city or a count is enough when the plan says so.</p>
-<h2 id="en-1-order-of-steps"><a href="#en-1-order-of-steps">1. Order of steps</a></h2>
-<h3 id="en-11-sequence"><a href="#en-11-sequence">1.1 Sequence</a></h3>
+<h2 id="en-1-order-of-steps"><a href="#en-1-order-of-steps" tabindex="-1">1. Order of steps</a></h2>
+<h3 id="en-11-sequence"><a href="#en-11-sequence" tabindex="-1">1.1 Sequence</a></h3>
 <p>Order matters. If you put pay before search, the funnel asks the question backwards. Write the goal clearly: pay. Keep middle steps that show a decision. Extra steps are noise. A funnel is ordered steps. A cohort is a group with the same start. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</p>
 <p>Same session or same user should be your rule. The sample does not pick one because both can be valid. Write the rule so the meaning of 1000 is clear. 1000 is an assumption, not a session count. The output below is an example shape. Mixpanel or GA does not start here.</p>
-<h3 id="en-12-drop-off"><a href="#en-12-drop-off">1.2 Drop off</a></h3>
+<h3 id="en-12-drop-off"><a href="#en-12-drop-off" tabindex="-1">1.2 Drop off</a></h3>
 <p>From 1000 to 600, then 200, then 80. The biggest drop in the assumption is from search to add, 600 to 200. That is a question, not a fact. In a real product the drop will differ. Measure it. Do not copy it from here. The docs link is there so you can check the tool name yourself.</p>
 <p>Do not blame the drop. The step's event might not be firing. Check the tracking plan first, then the product. A broken event makes a fake drop. Even a small difference in an A/B test needs a sample size. Do not write a winner. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</p>
-<h2 id="en-2-assumptions-stay-labeled"><a href="#en-2-assumptions-stay-labeled">2. Assumptions stay labeled</a></h2>
-<h3 id="en-21-label"><a href="#en-21-label">2.1 Label</a></h3>
+<h2 id="en-2-assumptions-stay-labeled"><a href="#en-2-assumptions-stay-labeled" tabindex="-1">2. Assumptions stay labeled</a></h2>
+<h3 id="en-21-label"><a href="#en-21-label" tabindex="-1">2.1 Label</a></h3>
 <p>Write lesson assumption everywhere. If a slide shows only 80, people will think it is live. Remove the label and it becomes a lie. Do not compare it with Swiggy's orders. Do not paste an assumption on a chart as if it were a real company result. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</p>
 <p>The numbers are round so the calculation shows. They are not a claim of realism. 1000 is easy. Your funnel might start at 37. That will be your measurement. This number is a lesson assumption, not a live reading from a dashboard, so do not turn it into a fact. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</p>
-<h3 id="en-22-time-window"><a href="#en-22-time-window">2.2 Time window</a></h3>
+<h3 id="en-22-time-window"><a href="#en-22-time-window" tabindex="-1">2.2 Time window</a></h3>
 <p>Write the funnel window, such as the same day. Without a window the meaning of 1000 gets muddy. The sample does not give a window so you do not assume it is one week. You will write it. The event name should come from the tracking plan. Do not invent a new name on the spot.</p>
 <p>A long window brings more people and mixes steps. A short window brings fewer people. Both are choices. No best window was measured here. Do not put a personal detail in the event. A city or a count is enough when the plan says so. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</p>
-<h2 id="en-3-do-not-fake-a-conversion-rate"><a href="#en-3-do-not-fake-a-conversion-rate">3. Do not fake a conversion rate</a></h2>
-<h3 id="en-31-arithmetic"><a href="#en-31-arithmetic">3.1 Arithmetic</a></h3>
+<h2 id="en-3-do-not-fake-a-conversion-rate"><a href="#en-3-do-not-fake-a-conversion-rate" tabindex="-1">3. Do not fake a conversion rate</a></h2>
+<h3 id="en-31-arithmetic"><a href="#en-31-arithmetic" tabindex="-1">3.1 Arithmetic</a></h3>
 <p>80 divided by 1000 is 0.08, or 8 percent, only on this assumption. Do not call it Swiggy conversion. Call it a class exercise. A real rate will come from your events. A funnel is ordered steps. A cohort is a group with the same start. Do not call them the same thing.</p>
 <p>Hiding a middle step to make conversion look good is wrong. Showing 1000 to 80 directly hides the search drop. That is why the steps are ordered. The output below is an example shape. Mixpanel or GA does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</p>
-<h3 id="en-32-segments-later"><a href="#en-32-segments-later">3.2 Segments later</a></h3>
+<h3 id="en-32-segments-later"><a href="#en-32-segments-later" tabindex="-1">3.2 Segments later</a></h3>
 <p>A city property can segment. Overall funnel first, then one city. In a small segment, counts like 2 and 1 make even an assumption noisy. The sample stays overall. The docs link is there so you can check the tool name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</p>
 <p>Payment method was optional in the plan. Do not make it a funnel step until it is required. An optional property leaves missing rows. Even a small difference in an A/B test needs a sample size. Do not write a winner. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</p>
-<h2 id="en-4-read-the-file"><a href="#en-4-read-the-file">4. Read the file</a></h2>
-<h3 id="en-41-yaml"><a href="#en-41-yaml">4.1 YAML</a></h3>
+<h2 id="en-4-read-the-file"><a href="#en-4-read-the-file" tabindex="-1">4. Read the file</a></h2>
+<h3 id="en-41-yaml"><a href="#en-41-yaml" tabindex="-1">4.1 YAML</a></h3>
 <p>The file shows steps and assumptions, and the label line says lesson assumption, not a live dashboard. The example output repeats that. YAML uses two spaces. Do not paste an assumption on a chart as if it were a real company result. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</p>
 <p>You can change the numbers for practice, but do not remove the label. If you change 1000 to 100, it is still an assumption. This number is a lesson assumption, not a live reading from a dashboard, so do not turn it into a fact. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</p>
-<h3 id="en-42-next-retention"><a href="#en-42-next-retention">4.2 Next retention</a></h3>
+<h3 id="en-42-next-retention"><a href="#en-42-next-retention" tabindex="-1">4.2 Next retention</a></h3>
 <p>A funnel is one journey in that window. Coming back, retention, is a different question in the next chapter. That chapter will talk about a starting group. Hold the word cohort until the chapter that defines it, so the first definition stays clean. The event name should come from the tracking plan. Do not invent a new name on the spot.</p>
 <p>Do not connect this funnel to Swiggy food orders. Open, search, add, and pay are generic. Your product can use different steps. Do not put a personal detail in the event. A city or a count is enough when the plan says so. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</p>
-<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config">5. Commands and config</a></h2>
+<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config" tabindex="-1">5. Commands and config</a></h2>
 <p>These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.</p>
-<h3 id="en-51-the-file"><a href="#en-51-the-file">5.1 The file</a></h3>
+<h3 id="en-51-the-file"><a href="#en-51-the-file" tabindex="-1">5.1 The file</a></h3>
 <p>This funnel assumption file is a lesson shape. If you see a count, treat it as an assumption, not a live Mixpanel or Google Analytics dashboard. This site does not start those tools.</p>
 <figure class="code"><figcaption><span>funnel.yml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>steps:
   - open_app
@@ -279,9 +289,9 @@ label: lesson assumption, not a live dashboard</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>assumptions only
 1000 to 600 to 200 to 80
 not a live dashboard</code></pre></figure>
-<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next">5.2 What you type next</a></h3>
+<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next" tabindex="-1">5.2 What you type next</a></h3>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -293,9 +303,9 @@ not a live dashboard</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A funnel is ordered steps and how many people remain." aria-label="Play: A funnel is ordered steps and how many people remain.">🔊</button><span class="speak__say">A funnel is ordered steps and how many people remain.</span><span class="speak__gloss">Use this as the definition.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="One thousand, six hundred, two hundred, and eighty are assumptions." aria-label="Play: One thousand, six hundred, two hundred, and eighty are assumptions.">🔊</button><span class="speak__say">One thousand, six hundred, two hundred, and eighty are assumptions.</span><span class="speak__gloss">Use this about the sample counts.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Do not call 8 percent a real conversion." aria-label="Play: Do not call 8 percent a real conversion.">🔊</button><span class="speak__say">Do not call 8 percent a real conversion.</span><span class="speak__gloss">Use this about the division.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Check tracking before you blame a drop." aria-label="Play: Check tracking before you blame a drop.">🔊</button><span class="speak__say">Check tracking before you blame a drop.</span><span class="speak__gloss">Use this when a step looks empty.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This is not Swiggy's order funnel." aria-label="Play: This is not Swiggy's order funnel.">🔊</button><span class="speak__say">This is not Swiggy's order funnel.</span><span class="speak__gloss">Use this about the company box.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Write the time window next to the funnel." aria-label="Play: Write the time window next to the funnel.">🔊</button><span class="speak__say">Write the time window next to the funnel.</span><span class="speak__gloss">Use this so 1000 has a meaning.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Order of steps.</strong> Order matters. If you put pay before search, the funnel asks the question backwards. Write the goal clearly: pay. Keep middle steps that show a decision. Extra steps are noise. A funnel is ordered steps. A cohort is a group with the same start. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>2. Assumptions stay labeled.</strong> Write lesson assumption everywhere. If a slide shows only 80, people will think it is live. Remove the label and it becomes a lie. Do not compare it with Swiggy's orders. Do not paste an assumption on a chart as if it were a real company result.</li><li><strong>3. Do not fake a conversion rate.</strong> 80 divided by 1000 is 0.08, or 8 percent, only on this assumption. Do not call it Swiggy conversion. Call it a class exercise. A real rate will come from your events. A funnel is ordered steps. A cohort is a group with the same start. Do not call them the same thing.</li><li><strong>4. Read the file.</strong> The file shows steps and assumptions, and the label line says lesson assumption, not a live dashboard. The example output repeats that. YAML uses two spaces.</li><li><strong>5. Edge.</strong> Do not blame it without a check.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>What is the definition of a funnel?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Ordered steps toward a goal, and how many people remain at each step.</p>
 <ol><li>1000 to 80 is an assumption.</li><li>Not Swiggy orders.</li><li>Names come from the plan.</li></ol>
@@ -320,9 +330,9 @@ not a live dashboard</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is still an assumption, not live.</p>
 <ol><li>Keep the label.</li><li>Do not compare with Swiggy.</li><li>The round number is for the calculation.</li></ol>
 <p><strong>Edges:</strong> There is no dashboard.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>On paper, write a four-step funnel and your own assumption numbers, such as 200, 100, 40, and 10. Write lesson assumption next to each number. Write the window same day on one line. Do not call 8 percent a real conversion. Do not use a Swiggy number.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>How do you define a funnel?</summary><div class="qa__a prose"><p>Ordered steps that lead to a goal, and how many people remain at each step. Open, search, add, and pay is the lesson. The counts are assumptions.</p>
 <p>They are not Swiggy's real orders. A dashboard did not measure them.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why not treat a drop as a product bug immediately?</summary><div class="qa__a prose"><p>If the event does not fire, you get a fake drop. Tracking plan first, then the product. The drop in the assumption is not a fact at all.</p>
@@ -353,6 +363,6 @@ not a live dashboard</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 title: JDK, JRE, and the JVM
 slug: jdk-jre-jvm
 section: java-core
-description: javac compiles .java source into portable bytecode, and the JVM executes that bytecode inside the JRE/JDK.
+description: javac compiles .java source into portable bytecode, and the JVM executes that bytecode inside a Java runtime (a JDK or a runtime image).
 tags: [jdk, jre, jvm, bytecode]
 template: concept
 ---
@@ -17,7 +17,7 @@ That single distinction explains how real teams ship Java: CI/CD build pipelines
 
 Java runs your code in two stages. First, **`javac`** compiles your `.java` source into portable **bytecode** (`.class`). Second, the **JVM (Java Virtual Machine)** reads that bytecode and runs `main` on your OS.
 
-Two packages wrap that engine. The **JRE** adds the standard libraries needed to *run* programs. The **JDK** adds developer tools like `javac` and debuggers so you can *build* programs.
+Two layers wrap that engine. The **JRE** (the runtime layer) adds the standard libraries needed to *run* programs; since Java 11 Oracle no longer ships it as a separate download, so you get it as a `jlink`-built or vendor runtime image. The **JDK** adds developer tools like `javac` and debuggers so you can *build* programs.
 
 ## How it works
 
@@ -159,7 +159,7 @@ Yes—`java RunNote` still runs as long as `RunNote.class` is present, because t
 :::qa
 What is the difference between JDK, JRE, and JVM?
 ---
-The **JVM** executes bytecode. The **JRE** bundles the JVM plus standard libraries to run compiled programs. The **JDK** includes the runtime plus developer tools like `javac` to compile and debug code.
+The **JVM** executes bytecode. The **JRE** bundles the JVM plus standard libraries to run compiled programs (since Java 11 it is not a standalone Oracle download; teams build it with `jlink` or use a vendor runtime image). The **JDK** includes the runtime plus developer tools like `javac` to compile and debug code.
 :::
 
 :::qa
@@ -180,8 +180,8 @@ If javac fails, did the JVM crash?
 No. `javac` stopped during compilation due to a syntax or type error, so no `.class` file was produced and the JVM never started.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
-- "The JVM executes bytecode and manages memory, the JRE adds the standard class libraries, and the JDK adds developer tools like `javac`."
+- "The JVM executes bytecode and manages memory, the JRE (today a `jlink` or vendor runtime image, not a standalone Oracle download) adds the standard class libraries, and the JDK adds developer tools like `javac`."
 - "Bytecode is portable across operating systems, whereas the JVM binary itself is OS-specific."
 - "Modern JVMs interpret bytecode first and use the JIT compiler to compile hot methods into native machine code."

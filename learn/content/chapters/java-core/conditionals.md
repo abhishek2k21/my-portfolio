@@ -11,7 +11,7 @@ template: concept
 
 Socho aapne age-check likha jahan 18 ya usse bade log vote kar sakte hain, par galti se `age >= 18` ki jagah `age > 18` likh diya. Jo banda aaj hi 18 ka hua hai, system use gate se wapas bhej dega. Ya phir ek classic `switch` mein order status handle karte waqt ek `break` bhool gaye—aur ek hi order par "payment received" aur "order cancelled" dono notifications chali gayin.
 
-Branching bugs isliye खतरनाक hote hain kyunki code bina error ke compile ho jaata hai. Ek baar aap yeh samajh jao ki Java `if` aur `switch` ko andar se kaise chalata hai, to yeh boundary aur fall-through bugs aapko turant dikhne lagenge.
+Branching bugs isliye khatarnak hote hain kyunki code bina error ke compile ho jaata hai. Ek baar aap yeh samajh jao ki Java `if` aur `switch` ko andar se kaise chalata hai, to yeh boundary aur fall-through bugs aapko turant dikhne lagenge.
 
 ## Definition
 
@@ -41,9 +41,11 @@ Andar se classic `case:` `switch` ek jump table ki tarah kaam karta hai: Java va
 
 Modern Java (Java 14 se standard) mein **arrow `switch`** (`case 1 -> ...`) bhi milta hai: har `->` arm sirf apna statement ya `{ ... }` block chalata hai, **kabhi fall through nahi karta**, aur comma laga kar (`case 6, 7 -> ...`) multiple labels bina `break` ke clean tareeke se group ho jaate hain.
 
+`switch` mein `byte`, `short`, `char`, `int`, unki wrapper classes (`Byte`, `Short`, `Character`, `Integer`), `String`, `enum` types, aur (Java 21 se) pattern matching ke saath reference types use ho sakte hain.
+
 | | `if / else if` | `switch` |
 | --- | --- | --- |
-| Kya check karta hai | Koi bhi `boolean` expression | Ek discrete value (`int`, `String`, `enum`) |
+| Kya check karta hai | Koi bhi `boolean` expression | `byte`/`short`/`char`/`int` (+ wrappers), `String`, `enum`, ya Java 21 patterns |
 | Syntax | `if (age >= 18) { } else if (age >= 13) { }` | `switch (day) { case 2 -> ...; }` ya `case 2: ... break;` |
 | Best for | Ranges aur combined logic (`&&`, `\|\|`) | Exact status codes, day numbers, commands |
 | Common pitfall | Broad condition narrow se pehle rakhna | `break` bhoolne se fall-through hona |

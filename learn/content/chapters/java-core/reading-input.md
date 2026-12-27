@@ -17,7 +17,7 @@ Real projects mein `Scanner` zyada-tar CLI tools, coding rounds, aur chhote scri
 
 **`Scanner`** (`java.util.Scanner`) ek standard-library helper hai jo keyboard (`System.in`) jaise input source se text aur numbers parse karta hai.
 
-Jab aap `new Scanner(System.in)` banate ho, to woh standard input se judta hai aur user ke Enter dabane tak program ko rok kar wait karta hai. Jo value milti hai use aap matching variable mein rakh lete ho—`nextLine()` ke liye `String`, aur `nextInt()` ke liye `int`.
+Jab aap `new Scanner(System.in)` banate ho, to woh sirf standard input se judta hai; program pehle read call (`nextLine()`, `nextInt()`, etc.) par block hota hai jab tak user input type karke Enter na dabaye. Jo value milti hai use aap matching variable mein rakh lete ho—`nextLine()` ke liye `String`, aur `nextInt()` ke liye `int`.
 
 ## How it works
 
@@ -29,7 +29,7 @@ Ek aur baat: chhote programs mein `System.in` par `scanner.close()` mat chalao. 
 
 ### `nextInt()` aur `nextLine()` ke beech ka newline trap
 
-Ab dekho andar hota kya hai. Jab user `17` type karke Enter dabata hai, to input stream mein `17\n` jaata hai. `nextInt()` sirf `17` padhta hai aur `\n` se theek pehle ruk jaata hai, yaani woh newline buffer mein hi chhoot jaati hai. Agla `nextLine()` us bachi `\n` ko dekhta hai, use ek empty line samajh kar turant `""` return kar deta hai.
+Ab dekho andar hota kya hai. Jab user `17` type karke Enter dabata hai, to input stream mein `17\n` jaata hai. `nextInt()` sirf `17` padhta hai aur `\n` se theek pehle ruk jaata hai, yaani woh newline buffer mein hi chhoot jaati hai. Agla `nextLine()` us bachi `\n` ko dekh kar turant `""` return kar deta hai (aur agar user ne ek hi line par `17 Rahul` likha ho, to `nextLine()` `" Rahul"` yani usi line ka bacha hissa padh leta hai).
 
 Ise fix karne ka simple tareeka hai ki `nextInt()` ke turant baad ek extra `scanner.nextLine()` call karke us leftover newline ko phenk do. Ya phir sab kuch `nextLine()` se padh kar baad mein numbers parse kar lo.
 
@@ -38,7 +38,7 @@ Ise fix karne ka simple tareeka hai ki `nextInt()` ke turant baad ek extra `scan
 | Kya padhta hai | Ek whole number (whitespace pe rukta hai) | Spaces ke saath poori bachi line |
 | Syntax | `int marks = scanner.nextInt();` | `String name = scanner.nextLine();` |
 | Buffer behavior | Trailing newline stream mein chhodta hai | Newline ko consume karke hata deta hai |
-| Common pitfall | Non-digits par `InputMismatchException` | `nextInt()` ke turant baad `""` dena |
+| Common pitfall | Non-digits par `InputMismatchException` | `nextInt()` ke baad bachi `\n` (`""`) ya usi line ka bacha hissa padhna |
 
 ## Example
 
@@ -103,13 +103,13 @@ Aap `scanner.nextInt()` call karte ho aur user `84 marks` type karta hai. `marks
 ## Common mistakes
 
 - `import java.util.Scanner;` likhna bhoolna—`java.lang` ki tarah `java.util` automatic import nahi hota.
-- `nextInt()` ke turant baad bina buffer clear kiye `nextLine()` chalana, jisse silently `""` milta hai.
+- `nextInt()` ke turant baad bina buffer clear kiye `nextLine()` chalana, jo bachi `\n` ko `""` ke roop mein (ya number ke baad usi line par likha bacha text) padh leta hai.
 - `nextInt()` ko letters ya symbols dena, jo runtime par `InputMismatchException` se crash karta hai.
 - Program ke beech mein `System.in` par `scanner.close()` chala dena, jisse poore JVM ka standard input band ho jaata hai.
 
 ## Summary
 
-- `Scanner(System.in)` keyboard/standard input padhta hai aur Enter dabane tak wait karta hai.
+- `Scanner(System.in)` standard input ko wrap karta hai aur read calls (`nextLine()`, `nextInt()`) par input aane tak block hota hai.
 - `nextLine()` poori line ko `String` ke roop mein padhta hai aur newline consume karta hai.
 - `nextInt()` whole number parse karta hai aur trailing newline buffer mein chhod deta hai.
 - `nextInt()` ke baad `nextLine()` chalane se pehle ek extra `scanner.nextLine()` se bachi newline clear karo.
@@ -126,9 +126,9 @@ Aap `scanner.nextInt()` call karte ho aur user `84 marks` type karta hai. `marks
 ## Interview Q&A
 
 :::qa
-nextInt() ke baad nextLine() empty string kyun return karta hai?
+nextInt() ke baad nextLine() aksar empty string kyun return karta hai?
 ---
-`nextInt()` sirf digits padhta hai aur newline buffer mein chhod deta hai. Agla `nextLine()` turant us newline ko dekh kar `""` return kar deta hai. Pehle ek extra `scanner.nextLine()` se use clear karo.
+`nextInt()` sirf digits padhta hai aur baaki characters (Enter dabane par `\n`) buffer mein chhod deta hai. Agla `nextLine()` us bachi `\n` ko consume karke `""` return kar deta hai (ya agar user ne number ke baad usi line par text likha ho, to us line ka bacha hissa padhta hai). Pehle ek extra `scanner.nextLine()` se use clear karo.
 :::
 
 :::qa

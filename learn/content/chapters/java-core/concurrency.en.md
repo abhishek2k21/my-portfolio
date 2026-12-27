@@ -58,7 +58,7 @@ Inside `AtomicInteger`, the `int` value is backed by `volatile` memory semantics
 2. Ask the CPU in one atomic primitive: *"If the memory location still holds `10`, replace it with `11`."*
 3. If another thread slipped in and changed `10` to `11` first, the CAS check fails—no lock was held, so the loop immediately re-reads `11` and tries `11 -> 12` until it succeeds.
 
-Because `AtomicInteger` combines lock-free CAS updates with `volatile` **happens-before** visibility, every thread sees the latest count immediately without risking deadlocks or lost increments.
+Because `AtomicInteger` combines lock-free CAS updates with `volatile` **happens-before** visibility, subsequent reads see the updated count without risking deadlocks or lost increments (a visibility/ordering guarantee, not instant timing). For a simple single-writer stop flag where no arithmetic is needed, a standalone `volatile boolean` is enough.
 
 ### `ConcurrentHashMap` and `ReentrantLock`
 
@@ -75,7 +75,7 @@ For locking, `synchronized` handles simple critical sections well, while `Reentr
 
 ## Example
 
-These five programs demonstrate a single-thread pool, consistent lock ordering, `AtomicInteger`, `ConcurrentHashMap`, and `ReentrantLock`.
+These six programs demonstrate a single-thread pool, consistent lock ordering, `AtomicInteger`, a standalone `volatile` stop flag, `ConcurrentHashMap`, and `ReentrantLock`.
 
 ```java PoolCall.java run
 import java.util.concurrent.ExecutorService;
@@ -216,11 +216,37 @@ public class AtomicCounterDemo {
 2000
 ```
 
+```java VolatileStopDemo.java run
+public class VolatileStopDemo {
+    private static volatile boolean stopped = false;
+
+    public static void main(String[] args) throws Exception {
+        // volatile guarantees the worker sees stopped = true via happens-before
+        Thread worker = new Thread(() -> {
+            while (!stopped) {
+                Thread.onSpinWait();
+            }
+            System.out.println("worker stopped");
+        });
+        worker.start();
+        stopped = true;
+        worker.join();
+    }
+}
+```
+
+**Expected output**
+
+```output
+worker stopped
+```
+
 - `PoolCall` executes the `Callable` on a worker thread (`21`) and shuts down cleanly.
 - `SameOrder` acquires `first` then `second` on both threads, reaching `2` with no deadlock.
 - `ShareMap` inserts two keys concurrently (`size()` is `2`, sum is `60`).
 - `LockOnce` prints `true` inside `try` and `false` after `finally` calls `unlock()`.
 - `AtomicCounterDemo` runs 1,000 lock-free `incrementAndGet()` calls on each thread and deterministically prints `2000`.
+- `VolatileStopDemo` uses a standalone `volatile boolean` stop flag so `worker` observes `stopped = true` and exits cleanly.
 
 ### Try it yourself
 
@@ -293,7 +319,7 @@ How does AtomicInteger.incrementAndGet() stay thread-safe without using synchron
 `AtomicInteger` stores its value with `volatile` visibility (*happens-before* guarantees) and updates it via a lock-free hardware CAS (`compare-and-swap`) retry loop: it reads the current value `v`, attempts to atomically swap `v` with `v + 1`, and retries immediately if another thread modified the value first.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Avoid unbounded `Executors` factories under untrusted load—fixed/single pools use unbounded queues and cached pools spawn unbounded threads, so production services configure bounded `ThreadPoolExecutor`s."
 - "`AtomicInteger` provides lock-free atomic counters using a hardware CAS (`compare-and-swap`) retry loop paired with `volatile` visibility."

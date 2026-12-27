@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Deployments — CI/CD with Jenkins &amp; GitHub Actions" data-title-en="Deployments — CI/CD with Jenkins &amp; GitHub Actions" data-desc-hi="Deploy tested artifact ko sirf main pe bhejta hai, input ke baad. Token ki value file mein nahi." data-desc-en="Deploy sends a tested artifact only from main, after input. The token value is not in the file." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Deployments — CI/CD with Jenkins &amp; GitHub Actions" data-title-en="Deployments — CI/CD with Jenkins &amp; GitHub Actions" data-desc-hi="Deploy tested artifact ko sirf main pe bhejta hai, input ke baad. Token ki value file mein nahi." data-desc-en="Deploy sends a tested artifact only from main, after input. The token value is not in the file." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Deployments — CI/CD with Jenkins &amp; GitHub Actions</title>
   <meta name="description" content="Deploy tested artifact ko sirf main pe bhejta hai, input ke baad. Token ki value file mein nahi.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/cicd/deployments/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Deployments — CI/CD with Jenkins &amp; GitHub Actions">
   <meta property="og:description" content="Deploy tested artifact ko sirf main pe bhejta hai, input ke baad. Token ki value file mein nahi.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/cicd/deployments/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Deployments — CI/CD with Jenkins &amp; GitHub Actions">
   <meta name="twitter:description" content="Deploy tested artifact ko sirf main pe bhejta hai, input ke baad. Token ki value file mein nahi.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Deployments — CI/CD with Jenkins & GitHub Actions","description":"Deploy tested artifact ko sirf main pe bhejta hai, input ke baad. Token ki value file mein nahi.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/cicd/deployments/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a><ol class="chapter-nav"><li><a href="../../../course/cicd/pipeline-basics/" data-chapter-link="cicd/pipeline-basics"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Pipeline basics</span><span class="lang-en">Pipeline basics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/jenkinsfile/" data-chapter-link="cicd/jenkinsfile"><span class="num">02</span><span class="nav-title"><span class="lang-hi">The Jenkinsfile</span><span class="lang-en">The Jenkinsfile</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/jenkins-agents/" data-chapter-link="cicd/jenkins-agents"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Jenkins agents</span><span class="lang-en">Jenkins agents</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/stages/" data-chapter-link="cicd/stages"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Stages and when</span><span class="lang-en">Stages and when</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/artifacts/" data-chapter-link="cicd/artifacts"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Build artifacts</span><span class="lang-en">Build artifacts</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/test-gates/" data-chapter-link="cicd/test-gates"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Test gates</span><span class="lang-en">Test gates</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/deployments/" aria-current="page" data-chapter-link="cicd/deployments"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Deployments</span><span class="lang-en">Deployments</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/github-actions/" data-chapter-link="cicd/github-actions"><span class="num">08</span><span class="nav-title"><span class="lang-hi">GitHub Actions</span><span class="lang-en">GitHub Actions</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="cicd/deployments">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Deployments</span><span class="lang-en">Deployments</span></h1>
       <div class="lang-hi">
@@ -110,31 +120,31 @@
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=jenkins">jenkins</a> <a class="tag" href="../../../search/?tag=deploy">deploy</a> <a class="tag" href="../../../search/?tag=credentials">credentials</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-wahi-file-jo-test-ho-chuki-hai">Wahi file jo test ho chuki hai</a></li><li><a href="#hi-sirf-main">Sirf main</a></li><li><a href="#hi-input-insaan-se-haan-maangta-hai">input insaan se haan maangta hai</a></li><li><a href="#hi-token-id-hai-value-nahi">Token id hai, value nahi</a></li><li><a href="#hi-file-upar-se-neeche">File upar se neeche</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-wahi-file-jo-test-ho-chuki-hai">Wahi file jo test ho chuki hai</a></li><li><a href="#hi-sirf-main">Sirf main</a></li><li><a href="#hi-input-insaan-se-haan-maangta-hai">input insaan se haan maangta hai</a></li><li><a href="#hi-token-id-hai-value-nahi">Token id hai, value nahi</a></li><li><a href="#hi-file-upar-se-neeche">File upar se neeche</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Agar deploy dubara compile kare ya feature branch se chale, to users woh file dekhte hain jise tests ne kabhi nahi dekha. Aur agar token ki value file mein ho, to git history use pakad leti hai. Asli job mein deploy stage main branch par, kisi insaan ki haan ke baad, wahi artifact bhejti hai. Interviewer input, branch, aur credential id ke baare mein poochta hai. Yeh chapter wahi teen rules sikhata hai; yeh page koi asli deploy nahi karta.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Deploy woh step hai jo tested artifact ko wahan rakhta hai jahan user us tak pahunch sake. Is file mein woh step sirf <code>main</code> branch pe chalta hai, aur <code>input</code> ek insaan se haan maangta hai. Artifact pehle se bana hona chahiye, kyunki deploy stage dubara compile nahi karti.</p>
 <p>Chhota example <code>credentials('demo-token-id')</code> se <code>DEMO_TOKEN</code> bind karta hai. <code>demo-token-id</code> ek placeholder id hai, asli secret nahi, aur asli value store mein rehti hai. Echo sirf deploy ka message print karta hai, asli ship nahi, aur is page ne input pause nahi kiya.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-wahi-file-jo-test-ho-chuki-hai"><a href="#hi-wahi-file-jo-test-ho-chuki-hai">Wahi file jo test ho chuki hai</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-wahi-file-jo-test-ho-chuki-hai"><a href="#hi-wahi-file-jo-test-ho-chuki-hai" tabindex="-1">Wahi file jo test ho chuki hai</a></h3>
 <p>Deploy command ko pichli stage ki file uthani chahiye, na ki dubara build. Sample ka echo yeh keh kar ruk jaata hai ki earlier stage ki artifact deploy hogi. Asli download step yahan nahi hai, kyunki Jenkins start nahi hota. Rule phir bhi wahi hai. Deploy machine pe naya compile chale to tests ne jo bytes dekhe woh ship nahi honge. Demo order service mein ek hi app file test aur ship dono ke liye honi chahiye. Doosri file banate hi aap alag release chhupa rahe ho.</p>
 <p>Artifact chapter ne archive seekhaya. Yahan us file ko use karna hai. Naya <code>sh</code> build is stage mein mat jodna. Echo placeholder hai. Baad mein uski jagah woh command aayegi jo archived file ko demo environment tak le jaaye. Command ko env se token lene do, file se nahi.</p>
-<h3 id="hi-sirf-main"><a href="#hi-sirf-main">Sirf main</a></h3>
+<h3 id="hi-sirf-main"><a href="#hi-sirf-main" tabindex="-1">Sirf main</a></h3>
 <p><code>when { branch 'main' }</code> deploy stage ko feature branch se rokta hai. Yeh pipeline rule hai, lekin git ki branch protection alag se chahiye, warna koi seedha main pe push kar sakta hai agar repo allow kare. Interview mein dono layers bolo. Agar branch string galat hui, to stage hamesha skip hogi aur aapko lagega ki deploy kharab hai, isliye pehle naam match karo. Sample <code>main</code> assume karta hai; agar default branch alag ho to string badalna, secret nahi.</p>
 <p>Pull request pe input mat lagana. Woh wait authors ko atka deta hai, aur deploy jaisa kaam pull request pe hona hi nahi chahiye. Input sirf main wali deploy stage mein hai. Feature branch is file mein us stage tak pahunchti hi nahi, kyunki <code>when</code> pehle skip kar deta hai.</p>
-<h3 id="hi-input-insaan-se-haan-maangta-hai"><a href="#hi-input-insaan-se-haan-maangta-hai">input insaan se haan maangta hai</a></h3>
+<h3 id="hi-input-insaan-se-haan-maangta-hai"><a href="#hi-input-insaan-se-haan-maangta-hai" tabindex="-1">input insaan se haan maangta hai</a></h3>
 <p><code>input message</code> pipeline ko tab tak rokta hai jab tak koi insaan proceed na kare. Yeh Continuous Delivery ka click hai: artifact ready hai, lekin deploy automatic nahi. Sample ka message demo environment ke baare mein hai, kisi live production site ke baare mein nahi. Is page ne wait nahi kiya; example output mein input ko example line ki tarah dikhaya gaya hai, jabki live Jenkins pe pipeline paused dikhegi.</p>
 <p>Timeout na ho to woh wait bahut der tak reh sakta hai. Shuruat mein message saaf rakho—pehle yeh samajh lo ki kaun haan dega aur kaun si file jayegi, phir timeout ka number choose karna, jo aapka faisla hoga, koi live metric nahi. Jo bhi input de, uska naam log mein aana chahiye. Sample mein submitter set nahi hai, lekin apni team mein sirf deploy role ko permission dena, har login ko nahi. Yeh Jenkins ki security hai; sirf file ki ek line se security poori nahi hoti.</p>
-<h3 id="hi-token-id-hai-value-nahi"><a href="#hi-token-id-hai-value-nahi">Token id hai, value nahi</a></h3>
+<h3 id="hi-token-id-hai-value-nahi"><a href="#hi-token-id-hai-value-nahi" tabindex="-1">Token id hai, value nahi</a></h3>
 <p><code>credentials('demo-token-id')</code> store se secret dhoondhta hai aur <code>DEMO_TOKEN</code> mein bind karta hai. File mein sirf id hai. Id ki jagah asli token likhoge to woh git history mein chala jayega. Placeholder ko replace karte waqt bhi value mat likhna, nayi id likhna. <code>DEMO_TOKEN</code> ko echo mat karna. Log team ke saamne hota hai. Masking kabhi kabhi chhoot jaati hai. Command ko env var use karne do, print karne mat do. Sample ka echo token ko chhuta hi nahi.</p>
 <p><code>demo-token-id</code> kisi account ki asli id nahi hai. Yeh seekhne ka naam hai. Apne Jenkins mein jo id banaoge woh alag hogi. File ko turant chala doge to credential not found aa sakta hai, kyunki store mein woh id hai hi nahi. Woh error expected hai. Pehle store mein id banao, phir file mein wahi id likho. Value chat mein mat bhejo.</p>
-<table><thead><tr><th></th><th><code>input</code> click</th><th>Automatic deploy</th></tr></thead><tbody><tr><td>Kya hai</td><td>Insaan haan bole, tab file jaaye</td><td>Pipeline khud ship kare</td></tr><tr><td>Syntax</td><td><code>input message:</code> stage ke steps mein</td><td>Deploy step bina input ke</td></tr><tr><td>Kab use karo</td><td>Jab rollback abhi clear na ho</td><td>Jab wapas laana jaldi ho sake</td></tr><tr><td>Speed ya memory</td><td>Wait ka time, insaan ke faisle tak</td><td>Users tak jaldi, galat release ka risk</td></tr><tr><td>Common pitfall</td><td>Pull request pe input laga dena</td><td>Bina rollback ke automatic ship</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col"><code>input</code> click</th><th scope="col">Automatic deploy</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Insaan haan bole, tab file jaaye</td><td>Pipeline khud ship kare</td></tr><tr><th scope="row">Syntax</th><td><code>input message:</code> stage ke steps mein</td><td>Deploy step bina input ke</td></tr><tr><th scope="row">Kab use karo</th><td>Jab rollback abhi clear na ho</td><td>Jab wapas laana jaldi ho sake</td></tr><tr><th scope="row">Speed ya memory</th><td>Wait ka time, insaan ke faisle tak</td><td>Users tak jaldi, galat release ka risk</td></tr><tr><th scope="row">Common pitfall</th><td>Pull request pe input laga dena</td><td>Bina rollback ke automatic ship</td></tr></tbody></table></div>
 <p>Pehle <code>input</code> wala deploy choose karo, kyunki tested artifact ready rehti hai aur ek insaan waqt chunta hai.</p>
-<h3 id="hi-file-upar-se-neeche"><a href="#hi-file-upar-se-neeche">File upar se neeche</a></h3>
+<h3 id="hi-file-upar-se-neeche"><a href="#hi-file-upar-se-neeche" tabindex="-1">File upar se neeche</a></h3>
 <p>File padho: <code>agent any</code>, <code>environment</code> with credentials, phir Deploy stage, <code>when</code> branch main, input message, phir echo. Echo deploy ka placeholder hai. Input <code>steps</code> ke andar hai, <code>when</code> ke andar nahi. Yeh alag blocks hain. Example output input line aur deploy line dikhata hai, phir <code>Finished: SUCCESS</code>. Yeh main branch par haan milne ke baad ka reading sample hai. Is page ne button nahi dikhaya aur token inject nahi kiya.</p>
 <p><code>when</code> aur input ko hata kar automatic deploy tab banana jab rollback clear ho. Rollback ka matlab purani tested file ko wapas lana hai. Naya compile nahi. Account id aur asli token value is file mein nahi hain.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Neeche ki file credential id bind karti hai, Deploy ko main tak limit karti hai, aur input se haan maangti hai. Syntax <a href="https://www.jenkins.io/doc/book/pipeline/syntax/" rel="noopener noreferrer" target="_blank">pipeline syntax</a> pe environment aur input ke neeche hai. GitHub Actions agle chapter ka topic hai.</p>
 <figure class="code"><figcaption><span>Jenkinsfile</span><span class="code__lang">Groovy</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pipeline {
     agent any
@@ -160,17 +170,17 @@ Finished: SUCCESS</code></pre></figure>
 <p>Pehli line input ka message hai. Doosri line placeholder deploy hai. <code>Finished: SUCCESS</code> sample ka end hai. Live run pause dikhati hai jab tak koi proceed na kare. Yeh page ne token inject nahi kiya. <code>demo-token-id</code> store mein pehle banana padega.</p>
 <p>Khud try karo. File mein token ki value kyun nahi, sirf id kyun hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>File git mein jaati hai. Value history, fork, aur log mein reh sakti hai. <code>credentials('demo-token-id')</code> sirf placeholder id hai. Store value inject karta hai. Echo se <code>DEMO_TOKEN</code> mat dikhao. Id store mein pehle banti hai, phir file mein likhi jaati hai.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Deploy stage mein dubara compile kar dena. Ship woh bytes nahi hoti jo tests ne dekhi.</li><li>Feature branch pe deploy chala dena. <code>when branch main</code> us phase ko skip karta hai.</li><li>Pull request pe <code>input</code> laga dena. Authors wait mein atak jaate hain.</li><li><code>demo-token-id</code> ki jagah asli token likh dena. Git history secret ko pakad leti hai.</li><li><code>DEMO_TOKEN</code> ko log mein echo kar dena. Masking har baar kaafi nahi hoti.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>File.</strong> Deploy wahi artifact bhejta hai jo pehle test aur archive ho chuki hai.</li><li><strong>main.</strong> <code>when { branch 'main' }</code> feature branch ko is stage se rokta hai.</li><li><strong>input.</strong> Pipeline tab tak rukti hai jab tak koi insaan haan na de.</li><li><strong>Id.</strong> File mein <code>demo-token-id</code> hai. Value credential store mein rehti hai.</li><li><strong>Rollback.</strong> Automatic deploy tab, jab purani tested file wapas aa sake.</li></ul>
 <p>Agle chapter GitHub Actions mein aap workflow, job, runner, aur steps padhoge.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Deploy stage dubara build kyun nahi karti?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Tests ne jo file dekhi, users ko wahi file chahiye. Naya compile alag bytes bana sakta hai. Sample ka echo earlier stage ki artifact ki baat karta hai. Asli download yahan nahi hai, lekin rule wahi hai. Archive wali file aage jaati hai. Deploy machine pe <code>sh</code> build mat jodna.</p></div></details>
 <ol start="2"><li><code>demo-token-id</code> asli secret kyun nahi hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Yeh placeholder id hai, taaki file ka shape dikhe. Store mein yeh id hai hi nahi, isliye copy karke turant chalaoge to credential not found expected hai. Pehle apni id store mein banao, phir wahi naam file mein likho. Value kabhi file, chat, ya echo mein mat likhna.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Deploy stage ko safe kaise rakho ge?</summary><div class="qa__a prose"><p>Main wahi artifact bhejunga jo tests aur archive pehle dekh chuke hon, dubara compile nahi. Stage sirf main pe chalegi, when branch main ki wajah se. input ek insaan se haan maangega, jab tak rollback clear na ho. Token ki value file mein nahi hogi. credentials sirf demo-token-id jaisi placeholder id bind karta hai, aur store value inject karta hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>input aur automatic deploy alag kyun hain?</summary><div class="qa__a prose"><p>input pipeline ko rokta hai jab tak koi insaan proceed na kare. Yeh delivery ka click hai. Automatic deploy woh click pipeline ko de deta hai. Bina rollback ke automatic ship kharab release users tak chhod deta hai. Rollback ka matlab purani tested file wapas lana hai, naya compile nahi. Pull request pe input mat lagana, warna authors atak jaate hain.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Credential id aur value alag kyun rehti hain?</summary><div class="qa__a prose"><p>Jenkinsfile git mein commit hoti hai. Asli token usme likhoge to history, fork, aur logs use pakad sakte hain. File mein sirf id hoti hai, jaise demo-token-id, jo placeholder hai. Store run ke time DEMO_TOKEN mein value bind karta hai. Us variable ko echo mat karna. Pehle store mein id banao, phir file mein wahi id likho.</p></div></details>
@@ -186,30 +196,30 @@ Finished: SUCCESS</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=jenkins">jenkins</a> <a class="tag" href="../../../search/?tag=deploy">deploy</a> <a class="tag" href="../../../search/?tag=credentials">credentials</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-same-file-the-tests-already-saw">The same file the tests already saw</a></li><li><a href="#en-only-main">Only main</a></li><li><a href="#en-input-asks-a-person-to-say-yes">input asks a person to say yes</a></li><li><a href="#en-the-token-is-an-id-not-a-value">The token is an id, not a value</a></li><li><a href="#en-read-the-file-from-the-top">Read the file from the top</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>If deploy compiles again or runs from a feature branch, users see a file the tests never saw, and if the token value is in the file, git history keeps it. Where you'll see this in a real job: the deploy stage sends that same artifact from main, after a person says yes. An interviewer often asks about <code>input</code>, the branch, and a credential id. This chapter teaches those three rules, and this page does not deploy anything.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>Deploy is the step that places a tested artifact where a user can reach it. In this file, that step runs only on the <code>main</code> branch, and <code>input</code> asks a person to say yes. The artifact must already exist, because the deploy stage does not compile again.</p>
 <p>A small example binds <code>DEMO_TOKEN</code> with <code>credentials('demo-token-id')</code>. <code>demo-token-id</code> is a placeholder id, not a real secret, and the value stays in the store. The <code>echo</code> step prints a deploy message rather than doing a real ship, and this page did not pause on input.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-the-same-file-the-tests-already-saw"><a href="#en-the-same-file-the-tests-already-saw">The same file the tests already saw</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-the-same-file-the-tests-already-saw"><a href="#en-the-same-file-the-tests-already-saw" tabindex="-1">The same file the tests already saw</a></h3>
 <p>The deploy command should pick up the file from the earlier stage, not build again. The sample echo stops after saying that the artifact from the earlier stage will be deployed. There is no real download step here, because Jenkins does not start. The rule is still the same. A new compile on the deploy machine means the bytes the tests saw are not the bytes you ship. On a demo order service one app file must serve both the test and the ship. A second file hides a different release.</p>
 <p>The artifact chapter covered archiving; here you use that archived file. Do not add a new <code>sh</code> build in this stage. Echo is a placeholder—later, replace it with the command that carries the archived file to a demo environment, and let the command take the token from the environment rather than from the file.</p>
-<h3 id="en-only-main"><a href="#en-only-main">Only main</a></h3>
+<h3 id="en-only-main"><a href="#en-only-main" tabindex="-1">Only main</a></h3>
 <p><code>when { branch 'main' }</code> keeps the deploy stage off a feature branch. This is a pipeline rule. Git branch protection is still required, or someone can push straight to main if the repo allows it. Name both layers. A wrong branch string means the stage is always skipped, and it looks as if deploy is broken. Match the name first. The sample assumes <code>main</code>. If the default branch differs, change the string, not a secret.</p>
 <p>Do not put input on a pull request. That wait blocks authors, and work like deploy should not happen on a pull request at all. Input sits only in the deploy stage on main. A feature branch never reaches that stage in this file, because <code>when</code> skips it first.</p>
-<h3 id="en-input-asks-a-person-to-say-yes"><a href="#en-input-asks-a-person-to-say-yes">input asks a person to say yes</a></h3>
+<h3 id="en-input-asks-a-person-to-say-yes"><a href="#en-input-asks-a-person-to-say-yes" tabindex="-1">input asks a person to say yes</a></h3>
 <p><code>input message</code> holds the pipeline until a person proceeds. This is the Continuous Delivery click: the artifact is ready, but the deploy is not automatic. The sample message refers to a demo environment, not a live production site. This page did not wait, and the example output shows the input as an example line, whereas on live Jenkins the pipeline shows paused.</p>
 <p>Without a timeout that wait can last a long time. Keep the message clear at the start. First learn who says yes and which file moves. Then choose a timeout number, which is your decision, not a live metric. Whoever gives the input should appear in the log. The sample does not set a submitter. Give permission only to a deploy role on your team, not to every login. That is Jenkins security. One line in the file does not finish it.</p>
-<h3 id="en-the-token-is-an-id-not-a-value"><a href="#en-the-token-is-an-id-not-a-value">The token is an id, not a value</a></h3>
+<h3 id="en-the-token-is-an-id-not-a-value"><a href="#en-the-token-is-an-id-not-a-value" tabindex="-1">The token is an id, not a value</a></h3>
 <p><code>credentials('demo-token-id')</code> looks up the secret in the store and binds it to <code>DEMO_TOKEN</code>. The file contains only the id. Write a real token in place of the id and it lands in git history. When you replace the placeholder, still do not write the value. Write a new id. Do not echo <code>DEMO_TOKEN</code>. The log is visible to the team. Masking sometimes misses. Let the command use the env var, and do not print it. The sample echo never touches the token.</p>
 <p><code>demo-token-id</code> is not a real id from an account; it is a name for learning, and the id you create in your own Jenkins will be different. If you run the file as-is, you may see credential not found because that id is not in your store, which is expected. Create the id in the store first, then write that same id in the file, and never send the value in chat.</p>
-<table><thead><tr><th></th><th><code>input</code> click</th><th>Automatic deploy</th></tr></thead><tbody><tr><td>What it is</td><td>A person says yes, then the file moves</td><td>The pipeline ships on its own</td></tr><tr><td>Syntax</td><td><code>input message:</code> inside the stage steps</td><td>A deploy step with no input</td></tr><tr><td>When to use</td><td>When rollback is not clear yet</td><td>When you can put the old file back quickly</td></tr><tr><td>Speed or memory</td><td>Wait time, until a person decides</td><td>Users get it fast, risk of a bad release</td></tr><tr><td>Common pitfall</td><td>Putting input on a pull request</td><td>An automatic ship with no rollback</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col"><code>input</code> click</th><th scope="col">Automatic deploy</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>A person says yes, then the file moves</td><td>The pipeline ships on its own</td></tr><tr><th scope="row">Syntax</th><td><code>input message:</code> inside the stage steps</td><td>A deploy step with no input</td></tr><tr><th scope="row">When to use</th><td>When rollback is not clear yet</td><td>When you can put the old file back quickly</td></tr><tr><th scope="row">Speed or memory</th><td>Wait time, until a person decides</td><td>Users get it fast, risk of a bad release</td></tr><tr><th scope="row">Common pitfall</th><td>Putting input on a pull request</td><td>An automatic ship with no rollback</td></tr></tbody></table></div>
 <p>Choose the deploy with <code>input</code> first, because the tested artifact is ready and a person still chooses the moment.</p>
-<h3 id="en-read-the-file-from-the-top"><a href="#en-read-the-file-from-the-top">Read the file from the top</a></h3>
+<h3 id="en-read-the-file-from-the-top"><a href="#en-read-the-file-from-the-top" tabindex="-1">Read the file from the top</a></h3>
 <p>Read the file: <code>agent any</code>, <code>environment</code> with credentials, then the Deploy stage, <code>when</code> on branch main, the input message, then echo. Echo is the deploy placeholder, and <code>input</code> sits inside <code>steps</code>, not inside <code>when</code>, because those are different blocks. The example output shows the input line and the deploy line, then <code>Finished: SUCCESS</code>. This is a reading sample showing what happens after approval on the main branch; this page did not show a button or inject a token.</p>
 <p>Remove <code>when</code> and input, and make the deploy automatic, only when rollback is clear. Rollback means putting the old tested file back. It is not a new compile. This file has no account id and no real token value.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>The file below binds a credential id, limits Deploy to main, and asks for yes through input. Environment and input are under <a href="https://www.jenkins.io/doc/book/pipeline/syntax/" rel="noopener noreferrer" target="_blank">pipeline syntax</a>. GitHub Actions is the next chapter.</p>
 <figure class="code"><figcaption><span>Jenkinsfile</span><span class="code__lang">Groovy</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pipeline {
     agent any
@@ -235,17 +245,17 @@ Finished: SUCCESS</code></pre></figure>
 <p>The first line is the input message. The second line is the placeholder deploy. <code>Finished: SUCCESS</code> is the end of the sample. A live run shows a pause until someone proceeds. This page did not inject a token. <code>demo-token-id</code> has to be created in the store first.</p>
 <p>Try it yourself. Why is the token value absent from the file, with only an id present?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The file goes into git. A value can remain in history, a fork, and the log. <code>credentials('demo-token-id')</code> is only a placeholder id. The store injects the value. Do not echo <code>DEMO_TOKEN</code>. The id is created in the store first, then written in the file.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Compiling again in the deploy stage. The ship is not the bytes the tests saw.</li><li>Letting deploy run on a feature branch. <code>when branch main</code> skips that phase.</li><li>Putting <code>input</code> on a pull request. Authors get stuck waiting.</li><li>Writing a real token in place of <code>demo-token-id</code>. Git history keeps the secret.</li><li>Echoing <code>DEMO_TOKEN</code> into the log. Masking is not enough every time.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>File.</strong> Deploy sends the artifact that was already tested and archived.</li><li><strong>main.</strong> <code>when { branch 'main' }</code> keeps a feature branch out of this stage.</li><li><strong>input.</strong> The pipeline waits until a person says yes.</li><li><strong>Id.</strong> The file contains <code>demo-token-id</code>. The value stays in the credential store.</li><li><strong>Rollback.</strong> An automatic deploy comes when the old tested file can be put back.</li></ul>
 <p>In the next chapter, GitHub Actions, you will read a workflow, a job, a runner, and steps.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why does the deploy stage not build again?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Users need the file the tests saw. A new compile can produce different bytes. The sample echo talks about the artifact from the earlier stage. There is no real download here, but the rule is the same. The archived file moves forward. Do not add an <code>sh</code> build on the deploy machine.</p></div></details>
 <ol start="2"><li>Why is <code>demo-token-id</code> not a real secret?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It is a placeholder id, so the shape of the file is visible. That id is not in the store, so a copy you run at once can show credential not found, and that is expected. Create your own id in the store first, then write that same name in the file. Never write the value in the file, in chat, or in an echo.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>How would you keep a deploy stage safe?</summary><div class="qa__a prose"><p>I would send the artifact that the tests and the archive already saw, with no second compile. The stage would run only on main, because of when branch main. input would ask a person to say yes, until rollback is clear. The token value would not be in the file. credentials binds only a placeholder id such as demo-token-id, and the store injects the value.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why are input and an automatic deploy different?</summary><div class="qa__a prose"><p>input holds the pipeline until a person proceeds. That is the delivery click. An automatic deploy gives that click to the pipeline. An automatic ship without rollback leaves a bad release with users. Rollback means putting the old tested file back, not compiling again. Do not put input on a pull request, or authors get stuck.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Why do a credential id and a value stay apart?</summary><div class="qa__a prose"><p>The Jenkinsfile is committed to git. Write a real token in it and history, a fork, and logs can keep it. The file holds only an id, such as demo-token-id, which is a placeholder. The store binds the value into DEMO_TOKEN at run time. Do not echo that variable. Create the id in the store first, then write that same id in the file.</p></div></details>
@@ -277,6 +287,6 @@ Finished: SUCCESS</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

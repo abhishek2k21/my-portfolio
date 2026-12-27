@@ -41,9 +41,11 @@ Under the hood, a classic `case:` `switch` behaves like a jump table: Java compu
 
 Modern Java (standard since Java 14) also gives you **arrow `switch`** (`case 1 -> ...`): each `->` arm executes only its own statement or `{ ... }` block and **never falls through**, and you can group multiple labels cleanly with commas (`case 6, 7 -> ...`) with zero `break` boilerplate.
 
+`switch` accepts `byte`, `short`, `char`, `int`, their wrapper classes (`Byte`, `Short`, `Character`, `Integer`), `String`, `enum` types, and (since Java 21) reference types with pattern matching.
+
 | | `if / else if` | `switch` |
 | --- | --- | --- |
-| What it tests | Any `boolean` expression | One discrete value (`int`, `String`, `enum`) |
+| What it tests | Any `boolean` expression | `byte`/`short`/`char`/`int` (+ wrappers), `String`, `enum`, or Java 21 patterns |
 | Syntax | `if (age >= 18) { } else if (age >= 13) { }` | `switch (day) { case 2 -> ...; }` or `case 2: ... break;` |
 | Best for | Ranges and combined logic (`&&`, `\|\|`) | Exact status codes, day numbers, commands |
 | Common pitfall | Broad condition before narrow one | Missing `break` causing fall-through |
@@ -222,7 +224,7 @@ Is default required in a switch?
 No, `default` is optional, though recommended at the end to handle unexpected values cleanly.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "`if` conditions in Java require a strict `boolean` expression—`if (count = 5)` fails to compile, whereas `if (flag = true)` compiles and assigns by mistake."
 - "Classic `switch` statements fall through subsequent cases unless terminated by `break` or `return`, while arrow `case ->` prevents fall-through."

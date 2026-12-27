@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Delivery teen tarah — NoSQL, Redis &amp; Kafka" data-title-en="Three kinds of delivery — NoSQL, Redis &amp; Kafka" data-desc-hi="Commit pehle ho to message kho sakta hai. Kaam pehle ho to message dohra sakta hai. Doosri baar wahi payment id ignore hoti hai." data-desc-en="A commit first can lose a message. Work first can repeat a message. The same payment id is ignored the second time." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Delivery teen tarah — NoSQL, Redis &amp; Kafka" data-title-en="Three kinds of delivery — NoSQL, Redis &amp; Kafka" data-desc-hi="Commit pehle ho to message kho sakta hai. Kaam pehle ho to message dohra sakta hai. Doosri baar wahi payment id ignore hoti hai." data-desc-en="A commit first can lose a message. Work first can repeat a message. The same payment id is ignored the second time." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Delivery teen tarah — NoSQL, Redis &amp; Kafka</title>
   <meta name="description" content="Commit pehle ho to message kho sakta hai. Kaam pehle ho to message dohra sakta hai. Doosri baar wahi payment id ignore hoti hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/kafka-delivery/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Delivery teen tarah — NoSQL, Redis &amp; Kafka">
   <meta property="og:description" content="Commit pehle ho to message kho sakta hai. Kaam pehle ho to message dohra sakta hai. Doosri baar wahi payment id ignore hoti hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/kafka-delivery/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Delivery teen tarah — NoSQL, Redis &amp; Kafka">
   <meta name="twitter:description" content="Commit pehle ho to message kho sakta hai. Kaam pehle ho to message dohra sakta hai. Doosri baar wahi payment id ignore hoti hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Delivery teen tarah — NoSQL, Redis & Kafka","description":"Commit pehle ho to message kho sakta hai. Kaam pehle ho to message dohra sakta hai. Doosri baar wahi payment id ignore hoti hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/nosql-kafka/kafka-delivery/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a><ol class="chapter-nav"><li><a href="../../../course/nosql-kafka/nosql-kinds/" data-chapter-link="nosql-kafka/nosql-kinds"><span class="num">01</span><span class="nav-title"><span class="lang-hi">NoSQL ke chaar roop</span><span class="lang-en">Four shapes of NoSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-documents/" data-chapter-link="nosql-kafka/mongodb-documents"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Document aur embed</span><span class="lang-en">Document and embed</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/mongodb-queries/" data-chapter-link="nosql-kafka/mongodb-queries"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filter aur projection</span><span class="lang-en">Filter and projection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-types/" data-chapter-link="nosql-kafka/redis-types"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Redis ke types</span><span class="lang-en">Redis types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/redis-patterns/" data-chapter-link="nosql-kafka/redis-patterns"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Cache, lock, aur rate</span><span class="lang-en">Cache, lock, and rate</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-topics/" data-chapter-link="nosql-kafka/kafka-topics"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Topic ek log hai</span><span class="lang-en">A topic is a log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-partitions/" data-chapter-link="nosql-kafka/kafka-partitions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Partition aur offset</span><span class="lang-en">Partition and offset</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-consumer-groups/" data-chapter-link="nosql-kafka/kafka-consumer-groups"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Consumer group</span><span class="lang-en">Consumer group</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/kafka-delivery/" aria-current="page" data-chapter-link="nosql-kafka/kafka-delivery"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Delivery teen tarah</span><span class="lang-en">Three kinds of delivery</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/choosing-a-store/" data-chapter-link="nosql-kafka/choosing-a-store"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Store kaise chunen</span><span class="lang-en">How to choose a store</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/cassandra/" data-chapter-link="nosql-kafka/cassandra"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Cassandra</span><span class="lang-en">Cassandra</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/rabbitmq/" data-chapter-link="nosql-kafka/rabbitmq"><span class="num">12</span><span class="nav-title"><span class="lang-hi">RabbitMQ</span><span class="lang-en">RabbitMQ</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/nosql-kafka/activemq/" data-chapter-link="nosql-kafka/activemq"><span class="num">13</span><span class="nav-title"><span class="lang-hi">ActiveMQ</span><span class="lang-en">ActiveMQ</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="nosql-kafka/kafka-delivery">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Delivery teen tarah</span><span class="lang-en">Three kinds of delivery</span></h1>
       <div class="lang-hi">
@@ -110,23 +120,23 @@
         <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=kafka">kafka</a> <a class="tag" href="../../../search/?tag=delivery">delivery</a> <a class="tag" href="../../../search/?tag=commit">commit</a> <a class="tag" href="../../../search/?tag=idempotent">idempotent</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-commit-ka-order">Commit ka order</a></li><li><a href="#hi-doosri-baar-ignore">Doosri baar ignore</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-commit-ka-order">Commit ka order</a></li><li><a href="#hi-doosri-baar-ignore">Doosri baar ignore</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Consumer message padh kar payment likhta hai aur phir offset commit karta hai. Agar commit pehle ho jaaye aur process crash ho, to message kho jaata hai; aur agar kaam pehle ho aur commit se pehle crash aaye, to message dubara aa sakta hai—tab <code>pay-12</code> par paise dubara nahi katne chahiye. Interviews mein at-most-once, at-least-once, aur idempotent processing ke baare mein poocha jaata hai, aur asli kaam mein producer <code>acks=all</code> rakhta hai jabki consumer kaam poora hone ke baad hi <code>commitSync</code> call karta hai.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Delivery ka matlab hai ki kisi message ka asar kitni baar hota hai. <em>At-most-once</em> mein commit pehle hota hai, isliye crash hone par message kho sakta hai par dubara nahi aata; <em>at-least-once</em> mein kaam pehle hota hai, isliye message khota nahi par repeat ho sakta hai; aur <em>idempotent</em> effect ka matlab hai ki doosri delivery par koi naya kaam nahi hota.</p>
 <p>Chhote example se samjhein: pehli delivery <code>pay-12</code> ko likhti hai, jabki doosri delivery mein wahi ID pehle se milti hai aur ignore kar di jaati hai.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-commit-ka-order"><a href="#hi-commit-ka-order">Commit ka order</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-commit-ka-order"><a href="#hi-commit-ka-order" tabindex="-1">Commit ka order</a></h3>
 <p><code>enable.auto.commit=true</code> rakhne par <code>poll</code> ke baad offset khud commit ho jaata hai, aksar kaam khatam hone se pehle—agar us beech crash ho to message kho jaata hai, jo at-most-once behavior hai. <code>enable.auto.commit=false</code> se auto-commit band ho jaata hai taaki aap pehle payment likhein aur phir <code>commitSync</code> chalayein. Agar <code>commitSync</code> se pehle crash hota hai, to broker restart par wahi offset dubara bhejta hai—yahi at-least-once hai, jahan message repeat ho sakta hai par khota nahi.</p>
 <p>Producer side par <code>acks=all</code> tab tak wait karta hai jab tak leader aur replicas message likh na lein. Wahin <code>acks=0</code> producer ko turant chhod deta hai aur message broker tak pahunche bina kho sakta hai, isliye paise wale topic par hamesha <code>acks=all</code> rakhein.</p>
-<h3 id="hi-doosri-baar-ignore"><a href="#hi-doosri-baar-ignore">Doosri baar ignore</a></h3>
+<h3 id="hi-doosri-baar-ignore"><a href="#hi-doosri-baar-ignore" tabindex="-1">Doosri baar ignore</a></h3>
 <p>Kyunki at-least-once mein duplicates aa sakte hain, consumer <code>pay-12</code> jaisi IDs ko ek set ya database ki primary key mein yaad rakhta hai. Doosri delivery par jab wahi key milti hai to effect skip kar diya jaata hai—pehli baar payment charge hoti hai, aur doosri baar method bina kuch kiye return kar jaata hai. Yahi idempotency hai. Broker ka &quot;exactly-once&quot; wada bhi aapke database commit se juda hota hai; sirf Kafka ki setting database ko do baar likhne se nahi rok sakti.</p>
 <p>Spring mein yeh dono flags <code>enable-auto-commit: false</code> aur <code>acks: all</code> hain, aur Java consumer database write safal hone ke baad <code>commitSync</code> call karta hai.</p>
-<table><thead><tr><th></th><th>At most once</th><th>At least once</th><th>Idempotent effect</th></tr></thead><tbody><tr><td>Kya hai</td><td>Commit pehle</td><td>Kaam pehle</td><td>Doosri baar koi naya kaam nahi</td></tr><tr><td>Syntax</td><td>auto commit true</td><td><code>commitSync</code> kaam ke baad</td><td>payment id yaad rakho</td></tr><tr><td>Kab use karo</td><td>Loss theek ho</td><td>Loss theek na ho</td><td>Paise, stock</td></tr><tr><td>Speed ya memory</td><td>Kam wait</td><td>Duplicate ho sakta hai</td><td>Ek key ka store</td></tr><tr><td>Common pitfall</td><td>Payment kho dena</td><td>Do baar kaatna</td><td>Sirf Kafka setting par bharosa</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">At most once</th><th scope="col">At least once</th><th scope="col">Idempotent effect</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Commit pehle</td><td>Kaam pehle</td><td>Doosri baar koi naya kaam nahi</td></tr><tr><th scope="row">Syntax</th><td>auto commit true</td><td><code>commitSync</code> kaam ke baad</td><td>payment id yaad rakho</td></tr><tr><th scope="row">Kab use karo</th><td>Loss theek ho</td><td>Loss theek na ho</td><td>Paise, stock</td></tr><tr><th scope="row">Speed ya memory</th><td>Kam wait</td><td>Duplicate ho sakta hai</td><td>Ek key ka store</td></tr><tr><th scope="row">Common pitfall</th><td>Payment kho dena</td><td>Do baar kaatna</td><td>Sirf Kafka setting par bharosa</td></tr></tbody></table></div>
 <p>Kaun sa chunein? Payment par at-least-once rakhein aur payment ID se duplicate retries ko ignore karein.</p>
 <p>Poore batch ke records likh jaane ke baad ek baar <code>commitSync</code> chalana theek rehta hai; har ek record par commit karne se broker par load badhta hai, halanki crash window chhota ho jaata hai. Yahan <code>poll</code> ka 200 ms timeout sirf sample ke liye hai—production mein yeh load ke hisaab se set hota hai. <code>seen</code> set ko database ki unique key jaise <code>payments(id primary key)</code> se badal dein, taaki doosri insert fail ho aur wahi duplicate ko rok de. Kafka aur database transaction ko ek saath jodna alag aur bhari design hai; is chapter ka niyam seedha hai: pehle ledger likhein, phir offset commit karein, aur key se duplicate rokein—ulta order message kho deta hai. Agar processing mein zyada time lage aur <code>max.poll.interval.ms</code> paar ho jaaye, to consumer group rebalance ho kar message doosre worker ko de sakta hai, isliye batches ko chhota rakhein.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Pehle socho: auto commit true ho aur process beech mein gire to message bachega ya nahi.</p>
 <figure class="code"><figcaption><span>YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>spring:
   kafka:
@@ -150,17 +160,17 @@ ignored pay-12</code></pre></figure>
 <p><code>seen.add</code> pehli baar true hai, isliye charge hota hai. Doosri baar false hai, isliye ignore hota hai. <code>commitSync</code> dono ke baad chalta hai. Crash charge ke baad aur commit se pehle ho to <code>pay-12</code> phir aayega aur <code>seen</code> use ignore karega, agar woh yaad database mein ho. Sirf process ki local set crash par mit jaati hai. Production mein id database ki primary key honi chahiye.</p>
 <p>Khud try karo. <code>commitSync</code> ko <code>charge</code> se pehle rakh do aur process beech mein gire. Message ka kya hota hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Offset commit ho chuka hai, kaam nahi hua. Broker woh message phir nahi bhejta. Payment kho jaata hai. Yahi at most once hai. Charge pehle karo, phir commitSync.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li><code>enable.auto.commit=true</code> chhod dena jab payment likhna hai.</li><li><code>commitSync</code> ko kaam se pehle chala dena.</li><li>Duplicate ko sirf memory ki set se rokna, jo crash par mit jaati hai.</li><li><code>acks=0</code> paise wale topic par rakhna.</li><li>Kafka ki setting ko database ke do baar likhne ka ilaaj maan lena.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>At most once.</strong> Commit pehle ho to crash message kho deta hai.</li><li><strong>At least once.</strong> <code>commitSync</code> kaam ke baad hai, isliye message dohra sakta hai.</li><li><strong>acks.</strong> <code>all</code> producer ko tab tak rokta hai jab tak replicas likh na lein.</li><li><strong>Id.</strong> <code>pay-12</code> doosri baar <code>seen</code> mein milta hai aur charge nahi hota.</li><li><strong>Store.</strong> Yaad database ki key honi chahiye, sirf process ki set nahi.</li></ul>
 <p>Agla chapter Store kaise chunen hai, jahan balance table mein jaata hai, menu document mein, session key mein, aur events log mein.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>enable-auto-commit: false</code> aur <code>commitSync</code> loop ke baad hai. Crash charge ke baad ho. Message phir aata hai ya nahi?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Aata hai. Offset abhi commit nahi hua, isliye broker wahi record phir bhejta hai. seen ya database ki key pay-12 ko pehchaan leti hai aur doosri charge nahi karti. Bina us key ke paise do baar katte.</p></div></details>
 <ol start="2"><li><code>acks=all</code> kya wait karta hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Producer tab tak return nahi karta jab tak leader aur replicas message likh na lein. acks=0 producer ko turant chhod deta hai aur message broker tak pahunche bina kho sakta hai. Payment topic par all rakho.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>At most once aur at least once mein farak kya hai?</summary><div class="qa__a prose"><p>At most once commit pehle karta hai. Crash par message kho sakta hai aur dohra nahi. At least once kaam pehle karta hai aur commitSync baad mein. Crash par message phir aata hai. Kho nahi hota. Payment par doosra chuno, aur doosri delivery ko id se ignore karo.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>enable.auto.commit false kyun hai?</summary><div class="qa__a prose"><p>True poll ke baad offset commit kar deta hai, charge se pehle. Crash us window mein payment kho deta hai. False aapko commitSync khud bulane deta hai, jab ledger likh chuka ho. Order yahi hai: charge, phir commit.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Idempotent effect kya hai?</summary><div class="qa__a prose"><p>Doosri delivery naya kaam nahi karti. pay-12 pehli baar charge hota hai. Doosri baar wahi key milti hai aur method return ho jaata hai. Yaad database ki primary key honi chahiye. Process ki local set crash par mit jaati hai aur doosri charge ko nahi rokti.</p></div></details>
@@ -176,22 +186,22 @@ ignored pay-12</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=kafka">kafka</a> <a class="tag" href="../../../search/?tag=delivery">delivery</a> <a class="tag" href="../../../search/?tag=commit">commit</a> <a class="tag" href="../../../search/?tag=idempotent">idempotent</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-order-of-the-commit">The order of the commit</a></li><li><a href="#en-ignore-the-second-time">Ignore the second time</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>A consumer reads a message, writes the payment, and then commits its offset. If the commit happens first and the process crashes before the write, the message is lost; if the write happens first and the crash hits before the commit, the message arrives again and <code>pay-12</code> must not charge the customer twice. Interviewers routinely ask about at-most-once, at-least-once, and idempotent processing, and in production you pair <code>acks=all</code> on the producer with calling <code>commitSync</code> only after the work succeeds.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>Delivery semantics describe how many times a message's side effect takes place. <em>At-most-once</em> commits the offset before processing, so a crash can drop a message without ever repeating it; <em>at-least-once</em> processes first and commits afterward, so a message is never lost though it may repeat; and an <em>idempotent</em> effect ensures a duplicate delivery performs no extra work.</p>
 <p>For example, the first delivery writes <code>pay-12</code>, while a second delivery finds that ID already recorded and ignores it.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-the-order-of-the-commit"><a href="#en-the-order-of-the-commit">The order of the commit</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-the-order-of-the-commit"><a href="#en-the-order-of-the-commit" tabindex="-1">The order of the commit</a></h3>
 <p>Setting <code>enable.auto.commit=true</code> commits offsets automatically after <code>poll</code>, often before your processing finishes, so a crash in that window loses the message—giving you at-most-once behavior. Setting <code>enable.auto.commit=false</code> disables auto-commit so you can record the payment first and then call <code>commitSync</code>. If the process crashes before <code>commitSync</code>, the broker redelivers that offset on restart, giving you at-least-once delivery where messages can repeat but are not lost.</p>
 <p>On the producer side, <code>acks=all</code> waits until the leader and all in-sync replicas have written the message. By contrast, <code>acks=0</code> returns immediately and risks losing messages before they even reach the broker, so keep <code>acks=all</code> on any topic handling money.</p>
-<h3 id="en-ignore-the-second-time"><a href="#en-ignore-the-second-time">Ignore the second time</a></h3>
+<h3 id="en-ignore-the-second-time"><a href="#en-ignore-the-second-time" tabindex="-1">Ignore the second time</a></h3>
 <p>Because at-least-once delivery can send duplicates, the consumer tracks processed IDs such as <code>pay-12</code> in a set or a database primary key. When a duplicate arrives, the lookup finds the existing ID and skips the side effect—the first delivery charges the account, and the second returns immediately. That is idempotency. Even a broker's &quot;exactly-once&quot; setting is still tied to your database commit; a Kafka flag alone cannot prevent your database from writing twice.</p>
 <p>In Spring Boot, those two safeguards are <code>enable-auto-commit: false</code> and <code>acks: all</code>, paired with a Java consumer that calls <code>commitSync</code> only after the database write succeeds.</p>
-<table><thead><tr><th></th><th>At most once</th><th>At least once</th><th>Idempotent effect</th></tr></thead><tbody><tr><td>What it is</td><td>Commit first</td><td>Work first</td><td>The second time does no new work</td></tr><tr><td>Syntax</td><td>auto commit true</td><td><code>commitSync</code> after the work</td><td>Remember the payment id</td></tr><tr><td>When to use</td><td>Loss is acceptable</td><td>Loss is not acceptable</td><td>Money, stock</td></tr><tr><td>Speed or memory</td><td>Less waiting</td><td>A duplicate is possible</td><td>A store for one key</td></tr><tr><td>Common pitfall</td><td>Losing a payment</td><td>Charging twice</td><td>Trusting only the Kafka setting</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">At most once</th><th scope="col">At least once</th><th scope="col">Idempotent effect</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>Commit first</td><td>Work first</td><td>The second time does no new work</td></tr><tr><th scope="row">Syntax</th><td>auto commit true</td><td><code>commitSync</code> after the work</td><td>Remember the payment id</td></tr><tr><th scope="row">When to use</th><td>Loss is acceptable</td><td>Loss is not acceptable</td><td>Money, stock</td></tr><tr><th scope="row">Speed or memory</th><td>Less waiting</td><td>A duplicate is possible</td><td>A store for one key</td></tr><tr><th scope="row">Common pitfall</th><td>Losing a payment</td><td>Charging twice</td><td>Trusting only the Kafka setting</td></tr></tbody></table></div>
 <p>Which one should you pick? For payments, use at-least-once delivery and deduplicate retries by payment ID.</p>
 <p>Calling <code>commitSync</code> once per batch is fine as long as every record in that batch has been written; committing after every single record adds broker overhead, though it shrinks the crash window. The <code>200</code> ms <code>poll</code> timeout here is just for the sample—in production you tune it to your load. Replace the in-memory <code>seen</code> set with a unique constraint in your database, such as <code>payments(id primary key)</code>, so a duplicate insert fails safely and acts as the ignore guard. Coordinating a Kafka transaction with a database transaction is a heavier design; the guarantee in this chapter is simpler and practical: do the work first, commit second, and block duplicates with a key. Also keep batch processing time well below <code>max.poll.interval.ms</code> so the group does not trigger a rebalance and redeliver in-flight records.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>Guess first: if auto commit is true and the process dies in the middle, does the message survive?</p>
 <figure class="code"><figcaption><span>YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>spring:
   kafka:
@@ -215,17 +225,17 @@ ignored pay-12</code></pre></figure>
 <p><code>seen.add</code> is true the first time, so the charge runs. It is false the second time, so the call is ignored. <code>commitSync</code> runs after both. If the crash is after the charge and before the commit, <code>pay-12</code> arrives again and <code>seen</code> ignores it, when that memory is in the database. A set that lives only in the process dies on a crash. In production the id should be a primary key in the database.</p>
 <p>Try it yourself. Put <code>commitSync</code> before <code>charge</code> and let the process die in the middle. What happens to the message?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The offset is already committed and the work did not happen. The broker does not send that message again. The payment is lost. That is at most once. Charge first, then commitSync.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Leaving <code>enable.auto.commit=true</code> when you are writing a payment.</li><li>Running <code>commitSync</code> before the work.</li><li>Stopping a duplicate with an in-memory set that dies on a crash.</li><li>Setting <code>acks=0</code> on a money topic.</li><li>Treating a Kafka setting as the fix for a double write in the database.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>At most once.</strong> A commit first means a crash can lose the message.</li><li><strong>At least once.</strong> <code>commitSync</code> is after the work, so the message can repeat.</li><li><strong>acks.</strong> <code>all</code> holds the producer until the replicas have written.</li><li><strong>Id.</strong> The second time, <code>pay-12</code> is already in <code>seen</code> and the charge does not run.</li><li><strong>Store.</strong> The memory should be a database key, not only a process set.</li></ul>
 <p>The next chapter is How to choose a store, where a balance goes in a table, a menu in a document, a session in a key, and events in a log.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>enable-auto-commit</code> is false and <code>commitSync</code> is after the loop. The crash is after the charge. Does the message come again?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Yes. The offset is not committed yet, so the broker sends that record again. seen, or a database key, recognizes pay-12 and does not charge a second time. Without that key the money moves twice.</p></div></details>
 <ol start="2"><li>What does <code>acks=all</code> wait for?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The producer does not return until the leader and the replicas have written the message. acks=0 lets the producer go at once, and the message can be lost before it reaches the broker. Keep all on a payment topic.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What is the difference between at most once and at least once?</summary><div class="qa__a prose"><p>At most once commits first. A crash can lose the message and does not repeat it. At least once does the work first and calls commitSync later. On a crash the message comes again. It is not lost. For a payment, pick the second, and ignore the second delivery by id.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why is enable.auto.commit false?</summary><div class="qa__a prose"><p>True commits the offset after poll, before the charge. A crash in that window loses the payment. False lets you call commitSync yourself, after the ledger has been written. The order is charge, then commit.</p></div></details>
 <details class="note qa" id="en-q3"><summary>What is an idempotent effect?</summary><div class="qa__a prose"><p>The second delivery does no new work. pay-12 is charged the first time. The second time the same key is found and the method returns. The memory should be a primary key in the database. A local set in the process dies on a crash and does not stop the second charge.</p></div></details>
@@ -257,6 +267,6 @@ ignored pay-12</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

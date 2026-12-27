@@ -19,7 +19,7 @@ A `Thread` is an independent path of execution with its own call stack, while `R
 - Calling `worker.start()` asks the JVM to spin up a new thread and invoke `run()` there; calling `worker.run()` executes it synchronously on the caller's thread.
 - Calling `worker.join()` pauses the current thread until `worker` finishes.
 - Marking a method `synchronized` acquires the object's intrinsic lock (monitor) so only one thread can execute it at a time.
-- Marking a field `volatile` ensures every thread reads the latest written value from memory and establishes a *happens-before* visibility guarantee, without locking.
+- Marking a field `volatile` gives a *happens-before* visibility guarantee without locking: a read that comes after a `volatile` write sees that write. It promises ordering and visibility, not instant timing.
 
 ## How it works
 
@@ -43,6 +43,51 @@ If `Thread-0` and `Thread-1` both enter at the same instant, `Thread-0` reads `0
 
 Adding `synchronized` to `enter()` puts an intrinsic lock on the `Gate` instance (`this`). Now `Thread-0` grabs the key, reads `0`, writes `1`, and hands the key back—only then can `Thread-1` enter, read `1`, and write `2`. Keep in mind that locks are **per object instance**: two different `Gate` objects have two separate keys and never block each other.
 
+### `static synchronized` and reentrancy
+
+A `static synchronized` method has no `this`, so it locks the **`Class` object** (`LockRules.class`). There is one such lock per class, shared by every caller. Intrinsic locks are also **reentrant**: a thread that already holds a lock can acquire it again, so a `synchronized` method can call another `synchronized` method on the same object without deadlocking itself.
+
+```java LockRules.java run
+public class LockRules {
+    static int total;
+
+    // static synchronized locks LockRules.class, not an instance
+    static synchronized void add() { total = total + 1; }
+
+    static synchronized void showClassLock() {
+        System.out.println("class lock held: " + Thread.holdsLock(LockRules.class));
+    }
+
+    // outer() holds the lock on this and re-enters it through inner()
+    synchronized void outer() { inner(); }
+
+    synchronized void inner() {
+        System.out.println("re-entered same lock: " + Thread.holdsLock(this));
+    }
+
+    public static void main(String[] args) throws Exception {
+        Runnable work = () -> { for (int i = 0; i < 1000; i++) add(); };
+        Thread a = new Thread(work);
+        Thread b = new Thread(work);
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        System.out.println("total=" + total);
+        showClassLock();
+        new LockRules().outer();
+    }
+}
+```
+
+**Expected output**
+
+```output
+total=2000
+class lock held: true
+re-entered same lock: true
+```
+
 :::diagram
 title: How synchronized prevents a race condition
 caption: Only one thread can hold the object's intrinsic lock at a time; Thread-1 waits until Thread-0 exits the synchronized block.
@@ -54,10 +99,10 @@ lane: Thread-0 | acquires lock (this) | read 0 -> write 1 | releases lock -> Thr
 Mutual exclusion is only half of thread safety—the other half is **memory visibility**. Modern CPUs keep values in per-core caches and registers, and the JIT compiler can hoist repeated reads out of a loop. If Thread A writes `ready = true` to a plain non-`volatile` `boolean`, Thread B spinning on `while (!ready)` might read a stale `false` from its core cache forever and never notice the change.
 
 Marking the field `private static volatile boolean ready` fixes visibility:
-- Every write to a `volatile` field flushes out so other cores see it immediately, and every read fetches fresh state instead of reusing a stale register value.
+- The JIT may not cache a `volatile` read in a register, so a reader cannot get stuck on an old value forever. Once the `volatile` write has happened, a read that comes after it is guaranteed to see it. This is a visibility guarantee, not a promise about instant timing.
 - In the Java Memory Model, a `volatile` write establishes a **happens-before** edge to any subsequent `volatile` read of that field that observes the write. Any plain fields written *before* `ready = true` (like `payload = 42`) are guaranteed visible to the thread that reads `ready == true`.
 
-However, `volatile` **does not make `count++` atomic**. Because `count++` is still a three-step read-modify-write, two threads can both read the latest `volatile` value `0`, both compute `1`, and both write `1`. Use `volatile` for one-writer status flags (`ready`, `shutdownRequested`); use `synchronized` (or `AtomicInteger`) for compound updates.
+However, `volatile` **does not make `count++` atomic**. Because `count++` is still a three-step read-modify-write, two threads can both read the same value `0`, both compute `1`, and both write `1`. Use `volatile` for one-writer status flags (`ready`, `shutdownRequested`); use `synchronized` (or `AtomicInteger`) for compound updates. `AtomicInteger` is covered in detail in ch49; for now, just remember the name.
 
 ### `Runnable` vs `Callable`
 
@@ -213,7 +258,7 @@ If you call `worker.run()` and then `worker.start()` followed by `join()`, which
 
 - `worker.run()` runs on the caller thread (`main`), while `worker.start()` spawns a new thread once (a second `start()` throws `IllegalThreadStateException`).
 - `join()` pauses the caller until the worker thread finishes so downstream reads see complete results.
-- `synchronized` acquires the target object's intrinsic lock so compound updates like `inside = inside + 1` never lose increments.
+- `synchronized` acquires the target object's intrinsic lock so compound updates like `inside = inside + 1` never lose increments; `static synchronized` locks the `Class` object, and a thread can re-acquire a lock it already holds (reentrancy).
 - `volatile` guarantees cross-thread visibility and a *happens-before* write-to-read edge for flags, but does not make `count++` atomic.
 - `Runnable` returns `void`, while `Callable<V>` returns a value and can throw checked exceptions.
 
@@ -260,10 +305,10 @@ Why call join() before reading the shared counter?
 :::qa
 What does volatile guarantee, and why doesn't it make count++ thread-safe?
 ---
-`volatile` prevents threads from reading stale values stuck in CPU caches/registers and creates a *happens-before* relationship from a `volatile` write to any subsequent `volatile` read. However, `count++` is a three-step read-modify-write: two threads can still read the same latest `volatile` value and overwrite each other, so compound updates require `synchronized` or `AtomicInteger`.
+`volatile` creates a *happens-before* relationship: a `volatile` read that comes after a `volatile` write is guaranteed to see that write (and the plain writes made before it). It is about visibility and ordering, not instant timing. However, `count++` is a three-step read-modify-write: two threads can still read the same value and overwrite each other, so compound updates require `synchronized` or `AtomicInteger`.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Calling `thread.start()` spawns a new execution stack that runs `run()`, whereas calling `thread.run()` directly executes synchronously on the caller's thread."
 - "`volatile` guarantees cross-thread visibility and a *happens-before* edge from write to read, though compound updates like `count++` still require `synchronized` or `AtomicInteger`."

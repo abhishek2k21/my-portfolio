@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Kibana KQL — Logging with ELK / Kibana" data-title-en="Kibana KQL — Logging with ELK / Kibana" data-desc-hi="KQL Kibana Query Language hai. Example filter hai, hit count nahi." data-desc-en="KQL is the Kibana Query Language. The example is a filter, not a hit count." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="Kibana KQL — Logging with ELK / Kibana" data-title-en="Kibana KQL — Logging with ELK / Kibana" data-desc-hi="KQL Kibana Query Language hai. Example filter hai, hit count nahi." data-desc-en="KQL is the Kibana Query Language. The example is a filter, not a hit count." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>Kibana KQL — Logging with ELK / Kibana</title>
   <meta name="description" content="KQL Kibana Query Language hai. Example filter hai, hit count nahi.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/elk/kibana-kql/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Kibana KQL — Logging with ELK / Kibana">
   <meta property="og:description" content="KQL Kibana Query Language hai. Example filter hai, hit count nahi.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/elk/kibana-kql/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kibana KQL — Logging with ELK / Kibana">
   <meta name="twitter:description" content="KQL Kibana Query Language hai. Example filter hai, hit count nahi.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Kibana KQL — Logging with ELK / Kibana","description":"KQL Kibana Query Language hai. Example filter hai, hit count nahi.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/elk/kibana-kql/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="elk/kibana-kql">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Kibana KQL</span><span class="lang-en">Kibana KQL</span></h1>
       <div class="lang-hi">
@@ -111,37 +121,37 @@
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=kibana">kibana</a> <a class="tag" href="../../../search/?tag=kql">kql</a> <a class="tag" href="../../../search/?tag=search">search</a> <a class="tag" href="../../../search/?tag=logs">logs</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-field-and-value">1. Field and value</a><ol><li><a href="#hi-11-colon">1.1 Colon</a></li><li><a href="#hi-12-and-or-not">1.2 and or not</a></li></ol></li><li><a href="#hi-2-not-a-count">2. Not a count</a><ol><li><a href="#hi-21-filter-only">2.1 Filter only</a></li><li><a href="#hi-22-time-range-is-separate">2.2 Time range is separate</a></li></ol></li><li><a href="#hi-3-common-slips">3. Common slips</a><ol><li><a href="#hi-31-field-names">3.1 Field names</a></li><li><a href="#hi-32-lucene-later">3.2 Lucene later</a></li></ol></li><li><a href="#hi-4-read-the-query">4. Read the query</a><ol><li><a href="#hi-41-three-parts">4.1 Three parts</a></li><li><a href="#hi-42-next-is-a-page">4.2 Next is a page</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-field-and-value">1. Field and value</a><ol><li><a href="#hi-11-colon">1.1 Colon</a></li><li><a href="#hi-12-and-or-not">1.2 and or not</a></li></ol></li><li><a href="#hi-2-not-a-count">2. Not a count</a><ol><li><a href="#hi-21-filter-only">2.1 Filter only</a></li><li><a href="#hi-22-time-range-is-separate">2.2 Time range is separate</a></li></ol></li><li><a href="#hi-3-common-slips">3. Common slips</a><ol><li><a href="#hi-31-field-names">3.1 Field names</a></li><li><a href="#hi-32-lucene-later">3.2 Lucene later</a></li></ol></li><li><a href="#hi-4-read-the-query">4. Read the query</a><ol><li><a href="#hi-41-three-parts">4.1 Three parts</a></li><li><a href="#hi-42-next-is-a-page">4.2 Next is a page</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>KQL ka matlab hai Kibana Query Language, jahan aap SQL ke bajaye <code>field: &quot;value&quot;</code> expressions ko <code>and</code>, <code>or</code>, aur <code>not</code> se jodkar logs filter karte ho. Full syntax ke liye aap <a href="https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql" rel="noopener noreferrer" target="_blank">KQL</a> docs dekh sakte ho, aur dhyaan rakho ki is page par har example sirf ek static filter hai, koi live cluster result nahi.</p>
 <p>Hamari sample query <code>level: &quot;ERROR&quot;</code>, <code>service: &quot;checkout&quot;</code>, aur <code>cid: &quot;ord-1042&quot;</code> ko <code>and</code> se jodti hai. Yeh teen ya tees hazar documents hone ka koi claim nahi karti—yeh sirf ek filter hai, aur <code>ord-1042</code> Myntra ka order ID nahi balki ek placeholder hai.</p>
-<h2 id="hi-1-field-and-value"><a href="#hi-1-field-and-value">1. Field and value</a></h2>
-<h3 id="hi-11-colon"><a href="#hi-11-colon">1.1 Colon</a></h3>
+<h2 id="hi-1-field-and-value"><a href="#hi-1-field-and-value" tabindex="-1">1. Field and value</a></h2>
+<h3 id="hi-11-colon"><a href="#hi-11-colon" tabindex="-1">1.1 Colon</a></h3>
 <p>KQL mein <code>level: &quot;ERROR&quot;</code> ka matlab hai <code>level</code> field ke andar exact <code>&quot;ERROR&quot;</code> value dhoondhna. Quotes tab madad karte hain jab value mein space ya hyphen ho, ya jab aapko exact match chahiye ho; bina field ke sirf <code>ERROR</code> likhne par search kai fields mein fail kar sakti hai.</p>
 <p><code>keyword</code> mapped fields—jaise <code>level</code> aur <code>cid</code>—exact filters ke liye best hain, jabki <code>msg</code> <code>text</code> hai taaki <code>order placed</code> jaise alag words match ho sakein.</p>
-<h3 id="hi-12-and-or-not"><a href="#hi-12-and-or-not">1.2 and or not</a></h3>
+<h3 id="hi-12-and-or-not"><a href="#hi-12-and-or-not" tabindex="-1">1.2 and or not</a></h3>
 <p><code>and</code> ka matlab hai dono conditions match hon, <code>or</code> ka matlab koi ek match ho, aur <code>not</code> matching documents ko exclude karta hai. Yeh SQL operators jaise dikhte hain, lekin KQL mein koi <code>SELECT</code> ya <code>FROM</code> nahi hota.</p>
 <p>Galti se <code>ERROR or INFO</code> jaisi lambi <code>or</code> query mat likho jo lagbhag saare logs le aaye. Pehle ek chhoti <code>and</code> query se shuru karo, <code>or</code> tabhi lagao jab sach mein do values chahiye hon, aur logs mein kabhi secrets ya customer body mat daalna.</p>
-<h2 id="hi-2-not-a-count"><a href="#hi-2-not-a-count">2. Not a count</a></h2>
-<h3 id="hi-21-filter-only"><a href="#hi-21-filter-only">2.1 Filter only</a></h3>
+<h2 id="hi-2-not-a-count"><a href="#hi-2-not-a-count" tabindex="-1">2. Not a count</a></h2>
+<h3 id="hi-21-filter-only"><a href="#hi-21-filter-only" tabindex="-1">2.1 Filter only</a></h3>
 <p>Live Kibana Discover mein query ke neeche hit count dikhta hai, lekin is page par koi index nahi hai, isliye humne koi count nahi likha—<code>0</code> bhi nahi, kyunki <code>0</code> bhi ek live reading jaisa lagega.</p>
 <p>Agar aapke apne Kibana mein <code>42</code> hits aayein, to woh aapke environment ka number hai, is lesson ka fact nahi. Number ke bajaye query ka structure yaad rakho.</p>
-<h3 id="hi-22-time-range-is-separate"><a href="#hi-22-time-range-is-separate">2.2 Time range is separate</a></h3>
+<h3 id="hi-22-time-range-is-separate"><a href="#hi-22-time-range-is-separate" tabindex="-1">2.2 Time range is separate</a></h3>
 <p>Kibana mein time picker (jaise &quot;last 15 minutes&quot;) KQL query bar ke bahar hota hai, isliye sample KQL mein koi time clause nahi hai. Time window aap UI mein chunte ho, aur &quot;last 15 minutes&quot; sirf ek UI option hai, koi fixed rule nahi.</p>
-<h2 id="hi-3-common-slips"><a href="#hi-3-common-slips">3. Common slips</a></h2>
-<h3 id="hi-31-field-names"><a href="#hi-31-field-names">3.1 Field names</a></h3>
+<h2 id="hi-3-common-slips"><a href="#hi-3-common-slips" tabindex="-1">3. Common slips</a></h2>
+<h3 id="hi-31-field-names"><a href="#hi-31-field-names" tabindex="-1">3.1 Field names</a></h3>
 <p>Field names case-sensitive hote hain: <code>level</code> aur <code>Level</code> alag hain, aur hamari mapping mein <code>level</code> lowercase hai. Galat field name likhne par kuch nahi milega, isliye hamesha mapping wala exact naam likho.</p>
 <p>Bina quotes ke <code>service: checkout</code> kabhi chal jata hai, lekin <code>&quot;checkout&quot;</code> aur <code>&quot;ord-1042&quot;</code> mein quotes lagane ki aadat daalo taaki hyphen aur spaces mein galti na ho.</p>
-<h3 id="hi-32-lucene-later"><a href="#hi-32-lucene-later">3.2 Lucene later</a></h3>
+<h3 id="hi-32-lucene-later"><a href="#hi-32-lucene-later" tabindex="-1">3.2 Lucene later</a></h3>
 <p>Kibana Lucene syntax bhi support karta hai, jismein <code>and</code> jaise operators ke rules alag hote hain. Abhi KQL par hi raho jab tak filter saaf na ho jaye, aur wildcards baad mein seekhna jab aap exact <code>cid</code> se ek request dhoondhna seekh lo.</p>
-<h2 id="hi-4-read-the-query"><a href="#hi-4-read-the-query">4. Read the query</a></h2>
-<h3 id="hi-41-three-parts"><a href="#hi-41-three-parts">4.1 Three parts</a></h3>
+<h2 id="hi-4-read-the-query"><a href="#hi-4-read-the-query" tabindex="-1">4. Read the query</a></h2>
+<h3 id="hi-41-three-parts"><a href="#hi-41-three-parts" tabindex="-1">4.1 Three parts</a></h3>
 <p>Yeh query teen conditions ko <code>and</code> se jodti hai, aur example output inhi teeno parts ko dikhakar kehta hai ki hits shown nahi hain. Yahan <code>checkout</code> sirf ek lesson placeholder hai, Myntra ki internal service nahi; locally test karte waqt apna service name aur demo <code>cid</code> daalna.</p>
-<h3 id="hi-42-next-is-a-page"><a href="#hi-42-next-is-a-page">4.2 Next is a page</a></h3>
+<h3 id="hi-42-next-is-a-page"><a href="#hi-42-next-is-a-page" tabindex="-1">4.2 Next is a page</a></h3>
 <p>Agla chapter isi KQL filter ko saved-search columns ke saath jodta hai, aur alerting chapter aage ispar threshold lagata hai—yaad rakho ki KQL query khud ek filter hai, koi alert threshold nahi.</p>
-<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config">5. Commands aur config</a></h2>
+<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config" tabindex="-1">5. Commands aur config</a></h2>
 <p>Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.</p>
-<h3 id="hi-51-file"><a href="#hi-51-file">5.1 File</a></h3>
+<h3 id="hi-51-file"><a href="#hi-51-file" tabindex="-1">5.1 File</a></h3>
 <p>Yeh KQL filter asli config ka shape hai. Koi cluster stat invent nahi kiya gaya. Neeche ka output example hai, kyunki yeh site Elasticsearch, Logstash, ya Kibana start nahi karti.</p>
 <figure class="code code--out"><figcaption><span>query.kql</span><span class="code__lang">Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>level: &quot;ERROR&quot; and service: &quot;checkout&quot; and cid: &quot;ord-1042&quot;</code></pre></figure>
 <p>Example output, CI mein nahi chalta:</p>
@@ -149,9 +159,9 @@
 filter service checkout
 filter cid ord-1042
 hits not shown</code></pre></figure>
-<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></h3>
+<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho" tabindex="-1">5.2 Aap agla kya type karte ho</a></h3>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -163,9 +173,9 @@ hits not shown</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="KQL is a filter: field, colon, value." aria-label="Play: KQL is a filter: field, colon, value.">🔊</button><span class="speak__say">KQL is a filter: field, colon, value.</span><span class="speak__gloss">KQL filter hai: field, colon, value.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="and means both. or means one." aria-label="Play: and means both. or means one.">🔊</button><span class="speak__say">and means both. or means one.</span><span class="speak__gloss">and dono hai. or ek hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The sample does not say how many hits." aria-label="Play: The sample does not say how many hits.">🔊</button><span class="speak__say">The sample does not say how many hits.</span><span class="speak__gloss">Sample nahi kehta kitne hits hain.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The time range sits outside the query." aria-label="Play: The time range sits outside the query.">🔊</button><span class="speak__say">The time range sits outside the query.</span><span class="speak__gloss">Time range query ke bahar hota hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="checkout and ord-1042 are placeholders." aria-label="Play: checkout and ord-1042 are placeholders.">🔊</button><span class="speak__say">checkout and ord-1042 are placeholders.</span><span class="speak__gloss">checkout aur ord-1042 placeholders hain.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This query is not an alert." aria-label="Play: This query is not an alert.">🔊</button><span class="speak__say">This query is not an alert.</span><span class="speak__gloss">Yeh query alert nahi hai.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Field and value.</strong> KQL mein level: &quot;ERROR&quot; ka matlab us field mein woh value. Quotes tab useful hain jab value mein space ho ya aap exact chahte ho. Bina field ke sirf ERROR likhoge to kai fields mein dhundh sakta hai. Field likhna seekho. Jab aap bina file dekhe level ka order bata sako, tab aage badho.</li><li><strong>2. Not a count.</strong> Kibana query ke neeche hit count dikhata hai jab index mein data ho. Is page pe index nahi hai, isliye koi count nahi likha. 0 bhi claim nahi, kyunki 0 bhi ek reading hoti. Hum kehte hain: count is page pe nahi hai. Query ko filter ki tarah padho, result count ki tarah nahi.</li><li><strong>3. Common slips.</strong> level aur Level alag ho sakte hain. Mapping ne level lowercase rakha hai. Query mein wahi naam likho. Galat naam zero jaisa dikhta hai, lekin yahan hum zero claim nahi karte. Sirf itna: naam match hona chahiye. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>4. Read the query.</strong> Query teen conditions ko and se jodti hai. Example output wahi teen naam likhta hai aur kehta hai hits not shown. Koi table of results nahi. Yeh padhne ka filter hai.</li><li><strong>5. Edge.</strong> cid hyphen ke saath quotes mein hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>KQL SQL hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi. Field colon value hai, SELECT nahi.</p>
 <ol><li>and or not hain.</li><li>FROM nahi hota.</li><li>Docs link hai.</li></ol>
@@ -190,9 +200,9 @@ hits not shown</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson naam, Myntra ka internal naam nahi.</p>
 <ol><li>cid placeholder hai.</li><li>Real customer id mat likho.</li><li>Alert baad mein threshold lagayega.</li></ol>
 <p><strong>Edges:</strong> Query threshold nahi hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Paper pe KQL likho: level ERROR, service demo, cid demo-22, and se. Neeche likho ki yeh filter hai aur hit count kyun nahi likhna. Time range ko query ke bahar ek alag line mein last 15 minutes likho aur likho ki woh UI choice hai, measurement nahi.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>KQL ko ek line mein kya kahenge?</summary><div class="qa__a prose"><p>Kibana Query Language: field, colon, value, aur and or not. SQL nahi hai.</p>
 <p>Sample teen conditions ka filter hai. Kitne hits hain yeh nahi kehta.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Hit count yahan kyun nahi?</summary><div class="qa__a prose"><p>Index nahi chala. Count ek reading hoti, 0 bhi. Hum kehte hain count is page pe nahi hai. Aapka Kibana number aapka hai.</p>
@@ -216,36 +226,36 @@ hits not shown</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=kibana">kibana</a> <a class="tag" href="../../../search/?tag=kql">kql</a> <a class="tag" href="../../../search/?tag=search">search</a> <a class="tag" href="../../../search/?tag=logs">logs</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-field-and-value">1. Field and value</a><ol><li><a href="#en-11-colon">1.1 Colon</a></li><li><a href="#en-12-and-or-not">1.2 and or not</a></li></ol></li><li><a href="#en-2-not-a-count">2. Not a count</a><ol><li><a href="#en-21-filter-only">2.1 Filter only</a></li><li><a href="#en-22-time-range-is-separate">2.2 Time range is separate</a></li></ol></li><li><a href="#en-3-common-slips">3. Common slips</a><ol><li><a href="#en-31-field-names">3.1 Field names</a></li><li><a href="#en-32-lucene-later">3.2 Lucene later</a></li></ol></li><li><a href="#en-4-read-the-query">4. Read the query</a><ol><li><a href="#en-41-three-parts">4.1 Three parts</a></li><li><a href="#en-42-next-is-a-page">4.2 Next is a page</a></li></ol></li><li><a href="#en-5-commands-and-config">5. Commands and config</a><ol><li><a href="#en-51-the-file">5.1 The file</a></li><li><a href="#en-52-what-you-type-next">5.2 What you type next</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>KQL stands for Kibana Query Language, where you filter logs using <code>field: &quot;value&quot;</code> expressions joined by <code>and</code>, <code>or</code>, and <code>not</code> rather than SQL syntax. You can explore the official <a href="https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql" rel="noopener noreferrer" target="_blank">KQL</a> reference for full syntax, and remember that every example on this page is a static learning filter rather than a live cluster result.</p>
 <p>Our sample query combines <code>level: &quot;ERROR&quot;</code>, <code>service: &quot;checkout&quot;</code>, and <code>cid: &quot;ord-1042&quot;</code> with <code>and</code>. It makes no claim about three documents or thirty thousand documents—it is purely a filter, and <code>ord-1042</code> is a placeholder rather than a Myntra order ID.</p>
-<h2 id="en-1-field-and-value"><a href="#en-1-field-and-value">1. Field and value</a></h2>
-<h3 id="en-11-colon"><a href="#en-11-colon">1.1 Colon</a></h3>
+<h2 id="en-1-field-and-value"><a href="#en-1-field-and-value" tabindex="-1">1. Field and value</a></h2>
+<h3 id="en-11-colon"><a href="#en-11-colon" tabindex="-1">1.1 Colon</a></h3>
 <p>In KQL, <code>level: &quot;ERROR&quot;</code> searches for that exact value inside the <code>level</code> field. Quotes are helpful whenever a value contains spaces or hyphens, or when you want an exact match; typing bare <code>ERROR</code> without a field name searches across many fields unnecessarily.</p>
 <p>Fields mapped as <code>keyword</code>—such as <code>level</code> and <code>cid</code>—are ideal for exact filters, whereas <code>msg</code> is mapped as <code>text</code> so individual words like <code>order placed</code> match cleanly.</p>
-<h3 id="en-12-and-or-not"><a href="#en-12-and-or-not">1.2 and or not</a></h3>
+<h3 id="en-12-and-or-not"><a href="#en-12-and-or-not" tabindex="-1">1.2 and or not</a></h3>
 <p><code>and</code> requires both conditions to match, <code>or</code> matches either condition, and <code>not</code> excludes matching documents. While these look similar to SQL operators, KQL has no <code>SELECT</code> or <code>FROM</code> clauses.</p>
 <p>Avoid writing broad <code>or</code> queries like <code>ERROR or INFO</code> by accident, which return almost everything. Start with a narrow <code>and</code> query and add <code>or</code> only when you genuinely need multiple values, and never log secrets or customer payloads.</p>
-<h2 id="en-2-not-a-count"><a href="#en-2-not-a-count">2. Not a count</a></h2>
-<h3 id="en-21-filter-only"><a href="#en-21-filter-only">2.1 Filter only</a></h3>
+<h2 id="en-2-not-a-count"><a href="#en-2-not-a-count" tabindex="-1">2. Not a count</a></h2>
+<h3 id="en-21-filter-only"><a href="#en-21-filter-only" tabindex="-1">2.1 Filter only</a></h3>
 <p>In a live Kibana Discover view, a hit count appears beneath your query, but because there is no index on this page, we do not write any count—not even <code>0</code>, which would imply a live reading.</p>
 <p>If your own Kibana instance returns <code>42</code> hits, that number belongs to your environment rather than this lesson. Focus on the query shape rather than an invented count.</p>
-<h3 id="en-22-time-range-is-separate"><a href="#en-22-time-range-is-separate">2.2 Time range is separate</a></h3>
+<h3 id="en-22-time-range-is-separate"><a href="#en-22-time-range-is-separate" tabindex="-1">2.2 Time range is separate</a></h3>
 <p>Kibana's time picker (such as &quot;last 15 minutes&quot;) sits outside the KQL bar, so our sample query contains no time clause. You choose the time window in the UI, and &quot;last 15 minutes&quot; is simply a UI option rather than a fixed rule.</p>
-<h2 id="en-3-common-slips"><a href="#en-3-common-slips">3. Common slips</a></h2>
-<h3 id="en-31-field-names"><a href="#en-31-field-names">3.1 Field names</a></h3>
+<h2 id="en-3-common-slips"><a href="#en-3-common-slips" tabindex="-1">3. Common slips</a></h2>
+<h3 id="en-31-field-names"><a href="#en-31-field-names" tabindex="-1">3.1 Field names</a></h3>
 <p>Field names are case-sensitive: <code>level</code> and <code>Level</code> are different fields, and our mapping defined <code>level</code> in lowercase. A mismatched field name silently returns nothing, so always match the exact field name from your mapping.</p>
 <p>While <code>service: checkout</code> without quotes sometimes works, adding quotes around values like <code>&quot;checkout&quot;</code> and <code>&quot;ord-1042&quot;</code> builds a safe habit for hyphens and spaces.</p>
-<h3 id="en-32-lucene-later"><a href="#en-32-lucene-later">3.2 Lucene later</a></h3>
+<h3 id="en-32-lucene-later"><a href="#en-32-lucene-later" tabindex="-1">3.2 Lucene later</a></h3>
 <p>Kibana also supports Lucene query syntax, which has different rules for operators like <code>and</code>. Stick to KQL here until your filter works cleanly, and learn wildcards later once you are comfortable finding a single request by its exact <code>cid</code>.</p>
-<h2 id="en-4-read-the-query"><a href="#en-4-read-the-query">4. Read the query</a></h2>
-<h3 id="en-41-three-parts"><a href="#en-41-three-parts">4.1 Three parts</a></h3>
+<h2 id="en-4-read-the-query"><a href="#en-4-read-the-query" tabindex="-1">4. Read the query</a></h2>
+<h3 id="en-41-three-parts"><a href="#en-41-three-parts" tabindex="-1">4.1 Three parts</a></h3>
 <p>The query joins three conditions with <code>and</code>, and the example output echoes those three filter parts while noting that hits are not shown. Here, <code>checkout</code> is a lesson placeholder rather than an internal Myntra service name; swap in your own service name and demo <code>cid</code> when testing locally.</p>
-<h3 id="en-42-next-is-a-page"><a href="#en-42-next-is-a-page">4.2 Next is a page</a></h3>
+<h3 id="en-42-next-is-a-page"><a href="#en-42-next-is-a-page" tabindex="-1">4.2 Next is a page</a></h3>
 <p>The next chapter pairs this KQL filter with saved-search columns, and the alerting chapter later attaches a threshold to a filter like this—keep in mind that the KQL query itself is only a filter, not an alert threshold.</p>
-<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config">5. Commands and config</a></h2>
+<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config" tabindex="-1">5. Commands and config</a></h2>
 <p>These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.</p>
-<h3 id="en-51-the-file"><a href="#en-51-the-file">5.1 The file</a></h3>
+<h3 id="en-51-the-file"><a href="#en-51-the-file" tabindex="-1">5.1 The file</a></h3>
 <p>This KQL filter is the shape of real config. No cluster stat was invented. The output below is an example, because this site does not start Elasticsearch, Logstash, or Kibana.</p>
 <figure class="code code--out"><figcaption><span>query.kql</span><span class="code__lang">Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>level: &quot;ERROR&quot; and service: &quot;checkout&quot; and cid: &quot;ord-1042&quot;</code></pre></figure>
 <p>Example output, not run in CI:</p>
@@ -253,9 +263,9 @@ hits not shown</code></pre></figure>
 filter service checkout
 filter cid ord-1042
 hits not shown</code></pre></figure>
-<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next">5.2 What you type next</a></h3>
+<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next" tabindex="-1">5.2 What you type next</a></h3>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -267,9 +277,9 @@ hits not shown</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="KQL is a filter: field, colon, value." aria-label="Play: KQL is a filter: field, colon, value.">🔊</button><span class="speak__say">KQL is a filter: field, colon, value.</span><span class="speak__gloss">Use this as the definition.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="and means both. or means one." aria-label="Play: and means both. or means one.">🔊</button><span class="speak__say">and means both. or means one.</span><span class="speak__gloss">Use this for the joins.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The sample does not say how many hits." aria-label="Play: The sample does not say how many hits.">🔊</button><span class="speak__say">The sample does not say how many hits.</span><span class="speak__gloss">Use this when someone asks for a count.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The time range sits outside the query." aria-label="Play: The time range sits outside the query.">🔊</button><span class="speak__say">The time range sits outside the query.</span><span class="speak__gloss">Use this about the picker.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="checkout and ord-1042 are placeholders." aria-label="Play: checkout and ord-1042 are placeholders.">🔊</button><span class="speak__say">checkout and ord-1042 are placeholders.</span><span class="speak__gloss">Use this about the sample values.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This query is not an alert." aria-label="Play: This query is not an alert.">🔊</button><span class="speak__say">This query is not an alert.</span><span class="speak__gloss">Use this before the next chapter.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Field and value.</strong> In KQL, level: &quot;ERROR&quot; means that value in that field. Quotes help when the value has a space or when you want it exact. If you write only ERROR, with no field, the search can look in many fields. Learn to write the field. Move on when you can say the level order without looking back at the file.</li><li><strong>2. Not a count.</strong> Kibana shows a hit count under a query when an index has data. There is no index on this page, so no count is written. We do not even claim 0, because 0 would also be a reading. We say: the count is not on this page. Read a query as a filter, not as a result count.</li><li><strong>3. Common slips.</strong> level and Level can differ. The mapping kept level in lowercase. Write that same name in the query. A wrong name can look like zero, but we do not claim zero here. Only this: the name should match.</li><li><strong>4. Read the query.</strong> The query joins three conditions with and. The example output writes those three names and says hits are not shown. There is no table of results. It is a filter for reading. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>5. Edge.</strong> Lucene is a different language.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Is KQL SQL?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No. It is field colon value, not SELECT.</p>
 <ol><li>and, or, and not exist.</li><li>There is no FROM.</li><li>There is a docs link.</li></ol>
@@ -294,9 +304,9 @@ hits not shown</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson name, not an internal Myntra name.</p>
 <ol><li>The cid is a placeholder.</li><li>Do not write a real customer id.</li><li>An alert will add a threshold later.</li></ol>
 <p><strong>Edges:</strong> The query is not a threshold.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>On paper, write KQL: level ERROR, service demo, and cid demo-22, joined with and. Under it, write that this is a filter and why you do not write a hit count. Put the time range outside the query as a separate line, last 15 minutes, and write that it is a UI choice, not a measurement.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What do you call KQL in one line?</summary><div class="qa__a prose"><p>The Kibana Query Language: a field, a colon, a value, and and, or, not. It is not SQL.</p>
 <p>The sample is a filter of three conditions. It does not say how many hits exist.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why is there no hit count here?</summary><div class="qa__a prose"><p>No index ran. A count would be a reading, even 0. We say the count is not on this page. A number in your Kibana is yours.</p>
@@ -327,6 +337,6 @@ hits not shown</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

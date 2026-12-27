@@ -29,7 +29,7 @@ Now here is a classic trap: if you accidentally put `void` in front of it—`voi
 
 ### When the compiler's free constructor disappears
 
-If you write a class with zero constructors, the Java compiler quietly generates an empty, zero-argument constructor for you behind the scenes so `new Student()` still works.
+If you write a class with zero constructors, the Java compiler quietly generates a zero-argument default constructor for you behind the scenes so `new Student()` still works. This default constructor gets the same access modifier as the class: a `public class` gets a `public` one, while a package-private class gets a package-private one.
 
 The moment you write **even one** constructor of your own, that free default vanishes. From that point on, `new Student()` fails to compile unless you explicitly write a zero-argument `Student()` constructor yourself.
 
@@ -124,7 +124,7 @@ Rahul 3
 
 Passing `"Meera"` routes to `Student(String)`, whereas passing `"Rahul", 3` routes to `Student(String, int)`—resolved at compile time.
 
-Next, see a **copy constructor**—a clean way to clone an object's fields into a brand-new independent instance so mutating the copy never mutates the original.
+Next, see a **copy constructor**—a clean way to copy an object's fields into a brand-new instance so changing a primitive or reassigning a field on the copy does not affect the original.
 
 ```java CopyStudent.java run
 public class CopyStudent {
@@ -161,6 +161,8 @@ Meera 2
 Meera 3
 ```
 
+Caution: a copy constructor like this is a **shallow copy**. Here `name` is an immutable `String` and `year` is a primitive, so the copy is safe. But if `Member` had a mutable field such as an `int[]` array or a `List`, `copy.list = other.list` copies only the reference, so both objects would share the same array or list. To make them truly independent, deep-copy those fields, for example `scores = other.scores.clone();` or `tags = new ArrayList<>(other.tags);`.
+
 ### Try it yourself
 
 You add `Student(String studentName, int studentMarks)` and then write `new Student()`. What happens, and how do you fix it?
@@ -175,6 +177,7 @@ You add `Student(String studentName, int studentMarks)` and then write `new Stud
 - Calling `new Student()` after adding a parameterized constructor and wondering why it stopped compiling; once you define any constructor, the compiler stops generating the empty default.
 - Writing `name = name;` when the parameter has the same name as the field, which assigns the parameter to itself and leaves the object's field untouched. Use distinct parameter names like `studentName` until you learn `this`.
 - Calling overridable methods or doing heavy I/O inside a constructor while the object is still half-built.
+- Assuming a copy constructor deep-copies everything; assigning a mutable field like an array or `List` copies only the reference, so both objects share it unless you deep-copy.
 
 ## Summary
 
@@ -203,7 +206,7 @@ A constructor has the exact class name, has no return type (not even `void`), an
 :::qa
 When does the default constructor disappear?
 ---
-The compiler generates a public zero-arg constructor only when you write no constructors at all. Defining any constructor removes it, so `new ClassName()` fails unless you write a zero-arg constructor yourself.
+The compiler generates a zero-arg default constructor, with the same access modifier as the class, only when you write no constructors at all. Defining any constructor removes it, so `new ClassName()` fails unless you write a zero-arg constructor yourself.
 :::
 
 :::qa
@@ -218,8 +221,8 @@ Why shouldn't you write name = name in a constructor without this?
 If the parameter and field share the same name `name`, `name = name;` assigns the parameter to itself and leaves the object's field at `null`. Use `this.name = name;` or a distinct parameter name like `studentName`.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "A constructor has the exact class name and no return type—writing `void` turns it into an ordinary method instead of a constructor."
-- "Java supplies a public/package default no-arg constructor only when you declare zero constructors of your own."
+- "Java supplies a default no-arg constructor, with the same access modifier as the class, only when you declare zero constructors of your own."
 - "Overloaded constructors let callers create valid objects with full arguments or sensible defaults."

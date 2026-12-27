@@ -11,15 +11,16 @@ template: concept
 
 Jab koi lookup method record na milne par chupchaap `null` return kar deta hai, to method signature dekh kar caller ko koi warning nahi milti. Code aaram se compile ho jata hai, aur phir teen methods aage jaakar app `NullPointerException` se crash ho jaati hai.
 
-`Optional` isi possibility ko seedhe return type mein dikha deta hai. Chupchaap `null` dene ke bajaye method ek `Optional<T>` box return karta hai jisme ya to value hogi ya woh empty hoga—taaki caller ko missing case wahin handle karna pade.
+`Optional` isi possibility ko seedhe return type mein dikha deta hai. Chupchaap `null` dene ke bajaye method ek `Optional<T>` box return karta hai jisme ya to value hogi ya woh empty hoga—taaki caller ko missing case dikhe aur woh use handle kare (halanki yeh strictly *force* nahi karta, kyunki `get()` ya `orElseThrow()` abhi bhi runtime par throw kar sakte hain).
 
 ## Definition
 
 **`Optional<T>`** ek immutable container hai jisme ya to ek non-null value hoti hai ya kuch nahi (`Optional.empty()`).
 
-`null` aa sakta hai ya nahi, iske hisaab se ise do tareekon se banate hain:
+Value present hai ya `null` aa sakta hai, iske hisaab se ise teen tareekon se banate hain:
 - `Optional.of(val)` aisi value wrap karta hai jo kabhi `null` nahi honi chahiye—agar `val` `null` hua, to turant `NullPointerException` aata hai.
 - `Optional.ofNullable(val)` non-null `val` ko wrap karta hai, aur `val` `null` hone par `Optional.empty()` return karta hai.
+- `Optional.empty()` seedha ek khaali `Optional` banata hai jisme koi value nahi hoti.
 
 Value bahar nikalne ke liye `orElse(...)`, `orElseGet(...)`, ya `orElseThrow(...)` use karte hain.
 
@@ -38,10 +39,11 @@ Kyunki `orElse(...)` ek normal Java method call hai, uska argument **pehle** eva
 
 `orElseGet(supplier)` isliye behtar hai kyunki yeh ek `Supplier` lambda leta hai. Java `supplier.get()` ko sirf tabhi chalata hai jab `opt` sach mein empty ho; agar `"Meera"` present hai, to `loadDefault()` bilkul nahi chalega. Aur bina check kiye `.get()` kabhi mat chalana—empty `Optional` par `.get()` `NoSuchElementException` phekta hai, jo `null` jitna hi khatarnak hai.
 
-### `map`, `filter`, aur `ifPresent` ke saath chaining
+### `map`, `flatMap`, `filter`, aur `ifPresent` ke saath chaining
 
 Agar aap `if (opt.isPresent())` likh kar andar `opt.get()` call karte ho, to aap wahi purana `if (x != null)` code lamba karke likh rahe ho. `Optional` ka asli fayda tab milta hai jab aap value bahar nikale bina steps ko chain karte ho:
 - **`map(fn)`**: value maujood ho to use badal kar naye `Optional` mein wrap kar deta hai (agar box empty ho ya `fn` `null` lautaaye, to seedha `Optional.empty()` milta hai).
+- **`flatMap(fn)`**: tab use karein jab `fn` khud ek `Optional<U>` return kare—`map(fn)` lagane par nested `Optional<Optional<U>>` ban jaata hai, jabki `flatMap(fn)` use flat `Optional<U>` rakhta hai.
 - **`filter(predicate)`**: condition `true` ho to value rakhta hai, warna box ko `Optional.empty()` bana deta hai.
 - **`ifPresent(consumer)`**: chain ke aakhir mein value bachi ho tabhi action (jaise print ya notification) chalata hai; empty hone par chupchaap skip kar deta hai.
 
@@ -102,19 +104,29 @@ public class PresentName {
 Meera
 ```
 
-Aakhiri example mein bina ek bhi `if (email != null)` likhe `map`, `filter`, aur `ifPresent` ki chain se email clean aur validate karein.
+Aakhiri example mein bina ek bhi `if (email != null)` likhe `map`, `flatMap`, `filter`, aur `ifPresent` ki chain se email clean aur validate karein.
 
 ```java OptionalChain.java run
 import java.util.Optional;
 
 public class OptionalChain {
+    static Optional<String> domainOf(String email) {
+        int at = email.indexOf('@');
+        return at >= 0 ? Optional.of(email.substring(at + 1)) : Optional.empty();
+    }
+
     public static void main(String[] args) {
-        // map transforms, filter validates, ifPresent runs only when non-empty
+        // map transforms, filter validates, flatMap avoids Optional<Optional<String>>
         Optional.ofNullable("  meera@college.edu  ")
                 .map(String::trim)
                 .filter(email -> email.endsWith("@college.edu"))
                 .map(String::toUpperCase)
                 .ifPresent(valid -> System.out.println("Verified: " + valid));
+
+        String domain = Optional.of("meera@college.edu")
+                .flatMap(OptionalChain::domainOf)
+                .orElse("unknown");
+        System.out.println("Domain: " + domain);
 
         String rejected = Optional.ofNullable("  aman@gmail.com  ")
                 .map(String::trim)
@@ -129,6 +141,7 @@ public class OptionalChain {
 
 ```output
 Verified: MEERA@COLLEGE.EDU
+Domain: college.edu
 INVALID_DOMAIN
 ```
 
@@ -153,8 +166,8 @@ Jab `"  aman@gmail.com  "` `@college.edu` wale `filter` mein fail hua, to chain 
 ## Summary
 
 - `Optional<T>` explicitly ek aisi return value model karta hai jo present ya empty ho sakti hai.
-- `Optional.of(val)` `null` ko turant reject karta hai; `Optional.ofNullable(val)` `null` ko `Optional.empty()` mein badal deta hai.
-- Manual `if` checks ke bina value badalne ke liye `map`, check karne ke liye `filter`, aur action chalane ke liye `ifPresent` chain karein.
+- `Optional.of(val)` `null` ko turant reject karta hai; `Optional.ofNullable(val)` `null` ko `Optional.empty()` mein badal deta hai; `Optional.empty()` seedha empty container banata hai.
+- Manual `if` checks ke bina value badalne ke liye `map`, `Optional` return karne wale functions par `Optional<Optional<T>>` se bachne ke liye `flatMap`, check karne ke liye `filter`, aur action chalane ke liye `ifPresent` chain karein.
 - `orElse(val)` saste constants ke liye eagerly chalta hai, jabki `orElseGet(supplier)` sirf empty hone par lazily chalta hai.
 - Raw `get()` se bachein aur `Optional` ko field ya parameter type ke roop mein use na karein.
 

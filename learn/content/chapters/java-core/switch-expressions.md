@@ -31,7 +31,7 @@ String grade = switch (marks / 10) {
 };
 ```
 
-Ab ek zaroori sawaal: Java ne `return` reuse karne ke bajaye `yield` kyun banaya? Kyunki `return` poore *method* se bahar nikal deta hai, jabki `yield` sirf `switch` block se value nikal kar bahar deta hai taaki method aage chalta rahe. Do baatein aur yaad rakhna: ek hi `switch` mein `:` aur `->` kabhi mix mat karna, aur `86 / 10` integer division hai—`javac` iske liye `idiv` chalata hai jo `8.6` ko `8` par kaat deta hai aur seedha `case 8` par jump karta hai.
+Ab ek zaroori sawaal: Java ne `return` reuse karne ke bajaye `yield` kyun banaya? Kyunki switch block arm ke andar `return` likhna legal hai, par woh poore *method* se bahar nikal deta hai, jabki `yield` sirf `switch` block se value nikal kar bahar deta hai taaki method aage chalta rahe. Java 21+ mein aap `case null ->` (ya `case null, default ->`) likhkar `null` selector ko bina `NullPointerException` handle bhi kar sakte ho. Do baatein aur yaad rakhna: ek hi `switch` mein `:` aur `->` kabhi mix mat karna, aur `86 / 10` integer division hai—`javac` iske liye `idiv` chalata hai jo `8.6` ko `8` par kaat deta hai aur seedha `case 8` par jump karta hai.
 
 ### Classic `switch` vs. arrow `switch` vs. `yield`
 
@@ -42,7 +42,7 @@ Ab ek zaroori sawaal: Java ne `return` reuse karne ke bajaye `yield` kyun banaya
 | Fall-through | Kabhi nahi | Haan, agar `break` missing ho | Kabhi nahi |
 | Common pitfall | `int` par `default` chhodna | `break` bhoolna | `yield` ki jagah galti se `return` likhna |
 
-`enum` ke saath ek zabardast trick hai: jab aap `enum` ke saare constants list kar rahe ho, to jaan-boojhkar **`default` mat likho**. Kyun? Kyunki agar cheh mahine baad koi teammate `enum Day` mein `WED` jodta hai, to `javac` har us `switch (day)` par compile error dega jahan `WED` handle nahi hua—bug production mein jaane se pehle hi pakda jayega.
+`enum` ke saath ek zabardast trick hai: jab aap `enum` ke saare constants list kar rahe ho, to jaan-boojhkar **`default` mat likho**. Kyun? Kyunki agar cheh mahine baad koi teammate `enum Day` mein `WED` jodta hai, to `javac` har us exhaustive `switch (day)` par (jahan `default` nahi hai) compile error dega jahan `WED` handle nahi hua—bug production mein jaane se pehle hi pakda jayega.
 
 ## Example
 
@@ -107,8 +107,8 @@ Yeh `8` select karega (integer division `86 / 10` ko `8` par truncate karta hai)
 
 - Classic `:` switch mein `break` bhoolna, jisse execution chupchaap agli case mein girkar result kharab kar deti hai.
 - Ek hi `switch` mein `:` aur `->` labels mix karna—compiler turant error de deta hai.
-- `{ ... }` switch arm ke andar `yield` ke bajaye `return` likhna; `return` poore method se bahar nikal deta hai, `switch` ki value nahi deta.
-- `int` ya `String` par switch expression likhte waqt `default` chhod dena; sirf `enum`s aur `sealed` types jab saare cases cover hon tabhi `default` chhod sakte hain.
+- `{ ... }` switch arm ke andar `yield` aur `return` mein confuse hona—switch block arm mein `return` likhna legal hai, par woh poore enclosing method se bahar nikal deta hai, `switch` ki value nahi deta.
+- `int` ya `String` par switch expression likhte waqt `default` chhod dena; `default` sirf tabhi chhod sakte hain jab selector ki har possible value cover ho (jaise saare `enum` constants, dono `boolean` values, saare `sealed` subtypes, ya total pattern).
 
 ## Summary
 

@@ -70,7 +70,17 @@ lane: key "ORD-101" | hashCode() -> bucket[3] | equals() match | value "SHIPPED"
 | Lookup | O(1) average | O(1) average | O(log n) | O(1) average |
 | Common pitfall | Relying on iteration order | Extra memory for links | Unsortable key type | Using `Hashtable` instead |
 
-Reach for `HashMap` as your everyday default when you just need fast lookup. If you need **insertion order**, use `LinkedHashMap` (for an **LRU cache**, pass `accessOrder = true` and override `removeEldestEntry`). If you need keys sorted or want range queries, `TreeMap` keeps them ordered at O(log n) cost. And whenever multiple threads read and write the same map, use `ConcurrentHashMap` instead of legacy `Hashtable`.
+Reach for `HashMap` as your everyday default when you just need fast lookup. If you need **insertion order**, use `LinkedHashMap`. By default `LinkedHashMap` keeps insertion order; to turn it into an **LRU cache**, pass `accessOrder = true` and override `removeEldestEntry`:
+
+```java
+Map<String, Integer> lru = new LinkedHashMap<>(16, 0.75f, true) {
+    protected boolean removeEldestEntry(Map.Entry<String, Integer> eldest) {
+        return size() > 2; // evict the least-recently-used entry once size exceeds 2
+    }
+};
+```
+
+If you need keys sorted or want range queries, `TreeMap` keeps them ordered at O(log n) cost. And whenever multiple threads read and write the same map, use `ConcurrentHashMap` instead of legacy `Hashtable`.
 
 ## Example
 
@@ -252,7 +262,7 @@ Why iterate with entrySet() instead of keySet(), and when do computeIfAbsent, me
 `entrySet()` gives you each `Map.Entry<K, V>` directly, avoiding a repeated `map.get(key)` lookup on every iteration. Use `computeIfAbsent` to lazily initialize values like `List` buckets for grouping, `merge(k, 1, Integer::sum)` for frequency counters, and `Map.of` for small immutable lookup maps without `null`s or duplicate keys.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "A `HashMap` computes a mixed hash from `key.hashCode()`, maps it to a bucket index, compares keys with `equals()`, and treeifies a bucket on the 8th node once table capacity is at least `64`."
 - "Iterate key-value pairs cleanly with `entrySet()`, and use `computeIfAbsent` or `merge` instead of verbose `get`-then-`put` checks."

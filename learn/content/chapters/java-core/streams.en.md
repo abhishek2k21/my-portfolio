@@ -11,7 +11,7 @@ template: concept
 
 Think about how you normally process a list with a `for` loop: you create a temporary list, write an `if` to filter, transform the item, and add to an accumulator—all tangled together in one block. If someone reads that loop six months later, they have to trace every line to figure out *what* you are trying to compute, and one stray `.remove()` call silently corrupts the original list.
 
-A `Stream` flips that around: you describe *what* each step should do as a clean pipeline (`filter`, then `map`, then `reduce`), and Java runs the whole pipeline in one pass without ever touching your original collection.
+A `Stream` flips that around: you describe *what* each step should do as a clean pipeline (`filter`, then `map`, then `reduce`), and Java fuses stateless operations into a single pass without mutating your original collection (stateful operations like `sorted`, `distinct`, or `groupingBy` buffer elements first).
 
 ## Definition
 
@@ -48,7 +48,7 @@ What happens when your source is nested, like a `List<List<String>>` holding stu
 Because stream pipelines pull elements lazily one at a time, **short-circuit operations** can stop early without scanning the rest of the collection:
 - **`limit(n)`** (intermediate): stops pulling upstream items once `n` elements have passed through.
 - **`anyMatch(predicate)`** (terminal): returns `true` and stops immediately at the very first matching element.
-- **`findFirst()`** (terminal): returns an `Optional<T>` holding the first element that reaches it and skips everything after it.
+- **`findFirst()`** (terminal): returns an `Optional<T>` (covered in ch44) holding the first element that reaches it and skips everything after it.
 
 ### Core stream operations at a glance
 
@@ -187,7 +187,7 @@ Look closely at the trace lines: as soon as `"Rahul"` gave `limit(2)` its second
 With the same three names and `name.length() > 3`, what is the sum of lengths, and is `"Ram"` still in `names`?
 
 :::answer
-`10`, and yes, `"Ram"` is still in `names` because streams never mutate their source collection.
+`10`, and yes, `"Ram"` is still in `names` because stream operations themselves do not mutate their source collection (a lambda inside `forEach` or `map` *could* mutate external or source state, which is an anti-pattern to avoid).
 :::
 
 ## Common mistakes
@@ -201,7 +201,7 @@ With the same three names and `name.length() > 3`, what is the sum of lengths, a
 ## Summary
 
 - A `Stream` chains lazy intermediate operations (`filter`, `map`, `flatMap`, `limit`) and ends with one terminal operation (`reduce`, `collect`, `count`, `findFirst`).
-- Streams never mutate the source collection—`names.size()` stays `3` after filtering.
+- Stream operations do not mutate the source collection (`names.size()` stays `3` after filtering); avoid mutating external or source state inside lambdas.
 - Each `Stream` is single-use; call `.stream()` again for another pipeline.
 - `flatMap` flattens nested collections into a single stream, while short-circuit ops (`limit`, `anyMatch`, `findFirst`) stop pulling upstream elements as soon as they are satisfied.
 - `reduce(0, Integer::sum)` folds elements into one value, and `Collectors.groupingBy(...)` builds a `Map<K, List<V>>`.
@@ -252,7 +252,7 @@ How does flatMap differ from map, and what are short-circuit stream operations?
 `map` turns each element into one output value (1-to-1), whereas `flatMap` turns each element into a `Stream` and flattens them all into a single continuous stream (1-to-many, e.g., `List<List<String>>` to `Stream<String>`). Short-circuit operations like `limit`, `anyMatch`, and `findFirst` stop pulling upstream elements the moment their condition is satisfied.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Intermediate operations like `filter`, `map`, and `flatMap` are lazy—nothing executes until a terminal operation like `toList()`, `count()`, or `findFirst()` runs."
 - "`flatMap` flattens nested containers (like `List<List<T>>`) into a single stream, and short-circuit operations (`anyMatch`, `findFirst`, `limit`) stop pulling elements early."

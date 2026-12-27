@@ -13,7 +13,7 @@ Real backend services rarely use just one Java feature in isolation. A single re
 
 ## Definition
 
-This mini-project combines three building blocks into two small, focused programs: an immutable `Note` record (`name` and `fee`), a relative file round-trip (`Path.of("notes.txt")`) that writes `note.name()` and reads it back, and a `Desk` counter incremented concurrently by two threads under a `synchronized` lock. The main thread calls `join()` on both worker threads before reading `desk.total()` so the final count is always `2`.
+This mini-project combines three building blocks into one service story across small, focused programs: an immutable `Note` record (`name` and `fee`) validated by a compact constructor, a relative file round-trip (`Path.of("notes.txt")`) that writes `note.name() + "," + note.fee()` and reads it back, and a `Desk` counter incremented concurrently by two threads as each note is processed under a `synchronized` lock. The main thread calls `join()` on both worker threads before reading `desk.total()` so the final note count is always `2`.
 
 ## How it works
 
@@ -21,13 +21,13 @@ This mini-project combines three building blocks into two small, focused program
 
 `record Note(String name, int fee)` carries our immutable data. When we construct `new Note("Meera", 40)`, `note.name()` returns `"Meera"` and `note.toString()` formats it as `Note[name=Meera, fee=40]`. There are no setters—if the fee changes later, you build a new `Note` rather than mutating the old one in place.
 
-To persist the name, `Files.writeString(Path.of("notes.txt"), note.name() + "\n")` writes `"Meera\n"` to a relative path in the current working directory. Why relative instead of `/Users/...`? Because an absolute path breaks the moment the code runs on a teammate's machine or in CI. Both `writeString` and `readString` open and close the file handle internally, so you don't have to manage a `BufferedReader` or `close()` call for a single-line note—you just declare `throws Exception` on `main` for the checked `IOException`. Notice also that `System.out.print` prints `"Meera\n"` as-is without adding an extra blank line, and `System.out.println(note)` prints the record right underneath.
+To persist the note, `Files.writeString(Path.of("notes.txt"), note.name() + "," + note.fee() + "\n")` writes `"Meera,40\n"` to a relative path in the current working directory. Why relative instead of `/Users/...`? Because an absolute path breaks the moment the code runs on a teammate's machine or in CI. Both `writeString` and `readString` open and close the file handle internally, so you don't have to manage a `BufferedReader` or `close()` call for a single-line note—you just declare `throws Exception` on `main` for the checked `IOException`. Notice also that `System.out.print` prints `"Meera,40\n"` as-is without adding an extra blank line, and `System.out.println(note)` prints the record right underneath.
 
 ### Locking the shared counter and waiting with `join`
 
-In the second program, two threads share a single `Desk` instance via `new Thread(desk::add)`. Inside `Desk`, `synchronized void add()` performs `total = total + 1`. Why is `synchronized` non-negotiable here? Because `total = total + 1` is actually three steps in bytecode: read `total`, add `1`, write `total`. Without the intrinsic lock on `desk`, both threads can read `0` at the same time and both write `1`, silently losing an update.
+In the second program, two worker threads each record a processed `Note` on a shared `Desk` instance via `desk.add()`. Inside `Desk`, `synchronized void add()` performs `total = total + 1` to count processed notes. Why is `synchronized` non-negotiable here? Because `total = total + 1` is actually three steps in bytecode: read `total`, add `1`, write `total`. Without the intrinsic lock on `desk`, both threads can read `0` at the same time and both write `1`, silently losing an update.
 
-Calling `a.start()` and `b.start()` only schedules the threads—`main` would race ahead and print `0` or `1` if it didn't wait. Calling `a.join()` and `b.join()` blocks `main` until both threads return from `add()`, guaranteeing `desk.total()` prints `2`. Keeping the file program and the counter program separate also keeps both outputs deterministic instead of interleaving `"Meera"` with `"2"`.
+Calling `a.start()` and `b.start()` only schedules the threads—`main` would race ahead and print `0` or `1` if it didn't wait. Calling `a.join()` and `b.join()` blocks `main` until both threads return from `add()`, guaranteeing `desk.total()` prints `2`. Keeping the file persistence step and the concurrent note counter in separate small programs keeps each responsibility clear and easy to follow.
 
 | | record | file | synchronized desk |
 | --- | --- | --- | --- |
@@ -55,10 +55,10 @@ import java.nio.file.Path;
 
 public class ServiceNotes {
     public static void main(String[] args) throws Exception {
-        // the name goes to disk, the record stays in memory
+        // the note (name and fee) goes to disk, the record stays in memory
         Note note = new Note("Meera", 40);
         Path path = Path.of("notes.txt");
-        Files.writeString(path, note.name() + "\n");
+        Files.writeString(path, note.name() + "," + note.fee() + "\n");
         System.out.print(Files.readString(path));
         System.out.println(note);
     }
@@ -79,28 +79,30 @@ record Note(String name, int fee) {
 **Expected output**
 
 ```output
-Meera
+Meera,40
 Note[name=Meera, fee=40]
 ```
 
 ```java NoteCount.java run
 public class NoteCount {
     public static void main(String[] args) throws Exception {
-        // both adds finish before the print
+        // two threads each record one processed note; both finish before print
         Desk desk = new Desk();
-        Thread a = new Thread(desk::add);
-        Thread b = new Thread(desk::add);
+        Thread a = new Thread(() -> desk.record(new Note("Meera", 40)));
+        Thread b = new Thread(() -> desk.record(new Note("Raj", 60)));
         a.start();
         b.start();
         a.join();
         b.join();
         System.out.println(desk.total());
     }
+
+    record Note(String name, int fee) {}
 }
 
 class Desk {
     private int total;
-    synchronized void add() { total = total + 1; }
+    synchronized void record(NoteCount.Note note) { total = total + 1; }
     int total() { return total; }
 }
 ```
@@ -169,13 +171,13 @@ Two threads call `synchronized add` on one desk, then both join. What is `total(
 
 ## Practice
 
-1. `new Note("Meera", 40)` is written as the name and a newline, read back with `readString`, printed with `print`, then the record is printed. What are the two lines?
+1. `new Note("Meera", 40)` is written as `"Meera,40\n"`, read back with `readString`, printed with `print`, then the record is printed. What are the two lines?
 
 :::answer
-`Meera`, then `Note[name=Meera, fee=40]`. `writeString` stores the name and a newline, `print` outputs it without adding an extra blank line, and `println(note)` uses the record's generated `toString()`.
+`Meera,40`, then `Note[name=Meera, fee=40]`. `writeString` stores the name, fee, and newline, `print` outputs it without adding an extra blank line, and `println(note)` uses the record's generated `toString()`.
 :::
 
-2. Two threads call `desk::add`, both start and both join, and `total()` is printed. What is the number? Why is the method synchronized?
+2. Two threads call `desk.record(...)` with two notes, both start and both join, and `total()` is printed. What is the number? Why is the method synchronized?
 
 :::answer
 `2`. Each call adds one, `synchronized` holds the desk's lock for the entire read-modify-write so updates aren't lost, and `join` ensures `main` prints only after both threads finish.
@@ -208,12 +210,12 @@ The shared state is a single `int` counter, not a key-value map. Protecting a re
 :::
 
 :::qa
-What did this project refuse to mix in one output?
+Why keep file persistence and concurrent counting in separate small programs?
 ---
-File output and threaded counter output. Mixing them in one run could interleave lines unpredictably, whereas separating them keeps every expected output deterministic.
+Not because `join()` would interleave output—`main` waits for both threads to finish before printing, so sequential output is already deterministic. Separating them keeps each runnable example focused on one responsibility: disk I/O vs. thread synchronization.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Use records for immutable note payloads, `AtomicInteger` for thread-safe IDs/counters, and `switch` expressions for clean status routing."
 - "Validate record invariants inside a compact constructor so invalid notes fail fast at creation time."

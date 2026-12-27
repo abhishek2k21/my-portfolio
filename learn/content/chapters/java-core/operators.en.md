@@ -40,7 +40,7 @@ Division by zero also behaves very differently between integers and floating-poi
 
 ### Assignment, compound operators, and comparison
 
-A single `=` stores a value into a variable (`roll = 18;`), while `==` compares two primitive values (`roll == 18`). When updating a variable from its current value, Java provides five arithmetic **compound assignment operators**: `+=`, `-=`, `*=`, `/=`, and `%=`. For example, `balance += 20` adds `20`, `balance -= 10` subtracts `10`, `balance *= 2` doubles it, `balance /= 5` divides in place, and `balance %= 7` keeps the remainder. Notice that writing a bare expression like `cups + 1;` on its own line does **not** "compute and discard"—in Java, `cups + 1;` is not a valid standalone statement and fails to compile (`error: not a statement`), unlike `cups++;` or `cups += 1;`.
+A single `=` stores a value into a variable (`roll = 18;`), while `==` compares two primitive values (`roll == 18`) or checks whether two object references point to the same object. When updating a variable from its current value, Java provides five arithmetic **compound assignment operators**: `+=`, `-=`, `*=`, `/=`, and `%=`. For example, `balance += 20` adds `20`, `balance -= 10` subtracts `10`, `balance *= 2` doubles it, `balance /= 5` divides in place, and `balance %= 7` keeps the remainder. Unlike `x = x + 2.5;` (which fails to compile if `x` is an `int`), a compound assignment also includes an **implicit cast** back to the left-hand type—so `int x = 10; x += 2.5;` compiles and truncates `x` to `12`. Notice that writing a bare expression like `cups + 1;` on its own line does **not** "compute and discard"—in Java, `cups + 1;` is not a valid standalone statement and fails to compile (`error: not a statement`), unlike `cups++;` or `cups += 1;`.
 
 One rule I always follow on backend projects: never use `==` on `double` when dealing with money. Floating-point numbers have tiny representation drift, so `0.1 + 0.2 == 0.3` can surprise you. Store currency in whole paise using `int` or `long` instead.
 
@@ -146,6 +146,11 @@ public class CompoundAndZero {
         balance %= 7;
         System.out.println(balance);
 
+        // Compound assignment includes an implicit cast to the left-hand type
+        int whole = 10;
+        whole += 2.5;
+        System.out.println(whole);
+
         // Floating-point vs integer division by zero
         System.out.println(1.0 / 0.0);
         System.out.println(0.0 / 0.0);
@@ -163,12 +168,13 @@ public class CompoundAndZero {
 
 ```output
 2
+12
 Infinity
 NaN
 int / 0 caught
 ```
 
-`balance` moves through `120 -> 110 -> 220 -> 44 -> 2`. Then `1.0 / 0.0` prints `Infinity`, `0.0 / 0.0` prints `NaN`, and `10 / zero` throws `ArithmeticException`, which `catch` handles cleanly.
+`balance` moves through `120 -> 110 -> 220 -> 44 -> 2`, and `whole += 2.5` implicitly casts `12.5` to `int`, printing `12`. Then `1.0 / 0.0` prints `Infinity`, `0.0 / 0.0` prints `NaN`, and `10 / zero` throws `ArithmeticException`, which `catch` handles cleanly (`try/catch` is covered in detail in chapter 27—for now just recognize that it catches the runtime error).
 
 ### Try it yourself
 
@@ -182,7 +188,7 @@ What is `2 + 3 * 4`, and what is `(2 + 3) * 4`?
 
 - Expecting decimals from `int / int`—`100 / 3` truncates to `33`; cast one operand to `double` if you need a fraction.
 - Writing `cups + 1;` as a standalone statement—unlike `cups++;`, a bare binary expression does not compile (`error: not a statement`); update the variable with `cups += 1;` or `cups = cups + 1;`.
-- Mixing up `=` and `==`—`=` assigns, `==` compares primitives.
+- Mixing up `=` and `==`—`=` assigns, `==` compares primitives (and checks reference identity on objects).
 - Comparing `double` money values with `==`. Floating-point rounding drift causes subtle mismatches, so keep money in whole paise as `int` or `long`.
 
 ## Summary
@@ -227,7 +233,7 @@ What happens if you write cups + 1; on its own line?
 It fails to compile with `error: not a statement` (unlike `cups++;`). Even when `cups + 1` sits inside a valid call like `System.out.println(cups + 1)`, `cups` itself stays unchanged unless you assign back via `cups = cups + 1;` or a compound assignment like `cups += 1;`.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Integer division `7 / 2` truncates toward zero to `3`, and dividing an `int` by `0` throws `ArithmeticException`."
 - "Short-circuit `&&` and `||` skip evaluating the right-hand side as soon as the left-hand side decides the result."

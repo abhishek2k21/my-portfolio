@@ -17,7 +17,7 @@ Aap chahte ho ki `Wallet` object khud apne rules ki raksha kare taaki koi bhi ga
 
 **Encapsulation** ka matlab hai object ke data ko `private` fields ke peeche lock karna aur har read/write ko aise controlled methods se guzarna jo aapke rules enforce karein.
 
-Field ko `private` karne se sirf usi class ke andar ka code use seedhe chhoo sakta hai. (Access modifiers `private`/`protected`/`public` ch26 me detail me hai, abhi sirf naam yaad rakho.) Uske baad constructors aur mutator methods gatekeeper ban jaate hain—galat value field tak pahunche usse pehle hi use rok dete hain ya clamp kar dete hain.
+Field ko `private` karne se sirf usi class ke andar ka code (aur usi top-level class ke andar ki nested classes, jinhein nestmates kehte hain) use seedhe chhoo sakta hai. (Access modifiers `private`/`protected`/`public` ch26 me detail me hai, abhi sirf naam yaad rakho.) Uske baad constructors aur mutator methods gatekeeper ban jaate hain—galat value field tak pahunche usse pehle hi use rok dete hain ya clamp kar dete hain.
 
 ## How it works
 
@@ -38,7 +38,7 @@ void add(int rupees) {
 }
 ```
 
-Caller ki zaroorat ke hisaab se aap galat input par ya to chup-chaap return kar sakte ho (jaise `Wallet.add`), ya `boolean` return kar sakte ho (jaise `Subject.setMarks` `false` deta hai) taaki caller ko pata chale update reject hua. Ek baat aur dhyan rakho: `private` **class-scoped** hota hai, file-scoped nahi—chahe `MessAccount` aur `Wallet` ek hi `.java` file mein hon, `MessAccount` seedhe `card.balance` ko nahi padh ya badal sakta.
+Caller ki zaroorat ke hisaab se aap galat input par ya to chup-chaap return kar sakte ho (jaise `Wallet.add`), ya `boolean` return kar sakte ho (jaise `Subject.setMarks` `false` deta hai) taaki caller ko pata chale update reject hua. Ek baat aur dhyan rakho: `private` **class-scoped** hota hai (sirf nestmates—yani ek hi top-level class ke andar ki nested classes—ke saath shared), file-scoped nahi: chahe `MessAccount` aur `Wallet` ek hi `.java` file mein alag top-level classes hon, `MessAccount` seedhe `card.balance` ko nahi padh ya badal sakta.
 
 ### Getters `int` aur `String` par safe kyun hain, `List` par kyun nahi
 
@@ -140,7 +140,7 @@ false
 Meera 86
 ```
 
-`setMarks(86)` range check pass karke `true` deta hai, jabki `setMarks(140)` `incoming > 100` par fail hokar `false` lautata hai aur `marks` `86` hi rehte hain.
+`setMarks(86)` range check pass karke `true` deta hai, jabki `setMarks(140)` `incoming > 100` par fail hokar `false` lautata hai aur `marks` `86` hi rehte hain. Dhyan do ki yahan `Subject(String name)` `null` (ya blank) naam accept kar lega kyunki humne `name` validate nahi kiya—asli code mein string fields par bhi guard lagao (jaise `name == null || name.isBlank()` check karna).
 
 Aakhiri example mein `Wallet` ka constructor negative opening balance ko `0` par clamp karta hai.
 
@@ -200,7 +200,8 @@ Kyunki constructor aur `add()` dono `balance` ki raksha karte hain, ab koi bhi r
 - Fields ko `private` karke bina kisi validation ke blind getters/setters bana dena—isse protection nahi, sirf extra boilerplate milta hai.
 - Validation checks ko class ke andar rakhne ke bajay sirf `main` ya controller mein lagana, jisse doosre callers galat data likh sakte hain.
 - Getter se mutable `List`, array, ya `StringBuilder` seedhe return kar dena, jisse caller aapke methods ko bypass karke internal state badal sakta hai.
-- Yeh maan lena ki ek hi `.java` file ki classes ek-doosre ke `private` fields padh sakti hain; `private` strictly declaring class tak scoped hota hai.
+- Yeh maan lena ki ek hi `.java` file ki alag top-level classes ek-doosre ke `private` fields padh sakti hain; `private` declaring class (aur uske nestmates—ek hi top-level class ke andar ki nested classes) tak scoped hota hai.
+- `marks` jaise numbers validate karna par `String` parameters par check bhool jaana, jisse `null` ya blank naam andar aa sakta hai.
 
 ## Summary
 
@@ -208,7 +209,7 @@ Kyunki constructor aur `add()` dono `balance` ki raksha karte hain, ab koi bhi r
 - Constructors aur mutator methods dono mein validation lagao taaki galat state kabhi store hi na ho.
 - Bina validation ke `private` sirf extra code hai—invariant check hi data ko sach mein bachata hai.
 - Getters se primitives (`int`) ya immutable types (`String`) return karna safe hai; mutable objects ki defensive copy do.
-- `private` access ko sirf declaring class tak limit karta hai, chahe doosri class usi `.java` file mein ho.
+- `private` access ko declaring class (aur uske nestmates—usi top-level class ke andar ki nested classes) tak limit karta hai, ek hi `.java` file ki alag top-level classes tak nahi.
 
 ## Practice
 
@@ -235,7 +236,7 @@ Nahi. `private` sirf field ko chhupata hai; encapsulation ka matlab hai `private
 :::qa
 Agar `MessAccount` aur `Wallet` ek hi `.java` file mein hon, to kya `main` `card.balance` access kar sakta hai?
 ---
-Nahi. `private` declaring class tak scoped hota hai, `.java` file tak nahi. `MessAccount` ko `card.getBalance()` use karna hoga.
+Nahi. `private` declaring class (aur uske nestmates—ek hi top-level class ke andar ki nested classes) tak scoped hota hai, `.java` file ki alag top-level classes tak nahi. `MessAccount` ko `card.getBalance()` use karna hoga.
 :::
 
 :::qa

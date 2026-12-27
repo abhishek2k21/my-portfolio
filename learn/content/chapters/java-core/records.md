@@ -13,9 +13,9 @@ Jab bhi aapko 2-3 values pakadne ke liye ek chhoti class chahiye hoti hai—jais
 
 ## Definition
 
-**`record`** ek special, immutable class hai jo fixed data ko carry karne ke liye bani hai, aur ek hi header mein declare hoti hai: `record Card(String name, int marks) {}`.
+**`record`** ek special, shallowly immutable class hai jo fixed data ko carry karne ke liye bani hai, aur ek hi header mein declare hoti hai: `record Card(String name, int marks) {}`.
 
-Is ek line se compiler har component ke liye `private final` fields, ek canonical constructor, component ke naam wale accessors (`name()` aur `marks()`, `getName()` **nahi**), aur value-based `equals`, `hashCode`, tatha `toString` generate kar deta hai. Kyunki records immutable hote hain aur andar se `java.lang.Record` ko extend karte hain, inmein koi setters nahi hote aur yeh kisi doosri class ko extend nahi kar sakte—par interfaces implement kar sakte hain.
+Is ek line se compiler har component ke liye `private final` fields, ek canonical constructor, component ke naam wale accessors (`name()` aur `marks()`, `getName()` **nahi**), aur value-based `equals`, `hashCode`, tatha `toString` generate kar deta hai. Kyunki component fields `final` hote hain (shallow immutability—reference reassign nahi ho sakta, par `List` jaisa mutable object bina defensive copy ke badla ja sakta hai), records mein setters nahi hote aur yeh kisi doosri class ko extend nahi kar sakte—par interfaces implement kar sakte hain.
 
 ## How it works
 
@@ -32,16 +32,16 @@ a.name();       // "Meera" (getName() nahi)
 a.toString();   // "Card[name=Meera, marks=86]"
 ```
 
-Ab socho agar aapko validation lagani ho—jaise `marks` negative na ho? Toh aap bina parameter list dohrate hue ek **compact constructor** (`public Card { if (marks < 0) throw new IllegalArgumentException(); }`) likh sakte ho. Aur agar baad mein value badalni ho, to purana `Card` mutate nahi hota—nayi value ke saath ek naya `Card` banaya jaata hai.
+Ab socho agar aapko validation lagani ho—jaise `marks` negative na ho—ya `List` jaise mutable component ki **defensive copy** banani ho? Toh aap bina parameter list dohrate hue ek **compact constructor** (`public Card { if (marks < 0) throw new IllegalArgumentException(); }`, ya `items = List.copyOf(items);`) likh sakte ho. Kyunki records sirf shallowly immutable hote hain (`final` reference ko lock karta hai, andar ke mutable `List` ko nahi), compact constructor mein copy banane se caller baad mein record ka data nahi badal sakta. Aur agar baad mein value badalni ho, to purana `Card` mutate nahi hota—nayi value ke saath ek naya `Card` banaya jaata hai.
 
 ### Record vs. regular class vs. JavaBean
 
 | | Record | Standard Class | JavaBean |
 | --- | --- | --- | --- |
-| Kya hai | Immutable data carrier | General-purpose class | Mutable property bag |
+| Kya hai | Shallowly immutable data carrier | General-purpose class | Mutable property bag |
 | Syntax | `record Card(String name, int marks)` | Explicit fields & methods | No-arg constructor + `get`/`set` |
-| Kab use karo | DTOs, events, map keys | Rich behavior ya mutable state | Setters maangne wale frameworks |
-| Common pitfall | `getName()` ya setters dhoondhna | `hashCode()` bhoolna | `Map`/`Set` mein keys mutate karna |
+| Kab use karo | DTOs, events, map keys (mutable fields copy karo) | Rich behavior ya mutable state | Setters maangne wale frameworks |
+| Common pitfall | `getName()` dhoondhna ya mutable `List` expose karna | `hashCode()` bhoolna | `Map`/`Set` mein keys mutate karna |
 
 Agar aapki class ka kaam sirf "yeh fields ek saath rakhna aur unhe change na hone dena" hai, to seedha `record` lo. Jab mutable state chahiye ho, kisi parent class ko extend karna ho, ya koi framework no-arg constructor aur setters maang raha ho, tab regular `class` use karo.
 
@@ -138,10 +138,11 @@ Do alag `new Card("Meera", 86)` instances ke liye `equals` kya return karega, au
 - Do `Card` values compare karne ke liye `.equals()` ke bajaye `==` lagana; do `new` objects ke heap addresses alag hote hain isliye `==` `false` dega.
 - Record ki body ke andar mutable instance fields declare karne ki koshish karna—header ke bahar sirf `static` fields allowed hain.
 - Record se kisi doosri class ko `extends` karna; har record pehle hi `java.lang.Record` extend karta hai, bas interfaces `implements` kar sakta hai.
+- `record` ko deep immutable maan lena—agar koi component mutable `List` hai, to compact constructor mein defensive copy (`List.copyOf(...)`) ke bina caller use mutate kar sakta hai.
 
 ## Summary
 
-- `record` apne header (`record Card(String name, int marks) {}`) mein immutable state declare karta hai.
+- `record` apne header (`record Card(String name, int marks) {}`) mein shallowly immutable state declare karta hai; `List` jaise mutable components ko compact constructor mein defensively copy karein.
 - Compiler `private final` fields, canonical constructor, `equals`, `hashCode`, aur `toString` generate karta hai.
 - Accessors components ke naam par hote hain (`name()`, `marks()`), bina `get` prefix aur bina setters ke.
 - `equals` sabhi components ko value se compare karta hai; `toString()` `Card[name=Meera, marks=86]` format mein print karta hai.
@@ -172,7 +173,7 @@ Yeh har header component ke liye `private final` fields, ek canonical constructo
 :::qa
 Record mein setters kyun nahi hote?
 ---
-Records immutable data values ko dikhate hain. Components ko `final` rakhne se thread-safe sharing milti hai aur `Map` keys ya `Set` elements ke roop mein `hashCode` stability bani rehti hai.
+Records shallowly immutable data carriers ke roop mein design kiye gaye hain. Component references ko `final` rakhne se reassignment rukti hai aur `Map` keys ya `Set` elements ke liye `hashCode` stability bani rehti hai—lekin agar component `List` jaisa mutable object ho, to true immutability aur thread-safe sharing ke liye compact constructor mein defensive copy (`List.copyOf(...)`) banana zaroori hai.
 :::
 
 :::qa

@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://my-portfolio-ashy-eight-56.vercel.app/sitemap.xml
+Sitemap: https://abhishek2k21.github.io/my-portfolio/learn/sitemap.xml

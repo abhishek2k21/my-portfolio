@@ -29,7 +29,7 @@ Usi tarah, `Object` ka default `equals()` andar se sirf `==` chalata hai. Jab aa
 
 ### `equals` aur `hashCode` ko saath mein trace karna
 
-Sabse pehle signature dekho: `equals` ko parameter mein `Object other` lena chahiye, `Card other` nahi. Agar aap `equals(Card other)` likh doge, to woh override nahi balki overload ban jayega, aur `HashSet` ya `ArrayList.contains` aapke method ko chhod kar `Object.equals(Object)` (`==`) hi chalayenge. `equals(Object other)` ke andar pehle `if (!(other instanceof Card)) return false;` check lagao taaki galti se `String` ya `null` aane par `ClassCastException` na aaye, phir `Card` mein cast karke `id` ko `String.equals` se compare karo (`==` se kabhi nahi).
+Sabse pehle signature dekho: `equals` ko parameter mein `Object other` lena chahiye, `Card other` nahi. Agar aap `equals(Card other)` likh doge, to woh override nahi balki overload ban jayega, aur `HashSet` ya `ArrayList.contains` aapke method ko chhod kar `Object.equals(Object)` (`==`) hi chalayenge. Hamesha `@Override` lagao taaki aisi galti compile time par hi pakdi jaaye. `equals(Object other)` ke andar pehle `if (!(other instanceof Card)) return false;` check lagao taaki galti se `String` ya `null` aane par `ClassCastException` na aaye, phir `Card` mein cast karke `id` ko `String.equals` se compare karo (`==` se kabhi nahi).
 
 Ab trace karo ki `Card` ko `HashSet` ya `HashMap` key mein daalne par kya hota hai. Collection pehle `hashCode()` se bucket index nikaalti hai, aur *sirf* usi bucket mein baithe objects par `equals()` call karti hai. Yahi **equals-hashCode contract** hai: jab bhi `a.equals(b)` `true` ho, `a.hashCode()` aur `b.hashCode()` ko bilkul same `int` return karna chahiye. Agar aapne `equals` likha aur `hashCode` chhod diya, to do equal `Card("L18")` objects alag-alag identity hash ke kaaran alag buckets mein girengi, aur `HashSet` dono ko rakh lega! `id.hashCode()` return karne se dono ek hi bucket mein aate hain aur `equals` duplicate pakad leta hai. Iska ulta zaroori nahi: do alag cards ka hash same aa sakta hai (ise collision kehte hain), aur tab bucket `equals` se unhe alag pehchan leta hai.
 
@@ -43,7 +43,7 @@ Ek aur zaroori baat: card ko `HashSet` ya `HashMap` mein daalne ke baad uski `id
 | Speed ya memory | Ek reference check | Jo fields chune unpe chalta hai | Ek int |
 | Common pitfall | Ise "same id" samajhna | instanceof bhoolna | equals badalne pe default chhod dena |
 
-Identity check ke liye `==` rakho, logical equality ke liye `equals`, aur har `equals` override ke saath wahi fields use karke `hashCode` bhi likho. `Object` par ek `getClass()` method bhi hota hai jo exact runtime type batata hai, par `equals` mein `instanceof` zyada common hai kyunki woh subclasses ko allow karta hai jab tak aapko unhe rokne ki khaas wajah na ho.
+Identity check ke liye `==` rakho, logical equality ke liye `equals`, aur har `equals` override ke saath wahi fields (ya unhi ka ek subset) use karke `hashCode` bhi likho. `Object` par ek `getClass()` method bhi hota hai jo exact runtime type batata hai, par `equals` mein `instanceof` zyada common hai kyunki woh subclasses ko allow karta hai jab tak aapko unhe rokne ki khaas wajah na ho.
 
 ## Example
 
@@ -138,6 +138,66 @@ true
 
 `a` aur `b` heap memory mein do alag objects hain, isliye `a == b` `false` aaya. Lekin dono ki `id` `"L18"` hai, isliye `a.equals(b)` `true` hai aur dono ke `hashCode()` bhi barabar hain, jabki `c` (`"L19"`) ke liye `equals` `false` deta hai.
 
+Aakhiri example mein dekho ki `hashCode()` ke bina `equals()` override karne par `HashSet` `size` `2` deta hai, aur `@Override public int hashCode()` jodne par `size` `1` ho jaata hai.
+
+```java CardHashSet.java run
+import java.util.HashSet;
+
+public class CardHashSet {
+    public static void main(String[] args) {
+        // BrokenCard overrides equals without hashCode -> HashSet keeps both (size 2)
+        HashSet<BrokenCard> broken = new HashSet<>();
+        broken.add(new BrokenCard("L18"));
+        broken.add(new BrokenCard("L18"));
+        System.out.println(broken.size());
+
+        // FixedCard overrides both equals and hashCode -> HashSet deduplicates (size 1)
+        HashSet<FixedCard> fixed = new HashSet<>();
+        fixed.add(new FixedCard("L18"));
+        fixed.add(new FixedCard("L18"));
+        System.out.println(fixed.size());
+    }
+}
+
+class BrokenCard {
+    private final String id;
+
+    BrokenCard(String id) {
+        this.id = id;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof BrokenCard && id.equals(((BrokenCard) other).id);
+    }
+}
+
+class FixedCard {
+    private final String id;
+
+    FixedCard(String id) {
+        this.id = id;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof FixedCard && id.equals(((FixedCard) other).id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+```
+
 ### Khud try karo
 
 `println` us `Card` par hai jiska `toString` sirf id return karta hai, aur id `L18` hai. Line kya hai?
@@ -153,14 +213,14 @@ L18. println toString call karta hai. Woh fields ko khud se print nahi karta. Ag
 - `equals` override karna par `hashCode` bhool jaana, jisse `HashSet` aur `HashMap` toot jaate hain.
 - `equals` ke andar `String` fields ko `.equals()` ke bajaye `==` se compare karna.
 - Object ko `HashSet` ya `HashMap` mein daalne ke baad `hashCode()` mein use hone wale field ko badal dena.
-- `equals` mein `instanceof Card` check kiye bina seedha cast kar dena.
+- `@Override` lagana bhool jaana aur galti se `equals(Card other)` overload likh dena, ya `equals` mein `instanceof Card` check kiye bina seedha cast kar dena.
 
 ## Summary
 
 - Java mein har class apne aap `Object` extend karti hai, jisse default `toString`, `equals`, aur `hashCode` milte hain.
 - `println(obj)` andar se `obj.toString()` call karta hai, isliye `toString` override karne se `@hex` ke bajaye kaam ka text milta hai.
-- Memory address ke bajaye logical value compare karne ke liye `equals(Object)` ko `instanceof` check ke saath override karo.
-- Jab bhi `a.equals(b)` `true` ho, `a.hashCode()` aur `b.hashCode()` ko same fields use karke wahi `int` return karna chahiye.
+- Memory address ke bajaye logical value compare karne ke liye `equals(Object)` ko `@Override` aur `instanceof` check ke saath likho.
+- Jab bhi `a.equals(b)` `true` ho, `a.hashCode()` aur `b.hashCode()` ko same fields (ya unhi ke ek subset) se wahi `int` return karna chahiye.
 - `==` ko sirf yeh check karne ke liye rakho ki kya do references memory mein ek hi object ki taraf ishara kar rahe hain.
 
 ## Practice

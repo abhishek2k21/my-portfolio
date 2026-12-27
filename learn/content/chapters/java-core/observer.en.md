@@ -233,7 +233,7 @@ What happens if one subscriber throws an exception inside onDrop()?
 An uncaught exception aborts the `for` loop and prevents subsequent subscribers from being notified. In production, catch and log exceptions per subscriber inside the loop.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "The Observer pattern decouples a publisher from zero or more subscribers so new listeners can react to events without modifying the publisher."
 - "Always provide an `unsubscribe` / `remove` method; forgetting to detach short-lived listeners from a long-lived publisher is a classic Java memory leak (the lapsed-listener problem)."

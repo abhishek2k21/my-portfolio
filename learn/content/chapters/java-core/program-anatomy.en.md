@@ -15,7 +15,7 @@ CLI tools and backend services rely on `String[] args` for startup flags and sta
 
 ## Definition
 
-Every runnable Java program begins inside a method named **`main`**, wrapped inside a **`class`** whose name matches the `.java` file.
+Every runnable Java program begins inside a method named **`main`**, wrapped inside a **`class`**. If that class is declared `public` (as ours are), its name must match the `.java` file name exactly; a non-public top-level class has no such rule.
 
 `public static void main(String[] args)` is the standard entry-point signature the JVM looks for at startup, and `System.out.println(...)` is how you write a line of text to the terminal and move the cursor to the next line.
 
@@ -44,7 +44,7 @@ One detail interviewers love asking: swapping the two modifiers to `static publi
 | What it is | Writes text, stays on same line | Writes text, adds newline | Writes formatted string with placeholders |
 | Syntax | `System.out.print("Gate ")` | `System.out.println("Walk in")` | `System.out.printf("Marks: %d%n", 86)` |
 | When to use | Stitching one line from pieces | Logs, slips, standard output | Fixed decimals (`%.2f`) or aligned tables |
-| Common pitfall | Next log sticks to this line | Extra blank line if called twice | Using `%d` for `double` or `\n` instead of `%n` |
+| Common pitfall | Next log sticks to this line | Extra blank line if called twice | Using `%d` for a `double` (also: `\n` works, but `%n` is preferred as the platform line separator) |
 
 Default to `println` for normal output, reach for `print` when you're stitching one line together in pieces, and use `printf` with `%n` (an OS-independent newline) whenever you need clean decimal formatting.
 
@@ -134,7 +134,7 @@ Use `System.out.print("Counter: 4");`, then `System.out.println(" Order: paneer 
 
 ## Summary
 
-- A runnable Java program starts in `main` inside a `class` whose name matches the `.java` file.
+- A runnable Java program starts in `main` inside a `class`; only a `public` top-level class must match the `.java` file name.
 - `public` lets the JVM access `main`, `static` lets it run without an object, and `void` returns nothing.
 - `String[] args` receives command-line arguments and must remain in the `main` signature.
 - `println` appends a newline, `print` stays on the same line, and `printf` formats values using `%d`, `%.2f`, and `%n`.
@@ -174,7 +174,7 @@ What happens if a public class name doesn't match its .java filename?
 `javac` rejects it with a compile error. A `public class` must be saved in a `.java` file with the exact same name, including capitalization.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "The JVM looks for `public static void main(String[] args)` as the standard entry point without creating an object first."
 - "Modifier order on `main` is flexible—`static public void main(String[] args)` compiles and runs the same way."

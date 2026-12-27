@@ -15,7 +15,7 @@ Lekin yahan ek bug lagbhag har Java learner ko hairan karta hai: aap apni class 
 
 ## Definition
 
-**`Set<E>`** ek collection hai jo unique elements store karta hai aur ismein index access (`get(index)`) nahi hota; do objects tab duplicate maane jaate hain jab `equals()` `true` return kare. `HashSet` bina kisi order guarantee ke O(1) average lookup ke liye hash buckets use karta hai, `LinkedHashSet` pehle insertion ka order rakhne ke liye upar se doubly-linked list jodta hai, aur `TreeSet` red-black tree mein elements ko O(log n) mein sorted rakhta hai.
+**`Set<E>`** ek collection hai jo unique elements store karta hai aur ismein index access (`get(index)`) nahi hota. `HashSet` aur `LinkedHashSet` do objects ko tab duplicate maante hain jab `equals()` `true` ho (matching `hashCode()` ke saath), jabki `TreeSet` `compareTo` / `Comparator.compare(...) == 0` se duplicates tay karta hai. `HashSet` bina kisi order guarantee ke O(1) average lookup ke liye hash buckets use karta hai, `LinkedHashSet` pehle insertion ka order rakhne ke liye upar se doubly-linked list jodta hai, aur `TreeSet` red-black tree mein elements ko O(log n) mein sorted rakhta hai.
 
 ## How it works
 
@@ -44,11 +44,11 @@ Isi liye Java ka contract kehta hai: agar `a.equals(b)` `true` hai, to `a.hashCo
 | --- | --- | --- | --- |
 | Kya hai | Hash table | Hash table + linked list | Red-black tree |
 | Order | Fixed nahi | First-insertion order | Sorted order |
-| Null elements | 1 `null` allowed | 1 `null` allowed | `null` mana |
+| Null elements | 1 `null` allowed | 1 `null` allowed | Natural order par mana (`null`-allowing `Comparator` 1 `null` leta hai) |
 | Lookup / Add | O(1) average | O(1) average | O(log n) |
 | Common pitfall | Print order pe bharosa | Bina zaroorat link overhead | Unsortable custom types daalna |
 
-Tez membership checks ke liye default `HashSet` rakho, jab aane ka order bachana ho tab `LinkedHashSet` lo, aur jab elements sorted chahiye ya range queries karni hon tab `TreeSet` use karo (dhyan rahe `TreeSet` ko `Comparable` ya `Comparator` chahiye aur woh `null` reject karta hai).
+Tez membership checks ke liye default `HashSet` rakho, jab aane ka order bachana ho tab `LinkedHashSet` lo, aur jab elements sorted chahiye ya range queries karni hon tab `TreeSet` use karo (dhyan rahe `TreeSet` ko `Comparable` ya `Comparator`—chapter 35 mein detail aayegi—chahiye; natural ordering par woh `null` reject karta hai, par `Comparator.nullsFirst(...)` jaisa `null`-allowing `Comparator` ek `null` accept karta hai).
 
 ## Example
 
@@ -206,7 +206,7 @@ class Good {
 1
 ```
 
-- `Card` `Object` ka default `hashCode()` use karta hai, jisse dono `"L18"` alag buckets mein jaate hain (`size` `2`). `Good` `id` ko hash karta hai, isliye `size` `1` rehta hai.
+- `Card` `Object` ka identity-based default `hashCode()` use karta hai, jisse dono `"L18"` aam taur par alag buckets mein jaate hain (`size` `2`), halanki identity hash codes kabhi-kabhi collide bhi kar sakte hain. `Good` `id` ko hash karta hai, isliye `size` hamesha `1` rehta hai.
 
 ### Khud try karo
 
@@ -221,14 +221,15 @@ Ek `LinkedHashSet` mein `"Aman"`, phir `"Meera"`, aur phir `"Aman"` add hota hai
 - `HashSet` se insertion order mein print ya iterate hone ki ummeed karna; order chahiye ho to `LinkedHashSet` ya `TreeSet` use karein.
 - Custom class par `equals()` override karna par `hashCode()` bhool jaana, jisse equal objects alag buckets mein chale jaate hain aur `HashSet` mein duplicate ban jaate hain.
 - `HashSet` mein daalne ke baad `hashCode()` mein use hone wali field ko mutate karna, jisse object galat bucket mein phans jaata hai aur `contains()` / `remove()` use nahi dhoondh paate.
-- `TreeSet` mein `null` ya bina `Comparable` / `Comparator` wale objects daalna, jo `NullPointerException` ya `ClassCastException` throw karta hai.
+- Natural ordering wale `TreeSet` mein `null` ya bina `Comparable` / `Comparator` (chapter 35) wale objects daalna, jo `NullPointerException` ya `ClassCastException` throw karta hai (ek `null` sirf tab allowed hai jab `null`-allowing `Comparator` pass ho).
+- `TreeSet` ko `equals()` ke hisaab se deduplicate karne wala samajhna; woh `compareTo` / `Comparator.compare(...) == 0` use karta hai (jaise `BigDecimal("1.0")` aur `"1.00"`).
 
 ## Summary
 
 - `Set<E>` unique values store karta hai; duplicate `add` calls `false` return karte hain aur `size()` nahi badhta.
-- `HashSet` bina kisi guaranteed iteration order ke O(1) average lookup deta hai.
-- `LinkedHashSet` unique elements ka pehla insertion order preserve karta hai.
-- `TreeSet` elements ko O(log n) time mein sorted rakhta hai aur `null` reject karta hai.
+- `HashSet` bina kisi guaranteed iteration order ke O(1) average lookup deta hai, aur `LinkedHashSet` pehla insertion order preserve karta hai; dono `hashCode()` + `equals()` se deduplicate karte hain.
+- `TreeSet` elements ko O(log n) time mein sorted rakhta hai aur `compare == 0` se duplicates pakadta hai.
+- Natural ordering par `TreeSet` `null` reject karta hai, par `null`-allowing `Comparator` ek `null` accept karta hai.
 - Equal objects ka `hashCode()` barabar hona chahiye, aur hash-key fields immutable rehni chahiye.
 
 ## Practice
@@ -242,7 +243,7 @@ Ek `LinkedHashSet` mein `"Aman"`, phir `"Meera"`, aur phir `"Aman"` add hota hai
 2. `"L18"` ID wale do `Good` cards vs do `Card` instances (`hashCode` ke bina) `HashSet` mein daale jaate hain. Dono ke sizes kya honge?
 
 :::answer
-`Good` ke liye `1` (dono `equals` aur `hashCode` match karte hain) aur `Card` ke liye `2` (default `hashCode` unhe alag buckets mein daalta hai).
+`1` `Good` ke liye (dono `equals` aur `hashCode` match karte hain) aur `Card` ke liye aam taur par `2` (`Object` ka identity-based `hashCode()` unhe aam taur par alag buckets mein daalta hai, halanki identity hashes collide ho sakte hain).
 :::
 
 ## Interview Q&A
@@ -256,7 +257,7 @@ hashCode ko equals se match karna kyun zaroori hai?
 :::qa
 HashSet, LinkedHashSet, aur TreeSet mein kya farak hai?
 ---
-`HashSet` bina order guarantee ke O(1) average lookup deta hai. `LinkedHashSet` pehle insertion ka order rakhne ke liye doubly-linked list jodta hai. `TreeSet` elements ko O(log n) time mein sorted rakhne ke liye red-black tree use karta hai aur `null` reject karta hai.
+`HashSet` bina order guarantee ke O(1) average lookup deta hai aur `hashCode()` + `equals()` se deduplicate karta hai. `LinkedHashSet` pehle insertion ka order rakhne ke liye doubly-linked list jodta hai. `TreeSet` elements ko O(log n) time mein sorted rakhne ke liye red-black tree use karta hai, `compareTo` / `compare == 0` se duplicates tay karta hai, aur natural ordering par `null` reject karta hai (`null`-allowing `Comparator` ek `null` accept karta hai).
 :::
 
 :::qa

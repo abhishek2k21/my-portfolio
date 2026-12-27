@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Window functions — SQL &amp; Databases" data-title-en="Window functions — SQL &amp; Databases" data-desc-hi="Window har sale rakhta hai aur uske saath running total jodta hai." data-desc-en="A window keeps every sale and adds a running total beside it." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Window functions — SQL &amp; Databases" data-title-en="Window functions — SQL &amp; Databases" data-desc-hi="Window har sale rakhta hai aur uske saath running total jodta hai." data-desc-en="A window keeps every sale and adds a running total beside it." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Window functions — SQL &amp; Databases</title>
   <meta name="description" content="Window har sale rakhta hai aur uske saath running total jodta hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/sql/window-functions/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Window functions — SQL &amp; Databases">
   <meta property="og:description" content="Window har sale rakhta hai aur uske saath running total jodta hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/sql/window-functions/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Window functions — SQL &amp; Databases">
   <meta name="twitter:description" content="Window har sale rakhta hai aur uske saath running total jodta hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Window functions — SQL & Databases","description":"Window har sale rakhta hai aur uske saath running total jodta hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/sql/window-functions/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/" data-chapter-link="sql/dbms-basics"><span class="num">01</span><span class="nav-title"><span class="lang-hi">DBMS ki buniyad</span><span class="lang-en">DBMS Basics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/sql-crud/" data-chapter-link="sql/sql-crud"><span class="num">02</span><span class="nav-title"><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/filtering-sorting/" data-chapter-link="sql/filtering-sorting"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filtering aur sorting</span><span class="lang-en">Filtering and sorting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/aggregation-groupby/" data-chapter-link="sql/aggregation-groupby"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Aggregation aur GROUP BY</span><span class="lang-en">Aggregation and GROUP BY</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/joins/" data-chapter-link="sql/joins"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/subqueries-cte/" data-chapter-link="sql/subqueries-cte"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Subqueries aur CTE</span><span class="lang-en">Subqueries and CTEs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/window-functions/" aria-current="page" data-chapter-link="sql/window-functions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Window functions</span><span class="lang-en">Window functions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/keys-constraints/" data-chapter-link="sql/keys-constraints"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Keys aur constraints</span><span class="lang-en">Keys and constraints</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/indexes/" data-chapter-link="sql/indexes"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/transactions-acid/" data-chapter-link="sql/transactions-acid"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Transactions aur ACID</span><span class="lang-en">Transactions and ACID</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/normalization/" data-chapter-link="sql/normalization"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/views-stored-procedures/" data-chapter-link="sql/views-stored-procedures"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Views aur Procedures</span><span class="lang-en">Views and Procedures</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/query-optimization/" data-chapter-link="sql/query-optimization"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/project-college-office/" data-chapter-link="sql/project-college-office"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: College office</span><span class="lang-en">Project: College office</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-types/" data-chapter-link="sql/oracle-types"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Oracle types</span><span class="lang-en">Oracle types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-sequences/" data-chapter-link="sql/oracle-sequences"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Oracle sequences</span><span class="lang-en">Oracle sequences</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-pagination/" data-chapter-link="sql/oracle-pagination"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Oracle pagination</span><span class="lang-en">Oracle pagination</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/jdbc/" data-chapter-link="sql/jdbc"><span class="num">18</span><span class="nav-title"><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/nosql-mongodb/" data-chapter-link="sql/nosql-mongodb"><span class="num">19</span><span class="nav-title"><span class="lang-hi">NoSQL aur MongoDB</span><span class="lang-en">NoSQL and MongoDB</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/redis/" data-chapter-link="sql/redis"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="sql/window-functions">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Window functions</span><span class="lang-en">Window functions</span></h1>
       <div class="lang-hi">
@@ -110,18 +120,18 @@
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=window">window</a> <a class="tag" href="../../../search/?tag=over">over</a> <a class="tag" href="../../../search/?tag=row-number">row-number</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p><code>GROUP BY</code> Chennai ki dono sales ko ek summary row mein samet deta hai, lekin kai baar aapko har individual sale bhi chahiye hoti hai aur uske bagal mein ek running total bhi. Window function related rows ke ek set par calculation karta hai, bina un rows ko mitaye. Real-world job mein yeh payments ya orders ki list mein dikhta hai jahan har line dikhti rehti hai aur agle column mein running total chalta hai; interviews mein poochha jaata hai ki pehli Chennai line <code>2</code> aur doosri <code>5</code> kyun dikhati hai, aur yeh numbers row numbers kyun nahi hain.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p><strong>Window</strong> un rows ka set hai jinhe function current row ke hisaab se dekh sakta hai, jabki har row final result mein bani rehti hai. <code>OVER</code> us window ko define karta hai: <code>PARTITION BY city</code> rows ko har city ke hisaab se alag partitions mein baant deta hai bina kisi row ko delete kiye, aur <code>OVER</code> ke andar ka <code>ORDER BY</code> har partition ke andar rows ko sort karta hai. Dhyan rahe ki yeh inner <code>ORDER BY</code> sirf window calculation ka order set karta hai—final output ka print order ab bhi <code>SELECT</code> ke end wale <code>ORDER BY</code> se decide hota hai.</p>
 <p><code>SUM(qty) OVER (PARTITION BY city ORDER BY qty)</code> ek running total nikaalta hai kyunki <code>OVER</code> ke andar <code>ORDER BY qty</code> diya gaya hai, jisse default frame partition ki pehli row se current row tak chalta hai. Agar andar <code>ORDER BY</code> na hota, to wahi <code>SUM</code> Chennai ki har row par poora city total (<code>5</code>) dikha deta; is script mein inner <code>ORDER BY</code> hai, isliye Chennai pehle <code>2</code> aur phir <code>5</code> dikhata hai.</p>
 <p><code>ROW_NUMBER()</code> quantities ko jodne ke bajay har partition ke andar <code>1</code> se shuru hone wali ek sequential position likhta hai. Agar do quantities barabar bhi hotin, tab bhi <code>ROW_NUMBER()</code> alag numbers hi deta (<code>RANK()</code> tie hone par same number share karta hai, halanki is data mein koi tie nahi hai). Yaad rakhein ki pehle result ka <code>5</code> ek running sum hai, jabki doosre result ka <code>2</code> ek row position hai—dono bilkul alag cheezein hain.</p>
 <p>MySQL 8, Postgres, aur SQLite teeno <code>OVER</code> support karte hain (purana MySQL 5.7 nahi karta). Kyunki build runner har script ko ek naye SQLite database par chalata hai, doosri script teenon sales ko dubara shuru se insert karti hai aur pehli query ka kuch bhi carry over nahi hota.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Brute force total SQL ke bahar doosre pass mein jodta hai, better step group total nikalta hai aur use join se wapas chipkata hai, aur optimal step ek window hai, kyunki ek SELECT row bhi rakhti hai aur total bhi jodti hai.</p>
 <p>Teen sale rows hain.</p>
-<table><thead><tr><th>city</th><th>qty</th></tr></thead><tbody><tr><td>Chennai</td><td>2</td></tr><tr><td>Chennai</td><td>3</td></tr><tr><td>Bengaluru</td><td>1</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">city</th><th scope="col">qty</th></tr></thead><tbody><tr><th scope="row">Chennai</th><td>2</td></tr><tr><th scope="row">Chennai</th><td>3</td></tr><tr><th scope="row">Bengaluru</th><td>1</td></tr></tbody></table></div>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE sale (city TEXT NOT NULL, qty INTEGER NOT NULL);
 INSERT INTO sale VALUES ('Chennai', 2), ('Chennai', 3), ('Bengaluru', 1);
 SELECT city, qty, SUM(qty) OVER (PARTITION BY city ORDER BY qty) AS running
@@ -133,7 +143,7 @@ Chennai|2|2
 Chennai|3|5</code></pre></figure>
 <p>Input order Chennai 2, Chennai 3, Bengaluru 1 hai. Result order ORDER BY city, qty hai, isliye Bengaluru pehle aata hai. Bengaluru ke partition mein ek row hai. qty 1 hai aur running sum 1 hai. Chennai ka partition qty se sorted hai, isliye 2, 3 se pehle aata hai. Pehli Chennai row sirf 2 dekhti hai, isliye running 2 hai. Doosri 2 aur 3 dekhti hai, isliye running 5 hai. Teen input rows, teen output rows. GROUP BY do rows print karta. Window ne unhe collapse nahi kiya.</p>
 <p>OVER ke andar ORDER BY qty running sum banata hai. Partition badalte hi sum reset hoti hai. Bengaluru akela 1 hai. Chennai 2 hai, phir 2+3=5.</p>
-<table><thead><tr><th>city</th><th>qty</th></tr></thead><tbody><tr><td>Chennai</td><td>2</td></tr><tr><td>Chennai</td><td>3</td></tr><tr><td>Bengaluru</td><td>1</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">city</th><th scope="col">qty</th></tr></thead><tbody><tr><th scope="row">Chennai</th><td>2</td></tr><tr><th scope="row">Chennai</th><td>3</td></tr><tr><th scope="row">Bengaluru</th><td>1</td></tr></tbody></table></div>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE sale (city TEXT NOT NULL, qty INTEGER NOT NULL);
 INSERT INTO sale VALUES ('Chennai', 2), ('Chennai', 3), ('Bengaluru', 1);
 SELECT city, qty, ROW_NUMBER() OVER (PARTITION BY city ORDER BY qty) AS rn
@@ -145,14 +155,14 @@ Chennai|2|1
 Chennai|3|2</code></pre></figure>
 <p>ROW_NUMBER jod nahi karta. Woh 1 likhta hai, phir 2. Chennai ki doosri row number 2 hai, running 5 nahi.</p>
 <p>Doosri script table phir se banati hai, kyunki har script ka naya database hota hai. Pehli query ka 5 yahan nahi aata. rn naya column hai. Bengaluru number 1 hai kyunki uska partition alag hai. Chennai ki pehli line number 1 hai. Chennai ki doosri line number 2 hai. Partition number ko bhi reset karta hai, jaise running sum reset hoti hai. Postgres yeh number 1 se shuru karta hai. MySQL 8 bhi. SQLite bhi. MySQL 5.7 ROW_NUMBER ko nahi jaanta. Result ka ORDER BY city, qty Bengaluru ko upar lata hai. Window ka ORDER BY qty partition ke andar sort karta hai. Woh do ORDER BY alag kaam hain. Agar do qty barabar hoti, to ROW_NUMBER phir bhi alag numbers deta. Is lesson mein qty barabar nahi hai, isliye order seedha hai: Chennai mein 2 phir 3, running 2 phir 5, numbers 1 phir 2. In teen numbers ko ek column mat samjho.</p>
-<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
 <p>Insert ka order Chennai 2, Chennai 3, Bengaluru 1 hai. Output ORDER BY city, qty Bengaluru ko pehle print karta hai. Uske partition mein ek row hai, isliye running 1 hai aur row number 1 hai. Chennai mein chhoti qty 2 pehle aati hai. Running 2 hai. Row number 1 hai. Badi qty 3 uske baad aati hai. Running 2+3 hai, matlab 5. Row number 2 hai. HAVING nahi hai aur WHERE nahi hai. Teen rows teen lines rehti hain. Cells ke beech pipe hai. Pehla header city|qty|running hai. Doosra header city|qty|rn hai. 5 sum hai. Number column ka 2 position hai. Unhe ek column mein mat jodo. SQLite yeh pipe tables print karta hai. Postgres aur MySQL 8 yahi shape chalate hain. MySQL 5.7 OVER pe ruk jaata hai. Qty badlo to purana 5 galat ho jaata hai. Quantities phir se jodo.</p>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>GROUP BY ki shape expect karna. Window teen lines rakhta hai. Collapse do rakhta.</li><li>5 ko row number padhna. 5, 2 plus 3 hai. Usi sale ka row number doosri query mein 2 hai.</li><li>Do ORDER BY clauses ko milana. OVER ke andar wala partition sort karta hai. End wala print sort karta hai.</li><li>Pehli script ka 5 doosri script mein le jaana. Doosri script naye database pe rows phir se insert karti hai.</li><li>Ise MySQL 5.7 pe chalana. OVER MySQL 8 mein aata hai. Postgres aur SQLite ke paas pehle se hai.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Row rakho.</strong> Window value jodta hai aur sale ko nahi mitata. Teen rows teen lines rehti hain.</li><li><strong>Running sum.</strong> Chennai 2 dikhata hai, phir 5. Bengaluru 1 dikhata hai. Sum city ke saath reset hoti hai.</li><li><strong>Frame.</strong> OVER ke andar ORDER BY sum ko current row tak badhata hai. Bina uske dono Chennai lines 5 dikhati.</li><li><strong>Row number.</strong> ROW_NUMBER har city mein 1 se shuru hota hai. Chennai ki doosri line 2 hai, jo sum 5 nahi hai.</li><li><strong>Engines.</strong> Postgres, MySQL 8, aur SQLite OVER samajhte hain. MySQL 5.7 nahi samajhta. Build SQLite chalata hai.</li></ul>
 <p>Agle chapter woh key hai jo ek row ko pehchanti hai, aur woh key jo doosri table ki row ki taraf point karti hai.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Pehli Chennai line running 2 kyun dikhati hai, 5 kyun nahi?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>OVER ke andar ORDER BY qty Chennai ko 2 phir 3 sort karta hai. Frame current row tak ki rows leta hai. Pehli row sirf 2 dekhti hai, isliye running 2 hai. Agli row 2 aur 3 dekhti hai, isliye running 5 hai.</p></div></details>
 <ol start="2"><li>Wahi teen rows pe ROW_NUMBER kya print karta hai?</li></ol>
@@ -161,14 +171,14 @@ Chennai|3|2</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Window group ko collapse nahi karta. PARTITION BY city sirf yeh decide karta hai ki function kaun si rows dekhe. GROUP BY ek Chennai row print karta. Yeh SELECT dono Chennai sales aur Bengaluru sale print karta hai.</p></div></details>
 <ol start="4"><li>Doosre output mein 5 kyun nahi hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Doosri script naye database pe chalti hai aur teen rows phir se insert karti hai. Woh ROW_NUMBER select karti hai, SUM nahi. 5 pehli query ke running column ka tha aur is result mein nahi hai.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Window GROUP BY se alag kaise hai?</summary><div class="qa__a prose"><p>GROUP BY har city ko ek row mein jod deta hai. Window har sale rakhta hai aur uske saath calculation jodta hai. Is input pe GROUP BY city do rows lautaata. Dono window queries teen rows lauti hain: Bengaluru 1, Chennai 2, aur Chennai 3.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Running total 2 phir 5 kyun hai?</summary><div class="qa__a prose"><p>PARTITION BY city Chennai ko alag karta hai. OVER ke andar ORDER BY qty 2 ko 3 se pehle rakhta hai. Default frame partition ki shuruat se current row tak jodta hai. Pehli Chennai row 2 pe sum hoti hai. Doosri 2 aur 3 jodti hai, matlab 5. Bengaluru alag partition hai, isliye uski running value 1 hai, Chennai ke sum ka hissa nahi.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>OVER ke andar ORDER BY na ho to Chennai ki lines kya dikhayengi?</summary><div class="qa__a prose"><p>SUM(qty) OVER (PARTITION BY city) ke andar order nahi hai, isliye har Chennai row poora city total dekhti hai. Dono Chennai lines 5 dikhati. Script mein ORDER BY qty hai, isliye aap badhta hua 2 phir 5 dekhte ho. Print wala ORDER BY alag clause hai aur woh frame nahi banata.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>5 aur row number 2 mein kya farak hai?</summary><div class="qa__a prose"><p>5 quantities 2 aur 3 ka SUM hai. Woh pehli query ke running column mein aata hai. Doosri query ka 2 Chennai ki doosri row ka ROW_NUMBER hai. Woh position hai, jo har city mein 1 se shuru hoti hai. Usi sale ka sum 5 ho sakta hai aur position 2. Woh alag sawal hain.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Windows pe MySQL aur Postgres kahan alag hain?</summary><div class="qa__a prose"><p>Postgres aur MySQL 8 dono OVER maante hain, aur SQLite bhi. MySQL 5.7 ke paas window functions nahi hain, isliye yeh script wahan fail hoti hai. Plan ke shabd yahan topic nahi hain. Result ki shape, teen rows running sum ya row number ke saath, wahi hai jo MySQL 8 aur Postgres share karte hain. Fence SQLite ki print hai.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Tie pe kya hota hai?</summary><div class="qa__a prose"><p>Is lesson ki quantities alag hain, isliye Chennai ke andar order seedha 2 phir 3 hai. Agar do rows ki qty same hoti, to ROW_NUMBER unhe phir bhi alag numbers deta. RANK unhe same number deta. Default RANGE frame wala running SUM un peers ko bhi jodta jin ki ORDER BY value same ho. Yeh case in fences mein nahi hai.</p></div></details>
-<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh padho. Yeh har engine ke window functions ke official pages hain.</p>
 <ol><li><a href="https://www.postgresql.org/docs/current/tutorial-window.html" rel="noopener noreferrer" target="_blank">PostgreSQL window tutorial</a></li><li><a href="https://www.postgresql.org/docs/current/functions-window.html" rel="noopener noreferrer" target="_blank">PostgreSQL window functions</a></li><li><a href="https://www.postgresql.org/docs/current/sql-select.html" rel="noopener noreferrer" target="_blank">PostgreSQL SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/window-functions.html" rel="noopener noreferrer" target="_blank">MySQL window functions</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/window-function-descriptions.html" rel="noopener noreferrer" target="_blank">MySQL window function descriptions</a></li><li><a href="https://www.sqlite.org/windowfunctions.html" rel="noopener noreferrer" target="_blank">SQLite window functions</a></li><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener noreferrer" target="_blank">SQLite SELECT</a></li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
@@ -182,17 +192,17 @@ Chennai|3|2</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=window">window</a> <a class="tag" href="../../../search/?tag=over">over</a> <a class="tag" href="../../../search/?tag=row-number">row-number</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p><code>GROUP BY</code> collapses Chennai's two sales into a single summary row, which is great until you still need each individual sale along with a running total beside it. A window function computes a value across a set of related rows without collapsing them away. In a real-world job, you see this on payment or order ledgers where every line item remains visible and a running balance sits in the next column; in interviews, you will be asked why the first Chennai row shows <code>2</code> and the second shows <code>5</code>, and why those numbers are not row numbers.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>A <strong>window</strong> is the set of rows a function can see relative to the current row, while keeping every row in the final result. <code>OVER</code> defines that window: <code>PARTITION BY city</code> splits the rows into one partition per city without deleting any rows, and <code>ORDER BY</code> inside <code>OVER</code> sorts the rows within each partition. Keep in mind that this inner <code>ORDER BY</code> only controls how the window calculates—the final output order is still controlled by the <code>ORDER BY</code> at the end of the <code>SELECT</code>.</p>
 <p><code>SUM(qty) OVER (PARTITION BY city ORDER BY qty)</code> computes a running total because <code>ORDER BY qty</code> is present inside <code>OVER</code>, which sets the default frame from the first row of the partition through the current row. Without that inner <code>ORDER BY</code>, the same <code>SUM</code> would return the full city total (<code>5</code>) on every Chennai row; with it, Chennai prints <code>2</code> and then <code>5</code>.</p>
 <p><code>ROW_NUMBER()</code> assigns a sequential position starting at <code>1</code> inside each partition rather than summing quantities. Even if two quantities were tied, <code>ROW_NUMBER()</code> would still assign distinct numbers (<code>RANK()</code> is what shares a number on a tie, though this dataset has no ties). Notice that <code>5</code> in the first query is a running sum, while <code>2</code> in the second query is a row position—they answer completely different questions.</p>
 <p>MySQL 8, Postgres, and SQLite all support <code>OVER</code> (older MySQL 5.7 does not). Since the build runner executes each script on a fresh SQLite database, the second script re-inserts the three sales from scratch and does not carry over anything from the first query.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>Brute force adds the total in a second pass outside SQL, the better step computes the group total and joins it back, and the optimal step is one window, because one SELECT keeps the row and adds the total.</p>
 <p>Three sale rows.</p>
-<table><thead><tr><th>city</th><th>qty</th></tr></thead><tbody><tr><td>Chennai</td><td>2</td></tr><tr><td>Chennai</td><td>3</td></tr><tr><td>Bengaluru</td><td>1</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">city</th><th scope="col">qty</th></tr></thead><tbody><tr><th scope="row">Chennai</th><td>2</td></tr><tr><th scope="row">Chennai</th><td>3</td></tr><tr><th scope="row">Bengaluru</th><td>1</td></tr></tbody></table></div>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE sale (city TEXT NOT NULL, qty INTEGER NOT NULL);
 INSERT INTO sale VALUES ('Chennai', 2), ('Chennai', 3), ('Bengaluru', 1);
 SELECT city, qty, SUM(qty) OVER (PARTITION BY city ORDER BY qty) AS running
@@ -204,7 +214,7 @@ Chennai|2|2
 Chennai|3|5</code></pre></figure>
 <p>The input order is Chennai 2, Chennai 3, Bengaluru 1. The result order is ORDER BY city, qty, so Bengaluru comes first. Bengaluru's partition has one row. qty is 1 and the running sum is 1. Chennai's partition is sorted by qty, so 2 comes before 3. The first Chennai row sees only 2, so running is 2. The second sees 2 and 3, so running is 5. Three input rows, three output rows. GROUP BY would have printed two rows. The window did not collapse them.</p>
 <p>ORDER BY qty inside the window builds the running sum. The sum resets when the partition changes. Bengaluru is alone at 1. Chennai is 2, then 2+3=5.</p>
-<table><thead><tr><th>city</th><th>qty</th></tr></thead><tbody><tr><td>Chennai</td><td>2</td></tr><tr><td>Chennai</td><td>3</td></tr><tr><td>Bengaluru</td><td>1</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">city</th><th scope="col">qty</th></tr></thead><tbody><tr><th scope="row">Chennai</th><td>2</td></tr><tr><th scope="row">Chennai</th><td>3</td></tr><tr><th scope="row">Bengaluru</th><td>1</td></tr></tbody></table></div>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE sale (city TEXT NOT NULL, qty INTEGER NOT NULL);
 INSERT INTO sale VALUES ('Chennai', 2), ('Chennai', 3), ('Bengaluru', 1);
 SELECT city, qty, ROW_NUMBER() OVER (PARTITION BY city ORDER BY qty) AS rn
@@ -216,14 +226,14 @@ Chennai|2|1
 Chennai|3|2</code></pre></figure>
 <p>ROW_NUMBER does not add. It writes 1, then 2. Chennai's second row is number 2, not the running 5.</p>
 <p>The second script creates the table again, because each script has a new database. The first query's 5 does not appear here. rn is a new column. Bengaluru is number 1 because its partition is separate. Chennai's first line is number 1. Chennai's second line is number 2. The partition resets the number the same way it reset the running sum. Postgres starts this number at 1. MySQL 8 does too. SQLite does too. MySQL 5.7 does not know ROW_NUMBER. The result ORDER BY city, qty puts Bengaluru on top. The window ORDER BY qty sorts inside the partition. Those two ORDER BY clauses do different jobs. If two qty values were equal, ROW_NUMBER would still assign different numbers. This lesson has no equal qty, so the order is direct: 2 then 3 in Chennai, running 2 then 5, numbers 1 then 2. Do not treat those three figures as one column.</p>
-<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
 <p>Inserted order is Chennai 2, Chennai 3, Bengaluru 1. The output ORDER BY city, qty prints Bengaluru first. Its partition has one row, so running is 1 and the row number is 1. In Chennai the smaller qty 2 comes first. Running is 2. The row number is 1. The larger qty 3 comes next. Running is 2+3, which is 5. The row number is 2. There is no HAVING and no WHERE. Three rows stay three lines. A pipe sits between cells. The first header is city|qty|running. The second header is city|qty|rn. 5 is a sum. 2 on the number column is a position. Do not merge them into one column. SQLite prints these pipe tables. Postgres and MySQL 8 run the same shape. MySQL 5.7 stops on OVER. Change a qty and the old 5 is stale. Add the quantities again.</p>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Expecting GROUP BY shape. The window keeps three lines. The collapse would keep two.</li><li>Reading 5 as a row number. 5 is 2 plus 3. The row number of that same sale is 2, in the other query.</li><li>Mixing the two ORDER BY clauses. The one inside OVER sorts the partition. The one at the end sorts the print.</li><li>Carrying the first script's 5 into the second script. The second script inserts the rows again on a new database.</li><li>Running this on MySQL 5.7. OVER arrives in MySQL 8. Postgres and SQLite already have it.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Keep the row.</strong> A window adds a value and does not erase the sale. Three rows stay three lines.</li><li><strong>Running sum.</strong> Chennai shows 2, then 5. Bengaluru shows 1. The sum resets with the city.</li><li><strong>Frame.</strong> ORDER BY inside OVER makes the sum grow through the current row. Without it, both Chennai lines would show 5.</li><li><strong>Row number.</strong> ROW_NUMBER restarts at 1 per city. Chennai's second line is 2, which is not the sum 5.</li><li><strong>Engines.</strong> Postgres, MySQL 8, and SQLite understand OVER. MySQL 5.7 does not. The build runs SQLite.</li></ul>
 <p>The next chapter is the key that identifies one row, and the key that points at a row in another table.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why does the first Chennai line show running 2, not 5?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>ORDER BY qty inside OVER sorts Chennai as 2 then 3. The frame includes rows up to the current one. The first row sees only 2, so running is 2. The next row sees 2 and 3, so running is 5.</p></div></details>
 <ol start="2"><li>What does ROW_NUMBER print for the same three rows?</li></ol>
@@ -232,14 +242,14 @@ Chennai|3|2</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A window does not collapse the group. PARTITION BY city only decides which rows the function sees. GROUP BY would print one Chennai row. This SELECT prints both Chennai sales and the Bengaluru sale.</p></div></details>
 <ol start="4"><li>Why is the 5 missing from the second output?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The second script runs on a new database and inserts the three rows again. It selects ROW_NUMBER, not SUM. The 5 belonged to the first query's running column and is not in this result.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>How is a window different from GROUP BY?</summary><div class="qa__a prose"><p>GROUP BY collapses each city to one row. A window keeps every sale and adds a calculation beside it. On this input, GROUP BY city would return two rows. Both window queries return three rows: Bengaluru 1, Chennai 2, and Chennai 3.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why is the running total 2 and then 5?</summary><div class="qa__a prose"><p>PARTITION BY city isolates Chennai. ORDER BY qty inside OVER puts 2 before 3. The default frame sums from the start of the partition through the current row. The first Chennai row sums to 2. The second sums 2 and 3, which is 5. Bengaluru is a different partition, so its running value is 1, not part of the Chennai sum.</p></div></details>
 <details class="note qa" id="en-q3"><summary>What would the Chennai lines show without ORDER BY inside OVER?</summary><div class="qa__a prose"><p>SUM(qty) OVER (PARTITION BY city) has no inner order, so each Chennai row sees the whole city total. Both Chennai lines would show 5. The script includes ORDER BY qty, which is why you see the growing 2 and then 5. The print ORDER BY is a separate clause and does not create that frame.</p></div></details>
 <details class="note qa" id="en-q4"><summary>What is the difference between the 5 and the row number 2?</summary><div class="qa__a prose"><p>5 is SUM of the quantities 2 and 3. It appears in the running column of the first query. 2 in the second query is ROW_NUMBER of Chennai's second row. It is a position, starting at 1 in each city. The same sale can have a sum of 5 and a position of 2. They answer different questions.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Where do MySQL and Postgres disagree on windows?</summary><div class="qa__a prose"><p>Postgres and MySQL 8 both accept OVER, and SQLite does too. MySQL 5.7 has no window functions, so this script fails there. The words of the plan are not the topic here. The shape of the result, three rows with a running sum or a row number, is what MySQL 8 and Postgres share. The fence is the SQLite print.</p></div></details>
 <details class="note qa" id="en-q6"><summary>What happens on a tie?</summary><div class="qa__a prose"><p>This lesson has distinct quantities, so the order inside Chennai is simply 2 then 3. If two rows shared a qty, ROW_NUMBER would still give them different numbers. RANK would give them the same number. The running SUM with the default RANGE frame would also include peers that share the ORDER BY value. You do not see that case in these fences.</p></div></details>
-<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Read these next. They are the official pages for window functions on each engine.</p>
 <ol><li><a href="https://www.postgresql.org/docs/current/tutorial-window.html" rel="noopener noreferrer" target="_blank">PostgreSQL window tutorial</a></li><li><a href="https://www.postgresql.org/docs/current/functions-window.html" rel="noopener noreferrer" target="_blank">PostgreSQL window functions</a></li><li><a href="https://www.postgresql.org/docs/current/sql-select.html" rel="noopener noreferrer" target="_blank">PostgreSQL SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/window-functions.html" rel="noopener noreferrer" target="_blank">MySQL window functions</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/window-function-descriptions.html" rel="noopener noreferrer" target="_blank">MySQL window function descriptions</a></li><li><a href="https://www.sqlite.org/windowfunctions.html" rel="noopener noreferrer" target="_blank">SQLite window functions</a></li><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener noreferrer" target="_blank">SQLite SELECT</a></li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
@@ -269,6 +279,6 @@ Chennai|3|2</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

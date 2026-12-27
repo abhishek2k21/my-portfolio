@@ -190,7 +190,7 @@ What happens if one strategy class accumulates multiple if branches?
 It defeats the pattern and brings back the monolithic `if-else` problem. Each rule should live in its own class implementing the strategy interface.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "The Strategy pattern extracts interchangeable algorithms behind one interface so callers swap behavior via composition instead of sprawling `if/else` chains."
 - "Because a single-method Strategy interface is a functional interface, callers can pass stateless strategies concisely as lambdas."

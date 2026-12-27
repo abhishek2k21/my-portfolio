@@ -110,16 +110,16 @@ interface Add {
 
 - Forcing `::` when you actually need extra logic like a null check or `+ 1`; a plain lambda is cleaner than inventing a throwaway wrapper method.
 - Expecting `String::length` (returns `int`) to fail when passed to `Consumer<String>` (`void`)—it actually **compiles**, and Java simply discards the returned `int` value.
-- Assuming `forEach(System.out::println)` sorts elements; it simply walks the collection in its own iteration order (`ArrayList` keeps insertion order, while `HashSet` does not).
+- Assuming `forEach(System.out::println)` sorts elements or guarantees order everywhere; `Collection.forEach` walks the collection's own iteration order (`ArrayList` keeps insertion order, `HashSet` does not), whereas `Stream.forEach` has no encounter-order guarantee (use `forEachOrdered` on streams when order matters).
 - Thinking `::` uses runtime reflection; the compiler resolves and type-checks method references at compile time just like lambdas.
 
 ## Summary
 
 - A method reference (`::`) is shorthand for a lambda that only invokes one existing method.
 - Four forms exist: static (`Integer::sum`), bound instance (`System.out::println`), unbound instance (`String::length`), and constructor (`Card::new`).
-- The compiler checks method existence and signature match at compile time.
+- The compiler checks method existence and compatible signature at compile time (including discarding a return value when targeting a `void` method like `Consumer<String>`).
 - Fall back to a lambda whenever you need null checks, transformations, or multiple statements.
-- `forEach(System.out::println)` preserves the iteration order of the underlying collection.
+- `Collection.forEach` follows the collection's iteration order (`ArrayList` keeps insertion order), while `Stream.forEach` does not guarantee encounter order (use `forEachOrdered` if order matters).
 
 ## Practice
 
@@ -161,7 +161,7 @@ Does a method reference use runtime reflection?
 No. The compiler resolves and type-checks the target method at compile time, generating the same functional interface implementation as a lambda.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Java has four method-reference forms: static (`Integer::sum`), bound instance (`prefix::concat`), unbound instance (`String::length`), and constructor (`ArrayList::new`)."
 - "Use a method reference only when a lambda simply forwards its parameters unchanged to one existing method."

@@ -15,13 +15,13 @@ Aur yahan do cheezein aksar logon ko confuse karti hain: modifier na likhne par 
 
 ## Definition
 
-**Package** Java mein ek folder-backed namespace hai—file ke top par `package campus.library;` likhne se classes `campus/library/` directory ke andar jaati hain aur unka poora naam `campus.library.FolderName` banta hai. **Access modifiers** (`public`, `protected`, bina modifier ke package-private, aur `private`) woh rules hain jo decide karte hain ki kaun si class ya package kisi class, field, ya method ko dekh aur call kar sakti hai.
+**Package** Java mein ek folder-backed namespace hai—file ke top par `package campus.library;` likhne se classes ka poora naam `campus.library.FolderName` banta hai, aur unki compiled `.class` files ko classpath root ke neeche matching `campus/library/` folder mein hona chahiye. **Access modifiers** (`public`, `protected`, bina modifier ke package-private, aur `private`) woh rules hain jo decide karte hain ki kaun si class ya package kisi class, field, ya method ko dekh aur call kar sakti hai.
 
 ## How it works
 
 ### Package names folder paths se kyun match hote hain
 
-Jab compiler `package campus.library;` padhta hai, to woh expect karta hai ki woh `.java` file disk par `campus/library/` folder ke andar ho. Kyun? Kyunki JVM isi path se classes dhoondhti hai, aur do alag teams bina clash ke apni-apni `Book` class (`campus.library.Book` aur `campus.store.Book`) rakh sakti hain.
+Jab JVM ko `campus.library.Book` chahiye hoti hai, to woh har classpath root ke neeche `campus/library/Book.class` dhoondhti hai. Isliye compiled `.class` file package se match karte folder mein honi chahiye; `javac -d out` yeh package folders khud bana deta hai. `.java` source ko bhi matching `campus/library/` folder mein rakhna ek strong convention hai (build tools yahi expect karte hain), par single file ke liye compiler ise zaroori nahi maanta. Packages ki wajah se do alag teams bina clash ke apni-apni `Book` class (`campus.library.Book` aur `campus.store.Book`) rakh sakti hain.
 
 Ek file mein zyada se zyada ek `public` class ho sakti hai, aur uska naam file ke naam se match hona chahiye (`public class FolderName` ke liye `FolderName.java`). Usi file ki baaki non-public helper classes sirf usi package mein dikhti hain. Bina `package` line wali files unnamed package mein jaati hain—chhote tests ke liye theek, par real projects ke liye nahi.
 
@@ -31,15 +31,32 @@ Java ke chaar access levels ko chaar gheron ki tarah samjho, sabse khule se sabs
 
 | | `public` | `protected` | Koi modifier nahi (package-private) | `private` |
 | --- | --- | --- | --- | --- |
-| Same class | Haan | Haan | Haan | Haan |
+| Same top-level class (nested classes samet) | Haan | Haan | Haan | Haan |
 | Same package | Haan | Haan | Haan | Nahi |
-| Subclass (doosra package) | Haan | Haan | Nahi | Nahi |
+| Subclass (doosra package) | Haan | Haan (sirf `this`/`super` ya apne subclass-type reference se) | Nahi | Nahi |
 | Doosra package (non-subclass) | Haan | Nahi | Nahi | Nahi |
 | Common pitfall | Mutable fields ko `public` rakhna | Sochna ki `protected` same-package ko rokta hai | Field par `default` likhna | Subclasses se `private` field padhne ki ummeed |
 
-Ab dekho do baatein jahan 90% log galti karte hain:
+Ab dekho teen baatein jahan 90% log galti karte hain:
 - Pehli, `protected` package-private se **zyada khula** hai, kam nahi. Same package ki har class `protected` member ko padh sakti hai—chahe woh subclass na ho—aur doosre packages ki subclasses bhi inheritance se use kar sakti hain.
-- Doosri, member ki visibility class ki visibility se upar nahi jaati. Agar `Book` par `public` nahi hai, to doosra package `Book` ka naam bhi nahi le sakta, chahe `title()` method `public` hi kyun na ho.
+- Doosri, package ke bahar subclass inherited `protected` member ko sirf `this`, `super`, ya apne (subclass) type ke reference se use kar sakti hai—parent-type reference se nahi:
+
+```java
+// File: campus/desk/Clerk.java (doosra package)
+// maan lo campus.Wallet public class hai jismein protected int marks hai
+package campus.desk;
+
+public class Clerk extends campus.Wallet {
+    int check(Clerk other, campus.Wallet any) {
+        int a = this.marks;   // OK: apna object
+        int b = other.marks;  // OK: Clerk type ka reference
+        // int c = any.marks; // compile error: parent-type reference
+        return a + b;
+    }
+}
+```
+
+- Teesri, member ki visibility class ki visibility se upar nahi jaati. Agar `Book` par `public` nahi hai, to doosra package `Book` ka naam bhi nahi le sakta, chahe `title()` method `public` hi kyun na ho.
 
 Real code mein fields ko `private` rakho, bahar dene wali APIs ko `public` class par `public` banao, same-package helpers ko package-private chhodo, aur `protected` ko rare subclass hooks ke liye bacha kar rakho.
 
@@ -167,17 +184,17 @@ Compile nahi hoga kyunki package-private (`balance`) sirf `campus` mein visible 
 
 ## Common mistakes
 
-- File ke top par `package campus;` likhna par file ko `campus/` folder ke bahar rakhna, jisse compile ya class-load error aata hai.
+- `package campus;` wali class ki compiled file ko classpath root ke neeche `campus/` folder ke bahar rakhna, jisse `java campus.AccessDesk` class dhoondh nahi paata—`javac -d out` se compile karo taaki package folders apne aap ban jaayein.
 - Package-private dikhane ke liye field ya method par `default` keyword likhna; Java mein `default` sirf interfaces aur `switch` ke liye hota hai, package-private ke liye kuch nahi likhte.
 - Yeh maan lena ki `protected` ka matlab "sirf subclasses" hai—jabki same package ki har class bhi use access kar sakti hai.
 - Non-`public` class ke andar `public` method banana aur sochna ki doosre packages use call kar payenge.
 
 ## Summary
 
-- `package a.b;` `a/b/` directory se map hota hai aur usmein har class ko namespace deta hai.
-- `private` access ko sirf declaring class tak limit karta hai—subclasses bhi seedhe nahi padh saktin.
+- `package a.b;` har class ko namespace deta hai, aur uski compiled classes classpath root ke neeche `a/b/` mein rehti hain.
+- `private` access ko top-level class ki body tak limit karta hai, uski nested classes samet—subclasses ise seedhe nahi padh saktin.
 - Modifier chhodne se class ya member package-private banta hai (sirf same package mein visible).
-- `protected` same package aur kisi bhi package ki subclasses ko access deta hai.
+- `protected` same package aur doosre packages ki subclasses ko access deta hai (`this`/`super` ya unke apne subclass-type reference ke through).
 - `public` har jagah access deta hai, basharte enclosing class bhi `public` ho.
 
 ## Practice
@@ -199,13 +216,13 @@ Compile nahi hoga kyunki package-private (`balance`) sirf `campus` mein visible 
 :::qa
 Java mein widest se strictest tak chaar access modifiers kaun se hain?
 ---
-`public` (koi bhi package), `protected` (same package + kisi bhi package mein subclasses), no modifier / package-private (sirf same package), aur `private` (sirf declaring class).
+`public` (koi bhi package), `protected` (same package + kisi bhi package mein subclasses), no modifier / package-private (sirf same package), aur `private` (sirf top-level class ki body ke andar, nested classes samet).
 :::
 
 :::qa
 Kya `protected` ka matlab "sirf subclasses" hota hai?
 ---
-Nahi. `protected` same package ki **saari** classes ko aur doosre packages ki subclasses ko access deta hai. Sirf doosre packages ki non-subclasses ko roka jaata hai.
+Nahi. `protected` same package ki **saari** classes ko aur doosre packages ki subclasses ko access deta hai. Sirf doosre packages ki non-subclasses ko roka jaata hai. Ek catch: doosre package ki subclass inherited member ko sirf `this`, `super`, ya apne subclass-type reference se use kar sakti hai, parent-type reference se nahi.
 :::
 
 :::qa

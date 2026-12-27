@@ -2,7 +2,7 @@
 title: JDK, JRE, aur JVM
 slug: jdk-jre-jvm
 section: java-core
-description: javac .java source ko portable bytecode mein compile karta hai, aur JVM us bytecode ko JRE/JDK ke andar chalati hai.
+description: javac .java source ko portable bytecode mein compile karta hai, aur JVM us bytecode ko ek Java runtime (JDK ya runtime image) ke andar chalati hai.
 tags: [jdk, jre, jvm, bytecode]
 template: concept
 ---
@@ -17,7 +17,7 @@ Yahi ek baat samajh aate hi production setup clear ho jaata hai: CI/CD pipelines
 
 Java aapke code ko do stages mein chalati hai: pehle **`javac`** aapke `.java` source text ko **bytecode** (`.class`) mein compile karta hai, jo ek portable intermediate format hai; phir **JVM (Java Virtual Machine)** us `.class` bytecode ko padh kar aapke OS pe `main` execute karti hai.
 
-Is engine ke aas-paas do packages hain: **JRE** mein JVM aur standard libraries hoti hain programs *run* karne ke liye, jabki **JDK** mein iske saath `javac` aur debuggers jaise tools hote hain taaki aap code *build* kar sako.
+Is engine ke aas-paas do layers hain: **JRE** (runtime layer) mein JVM aur standard libraries hoti hain programs *run* karne ke liye (Java 11 se Oracle ise alag download nahi deta, ye `jlink` ya vendor runtime image ke roop mein milta hai), jabki **JDK** mein iske saath `javac` aur debuggers jaise tools hote hain taaki aap code *build* kar sako.
 
 ## How it works
 
@@ -28,8 +28,8 @@ Ek second ruko—Java ko beech mein yeh bytecode rakhne ki zaroorat hi kya hai? 
 Step by step trace karte hain. Aapka CPU sirf native machine instructions samajhta hai, aur Windows, macOS, aur Linux teeno ka binary format alag hota hai. Agar `javac` seedha native machine code banati, to aapko har OS ke liye alag build nikalni padti. Iske bajaye `javac` syntax aur types check karke `.class` file mein **bytecode** likhti hai. Yeh `.class` file platform-independent hoti hai—Mac laptop pe compile karo aur wahi file Linux server pe chala do, bas har machine pe apna compatible **JVM** hona chahiye.
 
 :::diagram
-title: From source to a running main
-caption: javac writes HelloCampus.class from the source file. The java command asks the JVM to start main. The processor never reads the .java text.
+title: Source se chalte hue main tak
+caption: javac source file se Hello.class banata hai. java command JVM ko main start karne ko bolti hai. Processor kabhi .java text nahi padhta.
 lane: Hello.java | javac | Hello.class bytecode | JVM interpreter and JIT | OS and CPU
 :::
 
@@ -159,7 +159,7 @@ Folder mein `RunNote.class` zaroor hogi kyunki JVM compiled bytecode chalati hai
 :::qa
 JDK, JRE, aur JVM mein kya farak hai?
 ---
-**JVM** bytecode execute karta hai. **JRE** mein JVM aur standard libraries hoti hain compiled programs chalane ke liye. **JDK** mein runtime ke saath `javac` jaise tools hote hain code compile aur debug karne ke liye.
+**JVM** bytecode execute karta hai. **JRE** mein JVM aur standard libraries hoti hain compiled programs chalane ke liye (Java 11 se ye standalone Oracle download nahi hai; teams `jlink` ya vendor runtime image use karti hain). **JDK** mein runtime ke saath `javac` jaise tools hote hain code compile aur debug karne ke liye.
 :::
 
 :::qa
@@ -182,6 +182,6 @@ Nahi. `javac` compilation ke dauran syntax ya type error ki wajah se ruka, isliy
 
 ### Interview me ye bolo:
 
-- "JVM bytecode run karta hai, JRE usmein core libraries jodta hai, aur JDK mein `javac` jaise development tools milte hain."
+- "JVM bytecode run karta hai, JRE (aaj kal `jlink` ya vendor runtime image, standalone Oracle download nahi) usmein core libraries jodta hai, aur JDK mein `javac` jaise development tools milte hain."
 - "Java ka `.class` bytecode platform-independent hota hai, lekin JVM har OS ke liye alag native binary hota hai."
 - "JVM shuruat mein bytecode interpret karta hai aur baar-baar chalne wale hot code ko JIT compiler se fast native code bana deta hai."

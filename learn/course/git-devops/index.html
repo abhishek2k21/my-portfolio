@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Git, Linux &amp; DevOps — Course" data-title-en="Git, Linux &amp; DevOps — Course" data-desc-hi="Git objects se SSH tak: history, branches, conflicts, Linux files, permissions, processes, shell, aur network commands." data-desc-en="From Git objects to SSH: history, branches, conflicts, Linux files, permissions, processes, the shell, and network commands.">
+<html lang="hi-Latn" data-title-hi="Git, Linux &amp; DevOps — Course" data-title-en="Git, Linux &amp; DevOps — Course" data-desc-hi="Git objects se SSH tak: history, branches, conflicts, Linux files, permissions, processes, shell, aur network commands." data-desc-en="From Git objects to SSH: history, branches, conflicts, Linux files, permissions, processes, the shell, and network commands.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Git, Linux &amp; DevOps — Course</title>
   <meta name="description" content="Git objects se SSH tak: history, branches, conflicts, Linux files, permissions, processes, shell, aur network commands.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/git-devops/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Git, Linux &amp; DevOps — Course">
   <meta property="og:description" content="Git objects se SSH tak: history, branches, conflicts, Linux files, permissions, processes, shell, aur network commands.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/git-devops/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Git, Linux &amp; DevOps — Course">
   <meta name="twitter:description" content="Git objects se SSH tak: history, branches, conflicts, Linux files, permissions, processes, shell, aur network commands.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Git, Linux & DevOps — Course","description":"Git objects se SSH tak: history, branches, conflicts, Linux files, permissions, processes, shell, aur network commands.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/git-devops/","provider":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../search-index.json" data-root="../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../course/git-devops/" aria-current="page">Git, Linux &amp; DevOps</a><ol class="chapter-nav"><li><a href="../../course/git-devops/git-objects/" data-chapter-link="git-devops/git-objects"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Git Objects</span><span class="lang-en">Git Objects</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/git-devops/commits-history/" data-chapter-link="git-devops/commits-history"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Commits and History</span><span class="lang-en">Commits and History</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/git-devops/branching-merging/" data-chapter-link="git-devops/branching-merging"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Branching and Merging</span><span class="lang-en">Branching and Merging</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/git-devops/rebase/" data-chapter-link="git-devops/rebase"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Rebase</span><span class="lang-en">Rebase</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/git-devops/merge-conflicts/" data-chapter-link="git-devops/merge-conflicts"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Merge Conflicts</span><span class="lang-en">Merge Conflicts</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/git-devops/github-prs/" data-chapter-link="git-devops/github-prs"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Pull Requests</span><span class="lang-en">Pull Requests</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/git-devops/linux-files/" data-chapter-link="git-devops/linux-files"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Linux Files</span><span class="lang-en">Linux Files</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/git-devops/permissions/" data-chapter-link="git-devops/permissions"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Permissions</span><span class="lang-en">Permissions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/git-devops/processes/" data-chapter-link="git-devops/processes"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Processes</span><span class="lang-en">Processes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/git-devops/shell-scripting/" data-chapter-link="git-devops/shell-scripting"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Shell Scripting</span><span class="lang-en">Shell Scripting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/git-devops/network-commands/" data-chapter-link="git-devops/network-commands"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Network Commands</span><span class="lang-en">Network Commands</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/git-devops/ssh/" data-chapter-link="git-devops/ssh"><span class="num">12</span><span class="nav-title"><span class="lang-hi">SSH</span><span class="lang-en">SSH</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../course/docker/">Docker</a></li><li><a href="../../course/kubernetes/">Kubernetes</a></li><li><a href="../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../course/aws/">Cloud Basics with AWS</a></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <header class="page-head">
       <p class="kicker">DevOps</p>
       <h1>Git, Linux &amp; DevOps</h1>
@@ -111,6 +121,6 @@
       <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../assets/site.js" defer></script>
+  <script src="../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

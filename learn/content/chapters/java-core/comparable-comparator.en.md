@@ -35,9 +35,11 @@ What if one screen needs cards sorted by `id`, and another needs them sorted by 
 ```java
 cards.sort(new ByMarks());                  // explicit Comparator
 cards.sort(Comparator.comparingInt(Card::marks)); // concise Java 8+ style (covered in detail in ch40)
+cards.sort(Comparator.comparingInt(Card::marks).thenComparing(Card::id)); // tie-breaker
+cards.sort(Comparator.comparingInt(Card::marks).reversed()); // descending order
 ```
 
-When comparing `int` fields inside `compare`, always use `Integer.compare(a, b)` rather than `a - b`. Subtracting a large negative `int` from a large positive `int` overflows the 32-bit range and flips the sign, silently sorting your data backwards.
+Use `.thenComparing(...)` to chain tie-breakers (first by `marks`, then by `id`), and `.reversed()` to flip any comparator's order. When comparing `int` fields inside `compare`, always use `Integer.compare(a, b)` rather than `a - b`. Subtracting a large negative `int` from a large positive `int` overflows the 32-bit range and flips the sign, silently sorting your data backwards.
 
 ### `Comparable` vs. `Comparator`
 
@@ -87,8 +89,19 @@ class Card implements Comparable<Card> {
         return marks;
     }
 
+    @Override
     public int compareTo(Card other) {
         return id.compareTo(other.id);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Card && id.equals(((Card) other).id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
     }
 }
 ```
@@ -99,6 +112,8 @@ class Card implements Comparable<Card> {
 L18
 L20
 ```
+
+Notice `Card` also overrides `equals` and `hashCode` on `id` so `compareTo == 0` agrees with `equals == true`—without that, two `"L18"` cards would have `compareTo == 0` while `equals == false`, causing `TreeSet` to drop one.
 
 Next, use a separate `Comparator<Card>` (`ByMarks`) to sort by `marks` without modifying `Card`.
 
@@ -211,7 +226,7 @@ Does Collections.sort or List.sort return a new list?
 No. Both mutate the existing list in place. Copy the list first if you need to preserve the original order.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Implement `Comparable<T>` (`compareTo`) inside the class for its single natural order, and pass separate `Comparator<T>` rules for alternate sort orders."
 - "Never write `return a.marks - b.marks` in comparators because extreme negative values can overflow `int`; use `Integer.compare(a.marks, b.marks)` or `Comparator.comparingInt`."

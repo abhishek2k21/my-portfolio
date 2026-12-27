@@ -31,7 +31,7 @@ String grade = switch (marks / 10) {
 };
 ```
 
-Wait—why does Java have `yield` instead of reusing `return`? Because `return` exits the *enclosing method*, whereas `yield` only hands a value back from the `switch` block so the method keeps running. Also watch out for two rules: never mix `:` and `->` inside the same `switch`, and remember that `86 / 10` is integer division, so `javac` emits an `idiv` instruction that truncates `8.6` to `8` and jumps to `case 8`.
+Wait—why does Java have `yield` instead of reusing `return`? Because `return` is legal inside a switch block arm, but it exits the *enclosing method* altogether, whereas `yield` only hands a value back from the `switch` block so the method keeps running. In Java 21+, you can also write `case null ->` (or `case null, default ->`) to handle a `null` selector inside the `switch` instead of throwing a `NullPointerException`. Also watch out for two rules: never mix `:` and `->` inside the same `switch`, and remember that `86 / 10` is integer division, so `javac` emits an `idiv` instruction that truncates `8.6` to `8` and jumps to `case 8`.
 
 ### Classic `switch` vs. arrow `switch` vs. `yield`
 
@@ -42,7 +42,7 @@ Wait—why does Java have `yield` instead of reusing `return`? Because `return` 
 | Fall-through | Never | Yes, if `break` is missing | Never |
 | Common pitfall | Missing `default` on `int` | Forgetting `break` | Using `return` when you meant `yield` |
 
-Here's a huge win with `enum`s: when you list every constant in an `enum` switch, deliberately **leave out `default`**. Why? Because if a teammate adds a new constant like `WED` to `enum Day` six months from now, `javac` will immediately fail the build at every `switch (day)` until you explicitly decide what `WED` should return.
+Here's a huge win with `enum`s: when you list every constant in an `enum` switch, deliberately **leave out `default`**. Why? Because if a teammate adds a new constant like `WED` to `enum Day` six months from now, `javac` will immediately fail the build at every exhaustive `switch (day)` that omits `default` until you explicitly decide what `WED` should return.
 
 ## Example
 
@@ -107,8 +107,8 @@ It selects `8` (integer division truncates `86 / 10` to `8`) and prints `B`, wit
 
 - Forgetting `break` in a classic `:` switch, which silently falls through into the next case and corrupts the result.
 - Mixing `:` and `->` labels inside the same `switch`, which the compiler rejects immediately.
-- Writing `return` inside a `{ ... }` switch arm instead of `yield`—`return` exits the whole method rather than producing a switch value.
-- Leaving out `default` when switching over `int` or `String` as an expression; only `enum`s and `sealed` types with all cases covered can omit `default`.
+- Confusing `return` with `yield` inside a `{ ... }` switch arm—`return` is legal in a switch block arm, but it exits the enclosing method instead of producing a value for the `switch` expression.
+- Leaving out `default` when switching over `int` or `String` as an expression; `default` can be omitted only when every possible value of the selector is covered (such as all `enum` constants, both `boolean` values, all `sealed` subtypes, or a total pattern).
 
 ## Summary
 
@@ -158,7 +158,7 @@ Why does 86 produce grade B instead of A?
 `86 / 10` performs integer division, which truncates the remainder to `8` and matches `case 8 -> "B"`.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "A `switch` expression produces a value, uses `case X ->` arrows without fall-through, and must be exhaustive across all inputs."
 - "Inside a multi-line `{ ... }` arrow block, `yield` produces the switch expression's value, whereas `return` exits the enclosing method altogether."

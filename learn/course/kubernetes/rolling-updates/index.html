@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Rolling Updates — Kubernetes" data-title-en="Rolling Updates — Kubernetes" data-desc-hi="Rolling update naye pods Ready hone ke baad purane hataata hai. Readiness fail ho to rollout atak jaata hai." data-desc-en="A rolling update removes old pods only after the new ones are Ready. If readiness fails, the rollout stops." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Rolling Updates — Kubernetes" data-title-en="Rolling Updates — Kubernetes" data-desc-hi="Rolling update naye pods Ready hone ke baad purane hataata hai. Readiness fail ho to rollout atak jaata hai." data-desc-en="A rolling update removes old pods only after the new ones are Ready. If readiness fails, the rollout stops." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Rolling Updates — Kubernetes</title>
   <meta name="description" content="Rolling update naye pods Ready hone ke baad purane hataata hai. Readiness fail ho to rollout atak jaata hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/kubernetes/rolling-updates/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Rolling Updates — Kubernetes">
   <meta property="og:description" content="Rolling update naye pods Ready hone ke baad purane hataata hai. Readiness fail ho to rollout atak jaata hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/kubernetes/rolling-updates/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Rolling Updates — Kubernetes">
   <meta name="twitter:description" content="Rolling update naye pods Ready hone ke baad purane hataata hai. Readiness fail ho to rollout atak jaata hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Rolling Updates — Kubernetes","description":"Rolling update naye pods Ready hone ke baad purane hataata hai. Readiness fail ho to rollout atak jaata hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/kubernetes/rolling-updates/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a><ol class="chapter-nav"><li><a href="../../../course/kubernetes/pods/" data-chapter-link="kubernetes/pods"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Pods</span><span class="lang-en">Pods</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/deployments/" data-chapter-link="kubernetes/deployments"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Deployments</span><span class="lang-en">Deployments</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/services/" data-chapter-link="kubernetes/services"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Services</span><span class="lang-en">Services</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/ingress/" data-chapter-link="kubernetes/ingress"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Ingress</span><span class="lang-en">Ingress</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/configmaps-secrets/" data-chapter-link="kubernetes/configmaps-secrets"><span class="num">05</span><span class="nav-title"><span class="lang-hi">ConfigMaps and Secrets</span><span class="lang-en">ConfigMaps and Secrets</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/probes/" data-chapter-link="kubernetes/probes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Probes</span><span class="lang-en">Probes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/hpa/" data-chapter-link="kubernetes/hpa"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Horizontal Pod Autoscaler</span><span class="lang-en">Horizontal Pod Autoscaler</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/rolling-updates/" aria-current="page" data-chapter-link="kubernetes/rolling-updates"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Rolling Updates</span><span class="lang-en">Rolling Updates</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/helm-basics/" data-chapter-link="kubernetes/helm-basics"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Helm Basics</span><span class="lang-en">Helm Basics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/kubernetes/kubectl-debugging/" data-chapter-link="kubernetes/kubectl-debugging"><span class="num">10</span><span class="nav-title"><span class="lang-hi">kubectl Debugging</span><span class="lang-en">kubectl Debugging</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="kubernetes/rolling-updates">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Rolling Updates</span><span class="lang-en">Rolling Updates</span></h1>
       <div class="lang-hi">
@@ -110,29 +120,29 @@
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=kubernetes">kubernetes</a> <a class="tag" href="../../../search/?tag=rollout">rollout</a> <a class="tag" href="../../../search/?tag=readiness">readiness</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-surge-aur-unavailable">Surge aur unavailable</a></li><li><a href="#hi-readiness-gate">Readiness gate</a></li><li><a href="#hi-history-aur-undo">History aur undo</a></li><li><a href="#hi-recreate">Recreate</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-surge-aur-unavailable">Surge aur unavailable</a></li><li><a href="#hi-readiness-gate">Readiness gate</a></li><li><a href="#hi-history-aur-undo">History aur undo</a></li><li><a href="#hi-recreate">Recreate</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Agar aap image tag badalte hi saare purane pods ek saath band kar doge, to beech mein aapke paas zero pods bachenge. Rolling update naye pods dheere-dheere laata hai aur purane pods tabhi hatata hai jab naye pods <code>Ready</code> ho jayein. Bina in bounds ke aap ya to downtime jhelte ho, ya itne extra pods bana dete ho ki nodes pe jagah kam pad jaaye aur pods <code>Pending</code> reh jayein. Interviewer aksar <code>maxSurge</code>, <code>maxUnavailable</code>, aur <code>rollout undo</code> ke baare mein poochta hai. Asli job mein aap dekhoge ki readiness fail hone par rollout safely ruk jaata hai aur purane pods traffic sambhalte rehte hain.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p><strong>Rolling update</strong> (strategy <code>RollingUpdate</code>) purane template ke pods ko dheere-dheere naye template ke pods se replace karta hai. <code>maxSurge</code> batata hai ki desired <code>replicas</code> count se upar kitne extra pods ban sakte hain, jabki <code>maxUnavailable</code> batata hai ki ek saath kitne pods unavailable reh sakte hain. Controller tabhi aage badhta hai jab naya pod <code>Ready</code> ho jaaye—agar readiness fail ho to rollout ruk jaata hai aur purane pods traffic chalate rehte hain.</p>
 <p>Ek chhota example dekho: <code>replicas: 3</code>, <code>maxUnavailable: 1</code>, aur <code>maxSurge: 1</code> hone par update ke dauran total pods <code>4</code> tak ja sakte hain ya <code>2</code> tak gir sakte hain. Yeh kisi company ki release speed nahi, bas file ke sample numbers hain.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-surge-aur-unavailable"><a href="#hi-surge-aur-unavailable">Surge aur unavailable</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-surge-aur-unavailable"><a href="#hi-surge-aur-unavailable" tabindex="-1">Surge aur unavailable</a></h3>
 <p><code>replicas: 3</code> ke saath <code>maxSurge: 1</code> ek extra naya pod start karne deta hai (jisse total <code>4</code> ho jaata hai), aur jaise hi woh pod <code>Ready</code> hota hai, ek purana pod hata diya jaata hai aur total wapas <code>3</code> ho jaata hai. Isi tarah <code>maxUnavailable: 1</code> pehle ek purane pod ko jaane deta hai (total <code>2</code>) aur phir naya pod aata hai. Dono ko ek saath <code>0</code> kabhi mat rakho, warna na naya pod ban payega na purana hat payega, aur rollout wahin atak jayega.</p>
 <p>Aap numbers ki jagah percentage (jaise <code>25%</code>) bhi likh sakte ho, lekin sample mein hisaab seedha rakhne ke liye integers use kiye hain. Dhyan rakho ki chhote cluster mein agar node pe jagah na ho, to surge pod <code>Pending</code> reh jaata hai aur <code>kubectl describe</code> CPU ya memory kam hone ka event dikhata hai, jisse rollout ruk jaata hai.</p>
-<h3 id="hi-readiness-gate"><a href="#hi-readiness-gate">Readiness gate</a></h3>
+<h3 id="hi-readiness-gate"><a href="#hi-readiness-gate" tabindex="-1">Readiness gate</a></h3>
 <p>Controller tabhi aage badhta hai jab naya pod <code>Ready</code> report kare. Agar readiness probe baar-baar fail hoti rahe, to rollout ruk jaata hai aur purane pods Service endpoints mein rehkar traffic lete rehte hain—yahi safety net galat image ko poori app down karne se bachata hai. <code>kubectl rollout status deployment demo-web</code> tab tak wait karta hai jab tak saare replicas update aur available na ho jayein.</p>
 <p><code>progressDeadlineSeconds</code> ek time limit hai jiske andar progress na hone par Deployment ko failed mark kar diya jaata hai (sample mein yeh cluster default par chhoda gaya hai). <code>READY 2/3</code> dekh kar yeh mat maano ki release poori ho gayi; <code>kubectl get rs</code> aapko do ReplicaSets dikhayega—purana aur naya (alag template hash ke saath).</p>
-<h3 id="hi-history-aur-undo"><a href="#hi-history-aur-undo">History aur undo</a></h3>
+<h3 id="hi-history-aur-undo"><a href="#hi-history-aur-undo" tabindex="-1">History aur undo</a></h3>
 <p><code>kubectl rollout history deployment demo-web</code> revision numbers dikhata hai, jahan har pod template change ek naya revision banata hai. Agar koi dikkat aaye, to <code>kubectl rollout undo deployment demo-web</code> pichhle revision par wapas le jaata hai. Yaad rakho ki <code>undo</code> khud bhi ek naya rolling update hai: yeh purane pods ko jaadu se wapas nahi laata, balki purane ReplicaSet ko scale up aur naye ko scale down karta hai, wahi <code>maxSurge</code> aur <code>maxUnavailable</code> bounds ke andar.</p>
 <p><code>undo</code> chalane se pehle hamesha history check karo, kyunki galat revision par wapas jaane se koi purana bug bhi wapas aa sakta hai. (Yahan <code>nginx:1.27</code> se <code>nginx:1.28</code> sirf ek sample change hai, aur <code>kubectl</code> live nahi chal raha.)</p>
-<h3 id="hi-recreate"><a href="#hi-recreate">Recreate</a></h3>
+<h3 id="hi-recreate"><a href="#hi-recreate" tabindex="-1">Recreate</a></h3>
 <p><code>strategy.type: Recreate</code> pehle saare purane pods ko hata deta hai aur uske baad naye pods start karta hai, jisse beech mein zero pods rehne par downtime aata hai. <code>Recreate</code> sirf tab chuno jab aapki app ke do versions bilkul ek saath nahi chal sakte; rozmarra ke stateless APIs ke liye hamesha <code>RollingUpdate</code> hi rakho.</p>
 <p>Agar naya pod <code>Pending</code> mein atka hai, to woh surge slot pakad kar rakhta hai jabki purane <code>Ready</code> pods tab tak chalte rehte hain jab tak <code>maxUnavailable</code> ek ko jaane na de. Rollout ke beech mein haath se pods delete mat karo, warna available count bound se neeche gir sakta hai—<code>rollout status</code> ko poora hone do ya <code>undo</code> chalao.</p>
 <p>(<code>kubectl</code> is sample mein nahi chal raha; neeche ka output sirf ek example hai, aur is file ko kisi company cluster pe apply mat karna.)</p>
-<table><thead><tr><th></th><th>RollingUpdate</th><th>Recreate</th></tr></thead><tbody><tr><td>Kya hai</td><td>Bounds mein pods replace</td><td>Pehle saare purane, phir naye</td></tr><tr><td>Syntax</td><td><code>type: RollingUpdate</code></td><td><code>type: Recreate</code></td></tr><tr><td>Kab use karo</td><td>Stateless API, default</td><td>Do versions saath nahi chal sakte</td></tr><tr><td>Speed ya memory</td><td>Extra pods <code>maxSurge</code> tak</td><td>Beech mein zero pods</td></tr><tr><td>Common pitfall</td><td>Readiness fail, rollout atka</td><td>Har release pe downtime</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">RollingUpdate</th><th scope="col">Recreate</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Bounds mein pods replace</td><td>Pehle saare purane, phir naye</td></tr><tr><th scope="row">Syntax</th><td><code>type: RollingUpdate</code></td><td><code>type: Recreate</code></td></tr><tr><th scope="row">Kab use karo</th><td>Stateless API, default</td><td>Do versions saath nahi chal sakte</td></tr><tr><th scope="row">Speed ya memory</th><td>Extra pods <code>maxSurge</code> tak</td><td>Beech mein zero pods</td></tr><tr><th scope="row">Common pitfall</th><td>Readiness fail, rollout atka</td><td>Har release pe downtime</td></tr></tbody></table></div>
 <p>Roz RollingUpdate choose karo, kyunki naye pods Ready hone tak purane traffic lete rehte hain aur Recreate beech mein gap chhodta hai.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Yeh Deployment <code>maxUnavailable: 1</code> aur <code>maxSurge: 1</code> rakhti hai. Readiness <code>/ready</code> port <code>8080</code> pe hai. Image pin hai. kubectl yahan nahi chal raha. Ise kisi company ke cluster pe apply mat karna.</p>
 <figure class="code"><figcaption><span>rollout.yaml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>apiVersion: apps/v1
 kind: Deployment
@@ -170,17 +180,17 @@ spec:
 <p>Yeh message rollback shuru hone ka hai. Naya rollout phir status se dekho. History ka revision number sample hai, company ki release list nahi.</p>
 <p>Khud try karo. <code>maxSurge: 0</code> aur <code>maxUnavailable: 0</code> progress kyun rokte hain?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Surge <code>0</code> extra pod nahi banne deta. Unavailable <code>0</code> purana pod nahi hatne deta. Dono ek saath hon to controller na naya la sakta hai na purana hata sakta hai. Kam se kam ek bound <code>1</code> ya koi percent hona chahiye. Sample dono <code>1</code> rakhta hai.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Dono bounds <code>0</code> kar dena. Rollout aage nahi badhta, kyunki na surge hai na unavailable.</li><li>Readiness fail ko success samajhna. Status waiting rehta hai aur purane pods traffic lete rehte hain.</li><li><code>rollout undo</code> ko turant purani pods ka wapas chipakna samajhna. Undo khud ek rollout hai.</li><li>Chhote node pe <code>maxSurge</code> itna rakhna ki naye pods Pending reh jayein. Jagah na ho to progress rukti hai.</li><li>Stateless API pe Recreate laga dena. Beech mein zero pods aur downtime hota hai.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Bounds.</strong> <code>maxSurge</code> extra pods ki chadar hai. <code>maxUnavailable</code> ek saath gayab pods ki chadar hai. Dono <code>0</code> progress rokte hain.</li><li><strong>Ready.</strong> Naya pod Ready ho tabhi aage badho. Readiness fail pe purane pods traffic rakhte hain.</li><li><strong>Status.</strong> <code>rollout status</code> tab tak wait karta hai jab tak update poora na ho. <code>2/3</code> khatam nahi hai.</li><li><strong>Undo.</strong> History revision dikhati hai. Undo purana template wapas rollout karta hai.</li><li><strong>Recreate.</strong> Saare purane pehle hatte hain. Downtime hota hai. Do versions saath na chal sakein tab use karo.</li></ul>
 <p>Agle chapter mein Helm Basics chart, release, aur values se yahi objects repeat karega.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>replicas: 3</code>, surge <code>1</code>, unavailable <code>1</code>. Total pods <code>4</code> kyun dikh sakte hain, aur yeh bug kyun nahi?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>maxSurge: 1</code> desired <code>3</code> se ek upar allow karta hai. Naya pod start hota hai, total <code>4</code>, phir Ready hone pe ek purana hat ta hai. Yeh bound ke andar hai. Unavailable <code>1</code> ulta raasta hai: pehle ek purana hatao, total <code>2</code>. Controller in dono deewaron ke beech rehta hai.</p></div></details>
 <ol start="2"><li>Nayi image ka pod Running hai lekin Ready nahi. Purane pods traffic kyun lete rehte hain?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Rolling update agla step tab leta hai jab naya pod Ready ho. Readiness fail pe rollout atakta hai. Purane pods endpoints mein rehte hain. <code>rollout status</code> waiting dikhata hai. Image theek karo ya probe theek karo. Undo se purana template wapas la sakte ho, woh bhi ek rollout hai.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary><code>maxSurge</code> aur <code>maxUnavailable</code> kya kehte hain?</summary><div class="qa__a prose"><p><code>maxSurge</code> batata hai desired count se kitne extra pods ban sakte hain. <code>replicas: 3</code> aur surge <code>1</code> total <code>4</code> tak ja sakta hai. <code>maxUnavailable</code> batata hai kitne pods ek saath gayab ho sakte hain, total <code>2</code> tak. Dono <code>0</code> progress rokte hain. Percent bhi chalega. Sample integers rakhta hai. Chhote node pe surge Pending bana sakta hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Readiness fail pe rollout safe kyun rehta hai?</summary><div class="qa__a prose"><p>Controller naya pod Ready hone ke baad hi aage badhta hai. Readiness pass na ho to rollout atak jaata hai. Purane pods Service endpoints mein rehte hain aur traffic lete hain. Galat image poori tarah replace nahi hoti. <code>rollout status</code> waiting dikhata hai. Ise success mat padho. Probe ya image theek karo, ya undo karo.</p></div></details>
 <details class="note qa" id="hi-q3"><summary><code>rollout undo</code> kya karta hai?</summary><div class="qa__a prose"><p>History revision numbers dikhati hai. Undo pichhli revision ka template wapas le aata hai. Yeh purani pods ko turant chipkaata nahi. Yeh naya rollout hai: purana ReplicaSet scale up, naya scale down, surge aur unavailable ke bounds mein. Galat revision bug bhi wapas la sakti hai. History padh kar command chalao. kubectl is chapter mein live nahi chal raha.</p></div></details>
@@ -196,28 +206,28 @@ spec:
         <li><a class="tag" href="../../../search/?tag=kubernetes">kubernetes</a> <a class="tag" href="../../../search/?tag=rollout">rollout</a> <a class="tag" href="../../../search/?tag=readiness">readiness</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-surge-and-unavailable">Surge and unavailable</a></li><li><a href="#en-the-readiness-gate">The readiness gate</a></li><li><a href="#en-history-and-undo">History and undo</a></li><li><a href="#en-recreate">Recreate</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>If you kill every old pod the moment an image tag changes, your application can drop to zero running pods in the middle of a release. A rolling update starts new pods gradually and removes old ones only after the new pods pass their readiness checks. Without proper bounds, you either suffer downtime or schedule so many extra pods that nodes run out of room and pods stay <code>Pending</code>. Interviewers frequently ask about <code>maxSurge</code>, <code>maxUnavailable</code>, and <code>rollout undo</code>. In a real job, you will see a rollout pause safely on a readiness failure while the old pods continue serving traffic.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>A <strong>rolling update</strong> (strategy <code>RollingUpdate</code>) gradually replaces pods from an old template with pods from a new template. <code>maxSurge</code> controls how many extra pods can exist above your desired <code>replicas</code> count, while <code>maxUnavailable</code> controls how many pods can be unavailable at once. The controller only moves forward after each new pod becomes <code>Ready</code>—if a new pod fails readiness, the rollout pauses and the old pods keep serving traffic.</p>
 <p>As a small example, with <code>replicas: 3</code>, <code>maxUnavailable: 1</code>, and <code>maxSurge: 1</code>, the total pod count can rise to <code>4</code> or dip to <code>2</code> during the update. These are just sample numbers in the file, not a company release speed.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-surge-and-unavailable"><a href="#en-surge-and-unavailable">Surge and unavailable</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-surge-and-unavailable"><a href="#en-surge-and-unavailable" tabindex="-1">Surge and unavailable</a></h3>
 <p>With <code>replicas: 3</code>, <code>maxSurge: 1</code> allows one extra new pod to start (bringing the total to <code>4</code>), and once that new pod is <code>Ready</code>, one old pod is terminated so the count returns to <code>3</code>. Similarly, <code>maxUnavailable: 1</code> allows one old pod to leave first (dropping the total to <code>2</code>) before a new one replaces it. Never set both <code>maxSurge</code> and <code>maxUnavailable</code> to <code>0</code>, because then no new pod can start and no old pod can leave, halting all progress.</p>
 <p>You can also use percentages such as <code>25%</code>, though our sample uses integers to keep the math direct. Keep cluster capacity in mind: on a small cluster with no room on nodes, a surge pod stays <code>Pending</code> and <code>kubectl describe</code> will report insufficient CPU or memory, stalling the rollout just like a failing image pull.</p>
-<h3 id="en-the-readiness-gate"><a href="#en-the-readiness-gate">The readiness gate</a></h3>
+<h3 id="en-the-readiness-gate"><a href="#en-the-readiness-gate" tabindex="-1">The readiness gate</a></h3>
 <p>The Deployment controller advances only when a new pod reports <code>Ready</code>. If its readiness probe keeps failing, the rollout stops automatically while the old pods remain in Service endpoints and continue handling traffic—this safety net prevents a broken image from taking down your entire app. Running <code>kubectl rollout status deployment demo-web</code> waits until all replicas are updated and available.</p>
 <p><code>progressDeadlineSeconds</code> marks a Deployment as failed if a rollout makes no progress within that window (our sample leaves it at the cluster default). Never see <code>READY 2/3</code> and assume a release is done; <code>kubectl get rs</code> will show two ReplicaSets—the old one and the new one with a different template hash.</p>
-<h3 id="en-history-and-undo"><a href="#en-history-and-undo">History and undo</a></h3>
+<h3 id="en-history-and-undo"><a href="#en-history-and-undo" tabindex="-1">History and undo</a></h3>
 <p><code>kubectl rollout history deployment demo-web</code> lists revision numbers, where each pod template change creates a new revision. If something goes wrong, <code>kubectl rollout undo deployment demo-web</code> reverts to the previous revision. Keep in mind that an undo is itself a new rolling update: it does not magically paste old pods back in place, but scales the previous ReplicaSet up and the new one down within the same <code>maxSurge</code> and <code>maxUnavailable</code> bounds.</p>
 <p>Always check the rollout history before running <code>undo</code>, because rolling back to the wrong revision can reintroduce an older bug. (In this static chapter, <code>nginx:1.27</code> to <code>nginx:1.28</code> is just an example change, and <code>kubectl</code> is not running live.)</p>
-<h3 id="en-recreate"><a href="#en-recreate">Recreate</a></h3>
+<h3 id="en-recreate"><a href="#en-recreate" tabindex="-1">Recreate</a></h3>
 <p>Setting <code>strategy.type: Recreate</code> terminates all old pods first and only then starts the new ones, which causes downtime in the middle when zero pods are running. Only choose <code>Recreate</code> when two versions of an application genuinely cannot run side by side; for everyday stateless APIs, stick with <code>RollingUpdate</code>.</p>
 <p>If a new pod is stuck in <code>Pending</code>, it occupies a surge slot while the old <code>Ready</code> pods stay up until <code>maxUnavailable</code> allows one to leave. Avoid deleting pods manually mid-rollout, as that can push available replicas below your bound—let <code>rollout status</code> finish or run <code>undo</code>.</p>
 <p>(<code>kubectl</code> is not running in this sample; the output below is an example, and you should not apply this file to a company cluster.)</p>
-<table><thead><tr><th></th><th>RollingUpdate</th><th>Recreate</th></tr></thead><tbody><tr><td>What it is</td><td>Replace pods inside bounds</td><td>All old pods first, then new ones</td></tr><tr><td>Syntax</td><td><code>type: RollingUpdate</code></td><td><code>type: Recreate</code></td></tr><tr><td>When to use</td><td>A stateless API, the default</td><td>Two versions cannot run together</td></tr><tr><td>Speed or memory</td><td>Extra pods up to <code>maxSurge</code></td><td>Zero pods in the middle</td></tr><tr><td>Common pitfall</td><td>Readiness fails, rollout stuck</td><td>Downtime on every release</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">RollingUpdate</th><th scope="col">Recreate</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>Replace pods inside bounds</td><td>All old pods first, then new ones</td></tr><tr><th scope="row">Syntax</th><td><code>type: RollingUpdate</code></td><td><code>type: Recreate</code></td></tr><tr><th scope="row">When to use</th><td>A stateless API, the default</td><td>Two versions cannot run together</td></tr><tr><th scope="row">Speed or memory</th><td>Extra pods up to <code>maxSurge</code></td><td>Zero pods in the middle</td></tr><tr><th scope="row">Common pitfall</th><td>Readiness fails, rollout stuck</td><td>Downtime on every release</td></tr></tbody></table></div>
 <p>Choose RollingUpdate for daily work, because old pods keep traffic until new pods are Ready, and Recreate leaves a gap in the middle.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>This Deployment sets <code>maxUnavailable: 1</code> and <code>maxSurge: 1</code>. Readiness is <code>/ready</code> on port <code>8080</code>. The image is pinned. kubectl is not running here. Do not apply it to a company cluster.</p>
 <figure class="code"><figcaption><span>rollout.yaml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>apiVersion: apps/v1
 kind: Deployment
@@ -255,17 +265,17 @@ spec:
 <p>This message means the rollback has started. Watch that new rollout with status. The revision number in history is a sample, not a company release list.</p>
 <p>Try it yourself. Why do <code>maxSurge: 0</code> and <code>maxUnavailable: 0</code> stop progress?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Surge <code>0</code> does not allow an extra pod. Unavailable <code>0</code> does not allow an old pod to leave. Together, the controller cannot bring a new pod or remove an old one. At least one bound must be <code>1</code> or some percent. The sample sets both to <code>1</code>.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Setting both bounds to <code>0</code>. The rollout does not move, because there is no surge and no unavailable room.</li><li>Treating a readiness failure as success. Status stays waiting and the old pods keep the traffic.</li><li>Treating <code>rollout undo</code> as an instant paste of the old pods. Undo is its own rollout.</li><li>Setting <code>maxSurge</code> so high on a small node that new pods stay Pending. No room means no progress.</li><li>Using Recreate for a stateless API. You get zero pods in the middle and downtime.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Bounds.</strong> <code>maxSurge</code> caps extra pods. <code>maxUnavailable</code> caps how many can be missing at once. Both at <code>0</code> stop progress.</li><li><strong>Ready.</strong> Move forward only when the new pod is Ready. On a readiness failure the old pods keep traffic.</li><li><strong>Status.</strong> <code>rollout status</code> waits until the update is complete. <code>2/3</code> is not finished.</li><li><strong>Undo.</strong> History shows revisions. Undo rolls the old template back out.</li><li><strong>Recreate.</strong> All old pods leave first. That is downtime. Use it when two versions cannot run together.</li></ul>
 <p>The next chapter, Helm Basics, repeats these objects from a chart, a release, and values.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>replicas</code> is <code>3</code>, surge is <code>1</code>, unavailable is <code>1</code>. Why can the total show <code>4</code> pods, and why is that not a bug?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>maxSurge: 1</code> allows one above the desired <code>3</code>. A new pod starts, the total is <code>4</code>, then one old pod leaves after the new one is Ready. That is inside the bound. Unavailable <code>1</code> is the other path: remove one old pod first, total <code>2</code>. The controller stays between those two walls.</p></div></details>
 <ol start="2"><li>The new image's pod is Running but not Ready. Why do the old pods keep the traffic?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A rolling update takes the next step only when the new pod is Ready. A readiness failure stops the rollout. The old pods stay in the endpoints. <code>rollout status</code> shows waiting. Fix the image or the probe. Undo can bring the old template back, and that is also a rollout.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What do <code>maxSurge</code> and <code>maxUnavailable</code> say?</summary><div class="qa__a prose"><p><code>maxSurge</code> is how many extra pods may exist above the desired count. With <code>replicas: 3</code> and surge <code>1</code>, the total can reach <code>4</code>. <code>maxUnavailable</code> is how many pods may be missing at once, down to a total of <code>2</code>. Both at <code>0</code> stop progress. A percent is also valid. The sample uses integers. On a small node, surge can leave pods Pending.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why does a readiness failure keep the rollout safe?</summary><div class="qa__a prose"><p>The controller continues only after the new pod is Ready. If readiness never passes, the rollout stops. The old pods stay in the Service endpoints and keep the traffic. A bad image does not replace everything. <code>rollout status</code> shows waiting. Do not read that as success. Fix the probe or the image, or undo.</p></div></details>
 <details class="note qa" id="en-q3"><summary>What does <code>rollout undo</code> do?</summary><div class="qa__a prose"><p>History shows revision numbers. Undo brings back the previous revision's template. It does not paste the old pods into place at once. It is a new rollout: scale the old ReplicaSet up, scale the new one down, inside the surge and unavailable bounds. The wrong revision can bring a bug back too. Read the history, then run the command. kubectl is not running live in this chapter.</p></div></details>
@@ -297,6 +307,6 @@ spec:
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

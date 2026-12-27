@@ -58,6 +58,18 @@ card.gate() // "staff"   (resolved from runtime object StaffPass)
 
 Because fields do not go through the runtime vtable, `javac` binds `card.kind` directly to `Pass.kind` at compile time. Whenever a value needs to vary by the runtime subtype, expose it through an overridden method rather than reading a field directly.
 
+### Casting: upcast and downcast
+
+**Casting** changes the reference type you use to look at an object; it never changes the object itself.
+
+- **Upcast** (child to parent) is implicit and always safe: `Pass card = new StaffPass();` needs no cast syntax, because every `StaffPass` is a `Pass`.
+- **Downcast** (parent to child) must be explicit: `StaffPass s = (StaffPass) card;`. The compiler trusts you, but the JVM checks the real object at runtime. If `card` actually holds a plain `Pass` (or a different child), the cast throws `ClassCastException`.
+- Guard every downcast with `instanceof`. Since Java 16, **pattern matching** checks and casts in one step: `if (card instanceof StaffPass s) { ... }` — inside the `if`, `s` is already a `StaffPass`.
+
+### Static methods are hidden, not overridden
+
+If `Pass` and `StaffPass` both declare `static String type()`, the child version **hides** the parent version; it does not override it. Static methods belong to the class, not to an object, so there is no dynamic dispatch. The call is resolved at compile time from the **reference type**: `Pass card = new StaffPass(); card.type()` runs `Pass.type()`. Always call static methods through the class name (`StaffPass.type()`) to avoid this confusion.
+
 ## Example
 
 Let's trace runtime dispatch first: two `Pass` variables hold different objects on the heap, and `gate()` picks the right body automatically.
@@ -136,7 +148,7 @@ staff
 
 - Notice `card` and `staff` point to the exact same object in memory! Yet `card.kind` prints `"student"` because `card` has type `Pass`, while `card.gate()` prints `"staff"` because methods dispatch on the object.
 
-Finally, see how adding a parameter turns an intended override into an overload.
+Next, see how adding a parameter turns an intended override into an overload.
 
 ```java ExtraGate.java run
 public class ExtraGate {
@@ -171,7 +183,7 @@ desk 2
 
 - `StaffPass` never overrode the zero-argument `gate()`, so `card.gate()` falls back to `Pass.gate()`. Calling `card.gate(2)` wouldn't even compile because `Pass` has no `gate(int)` method.
 
-In interviews, name both kinds explicitly: method **overloading** is **compile-time polymorphism**, whereas method **overriding** (dispatched on the runtime object) is **runtime polymorphism**. Also watch **downcasting**: assigning a child object to a parent variable (**upcasting**) is always safe, while casting a parent variable back to the wrong subtype throws `ClassCastException` at runtime:
+In interviews, name both kinds explicitly: method **overloading** is **compile-time polymorphism**, whereas method **overriding** (dispatched on the runtime object) is **runtime polymorphism**. Now look at **casting**: the upcast to `Shape` is implicit and safe, a wrong explicit downcast throws `ClassCastException` at runtime, and an `instanceof` pattern check makes the downcast safe:
 
 ```java CastTrap.java run
 public class CastTrap {
@@ -184,11 +196,19 @@ public class CastTrap {
         } catch (ClassCastException e) {
             System.out.println("Bad downcast caught");
         }
+        // instanceof pattern matching checks and casts in one step
+        if (s instanceof Circle c) {
+            System.out.println("Safe downcast: " + c.name());
+        }
     }
 }
 
 class Shape {}
-class Circle extends Shape {}
+class Circle extends Shape {
+    String name() {
+        return "circle";
+    }
+}
 class Square extends Shape {}
 ```
 
@@ -196,7 +216,52 @@ class Square extends Shape {}
 
 ```output
 Bad downcast caught
+Safe downcast: circle
 ```
+
+Finally, see static method hiding: the call follows the reference type, while the instance method still follows the object.
+
+```java StaticHide.java run
+public class StaticHide {
+    public static void main(String[] args) {
+        // static methods are hidden, so the reference type decides
+        Pass card = new StaffPass();
+        System.out.println(card.type());
+        System.out.println(StaffPass.type());
+        System.out.println(card.gate());
+    }
+}
+
+class Pass {
+    static String type() {
+        return "Pass.type";
+    }
+
+    String gate() {
+        return "student";
+    }
+}
+
+class StaffPass extends Pass {
+    static String type() {
+        return "StaffPass.type";
+    }
+
+    String gate() {
+        return "staff";
+    }
+}
+```
+
+**Expected output**
+
+```output
+Pass.type
+StaffPass.type
+staff
+```
+
+- `card.type()` compiles to `Pass.type()` because `card` is declared as `Pass`; no runtime dispatch happens for static methods.
 
 ### Try it yourself
 
@@ -212,14 +277,16 @@ Given `Pass card = new StaffPass();`, where `StaffPass` overrides `gate()` to re
 - Reading `card.kind` through a parent variable and expecting the child's field value; fields are hidden, not overridden.
 - Trying to call a child-only method on a parent variable—the compiler rejects any method not declared on the variable's type.
 - Changing only the return type of a method with the same name and parameters, which fails to compile unless the new return type is a subtype of the original.
+- Downcasting without an `instanceof` check—if the object is a different subtype, the cast throws `ClassCastException` at runtime.
+- Expecting a child's `static` method to override the parent's—static methods are hidden, and the reference type decides which one runs.
 
 ## Summary
 
 - A parent variable can hold any child object, and overridden methods dispatch to the child's body at runtime.
 - Variable type controls what compiles; runtime object type controls which overridden method executes.
-- Overloading (different parameters) is resolved at compile time; overriding (exact same signature) is resolved at runtime.
-- Fields are hidden, not overridden—they always resolve from the variable's declared type.
-- Polymorphism replaces brittle `if/else` type checks with uniform parent-method calls.
+- Overloading is compile-time polymorphism; overriding (exact same signature) is runtime polymorphism via dynamic dispatch.
+- Fields and `static` methods are hidden, not overridden—they always resolve from the reference type.
+- Upcasting is implicit and safe; downcasting is explicit and can throw `ClassCastException`, so guard it with `instanceof`.
 
 ## Practice
 
@@ -258,11 +325,18 @@ Fields are resolved statically at compile time from the variable's declared type
 :::qa
 Can a parent-typed variable call a method declared only on the child?
 ---
-No. The compiler only permits methods declared on the variable's type. Any method you want to call polymorphically should be declared on the parent class or interface.
+No. The compiler only permits methods declared on the variable's type. Any method you want to call polymorphically should be declared on the parent class or interface. To reach a child-only method, downcast safely with an `instanceof` pattern check.
 :::
 
-### Interview me ye bolo:
+:::qa
+Can you override a static method?
+---
+No. A child `static` method with the same signature hides the parent one. The call is resolved at compile time from the reference type, so `Pass card = new StaffPass(); card.type()` runs `Pass.type()`.
+:::
+
+### Say this in the interview:
 
 - "Method overloading is compile-time polymorphism, whereas method overriding resolved on the actual heap object is runtime polymorphism."
 - "At compile time the reference type decides which methods are visible; at runtime the actual object's class decides which overridden method runs."
-- "Fields and `static` methods are never polymorphic—they bind at compile time to the reference type."
+- "Fields and `static` methods are hidden, not overridden—they bind at compile time to the reference type."
+- "Upcasting is implicit and safe; downcasting is explicit, can throw `ClassCastException`, and should be guarded with `instanceof` pattern matching."

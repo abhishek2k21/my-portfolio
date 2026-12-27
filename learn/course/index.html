@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Course — Learn" data-title-en="Course — Learn" data-desc-hi="Java Core is the featured course. Rewritten courses are open. The rest stay Coming soon." data-desc-en="Java Core is the featured course. Rewritten courses are open. The rest stay Coming soon.">
+<html lang="hi-Latn" data-title-hi="Course — Learn" data-title-en="Course — Learn" data-desc-hi="Java Core is the featured course. Rewritten courses are open. The rest stay Coming soon." data-desc-en="Java Core is the featured course. Rewritten courses are open. The rest stay Coming soon.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Course — Learn</title>
   <meta name="description" content="Java Core is the featured course. Rewritten courses are open. The rest stay Coming soon.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Course — Learn">
   <meta property="og:description" content="Java Core is the featured course. Rewritten courses are open. The rest stay Coming soon.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Course — Learn">
   <meta name="twitter:description" content="Java Core is the featured course. Rewritten courses are open. The rest stay Coming soon.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Course — Learn","description":"Java Core is the featured course. Rewritten courses are open. The rest stay Coming soon.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/","provider":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../">Home</a><a href="../blog/">Blog</a><a href="../course/" aria-current="page">Course</a><a href="../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../search-index.json" data-root="../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label"><span class="lang-hi">Path</span><span class="lang-en">Tracks</span></p><ul class="chapter-nav"><li><a href="../#track-sde">SDE</a></li><li><a href="../#track-sdet">SDET</a></li><li><a href="../#track-frontend">Frontend</a></li><li><a href="../#track-devops">DevOps</a></li><li><a href="../#track-career">Career</a></li></ul>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <header class="page-head">
       <p class="kicker">Course</p>
       <h1><span class="lang-hi">Role ke hisaab se path</span><span class="lang-en">Paths by role</span></h1>
@@ -264,6 +274,6 @@
       <p><a href="../../">Portfolio</a> · <a href="../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../assets/site.js" defer></script>
+  <script src="../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

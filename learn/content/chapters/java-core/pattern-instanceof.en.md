@@ -41,7 +41,7 @@ if (payload instanceof String name && !name.isBlank()) {
 }
 ```
 
-Notice why `&&` works here while `||` would not: with `&&`, the right-hand side only runs if `payload instanceof String name` was `true`, so `name` is guaranteed to exist. With `||`, the right side would run when the check was `false`, which makes no sense because `name` wouldn't be bound.
+Notice why `&&` works here: the right-hand side only runs if `payload instanceof String name` was `true`, so `name` is guaranteed to exist. The rule for `||` is the mirror image: its right side runs only when the left side is `false`. So `payload instanceof String name || name.isBlank()` does not compile (`cannot find symbol`), because a `false` left side means the match failed. But `!(payload instanceof String name) || name.isBlank()` *is* legal, because there a `false` left side means the match succeeded. The binding is in scope wherever the compiler can prove the pattern matched—`||` is not banned, it just needs the negated form.
 
 ### Flow scoping and why `else` rejects `name`
 
@@ -173,7 +173,7 @@ How does pattern instanceof handle null, and is it faster than classic instanceo
 `null instanceof String name` evaluates to `false` without throwing `NullPointerException` and binds nothing. Runtime speed is identical to classic `instanceof`; the benefit is compile-time safety and cleaner code.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "Pattern matching for `instanceof` (`if (obj instanceof String s)`) tests the type, casts, and binds `s` in one step without a manual `(String)` cast."
 - "Flow scoping makes the pattern variable usable in `&&` guards (`obj instanceof String s && !s.isBlank()`) and even after an early-return `if (!(obj instanceof String s)) return;`."

@@ -58,7 +58,7 @@ Jab aapko sirf ek shared counter badhana ho, to `synchronized` lagane se content
 2. CPU se ek atomic hardware step mein kaho: *"Agar memory mein abhi bhi `10` hai, to use `11` kar do."*
 3. Agar beech mein kisi doosre thread ne `10` ko `11` bana diya tha, to CAS fail ho jaata hai—par koi lock nahi tha, isliye loop turant nayi value `11` padh kar `11 -> 12` try karta hai jab tak update safal na ho jaaye.
 
-Is tarah `AtomicInteger` lock-free atomic updates ke saath `volatile` **happens-before** visibility bhi deta hai—na koi update khota hai, na deadlock ka khatra rehta hai.
+Is tarah `AtomicInteger` lock-free atomic updates ke saath `volatile` **happens-before** visibility bhi deta hai—baad ke reads ko updated count pakka dikhta hai (yeh visibility/ordering guarantee hai, instant timing nahi), aur na update khota hai na deadlock hota hai. Jab sirf ek single-writer stop flag chahiye ho aur koi arithmetic na ho, to akela `volatile boolean` kaafi hota hai.
 
 ### `ConcurrentHashMap` aur `ReentrantLock`
 
@@ -75,7 +75,7 @@ Locking ke liye simple blocks mein `synchronized` kaafi hai, par jab `tryLock()`
 
 ## Example
 
-Yeh paanch programs single-thread pool, fixed lock ordering, `AtomicInteger`, `ConcurrentHashMap`, aur `ReentrantLock` dikhate hain.
+Yeh chhah programs single-thread pool, fixed lock ordering, `AtomicInteger`, ek standalone `volatile` stop flag, `ConcurrentHashMap`, aur `ReentrantLock` dikhate hain.
 
 ```java PoolCall.java run
 import java.util.concurrent.ExecutorService;
@@ -216,11 +216,37 @@ public class AtomicCounterDemo {
 2000
 ```
 
+```java VolatileStopDemo.java run
+public class VolatileStopDemo {
+    private static volatile boolean stopped = false;
+
+    public static void main(String[] args) throws Exception {
+        // volatile guarantees the worker sees stopped = true via happens-before
+        Thread worker = new Thread(() -> {
+            while (!stopped) {
+                Thread.onSpinWait();
+            }
+            System.out.println("worker stopped");
+        });
+        worker.start();
+        stopped = true;
+        worker.join();
+    }
+}
+```
+
+**Expected output**
+
+```output
+worker stopped
+```
+
 - `PoolCall` worker thread par `Callable` chalakar `21` deta hai aur cleanly shut down hota hai.
 - `SameOrder` dono threads par pehle `first` phir `second` lock karta hai, jisse bina deadlock ke `2` milta hai.
 - `ShareMap` ek saath do keys insert karta hai (`size()` `2`, sum `60`).
 - `LockOnce` `try` mein `true` aur `finally` mein `unlock()` ke baad `false` print karta hai.
 - `AtomicCounterDemo` dono threads par 1,000 lock-free `incrementAndGet()` calls chala kar hamesha `2000` print karta hai.
+- `VolatileStopDemo` standalone `volatile boolean` stop flag use karta hai taaki `worker` `stopped = true` dekh kar cleanly ruk jaaye.
 
 ### Khud try karo
 

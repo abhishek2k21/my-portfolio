@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Golden signals — Monitoring &amp; Alerting" data-title-en="Golden signals — Monitoring &amp; Alerting" data-desc-hi="Latency, traffic, errors, saturation. Sample lines lesson hain, live SRE numbers nahi." data-desc-en="Latency, traffic, errors, and saturation. The sample lines are a lesson, not live SRE numbers." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="Golden signals — Monitoring &amp; Alerting" data-title-en="Golden signals — Monitoring &amp; Alerting" data-desc-hi="Latency, traffic, errors, saturation. Sample lines lesson hain, live SRE numbers nahi." data-desc-en="Latency, traffic, errors, and saturation. The sample lines are a lesson, not live SRE numbers." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>Golden signals — Monitoring &amp; Alerting</title>
   <meta name="description" content="Latency, traffic, errors, saturation. Sample lines lesson hain, live SRE numbers nahi.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/monitoring/golden-signals/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Golden signals — Monitoring &amp; Alerting">
   <meta property="og:description" content="Latency, traffic, errors, saturation. Sample lines lesson hain, live SRE numbers nahi.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/monitoring/golden-signals/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Golden signals — Monitoring &amp; Alerting">
   <meta name="twitter:description" content="Latency, traffic, errors, saturation. Sample lines lesson hain, live SRE numbers nahi.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Golden signals — Monitoring & Alerting","description":"Latency, traffic, errors, saturation. Sample lines lesson hain, live SRE numbers nahi.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/monitoring/golden-signals/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="monitoring/golden-signals">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Golden signals</span><span class="lang-en">Golden signals</span></h1>
       <div class="lang-hi">
@@ -111,41 +121,41 @@
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=golden-signals">golden-signals</a> <a class="tag" href="../../../search/?tag=latency">latency</a> <a class="tag" href="../../../search/?tag=sre">sre</a> <a class="tag" href="../../../search/?tag=metrics">metrics</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-four-questions">1. Four questions</a><ol><li><a href="#hi-11-latency-and-traffic">1.1 Latency and traffic</a></li><li><a href="#hi-12-errors-and-saturation">1.2 Errors and saturation</a></li></ol></li><li><a href="#hi-2-what-to-page-on">2. What to page on</a><ol><li><a href="#hi-21-page-errors">2.1 Page errors</a></li><li><a href="#hi-22-missing-signal">2.2 Missing signal</a></li></ol></li><li><a href="#hi-3-units">3. Units</a><ol><li><a href="#hi-31-names">3.1 Names</a></li><li><a href="#hi-32-no-p99">3.2 No p99</a></li></ol></li><li><a href="#hi-4-read-the-text">4. Read the text</a><ol><li><a href="#hi-41-lines">4.1 Lines</a></li><li><a href="#hi-42-order-of-learning">4.2 Order of learning</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-four-questions">1. Four questions</a><ol><li><a href="#hi-11-latency-and-traffic">1.1 Latency and traffic</a></li><li><a href="#hi-12-errors-and-saturation">1.2 Errors and saturation</a></li></ol></li><li><a href="#hi-2-what-to-page-on">2. What to page on</a><ol><li><a href="#hi-21-page-errors">2.1 Page errors</a></li><li><a href="#hi-22-missing-signal">2.2 Missing signal</a></li></ol></li><li><a href="#hi-3-units">3. Units</a><ol><li><a href="#hi-31-names">3.1 Names</a></li><li><a href="#hi-32-no-p99">3.2 No p99</a></li></ol></li><li><a href="#hi-4-read-the-text">4. Read the text</a><ol><li><a href="#hi-41-lines">4.1 Lines</a></li><li><a href="#hi-42-order-of-learning">4.2 Order of learning</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>Golden signals char core sawal poochhte hain: latency (request mein kitna time laga), traffic (system par kitni demand hai), errors (kitni requests fail hui), aur saturation (resources kitne full hain). Yeh concept Google SRE book se liya gaya hai (<a href="https://sre.google/sre-book/monitoring-distributed-systems/" rel="noopener noreferrer" target="_blank">monitoring distributed systems</a>). Yahan Swiggy ka koi live latency number nahi hai, aur rule simple hai: alert tabhi bajna chahiye jab engineer us par action le sake, har chhote fluctuation par nahi.</p>
 <p>Sample text mein <code>checkout_errors_total 1</code> aur <code>http_requests_total 3</code> dono seekhne ke liye lesson lines hain. Ismein ek <code>histogram</code> <code>TYPE</code> comment hai lekin buckets nahi hain, jiska matlab hai latency ka type alag hai aur yahan koi <code>p99</code> value nahi di gayi hai. Hamesha yaad rakho ki SLI ek measurement hai aur SLO ek target, aur is page ke numbers ko live production scrape mat samajhna.</p>
-<h2 id="hi-1-four-questions"><a href="#hi-1-four-questions">1. Four questions</a></h2>
-<h3 id="hi-11-latency-and-traffic"><a href="#hi-11-latency-and-traffic">1.1 Latency and traffic</a></h3>
+<h2 id="hi-1-four-questions"><a href="#hi-1-four-questions" tabindex="-1">1. Four questions</a></h2>
+<h3 id="hi-11-latency-and-traffic"><a href="#hi-11-latency-and-traffic" tabindex="-1">1.1 Latency and traffic</a></h3>
 <p>Latency ko seconds mein measure kiya jata hai, jabki traffic ko aksar requests per second ke roop mein dekha jata hai—jo ek counter se calculate hone wala rate hai. Hamare sample mein sirf raw totals hain, rate nahi, isliye <code>3</code> ko per second mat padhna. Is number ko sirf ek lesson line samjho, kisi live server ka scrape nahi.</p>
 <p>Success latency aur error latency ko alag-alag track karna bahut kaam aata hai, kyunki ek slow error ya fast failure pure average ko bigaad sakta hai. Histogram is cheez ko buckets ke zariye solve karta hai jo hum aage padhenge; abhi ke liye in char sawalon par focus karo aur kisi bhi percentage ko assumption samjho, kisi company ka live SLO nahi.</p>
-<h3 id="hi-12-errors-and-saturation"><a href="#hi-12-errors-and-saturation">1.2 Errors and saturation</a></h3>
+<h3 id="hi-12-errors-and-saturation"><a href="#hi-12-errors-and-saturation" tabindex="-1">1.2 Errors and saturation</a></h3>
 <p>Errors ko hamesha total requests ke ratio mein dekho, sirf raw count par bharosa mat karo. Sample mein <code>1</code> error aur <code>3</code> requests sirf lesson lines hain, isliye <code>1/3</code> ko kisi live system ka failure rate mat samajhna. Metric labels mein kabhi bhi secret ya account ID mat daalna, aur dhyaan rahe ki yeh page Prometheus start nahi karti.</p>
 <p>Saturation batata hai ki CPU, memory, ya queue apni limit ke kitne kareeb hai. Queue ek gauge hoti hai, aur 100% CPU ka matlab hamesha yeh nahi hota ki user ko dikkat ho rahi hai. Isliye pehle errors aur latency dekho, aur kisi bhi number ko padhne se pehle uska metric type (counter, gauge, ya histogram) zaroor check karo.</p>
-<h2 id="hi-2-what-to-page-on"><a href="#hi-2-what-to-page-on">2. What to page on</a></h2>
-<h3 id="hi-21-page-errors"><a href="#hi-21-page-errors">2.1 Page errors</a></h3>
+<h2 id="hi-2-what-to-page-on"><a href="#hi-2-what-to-page-on" tabindex="-1">2. What to page on</a></h2>
+<h3 id="hi-21-page-errors"><a href="#hi-21-page-errors" tabindex="-1">2.1 Page errors</a></h3>
 <p>Page tabhi bhejo jab error ratio ya latency seedha user ko pareshan kar rahi ho. Saturation par aksar ticket kaafi hota hai, jab tak ki bhari hui queue user ki request ko latka na de. Alert chapter mein bhi humne yahi dekha tha; yahan koi alert fire nahi hua hai aur is site ne Grafana ya Prometheus start nahi kiya hai.</p>
 <p>Char signals hone ka matlab yeh nahi ki aap char alag-alag pages bana do. Error aur latency par page rakho aur baaki signals ko dashboard par dikhao, kyunki bahut zyada pages aane par log unhe ignore karne lagte hain. Metric type ka naam verify karne ke liye aap docs link dekh sakte ho.</p>
-<h3 id="hi-22-missing-signal"><a href="#hi-22-missing-signal">2.2 Missing signal</a></h3>
+<h3 id="hi-22-missing-signal"><a href="#hi-22-missing-signal" tabindex="-1">2.2 Missing signal</a></h3>
 <p>Agar aap sirf CPU monitor kar rahe ho aur aapke paas koi error metric nahi hai, to aapko user ki asli problem dikh hi nahi rahi hai. Sabse pehle ek error counter add karo; sample mein woh counter sirf ek lesson line hai, koi live app nahi. Alert tabhi bajna chahiye jab us par koi actionable step liya ja sake.</p>
 <p>Bina errors ke sirf traffic dekhna bhi adhura hai: agar 100 mein se 50 requests fail ho rahi hain, to dashboard par high traffic aur high errors dono saaf dikhne chahiye. Yahan aisa koi scenario measure nahi hua hai; bas SLI (measurement) aur SLO (target) ko hamesha alag rakhna.</p>
-<h2 id="hi-3-units"><a href="#hi-3-units">3. Units</a></h2>
-<h3 id="hi-31-names"><a href="#hi-31-names">3.1 Names</a></h3>
+<h2 id="hi-3-units"><a href="#hi-3-units" tabindex="-1">3. Units</a></h2>
+<h3 id="hi-31-names"><a href="#hi-31-names" tabindex="-1">3.1 Names</a></h3>
 <p><code>http_request_duration_seconds</code> ek histogram hona chahiye—isliye sample mein uska <code>TYPE</code> comment hai—jabki <code>checkout_errors_total</code> ek counter hai. Queue ki length ko kabhi seconds mein naam mat do, kyunki galat unit se galat alert banta hai. Yahan diye sabhi numbers sirf lesson lines hain, live server scrape nahi.</p>
 <p>Prometheus format mein <code>HELP</code> comment optional hota hai; sample mein ek <code>HELP</code> line sirf yeh batane ke liye hai ki yeh ek lesson line hai, kisi company ka live documentation nahi.</p>
-<h3 id="hi-32-no-p99"><a href="#hi-32-no-p99">3.2 No p99</a></h3>
+<h3 id="hi-32-no-p99"><a href="#hi-32-no-p99" tabindex="-1">3.2 No p99</a></h3>
 <p><code>p99</code> tab calculate hota hai jab histogram buckets maujood hon, lekin is sample mein buckets nahi diye gaye hain—isliye yahan koi <code>200 ms</code> <code>p99</code> ya Swiggy ka number nahi hai. Metric labels mein secrets ya account IDs se bacho aur yaad rakho ki yahan Prometheus nahi chal raha.</p>
 <p>Average latency ko apna primary golden signal mat banao, kyunki ek hi bahut slow request pure average ko upar kheench leti hai. Jab real bucket data ho tab percentile dekhna hamesha behtar hota hai, aur usse pehle metric type zaroor verify karo.</p>
-<h2 id="hi-4-read-the-text"><a href="#hi-4-read-the-text">4. Read the text</a></h2>
-<h3 id="hi-41-lines"><a href="#hi-41-lines">4.1 Lines</a></h3>
+<h2 id="hi-4-read-the-text"><a href="#hi-4-read-the-text" tabindex="-1">4. Read the text</a></h2>
+<h3 id="hi-41-lines"><a href="#hi-41-lines" tabindex="-1">4.1 Lines</a></h3>
 <p>Text ko upar se neeche padhein to usmein ek <code>TYPE</code> histogram comment, ek <code>HELP</code> sample line, aur phir do counters hain. Example output saaf kehta hai ki yeh lesson lines hain aur koi live scrape nahi hua, isliye <code>1</code> aur <code>3</code> ka ratio nikal kar use live mat samajhna.</p>
 <p>Dashboard chapter mein hum in signals ko panels mein lagayenge, bina kisi fake number ke. Abhi ke liye in charon signals ke naam yaad rakho aur placeholder values ko real production values se alag samjho.</p>
-<h3 id="hi-42-order-of-learning"><a href="#hi-42-order-of-learning">4.2 Order of learning</a></h3>
+<h3 id="hi-42-order-of-learning"><a href="#hi-42-order-of-learning" tabindex="-1">4.2 Order of learning</a></h3>
 <p>Ab tak humne metric types, scraping, dashboard, app counter, SLI, alert, aur ab golden signals dekhe hain. Yeh charon signals milkar aapko ek practical checklist dete hain, na ki koi fixed numbers.</p>
 <p>Site par Swiggy box sirf ek homepage reference hai, unki order latency ka koi claim nahi. Aap apni demo service par yeh char sawal poochho aur measurement (SLI) aur target (SLO) ko hamesha alag rakho.</p>
-<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config">5. Commands aur config</a></h2>
+<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config" tabindex="-1">5. Commands aur config</a></h2>
 <p>Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.</p>
-<h3 id="hi-51-file"><a href="#hi-51-file">5.1 File</a></h3>
+<h3 id="hi-51-file"><a href="#hi-51-file" tabindex="-1">5.1 File</a></h3>
 <p>Yeh golden signal sample lines asli config ya exposition ka shape hai. Jo number dikhe use lesson line samajhna, live dashboard nahi. Yeh site Prometheus ya Grafana start nahi karti.</p>
 <figure class="code code--out"><figcaption><span>signals.txt</span><span class="code__lang">Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code># TYPE http_request_duration_seconds histogram
 # HELP checkout_errors_total failed checkouts, sample line
@@ -155,9 +165,9 @@ http_requests_total 3</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>checkout_errors_total 1 lesson line
 http_requests_total 3 lesson line
 no p99 and no scrape</code></pre></figure>
-<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></h3>
+<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho" tabindex="-1">5.2 Aap agla kya type karte ho</a></h3>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -169,9 +179,9 @@ no p99 and no scrape</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The four signals are latency, traffic, errors, and saturation." aria-label="Play: The four signals are latency, traffic, errors, and saturation.">🔊</button><span class="speak__say">The four signals are latency, traffic, errors, and saturation.</span><span class="speak__gloss">Char signals latency, traffic, errors, aur saturation hain.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Three requests in the sample are a total, not a rate." aria-label="Play: Three requests in the sample are a total, not a rate.">🔊</button><span class="speak__say">Three requests in the sample are a total, not a rate.</span><span class="speak__gloss">Sample ke teen requests total hain, rate nahi.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Do not page on every full CPU." aria-label="Play: Do not page on every full CPU.">🔊</button><span class="speak__say">Do not page on every full CPU.</span><span class="speak__gloss">Har full CPU pe page mat karo.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="There is no p99 on this page." aria-label="Play: There is no p99 on this page.">🔊</button><span class="speak__say">There is no p99 on this page.</span><span class="speak__gloss">Is page pe p99 nahi hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="One and three are lesson lines." aria-label="Play: One and three are lesson lines.">🔊</button><span class="speak__say">One and three are lesson lines.</span><span class="speak__gloss">Ek aur teen lesson lines hain.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Four signals are not four pages." aria-label="Play: Four signals are not four pages.">🔊</button><span class="speak__say">Four signals are not four pages.</span><span class="speak__gloss">Char signals char pages nahi hain.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Four questions.</strong> Latency seconds mein hoti hai. Traffic requests per second ho sakta hai, lekin woh rate hai jo counter se nikalta hai. Sample mein sirf totals hain, rate nahi. 3 ko per second mat padhna. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>2. What to page on.</strong> Page tab jab error ratio ya latency user ko dukh de. Saturation pe aksar ticket kaafi hai, jab tak queue user ko wait na kara de. Alert chapter yahi kehta tha. Yahan koi fire nahi. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki.</li><li><strong>3. Units.</strong> http_request_duration_seconds histogram hona chahiye, sample mein TYPE comment hai. checkout_errors_total counter hai. Queue ko seconds mat naam do. Unit galat hone se alert galat hota hai.</li><li><strong>4. Read the text.</strong> Text mein TYPE histogram, HELP sample line, phir do counters. Example output lesson lines kehta hai aur no scrape. 1 aur 3 ko ratio mat bana ke live bolo. Neeche ka output example hai.</li><li><strong>5. Edge.</strong> Errors ko total requests se ratio mein dekho, sirf count se nahi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Char signals ke naam?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Latency, traffic, errors, saturation.</p>
 <ol><li>Latency time hai.</li><li>Traffic demand hai.</li><li>Saturation full resource hai.</li></ol>
@@ -196,9 +206,9 @@ no p99 and no scrape</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Optional comment jo sample kehti hai.</p>
 <ol><li>Company ne nahi likha.</li><li>TYPE histogram hai.</li><li>Scrape nahi hua.</li></ol>
 <p><strong>Edges:</strong> Do counters lesson hain.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Paper pe char signals likho aur har ek ka ek metric naam: latency seconds, traffic requests_total, errors errors_total, saturation queue gauge. Likho ki koi rate ya p99 nahi likhna. 1 aur 3 ko lesson lines kaho. Page sirf user pain pe rakho.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Golden signals kya hain?</summary><div class="qa__a prose"><p>Latency, traffic, errors, saturation. Yeh char sawal user ki sehat ke hain. SRE book ka idea hai. Swiggy ka number nahi.</p>
 <p>Sample lines 1 aur 3 lesson hain. Rate nahi nikala gaya.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Traffic aur counter?</summary><div class="qa__a prose"><p>Traffic demand hai. Counter total rakhta hai. Per second rate alag function hai jo yahan nahi chala. 3 total hai.</p>
@@ -222,40 +232,40 @@ no p99 and no scrape</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=golden-signals">golden-signals</a> <a class="tag" href="../../../search/?tag=latency">latency</a> <a class="tag" href="../../../search/?tag=sre">sre</a> <a class="tag" href="../../../search/?tag=metrics">metrics</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-four-questions">1. Four questions</a><ol><li><a href="#en-11-latency-and-traffic">1.1 Latency and traffic</a></li><li><a href="#en-12-errors-and-saturation">1.2 Errors and saturation</a></li></ol></li><li><a href="#en-2-what-to-page-on">2. What to page on</a><ol><li><a href="#en-21-page-errors">2.1 Page errors</a></li><li><a href="#en-22-missing-signal">2.2 Missing signal</a></li></ol></li><li><a href="#en-3-units">3. Units</a><ol><li><a href="#en-31-names">3.1 Names</a></li><li><a href="#en-32-no-p99">3.2 No p99</a></li></ol></li><li><a href="#en-4-read-the-text">4. Read the text</a><ol><li><a href="#en-41-lines">4.1 Lines</a></li><li><a href="#en-42-order-of-learning">4.2 Order of learning</a></li></ol></li><li><a href="#en-5-commands-and-config">5. Commands and config</a><ol><li><a href="#en-51-the-file">5.1 The file</a></li><li><a href="#en-52-what-you-type-next">5.2 What you type next</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>The four golden signals—taken from the Google SRE book (<a href="https://sre.google/sre-book/monitoring-distributed-systems/" rel="noopener noreferrer" target="_blank">monitoring distributed systems</a>)—ask four fundamental questions about any service: latency (how long requests take), traffic (how much demand the system sees), errors (how many requests fail), and saturation (how full your underlying resources are). This chapter uses static examples rather than live Swiggy latency numbers, and follows a core rule: alerts should only ring when an engineer can take action, not on every small fluctuation.</p>
 <p>In our sample exposition, <code>checkout_errors_total 1</code> and <code>http_requests_total 3</code> are both illustrative lesson lines. There is also a <code>histogram</code> <code>TYPE</code> comment without any bucket lines, which means latency is modeled separately and no <code>p99</code> value is provided here. Keep in mind that an SLI is a measurement while an SLO is a target, and every number on this page is a learning example rather than a live production scrape.</p>
-<h2 id="en-1-four-questions"><a href="#en-1-four-questions">1. Four questions</a></h2>
-<h3 id="en-11-latency-and-traffic"><a href="#en-11-latency-and-traffic">1.1 Latency and traffic</a></h3>
+<h2 id="en-1-four-questions"><a href="#en-1-four-questions" tabindex="-1">1. Four questions</a></h2>
+<h3 id="en-11-latency-and-traffic"><a href="#en-11-latency-and-traffic" tabindex="-1">1.1 Latency and traffic</a></h3>
 <p>Latency is typically measured in seconds, whereas traffic is often viewed as requests per second—a rate computed from a monotonically increasing counter. Because our sample only shows raw totals rather than a rate over time, you should not read <code>3</code> as three requests per second. Treat every number here as a static lesson line rather than a live scrape from a running server.</p>
 <p>When tracking latency, it is helpful to separate successful requests from failed ones, because fast errors (like an immediate 500 response) or a single slow timeout can skew the overall average. Histograms solve this by capturing distributions, which we cover later; for now, focus on the four core questions and treat any percentage in examples as an assumption rather than a company's live SLO.</p>
-<h3 id="en-12-errors-and-saturation"><a href="#en-12-errors-and-saturation">1.2 Errors and saturation</a></h3>
+<h3 id="en-12-errors-and-saturation"><a href="#en-12-errors-and-saturation" tabindex="-1">1.2 Errors and saturation</a></h3>
 <p>Always evaluate errors as a ratio against total requests rather than looking at a raw count in isolation. In this sample, <code>1</code> error and <code>3</code> requests are purely illustrative text, so do not treat <code>1/3</code> as a live failure rate. Never place secrets or account IDs inside metric labels, and note that this page does not start Prometheus.</p>
 <p>Saturation measures how close a resource—such as CPU, memory, or a work queue—is to its capacity limit. While a queue depth is a gauge, hitting 100% CPU does not always mean users are experiencing pain. That is why you should check errors and latency first, and always identify the metric type (counter, gauge, or histogram) before interpreting the number.</p>
-<h2 id="en-2-what-to-page-on"><a href="#en-2-what-to-page-on">2. What to page on</a></h2>
-<h3 id="en-21-page-errors"><a href="#en-21-page-errors">2.1 Page errors</a></h3>
+<h2 id="en-2-what-to-page-on"><a href="#en-2-what-to-page-on" tabindex="-1">2. What to page on</a></h2>
+<h3 id="en-21-page-errors"><a href="#en-21-page-errors" tabindex="-1">2.1 Page errors</a></h3>
 <p>Page an on-call engineer when the error ratio or user-facing latency degrades enough to hurt customers. Saturation, by contrast, is usually better suited for a ticket unless a full queue is actively stalling user requests. As covered in the alert design chapter, nothing actually fired here, and this site does not run Grafana or Prometheus.</p>
 <p>Having four golden signals does not mean you should create four separate paging rules. Keep paging focused on errors and latency, and display the remaining signals on your dashboards so engineers do not get fatigued by too many pages. You can always check the official docs link to verify metric type names yourself.</p>
-<h3 id="en-22-missing-signal"><a href="#en-22-missing-signal">2.2 Missing signal</a></h3>
+<h3 id="en-22-missing-signal"><a href="#en-22-missing-signal" tabindex="-1">2.2 Missing signal</a></h3>
 <p>If you only monitor CPU usage and have no error metric, you are blind to actual user pain. Adding an error counter should be your first priority; in our sample, that counter is represented as a static lesson line rather than a running application. Remember that an alert should only trigger when someone can act on it.</p>
 <p>Monitoring traffic without errors is equally incomplete: if 50 out of 100 requests fail, your dashboards need to show both the incoming traffic and the elevated error rate. While that specific failure scenario is not simulated here, keeping SLIs (measurements) distinct from SLOs (targets) ensures your signals stay clear and actionable.</p>
-<h2 id="en-3-units"><a href="#en-3-units">3. Units</a></h2>
-<h3 id="en-31-names"><a href="#en-31-names">3.1 Names</a></h3>
+<h2 id="en-3-units"><a href="#en-3-units" tabindex="-1">3. Units</a></h2>
+<h3 id="en-31-names"><a href="#en-31-names" tabindex="-1">3.1 Names</a></h3>
 <p>A duration metric like <code>http_request_duration_seconds</code> should be a histogram, which is why the sample includes a <code>TYPE</code> comment for it, whereas <code>checkout_errors_total</code> is a counter. Never name a queue length in seconds, because choosing the wrong unit leads to broken queries and misleading alerts. Every value here remains a static lesson line rather than a live server scrape.</p>
 <p>A <code>HELP</code> comment is optional in Prometheus exposition format; the sample includes one <code>HELP</code> line simply to mark it as a lesson example, not production documentation from a company. Any percentage mentioned in these lessons is an assumption for learning, not an actual SLO.</p>
-<h3 id="en-32-no-p99"><a href="#en-32-no-p99">3.2 No p99</a></h3>
+<h3 id="en-32-no-p99"><a href="#en-32-no-p99" tabindex="-1">3.2 No p99</a></h3>
 <p>Calculating a <code>p99</code> percentile requires histogram buckets, which this sample intentionally omits—so there is no <code>200 ms</code> <code>p99</code> or Swiggy latency figure here. As a reminder, never put secrets or account IDs into metric labels, and note that Prometheus is not running on this page.</p>
 <p>Avoid using average latency as your primary golden signal, because a single outlier request can pull the mean upward and hide what most users experience. Once you have real bucket data, percentiles give a much clearer picture; until then, always verify the metric type before reading the value.</p>
-<h2 id="en-4-read-the-text"><a href="#en-4-read-the-text">4. Read the text</a></h2>
-<h3 id="en-41-lines"><a href="#en-41-lines">4.1 Lines</a></h3>
+<h2 id="en-4-read-the-text"><a href="#en-4-read-the-text" tabindex="-1">4. Read the text</a></h2>
+<h3 id="en-41-lines"><a href="#en-41-lines" tabindex="-1">4.1 Lines</a></h3>
 <p>Reading the sample from top to bottom, you see a <code>TYPE</code> histogram comment, a <code>HELP</code> line, and two counter lines. The example output confirms these are static lesson lines with no live scrape, so do not divide <code>1</code> by <code>3</code> and report it as a production error rate.</p>
 <p>In the dashboard chapter, you will place these signals into panels without inventing fake numbers. For now, focus on memorizing the four signal names and keeping placeholders clearly separated from real production values.</p>
-<h3 id="en-42-order-of-learning"><a href="#en-42-order-of-learning">4.2 Order of learning</a></h3>
+<h3 id="en-42-order-of-learning"><a href="#en-42-order-of-learning" tabindex="-1">4.2 Order of learning</a></h3>
 <p>So far, the learning path has moved from metric types, scraping, and dashboards to application counters, SLIs, alerts, and now golden signals. Together, the golden signals give you a single, practical checklist rather than a set of rigid numbers.</p>
 <p>The Swiggy card on the site is simply a homepage reference, not a claim about their internal order latency. Use these four questions to inspect your own demo service while keeping measurements (SLIs) and targets (SLOs) distinct.</p>
-<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config">5. Commands and config</a></h2>
+<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config" tabindex="-1">5. Commands and config</a></h2>
 <p>These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.</p>
-<h3 id="en-51-the-file"><a href="#en-51-the-file">5.1 The file</a></h3>
+<h3 id="en-51-the-file"><a href="#en-51-the-file" tabindex="-1">5.1 The file</a></h3>
 <p>This golden signal sample lines is the shape of real config or exposition. If you see a number, treat it as a lesson line, not a live dashboard. This site does not start Prometheus or Grafana.</p>
 <figure class="code code--out"><figcaption><span>signals.txt</span><span class="code__lang">Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code># TYPE http_request_duration_seconds histogram
 # HELP checkout_errors_total failed checkouts, sample line
@@ -265,9 +275,9 @@ http_requests_total 3</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>checkout_errors_total 1 lesson line
 http_requests_total 3 lesson line
 no p99 and no scrape</code></pre></figure>
-<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next">5.2 What you type next</a></h3>
+<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next" tabindex="-1">5.2 What you type next</a></h3>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -279,9 +289,9 @@ no p99 and no scrape</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="The four signals are latency, traffic, errors, and saturation." aria-label="Play: The four signals are latency, traffic, errors, and saturation.">🔊</button><span class="speak__say">The four signals are latency, traffic, errors, and saturation.</span><span class="speak__gloss">Use this as the list.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Three requests in the sample are a total, not a rate." aria-label="Play: Three requests in the sample are a total, not a rate.">🔊</button><span class="speak__say">Three requests in the sample are a total, not a rate.</span><span class="speak__gloss">Use this about the number 3.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Do not page on every full CPU." aria-label="Play: Do not page on every full CPU.">🔊</button><span class="speak__say">Do not page on every full CPU.</span><span class="speak__gloss">Use this about saturation.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="There is no p99 on this page." aria-label="Play: There is no p99 on this page.">🔊</button><span class="speak__say">There is no p99 on this page.</span><span class="speak__gloss">Use this when someone asks for a percentile.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="One and three are lesson lines." aria-label="Play: One and three are lesson lines.">🔊</button><span class="speak__say">One and three are lesson lines.</span><span class="speak__gloss">Use this about the sample text.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Four signals are not four pages." aria-label="Play: Four signals are not four pages.">🔊</button><span class="speak__say">Four signals are not four pages.</span><span class="speak__gloss">Use this about alert noise.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Four questions.</strong> Latency is in seconds. Traffic can be requests per second, but that is a rate computed from a counter. The sample has only totals, not a rate. Do not read 3 as per second. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>2. What to page on.</strong> Page when the error ratio or latency hurts the user. A ticket is often enough on saturation, unless the queue makes the user wait. The alert chapter said the same. Nothing fired here. The output below is an example. This site did not start a Grafana or Prometheus process.</li><li><strong>3. Units.</strong> http_request_duration_seconds should be a histogram. The sample has a TYPE comment. checkout_errors_total is a counter. Do not name a queue in seconds. The wrong unit makes the wrong alert.</li><li><strong>4. Read the text.</strong> The text has a TYPE histogram, a HELP sample line, then two counters. The example output says lesson lines and no scrape. Do not turn 1 and 3 into a ratio and call it live. The output below is an example.</li><li><strong>5. Edge.</strong> There are no histogram buckets.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>What are the names of the four signals?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Latency, traffic, errors, and saturation.</p>
 <ol><li>Latency is time.</li><li>Traffic is demand.</li><li>Saturation is a full resource.</li></ol>
@@ -306,9 +316,9 @@ no p99 and no scrape</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An optional comment that says sample.</p>
 <ol><li>A company did not write it.</li><li>TYPE is histogram.</li><li>There was no scrape.</li></ol>
 <p><strong>Edges:</strong> The two counters are the lesson.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>On paper, write the four signals and one metric name for each: latency in seconds, traffic as requests_total, errors as errors_total, and saturation as a queue gauge. Write that you will not add a rate or a p99. Call 1 and 3 lesson lines. Keep the page only on user pain.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What are the golden signals?</summary><div class="qa__a prose"><p>Latency, traffic, errors, and saturation. Those four questions are about user health. The idea is from the SRE book. It is not a Swiggy number.</p>
 <p>The sample lines 1 and 3 are the lesson. No rate was computed.</p></div></details>
 <details class="note qa" id="en-q2"><summary>How do traffic and a counter relate?</summary><div class="qa__a prose"><p>Traffic is demand. A counter holds a total. A per-second rate is a different function and it did not run here. 3 is a total.</p>
@@ -339,6 +349,6 @@ no p99 and no scrape</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

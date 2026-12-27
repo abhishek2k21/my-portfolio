@@ -29,7 +29,7 @@ Next, walk through `swipes` once with a `HashSet<String>` named `seen`. Remember
 
 ### Sorting the receipt and looking up fees safely
 
-Now call `Collections.sort(unique)`. Because `String` implements `Comparable`, `unique` sorts alphabetically into `Aman`, `Meera`, `Rahul`. Notice why we sort `unique` rather than `swipes`: sorting `swipes` would just put both `"Rahul"` entries next to each other and still bill him twice.
+Now call `Collections.sort(unique)`. Because `String` implements `Comparable` (covered in chapter 35), `unique` sorts alphabetically into `Aman`, `Meera`, `Rahul`. Notice why we sort `unique` rather than `swipes`: sorting `swipes` would just put both `"Rahul"` entries next to each other and still bill him twice.
 
 Finally, build a `HashMap<String, Integer>` for `fee` with `Aman -> 40`, `Meera -> 50`, and `Rahul -> 40`. Inside the receipt loop, `fee.get(name)` returns an `Integer` object, which Java unboxes into a primitive `int` `amount` and adds to `total` (starting at `0`). That unboxing is safe only because every name in `unique` was put into `fee` beforehand—if a key were missing, `get` would return `null` and unboxing it into `int` would throw a `NullPointerException`.
 
@@ -194,7 +194,7 @@ Where do the chapters show up in this file?
 ArrayList holds the log and the unique names. HashSet.add says the swipe is new. HashMap holds the fee. Collections.sort orders the receipt. The for-each walks are the iterator you have already used, written as for (String name : unique). An iterator is the object that walks a list one element at a time. No file, no thread, and no custom compareTo. Strings sort themselves. The total 130 is the check that the second Rahul was not billed.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "`HashSet.add(item)` returns `true` only the first time an element is seen, letting you deduplicate a list in one `O(n)` pass."
 - "Use `map.getOrDefault(key, 0)` when summing fees so missing keys fall back cleanly instead of throwing `NullPointerException` on unboxing."

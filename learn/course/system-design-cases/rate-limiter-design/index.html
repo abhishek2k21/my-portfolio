@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Rate limiter — System Design Case Studies" data-title-en="Rate limiter — System Design Case Studies" data-desc-hi="Shared store mein ek atomic check. 64 bytes ki ek crore keys 640000000 bytes hain." data-desc-en="One atomic check in a shared store. Ten million keys at 64 bytes are 640000000 bytes." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="Rate limiter — System Design Case Studies" data-title-en="Rate limiter — System Design Case Studies" data-desc-hi="Shared store mein ek atomic check. 64 bytes ki ek crore keys 640000000 bytes hain." data-desc-en="One atomic check in a shared store. Ten million keys at 64 bytes are 640000000 bytes." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>Rate limiter — System Design Case Studies</title>
   <meta name="description" content="Shared store mein ek atomic check. 64 bytes ki ek crore keys 640000000 bytes hain.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/system-design-cases/rate-limiter-design/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Rate limiter — System Design Case Studies">
   <meta property="og:description" content="Shared store mein ek atomic check. 64 bytes ki ek crore keys 640000000 bytes hain.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/system-design-cases/rate-limiter-design/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Rate limiter — System Design Case Studies">
   <meta name="twitter:description" content="Shared store mein ek atomic check. 64 bytes ki ek crore keys 640000000 bytes hain.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Rate limiter — System Design Case Studies","description":"Shared store mein ek atomic check. 64 bytes ki ek crore keys 640000000 bytes hain.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/system-design-cases/rate-limiter-design/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="system-design-cases/rate-limiter-design">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Rate limiter</span><span class="lang-en">Rate limiter</span></h1>
       <div class="lang-hi">
@@ -111,45 +121,45 @@
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=rate-limiter">rate-limiter</a> <a class="tag" href="../../../search/?tag=redis">redis</a> <a class="tag" href="../../../search/?tag=token">token</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-requirements">Requirements</a></li><li><a href="#hi-estimates">Estimates</a></li><li><a href="#hi-high-level-design">High-level design</a></li><li><a href="#hi-deep-dive">Deep dive</a></li><li><a href="#hi-trade-offs">Trade-offs</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-requirements">Requirements</a></li><li><a href="#hi-estimates">Estimates</a></li><li><a href="#hi-high-level-design">High-level design</a></li><li><a href="#hi-deep-dive">Deep dive</a></li><li><a href="#hi-trade-offs">Trade-offs</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Ek single API server ki local memory mein rakha gaya rate limit tabhi toot jaata hai jab aap load balancer ke peeche do servers chalate hain. Har server sirf wahi requests ginta hai jo uske paas aati hain, jisse client har machine par poora budget kharch kar sakta hai.</p>
 <p>Ek sahi distributed rate limiter ko sabhi API servers ke beech har key ke liye ek shared decision dena hota hai, aur woh decision atomic hona chahiye. Agar do concurrent requests dono &quot;1 token remaining&quot; padh kar alag-alag <code>0</code> likh dein, toh ek token par dono calls nikal jaayengi.</p>
-<h2 id="hi-requirements"><a href="#hi-requirements">Requirements</a></h2>
+<h2 id="hi-requirements"><a href="#hi-requirements" tabindex="-1">Requirements</a></h2>
 <p>Jab caller ke paas budget bacha ho toh request allow honi chahiye, aur jab bucket khali ho toh HTTP <code>429 Too Many Requests</code> se reject honi chahiye—normal throttling par kabhi <code>500</code> error nahi aana chahiye. Chahe request kisi bhi API server par jaaye, wahi shared quota apply hona chahiye.</p>
 <p><code>Retry-After</code> jaise standard headers bhejna ache clients ko backoff karne mein madad karta hai. Admin dashboards, dynamic rule-editing UIs, aur billing tier management is design ke scope se bahar hain taaki hum hot request path par focus kar sakein.</p>
-<h2 id="hi-estimates"><a href="#hi-estimates">Estimates</a></h2>
+<h2 id="hi-estimates"><a href="#hi-estimates" tabindex="-1">Estimates</a></h2>
 <p>Maan lete hain 1 crore (10 million) active keys hain (jaise user IDs ya API keys), aur har key lagbhag 64 bytes state leti hai—key string, bache tokens, aur last-refill timestamp ke liye. Yeh total 640,000,000 bytes, yaani overhead se pehle lagbhag 640 MB banta hai, jo ek memory-optimized Redis node ya chhote sharded cluster mein aasani se fit ho jaata hai.</p>
-<table><thead><tr><th>Assumption</th><th>Value</th></tr></thead><tbody><tr><td>Keys</td><td>10000000</td></tr><tr><td>Bytes per key</td><td>64</td></tr><tr><td>State bytes</td><td>640000000</td></tr><tr><td>Bucket size</td><td>10 tokens</td></tr><tr><td>Refill</td><td>1 token each second</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">Assumption</th><th scope="col">Value</th></tr></thead><tbody><tr><th scope="row">Keys</th><td>10000000</td></tr><tr><th scope="row">Bytes per key</th><td>64</td></tr><tr><th scope="row">State bytes</th><td>640000000</td></tr><tr><th scope="row">Bucket size</th><td>10 tokens</td></tr><tr><th scope="row">Refill</th><td>1 token each second</td></tr></tbody></table></div>
 <p>10 tokens ki capacity aur 1 token per second ke refill rate wale token bucket mein, jo user <code>0</code> par 3 seconds rukta hai use 3 tokens wapas mil jaate hain, aur idle users kabhi 10 se zyada tokens jama nahi kar paate. Dhyan rahe ki keys guna bytes sirf memory batata hai; Redis CPU aur network bandwidth size karne ke liye aapko peak requests per second alag se nikaalna hota hai.</p>
-<h2 id="hi-high-level-design"><a href="#hi-high-level-design">High-level design</a></h2>
+<h2 id="hi-high-level-design"><a href="#hi-high-level-design" tabindex="-1">High-level design</a></h2>
 <p>API servers bilkul stateless rehte hain. Protected handler chalane se pehle API gateway ya middleware caller ki key ko ek shared in-memory token store (jaise Redis) par bhejta hai aur allow-ya-reject faisle ka wait karta hai.</p>
 <figure class="fig"><figcaption><strong>Every API server asks one limiter</strong><span>The API servers do not keep their own counters. Each request asks the shared store to spend one token for that user. An empty bucket returns 429.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 414 148" role="img" aria-label="Every API server asks one limiter"><title>Every API server asks one limiter</title><line class="fig__edge" x1="96.0" y1="21.0" x2="121.0" y2="21.0" /><polygon class="fig__head" points="128.0,21.0 121.0,25.0 121.0,17.0" /><line class="fig__edge" x1="212.0" y1="21.0" x2="237.0" y2="21.0" /><polygon class="fig__head" points="244.0,21.0 237.0,25.0 237.0,17.0" /><line class="fig__edge" x1="147.0" y1="111.0" x2="172.0" y2="111.0" /><polygon class="fig__head" points="179.0,111.0 172.0,115.0 172.0,107.0" /><line class="fig__edge" x1="255.0" y1="111.0" x2="280.0" y2="111.0" /><polygon class="fig__head" points="287.0,111.0 280.0,115.0 280.0,107.0" /><rect class="fig__box" x="0.0" y="0.0" width="94.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="47.0" y="21.0">API server</tspan></text><rect class="fig__box" x="130.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="170.0" y="21.0">user key</tspan></text><rect class="fig__box" x="246.0" y="0.0" width="152.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="322.0" y="21.0">shared token store</tspan></text><rect class="fig__box" x="37.0" y="90.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="91.0" y="111.0">empty bucket</tspan></text><rect class="fig__box" x="181.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="217.0" y="111.0">429</tspan></text><rect class="fig__box" x="289.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="325.0" y="111.0">client</tspan></text></svg></figure>
 <p>Agar store token de deta hai toh request backend tak jaati hai; agar bucket khali hai toh API turant client ko <code>429 Too Many Requests</code> return kar deti hai.</p>
-<h2 id="hi-deep-dive"><a href="#hi-deep-dive">Deep dive</a></h2>
+<h2 id="hi-deep-dive"><a href="#hi-deep-dive" tabindex="-1">Deep dive</a></h2>
 <p>Har caller key ke liye remaining token count aur <code>last_refill_ts</code> ko ek hi hash ya value mein saath store karo. Har request par limiter ko dono fields padhni hoti hain, <code>last_refill_ts</code> se beete seconds nikaal kar <code>elapsed * refill_rate</code> jodna hota hai (10 par cap karke), aur agar kam se kam 1 token bacha ho toh 1 ghataana hota hai.</p>
 <p>API server se pehle <code>GET</code> aur phir <code>SET</code> chalane par classic race condition aati hai: do simultaneous requests handle karne wale do API servers dono <code>1</code> token bacha padh lenge, dono <code>0</code> compute karenge, aur dono call ko allow kar denge. Poora refill-and-spend logic ek atomic Redis Lua script (ya single-threaded atomic command) ke andar chalane se yeh race poori tarah khatam ho jaati hai kyunki Redis Lua scripts ko bina interleaving ke sequentially execute karta hai.</p>
 <p>Aapko pehle hi decide karna hota hai ki agar shared store unreachable ho jaaye toh limiter kya karega. Fail open (Redis down hone par requests allow karna) cache outage ke dauran genuine users ke liye availability bachata hai, jabki fail closed (<code>429</code> ya <code>503</code> return karna) kamzor downstream databases ko unthrottled flood se bachata hai. Yeh design fail closed chunta hai kyunki origin ko bachana limiter ka main kaam hai. Outage ke dauran local per-process counters par fallback karne se bachein kyunki woh instances ke beech drift ho jaate hain.</p>
-<h2 id="hi-trade-offs"><a href="#hi-trade-offs">Trade-offs</a></h2>
+<h2 id="hi-trade-offs"><a href="#hi-trade-offs" tabindex="-1">Trade-offs</a></h2>
 <p>State ko ek shared Redis store mein centralize karne se saare API servers par accurate global counts milte hain, lekin har incoming request par ek network round trip (aam taur par 0.5–2 ms) judta hai aur Redis availability critical ban jaati hai. Counters ko local process memory mein rakhna us network hop ko bachata hai, par effective rate limit ko API instances ki ginti se guna kar deta hai.</p>
 <p>Limiter store degraded hone par fail closed karne se backend services overload se bachti hain, lekin Redis outage ke dauran genuine traffic bhi block ho jaata hai. Fail open rakhne se API outage mein bhi chalti rehti hai, par downstream services bursts ya abuse ke liye khul jaati hain.</p>
 <p>Aakhir mein, authenticated <code>user_id</code> ke bajaye client IP jaisi moti key chunne se state memory kam lagti hai aur unauthenticated endpoints bhi bach jaate hain, lekin ek corporate NAT ya mobile carrier gateway ke peeche baithe hazaaron genuine users bina wajah throttle ho sakte hain.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li>Do ya zyada API servers chalte hi per-process rate-limit counters fail ho jaate hain; state ek shared store mein rehni chahiye.</li><li>64 bytes per key par 1 crore keys ka matlab 640 MB raw state hai, jo memory mein aasani se fit hota hai.</li><li>10 tokens ka bucket jo 1 token/sec se refill ho, bursts ko limit karta hai aur steady traffic ko smooth rakhta hai.</li><li>Refill, cap, aur decrement ko ek atomic Lua script ya single-threaded command mein chalao—kabhi alag <code>GET</code> phir <code>SET</code> mat karo.</li><li>Store unreachable hone par pehle se decide karo ki fail closed (backends bachane ke liye) karoge ya fail open (availability ke liye).</li></ul>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>64 bytes per key par 10,000,000 rate-limiter keys kitni memory leti hain?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Redis data-structure overhead se pehle 640,000,000 bytes (lagbhag 640 MB) ki raw key-value state.</p></div></details>
 <ol start="2"><li>Concurrency mein API server se <code>GET</code> ke baad <code>SET</code> chalana fail kyun hota hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Do API servers ek saath <code>1</code> remaining token padh sakte hain aur dono <code>0</code> write kar sakte hain, jisse ek token par do requests pass ho jaati hain.</p></div></details>
 <ol start="3"><li>Jab shared token store unreachable ho jaaye toh yeh design kaise behave karta hai, aur kyun?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Yeh limit bypass karne ke bajaye <code>429</code> return karke fail closed karta hai, taaki unthrottled bursts serve karne ke bajaye downstream services ki suraksha ko priority mile.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Rate-limit counters ko har API server ki local memory mein kyun nahi rakhte?</summary><div class="qa__a prose"><p>Har API process ki apni isolated memory hoti hai, isliye jis client ki requests N servers par round-robin hoti hain use N guna quota mil jaata hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Token bucket check ke kaun se exact steps atomic hone chahiye?</summary><div class="qa__a prose"><p>Current tokens aur timestamp padhna, 10 par cap karke elapsed refill jodna, <code>tokens &gt;= 1</code> check karna, aur 1 ghataana—yeh sab ek atomic unit (jaise Redis Lua script) mein chalna chahiye.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Har key ke 64 bytes mein kaun se fields store hote hain?</summary><div class="qa__a prose"><p>Key identifier, bacha hua token count (ya float), aur last refill ka timestamp. Asli memory usage Redis encoding aur key length ke hisaab se thoda badal sakta hai.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Token bucket ko 10 tokens par cap kyun karte hain?</summary><div class="qa__a prose"><p>Cap ke bina ek idle user ghanton mein hazaaron tokens jama karke achanak ek bada burst bhej sakta hai jo backend ko ek saath baitha de.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Production system kab fail closed ke bajaye fail open chunega?</summary><div class="qa__a prose"><p>Jab rate limiter ek secondary abuse-prevention control ho aur Redis outage ke dauran saare genuine users ko block karna thodi der unthrottled traffic aane dene se zyada bura ho.</p></div></details>
-<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Is design mein use hone wale load balancers, caches, queues, aur storage primitives ke liye yeh reference docs padho.</p>
 <ol><li><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html" rel="noopener noreferrer" target="_blank">Elastic Load Balancing</a></li><li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html" rel="noopener noreferrer" target="_blank">CloudFront</a></li><li><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html" rel="noopener noreferrer" target="_blank">SQS</a></li><li><a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html" rel="noopener noreferrer" target="_blank">DynamoDB partitions</a></li><li><a href="https://www.postgresql.org/docs/current/high-availability.html" rel="noopener noreferrer" target="_blank">PostgreSQL high availability</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener noreferrer" target="_blank">HTTP semantics</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status" rel="noopener noreferrer" target="_blank">HTTP status codes</a></li><li><a href="https://redis.io/docs/latest/develop/use/client-side-caching/" rel="noopener noreferrer" target="_blank">Redis client-side caching</a></li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
@@ -163,44 +173,44 @@
         <li><a class="tag" href="../../../search/?tag=rate-limiter">rate-limiter</a> <a class="tag" href="../../../search/?tag=redis">redis</a> <a class="tag" href="../../../search/?tag=token">token</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-requirements">Requirements</a></li><li><a href="#en-estimates">Estimates</a></li><li><a href="#en-high-level-design">High-level design</a></li><li><a href="#en-deep-dive">Deep dive</a></li><li><a href="#en-trade-offs">Trade-offs</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>A rate limit stored inside a single API server's local memory breaks the moment you run two servers behind a load balancer. Each instance counts only the requests it sees, allowing a client to spend their full quota on every machine in the fleet.</p>
 <p>A real distributed rate limiter needs one shared decision per key across all API servers, and that decision must be atomic. If two concurrent requests both read &quot;1 token remaining&quot; and then separately write <code>0</code>, both calls slip through on a single token.</p>
-<h2 id="en-requirements"><a href="#en-requirements">Requirements</a></h2>
+<h2 id="en-requirements"><a href="#en-requirements" tabindex="-1">Requirements</a></h2>
 <p>The limiter must allow a request when the caller has remaining budget and reject it with HTTP <code>429 Too Many Requests</code> when the bucket is empty—never returning a <code>500</code> error for normal throttling. The same quota must apply regardless of which API server receives the request.</p>
 <p>Returning standard rate-limit headers (such as <code>Retry-After</code> and <code>X-RateLimit-Remaining</code>) helps well-behaved clients back off cleanly. Admin dashboards, dynamic rule-editing UIs, and billing tier management are out of scope so we can focus on the hot request path and atomic enforcement.</p>
-<h2 id="en-estimates"><a href="#en-estimates">Estimates</a></h2>
+<h2 id="en-estimates"><a href="#en-estimates" tabindex="-1">Estimates</a></h2>
 <p>Assume 10 million active keys (for example, user IDs or API keys), each consuming roughly 64 bytes of state for the key string, current token count, and last-refill timestamp. That totals 640,000,000 bytes—about 640 MB before data-structure overhead—which fits comfortably in a single memory-optimized Redis node or a small sharded cluster.</p>
-<table><thead><tr><th>Assumption</th><th>Value</th></tr></thead><tbody><tr><td>Keys</td><td>10000000</td></tr><tr><td>Bytes per key</td><td>64</td></tr><tr><td>State bytes</td><td>640000000</td></tr><tr><td>Bucket size</td><td>10 tokens</td></tr><tr><td>Refill</td><td>1 token each second</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">Assumption</th><th scope="col">Value</th></tr></thead><tbody><tr><th scope="row">Keys</th><td>10000000</td></tr><tr><th scope="row">Bytes per key</th><td>64</td></tr><tr><th scope="row">State bytes</th><td>640000000</td></tr><tr><th scope="row">Bucket size</th><td>10 tokens</td></tr><tr><th scope="row">Refill</th><td>1 token each second</td></tr></tbody></table></div>
 <p>Using a token bucket with a capacity of 10 tokens and a refill rate of 1 token per second, a caller who sits at <code>0</code> for 3 seconds regains 3 tokens, and idle callers never accumulate more than 10. Note that multiplying keys by bytes sizes memory; to size Redis CPU and network bandwidth, you separately estimate peak requests per second across all API servers.</p>
-<h2 id="en-high-level-design"><a href="#en-high-level-design">High-level design</a></h2>
+<h2 id="en-high-level-design"><a href="#en-high-level-design" tabindex="-1">High-level design</a></h2>
 <p>API servers remain completely stateless across the entire fleet. Before executing a protected handler, the API gateway or middleware sends the caller's rate-limit key to a shared in-memory token store (such as a Redis cluster) and waits for an allow-or-reject decision.</p>
 <figure class="fig"><figcaption><strong>Every API server asks one limiter</strong><span>The API servers do not keep their own counters. Each request asks the shared store to spend one token for that user. An empty bucket returns 429.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 414 148" role="img" aria-label="Every API server asks one limiter"><title>Every API server asks one limiter</title><line class="fig__edge" x1="96.0" y1="21.0" x2="121.0" y2="21.0" /><polygon class="fig__head" points="128.0,21.0 121.0,25.0 121.0,17.0" /><line class="fig__edge" x1="212.0" y1="21.0" x2="237.0" y2="21.0" /><polygon class="fig__head" points="244.0,21.0 237.0,25.0 237.0,17.0" /><line class="fig__edge" x1="147.0" y1="111.0" x2="172.0" y2="111.0" /><polygon class="fig__head" points="179.0,111.0 172.0,115.0 172.0,107.0" /><line class="fig__edge" x1="255.0" y1="111.0" x2="280.0" y2="111.0" /><polygon class="fig__head" points="287.0,111.0 280.0,115.0 280.0,107.0" /><rect class="fig__box" x="0.0" y="0.0" width="94.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="47.0" y="21.0">API server</tspan></text><rect class="fig__box" x="130.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="170.0" y="21.0">user key</tspan></text><rect class="fig__box" x="246.0" y="0.0" width="152.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="322.0" y="21.0">shared token store</tspan></text><rect class="fig__box" x="37.0" y="90.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="91.0" y="111.0">empty bucket</tspan></text><rect class="fig__box" x="181.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="217.0" y="111.0">429</tspan></text><rect class="fig__box" x="289.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="325.0" y="111.0">client</tspan></text></svg></figure>
 <p>If the store grants a token, the request proceeds normally to the downstream backend handler; if the bucket is empty, the API immediately returns <code>429 Too Many Requests</code> to the client without touching the database.</p>
-<h2 id="en-deep-dive"><a href="#en-deep-dive">Deep dive</a></h2>
+<h2 id="en-deep-dive"><a href="#en-deep-dive" tabindex="-1">Deep dive</a></h2>
 <p>For each caller key, store the remaining token count and the <code>last_refill_ts</code> together in a single hash or value. On every request, the limiter must read both fields, compute elapsed seconds since <code>last_refill_ts</code>, add <code>elapsed * refill_rate</code> capped at <code>10</code>, and decrement by <code>1</code> only if at least one token is available.</p>
 <p>Running that sequence as a <code>GET</code> from the API server followed by a <code>SET</code> creates a classic race condition: two API servers handling simultaneous requests can both read <code>1</code> token left, both compute <code>0</code>, and both allow the call. Executing the entire refill-and-spend logic inside a single atomic Redis Lua script (or single-threaded atomic command) eliminates the race completely because Redis executes Lua scripts sequentially without interleaving. Returning <code>X-RateLimit-Remaining</code> and <code>Retry-After</code> headers on <code>429</code> responses lets well-behaved clients back off cleanly instead of hammering the gateway.</p>
 <p>You must also decide up front how the limiter behaves if the shared store is unreachable. Failing open (allowing requests when Redis is down) preserves availability for legitimate users during a cache outage, while failing closed (returning <code>429</code> or <code>503</code>) protects fragile downstream databases from an unthrottled flood. This design fails closed because protecting the origin is the limiter's primary job. Avoid falling back to local per-process counters during an outage, as they drift across instances and create unpredictable behavior.</p>
-<h2 id="en-trade-offs"><a href="#en-trade-offs">Trade-offs</a></h2>
+<h2 id="en-trade-offs"><a href="#en-trade-offs" tabindex="-1">Trade-offs</a></h2>
 <p>Centralizing state in a shared Redis store guarantees accurate global counts across all API servers, at the cost of adding one network round trip (typically 0.5–2 ms) to every incoming request and making Redis availability critical. Keeping counters in local process memory avoids that network hop, but multiplies the effective rate limit by the number of API instances.</p>
 <p>Failing closed protects backend services from overload whenever the limiter store is degraded, at the cost of blocking legitimate traffic during a Redis outage. Failing open keeps the API serving normally during a store failure, but leaves downstream services exposed to bursts or abuse.</p>
 <p>Finally, choosing a coarser key—such as rate-limiting by client IP instead of authenticated <code>user_id</code>—reduces state memory and protects unauthenticated endpoints, but unfairly throttles thousands of legitimate users sharing a corporate NAT or mobile carrier gateway.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li>Per-process rate-limit counters break as soon as traffic spans two or more API servers; state must live in a shared store.</li><li>10 million keys at 64 bytes each equals 640 MB of raw state, easily fitting in memory.</li><li>A token bucket of size 10 refilling at 1 token/sec bounds bursts while smoothing steady traffic.</li><li>Execute the refill, cap, and decrement in one atomic Lua script or single-threaded command—never a separate <code>GET</code> then <code>SET</code>.</li><li>Explicitly choose fail-closed (to protect backends) or fail-open (to prioritize availability) when the limiter store is unreachable.</li></ul>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>How much memory do 10,000,000 rate-limiter keys require at 64 bytes per key?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>640,000,000 bytes (about 640 MB) of raw key-value state before Redis data-structure overhead.</p></div></details>
 <ol start="2"><li>Why does a <code>GET</code> followed by a <code>SET</code> from the API server fail under concurrency?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Two API servers can simultaneously read <code>1</code> remaining token and both write <code>0</code>, allowing two requests through on a single token.</p></div></details>
 <ol start="3"><li>How does this design behave when the shared token store is unreachable, and why?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It fails closed by returning <code>429</code> rather than bypassing the limit, prioritizing protection of downstream services over serving unthrottled bursts.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>Why not keep rate-limit counters in each API server's local memory?</summary><div class="qa__a prose"><p>Each API process has isolated memory, so a client whose requests round-robin across N servers receives N times the intended quota.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Which exact steps of the token bucket check must be atomic?</summary><div class="qa__a prose"><p>Reading the current tokens and timestamp, computing the elapsed refill capped at 10, checking <code>tokens &gt;= 1</code>, and decrementing by 1 must all execute as one atomic unit (e.g., a Redis Lua script).</p></div></details>
 <details class="note qa" id="en-q3"><summary>What fields are stored in the 64 bytes per key?</summary><div class="qa__a prose"><p>The key identifier, the remaining token count (or float), and the timestamp of the last refill. Actual memory usage varies slightly with Redis encoding and key length.</p></div></details>
 <details class="note qa" id="en-q4"><summary>Why cap the token bucket at 10 tokens?</summary><div class="qa__a prose"><p>Without a cap, an idle user could accumulate thousands of tokens over hours and unleash a massive burst that overwhelms the backend all at once.</p></div></details>
 <details class="note qa" id="en-q5"><summary>When would a production system choose to fail open instead of fail closed?</summary><div class="qa__a prose"><p>When the rate limiter is a secondary abuse-prevention control and blocking all legitimate users during a Redis outage would be worse than briefly allowing unthrottled traffic.</p></div></details>
-<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Review these reference docs for the load balancers, caches, queues, and storage primitives used across this design.</p>
 <ol><li><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html" rel="noopener noreferrer" target="_blank">Elastic Load Balancing</a></li><li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html" rel="noopener noreferrer" target="_blank">CloudFront</a></li><li><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html" rel="noopener noreferrer" target="_blank">SQS</a></li><li><a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html" rel="noopener noreferrer" target="_blank">DynamoDB partitions</a></li><li><a href="https://www.postgresql.org/docs/current/high-availability.html" rel="noopener noreferrer" target="_blank">PostgreSQL high availability</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener noreferrer" target="_blank">HTTP semantics</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status" rel="noopener noreferrer" target="_blank">HTTP status codes</a></li><li><a href="https://redis.io/docs/latest/develop/use/client-side-caching/" rel="noopener noreferrer" target="_blank">Redis client-side caching</a></li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
@@ -221,6 +231,6 @@
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

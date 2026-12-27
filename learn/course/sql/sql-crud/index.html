@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="SQL CRUD — SQL &amp; Databases" data-title-en="SQL CRUD — SQL &amp; Databases" data-desc-hi="INSERT row jodta hai, UPDATE ek badalta hai, aur DELETE ek hataata hai." data-desc-en="INSERT adds a row, UPDATE changes one, and DELETE removes one." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="SQL CRUD — SQL &amp; Databases" data-title-en="SQL CRUD — SQL &amp; Databases" data-desc-hi="INSERT row jodta hai, UPDATE ek badalta hai, aur DELETE ek hataata hai." data-desc-en="INSERT adds a row, UPDATE changes one, and DELETE removes one." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>SQL CRUD — SQL &amp; Databases</title>
   <meta name="description" content="INSERT row jodta hai, UPDATE ek badalta hai, aur DELETE ek hataata hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/sql/sql-crud/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="SQL CRUD — SQL &amp; Databases">
   <meta property="og:description" content="INSERT row jodta hai, UPDATE ek badalta hai, aur DELETE ek hataata hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/sql/sql-crud/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SQL CRUD — SQL &amp; Databases">
   <meta name="twitter:description" content="INSERT row jodta hai, UPDATE ek badalta hai, aur DELETE ek hataata hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL CRUD — SQL & Databases","description":"INSERT row jodta hai, UPDATE ek badalta hai, aur DELETE ek hataata hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/sql/sql-crud/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/" data-chapter-link="sql/dbms-basics"><span class="num">01</span><span class="nav-title"><span class="lang-hi">DBMS ki buniyad</span><span class="lang-en">DBMS Basics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/sql-crud/" aria-current="page" data-chapter-link="sql/sql-crud"><span class="num">02</span><span class="nav-title"><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/filtering-sorting/" data-chapter-link="sql/filtering-sorting"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Filtering aur sorting</span><span class="lang-en">Filtering and sorting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/aggregation-groupby/" data-chapter-link="sql/aggregation-groupby"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Aggregation aur GROUP BY</span><span class="lang-en">Aggregation and GROUP BY</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/joins/" data-chapter-link="sql/joins"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/subqueries-cte/" data-chapter-link="sql/subqueries-cte"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Subqueries aur CTE</span><span class="lang-en">Subqueries and CTEs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/window-functions/" data-chapter-link="sql/window-functions"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Window functions</span><span class="lang-en">Window functions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/keys-constraints/" data-chapter-link="sql/keys-constraints"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Keys aur constraints</span><span class="lang-en">Keys and constraints</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/indexes/" data-chapter-link="sql/indexes"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/transactions-acid/" data-chapter-link="sql/transactions-acid"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Transactions aur ACID</span><span class="lang-en">Transactions and ACID</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/normalization/" data-chapter-link="sql/normalization"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/views-stored-procedures/" data-chapter-link="sql/views-stored-procedures"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Views aur Procedures</span><span class="lang-en">Views and Procedures</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/query-optimization/" data-chapter-link="sql/query-optimization"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/project-college-office/" data-chapter-link="sql/project-college-office"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: College office</span><span class="lang-en">Project: College office</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-types/" data-chapter-link="sql/oracle-types"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Oracle types</span><span class="lang-en">Oracle types</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-sequences/" data-chapter-link="sql/oracle-sequences"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Oracle sequences</span><span class="lang-en">Oracle sequences</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/oracle-pagination/" data-chapter-link="sql/oracle-pagination"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Oracle pagination</span><span class="lang-en">Oracle pagination</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/jdbc/" data-chapter-link="sql/jdbc"><span class="num">18</span><span class="nav-title"><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/nosql-mongodb/" data-chapter-link="sql/nosql-mongodb"><span class="num">19</span><span class="nav-title"><span class="lang-hi">NoSQL aur MongoDB</span><span class="lang-en">NoSQL and MongoDB</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sql/redis/" data-chapter-link="sql/redis"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="sql/sql-crud">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></h1>
       <div class="lang-hi">
@@ -110,19 +120,19 @@
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=update">update</a> <a class="tag" href="../../../search/?tag=delete">delete</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Jo table kabhi nahi badalti, woh sirf ek baar padhi jaane wali static list hoti hai. Asal kaam mein aap nayi dishes add karte hain, prices update karte hain, aur jo dish menu se hat gayi ho use delete karte hain—yeh teeno writes <code>INSERT</code>, <code>UPDATE</code>, aur <code>DELETE</code> se hote hain, aur <code>SELECT</code> dikhata hai ki write ke baad kya badla. Real-world job mein jab counter <code>idli</code> ko 40 se 50 rupaye karta hai, to agle read mein 50 dikhna chahiye na ki purana 40; interviews mein bhi join se pehle aksar yeh poochha jaata hai ki agar <code>WHERE</code> lagana bhool jaayein to kya hoga.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>CRUD ek row par hone wale chaar basic operations ko kehte hain: <strong>Create</strong> nayi row add karta hai (<code>INSERT</code>), <strong>Read</strong> rows wapas laata hai (<code>SELECT</code>), <strong>Update</strong> matching rows ke columns badalta hai (<code>UPDATE</code>), aur <strong>Delete</strong> matching rows ko hataata hai (<code>DELETE</code>).</p>
 <p>Dono scripts same menu se shuru hoti hain: <code>id</code> 1 <code>dosa</code> hai <code>120</code> par, aur <code>id</code> 2 <code>idli</code> hai <code>40</code> par. Pehli script sirf <code>idli</code> ko update karti hai, jabki doosri sirf <code>idli</code> ko delete karti hai. Kyunki build har script ko ek naye SQLite database par chalata hai, delete wali script updated <code>50</code> se nahi balki dubara <code>40</code> se shuru hoti hai.</p>
 <p><code>WHERE</code> clause un rows ko chunta hai jin par kaam karna hai—jaise <code>WHERE id = 2</code> sirf us row ko target karta hai jiski primary key <code>2</code> hai. <code>UPDATE</code> mein <code>WHERE</code> chhod dene par table ki saari rows badal jaati hain, aur <code>DELETE</code> mein <code>WHERE</code> chhod dene par saari rows delete ho jaati hain. <code>WHERE</code> ke andar <code>=</code> comparison ke liye hota hai, jabki value badalne ke liye <code>SET</code> use hota hai: <code>SET price = 50</code> matched row ke <code>price</code> column mein <code>50</code> likhta hai.</p>
 <p>Postgres aur SQLite dono mein aap <code>INSERT</code>, <code>UPDATE</code>, ya <code>DELETE</code> ke saath <code>RETURNING</code> laga kar usi statement mein modified row wapas paa sakte hain, lekin MySQL mein yeh support nahi hai. Isliye yeh scripts <code>RETURNING</code> use nahi kartin, balki change ke turant baad ek <code>SELECT</code> chalati hain jo MySQL, Postgres, aur SQLite teeno par bharosemand output deta hai.</p>
 <p>Primary key ab bhi har row ko uniquely pehchanti hai: <code>id</code> 1 ko dubara <code>INSERT</code> karne par error aayega kyunki <code>1</code> pehle se <code>dosa</code> ke paas hai. <code>UPDATE</code> nayi row nahi banata, aur <code>DELETE</code> row ko khaali price ke saath nahi chhodta balki poori row hi hata deta hai.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Brute force printed rows ko yaad karna hai, better step pehle input table likhta hai, aur optimal step woh query hai jo build chalati hai, output table uske neeche.</p>
 <p>Shuruat dosa 120 aur idli 40 se hoti hai. Update sirf idli ko badalta hai.</p>
-<table><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody><tr><td>1</td><td>dosa</td><td>120</td></tr><tr><td>2</td><td>idli</td><td>40</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">price</th></tr></thead><tbody><tr><th scope="row">1</th><td>dosa</td><td>120</td></tr><tr><th scope="row">2</th><td>idli</td><td>40</td></tr></tbody></table></div>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
 INSERT INTO dish (id, name, price) VALUES (1, 'dosa', 120), (2, 'idli', 40);
 UPDATE dish SET price = 50 WHERE id = 2;
@@ -133,7 +143,7 @@ SELECT id, name, price FROM dish ORDER BY id;</code></pre></figure>
 2|idli|50</code></pre></figure>
 <p>Us script ko order mein padho. CREATE khaali dish table banata hai. INSERT dono rows likhta hai. UPDATE price ko 50 karta hai sirf jahan id 2 hai. dosa 120 pe rehta hai kyunki uski id 1 hai. SELECT dono rows ko id order mein print karta hai. Doosri line 2|idli|50 hai. Pehli line ab bhi 1|dosa|120 hai.</p>
 <p>Wahi shuruati menu. DELETE id 2 hata deta hai. Output table mein sirf dosa bacha hai.</p>
-<table><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody><tr><td>1</td><td>dosa</td><td>120</td></tr><tr><td>2</td><td>idli</td><td>40</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">price</th></tr></thead><tbody><tr><th scope="row">1</th><td>dosa</td><td>120</td></tr><tr><th scope="row">2</th><td>idli</td><td>40</td></tr></tbody></table></div>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
 INSERT INTO dish (id, name, price) VALUES (1, 'dosa', 120), (2, 'idli', 40);
 DELETE FROM dish WHERE id = 2;
@@ -143,14 +153,14 @@ SELECT id, name, price FROM dish ORDER BY id;</code></pre></figure>
 1|dosa|120</code></pre></figure>
 <p>Yeh doosri script agla step nahi hai. Build use khaali database deta hai, isliye INSERT phir chalta hai aur DELETE se pehle idli wapas 40 pe hai. DELETE FROM dish WHERE id = 2 usi ek row ko hataata hai. SELECT phir sirf 1|dosa|120 print karta hai. Doosri line nahi hai, kyunki row gayab hai, chhupi nahi.</p>
 <p>UPDATE aur DELETE khud kuch print nahi karte. Sirf SELECT print karta hai. WHERE hat jaaye to pehla output dono rows pe 50 dikhayega, aur doosra output bilkul khaali hoga. Printed tables scripts se tab milti hain jab WHERE id = 2 maujood ho.</p>
-<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
 <p>Pehli script. INSERT ke baad rows dosa 120 aur idli 40 hain. UPDATE id 2 se match karta hai aur price 50 likhta hai. id 1 match nahi hai, isliye dosa 120 rehta hai. SELECT 1|dosa|120 print karta hai, phir 2|idli|50. Doosri script, naya database. INSERT phir 120 aur 40 likhta hai. DELETE id 2 se match karta hai aur idli hataata hai. SELECT ek line print karta hai, 1|dosa|120. Pehli script ka 50 is database mein nahi hai. Agar doosre output mein idli 50 expect kiya, to aapne do scripts jod diye jin ki rows shared nahi hain.</p>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Output ko input se pehle padhna, aur yeh miss karna ki dono grids mein idli 40 se shuru hoti hai.</li><li>Doosri script ko pehli ka agla step maan lena. Har script ka apna khaali database hai.</li><li>WHERE hata dena. Update har price 50 kar dega, aur delete dosa ko bhi hata dega.</li><li>WHERE mein SET use karna, ya = ko column likhne wala sign maan lena. SET likhta hai. WHERE = compare karta hai.</li><li>Yeh expect karna ki MySQL nayi row INSERT se wapas bhejega jaise Postgres RETURNING karta hai. Yeh chapter baad wala SELECT use karta hai kyunki woh teeno pe chalta hai.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Chaar kaam.</strong> INSERT row jodta hai, SELECT rows padhta hai, UPDATE matched columns badalta hai, aur DELETE matched rows hataata hai.</li><li><strong>Ek row.</strong> WHERE id = 2 idli ka naam leta hai. dosa update mein rehta hai aur delete ke baad bhi rehta hai.</li><li><strong>Nayi script.</strong> Delete phir se idli 40 se shuru hoti hai, updated 50 se nahi.</li><li><strong>WHERE.</strong> Missing WHERE har row badal deti hai, ya har row mita deti hai.</li><li><strong>RETURNING.</strong> Postgres aur SQLite row wapas bhej sakte hain. MySQL nahi. Change ke baad ka SELECT shared proof hai.</li></ul>
 <p>Agle chapter mein WHERE kuch rows rakhta hai aur bachi hui rows sort hoti hain.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Input mein idli ki price kya hai, aur update ke baad kya hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Input price 40 hai. UPDATE price ko 50 karta hai jahan id 2 hai, isliye pehla output 2|idli|50 print karta hai. dosa upar wali line pe 120 rehta hai.</p></div></details>
 <ol start="2"><li>Delete script idli ko 50 pe kyun nahi dikhati?</li></ol>
@@ -159,14 +169,14 @@ SELECT id, name, price FROM dish ORDER BY id;</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>UPDATE dish SET price = 50 bina WHERE ke har row ko 50 kar deta hai. dosa bhi 50 ho jaayega. Printed table nahi milegi, kyunki script id 2 ka naam leti hai.</p></div></details>
 <ol start="4"><li>RETURNING kaun se engines maante hain, aur yeh chapter uski jagah kya print karta hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Postgres aur SQLite write pe RETURNING maante hain. MySQL nahi maanta. Yeh scripts change ke baad SELECT print karti hain, aur woh result MySQL, Postgres, aur SQLite pe valid hai.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Input table aur output table mein kya farak hai?</summary><div class="qa__a prose"><p>Input woh rows hain jo change se pehle INSERT ne likhi. Dono inputs dosa 120 aur idli 40 hain. Pehla output UPDATE ke baad ki table hai, isliye idli 50 hai. Doosra output DELETE ke baad ki table hai, isliye sirf dosa bacha hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>WHERE id = 2 kya bachata hai?</summary><div class="qa__a prose"><p>Woh write ko us row tak limit karta hai jiski primary key 2 hai. Update mein sirf idli ki price badalti hai. Delete mein sirf idli hat jaati hai. dosa ki id 1 hai, isliye dono writes dosa ko 120 pe chhodte hain.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>WHERE gayab ho to kya hota hai?</summary><div class="qa__a prose"><p>Update har price mein 50 likh deta hai. Delete har row hata deta hai, dosa bhi. SQL guess nahi karta ki aap ek dish ki baat kar rahe the. Aapko row ka naam likhna hota hai. Yeh scripts WHERE id = 2 se naam leti hain.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>SET comparison wale sign se alag kyun hai?</summary><div class="qa__a prose"><p>SET price = 50 column mein 50 assign karta hai. WHERE id = 2 ke andar wala = poochta hai ki id 2 ke barabar hai ya nahi. In kaamon ko ulta karo to statement woh update nahi rehti jo yeh chapter chalata hai. SQL mein comparison = hai, aur column ki likhai SET hai.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Write pe MySQL aur Postgres kahan alag hain?</summary><div class="qa__a prose"><p>Postgres RETURNING laga kar nayi ya deleted row usi statement se wapas bhej sakta hai. SQLite bhi. MySQL nahi. Identifier case aur LIKE ab bhi alag hain, aur yeh output unhe check nahi karta. Change ke baad ka SELECT woh result hai jo teeno print kar sakte hain.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Kya DELETE row ko khaali price ke saath chhodta hai?</summary><div class="qa__a prose"><p>Nahi. DELETE matching row hata deta hai. WHERE id = 2 ke baad table mein ek row hai, 1|dosa|120. Khaali price NULL hota. Is output mein doosri line nahi hai aur NULL nahi hai. UPDATE woh statement hai jo row rakhti hai aur column badalti hai.</p></div></details>
-<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh padho. Yeh INSERT, UPDATE, DELETE, aur us SELECT ke official pages hain jo result print karta hai.</p>
 <ol><li><a href="https://www.postgresql.org/docs/current/sql-insert.html" rel="noopener noreferrer" target="_blank">PostgreSQL INSERT</a></li><li><a href="https://www.postgresql.org/docs/current/sql-update.html" rel="noopener noreferrer" target="_blank">PostgreSQL UPDATE</a></li><li><a href="https://www.postgresql.org/docs/current/sql-delete.html" rel="noopener noreferrer" target="_blank">PostgreSQL DELETE</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/update.html" rel="noopener noreferrer" target="_blank">MySQL UPDATE</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/delete.html" rel="noopener noreferrer" target="_blank">MySQL DELETE</a></li><li><a href="https://www.sqlite.org/lang_update.html" rel="noopener noreferrer" target="_blank">SQLite UPDATE</a></li><li><a href="https://www.sqlite.org/lang_delete.html" rel="noopener noreferrer" target="_blank">SQLite DELETE</a></li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
@@ -180,18 +190,18 @@ SELECT id, name, price FROM dish ORDER BY id;</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=update">update</a> <a class="tag" href="../../../search/?tag=delete">delete</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>A table that never changes is just a static list you read once. In practice, you constantly add new dishes, update prices, and remove dishes that are no longer served—using <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code>, with <code>SELECT</code> to verify what changed. In a real-world job, when a counter updates <code>idli</code> from 40 rupees to 50, the very next read must return 50 instead of the stale 40; in interviews, you are often asked what happens when you forget a <code>WHERE</code> clause before you are even asked about joins.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>CRUD stands for the four basic operations on a table's rows: <strong>Create</strong> adds a row (<code>INSERT</code>), <strong>Read</strong> returns rows (<code>SELECT</code>), <strong>Update</strong> modifies columns in matching rows (<code>UPDATE</code>), and <strong>Delete</strong> removes matching rows (<code>DELETE</code>).</p>
 <p>Both scripts in this chapter start from the same menu: <code>id</code> 1 is <code>dosa</code> at <code>120</code>, and <code>id</code> 2 is <code>idli</code> at <code>40</code>. The first script updates only <code>idli</code>, while the second deletes only <code>idli</code>. Because the build runs each script against a fresh SQLite database, the delete script starts from <code>40</code> again rather than from the updated <code>50</code>.</p>
 <p>The <code>WHERE</code> clause picks which rows to touch—for example, <code>WHERE id = 2</code> targets only the row whose primary key is <code>2</code>. Leaving out <code>WHERE</code> on an <code>UPDATE</code> modifies every row in the table, and leaving it out on a <code>DELETE</code> wipes out every row. Inside <code>WHERE</code>, <code>=</code> is a comparison operator, whereas the assignment itself uses <code>SET</code>: <code>SET price = 50</code> writes <code>50</code> into the <code>price</code> column of each matched row.</p>
 <p>Postgres and SQLite both support adding <code>RETURNING</code> to <code>INSERT</code>, <code>UPDATE</code>, or <code>DELETE</code> so the modified row comes back in the same statement, whereas MySQL does not. To keep the examples portable across MySQL, Postgres, and SQLite, these scripts avoid <code>RETURNING</code> and run a <code>SELECT</code> right after the write instead.</p>
 <p>As always, the primary key still uniquely identifies each row: inserting <code>id</code> 1 a second time fails because <code>dosa</code> already owns <code>1</code>. <code>UPDATE</code> modifies existing rows without adding new ones, and <code>DELETE</code> removes the row completely rather than leaving it behind with an empty price.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>Brute force is memorising the printed rows, the better step writes the input table first, and the optimal step is the query the build runs, with the output table under it.</p>
 <p>Start from dosa at 120 and idli at 40. The update changes only idli.</p>
-<table><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody><tr><td>1</td><td>dosa</td><td>120</td></tr><tr><td>2</td><td>idli</td><td>40</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">price</th></tr></thead><tbody><tr><th scope="row">1</th><td>dosa</td><td>120</td></tr><tr><th scope="row">2</th><td>idli</td><td>40</td></tr></tbody></table></div>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
 INSERT INTO dish (id, name, price) VALUES (1, 'dosa', 120), (2, 'idli', 40);
 UPDATE dish SET price = 50 WHERE id = 2;
@@ -202,7 +212,7 @@ SELECT id, name, price FROM dish ORDER BY id;</code></pre></figure>
 2|idli|50</code></pre></figure>
 <p>Read that script in order. CREATE makes an empty dish table. INSERT writes both rows. UPDATE sets price to 50 only where id is 2. dosa stays at 120 because its id is 1. The SELECT prints both rows in id order. The second line is 2|idli|50. The first line is still 1|dosa|120.</p>
 <p>The same starting menu. DELETE removes id 2. The output table has only dosa.</p>
-<table><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody><tr><td>1</td><td>dosa</td><td>120</td></tr><tr><td>2</td><td>idli</td><td>40</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">price</th></tr></thead><tbody><tr><th scope="row">1</th><td>dosa</td><td>120</td></tr><tr><th scope="row">2</th><td>idli</td><td>40</td></tr></tbody></table></div>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
 INSERT INTO dish (id, name, price) VALUES (1, 'dosa', 120), (2, 'idli', 40);
 DELETE FROM dish WHERE id = 2;
@@ -212,14 +222,14 @@ SELECT id, name, price FROM dish ORDER BY id;</code></pre></figure>
 1|dosa|120</code></pre></figure>
 <p>This second script is not a continuation. The build gives it an empty database, so INSERT runs again and idli is back at 40 before the DELETE. DELETE FROM dish WHERE id = 2 removes that one row. The SELECT then prints only 1|dosa|120. There is no second line, because the row is gone, not hidden.</p>
 <p>UPDATE and DELETE print nothing by themselves. Only the SELECT prints. If the WHERE disappeared, the first output would show 50 on both rows, and the second output would have no rows at all. The printed tables match the scripts only because WHERE id = 2 is present.</p>
-<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
 <p>First script. After INSERT the rows are dosa 120 and idli 40. UPDATE matches id 2 and writes price 50. id 1 is not a match, so dosa stays 120. The SELECT prints 1|dosa|120 and then 2|idli|50. Second script, new database. INSERT writes 120 and 40 again. DELETE matches id 2 and removes idli. The SELECT prints one line, 1|dosa|120. The price 50 from the first script is not in this database. If you expected idli at 50 in the second output, you joined two scripts that do not share rows.</p>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Reading the output before the input, and missing that idli starts at 40 in both grids.</li><li>Treating the second script as a follow-up of the first. Each script has its own empty database.</li><li>Dropping WHERE. The update would set every price to 50, and the delete would remove dosa too.</li><li>Using SET in the WHERE, or using = as if it wrote the column. SET writes. WHERE = compares.</li><li>Expecting MySQL to return the new row from INSERT the way Postgres RETURNING does. This chapter uses a later SELECT because that works on all three.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Four jobs.</strong> INSERT adds a row, SELECT reads rows, UPDATE changes matched columns, and DELETE removes matched rows.</li><li><strong>One row.</strong> WHERE id = 2 names idli. dosa stays in the update and stays after the delete.</li><li><strong>Fresh script.</strong> The delete starts from idli at 40 again, not from the updated 50.</li><li><strong>WHERE.</strong> A missing WHERE changes every row, or deletes every row.</li><li><strong>RETURNING.</strong> Postgres and SQLite can send the row back. MySQL cannot. The SELECT after the change is the shared proof.</li></ul>
 <p>The next chapter keeps some rows with WHERE and sorts the ones that remain.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>What is idli's price in the input, and what is it after the update?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The input price is 40. UPDATE sets price to 50 where id is 2, so the first output prints 2|idli|50. dosa stays at 120 on the line above it.</p></div></details>
 <ol start="2"><li>Why does the delete script not show idli at 50?</li></ol>
@@ -228,14 +238,14 @@ SELECT id, name, price FROM dish ORDER BY id;</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>UPDATE dish SET price = 50 with no WHERE sets every row to 50. dosa would become 50 too. The printed table would not match, because the script names id 2.</p></div></details>
 <ol start="4"><li>Which engines accept RETURNING, and what does this chapter print instead?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Postgres and SQLite accept RETURNING on the write. MySQL does not. These scripts print a SELECT after the change, and that result is valid on MySQL, Postgres, and SQLite.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What is the difference between the input table and the output table?</summary><div class="qa__a prose"><p>The input is the rows the INSERT wrote before the change. Both inputs are dosa at 120 and idli at 40. The first output is the table after UPDATE, so idli is 50. The second output is the table after DELETE, so only dosa remains.</p></div></details>
 <details class="note qa" id="en-q2"><summary>What does WHERE id = 2 protect?</summary><div class="qa__a prose"><p>It limits the write to the row whose primary key is 2. In the update, only idli's price changes. In the delete, only idli is removed. dosa has id 1, so both writes leave dosa at 120.</p></div></details>
 <details class="note qa" id="en-q3"><summary>What happens if the WHERE is missing?</summary><div class="qa__a prose"><p>The update writes 50 into every price. The delete removes every row, including dosa. SQL does not guess that you meant one dish. You have to name the row. These scripts name it with WHERE id = 2.</p></div></details>
 <details class="note qa" id="en-q4"><summary>Why is SET not the same sign as the comparison?</summary><div class="qa__a prose"><p>SET price = 50 assigns 50 to the column. The = inside WHERE id = 2 asks whether the id equals 2. If you swap those jobs, the statement is not the update this chapter runs. Comparison in SQL is =, and the write of a column is SET.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Where do MySQL and Postgres disagree on a write?</summary><div class="qa__a prose"><p>Postgres can add RETURNING and send the new or deleted row back from that statement. SQLite can too. MySQL cannot. Identifier case and LIKE still differ, and they are not what this output checks. The SELECT after the change is the result all three can print.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Does DELETE leave a row with a blank price?</summary><div class="qa__a prose"><p>No. DELETE removes the matching row. After WHERE id = 2, the table has one row, 1|dosa|120. An empty price would be NULL, and this output has no second line and no NULL. UPDATE is the statement that keeps the row and changes a column.</p></div></details>
-<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Read these next. They are the official pages for INSERT, UPDATE, DELETE, and the SELECT that prints the result.</p>
 <ol><li><a href="https://www.postgresql.org/docs/current/sql-insert.html" rel="noopener noreferrer" target="_blank">PostgreSQL INSERT</a></li><li><a href="https://www.postgresql.org/docs/current/sql-update.html" rel="noopener noreferrer" target="_blank">PostgreSQL UPDATE</a></li><li><a href="https://www.postgresql.org/docs/current/sql-delete.html" rel="noopener noreferrer" target="_blank">PostgreSQL DELETE</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/update.html" rel="noopener noreferrer" target="_blank">MySQL UPDATE</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/delete.html" rel="noopener noreferrer" target="_blank">MySQL DELETE</a></li><li><a href="https://www.sqlite.org/lang_update.html" rel="noopener noreferrer" target="_blank">SQLite UPDATE</a></li><li><a href="https://www.sqlite.org/lang_delete.html" rel="noopener noreferrer" target="_blank">SQLite DELETE</a></li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
@@ -265,6 +275,6 @@ SELECT id, name, price FROM dish ORDER BY id;</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

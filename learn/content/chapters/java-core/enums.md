@@ -23,7 +23,7 @@ Har constant enum load hote waqt sirf ek baar banta hai, isliye bahar se koi `ne
 
 ### `==` safe kyun hai aur `ordinal()` ek trap kyun hai
 
-Jab JVM `enum Day { MON, TUE }` load karta hai, to memory mein `Day.MON` ka sirf ek object aur `Day.TUE` ka sirf ek object banta hai. Is singleton guarantee se aapko do bade fayde milte hain:
+Jab JVM ka classloader `enum Day { MON, TUE }` load karta hai, to us classloader ke andar `Day.MON` ka sirf ek object aur `Day.TUE` ka sirf ek object banta hai (yaani har classloader par ek instance; normal app mein ek hi classloader hota hai). Hand-written singleton class ke ulat, Java `enum` reflection (`Constructor.newInstance` `IllegalArgumentException` throw karta hai) aur serialization (deserialize karne par wahi existing constant milta hai) se duplicate instances banne se bhi bachata hai. Is singleton guarantee se aapko do bade fayde milte hain:
 
 - **`==` se compare karo:** `today == Day.TUE` fast, saaf, aur `null`-safe hai—agar `today` `null` hua to `today == Day.TUE` `false` dega, jabki `today.equals(Day.TUE)` `NullPointerException` se crash ho jayega.
 - **Exact `valueOf()`:** `Day.valueOf("MON")` `Day.MON` deta hai, jabki `Day.valueOf("mon")` case mismatch ki wajah se `IllegalArgumentException` throw karta hai.
@@ -40,7 +40,7 @@ Inheritance ka ek rule yaad rakho: har `enum` implicitly `java.lang.Enum` ko ext
 
 Har enum ko compiler apne-aap ek static **`values()`** method deta hai jo saare constants ka array unke exact declaration order mein lautaata hai (`for (Status s : Status.values())`). Har call par `values()` ek naya array copy deta hai taaki enum ki internal list safe rahe.
 
-Enums **`switch`** ke saath bhi kamaal ki jodi banate hain. Kyunki compiler ko saare valid constants pehle se pata hote hain, enum `switch` expression (`case OPEN -> ...`) compile time par **exhaustiveness** check karta hai: agar aap bina `default` lagaye saare constants likhte ho aur baad mein koi naya constant judta hai, to `javac` turant bata deta hai ki kaun-kaun sa `switch` update karna baaki hai.
+Enums **`switch`** ke saath bhi kamaal ki jodi banate hain. Kyunki compiler ko saare valid constants pehle se pata hote hain, enum `switch` expression (`case OPEN -> ...`; ye ch53 me detail me hai, abhi sirf naam yaad rakho) compile time par **exhaustiveness** check karta hai: agar aap bina `default` lagaye saare constants likhte ho aur baad mein koi naya constant judta hai, to `javac` turant bata deta hai ki kaun-kaun sa `switch` update karna baaki hai.
 
 | | `enum` | `int` code | `String` |
 | --- | --- | --- | --- |
@@ -198,7 +198,7 @@ Yeh `1` return karega. `Day.valueOf("TUE")` `Day.TUE` deta hai, jo zero-based in
 :::qa
 Kya `enum` values compare karne ke liye `==` safe hai?
 ---
-Haan. Har enum constant JVM mein ek hi singleton instance hota hai, isliye `==` exact reference compare karta hai aur `null`-safe hai (jabki `null` variable par `.equals()` crash karega).
+Haan. Har enum constant ek classloader ke andar sirf ek instance hota hai (normal app mein ek hi classloader), aur Java ki reflection wa serialization bhi is singleton guarantee ko todne nahi deti, isliye `==` exact reference compare karta hai aur `null`-safe hai (jabki `null` variable par `.equals()` crash karega).
 :::
 
 :::qa
@@ -222,5 +222,5 @@ Kya `enum` kisi class ko extend ya interface implement kar sakta hai?
 ### Interview me ye bolo:
 
 - "Java `enum` sirf integer constants nahi balki fixed instances wali poori class hai jismein private constructor, fields, aur methods ho sakte hain."
-- "Har enum constant singleton hota hai, isliye enum par `==` lagana null-safe bhi hai aur galat type compile time par hi pakad leta hai."
+- "Har enum constant har classloader par sirf ek baar banta hai, isliye enum par `==` lagana null-safe bhi hai aur galat type compile time par hi pakad leta hai."
 - "`values()` saare constants declaration order mein deta hai, aur enum `switch` expression mein har case cover karne par `default` nahi likhna padta."

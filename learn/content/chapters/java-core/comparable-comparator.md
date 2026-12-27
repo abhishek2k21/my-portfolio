@@ -35,9 +35,11 @@ Ab socho ek screen par cards `id` se sort chahiye, aur doosri par `marks` se. `c
 ```java
 cards.sort(new ByMarks());                  // explicit Comparator
 cards.sort(Comparator.comparingInt(Card::marks)); // concise Java 8+ style (lambdas/method refs ch40 me detail me hai, abhi sirf naam yaad rakho)
+cards.sort(Comparator.comparingInt(Card::marks).thenComparing(Card::id)); // tie-breaker
+cards.sort(Comparator.comparingInt(Card::marks).reversed()); // descending order
 ```
 
-`compare` ke andar `int` fields ko compare karte waqt hamesha `Integer.compare(a, b)` use karo, `a - b` nahi. Bade positive `int` mein se bada negative `int` ghatane par 32-bit range overflow ho jaati hai aur sign palat kar sort order ulta ho jaata hai.
+`.thenComparing(...)` tie-breaker jodne ke kaam aata hai (pehle `marks`, barabar hone par `id`), aur `.reversed()` kisi bhi comparator ka order ulat deta hai. `compare` ke andar `int` fields ko compare karte waqt hamesha `Integer.compare(a, b)` use karo, `a - b` nahi. Bade positive `int` mein se bada negative `int` ghatane par 32-bit range overflow ho jaati hai aur sign palat kar sort order ulta ho jaata hai.
 
 ### `Comparable` vs. `Comparator`
 
@@ -87,8 +89,19 @@ class Card implements Comparable<Card> {
         return marks;
     }
 
+    @Override
     public int compareTo(Card other) {
         return id.compareTo(other.id);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Card && id.equals(((Card) other).id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
     }
 }
 ```
@@ -99,6 +112,8 @@ class Card implements Comparable<Card> {
 L18
 L20
 ```
+
+Dhyan do `Card` `id` par `equals` aur `hashCode` bhi override karta hai taaki `compareTo == 0` aur `equals == true` match karein—warna do `"L18"` cards par `compareTo == 0` aur `equals == false` hone se `TreeSet` unme se ek ko drop kar deta.
 
 Agla, `Card` ko badle bina `marks` se sort karne ke liye ek alag `Comparator<Card>` (`ByMarks`) use karo.
 

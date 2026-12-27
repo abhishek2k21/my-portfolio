@@ -31,9 +31,11 @@ Par sirf return type badal kar overloading kyun nahi ho sakti, jaise `int fee(in
 
 | | Overloading | Overriding |
 | --- | --- | --- |
-| Kya hai | Same naam, alag parameter lists | Subclass parent ke same signature ko replace karta hai |
+| Kya hai | Same naam, alag parameter lists | Subclass parent ke same naam aur same parameter list wale method ko replace karta hai (return type subtype ho sakta hai) |
 | Kab resolve hota | Compile time | Runtime (actual object type se) |
 | Common pitfall | Sirf return type badalne par compile error | Parameter types badalne par override ke bajaye overload banna |
+
+Overriding mein naam aur parameter list parent method jaisi honi chahiye, lekin return type bilkul same hona zaroori nahi: Java **covariant return type** allow karta hai, yani overriding method subtype return kar sakta hai (jaise parent `Object` return kare aur child `String`).
 
 ### Stack aur heap par pass-by-value trace karna
 
@@ -212,7 +214,7 @@ Java strictly pass-by-value hai. Primitives mein value ki copy parameter mein ja
 :::qa
 Overloading aur overriding mein kya farak hai?
 ---
-Overloading ek hi class mein same naam aur alag parameter lists wale methods banata hai, jo compile time par resolve hote hain. Overriding mein subclass parent ke exact same signature wale method ko redefine karta hai, jo runtime par actual object ke hisaab se resolve hota hai.
+Overloading ek hi class mein same naam aur alag parameter lists wale methods banata hai, jo compile time par resolve hote hain. Overriding mein subclass parent ke same naam aur same parameter list wale method ko redefine karta hai (return type same ya uska subtype ho sakta hai, jise covariant return type kehte hain), jo runtime par actual object ke hisaab se resolve hota hai.
 :::
 
 :::qa

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Prometheus — Monitoring &amp; Alerting" data-title-en="Prometheus — Monitoring &amp; Alerting" data-desc-hi="Prometheus targets se text exposition scrape karta hai. localhost:9464 example hai." data-desc-en="Prometheus scrapes text exposition from targets. localhost:9464 is an example." data-chapter="true" data-noindex="true">
+<html lang="hi-Latn" data-title-hi="Prometheus — Monitoring &amp; Alerting" data-title-en="Prometheus — Monitoring &amp; Alerting" data-desc-hi="Prometheus targets se text exposition scrape karta hai. localhost:9464 example hai." data-desc-en="Prometheus scrapes text exposition from targets. localhost:9464 is an example." data-chapter="true" data-noindex="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,15 +26,20 @@
   <title>Prometheus — Monitoring &amp; Alerting</title>
   <meta name="description" content="Prometheus targets se text exposition scrape karta hai. localhost:9464 example hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/monitoring/prometheus/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Prometheus — Monitoring &amp; Alerting">
   <meta property="og:description" content="Prometheus targets se text exposition scrape karta hai. localhost:9464 example hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/monitoring/prometheus/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Prometheus — Monitoring &amp; Alerting">
   <meta name="twitter:description" content="Prometheus targets se text exposition scrape karta hai. localhost:9464 example hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta name="robots" content="noindex, follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Prometheus — Monitoring & Alerting","description":"Prometheus targets se text exposition scrape karta hai. localhost:9464 example hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/monitoring/prometheus/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -54,7 +59,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -72,7 +77,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -80,7 +89,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -92,6 +101,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="monitoring/prometheus">
@@ -101,7 +111,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Prometheus</span><span class="lang-en">Prometheus</span></h1>
       <div class="lang-hi">
@@ -111,41 +121,41 @@
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=prometheus">prometheus</a> <a class="tag" href="../../../search/?tag=scrape">scrape</a> <a class="tag" href="../../../search/?tag=metrics">metrics</a> <a class="tag" href="../../../search/?tag=devops">devops</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-pull-not-push">1. Pull, not push</a><ol><li><a href="#hi-11-pull">1.1 Pull</a></li><li><a href="#hi-12-job-and-target">1.2 Job and target</a></li></ol></li><li><a href="#hi-2-interval">2. Interval</a><ol><li><a href="#hi-21-15s-is-a-choice">2.1 15s is a choice</a></li><li><a href="#hi-22-timeout">2.2 Timeout</a></li></ol></li><li><a href="#hi-3-what-you-query-later">3. What you query later</a><ol><li><a href="#hi-31-promql-later">3.1 PromQL later</a></li><li><a href="#hi-32-labels-again">3.2 Labels again</a></li></ol></li><li><a href="#hi-4-read-the-yaml">4. Read the YAML</a><ol><li><a href="#hi-41-shape">4.1 Shape</a></li><li><a href="#hi-42-replace">4.2 Replace</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-pull-not-push">1. Pull, not push</a><ol><li><a href="#hi-11-pull">1.1 Pull</a></li><li><a href="#hi-12-job-and-target">1.2 Job and target</a></li></ol></li><li><a href="#hi-2-interval">2. Interval</a><ol><li><a href="#hi-21-15s-is-a-choice">2.1 15s is a choice</a></li><li><a href="#hi-22-timeout">2.2 Timeout</a></li></ol></li><li><a href="#hi-3-what-you-query-later">3. What you query later</a><ol><li><a href="#hi-31-promql-later">3.1 PromQL later</a></li><li><a href="#hi-32-labels-again">3.2 Labels again</a></li></ol></li><li><a href="#hi-4-read-the-yaml">4. Read the YAML</a><ol><li><a href="#hi-41-shape">4.1 Shape</a></li><li><a href="#hi-42-replace">4.2 Replace</a></li></ol></li><li><a href="#hi-5-commands-aur-config">5. Commands aur config</a><ol><li><a href="#hi-51-file">5.1 File</a></li><li><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></li></ol></li><li><a href="#hi-speak-it">Speak it</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction" tabindex="-1">Introduction</a></h2>
 <p>Prometheus ek time-series database hai jo configured targets se regular interval par text exposition pull karta hai, aur is process ko scraping kehte hain. Ek basic config mein <code>job_name</code> aur <code>targets</code> hote hain, jinke baare mein aap <a href="https://prometheus.io/docs/prometheus/latest/configuration/configuration/" rel="noopener noreferrer" target="_blank">configuration</a> docs mein padh sakte hain. Yahan diye sabhi examples sirf seekhne ke liye hain, kisi live production system ke nahi.</p>
 <p>Hamare sample config mein job <code>demo-app</code> hai aur target <code>localhost:9464</code> hai—jo laptop par ek example port hai, Google ka koi metrics server nahi. <code>scrape_interval: 15s</code> bhi ek lesson choice hai, aur yeh page Prometheus start nahi karti.</p>
-<h2 id="hi-1-pull-not-push"><a href="#hi-1-pull-not-push">1. Pull, not push</a></h2>
-<h3 id="hi-11-pull"><a href="#hi-11-pull">1.1 Pull</a></h3>
+<h2 id="hi-1-pull-not-push"><a href="#hi-1-pull-not-push" tabindex="-1">1. Pull, not push</a></h2>
+<h3 id="hi-11-pull"><a href="#hi-11-pull" tabindex="-1">1.1 Pull</a></h3>
 <p>Aapka application <code>/metrics</code> jaise URL par text format mein metrics serve karta hai, aur Prometheus har interval par us URL ko fetch karta hai. Is basic pull model mein app khud Prometheus ko data push nahi karta; Pushgateway ek alag tool hai jo sirf short-lived batch jobs ke liye use hota hai.</p>
 <p>Agar target down ho jaye to scrape fail ho jati hai aur Prometheus <code>up</code> metric ko <code>0</code> dikha sakta hai. Hamare static sample mein woh series nahi hai, kyunki is site ne Grafana ya Prometheus start nahi kiya hai.</p>
-<h3 id="hi-12-job-and-target"><a href="#hi-12-job-and-target">1.2 Job and target</a></h3>
+<h3 id="hi-12-job-and-target"><a href="#hi-12-job-and-target" tabindex="-1">1.2 Job and target</a></h3>
 <p><code>job_name: demo-app</code> har scraped series par ek <code>job</code> label laga deta hai, jabki <code>targets</code> list mein <code>&quot;localhost:9464&quot;</code> diya gaya hai. Port <code>9464</code> client libraries ke liye ek common example port hai, halanki aapke app ka port alag ho sakta hai.</p>
 <p>Ek job ke andar kai targets ho sakte hain, lekin sample mein ek hi target rakha gaya hai taaki config saaf aur simple rahe. Doosra target tabhi add karo jab sach mein doosra process chal raha ho, kabhi fake host mat likhna.</p>
-<h2 id="hi-2-interval"><a href="#hi-2-interval">2. Interval</a></h2>
-<h3 id="hi-21-15s-is-a-choice"><a href="#hi-21-15s-is-a-choice">2.1 15s is a choice</a></h3>
+<h2 id="hi-2-interval"><a href="#hi-2-interval" tabindex="-1">2. Interval</a></h2>
+<h3 id="hi-21-15s-is-a-choice"><a href="#hi-21-15s-is-a-choice" tabindex="-1">2.1 15s is a choice</a></h3>
 <p><code>scrape_interval: 15s</code> ka matlab hai har 15 second mein metrics pull karna. Zyada tez scrape karne se CPU aur network load badhta hai, jabki zyada slow scrape se chhote traffic spikes miss ho sakte hain.</p>
 <p><code>global</code> interval sabhi jobs par lagu hota hai jab tak koi job apna alag interval na likhe. Is sample mein sirf global setting hai; kisi ek job ke liye <code>5s</code> tabhi rakho jab uske dashboard ko sach mein itni chhoti window chahiye ho.</p>
-<h3 id="hi-22-timeout"><a href="#hi-22-timeout">2.2 Timeout</a></h3>
+<h3 id="hi-22-timeout"><a href="#hi-22-timeout" tabindex="-1">2.2 Timeout</a></h3>
 <p><code>scrape_timeout</code> hamesha <code>scrape_interval</code> se chhota hona chahiye. Sample mein timeout nahi likha gaya hai isliye yeh docs ke default par chalta hai; agar target interval se zyada time le le to scrape fail ho jati hai.</p>
 <p>Failure ko chhupane ke liye timeout ko interval se bada mat karo, balki pehle apne target ko fast banao aur <code>/metrics</code> endpoint par heavy database calls mat chalao.</p>
-<h2 id="hi-3-what-you-query-later"><a href="#hi-3-what-you-query-later">3. What you query later</a></h2>
-<h3 id="hi-31-promql-later"><a href="#hi-31-promql-later">3.1 PromQL later</a></h3>
+<h2 id="hi-3-what-you-query-later"><a href="#hi-3-what-you-query-later" tabindex="-1">3. What you query later</a></h2>
+<h3 id="hi-31-promql-later"><a href="#hi-31-promql-later" tabindex="-1">3.1 PromQL later</a></h3>
 <p>PromQL Prometheus ki query language hai—jaise <code>rate(http_requests_total[5m])</code> ek counter se 5-minute window par per-second rate nikalta hai. Yeh query is sample config ka hissa nahi hai, aur <code>5m</code> sirf ek example window hai.</p>
 <p>Gauge par bina soche <code>rate()</code> mat lagao; queue ki current length dekhne ke liye seedha gauge ka naam query karna kaafi hota hai.</p>
-<h3 id="hi-32-labels-again"><a href="#hi-32-labels-again">3.2 Labels again</a></h3>
+<h3 id="hi-32-labels-again"><a href="#hi-32-labels-again" tabindex="-1">3.2 Labels again</a></h3>
 <p>Prometheus khud har series par <code>job</code> aur <code>instance</code> labels lagata hai, jahan <code>instance</code> target address hota hai. Aap config mein extra labels add kar sakte ho, lekin <code>user_id</code> jaise high-cardinality fields kabhi mat daalna.</p>
 <p>Relabeling rules bahut powerful hote hain, lekin shuruat mein woh galat target ko chhupa sakte hain. Isliye sample mein koi relabeling nahi hai taaki aap pehle ek seedha static target chala sakein.</p>
-<h2 id="hi-4-read-the-yaml"><a href="#hi-4-read-the-yaml">4. Read the YAML</a></h2>
-<h3 id="hi-41-shape"><a href="#hi-41-shape">4.1 Shape</a></h3>
+<h2 id="hi-4-read-the-yaml"><a href="#hi-4-read-the-yaml" tabindex="-1">4. Read the YAML</a></h2>
+<h3 id="hi-41-shape"><a href="#hi-41-shape" tabindex="-1">4.1 Shape</a></h3>
 <p>YAML mein do spaces ki indentation use hui hai: upar <code>global.scrape_interval</code>, phir <code>scrape_configs</code> list, ek job, <code>static_configs</code>, aur ek target. Example output inhi cheezon ko confirm karta hai aur batata hai ki Prometheus process start nahi hua hai.</p>
 <p>Tabs YAML ko tod dete hain, aur YAML anchors se bhi bacho kyunki kai parsers unhe support nahi karte. Live Prometheus isse zyada keys accept karta hai, lekin yeh minimal shape bilkul valid hai.</p>
-<h3 id="hi-42-replace"><a href="#hi-42-replace">4.2 Replace</a></h3>
+<h3 id="hi-42-replace"><a href="#hi-42-replace" tabindex="-1">4.2 Replace</a></h3>
 <p>Jab aap apna app chalayein, to target ko us port se badal dein jahan <code>/metrics</code> serve ho raha hai, aur agar Prometheus kisi doosri machine par ho to <code>localhost</code> ki jagah server ka address daalein.</p>
 <p>Homepage par Google box unke internal scrape interval ka koi claim nahi hai; <code>15s</code> sirf seekhne ke liye ek starting point hai, aur metric labels mein secrets kabhi mat daalna.</p>
-<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config">5. Commands aur config</a></h2>
+<h2 id="hi-5-commands-aur-config"><a href="#hi-5-commands-aur-config" tabindex="-1">5. Commands aur config</a></h2>
 <p>Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.</p>
-<h3 id="hi-51-file"><a href="#hi-51-file">5.1 File</a></h3>
+<h3 id="hi-51-file"><a href="#hi-51-file" tabindex="-1">5.1 File</a></h3>
 <p>Yeh Prometheus scrape config asli config ya exposition ka shape hai. Jo number dikhe use lesson line samajhna, live dashboard nahi. Yeh site Prometheus ya Grafana start nahi karti.</p>
 <figure class="code"><figcaption><span>prometheus.yml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>global:
   scrape_interval: 15s
@@ -159,9 +169,9 @@ scrape_configs:
 target localhost:9464
 interval 15s lesson choice
 process not started</code></pre></figure>
-<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho">5.2 Aap agla kya type karte ho</a></h3>
+<h3 id="hi-52-aap-agla-kya-type-karte-ho"><a href="#hi-52-aap-agla-kya-type-karte-ho" tabindex="-1">5.2 Aap agla kya type karte ho</a></h3>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
-<h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
+<h2 id="hi-speak-it"><a href="#hi-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -173,9 +183,9 @@ process not started</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A scrape is Prometheus pulling text from a target." aria-label="Play: A scrape is Prometheus pulling text from a target.">🔊</button><span class="speak__say">A scrape is Prometheus pulling text from a target.</span><span class="speak__gloss">Scrape Prometheus ka target se text pull hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Fifteen seconds here is a lesson interval." aria-label="Play: Fifteen seconds here is a lesson interval.">🔊</button><span class="speak__say">Fifteen seconds here is a lesson interval.</span><span class="speak__gloss">Pandrah second yahan lesson interval hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="localhost:9464 is an example port." aria-label="Play: localhost:9464 is an example port.">🔊</button><span class="speak__say">localhost:9464 is an example port.</span><span class="speak__gloss">localhost:9464 example port hai.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Do not put rate on a gauge without thinking." aria-label="Play: Do not put rate on a gauge without thinking.">🔊</button><span class="speak__say">Do not put rate on a gauge without thinking.</span><span class="speak__gloss">Gauge pe bina soche rate mat lagao.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This page did not start Prometheus." aria-label="Play: This page did not start Prometheus.">🔊</button><span class="speak__say">This page did not start Prometheus.</span><span class="speak__gloss">Is page ne Prometheus start nahi kiya.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Keep the YAML in two spaces, with no tabs." aria-label="Play: Keep the YAML in two spaces, with no tabs.">🔊</button><span class="speak__say">Keep the YAML in two spaces, with no tabs.</span><span class="speak__gloss">YAML do spaces mein rakho, tab nahi.</span></li></ul>
   </div>
 <p>Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.</p>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Pull, not push.</strong> App ek URL pe text rakhta hai, jaise /metrics. Prometheus us URL ko interval pe kholta hai. App khud Prometheus ko push nahi karta is basic model mein. Pushgateway alag tool hai, shuruat mein mat use karo jab tak job short-lived na ho. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho.</li><li><strong>2. Interval.</strong> scrape_interval 15s ka matlab har 15 second pe pull. Yeh lesson choice hai. Zyada tez scrape zyada load. Zyada dheema matlab chhota spike miss ho sakta hai. Koi measured lag yahan nahi hai. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>3. What you query later.</strong> PromQL Prometheus ki query language hai. rate(http_requests_total[5m]) counter se per-second rate nikalta hai 5 minute window pe. Sample config mein yeh query nahi hai. 5m lesson window ho sakta hai, measured traffic nahi. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho.</li><li><strong>4. Read the YAML.</strong> YAML do spaces ka hai. global scrape_interval, phir scrape_configs list, ek job, static_configs, ek target. Example output yahi teen cheez kehta hai aur process not started. SLI measurement hai. SLO target hai. Dono ko ek mat bolo.</li><li><strong>5. Edge.</strong> Target down ka graph nahi dikhaya.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice-questions"><a href="#hi-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>Scrape kya hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Prometheus ka pull of text exposition.</p>
 <ol><li>App push nahi karta basic model mein.</li><li>Pushgateway baad mein.</li><li>Yahan process nahi chala.</li></ol>
@@ -200,9 +210,9 @@ process not started</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Parser tabs reject karta hai.</p>
 <ol><li>Do spaces.</li><li>Anchor nahi.</li><li>Live Prometheus zyada keys maan sakta hai.</li></ol>
 <p><strong>Edges:</strong> Shape valid hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
+<h2 id="hi-assignment"><a href="#hi-assignment" tabindex="-1">Assignment</a></h2>
 <p>Paper pe scrape config likho: interval 30s, job demo-web, target localhost:8080. Likho ki 30s lesson choice hai aur 8080 aapka port ho sakta hai. PromQL rate mat likhna. Password mat likhna. Do spaces sochna. Yeh file process start nahi karegi, sirf shape hai.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
+<h2 id="hi-q-and-a"><a href="#hi-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Prometheus scrape kya karta hai?</summary><div class="qa__a prose"><p>Woh target ke text exposition ko interval pe pull karta hai aur store karta hai. Basic model mein app push nahi karta.</p>
 <p>Sample localhost:9464 aur 15s lesson hain. Process start nahi hua.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>15s ko lag kyun nahi maante?</summary><div class="qa__a prose"><p>Woh interval choice hai, measured delay nahi. Tez scrape load badhati hai. Dheema spike miss kar sakta hai.</p>
@@ -226,40 +236,40 @@ process not started</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=prometheus">prometheus</a> <a class="tag" href="../../../search/?tag=scrape">scrape</a> <a class="tag" href="../../../search/?tag=metrics">metrics</a> <a class="tag" href="../../../search/?tag=devops">devops</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-pull-not-push">1. Pull, not push</a><ol><li><a href="#en-11-pull">1.1 Pull</a></li><li><a href="#en-12-job-and-target">1.2 Job and target</a></li></ol></li><li><a href="#en-2-interval">2. Interval</a><ol><li><a href="#en-21-15s-is-a-choice">2.1 15s is a choice</a></li><li><a href="#en-22-timeout">2.2 Timeout</a></li></ol></li><li><a href="#en-3-what-you-query-later">3. What you query later</a><ol><li><a href="#en-31-promql-later">3.1 PromQL later</a></li><li><a href="#en-32-labels-again">3.2 Labels again</a></li></ol></li><li><a href="#en-4-read-the-yaml">4. Read the YAML</a><ol><li><a href="#en-41-shape">4.1 Shape</a></li><li><a href="#en-42-replace">4.2 Replace</a></li></ol></li><li><a href="#en-5-commands-and-config">5. Commands and config</a><ol><li><a href="#en-51-the-file">5.1 The file</a></li><li><a href="#en-52-what-you-type-next">5.2 What you type next</a></li></ol></li><li><a href="#en-speak-it">Speak it</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction" tabindex="-1">Introduction</a></h2>
 <p>Prometheus is a time-series database that pulls text exposition from configured targets on a schedule, a process known as scraping. A minimal configuration defines a <code>job_name</code> and a list of <code>targets</code>, as detailed in the official <a href="https://prometheus.io/docs/prometheus/latest/configuration/configuration/" rel="noopener noreferrer" target="_blank">configuration</a> docs. Every value here is a learning example rather than a live production system.</p>
 <p>In our sample config, the job is <code>demo-app</code> and the target is <code>localhost:9464</code>—an example local port rather than a Google metrics server. Similarly, <code>scrape_interval: 15s</code> is simply a lesson choice, and this page does not start Prometheus or place any secrets in metric labels.</p>
-<h2 id="en-1-pull-not-push"><a href="#en-1-pull-not-push">1. Pull, not push</a></h2>
-<h3 id="en-11-pull"><a href="#en-11-pull">1.1 Pull</a></h3>
+<h2 id="en-1-pull-not-push"><a href="#en-1-pull-not-push" tabindex="-1">1. Pull, not push</a></h2>
+<h3 id="en-11-pull"><a href="#en-11-pull" tabindex="-1">1.1 Pull</a></h3>
 <p>Your application exposes metrics in text format at an HTTP endpoint such as <code>/metrics</code>, and Prometheus fetches that URL on a regular interval. In this standard pull model, the app does not push metrics to Prometheus; Pushgateway is a separate tool meant only for short-lived batch jobs.</p>
 <p>If a target goes down, the scrape fails and Prometheus records an <code>up</code> metric of <code>0</code>. That series is not shown in our static sample, as this site does not start a Grafana or Prometheus process.</p>
-<h3 id="en-12-job-and-target"><a href="#en-12-job-and-target">1.2 Job and target</a></h3>
+<h3 id="en-12-job-and-target"><a href="#en-12-job-and-target" tabindex="-1">1.2 Job and target</a></h3>
 <p>Setting <code>job_name: demo-app</code> attaches a <code>job</code> label to every time series scraped from that job, while <code>targets</code> lists <code>&quot;localhost:9464&quot;</code>. Port <code>9464</code> is a common example port for client libraries, though your own application may listen on a different port.</p>
 <p>A single job can scrape multiple targets, but our sample keeps one entry so the list stays easy to read. Only add a second target when a real second process exists, and never configure fake hosts.</p>
-<h2 id="en-2-interval"><a href="#en-2-interval">2. Interval</a></h2>
-<h3 id="en-21-15s-is-a-choice"><a href="#en-21-15s-is-a-choice">2.1 15s is a choice</a></h3>
+<h2 id="en-2-interval"><a href="#en-2-interval" tabindex="-1">2. Interval</a></h2>
+<h3 id="en-21-15s-is-a-choice"><a href="#en-21-15s-is-a-choice" tabindex="-1">2.1 15s is a choice</a></h3>
 <p>Setting <code>scrape_interval: 15s</code> tells Prometheus to pull metrics every 15 seconds. Faster scrapes increase CPU and network load, while slower scrapes can miss brief traffic spikes, though no live lag is measured here.</p>
 <p>The <code>global</code> interval applies to every job unless a specific job overrides it. In this sample, only the global setting is defined; consider dropping to <code>5s</code> for a single job only when its dashboards genuinely require finer resolution.</p>
-<h3 id="en-22-timeout"><a href="#en-22-timeout">2.2 Timeout</a></h3>
+<h3 id="en-22-timeout"><a href="#en-22-timeout" tabindex="-1">2.2 Timeout</a></h3>
 <p><code>scrape_timeout</code> must always be shorter than <code>scrape_interval</code>. Our sample omits the timeout so it falls back to the documented default; if a target takes longer than the interval to respond, the scrape fails.</p>
 <p>Never mask a slow <code>/metrics</code> endpoint by raising the timeout above the scrape interval. Instead, make the target respond faster and avoid running heavy database queries inside <code>/metrics</code>.</p>
-<h2 id="en-3-what-you-query-later"><a href="#en-3-what-you-query-later">3. What you query later</a></h2>
-<h3 id="en-31-promql-later"><a href="#en-31-promql-later">3.1 PromQL later</a></h3>
+<h2 id="en-3-what-you-query-later"><a href="#en-3-what-you-query-later" tabindex="-1">3. What you query later</a></h2>
+<h3 id="en-31-promql-later"><a href="#en-31-promql-later" tabindex="-1">3.1 PromQL later</a></h3>
 <p>PromQL is Prometheus's query language—for example, <code>rate(http_requests_total[5m])</code> computes a per-second rate from a counter over a 5-minute window. That query is not part of this config file, and <code>5m</code> is simply an illustrative window rather than measured traffic.</p>
 <p>Never apply <code>rate()</code> to a gauge without thinking through what it means; to inspect the current length of a queue, querying the plain gauge metric name is enough.</p>
-<h3 id="en-32-labels-again"><a href="#en-32-labels-again">3.2 Labels again</a></h3>
+<h3 id="en-32-labels-again"><a href="#en-32-labels-again" tabindex="-1">3.2 Labels again</a></h3>
 <p>Prometheus automatically attaches <code>job</code> and <code>instance</code> labels to scraped series, where <code>instance</code> holds the target address string. You can add custom labels in your configuration, but never add high-cardinality fields like <code>user_id</code>.</p>
 <p>Relabeling rules are powerful, yet they can easily hide misconfigured targets when you are just starting out. This sample omits relabeling so you can verify a clean static target first.</p>
-<h2 id="en-4-read-the-yaml"><a href="#en-4-read-the-yaml">4. Read the YAML</a></h2>
-<h3 id="en-41-shape"><a href="#en-41-shape">4.1 Shape</a></h3>
+<h2 id="en-4-read-the-yaml"><a href="#en-4-read-the-yaml" tabindex="-1">4. Read the YAML</a></h2>
+<h3 id="en-41-shape"><a href="#en-41-shape" tabindex="-1">4.1 Shape</a></h3>
 <p>The YAML config uses consistent two-space indentation: <code>global.scrape_interval</code> at the top, followed by <code>scrape_configs</code> with one job, <code>static_configs</code>, and a single target. The example output confirms these fields and notes that no Prometheus process was started.</p>
 <p>Tabs break YAML parsing, and you should avoid YAML anchors since many simplified parsers do not support them. A production Prometheus server accepts many additional keys, but this minimal shape is completely valid.</p>
-<h3 id="en-42-replace"><a href="#en-42-replace">4.2 Replace</a></h3>
+<h3 id="en-42-replace"><a href="#en-42-replace" tabindex="-1">4.2 Replace</a></h3>
 <p>When you run your own application, update the target port to match where <code>/metrics</code> is actually served, and replace <code>localhost</code> with the server's real address if Prometheus runs on another host.</p>
 <p>The Google card on the homepage is simply a company reference, not a claim about Google's internal scrape interval. Keep <code>15s</code> as a learning starting point and never store secrets in metric labels.</p>
-<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config">5. Commands and config</a></h2>
+<h2 id="en-5-commands-and-config"><a href="#en-5-commands-and-config" tabindex="-1">5. Commands and config</a></h2>
 <p>These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.</p>
-<h3 id="en-51-the-file"><a href="#en-51-the-file">5.1 The file</a></h3>
+<h3 id="en-51-the-file"><a href="#en-51-the-file" tabindex="-1">5.1 The file</a></h3>
 <p>This Prometheus scrape config is the shape of real config or exposition. If you see a number, treat it as a lesson line, not a live dashboard. This site does not start Prometheus or Grafana.</p>
 <figure class="code"><figcaption><span>prometheus.yml</span><span class="code__lang">YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>global:
   scrape_interval: 15s
@@ -273,9 +283,9 @@ scrape_configs:
 target localhost:9464
 interval 15s lesson choice
 process not started</code></pre></figure>
-<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next">5.2 What you type next</a></h3>
+<h3 id="en-52-what-you-type-next"><a href="#en-52-what-you-type-next" tabindex="-1">5.2 What you type next</a></h3>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
-<h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
+<h2 id="en-speak-it"><a href="#en-speak-it" tabindex="-1">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
 <div class="note speak" data-speak-box>
     <div class="speak__bar">
@@ -287,9 +297,9 @@ process not started</code></pre></figure>
     <ul class="speak__list"><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="A scrape is Prometheus pulling text from a target." aria-label="Play: A scrape is Prometheus pulling text from a target.">🔊</button><span class="speak__say">A scrape is Prometheus pulling text from a target.</span><span class="speak__gloss">Use this as the definition.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Fifteen seconds here is a lesson interval." aria-label="Play: Fifteen seconds here is a lesson interval.">🔊</button><span class="speak__say">Fifteen seconds here is a lesson interval.</span><span class="speak__gloss">Use this about 15s.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="localhost:9464 is an example port." aria-label="Play: localhost:9464 is an example port.">🔊</button><span class="speak__say">localhost:9464 is an example port.</span><span class="speak__gloss">Use this about the target.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Do not put rate on a gauge without thinking." aria-label="Play: Do not put rate on a gauge without thinking.">🔊</button><span class="speak__say">Do not put rate on a gauge without thinking.</span><span class="speak__gloss">Use this about queries.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="This page did not start Prometheus." aria-label="Play: This page did not start Prometheus.">🔊</button><span class="speak__say">This page did not start Prometheus.</span><span class="speak__gloss">Use this about the example.</span></li><li><button type="button" class="speak__btn" data-speak data-voice="en-US" data-text="Keep the YAML in two spaces, with no tabs." aria-label="Play: Keep the YAML in two spaces, with no tabs.">🔊</button><span class="speak__say">Keep the YAML in two spaces, with no tabs.</span><span class="speak__gloss">Use this when copying.</span></li></ul>
   </div>
 <p>Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.</p>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>1. Pull, not push.</strong> The app serves text on a URL, such as /metrics. Prometheus opens that URL on an interval. In this basic model the app does not push to Prometheus. Pushgateway is a different tool. Do not use it at the start unless the job is short-lived. First say the type: counter, gauge, or histogram. Then look at the number.</li><li><strong>2. Interval.</strong> scrape_interval 15s means a pull every 15 seconds. That is a lesson choice. A faster scrape is more load. A slower one can miss a short spike. There is no measured lag here. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>3. What you query later.</strong> PromQL is Prometheus's query language. rate(http_requests_total[5m]) computes a per-second rate from a counter on a 5 minute window. That query is not in the sample config. 5m can be a lesson window, not measured traffic. First say the type: counter, gauge, or histogram. Then look at the number.</li><li><strong>4. Read the YAML.</strong> The YAML uses two spaces. global scrape_interval, then a scrape_configs list, one job, static_configs, one target. The example output names those three things and says the process did not start. An SLI is a measurement. An SLO is a target. Do not call them the same thing.</li><li><strong>5. Edge.</strong> A down-target graph is not shown.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice-questions"><a href="#en-practice-questions" tabindex="-1">Practice Questions</a></h2>
 <ol><li>What is a scrape?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Prometheus pulling text exposition.</p>
 <ol><li>The app does not push in the basic model.</li><li>Pushgateway is later.</li><li>No process ran here.</li></ol>
@@ -314,9 +324,9 @@ process not started</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The parser rejects tabs.</p>
 <ol><li>Two spaces.</li><li>No anchor.</li><li>A live Prometheus may accept more keys.</li></ol>
 <p><strong>Edges:</strong> The shape is valid.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
+<h2 id="en-assignment"><a href="#en-assignment" tabindex="-1">Assignment</a></h2>
 <p>On paper, write a scrape config: interval 30s, job demo-web, target localhost:8080. Write that 30s is a lesson choice and that 8080 can be your port. Do not write a PromQL rate. Do not write a password. Think in two spaces. This file will not start a process. It is only the shape.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
+<h2 id="en-q-and-a"><a href="#en-q-and-a" tabindex="-1">Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What does a Prometheus scrape do?</summary><div class="qa__a prose"><p>It pulls a target's text exposition on an interval and stores it. In the basic model the app does not push.</p>
 <p>The sample localhost:9464 and 15s are the lesson. No process started.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why do you not treat 15s as lag?</summary><div class="qa__a prose"><p>It is an interval choice, not a measured delay. A faster scrape adds load. A slower one can miss a spike.</p>
@@ -347,6 +357,6 @@ process not started</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

@@ -17,13 +17,13 @@ An **interface** solves this by separating *what a class can do* from *who its p
 
 An **`interface`** is a pure contract of method signatures that a class agrees to fulfill using `implements`.
 
-Unlike classes, a single class can `extends` one parent class and `implements` many interfaces at once. Every method signature in an interface is implicitly `public`, any field declared in it is implicitly a `public static final` constant (never per-object state), and `default` methods let an interface provide a concrete body that implementing classes inherit automatically.
+Unlike classes, a single class can `extends` one parent class and `implements` many interfaces at once. Abstract, `default`, and `static` methods in an interface are `public` by default (only `private` helper methods, allowed since Java 9, are not), any field declared in it is implicitly a `public static final` constant (never per-object state), and `default` methods let an interface provide a concrete body that implementing classes inherit automatically.
 
 ## How it works
 
 ### `implements` and why `public` is mandatory
 
-When `BusTicket implements Payable, Named`, it promises to provide bodies for both `fare()` and `label()`. Notice that inside the interface, you just write `int fare();` without `public`—because interface methods are `public` by default.
+When `BusTicket implements Payable, Named`, it promises to provide bodies for both `fare()` and `label()`. Notice that inside the interface, you just write `int fare();` without `public`—because abstract interface methods are `public` by default.
 
 When you implement that method inside `BusTicket`, though, omitting `public` gives the method package-private visibility. Java never allows an overriding or implementing method to narrow visibility, so `javac` rejects it unless you write `public int fare()` explicitly:
 
@@ -218,7 +218,7 @@ Given `Payable card = new BusTicket();` (where `BusTicket` does not implement `N
 
 ## Common mistakes
 
-- Omitting `public` on implemented interface methods—because interface methods are implicitly `public`, leaving it off makes the class method package-private and fails to compile.
+- Omitting `public` on implemented interface methods—because abstract interface methods are implicitly `public`, leaving it off makes the class method package-private and fails to compile.
 - Trying to instantiate `new Payable()` directly; interfaces cannot be constructed with `new`, so instantiate an implementing class instead.
 - Treating a field like `int BUS = 25;` inside an interface as per-object state when it is actually a `public static final` constant.
 - Calling a method from another interface (`Named.label()`) on a `Payable` variable; the compiler only sees methods declared on `Payable`.
@@ -256,7 +256,7 @@ Use an `interface` to define a capability shared across unrelated classes (espec
 :::qa
 Why must implemented interface methods be marked `public`?
 ---
-Interface methods are implicitly `public`. Omitting `public` in the implementing class gives package-private visibility, which narrows access and causes a compile error.
+Abstract interface methods are implicitly `public` (only Java 9+ `private` helper methods are not). Omitting `public` in the implementing class gives package-private visibility, which narrows access and causes a compile error.
 :::
 
 :::qa
@@ -271,7 +271,7 @@ What modifiers does a field declared inside an interface have?
 Every field in an interface is implicitly `public static final`—a shared constant, never a per-object instance field.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "An interface defines a capability contract, and a Java class can `implements` multiple interfaces even though it can `extends` only one class."
 - "Modern interfaces support `default` methods for backward-compatible evolution, `static` helpers, and `private` helper methods."

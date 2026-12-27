@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Build artifacts — CI/CD with Jenkins &amp; GitHub Actions" data-title-en="Build artifacts — CI/CD with Jenkins &amp; GitHub Actions" data-desc-hi="Artifact woh saved file hai. Build ek baar hoti hai, aur deploy wahi bytes leta hai." data-desc-en="An artifact is the saved file. You build once, and deploy uses those same bytes." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Build artifacts — CI/CD with Jenkins &amp; GitHub Actions" data-title-en="Build artifacts — CI/CD with Jenkins &amp; GitHub Actions" data-desc-hi="Artifact woh saved file hai. Build ek baar hoti hai, aur deploy wahi bytes leta hai." data-desc-en="An artifact is the saved file. You build once, and deploy uses those same bytes." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
-      document.documentElement.lang = english ? "en" : "hi";
+      document.documentElement.lang = english ? "en" : "hi-Latn";
       if (document.documentElement.getAttribute("data-chapter") === "true") {
         var side = null;
         try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
@@ -26,14 +26,19 @@
   <title>Build artifacts — CI/CD with Jenkins &amp; GitHub Actions</title>
   <meta name="description" content="Artifact woh saved file hai. Build ek baar hoti hai, aur deploy wahi bytes leta hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/cicd/artifacts/">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Build artifacts — CI/CD with Jenkins &amp; GitHub Actions">
   <meta property="og:description" content="Artifact woh saved file hai. Build ek baar hoti hai, aur deploy wahi bytes leta hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/cicd/artifacts/">
+  <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Build artifacts — CI/CD with Jenkins &amp; GitHub Actions">
   <meta name="twitter:description" content="Artifact woh saved file hai. Build ek baar hoti hai, aur deploy wahi bytes leta hai.">
+  <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Build artifacts — CI/CD with Jenkins & GitHub Actions","description":"Artifact woh saved file hai. Build ek baar hoti hai, aur deploy wahi bytes leta hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/cicd/artifacts/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -53,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=6129e64b">
   
 </head>
 <body>
@@ -71,7 +76,11 @@
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
         <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
-          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <button type="button" class="header-search__toggle" data-header-search-toggle aria-expanded="false" aria-label="Open search">🔍</button>
+          <span class="header-search__field">
+            <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+            <button type="button" class="header-search__clear" data-header-clear aria-label="Clear search" hidden>×</button>
+          </span>
           <div class="header-results" data-header-results hidden></div>
         </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
@@ -79,7 +88,7 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-label="Switch to dark mode">Dark mode</button>
         <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
@@ -91,6 +100,7 @@
       <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a><ol class="chapter-nav"><li><a href="../../../course/cicd/pipeline-basics/" data-chapter-link="cicd/pipeline-basics"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Pipeline basics</span><span class="lang-en">Pipeline basics</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/jenkinsfile/" data-chapter-link="cicd/jenkinsfile"><span class="num">02</span><span class="nav-title"><span class="lang-hi">The Jenkinsfile</span><span class="lang-en">The Jenkinsfile</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/jenkins-agents/" data-chapter-link="cicd/jenkins-agents"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Jenkins agents</span><span class="lang-en">Jenkins agents</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/stages/" data-chapter-link="cicd/stages"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Stages and when</span><span class="lang-en">Stages and when</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/artifacts/" aria-current="page" data-chapter-link="cicd/artifacts"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Build artifacts</span><span class="lang-en">Build artifacts</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/test-gates/" data-chapter-link="cicd/test-gates"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Test gates</span><span class="lang-en">Test gates</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/deployments/" data-chapter-link="cicd/deployments"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Deployments</span><span class="lang-en">Deployments</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/cicd/github-actions/" data-chapter-link="cicd/github-actions"><span class="num">08</span><span class="nav-title"><span class="lang-hi">GitHub Actions</span><span class="lang-en">GitHub Actions</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><span class="soon"><span class="nav-title">Logging with ELK / Kibana</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Monitoring &amp; Alerting</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Observability &amp; Incident Handling</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Product Analytics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
+      <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
       <p class="done-status" data-done-status data-chapter="cicd/artifacts">
@@ -100,7 +110,7 @@
       <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
     </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
-      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus mein padho" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus mein padho</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Build artifacts</span><span class="lang-en">Build artifacts</span></h1>
       <div class="lang-hi">
@@ -110,28 +120,28 @@
         <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=artifact">artifact</a> <a class="tag" href="../../../search/?tag=jenkins">jenkins</a> <a class="tag" href="../../../search/?tag=archive">archive</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-bytes-save-hoti-hain-folder-ki-kahani-nahi">Bytes save hoti hain, folder ki kahani nahi</a></li><li><a href="#hi-archiveartifacts-path-maangta-hai">archiveArtifacts path maangta hai</a></li><li><a href="#hi-fingerprint-checksum-hai">Fingerprint checksum hai</a></li><li><a href="#hi-kya-archive-nahi-karte">Kya archive nahi karte</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-bytes-save-hoti-hain-folder-ki-kahani-nahi">Bytes save hoti hain, folder ki kahani nahi</a></li><li><a href="#hi-archiveartifacts-path-maangta-hai">archiveArtifacts path maangta hai</a></li><li><a href="#hi-fingerprint-checksum-hai">Fingerprint checksum hai</a></li><li><a href="#hi-kya-archive-nahi-karte">Kya archive nahi karte</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Archive ke bina agli stage ke paas wahi bytes nahi rehti, aur deploy machine dubara compile karke alag file bana sakti hai. Isse test wali jar aur deploy hone wali jar alag-alag ho jaati hain. Asli job mein build ek baar hoti hai, aur phir wahi artifact aage jaata hai. Interviewer aksar archive path, empty match, aur fingerprint ke baare mein poochta hai. Yeh chapter usi saved file ke baare mein sikhata hai; Jenkins yahan start nahi hota.</p>
-<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Artifact woh file hai jo pipeline banati aur save karti hai, taaki baad wala step ya koi insaan wahi bytes download kar sake. Jar, zip, ya test report artifact ho sakte hain. Yeh source code nahi hai, kyunki source git mein rehta hai; artifact ek specific build number se juda hota hai.</p>
 <p>Iska chhota example <code>build/app.txt</code> hai, jahan <code>sh</code> pehle directory banata hai aur usme <code>demo</code> likhta hai. <code>archiveArtifacts</code> us path ko save karta hai, aur <code>fingerprint: true</code> file ka checksum record karta hai. Yeh text file asli jar nahi hai, balki sirf pattern dikhane ke liye hai, aur isme koi customer data nahi hai.</p>
-<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
-<h3 id="hi-bytes-save-hoti-hain-folder-ki-kahani-nahi"><a href="#hi-bytes-save-hoti-hain-folder-ki-kahani-nahi">Bytes save hoti hain, folder ki kahani nahi</a></h3>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="hi-bytes-save-hoti-hain-folder-ki-kahani-nahi"><a href="#hi-bytes-save-hoti-hain-folder-ki-kahani-nahi" tabindex="-1">Bytes save hoti hain, folder ki kahani nahi</a></h3>
 <p>Sirf log dekh kar kaam poora nahi maana jaata; saved file hi asli saboot hoti hai. Agar pipeline ke end pe koi jar, zip, ya report archive nahi hoti, to agli stage ke paas rakhne ko kuch nahi hota. Demo order service mein <code>app.txt</code> wahi receipt hai jo aage jayegi. Source ko artifact mat bolo, kyunki source badalta rehta hai, jabki artifact us build ka product hai. Agar beech mein tool ka version badal gaya ho, to same git sha par bhi do builds alag-alag files bana sakti hain, isliye file ko build se jod kar rakho.</p>
 <p>Sahi aadat yeh hai: ek baar build karo, artifact save karo, aur deploy wahi file use kare. Production machine pe dubara compile mat karo, kyunki dubara compile karne se test wali file aur ship wali file alag ho sakti hain. Aap maan loge ki tests ne yahi bytes check ki thi, jabki tests ne doosri file dekhi thi. Yeh rule simple hai, aur isse release ki badi galtiyan rukti hain.</p>
-<h3 id="hi-archiveartifacts-path-maangta-hai"><a href="#hi-archiveartifacts-path-maangta-hai">archiveArtifacts path maangta hai</a></h3>
+<h3 id="hi-archiveartifacts-path-maangta-hai"><a href="#hi-archiveartifacts-path-maangta-hai" tabindex="-1">archiveArtifacts path maangta hai</a></h3>
 <p><code>archiveArtifacts artifacts: 'build/app.txt'</code> Jenkins ko workspace ke andar woh relative path archive karne ko kehta hai. Galat folder likhoge to step ko file nahi milegi, aur default yeh hai ki koi match na ho to build fail ho. Yeh ek accha gate hai, isliye khali pattern ko chup-chaap success mat banana. Pattern itna chauda bhi mat rakho ki logs aur keys bhi aa jayein—ek jar ya ek report kaafi hai, poora home directory kabhi archive mat karna.</p>
 <p><code>sh 'mkdir -p build &amp;&amp; echo demo &gt; build/app.txt'</code> pehle directory banata hai, phir demo bytes ki ek line likhta hai. Echo ke baad archive isliye hai taaki file exist kare, kyunki ulta order archive ko khali chhod deta hai. Dono lines ek hi Package stage mein hain taaki beech mein koi aur stage file ko na hata de, aur path <code>build/app.txt</code> dono jagah match hona chahiye.</p>
-<h3 id="hi-fingerprint-checksum-hai"><a href="#hi-fingerprint-checksum-hai">Fingerprint checksum hai</a></h3>
+<h3 id="hi-fingerprint-checksum-hai"><a href="#hi-fingerprint-checksum-hai" tabindex="-1">Fingerprint checksum hai</a></h3>
 <p><code>fingerprint: true</code> Jenkins se kehta hai ki file ka checksum record karo, taaki baad mein dikhe ki yeh bytes kis build se aayi. Yeh deploy nahi hai; yeh file ki identity hai. Bina fingerprint ke bhi archive ho sakta hai, lekin track karna mushkil hota hai. Checksum secret nahi hai—woh file ke contents ka hash hai, password nahi. Sample file mein sirf shabd <code>demo</code> hai, jabki asli jar ka hash bhi build log mein aa sakta hai, isliye secret file mein hona hi nahi chahiye.</p>
 <p>Artifact mein password file, private key, ya customer export mat daalna. Archive aksar team download kar sakti hai. Jo bhi pattern mein aa gaya woh save ho jaata hai. Test report ko rakhna useful hai, kyunki log scroll mein detail kho jaati hai. Report mein bhi sensitive line aa sakti hai agar test ne use print kiya. Pehle tests ko secret print karne se roko, phir report archive karo.</p>
-<table><thead><tr><th></th><th>Ek baar archive</th><th>Deploy pe dubara build</th></tr></thead><tbody><tr><td>Kya hai</td><td>Tested bytes save, wahi file aage</td><td>Deploy machine naya compile karti hai</td></tr><tr><td>Syntax</td><td><code>archiveArtifacts</code> aur path</td><td>Deploy stage mein phir se <code>sh</code> build</td></tr><tr><td>Kab use karo</td><td>Jab ship wahi file ho jo test ne dekhi</td><td>Kabhi nahi, jab tak lesson yeh na ho</td></tr><tr><td>Speed ya memory</td><td>Ek file store, doosri CPU nahi</td><td>Doosri compile, alag bytes ka risk</td></tr><tr><td>Common pitfall</td><td>Path match na kare aur empty success</td><td>Tests ne jo file dekhi woh ship nahi hoti</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Ek baar archive</th><th scope="col">Deploy pe dubara build</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Tested bytes save, wahi file aage</td><td>Deploy machine naya compile karti hai</td></tr><tr><th scope="row">Syntax</th><td><code>archiveArtifacts</code> aur path</td><td>Deploy stage mein phir se <code>sh</code> build</td></tr><tr><th scope="row">Kab use karo</th><td>Jab ship wahi file ho jo test ne dekhi</td><td>Kabhi nahi, jab tak lesson yeh na ho</td></tr><tr><th scope="row">Speed ya memory</th><td>Ek file store, doosri CPU nahi</td><td>Doosri compile, alag bytes ka risk</td></tr><tr><th scope="row">Common pitfall</th><td>Path match na kare aur empty success</td><td>Tests ne jo file dekhi woh ship nahi hoti</td></tr></tbody></table></div>
 <p>Tested file ko archive karke wahi bytes deploy karo, kyunki doosri compile alag jar bana sakti hai.</p>
-<h3 id="hi-kya-archive-nahi-karte"><a href="#hi-kya-archive-nahi-karte">Kya archive nahi karte</a></h3>
+<h3 id="hi-kya-archive-nahi-karte"><a href="#hi-kya-archive-nahi-karte" tabindex="-1">Kya archive nahi karte</a></h3>
 <p>Pattern <code>build/libs/*.jar</code> jaisa ho sakta hai jab apni repo mein asli jar bane. Jab tak pattern ek bhi file se match na kare, archive step fail hona chahiye. Sample ki <code>app.txt</code> chhoti hai taaki idea dikhe. Asli jar badi hogi. Sirf wahi file pattern mein aani chahiye jo deploy karni hai, sources nahi. Storage ka sawal alag hai. Use ignore mat karo, lekin pehle sahi file chuno.</p>
 <p>Agar archive fail ho to pehle path check karo—file bani ya nahi, yeh <code>sh</code> ke exit se pata chalega—aur phir pattern dekho. Fingerprint tab sochna jab archive green ho, kyunki pehle file ka hona zaroori hai. Is page ne agent par shell nahi chalaya hai, aur example output sirf padhne ke liye hai; account id aur asli bucket name is file mein nahi hain.</p>
-<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Neeche ki Package stage pehle file banati hai, phir us path ko archive karti hai. <code>fingerprint: true</code> checksum record karta hai. Jenkins step ka reference <a href="https://www.jenkins.io/doc/pipeline/steps/core/#archiveartifacts-archive-the-artifacts" rel="noopener noreferrer" target="_blank">archiveArtifacts</a> hai. Test gate agle chapter ka topic hai. Yahan sirf saved file hai.</p>
 <figure class="code"><figcaption><span>Jenkinsfile</span><span class="code__lang">Groovy</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pipeline {
     agent any
@@ -151,17 +161,17 @@ Finished: SUCCESS</code></pre></figure>
 <p>Pehli line batati hai ki path archive hua. Doosri line checksum ki hai. <code>Finished: SUCCESS</code> sample ka end hai. Live log mein workspace ka path zyada detail ke saath aayega. Yeh page ne <code>sh</code> nahi chalaya. Path match na kare to yeh success nahi milna chahiye.</p>
 <p>Khud try karo. Deploy stage dubara <code>sh</code> se build kyun nahi karti?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Doosri build alag bytes bana sakti hai. Tests ne pehli file dekhi, aur ship doosri file le jaata hai. Sahi pipeline ek baar build karti hai, <code>archiveArtifacts</code> se save karti hai, aur deploy wahi file download karta hai. Path khali ho to archive fail hona chahiye.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Source code ko artifact bol dena. Source git mein rehta hai. Artifact build ka product hai.</li><li>Deploy machine pe dubara compile kar dena. Test wali file aur ship wali file alag ho jaati hain.</li><li>Path itna chauda rakh dena ki keys aur logs bhi archive ho jayein.</li><li>Koi file match na ho aur phir bhi success maan lena. Khali pattern gate tod deta hai.</li><li>Fingerprint ko password samajhna. Woh checksum hai, secret nahi.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Artifact.</strong> Saved file hai, source nahi. Build number se judi hoti hai.</li><li><strong>Ek baar.</strong> Build ek baar hoti hai. Deploy wahi bytes leta hai.</li><li><strong>Path.</strong> <code>archiveArtifacts</code> workspace ke relative path ko save karta hai. Khali match fail hona chahiye.</li><li><strong>Fingerprint.</strong> Checksum record hota hai, taaki pata chale file kis build se aayi.</li><li><strong>Secret.</strong> Password, key, aur customer export pattern mein nahi aane chahiye.</li></ul>
 <p>Agle chapter Test gates mein aap exit code aur junit report padhoge.</p>
-<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Deploy pe dubara build karna kyun galat hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Tests ne jo bytes dekhe, ship ko wahi bytes chahiye. Deploy machine pe naya compile alag jar bana sakta hai, aur aap sochoge tests ne yahi file dekhi thi. Sahi order yeh hai: build, archive, phir wahi file deploy. Doosri compile is rule ko todti hai.</p></div></details>
 <ol start="2"><li>Archive path kisi file se match na kare to kya hona chahiye?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Build fail honi chahiye. Khali pattern ko success mat banao, warna agli stage ke paas rakhne ko kuch nahi hota aur log green dekh kar aage badh jaate hain. Pehle <code>sh</code> se file bani ya nahi, yeh dekho. Phir pattern ko us naam se match karo. Fingerprint tab sochna jab archive green ho.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Artifact aur source code alag kyun hain?</summary><div class="qa__a prose"><p>Source git mein rehta hai aur badalta rehta hai. Artifact woh file hai jo ek build banati hai aur save karti hai, jaise jar ya test report. Do builds do alag files ho sakti hain chahe git sha same ho, agar tool ka version badal gaya ho. Isliye file ko build number se jod kar rakho. Log yeh nahi kehta ki kaam ho gaya. Saved file kehti hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Build once ka matlab kya hai?</summary><div class="qa__a prose"><p>Ek baar compile karo, archiveArtifacts se file save karo, aur deploy wahi bytes download kare. Production machine pe dubara build mat chalao. Doosri compile test wali file se alag jar bana sakti hai. Sample mein pehle app.txt banti hai, phir wahi path archive hota hai. Echo demo placeholder bytes hain, customer data nahi.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>fingerprint true kya record karta hai?</summary><div class="qa__a prose"><p>Yeh file ka checksum record karta hai, taaki baad mein pata chale yeh bytes kis build se aayi. Yeh deploy nahi hai aur password bhi nahi hai. Bina fingerprint ke archive ho sakta hai, lekin track karna mushkil hota hai. Hash build log mein aa sakta hai, isliye secret us file mein hona hi nahi chahiye. Sample ki file mein sirf shabd demo hai.</p></div></details>
@@ -177,27 +187,27 @@ Finished: SUCCESS</code></pre></figure>
         <li><a class="tag" href="../../../search/?tag=artifact">artifact</a> <a class="tag" href="../../../search/?tag=jenkins">jenkins</a> <a class="tag" href="../../../search/?tag=archive">archive</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-you-save-bytes-not-a-story-about-a-folder">You save bytes, not a story about a folder</a></li><li><a href="#en-archiveartifacts-wants-a-path">archiveArtifacts wants a path</a></li><li><a href="#en-a-fingerprint-is-a-checksum">A fingerprint is a checksum</a></li><li><a href="#en-what-you-do-not-archive">What you do not archive</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Without an archive, the next stage does not have the same bytes, and the deploy machine can compile again and build a different file. That separates the jar the tests verified from the jar you ship. Where you'll see this in a real job: the build happens once, and that same artifact moves forward. An interviewer often asks about the archive path, an empty match, and a fingerprint. This chapter teaches that saved file.</p>
-<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>An artifact is the file a pipeline creates and saves, so a later step or a person can download those same bytes. A jar, a zip, or a test report can all be artifacts. It is not the source code, which stays in git; an artifact is tied to a specific build number.</p>
 <p>A small example is <code>build/app.txt</code>, where <code>sh</code> creates the directory and writes <code>demo</code> into it. <code>archiveArtifacts</code> saves that path, and <code>fingerprint: true</code> records a checksum of the file. This text file is not a real jar; it just shows the pattern, and there is no customer data in it.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
-<h3 id="en-you-save-bytes-not-a-story-about-a-folder"><a href="#en-you-save-bytes-not-a-story-about-a-folder">You save bytes, not a story about a folder</a></h3>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-you-save-bytes-not-a-story-about-a-folder"><a href="#en-you-save-bytes-not-a-story-about-a-folder" tabindex="-1">You save bytes, not a story about a folder</a></h3>
 <p>The log does not prove the work is done; the saved file does. If the pipeline ends with no archived jar, zip, or report, the next stage has nothing to keep. On a demo order service, <code>app.txt</code> is the receipt that moves forward. Do not call source code an artifact: source keeps changing, whereas an artifact is the output of a specific build. Two builds can produce two different files even with the same git sha if a tool version changed in between, so tie the file to the build.</p>
 <p>The right habit is this: build once, save the artifact, and let deploy use that same file. Do not compile again on the production machine, because a second compile can make the shipped file different from the tested file. You will think the tests verified these bytes, when they actually verified a different file. The rule is simple, and it stops a large class of release mistakes.</p>
-<h3 id="en-archiveartifacts-wants-a-path"><a href="#en-archiveartifacts-wants-a-path">archiveArtifacts wants a path</a></h3>
+<h3 id="en-archiveartifacts-wants-a-path"><a href="#en-archiveartifacts-wants-a-path" tabindex="-1">archiveArtifacts wants a path</a></h3>
 <p><code>archiveArtifacts artifacts: 'build/app.txt'</code> tells Jenkins to archive that relative path inside the workspace. A wrong folder means the step finds no file, and by default the build fails when nothing matches. That is a useful gate, so do not turn an empty pattern into a quiet success. At the same time, do not make the pattern so wide that logs and keys come along; archiving one jar or one report is enough, and you should never archive an entire home directory.</p>
 <p><code>sh 'mkdir -p build &amp;&amp; echo demo &gt; build/app.txt'</code> creates the directory first, then writes one line of demo bytes. Archive comes after echo so the file exists, because the reverse order leaves the archive empty. Both lines sit in one Package stage so no later stage deletes the file in between, and the path <code>build/app.txt</code> must match in both places.</p>
-<h3 id="en-a-fingerprint-is-a-checksum"><a href="#en-a-fingerprint-is-a-checksum">A fingerprint is a checksum</a></h3>
+<h3 id="en-a-fingerprint-is-a-checksum"><a href="#en-a-fingerprint-is-a-checksum" tabindex="-1">A fingerprint is a checksum</a></h3>
 <p><code>fingerprint: true</code> tells Jenkins to record a checksum of the file so later you can see which build produced these bytes. This is not a deploy; it is file identity. An archive can succeed without a fingerprint, but tracking becomes hard. A checksum is not a secret—it is a hash of the file contents, not a password. The sample file contains only the word <code>demo</code>, while the hash of a real jar can still appear in the build log, so a secret should not be in the file at all.</p>
 <p>Do not put a password file, a private key, or a customer export into the artifact. The team can often download the archive. Whatever the pattern matches gets saved. Keeping a test report is useful, because detail disappears in a long log scroll. A report can still contain a sensitive line if a test printed it. Stop tests from printing secrets first, then archive the report.</p>
-<table><thead><tr><th></th><th>Archive once</th><th>Build again on deploy</th></tr></thead><tbody><tr><td>What it is</td><td>Save the tested bytes, move that file</td><td>The deploy machine compiles again</td></tr><tr><td>Syntax</td><td><code>archiveArtifacts</code> and a path</td><td>Another <code>sh</code> build in the deploy stage</td></tr><tr><td>When to use</td><td>When the ship is the file the test saw</td><td>Not for this lesson</td></tr><tr><td>Speed or memory</td><td>One file stored, no second CPU</td><td>A second compile, risk of different bytes</td></tr><tr><td>Common pitfall</td><td>The path matches nothing and looks successful</td><td>The file the tests saw is not the one you ship</td></tr></tbody></table>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Archive once</th><th scope="col">Build again on deploy</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>Save the tested bytes, move that file</td><td>The deploy machine compiles again</td></tr><tr><th scope="row">Syntax</th><td><code>archiveArtifacts</code> and a path</td><td>Another <code>sh</code> build in the deploy stage</td></tr><tr><th scope="row">When to use</th><td>When the ship is the file the test saw</td><td>Not for this lesson</td></tr><tr><th scope="row">Speed or memory</th><td>One file stored, no second CPU</td><td>A second compile, risk of different bytes</td></tr><tr><th scope="row">Common pitfall</th><td>The path matches nothing and looks successful</td><td>The file the tests saw is not the one you ship</td></tr></tbody></table></div>
 <p>Archive the tested file and deploy those same bytes, because a second compile can build a different jar.</p>
-<h3 id="en-what-you-do-not-archive"><a href="#en-what-you-do-not-archive">What you do not archive</a></h3>
+<h3 id="en-what-you-do-not-archive"><a href="#en-what-you-do-not-archive" tabindex="-1">What you do not archive</a></h3>
 <p>A pattern such as <code>build/libs/*.jar</code> can appear when your own repo builds a real jar. Until the pattern matches at least one file, the archive step should fail. The sample <code>app.txt</code> is small so the idea is visible. A real jar will be larger. Only the file you mean to deploy should match, not sources. Storage is a separate question. Do not ignore it, but choose the right file first.</p>
 <p>If archive fails, check the path first—whether the file was created shows up in the exit of <code>sh</code>—and then check the pattern. Think about the fingerprint after the archive is green, because the file has to exist first. This page did not run a shell on an agent, and the example output is only for reading; there is no account id or real bucket name in this file.</p>
-<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>The Package stage below creates the file first, then archives that path. <code>fingerprint: true</code> records the checksum. The Jenkins step reference is <a href="https://www.jenkins.io/doc/pipeline/steps/core/#archiveartifacts-archive-the-artifacts" rel="noopener noreferrer" target="_blank">archiveArtifacts</a>. A test gate is the next chapter. Here you only have the saved file.</p>
 <figure class="code"><figcaption><span>Jenkinsfile</span><span class="code__lang">Groovy</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pipeline {
     agent any
@@ -217,17 +227,17 @@ Finished: SUCCESS</code></pre></figure>
 <p>The first line says the path was archived. The second line is the checksum. <code>Finished: SUCCESS</code> is the end of the sample. A live log adds more detail about the workspace path. This page did not run <code>sh</code>. If the path matches nothing, this success should not appear.</p>
 <p>Try it yourself. Why does the deploy stage not build again with <code>sh</code>?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A second build can produce different bytes. The tests saw the first file, and the ship would take the second file. A correct pipeline builds once, saves with <code>archiveArtifacts</code>, and the deploy downloads that same file. An empty path should fail the archive.</p></div></details>
-<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Calling source code an artifact. Source stays in git. An artifact is the product of a build.</li><li>Compiling again on the deploy machine. The tested file and the shipped file become different.</li><li>Making the path so wide that keys and logs are archived too.</li><li>Treating a match of no files as success. An empty pattern breaks the gate.</li><li>Treating a fingerprint as a password. It is a checksum, not a secret.</li></ul>
-<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Artifact.</strong> It is a saved file, not the source. It is tied to a build number.</li><li><strong>Once.</strong> The build happens once. Deploy takes those same bytes.</li><li><strong>Path.</strong> <code>archiveArtifacts</code> saves a path relative to the workspace. An empty match should fail.</li><li><strong>Fingerprint.</strong> A checksum is recorded, so you can see which build produced the file.</li><li><strong>Secret.</strong> A password, a key, and a customer export should not match the pattern.</li></ul>
 <p>In the next chapter, Test gates, you will read the exit code and the junit report.</p>
-<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why is a second build on deploy wrong?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The ship needs the same bytes the tests saw. A new compile on the deploy machine can build a different jar, and you will believe the tests saw this file. The right order is build, archive, then deploy that same file. A second compile breaks this rule.</p></div></details>
 <ol start="2"><li>What should happen when the archive path matches no file?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The build should fail. Do not turn an empty pattern into success, or the next stage has nothing to keep and people still move on because the log looks green. First see whether <code>sh</code> created the file. Then match the pattern to that name. Think about the fingerprint after the archive is green.</p></div></details>
-<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>Why is an artifact different from source code?</summary><div class="qa__a prose"><p>Source stays in git and keeps changing. An artifact is the file one build creates and saves, such as a jar or a test report. Two builds can produce two different files even with the same git sha, if a tool version changed. Tie the file to the build number. The log does not say the work is done. The saved file does.</p></div></details>
 <details class="note qa" id="en-q2"><summary>What does build once mean?</summary><div class="qa__a prose"><p>Compile once, save the file with archiveArtifacts, and let deploy download those same bytes. Do not run a second build on the production machine. A second compile can build a jar different from the file the tests saw. In the sample, app.txt is created first, then that same path is archived. The word demo is placeholder bytes, not customer data.</p></div></details>
 <details class="note qa" id="en-q3"><summary>What does fingerprint true record?</summary><div class="qa__a prose"><p>It records a checksum of the file, so later you can see which build produced these bytes. This is not a deploy, and it is not a password. An archive can succeed without a fingerprint, but tracking becomes hard. The hash can appear in the build log, so a secret should not be in that file at all. The sample file contains only the word demo.</p></div></details>
@@ -259,6 +269,6 @@ Finished: SUCCESS</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js" defer></script>
+  <script src="../../../assets/site.js?v=e4e137e1" defer></script>
 </body>
 </html>

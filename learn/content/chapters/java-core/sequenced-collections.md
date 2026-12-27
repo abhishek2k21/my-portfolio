@@ -32,11 +32,11 @@ String first = events.getFirst(); // "CREATED"
 String last = events.getLast();   // "SHIPPED"
 ```
 
-Andar se har collection apna sabse tez rasta chunta hai. `ArrayList` par `getFirst()` aur `getLast()` O(1) array lookups hain. `LinkedList` par `getLast()` index `0` se chalne ke bajay seedha tail pointer par jump karta hai. Aur agar collection khaali hai, to `-1` index ki `IndexOutOfBoundsException` ke bajay saaf `NoSuchElementException` milti hai.
+Andar se har collection apna sabse tez rasta chunta hai. `ArrayList` par `getFirst()` aur `getLast()` O(1) array lookups hain. `LinkedList` (ek doubly-linked list) par `get(size() - 1)` pehle se hi O(1) hai kyunki `get(index)` `index < size / 2` check karke `index >= size / 2` hone par tail se shuru karta hai—phir bhi `getLast()` padhne mein saaf hai aur `size() - 1` ki math se bachata hai. Aur agar collection khaali hai, to `-1` index ki `IndexOutOfBoundsException` ke bajay saaf `NoSuchElementException` milti hai.
 
 ### `reversed()` live view hai, copy nahi
 
-Jab aap `names.reversed()` call karte ho, to Java heap memory mein doosri list **nahi** banata. Woh `names` se juda ek lightweight wrapper deta hai jiska front aur back ulta hota hai:
+Jab aap `names.reversed()` call karte ho, to Java elements ko doosri list mein copy **nahi** karta. Woh `names` se juda ek lightweight view wrapper allocate karta hai jiska front aur back ulta hota hai:
 
 ```java
 List<String> rev = names.reversed();
@@ -50,7 +50,7 @@ Iska fayda bhi hai aur ek catch bhi. `names.reversed()` par loop chalane se bina
 | Kya hai | Java 21+ ka uniform endpoint aur reverse-view API | Index arithmetic aur manual list copy |
 | Empty behavior | `NoSuchElementException` throw karta hai | `get(-1)` `IndexOutOfBoundsException` deta hai |
 | Memory | `reversed()` zero-copy live view hai | Copy karne se doosri list allocate hoti hai |
-| `LinkedList` tail | `getLast()` seedha tail node access karta hai | `get(size() - 1)` nodes walk kar sakta hai |
+| `LinkedList` tail | `getLast()` seedha tail node access karta hai (`O(1)`) | `get(size() - 1)` bhi `O(1)` hai (tail se start karta hai) |
 | Common pitfall | `reversed()` se likhne par original badalna | Off-by-one bugs ya `IndexOutOfBoundsException` |
 
 Java 21+ par hamesha `getFirst()`, `getLast()`, aur `reversed()` use karein; `get(size() - 1)` sirf tabhi likhna padega jab project Java 11 ya 17 par chal raha ho.
@@ -165,7 +165,7 @@ reversed() copy hai ya live view?
 :::qa
 SequencedCollection kis Java release mein aaya tha?
 ---
-Java 21 mein. Isne `SequencedCollection`, `SequencedSet`, aur `SequencedMap` introduce kiye, jisse `getFirst()`, `getLast()`, `addFirst()`, `addLast()`, aur `reversed()` mile.
+Java 21 mein. Isne `SequencedCollection` aur `SequencedSet` (`getFirst()`, `getLast()`, `addFirst()`, `addLast()`, `reversed()`) ke saath `SequencedMap` (`firstEntry()`, `lastEntry()`, `putFirst()`, `putLast()`, `reversed()`) introduce kiye.
 :::
 
 :::qa
@@ -176,6 +176,6 @@ Yeh `null` return karne ke bajay `NoSuchElementException` throw karta hai, bilku
 
 ### Interview me ye bolo:
 
-- "Java 21 ke `SequencedCollection` ne `List`, `Deque`, aur `LinkedHashSet` ko ek uniform `getFirst()`, `getLast()`, aur `reversed()` API de diya."
-- "`reversed()` nayi copy nahi banata balki original collection ke upar ek live reverse view deta hai."
+- "Java 21 ne `SequencedCollection`/`SequencedSet` (`getFirst()`, `getLast()`, `addFirst()`, `addLast()`, `reversed()`) aur `SequencedMap` (`firstEntry()`, `lastEntry()`, `putFirst()`, `putLast()`, `reversed()`) introduce kiye."
+- "`reversed()` elements copy kiye bina original collection ke upar ek lightweight live view allocate karta hai."
 - "`HashSet` aur `HashMap` unordered hote hain isliye sequenced nahi hain; `LinkedHashSet`, `TreeSet`, aur `LinkedHashMap` sequenced hain."

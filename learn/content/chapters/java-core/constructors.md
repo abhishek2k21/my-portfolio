@@ -29,7 +29,7 @@ Yahan ek bahut common galti hoti hai: agar aap galti se aage `void` laga do—`v
 
 ### Compiler ka free default constructor kab gayab hota hai
 
-Jab tak aap class mein ek bhi constructor nahi likhte, tab tak Java compiler peeche se ek khaali zero-argument constructor khud bana deta hai, isliye `new Student()` chal jaata hai.
+Jab tak aap class mein ek bhi constructor nahi likhte, tab tak Java compiler peeche se ek khaali zero-argument constructor khud bana deta hai, isliye `new Student()` chal jaata hai. Is default constructor ka access modifier class ke access modifier jaisa hota hai: `public class` ko `public` default milta hai, aur package-private class ko package-private.
 
 Par jaise hi aapne apna **ek bhi** constructor likh diya, woh free wala default gayab ho jaata hai. Uske baad `new Student()` compile hi nahi hoga jab tak aap khud ek zero-arg `Student()` constructor na likh do.
 
@@ -161,6 +161,8 @@ Meera 2
 Meera 3
 ```
 
+Dhyan rahe: aisa copy constructor **shallow copy** karta hai. Yahan `name` ek immutable `String` hai aur `year` primitive hai, isliye yeh copy safe hai. Lekin agar `Member` mein koi mutable field hoti—jaise `int[]` array ya `List`—to `copy.list = other.list` sirf reference copy karta, aur dono objects ek hi array ya list share karte. Unhe truly independent banane ke liye un fields ki deep copy karni padti hai, jaise `scores = other.scores.clone();` ya `tags = new ArrayList<>(other.tags);`.
+
 ### Khud try karo
 
 Aap `Student(String studentName, int studentMarks)` add karte ho aur phir `new Student()` likhte ho. Kya hoga, aur kaise fix karoge?
@@ -175,6 +177,7 @@ Aap `Student(String studentName, int studentMarks)` add karte ho aur phir `new S
 - Parameterized constructor likhne ke baad `new Student()` call karna aur sochna ki compile kyun nahi ho raha; apna ek bhi constructor likhte hi compiler ka free default hat jaata hai.
 - Parameter aur field ka naam same rakh kar `name = name;` likh dena, jisse parameter khud ko hi assign hota hai aur object ka field khaali rehta hai. `this` seekhne tak `studentName` jaise alag naam rakho.
 - Constructor ke andar heavy kaam ya overridable methods call karna jab object abhi poori tarah bana hi na ho.
+- Yeh maan lena ki copy constructor har cheez ki deep copy kar deta hai; array ya `List` jaisi mutable field assign karne par sirf reference copy hota hai, isliye deep-copy kiye bina dono objects use share karte hain.
 
 ## Summary
 
@@ -203,7 +206,7 @@ Constructor ka naam exact class name hota hai, koi return type nahi hota (`void`
 :::qa
 Default constructor kab gayab hota hai?
 ---
-Compiler zero-arg constructor sirf tab banata hai jab aapne koi constructor na likha ho. Koi bhi constructor likhne par woh hat jaata hai, isliye `new ClassName()` fail hota hai jab tak aap khud zero-arg constructor na likho.
+Compiler zero-arg constructor, jiska access modifier class jaisa hota hai, sirf tab banata hai jab aapne koi constructor na likha ho. Koi bhi constructor likhne par woh hat jaata hai, isliye `new ClassName()` fail hota hai jab tak aap khud zero-arg constructor na likho.
 :::
 
 :::qa
@@ -221,5 +224,5 @@ Agar parameter aur field dono ka naam `name` ho, to `name = name;` parameter ko 
 ### Interview me ye bolo:
 
 - "Constructor ka naam class ke exact barabar hota hai aur uska koi return type nahi hota—`void` likhte hi woh normal method ban jaata hai."
-- "Compiler default no-arg constructor tabhi deta hai jab class mein aapne ek bhi constructor khud na likha ho."
+- "Compiler default no-arg constructor, class ke access modifier ke saath, tabhi deta hai jab class mein aapne ek bhi constructor khud na likha ho."
 - "Constructor overloading se hum object banate waqt hi required fields ya clean default values set kar sakte hain."

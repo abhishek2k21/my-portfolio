@@ -15,25 +15,25 @@ Named exception throw karne se galat path turant ruk jaata hai aur call stack ta
 
 ## Definition
 
-**Exception** Java mein ek object hai jo failure ko represent karta hai aur throw hote hi normal execution ko turant rok deta hai. `throw` current method se turant bahar nikalta hai, `try` / `catch` risky code chalakar matching failure ko handle karta hai, `finally` error aaye ya na aaye cleanup chalata hai, aur **try-with-resources** (`try (Gate g = new Gate())`) block khatam hote hi kisi bhi `AutoCloseable` resource ko apne aap close kar deta hai.
+**Exception** Java mein ek object hai jo failure ko represent karta hai aur throw hote hi normal execution ko turant rok deta hai. `throw` current method se turant bahar nikalta hai, `try` / `catch` risky code chalakar matching failure ko handle karta hai, `finally` error aaye ya na aaye cleanup chalata hai (siwaye JVM ke abrupt halt ke, jaise `System.exit(...)`, crash ya kill signal), aur **try-with-resources** (`try (Gate g = new Gate())`) block khatam hote hi kisi bhi `AutoCloseable` resource ko apne aap close kar deta hai.
 
 ## How it works
 
 ### Call stack par checked vs. unchecked exceptions
 
-Jaise hi method mein `throw new BadFee("negative");` chalta hai, JVM wahi ruk jaati hai aur call stack par peeche jaakar matching `catch` block dhoondhti hai. Java in exceptions ko do hisson mein baant-ta hai:
+Jaise hi method mein `throw new BadFee("negative");` chalta hai, JVM wahi ruk jaati hai aur call stack par peeche jaakar matching `catch` block dhoondhti hai. Har exception class `Throwable` ke neeche hoti hai, jiske do branches hain: `Error` (JVM-level failures jaise `OutOfMemoryError`) aur `Exception`. Java in exceptions ko do hisson mein baant-ta hai:
 
-| | Checked (`extends Exception`, `RuntimeException` chhod kar) | Unchecked (`extends RuntimeException`) |
+| | Checked (`Exception` subclasses, `RuntimeException` aur uske subclasses chhod kar) | Unchecked (`RuntimeException` subclasses, plus har `Error`) |
 | --- | --- | --- |
 | Compiler enforcement | `throws` declare karna ya `catch` zaroori | `throws` ya `catch` zaroori nahi |
-| Kab use karo | Recoverable caller/input failures (`BadFee`) | Programming bugs (`BadSlot`, `NullPointerException`) |
+| Kab use karo | Recoverable caller/input failures (`BadFee`) | Programming bugs aur toota hua method contract (`BadSlot`, `NullPointerException`, `IllegalArgumentException`) |
 | Common pitfall | Har jagah `throws Exception` likhna | Khali `catch` block jo errors chhupa de |
 
-Compiler checked exceptions ko enforce kyun karta hai? Kyunki yeh recoverable situations dikhati hain—jaise galat input ya missing file—jahan caller ko decide karna chahiye ki aage kya karna hai. Unchecked exceptions (`RuntimeException`) array ke bahar padhne jaise code bugs ke liye hoti hain, warna har array access par `try/catch` likhna padta.
+Compiler checked exceptions ko enforce kyun karta hai? Kyunki yeh recoverable situations dikhati hain—jaise galat input ya missing file—jahan caller ko decide karna chahiye ki aage kya karna hai. Unchecked exceptions (`RuntimeException`) array ke bahar padhne jaise code bugs ke liye hoti hain, warna har array access par `try/catch` likhna padta. "Programming bug" mein caller ka method contract todna bhi aata hai: `IllegalArgumentException` unchecked hai aur galat argument reject karne ka standard tareeka hai (neeche `MultiCatchDemo` negative count ke liye yahi use karta hai). Caller se umeed hai ki woh valid value bheje, na ki har call ko `try/catch` mein lapete.
 
 ### `finally` aur try-with-resources kyun zaroori hain
 
-Socho aapne `try` mein ek file ya gate open kiya, aur agli hi line par exception aa gaya. Agar `gate.close()` neeche likha tha, to woh skip ho jayega aur resource leak hoga. `finally` block success aur failure dono par chalta hai—bas `finally` ke andar kabhi `return` mat likhna, kyunki wahan ka `return` `try` aur `catch` ki return value ya exception ko chupchap daba deta hai.
+Socho aapne `try` mein ek file ya gate open kiya, aur agli hi line par exception aa gaya. Agar `gate.close()` neeche likha tha, to woh skip ho jayega aur resource leak hoga. `finally` block success aur failure dono par chalta hai (sirf JVM ka abrupt halt—`System.exit(...)`, JVM crash, ya process kill—isse rok sakta hai)—bas `finally` ke andar kabhi `return` mat likhna, kyunki wahan ka `return` `try` aur `catch` ki return value ya exception ko chupchap daba deta hai.
 
 `AutoCloseable` resources ke liye **try-with-resources** aur bhi saaf hai:
 
@@ -185,7 +185,7 @@ closed
 Agar `FeeCheck` ke usi `try / catch / finally` block mein `pay(40)` call ho, to kya print hoga aur kya `finally` ab bhi chalega?
 
 :::answer
-`40` aur phir `done` print hoga. `pay(40)` succeed karta hai isliye `catch` skip hota hai, aur `finally` normal aur exception dono paths par chalta hai (`System.exit(...)` ya JVM crash chhod kar).
+`40` aur phir `done` print hoga. `pay(40)` succeed karta hai isliye `catch` skip hota hai, aur `finally` normal aur exception dono paths par chalta hai (`System.exit(...)`, JVM crash ya process kill chhod kar).
 :::
 
 ## Common mistakes
@@ -195,12 +195,13 @@ Agar `FeeCheck` ke usi `try / catch / finally` block mein `pay(40)` call ho, to 
 - `finally` ke andar `return` likhna, jo `try` aur `catch` ki return value ya exception ko silently override kar deta hai.
 - Specific types ke bajay har jagah `Exception` catch karna ya `throws Exception` likh dena, jisse asal error context kho jaata hai.
 - `try` block ke andar manually `close()` call karna; agar `close()` se pehle exception aaya to resource khula reh jayega, isliye try-with-resources use karo.
+- Normal code mein `Throwable` ya `Error` catch karna, ya ek multi-catch mein subclass aur parent dono likhna (`catch (RuntimeException | IllegalArgumentException e)` compile error hai); multi-catch ke types unrelated hone chahiye.
 
 ## Summary
 
 - `throw` magic return code ke bajay exception object ke saath method se turant bahar nikalta hai.
-- **Checked exceptions** (`extends Exception`, `RuntimeException` chhod kar) ke liye `throws` aur caller handling zaroori hai; **unchecked** (`extends RuntimeException`) ke liye nahi.
-- `finally` `try`/`catch` ke baad chalta hai (`System.exit(...)` ya JVM crash chhod kar); `finally` se kabhi `return` mat karo.
+- `Throwable` ke do branches hain—`Error` aur `Exception`; **checked exceptions** (`RuntimeException` chhod kar baaki `Exception` subclasses) ke liye `throws` ya `catch` zaroori hai, **unchecked** (`RuntimeException` subclasses jaise `IllegalArgumentException`, plus har `Error`) ke liye nahi.
+- `finally` `try`/`catch` ke baad normal aur exception dono exits par chalta hai (`System.exit(...)`, JVM crash ya kill chhod kar); `finally` se kabhi `return` mat karo. Unrelated exceptions ka handler same ho to multi-catch (`A | B`) use karo.
 - **Try-with-resources** `try` block khatam hone par `AutoCloseable` resources ko automatically close karta hai.
 - Khali `catch` blocks kabhi mat likho—log karo, handle karo, ya rethrow karo.
 
@@ -223,7 +224,13 @@ Agar `FeeCheck` ke usi `try / catch / finally` block mein `pay(40)` call ho, to 
 :::qa
 Checked aur unchecked exceptions mein kya farak hai?
 ---
-Checked exceptions (`extends Exception`, `RuntimeException` chhod kar) compiler enforce karta hai—methods ko `throws` declare karna aur callers ko catch/propagate karna padta hai. Unchecked exceptions (`extends RuntimeException`) par compiler enforcement nahi hoti aur yeh aksar programming bugs dikhati hain.
+Checked exceptions (`Exception` subclasses, `RuntimeException` chhod kar) compiler enforce karta hai—methods ko `throws` declare karna aur callers ko catch/propagate karna padta hai. Unchecked exceptions (`RuntimeException` subclasses, plus har `Error`) par compiler enforcement nahi hoti aur yeh aksar programming bugs ya toote contract dikhati hain, jaise galat argument par `IllegalArgumentException`.
+:::
+
+:::qa
+`Throwable` hierarchy kya hai, aur multi-catch kab use karte hain?
+---
+`Throwable` ke do branches hain: `Error` (unrecoverable JVM failures jaise `OutOfMemoryError`, normal code mein catch nahi karte) aur `Exception` (checked exceptions plus unchecked `RuntimeException`s). Multi-catch (`catch (IllegalArgumentException | IllegalStateException e)`) se unrelated exception types ek hi handler share karte hain; types aapas mein subclass-parent nahi hone chahiye.
 :::
 
 :::qa
@@ -246,6 +253,7 @@ Yeh error ko silently discard kar deta hai aur program ko invalid state mein cha
 
 ### Interview me ye bolo:
 
-- "`Throwable` ke do branches hain—`Error` aur `Exception`; `RuntimeException` aur `Error` ko chhod kar baaki `Throwable` checked hote hain."
+- "`Throwable` ke do branches hain—`Error` aur `Exception`; `RuntimeException` chhod kar baaki `Exception` subclasses checked hain, aur har `Error` unchecked hai."
+- "Unchecked exceptions bugs ya contract violation dikhati hain, isliye galat argument reject karne ke liye `IllegalArgumentException` standard hai."
 - "Files aur connections ke liye `try-with-resources` best hai kyunki block khatam hote hi `close()` apne aap safe tareeke se call hota hai."
-- "`finally` normal aur exception dono paths par chalta hai, siwaye `System.exit(...)` ya JVM crash ke."
+- "`finally` normal aur exception dono paths par chalta hai, siwaye `System.exit(...)`, JVM crash ya OS kill signal ke."

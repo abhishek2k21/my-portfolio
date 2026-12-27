@@ -11,7 +11,7 @@ template: concept
 
 Socho jab aap ek normal `for` loop se list process karte ho: ek temporary list banao, `if` lagao, value badlo, aur accumulator mein jodo—sab kuch ek hi block mein uljha rehta hai. Chhah mahine baad koi woh loop padhe, to har line trace karni padti hai yeh samajhne ke liye ki code kar kya raha hai, aur ek galti se laga `.remove()` original list ko bhi bigaad deta hai.
 
-`Stream` iska ulta approach deta hai: aap har step ko ek saaf pipeline ki tarah likhte ho (`filter`, phir `map`, phir `reduce`), aur Java ek hi pass mein kaam poora karta hai—bina original collection ko haath lagaye.
+`Stream` iska ulta approach deta hai: aap har step ko ek saaf pipeline ki tarah likhte ho (`filter`, phir `map`, phir `reduce`), aur Java stateless operations ko ek hi pass mein chala deta hai bina original collection ko badle (stateful operations jaise `sorted`, `distinct`, ya `groupingBy` pehle elements buffer karte hain).
 
 ## Definition
 
@@ -48,7 +48,7 @@ Agar aapka data nested ho—jaise alag-alag batches ke students wali `List<List<
 Kyunki stream elements ko lazily ek-ek karke kheenchti hai, **short-circuit operations** kaam poora hote hi baaki list padhe bina wahin ruk jaate hain:
 - **`limit(n)`** (intermediate): `n` elements milte hi aage ke upstream items maangna band kar deta hai.
 - **`anyMatch(predicate)`** (terminal): pehla matching item milte hi turant `true` lauta deta hai.
-- **`findFirst()`** (terminal): pehla matching element `Optional<T>` mein dekar baaki poori list skip kar deta hai.
+- **`findFirst()`** (terminal): pipeline mein us tak pahunchne wala pehla element `Optional<T>` (jo ch44 me detail me hai) mein dekar baaki sab skip kar deta hai.
 
 ### Core stream operations ek nazar mein
 
@@ -187,7 +187,7 @@ Trace lines par gaur karo: jaise hi `"Rahul"` par `limit(2)` ko doosra match mil
 Unhi teen naamon aur `name.length() > 3` ke saath lengths ka sum kya hoga, aur kya `"Ram"` ab bhi `names` mein hai?
 
 :::answer
-`10`, aur haan, `"Ram"` ab bhi `names` mein hai kyunki streams kabhi apne source collection ko mutate nahi kartin.
+`10`, aur haan, `"Ram"` ab bhi `names` mein hai kyunki stream operations khud apne source collection ko mutate nahi kartin (haan, `forEach` ya `map` ke andar likha lambda external ya source state badal *sakta* hai, jo ek anti-pattern hai aur usse bachna chahiye).
 :::
 
 ## Common mistakes
@@ -201,7 +201,7 @@ Unhi teen naamon aur `name.length() > 3` ke saath lengths ka sum kya hoga, aur k
 ## Summary
 
 - `Stream` lazy intermediate operations (`filter`, `map`, `flatMap`, `limit`) ko chain karta hai aur ek terminal operation (`reduce`, `collect`, `count`, `findFirst`) par khatam hota hai.
-- Streams kabhi source collection ko mutate nahi kartin—filtering ke baad bhi `names.size()` `3` rehta hai.
+- Stream operations source collection ko mutate nahi kartin (`names.size()` filtering ke baad bhi `3` rehta hai); lambdas ke andar external ya source state mutate karne se bachein.
 - Har `Stream` single-use hoti hai; doosri pipeline ke liye dubara `.stream()` call karein.
 - `flatMap` nested collections ko ek flat stream mein kholta hai, aur short-circuit ops (`limit`, `anyMatch`, `findFirst`) jawaab milte hi aage ke elements padhna rok dete hain.
 - `reduce(0, Integer::sum)` elements ko ek value mein fold karta hai, aur `Collectors.groupingBy(...)` ek `Map<K, List<V>>` banata hai.

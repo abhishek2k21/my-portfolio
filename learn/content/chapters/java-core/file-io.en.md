@@ -26,7 +26,7 @@ The `java.nio.file` package splits file handling into three clear pieces:
 
 Think of `Path.of("note.txt")` as writing an address on an envelope. The house doesn't have to exist yet, and you haven't knocked on the door. It resolves relative to your program's current working directory.
 
-Actual disk I/O only starts when you pass that `Path` to `Files`. Calling `Files.writeString(note, "hello")` asks the OS to create `note.txt` (or overwrite it if it's already there), encode `"hello"` in UTF-8 bytes, flush them to disk, and close the file descriptor. Calling `Files.readString(note)` reads all those bytes back into a single `String` in heap memory. Because disks can fail—missing permissions, full storage, missing parent folders—both methods throw the checked `IOException`, forcing you to handle or declare it.
+Actual disk I/O only starts when you pass that `Path` to `Files`. Calling `Files.writeString(note, "hello")` asks the OS to create `note.txt` (or overwrite it if it's already there), encode `"hello"` in UTF-8 bytes, hand those bytes to the operating system, and close the file descriptor. Handing bytes to the OS is not the same as saving them on disk: the OS may keep them in its page cache for a while, so a power cut right after `writeString` (or after a `flush()`) can still lose them. When durability really matters, force the bytes onto the storage device with `FileChannel.force(true)` or open the file with `StandardOpenOption.SYNC` / `DSYNC`. Calling `Files.readString(note)` reads all those bytes back into a single `String` in heap memory. Because disks can fail—missing permissions, full storage, missing parent folders—both methods throw the checked `IOException`, forcing you to handle or declare it. Not every `Files` method does this: `Files.exists(path)` just returns `true` or `false` (it returns `false` when it cannot tell, for example on a permission error) and never throws `IOException`.
 
 ### Streaming line by line with `BufferedReader`
 
@@ -121,6 +121,7 @@ It would return `null`, which is how `BufferedReader.readLine()` signals end-of-
 - Opening a `BufferedReader` without try-with-resources, leaking OS file descriptors whenever an error or early `return` happens.
 - Calling `Files.readString` on multi-hundred-megabyte logs and blowing up the heap instead of streaming line by line.
 - Printing `reader.readLine()` without checking for `null`, which prints `"null"` once you pass the last line.
+- Assuming `flush()` (or a returned `writeString`) means the data is safely on disk; it only reaches the OS, so use `FileChannel.force(true)` or `StandardOpenOption.SYNC` when a crash must not lose it.
 - Hardcoding machine-specific absolute paths like `/Users/alice/data.txt` that break on every teammate's laptop and in CI.
 
 ## Summary
@@ -129,7 +130,7 @@ It would return `null`, which is how `BufferedReader.readLine()` signals end-of-
 - `Files.writeString` and `Files.readString` transfer small UTF-8 text files in a single call and close the handle for you.
 - `Files.newBufferedReader` streams large files line by line via `readLine()`, returning `null` at EOF.
 - Wrapping `BufferedReader` in try-with-resources guarantees `close()` runs even on exceptions or early returns.
-- `Files` methods throw checked `IOException`, so callers must handle or declare them explicitly.
+- I/O methods like `readString`, `writeString`, and `newBufferedReader` throw checked `IOException`, while `Files.exists` only returns a `boolean`; `flush()` hands data to the OS, and `FileChannel.force` makes it durable.
 
 ## Practice
 
@@ -171,7 +172,7 @@ Why prefer `java.nio.file.Path` over `java.io.File`?
 `Path` and `Files` throw descriptive `IOException`s (instead of silent `boolean` failures), support symbolic links/attributes cleanly, and integrate with modern streaming and try-with-resources APIs.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "`Files.readString` and `Files.readAllLines` fit small UTF-8 files, whereas large files should be streamed line-by-line via `Files.newBufferedReader` inside `try-with-resources`."
 - "A relative `Path.of("notes.txt")` resolves against the JVM's current working directory, not the directory of your `.java` source file."

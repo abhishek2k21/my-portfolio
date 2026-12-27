@@ -15,7 +15,7 @@ Ek baar aap memory mein array ka layout samajh lo aur yeh jaan lo ki index `0` s
 
 ## Definition
 
-**Array** memory ka ek fixed-size, contiguous block hai jo ek hi type ki values ko ek variable name ke andar rakhta hai.
+**Array** ek fixed-size, indexed container hai jo ek hi type ki values ko ek variable name ke andar rakhta hai (primitive arrays ko JVM aam taur par contiguous rakhta hai, jabki object aur 2D arrays alag-alag allocated objects ke references store karte hain).
 
 Wait—index `1` ke bajaye `0` se kyun shuru hota hai? Kyunki andar se index ek *offset* (doori) hai array ke starting address se. Pehla element base address se `0` kadam door hota hai, isliye uska index `0` hai, aur aakhri valid slot hamesha `length - 1` par hota hai. Dhyan rakhna ki `length` ek **field** hai (parentheses nahi lagte), aur ek baar array ban gaya to uska size badal nahi sakta.
 
@@ -39,7 +39,7 @@ lane: "[0] 72" | "[1] 81" | "[2] 69" | "[3] 90" | "[4] 77"
 
 Java mein array variable ke paas numbers nahi hote—uske paas heap memory mein pade array object ka **reference** (address) hota hai. Isliye seedha `marks` print karne par Java uska internal type (`[I` matlab `int[]`) aur hash code print kar deta hai.
 
-Asli elements dekhne ke liye `Arrays.toString(marks)` (ya 2D array ke liye `Arrays.deepToString(grid)`) use karo. `java.util.Arrays` aapko `Arrays.sort(arr)` (in-place sort), `Arrays.binarySearch(arr, key)` (**sorted** array mein search), `Arrays.fill(arr, val)`, aur `Arrays.copyOf(arr, newLen)` (naya resized copy, extra slots `0`/`null` ke saath) bhi deta hai.
+Asli elements dekhne ke liye `Arrays.toString(marks)` (ya 2D array ke liye `Arrays.deepToString(grid)`) use karo. `java.util.Arrays` aapko `Arrays.sort(arr)` (in-place sort), `Arrays.binarySearch(arr, key)` (**sorted** array mein search—milne par index aur na milne par `-(insertionPoint) - 1` deta hai), `Arrays.fill(arr, val)`, aur `Arrays.copyOf(arr, newLen)` (naya resized copy, extra slots `0`/`null` ke saath) bhi deta hai.
 
 | | `==` | `Arrays.equals(a, b)` |
 | --- | --- | --- |
@@ -121,10 +121,10 @@ true
 
 Aakhir mein 2D array access karo aur `Arrays.deepToString` se print karo.
 
-```java SeatGrid.java run
+```java MarksGrid.java run
 import java.util.Arrays;
 
-public class SeatGrid {
+public class MarksGrid {
     public static void main(String[] args) {
         // A 2D array is an array of arrays
         int[][] grid = { { 1, 2 }, { 3, 4 } };
@@ -202,6 +202,6 @@ Numeric arrays (`int[]`, `double[]`) `0` / `0.0`, `boolean[]` `false`, aur objec
 
 ### Interview me ye bolo:
 
-- "Java array fixed size ka object hota hai jiske valid indexes `0` se `array.length - 1` tak hote hain."
+- "Java array fixed size ka indexed object hota hai jiske valid indexes `0` se `array.length - 1` tak hote hain."
 - "`new` se array banane par har slot mein type ki default value (`0`, `false`, ya `null`) apne aap bhar jaati hai."
 - "Array print karne ke liye `Arrays.toString` aur values compare karne ke liye `Arrays.equals` use karte hain kyunki `==` sirf reference check karta hai."

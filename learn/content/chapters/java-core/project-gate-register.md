@@ -29,7 +29,7 @@ Ab `swipes` par ek baar loop chalao aur `seen` naam ka `HashSet<String>` use kar
 
 ### Receipt sort karna aur fees safely nikaalna
 
-Ab `Collections.sort(unique)` chalao. Kyunki `String` pehle se `Comparable` hai, `unique` apne aap `Aman`, `Meera`, `Rahul` ke order mein sort ho jaata hai. Dhyan do humne `unique` ko sort kiya hai, `swipes` ko nahi—agar `swipes` sort karte to dono `"Rahul"` saath aa jaate par bill phir bhi do baar banta.
+Ab `Collections.sort(unique)` chalao. Kyunki `String` pehle se `Comparable` (chapter 35 mein detail aayegi) hai, `unique` apne aap `Aman`, `Meera`, `Rahul` ke order mein sort ho jaata hai. Dhyan do humne `unique` ko sort kiya hai, `swipes` ko nahi—agar `swipes` sort karte to dono `"Rahul"` saath aa jaate par bill phir bhi do baar banta.
 
 Aakhir mein `HashMap<String, Integer>` `fee` banao aur `Aman -> 40`, `Meera -> 50`, `Rahul -> 40` put karo. Receipt loop ke andar `fee.get(name)` ek `Integer` object deta hai, jise Java primitive `int` `amount` mein unbox karke `total` (jo `0` se shuru hota hai) mein jod deta hai. Yeh unboxing sirf isliye safe hai kyunki `unique` ka har naam pehle hi `fee` mein put ho chuka hai—agar koi key missing hoti, to `get` `null` deta aur unbox karte hi `NullPointerException` aa jaata.
 

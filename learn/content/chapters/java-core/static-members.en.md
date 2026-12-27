@@ -17,7 +17,7 @@ On the other hand, if you want to count *how many total visitors* have entered s
 
 A **`static`** member belongs to the class itself rather than to any individual object created with `new`.
 
-When a field is `static`, Java allocates **one shared slot** on the class when the JVM loads it—whether you create zero objects or ten thousand. When a method is `static`, it runs on the class without an object, which means it has no `this` reference and cannot read instance fields directly.
+When a field is `static`, Java keeps **one shared slot** on the class—whether you create zero objects or ten thousand. Its initializer (and any `static` block) runs once, when the JVM *initializes* the class on its first active use (creating an instance, calling a static method, or reading/assigning a non-constant static field)—not merely when the class is loaded. When a method is `static`, it runs on the class without an object, which means it has no `this` reference and cannot read instance fields directly.
 
 ## How it works
 
@@ -32,7 +32,7 @@ a (Visitor)     -->  name: "Meera"  (own slot on instance a)
 b (Visitor)     -->  name: "Rahul"  (own slot on instance b)
 ```
 
-Notice the difference: `inside` is allocated once when the JVM loads the `Visitor` class (starting at `0` for `int`, `null` for `String`), while `name` is allocated fresh inside every `new Visitor(...)` object. Java lets `a.inside` compile, which tricks many beginners into thinking `a` owns its own `inside`—it does not; `a.inside` still reads `Visitor.inside`. Always write `Visitor.inside` so anyone reading your code immediately sees the state is shared.
+Notice the difference: `inside` is set up once, when the JVM initializes the `Visitor` class on its first active use—here, the first `new Visitor(...)` (it starts at `0` for `int`, `null` for `String`), while `name` is allocated fresh inside every `new Visitor(...)` object. Java lets `a.inside` compile, which tricks many beginners into thinking `a` owns its own `inside`—it does not; `a.inside` still reads `Visitor.inside`. Always write `Visitor.inside` so anyone reading your code immediately sees the state is shared.
 
 ### Why `static` methods have no `this` (and why `main` is `static`)
 
@@ -156,7 +156,7 @@ Meera
 
 `shout` has no `this`, so it reads `card.name` from the `Visitor` reference passed in.
 
-A `static { ... }` **initialization block** runs once when the JVM initializes the class, before `main` creates any instance—useful for one-time setup of `static` fields.
+A `static { ... }` **initialization block** runs once when the JVM initializes the class on its first active use—here, the JVM calling the static method `main`—before any instance is created. Merely loading a class does not run it. It is useful for one-time setup of `static` fields.
 
 ```java StaticInitBlock.java run
 public class StaticInitBlock {
@@ -198,7 +198,7 @@ Two `Visitor` objects (`Meera` and `Rahul`) each call `enter()` once, starting w
 
 ## Summary
 
-- A `static` field has one shared slot on the class, allocated once when the JVM loads the class.
+- A `static` field has one shared slot on the class; its initializer and `static` blocks run once at class initialization (first active use), not merely at class load.
 - Per-object attributes (`name`, `balance`, `orderId`) belong in instance fields, never in `static` slots.
 - A `static` method has no `this` reference, so it must receive an object parameter to read instance fields.
 - Always access `static` members as `ClassName.member` rather than `instance.member` so shared state is obvious.
@@ -244,8 +244,14 @@ Does `a.inside` give object `a` its own copy of a `static` field?
 No. Java allows `a.inside` syntactically, but it resolves to the exact same class-level `Visitor.inside` slot. Always use `Visitor.inside` for clarity.
 :::
 
-### Interview me ye bolo:
+:::qa
+When exactly does a `static` block or static field initializer run?
+---
+At class initialization, not just class loading. The JVM initializes a class on its first active use: creating an instance, calling a static method, or reading/assigning a non-constant static field. Reading a compile-time constant like `static final int MAX = 10;` does not trigger it.
+:::
+
+### Say this in the interview:
 
 - "A `static` field belongs to the class once in memory rather than being duplicated inside every object instance."
-- "A `static` initialization block runs once when the class is initialized by the JVM, before any instance is created."
+- "Static field initializers and `static` blocks run once at class initialization—the first active use such as `new`, a static method call, or a non-constant static field access—not merely when the class is loaded."
 - "Always access static members via the class name like `Visitor.inside` so readers never mistake them for per-object state."

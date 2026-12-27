@@ -5,6 +5,12 @@
   var toggle = document.querySelector("[data-theme-toggle]");
   var topBar = document.querySelector(".top");
 
+  function esc(value) {
+    return String(value).replace(/[&<>"]/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch];
+    });
+  }
+
   function syncTopHeight() {
     if (!topBar) return;
     var h = Math.ceil(topBar.getBoundingClientRect().height || topBar.offsetHeight || 68);
@@ -116,17 +122,23 @@
     if (!toggle) return;
     var dark = isDark();
     var english = root.getAttribute("data-lang") === "en";
-    toggle.setAttribute("aria-pressed", dark ? "true" : "false");
+    toggle.removeAttribute("aria-pressed");
     var off = english ? toggle.getAttribute("data-en-off") : toggle.getAttribute("data-hi-off");
     var on = english ? toggle.getAttribute("data-en-on") : toggle.getAttribute("data-hi-on");
     toggle.textContent = dark ? (on || "Light mode") : (off || "Dark mode");
+    toggle.setAttribute(
+      "aria-label",
+      dark
+        ? (english ? "Switch to light mode" : "Roshni mode chalu karo")
+        : (english ? "Switch to dark mode" : "Andhera mode chalu karo")
+    );
   }
 
   paintToggle();
 
   function paintLang() {
     var english = root.getAttribute("data-lang") === "en";
-    root.lang = english ? "en" : "hi";
+    root.lang = english ? "en" : "hi-Latn";
     var title = root.getAttribute(english ? "data-title-en" : "data-title-hi");
     if (title) document.title = title;
     var desc = document.querySelector('meta[name="description"]');
@@ -321,21 +333,57 @@
     });
   }
 
+  function copyTextFallback(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
   document.querySelectorAll("[data-copy]").forEach(function (button) {
+    var fig = button.closest("figure");
+    var cap = fig ? fig.querySelector(".code__lang") : null;
+    var blockName = cap ? cap.textContent.trim() : "code";
+    button.setAttribute("aria-label", "Copy " + blockName);
     button.addEventListener("click", function () {
-      var code = button.closest("figure").querySelector("code");
+      var code = fig ? fig.querySelector("code") : null;
       var text = code ? code.textContent : "";
+      var english = root.getAttribute("data-lang") === "en";
       var original = button.textContent;
       function done() {
-        button.textContent = "Copied";
+        button.textContent = english ? "Copied" : "Copy ho gaya";
+        button.classList.add("is-copied");
         window.setTimeout(function () {
           button.textContent = original;
+          button.classList.remove("is-copied");
         }, 1200);
+      }
+      function fail() {
+        button.textContent = english ? "Copy failed" : "Copy nahi hua";
+        window.setTimeout(function () {
+          button.textContent = original;
+        }, 1500);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done, function () {
-          button.textContent = "Copy failed";
+          if (copyTextFallback(text)) done();
+          else fail();
         });
+      } else if (copyTextFallback(text)) {
+        done();
+      } else {
+        fail();
       }
     });
   });
@@ -576,11 +624,12 @@
             row.insertAdjacentElement("afterend", box);
           }
           var pick = due[0] || completed[0];
-          var pickTitle = english ? (pick.titleEn || pick.title) : pick.title;
+          var pickTitle = esc(english ? (pick.titleEn || pick.title) : pick.title);
+          var pickHref = esc(pick.href);
           if (due.length) {
             box.innerHTML =
               '<span class="sr-box__tag">' + (english ? "1-3-7d Review Due (" + due.length + ")" : "1-3-7 din Review Due (" + due.length + ")") + "</span>" +
-              '<a class="sr-box__link" href="' + pick.href + '">' +
+              '<a class="sr-box__link" href="' + pickHref + '">' +
               (english ? "Recall now: " : "Abhi revise karo: ") + pickTitle + " →</a>";
           } else {
             var soonest = completed
@@ -589,7 +638,7 @@
             var daysLeft = Math.max(1, Math.ceil((soonest - now) / 86400000));
             box.innerHTML =
               '<span class="sr-box__tag">' + (english ? "1-3-7d Spaced Review" : "1-3-7 din Spaced Review") + "</span>" +
-              '<a class="sr-box__link" href="' + pick.href + '">' +
+              '<a class="sr-box__link" href="' + pickHref + '">' +
               (english ? "Next review in " + daysLeft + "d · Quick recall: " : "Agla review " + daysLeft + " din me · Quick recall: ") + pickTitle + "</a>";
           }
         }
@@ -615,8 +664,24 @@
   if (headerSearch) {
     var headerInput = headerSearch.querySelector("[data-header-q]");
     var headerResults = headerSearch.querySelector("[data-header-results]");
+    var headerToggle = headerSearch.querySelector("[data-header-search-toggle]");
+    var headerClear = headerSearch.querySelector("[data-header-clear]");
     var headerItems = null;
     var headerLoading = false;
+    var activeIdx = -1;
+
+    headerResults.setAttribute("role", "listbox");
+    headerInput.setAttribute("role", "combobox");
+    headerInput.setAttribute("aria-autocomplete", "list");
+    headerInput.setAttribute("aria-expanded", "false");
+
+    function closeHeaderResults() {
+      headerResults.hidden = true;
+      headerResults.innerHTML = "";
+      headerInput.setAttribute("aria-expanded", "false");
+      activeIdx = -1;
+    }
+
     function headerScore(item, tokens) {
       var english = root.getAttribute("data-lang") === "en";
       var title = english ? item.titleEn || item.title : item.title;
@@ -633,14 +698,38 @@
       });
       return matched ? matched * 1000 + points : -1;
     }
+
+    function headerSnippet(item, tokens) {
+      var english = root.getAttribute("data-lang") === "en";
+      var headings = String(english ? item.headingsEn || item.headings : item.headings || "");
+      var body = String(english ? item.summaryEn || item.summary : item.summary || "");
+      var src = body || headings;
+      var hMatch = headings.split(/[|·,]/).find(function (part) {
+        var low = part.toLowerCase();
+        return tokens.some(function (t) { return low.indexOf(t) !== -1; });
+      });
+      var text = hMatch ? hMatch.trim() : src;
+      return text.length > 90 ? text.slice(0, 87) + "..." : text;
+    }
+
+    function paintActiveOption() {
+      var opts = headerResults.querySelectorAll("a[role='option']");
+      opts.forEach(function (opt, i) {
+        var on = i === activeIdx;
+        opt.classList.toggle("is-active", on);
+        opt.setAttribute("aria-selected", on ? "true" : "false");
+        if (on) opt.scrollIntoView({ block: "nearest" });
+      });
+    }
+
     function showHeader(query) {
+      if (headerClear) headerClear.hidden = !query;
       if (!headerItems) return;
       var tokens = query.toLowerCase().split(/[^a-z0-9+]+/).filter(function (word) {
         return word && word.length > 1;
       });
       if (!tokens.length) {
-        headerResults.hidden = true;
-        headerResults.innerHTML = "";
+        closeHeaderResults();
         return;
       }
       var ranked = headerItems.map(function (item) {
@@ -649,12 +738,30 @@
       ranked.sort(function (a, b) { return b.score - a.score; });
       var english = root.getAttribute("data-lang") === "en";
       var rootUrl = headerSearch.getAttribute("data-root") || "";
+      activeIdx = -1;
+      if (!ranked.length) {
+        headerResults.innerHTML =
+          '<p class="header-results__empty">' +
+          esc(english ? 'No results for "' + query.trim() + '"' : 'Koi result nahi mila: "' + query.trim() + '"') +
+          "</p>";
+        headerResults.hidden = false;
+        headerInput.setAttribute("aria-expanded", "true");
+        return;
+      }
       headerResults.innerHTML = ranked.slice(0, 8).map(function (row) {
-        var title = english ? row.item.titleEn || row.item.title : row.item.title;
-        return '<a href="' + rootUrl + row.item.url + '">' + title + "</a>";
+        var title = esc(english ? row.item.titleEn || row.item.title : row.item.title);
+        var snip = esc(headerSnippet(row.item, tokens));
+        return (
+          '<a role="option" aria-selected="false" href="' + esc(rootUrl + row.item.url) + '">' +
+          '<span class="header-results__title">' + title + "</span>" +
+          (snip ? '<span class="header-results__snippet">' + snip + "</span>" : "") +
+          "</a>"
+        );
       }).join("");
-      headerResults.hidden = ranked.length === 0;
+      headerResults.hidden = false;
+      headerInput.setAttribute("aria-expanded", "true");
     }
+
     function loadHeader() {
       if (headerItems || headerLoading) return;
       headerLoading = true;
@@ -667,10 +774,64 @@
         })
         .catch(function () { headerLoading = false; });
     }
+
+    headerSearch.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var opts = headerResults.querySelectorAll("a[role='option']");
+      var target = activeIdx >= 0 && opts[activeIdx] ? opts[activeIdx] : opts[0];
+      if (target && target.href) {
+        window.location.href = target.href;
+        return;
+      }
+      var q = (headerInput.value || "").trim();
+      var rootUrl = headerSearch.getAttribute("data-root") || "";
+      if (q) window.location.href = rootUrl + "search/?q=" + encodeURIComponent(q);
+    });
+
     headerInput.addEventListener("focus", loadHeader);
     headerInput.addEventListener("input", function () {
       loadHeader();
       showHeader(headerInput.value || "");
+    });
+    headerInput.addEventListener("keydown", function (event) {
+      var opts = headerResults.querySelectorAll("a[role='option']");
+      if (event.key === "ArrowDown" && opts.length) {
+        event.preventDefault();
+        activeIdx = (activeIdx + 1) % opts.length;
+        paintActiveOption();
+      } else if (event.key === "ArrowUp" && opts.length) {
+        event.preventDefault();
+        activeIdx = activeIdx <= 0 ? opts.length - 1 : activeIdx - 1;
+        paintActiveOption();
+      } else if (event.key === "Escape") {
+        closeHeaderResults();
+        headerSearch.classList.remove("is-open");
+        syncTopHeight();
+      }
+    });
+    if (headerClear) {
+      headerClear.addEventListener("click", function () {
+        headerInput.value = "";
+        closeHeaderResults();
+        headerClear.hidden = true;
+        headerInput.focus();
+      });
+    }
+    if (headerToggle) {
+      headerToggle.addEventListener("click", function () {
+        var open = headerSearch.classList.toggle("is-open");
+        headerToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        syncTopHeight();
+        if (open) {
+          loadHeader();
+          headerInput.focus();
+        }
+      });
+    }
+    document.addEventListener("click", function (event) {
+      if (!headerSearch.contains(event.target)) {
+        closeHeaderResults();
+      }
     });
   }
 
@@ -953,20 +1114,43 @@
       }
     }
 
+    function localDateKey(offsetDays) {
+      var d = new Date(Date.now() + (offsetDays || 0) * 86400000);
+      var m = String(d.getMonth() + 1).padStart(2, "0");
+      var day = String(d.getDate()).padStart(2, "0");
+      return d.getFullYear() + "-" + m + "-" + day;
+    }
+
     function bumpStreak() {
-      var today = new Date().toISOString().slice(0, 10);
+      var today = localDateKey(0);
       var streak = readJson("learn-streak", { count: 0, lastDate: "" });
       if (streak.lastDate === today) return streak.count || 1;
-      var yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      var yest = localDateKey(-1);
       streak.count = streak.lastDate === yest ? (streak.count || 0) + 1 : 1;
       streak.lastDate = today;
       writeJson("learn-streak", streak);
       return streak.count;
     }
 
+    function seededShuffle(list, seedStr) {
+      var arr = list.slice();
+      var h = 2166136261;
+      for (var i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      for (var j = arr.length - 1; j > 0; j--) {
+        h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+        var k = (h >>> 0) % (j + 1);
+        var tmp = arr[j];
+        arr[j] = arr[k];
+        arr[k] = tmp;
+      }
+      return arr;
+    }
+
     function snippet(text) {
-      var clean = String(text || "").replace(/\s+/g, " ").trim();
-      return clean.length > 130 ? clean.slice(0, 127) + "..." : clean;
+      return String(text || "").replace(/\s+/g, " ").trim();
     }
 
     function renderQuiz() {
@@ -997,9 +1181,17 @@
         return { q: q.trim(), a: snippet(a) };
       });
       var scores = readJson("learn-quiz-scores", {});
+      var attempts = readJson("learn-quiz-attempts", {});
+      var savedAttempt = attempts[chapterId] || {};
       var streak = readJson("learn-streak", { count: 0, lastDate: "" });
       var best = scores[chapterId] ? scores[chapterId].best : null;
-      var state = { answered: {}, correct: 0, total: items.length };
+      var state = { answered: savedAttempt.answered || {}, correct: 0, total: items.length };
+      items.forEach(function (item, idx) {
+        var ans = state.answered[idx];
+        if (ans && ans.ok === true) {
+          state.correct += 1;
+        }
+      });
 
       host.innerHTML = "";
       var head = document.createElement("div");
@@ -1008,16 +1200,51 @@
       h2.textContent = english ? "Quick Check Quiz (" + items.length + " Qs)" : "Quick Check Quiz (" + items.length + " sawal)";
       var stats = document.createElement("p");
       stats.className = "quiz-stats";
+      stats.setAttribute("aria-live", "polite");
       function paintStats() {
-        var bestTxt = best != null ? (english ? " · Best: " : " · Best: ") + best + "/" + items.length : "";
+        var bestTxt = best != null ? " · Best: " + best + "/" + items.length : "";
         var streakTxt = streak.count ? (english ? " · Streak: " + streak.count + "d" : " · Streak: " + streak.count + " din") : "";
-        stats.textContent = (english ? "Score: " : "Score: ") + state.correct + "/" + items.length + bestTxt + streakTxt;
+        stats.textContent = "Score: " + state.correct + "/" + items.length + bestTxt + streakTxt;
       }
       paintStats();
       head.appendChild(h2);
       head.appendChild(stats);
       host.appendChild(head);
 
+      var foot = document.createElement("div");
+      foot.className = "quiz-box__foot";
+      var retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "btn btn--ghost";
+      retry.textContent = english ? "Retry quiz" : "Dobara try karo";
+      retry.addEventListener("click", function () {
+        var allAtt = readJson("learn-quiz-attempts", {});
+        delete allAtt[chapterId];
+        writeJson("learn-quiz-attempts", allAtt);
+        renderQuiz();
+      });
+      var srNote = document.createElement("span");
+      srNote.className = "quiz-stats";
+      foot.appendChild(retry);
+      foot.appendChild(srNote);
+
+      function syncFooterVisibility() {
+        var count = Object.keys(state.answered).length;
+        foot.hidden = count === 0;
+        if (!foot.hidden) {
+          var existingSr = readSr()[chapterId];
+          if (existingSr && existingSr.dueAt) {
+            var rem = Math.ceil((existingSr.dueAt - Date.now()) / 86400000);
+            srNote.textContent = rem <= 0
+              ? (english ? "Due for 1-3-7d review today!" : "Aaj 1-3-7 din review due hai!")
+              : (english ? "1-3-7d review: due in " + rem + "d" : "1-3-7 din review: " + rem + " din baad");
+          } else {
+            srNote.textContent = english ? "Finish quiz to start 1-3-7d review" : "1-3-7 din review shuru karne ke liye quiz poora karo";
+          }
+        }
+      }
+
+      var usedDistractors = {};
       items.forEach(function (item, idx) {
         var box = document.createElement("div");
         box.className = "quiz-q";
@@ -1026,44 +1253,66 @@
         prompt.textContent = (idx + 1) + ". " + item.q;
         box.appendChild(prompt);
 
-        var pool = allAnswers.filter(function (ans) { return ans !== item.a; });
-        var opts = [item.a].concat(pool.slice(0, 3));
-        opts.sort(function (a, b) {
-          return ((a.length + idx * 7) % 11) - ((b.length + idx * 5) % 11);
-        });
+        var freshPool = allAnswers.filter(function (ans) { return ans !== item.a && !usedDistractors[ans]; });
+        var chosenDist = freshPool.slice(0, 3);
+        if (chosenDist.length < 3) {
+          var extraPool = allAnswers.filter(function (ans) { return ans !== item.a && chosenDist.indexOf(ans) === -1; });
+          chosenDist = chosenDist.concat(extraPool.slice(0, 3 - chosenDist.length));
+        }
+        chosenDist.forEach(function (ans) { usedDistractors[ans] = true; });
+        var opts = seededShuffle([item.a].concat(chosenDist), chapterId + ":" + idx);
 
         var list = document.createElement("div");
         list.className = "quiz-opts";
-        opts.forEach(function (optText) {
+
+        function applyResult(chosenBtn, ok) {
+          Array.prototype.forEach.call(list.children, function (sibling) {
+            sibling.setAttribute("aria-disabled", "true");
+            var raw = sibling.getAttribute("data-opt");
+            if (raw === item.a) {
+              sibling.classList.add("quiz-opt--ok");
+              sibling.textContent = "✓ " + raw;
+            } else if (sibling === chosenBtn && !ok) {
+              sibling.classList.add("quiz-opt--bad");
+              sibling.textContent = "✗ " + raw;
+            }
+          });
+          var fb = box.querySelector(".quiz-feedback");
+          if (!fb) {
+            fb = document.createElement("p");
+            fb.className = "quiz-feedback " + (ok ? "quiz-feedback--ok" : "quiz-feedback--bad");
+            fb.setAttribute("role", "status");
+            fb.setAttribute("aria-live", "polite");
+            box.appendChild(fb);
+          }
+          fb.textContent = ok
+            ? (english ? "✓ Correct!" : "✓ Sahi jawab!")
+            : (english ? "✗ Not quite — see the green answer above." : "✗ Galat — upar green wala sahi jawab dekho.");
+        }
+
+        opts.forEach(function (optText, optIdx) {
           var btn = document.createElement("button");
           btn.type = "button";
           btn.className = "quiz-opt";
+          btn.setAttribute("data-opt", optText);
           btn.textContent = optText;
+          if (state.answered[idx]) {
+            var savedAns = state.answered[idx];
+            if (savedAns.ok && optText === item.a) {
+              applyResult(btn, true);
+            } else if (!savedAns.ok && savedAns.optIdx === optIdx) {
+              applyResult(btn, false);
+            }
+          }
           btn.addEventListener("click", function () {
             if (state.answered[idx]) return;
-            state.answered[idx] = true;
             var ok = optText === item.a;
+            state.answered[idx] = { ok: ok, optIdx: optIdx };
             if (ok) state.correct += 1;
-            Array.prototype.forEach.call(list.children, function (sibling) {
-              sibling.disabled = true;
-              if (sibling.textContent === item.a) {
-                sibling.classList.add("quiz-opt--ok");
-                sibling.textContent = "✓ " + sibling.textContent;
-              } else if (sibling === btn && !ok) {
-                sibling.classList.add("quiz-opt--bad");
-                sibling.textContent = "✗ " + sibling.textContent;
-              }
-            });
-            var fb = box.querySelector(".quiz-feedback");
-            if (!fb) {
-              fb = document.createElement("p");
-              fb.className = "quiz-feedback " + (ok ? "quiz-feedback--ok" : "quiz-feedback--bad");
-              fb.setAttribute("role", "status");
-              box.appendChild(fb);
-            }
-            fb.textContent = ok
-              ? (english ? "✓ Correct!" : "✓ Sahi jawab!")
-              : (english ? "✗ Not quite — see the green answer above." : "✗ Galat — upar green wala sahi jawab dekho.");
+            var allAtt = readJson("learn-quiz-attempts", {});
+            allAtt[chapterId] = { answered: state.answered };
+            writeJson("learn-quiz-attempts", allAtt);
+            applyResult(btn, ok);
             if (Object.keys(state.answered).length === items.length) {
               var prev = scores[chapterId] ? scores[chapterId].best : 0;
               best = Math.max(prev, state.correct);
@@ -1080,33 +1329,18 @@
               window.__learnTrack("quiz_complete", { chapter: chapterId, score: state.correct, total: items.length });
             }
             paintStats();
+            syncFooterVisibility();
           });
           list.appendChild(btn);
         });
+        if (state.answered[idx] && !box.querySelector(".quiz-feedback")) {
+          applyResult(null, !!state.answered[idx].ok);
+        }
         box.appendChild(list);
         host.appendChild(box);
       });
 
-      var foot = document.createElement("div");
-      foot.className = "quiz-box__foot";
-      var retry = document.createElement("button");
-      retry.type = "button";
-      retry.className = "btn btn--ghost";
-      retry.textContent = english ? "Retry quiz" : "Dobara try karo";
-      retry.addEventListener("click", renderQuiz);
-      var srNote = document.createElement("span");
-      srNote.className = "quiz-stats";
-      var existingSr = readSr()[chapterId];
-      if (existingSr && existingSr.dueAt) {
-        var rem = Math.ceil((existingSr.dueAt - Date.now()) / 86400000);
-        srNote.textContent = rem <= 0
-          ? (english ? "Due for 1-3-7d review today!" : "Aaj 1-3-7 din review due hai!")
-          : (english ? "1-3-7d review: due in " + rem + "d" : "1-3-7 din review: " + rem + " din baad");
-      } else {
-        srNote.textContent = english ? "Finish quiz to start 1-3-7d review" : "1-3-7 din review shuru karne ke liye quiz poora karo";
-      }
-      foot.appendChild(retry);
-      foot.appendChild(srNote);
+      syncFooterVisibility();
       host.appendChild(foot);
     }
 

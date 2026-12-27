@@ -23,7 +23,7 @@ Because every constant is created once when the enum loads, callers cannot use `
 
 ### Why `==` is safe and why `ordinal()` is a trap
 
-When the JVM loads `enum Day { MON, TUE }`, it creates exactly one `Day.MON` object and one `Day.TUE` object in memory. That singleton guarantee gives you two practical wins:
+When a classloader loads `enum Day { MON, TUE }`, it creates exactly one `Day.MON` object and one `Day.TUE` object for that classloader (one instance per classloader; a normal app has just one). Unlike a hand-rolled singleton class, Java's `enum` also protects against duplicate instances via reflection (`Constructor.newInstance` throws `IllegalArgumentException`) and serialization (deserializing resolves to the existing constant). That singleton guarantee gives you two practical wins:
 
 - **Compare with `==`:** `today == Day.TUE` is fast, readable, and `null`-safe—if `today` is `null`, `today == Day.TUE` evaluates to `false`, whereas `today.equals(Day.TUE)` crashes with `NullPointerException`.
 - **Exact `valueOf()`:** `Day.valueOf("MON")` returns `Day.MON`, while `Day.valueOf("mon")` throws `IllegalArgumentException` because matching is case-sensitive.
@@ -40,7 +40,7 @@ One inheritance rule to keep in mind: every `enum` implicitly extends `java.lang
 
 Every enum automatically gets a static **`values()`** method that returns an array of all its constants in exact declaration order (`for (Status s : Status.values())`). Because `values()` allocates a fresh array copy on each call so callers cannot mutate the enum's internal array, iterate it directly in loops rather than mutating the returned array.
 
-Enums also pair naturally with **`switch`**. Because the compiler knows the closed list of constants, an enum `switch` expression (`case OPEN -> ...`) checks **exhaustiveness** at compile time: if you cover every constant without a `default` branch and someone adds a new constant months later, `javac` immediately flags every `switch` that needs updating.
+Enums also pair naturally with **`switch`**. Because the compiler knows the closed list of constants, an enum `switch` expression (`case OPEN -> ...`; covered in detail in ch53, for now just remember the name) checks **exhaustiveness** at compile time: if you cover every constant without a `default` branch and someone adds a new constant months later, `javac` immediately flags every `switch` that needs updating.
 
 | | `enum` | `int` code | `String` |
 | --- | --- | --- | --- |
@@ -198,7 +198,7 @@ Why use an `enum` instead of `String` or `int` constants?
 :::qa
 Is `==` safe for comparing `enum` values?
 ---
-Yes. Each enum constant is a single JVM-wide instance, so `==` compares the exact singleton reference and is `null`-safe (unlike calling `.equals()` on a potentially `null` variable).
+Yes. Each enum constant is a single instance per classloader (a normal app has one), and Java's reflection and serialization mechanisms preserve that singleton guarantee, so `==` compares the exact singleton reference and is `null`-safe (unlike calling `.equals()` on a potentially `null` variable).
 :::
 
 :::qa
@@ -219,7 +219,7 @@ What does `values()` do on an `enum`, and why pair enums with `switch` expressio
 `EnumType.values()` is a compiler-generated static method returning a fresh array of all constants in declaration order. Pairing an enum with a `switch` expression gives you compile-time exhaustiveness checking without a `default` branch, so adding a new constant immediately highlights every `switch` that must handle it.
 :::
 
-### Interview me ye bolo:
+### Say this in the interview:
 
 - "A Java `enum` is a full class with a fixed set of `public static final` singleton instances that can hold `final` fields, methods, and private constructors."
 - "Because each enum constant exists once per classloader, comparing enum values with `==` is null-safe and type-checked at compile time."
