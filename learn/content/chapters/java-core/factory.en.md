@@ -2,7 +2,7 @@
 title: "Factory"
 slug: factory
 section: java-core
-description: "A simple factory (static factory method) centralizes object creation behind a shared interface so callers never couple to concrete classes with new."
+description: "A Simple Factory centralizes object creation behind a shared interface so callers never couple to concrete classes with new."
 tags: ["factory", "thali", "object"]
 code: java
 template: concept
@@ -16,7 +16,7 @@ Why should the order desk even know how a `VegThali` is constructed? All the des
 
 ## Definition
 
-A **Simple Factory** (or **static factory method**) centralizes `new` calls inside one static helper method and returns an object typed as a shared interface.
+A **Simple Factory** centralizes `new` calls inside a dedicated factory class (such as `ThaliFactory.make(name)`) and returns an object typed as a shared interface.
 
 Instead of calling `new VegThali()` or `new EggThali()` directly, a caller passes a key like `"egg"` to `ThaliFactory.make(name)` and gets back a `Thali`. The caller never sees the concrete class and never casts the result. When a new `Thali` type arrives later, you update `make()` in one place and every caller stays untouched.
 
@@ -35,17 +35,19 @@ Inside `ThaliFactory.make`, the method checks `"egg".equals(name)` and returns `
 
 One practical detail to watch: in our small learning example, any input other than `"egg"` falls through to `new VegThali()`. In production code, silent fallbacks hide typos like `"vegg"`, so you should throw `IllegalArgumentException` for unknown keys to fail fast.
 
-Note the pattern name carefully: `ThaliFactory.make()` is a **Simple Factory / static factory method** (one static helper chooses and calls `new`), **not** the Gang of Four (GoF) **Factory Method** pattern.
-GoF **Factory Method** defines an abstract creator method (such as `abstract Thali createThali()`) and defers instantiation to subclasses rather than branching inside one static helper.
+Keep these three related terms distinct:
+- **Simple Factory** (`ThaliFactory.make(...)`): a dedicated factory class whose static method switches on input and returns a shared interface (`Thali`).
+- **Static factory method** (`List.of(...)`, `LocalDate.of(...)`, `Optional.of(...)`): a static method *on the type itself* that returns an instance of that type instead of calling a constructor directly.
+- **GoF Factory Method**: defines an abstract creator method (such as `abstract Thali createThali()`) and defers instantiation to subclasses rather than branching inside one static helper.
 
-### Simple factory vs direct `new`
+### Simple Factory vs Static Factory Method vs GoF Factory Method
 
-| | Simple factory (`make`) | Direct `new` at caller |
-| --- | --- | --- |
-| What it is | `make()` selects and instantiates the class | Caller instantiates `new VegThali()` directly |
-| Coupling | Caller only knows the `Thali` interface | Caller coupled to every concrete class |
-| Adding new types | Edit `make()` in one place | Hunt and edit every caller |
-| Common pitfall | Silent fallback hiding typos (`"vegg"`) | Casting back to concrete types outside `make()` |
+| | Simple Factory (`ThaliFactory.make`) | Static Factory Method (`List.of`, `LocalDate.of`) | GoF Factory Method |
+| --- | --- | --- | --- |
+| Where it lives | Separate factory class | On the returned type itself | Abstract creator + subclasses |
+| How it picks | Switches on input (`"egg"`) | Named constructor alternative | Subclass overrides `create...()` |
+| Direct `new` comparison | Hides `new VegThali()` from callers | Names/caches creation on the class | Extends creation without editing base |
+| Common pitfall | Silent fallback hiding typos (`"vegg"`) | Confusing it with GoF Factory Method | Over-engineering when one `make()` suffices |
 
 Use a **factory** when multiple implementations exist or you expect new ones over time—like picking a payment gateway or notification sender from a config string. If there is only one simple class with no variants, just call `new` directly.
 
@@ -166,7 +168,7 @@ Which class does `ThaliFactory.make("vegg")` instantiate, and what does `kind()`
 
 ## Summary
 
-- A Simple Factory / static factory method (`ThaliFactory.make`) centralizes concrete `new` calls behind a shared interface (`Thali`), whereas GoF Factory Method defers creation to subclasses via an abstract creator method.
+- A **Simple Factory** (`ThaliFactory.make(...)`) centralizes `new` calls in one factory class behind a shared interface (`Thali`); a **static factory method** (`List.of(...)`, `LocalDate.of(...)`) lives on the type itself; and **GoF Factory Method** defers creation to subclasses via an abstract creator method.
 - `ThaliOrder` prints `veg` then `egg` without ever writing `new VegThali()`.
 - `serve(name)` never names concrete classes, so adding a new `Thali` type only updates `make()`.
 - In this simple factory, any input other than `"egg"` defaults to `VegThali` (throw on unknown keys in strict production code).
@@ -189,9 +191,9 @@ It prints `veg` then `egg`. `new VegThali()` is isolated inside `ThaliFactory.ma
 ## Interview Q&A
 
 :::qa
-What does a simple factory hide, and how does it differ from GoF Factory Method?
+How do Simple Factory, static factory method, and GoF Factory Method differ?
 ---
-A simple factory (`ThaliFactory.make`) hides concrete `new` calls inside one static method returning the shared `Thali` interface, whereas the GoF Factory Method pattern defines an abstract creator method and lets subclasses decide which concrete product to instantiate.
+A **Simple Factory** (`ThaliFactory.make(...)`) is a separate factory class switching on input to return a shared interface (`Thali`). A **static factory method** (`List.of(...)`, `LocalDate.of(...)`) is a static method on the type itself that returns an instance instead of a constructor. The **GoF Factory Method** pattern defines an abstract creator method and lets subclasses decide which concrete product to instantiate.
 :::
 
 :::qa
@@ -214,6 +216,6 @@ No—it allocates the exact same object plus one extra method call. Its benefit 
 
 ### Say this in the interview:
 
-- "A static `make(type)` helper is a Simple Factory (static factory method) that centralizes `new` calls behind an interface; GoF Factory Method instead uses an abstract creator method overridden by subclasses."
+- "`ThaliFactory.make(type)` is a Simple Factory (one factory class switching on input behind an interface); a static factory method (`List.of(...)`, `LocalDate.of(...)`) lives on the type itself; and GoF Factory Method uses an abstract creator method overridden by subclasses."
 - "Returning the interface type rather than concrete classes decouples callers from implementation classes."
 - "Standard JDK examples of static factory methods include `List.of(...)`, `Optional.of(...)`, and `Integer.valueOf(...)`."

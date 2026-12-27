@@ -58,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css?v=4ee4d861">
+  <link rel="stylesheet" href="../../../assets/site.css?v=470f1084">
   
 </head>
 <body>
@@ -132,8 +132,8 @@
 <p>Java ke designers <code>String</code> ko mutable bhi rakh sakte the, phir immutable kyun rakha? Iske peeche teen bade kaaran hain:</p>
 <ul><li><strong>Safe String pool sharing:</strong> Agar do variables <code>a</code> aur <code>b</code> pool mein ek hi <code>&quot;UPI&quot;</code> object ko point kar rahe hain, to agar <code>String</code> mutable hota to <code>a</code> ko badalne par <code>b</code> bhi kharab ho jaata. Immutability sharing ko 100% safe banati hai.</li><li><strong>Cached hash code:</strong> Kyunki <code>String</code> kabhi badalta nahi, Java uska <code>hashCode()</code> ek baar nikal kar cache kar leta hai. Isi wajah se <code>HashMap</code> aur <code>HashSet</code> mein <code>String</code> keys bahut fast chalti hain.</li><li><strong>Security:</strong> File paths, database URLs, aur passwords validation ke baad peeche se badle nahi ja sakte.</li></ul>
 <h3 id="hi-string-pool-aur-kyun-dhokha-deta-hai"><a href="#hi-string-pool-aur-kyun-dhokha-deta-hai" tabindex="-1">String Pool aur <code>==</code> kyun dhokha deta hai</a></h3>
-<p>Jab aap literal likhte ho jaise <code>String a = &quot;UPI&quot;;</code>, to JVM heap ke andar <strong>String pool</strong> check karta hai. Agar <code>&quot;UPI&quot;</code> pehle se wahan hai, to Java wahi purana address de deta hai; nahi hai, to pool mein <code>&quot;UPI&quot;</code> bana deta hai. Isliye do literals par <code>a == b</code> <code>true</code> aata hai—kyunki dono ke paas ek hi memory address hai.</p>
-<p>Lekin jaise hi aap <code>new String(&quot;UPI&quot;)</code> likhte ho ya runtime par <code>left + &quot;I&quot;</code> jodte ho, Java regular heap mein ek <strong>bilkul naya object</strong> banata hai. Characters same hain, isliye <code>a.equals(c)</code> <code>true</code> hai, lekin memory address alag hone se <code>a == c</code> <code>false</code> ho jaata hai. <code>c.intern()</code> call karne par pool wala reference wapas milta hai.</p>
+<p>Jab aap literal likhte ho jaise <code>String a = &quot;UPI&quot;;</code>, to JVM heap ke andar <strong>String pool</strong> check karta hai. Agar <code>&quot;UPI&quot;</code> pehle se wahan hai, to Java wahi purana address de deta hai; nahi hai, to pool mein <code>&quot;UPI&quot;</code> bana deta hai. Isliye do literals par <code>a == b</code> <code>true</code> aata hai—kyunki dono ke paas ek hi memory address hai. Yahi baat compile-time constant expressions par bhi laagu hoti hai: <code>&quot;UP&quot; + &quot;I&quot;</code> ko <code>javac</code> compile time par hi <code>&quot;UPI&quot;</code> mein fold kar deta hai, isliye <code>&quot;UP&quot; + &quot;I&quot; == &quot;UPI&quot;</code> bhi <code>true</code> hota hai.</p>
+<p>Lekin jaise hi aap <code>new String(&quot;UPI&quot;)</code> likhte ho ya runtime par kisi non-constant variable ke saath <code>left + &quot;I&quot;</code> jodte ho, Java regular heap mein ek <strong>bilkul naya object</strong> banata hai. Characters same hain, isliye <code>a.equals(c)</code> <code>true</code> hai, lekin memory address alag hone se <code>a == c</code> <code>false</code> ho jaata hai. <code>c.intern()</code> call karne par pool wala reference wapas milta hai.</p>
 <div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col"><code>==</code></th><th scope="col"><code>equals()</code></th></tr></thead><tbody><tr><th scope="row">Kya check karta hai</th><td>Memory mein same object reference</td><td>Same characters ka sequence</td></tr><tr><th scope="row">Syntax</th><td><code>a == b</code></td><td><code>&quot;UPI&quot;.equals(input)</code></td></tr><tr><th scope="row">Common pitfall</th><td>Literals par pass, dynamic strings par fail</td><td><code>input</code> <code>null</code> hone par <code>input.equals(...)</code> crash hona</td></tr></tbody></table></div>
 <p>Text compare karne ke liye <code>==</code> par kabhi bharosa mat karo—hamesha <code>equals()</code> ya <code>equalsIgnoreCase()</code> use karo. Aur ek pro tip: non-null literal ko hamesha left side par rakho (<code>&quot;UPI&quot;.equals(input)</code>). Agar <code>input</code> <code>null</code> hua bhi, to <code>&quot;UPI&quot;.equals(null)</code> crash karne ke bajaye safely <code>false</code> dega.</p>
 <h3 id="hi-text-check-clean-aur-slice-karne-ke-zaroori-methods"><a href="#hi-text-check-clean-aur-slice-karne-ke-zaroori-methods" tabindex="-1">Text check, clean, aur slice karne ke zaroori methods</a></h3>
@@ -143,13 +143,15 @@
 <p>Pehle memory mein pooled literals, <code>new String</code>, <code>intern()</code>, aur runtime <code>+</code> ko trace karo.</p>
 <figure class="code"><figcaption><span>PoolCheck.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PoolCheck {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// literals share one pooled object; new and + do not</span>
+        <span class="tok-c">// literals and compile-time constants share the pool; new and runtime + do not</span>
         String a = <span class="tok-s">&quot;UPI&quot;</span>;
         String b = <span class="tok-s">&quot;UPI&quot;</span>;
+        String folded = <span class="tok-s">&quot;UP&quot;</span> + <span class="tok-s">&quot;I&quot;</span>;
         String c = <span class="tok-k">new</span> String(<span class="tok-s">&quot;UPI&quot;</span>);
         String left = <span class="tok-s">&quot;UP&quot;</span>;
         String built = left + <span class="tok-s">&quot;I&quot;</span>;
         System.out.println(a == b);
+        System.out.println(a == folded);
         System.out.println(a == c);
         System.out.println(a.equals(c));
         System.out.println(a == c.intern());
@@ -159,12 +161,13 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+true
 false
 true
 true
 false
 true</code></pre></figure>
-<p>Dekho <code>a</code> aur <code>b</code> ek hi pooled <code>&quot;UPI&quot;</code> ko point karte hain, isliye <code>a == b</code> <code>true</code> hai. Wahin <code>c</code> aur <code>built</code> alag heap addresses par bane hain (<code>a == c</code> aur <code>a == built</code> dono <code>false</code>), jabki <code>c.intern()</code> pool wala address deta hai (<code>true</code>) aur <code>equals()</code> har case mein <code>true</code> deta hai.</p>
+<p>Dekho <code>a</code>, <code>b</code>, aur compile-time constant <code>&quot;UP&quot; + &quot;I&quot;</code> (<code>folded</code>) ek hi pooled <code>&quot;UPI&quot;</code> ko point karte hain, isliye <code>a == b</code> aur <code>a == folded</code> <code>true</code> hain. Wahin <code>c</code> aur runtime <code>built</code> (<code>left + &quot;I&quot;</code>) alag heap addresses par bane hain (<code>a == c</code> aur <code>a == built</code> dono <code>false</code>), jabki <code>c.intern()</code> pool wala address deta hai (<code>true</code>) aur <code>equals()</code> har case mein <code>true</code> deta hai.</p>
 <p>Ab <code>trim</code>, <code>toUpperCase</code>, <code>replace</code>, <code>isEmpty</code>, <code>isBlank</code>, aur <code>compareTo</code> ke saath immutability dekho.</p>
 <figure class="code"><figcaption><span>NameClean.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NameClean {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -232,7 +235,7 @@ CS
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li><code>city = city.trim();</code> likhne ke bajaye sirf <code>city.trim();</code> likh dena, jisse trimmed string kho jaati hai aur <code>city</code> purana hi rehta hai.</li><li>Text ko <code>==</code> se compare karna, jo test mein literals par chal jaata hai aur <code>new String(...)</code> ya user input par fail ho jaata hai.</li><li>Nullable input par <code>input.equals(&quot;upi&quot;)</code> likhna, jabki safe tareeka <code>&quot;upi&quot;.equals(input)</code> hai.</li><li>Loop ke andar <code>+</code> se strings jodna, jo har iteration par ek naya <code>String</code> allocate karke saare characters copy karta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><code>String</code> immutable hai, isliye <code>trim()</code>, <code>replace()</code>, aur <code>toUpperCase()</code> jaise methods original ko nahi badalte balki naya <code>String</code> (ya koi badlav na hone par <code>this</code>, jaise bina outer spaces par <code>trim()</code> ya <code>substring(0)</code>) return karte hain.</li><li>String literals String pool mein ek hi object share karte hain, jabki <code>new String(...)</code> aur runtime <code>+</code> heap mein naye objects banate hain.</li><li>Text compare karne ke liye hamesha <code>equals()</code> (behtar hai <code>&quot;literal&quot;.equals(var)</code>) use karo, <code>==</code> kabhi nahi.</li><li><code>length()</code> ek method hai, <code>substring(start, end)</code> mein <code>end</code> exclusive hota hai, aur <code>isBlank()</code> whitespace-only strings ko bhi pakadta hai.</li><li>Loops mein <code>+</code> se string jodne se bacho kyunki baar-baar naye objects bante hain; uske liye <code>StringBuilder</code> use karo.</li></ul>
+<ul><li><code>String</code> immutable hai, isliye <code>trim()</code>, <code>replace()</code>, aur <code>toUpperCase()</code> jaise methods original ko nahi badalte balki naya <code>String</code> (ya koi badlav na hone par <code>this</code>, jaise bina outer spaces par <code>trim()</code> ya <code>substring(0)</code>) return karte hain.</li><li>String literals aur compile-time constant expressions (<code>&quot;UP&quot; + &quot;I&quot;</code>) String pool mein ek hi object share karte hain, jabki <code>new String(...)</code> aur runtime concatenation (<code>left + &quot;I&quot;</code>) heap mein naye objects banate hain.</li><li>Text compare karne ke liye hamesha <code>equals()</code> (behtar hai <code>&quot;literal&quot;.equals(var)</code>) use karo, <code>==</code> kabhi nahi.</li><li><code>length()</code> ek method hai, <code>substring(start, end)</code> mein <code>end</code> exclusive hota hai, aur <code>isBlank()</code> whitespace-only strings ko bhi pakadta hai.</li><li>Loops mein <code>+</code> se string jodne se bacho kyunki baar-baar naye objects bante hain; uske liye <code>StringBuilder</code> use karo.</li></ul>
 
 <p class="next-pointer">Agla chapter: <a href="../string-builder/"><strong>StringBuilder</strong></a> — StringBuilder ek mutable character buffer deta hai taaki loops har pass par naya String banaye bina text jod sakein.</p><h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Agar <code>String a = new String(&quot;upi&quot;);</code> aur <code>String b = &quot;upi&quot;;</code> hai, to <code>a == b</code> aur <code>a.equals(b)</code> kya print karenge?</li></ol>
@@ -266,8 +269,8 @@ CS
 <p>Why not let <code>String</code> mutate in place? Java's designers made <code>String</code> immutable for three fundamental reasons:</p>
 <ul><li><strong>Safe String pool sharing:</strong> If two variables <code>a</code> and <code>b</code> point to the same <code>&quot;UPI&quot;</code> object in the pool, changing <code>a</code> could silently corrupt <code>b</code> if strings were mutable. Immutability makes sharing 100% safe.</li><li><strong>Cached hash codes:</strong> Because a <code>String</code> never changes, Java computes its <code>hashCode()</code> once and caches it. That makes <code>String</code> fast and reliable as a key in <code>HashMap</code> and <code>HashSet</code>.</li><li><strong>Security:</strong> File paths, database URLs, and passwords passed into security checks cannot be mutated behind the scenes after validation.</li></ul>
 <h3 id="en-the-string-pool-and-why-betrays-you"><a href="#en-the-string-pool-and-why-betrays-you" tabindex="-1">The String Pool and why <code>==</code> betrays you</a></h3>
-<p>When you write a string literal like <code>String a = &quot;UPI&quot;;</code>, the JVM checks a special area in the heap called the <strong>String pool</strong>. If <code>&quot;UPI&quot;</code> is already there, Java reuses the exact same reference; if not, it puts <code>&quot;UPI&quot;</code> in the pool. That is why <code>a == b</code> is <code>true</code> for two literals—both variables hold the same memory address.</p>
-<p>Write <code>new String(&quot;UPI&quot;)</code> or join strings at runtime (<code>left + &quot;I&quot;</code>), and Java creates a <strong>new object</strong> on the regular heap. The text matches, so <code>a.equals(c)</code> is <code>true</code>. The addresses differ, so <code>a == c</code> is <code>false</code>. Calling <code>c.intern()</code> returns the pooled reference instead.</p>
+<p>When you write a string literal like <code>String a = &quot;UPI&quot;;</code>, the JVM checks a special area in the heap called the <strong>String pool</strong>. If <code>&quot;UPI&quot;</code> is already there, Java reuses the exact same reference; if not, it puts <code>&quot;UPI&quot;</code> in the pool. That is why <code>a == b</code> is <code>true</code> for two literals—both variables hold the same memory address. The same happens for compile-time constant expressions like <code>&quot;UP&quot; + &quot;I&quot;</code>: <code>javac</code> folds them at compile time into <code>&quot;UPI&quot;</code>, so <code>&quot;UP&quot; + &quot;I&quot; == &quot;UPI&quot;</code> is also <code>true</code>.</p>
+<p>Write <code>new String(&quot;UPI&quot;)</code> or join strings at runtime using a non-constant variable (<code>left + &quot;I&quot;</code>), and Java creates a <strong>new object</strong> on the regular heap. The text matches, so <code>a.equals(c)</code> is <code>true</code>. The addresses differ, so <code>a == c</code> is <code>false</code>. Calling <code>c.intern()</code> returns the pooled reference instead.</p>
 <div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col"><code>==</code></th><th scope="col"><code>equals()</code></th></tr></thead><tbody><tr><th scope="row">What it checks</th><td>Same object reference in memory</td><td>Same sequence of characters</td></tr><tr><th scope="row">Syntax</th><td><code>a == b</code></td><td><code>&quot;UPI&quot;.equals(input)</code></td></tr><tr><th scope="row">Common pitfall</th><td>Passes on literals, fails on dynamic strings</td><td>Calling <code>input.equals(...)</code> when <code>input</code> is <code>null</code></td></tr></tbody></table></div>
 <p>Never gamble with <code>==</code> for text—always compare characters with <code>equals()</code> or <code>equalsIgnoreCase()</code>. Even better, put the known non-null literal on the left (<code>&quot;UPI&quot;.equals(input)</code>): if <code>input</code> happens to be <code>null</code>, <code>&quot;UPI&quot;.equals(null)</code> safely returns <code>false</code> instead of throwing a <code>NullPointerException</code>.</p>
 <h3 id="en-checking-cleaning-and-slicing-text"><a href="#en-checking-cleaning-and-slicing-text" tabindex="-1">Checking, cleaning, and slicing text</a></h3>
@@ -277,13 +280,15 @@ CS
 <p>First, trace pooled literals, <code>new String</code>, <code>intern()</code>, and runtime concatenation in memory.</p>
 <figure class="code"><figcaption><span>PoolCheck.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PoolCheck {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// literals share one pooled object; new and + do not</span>
+        <span class="tok-c">// literals and compile-time constants share the pool; new and runtime + do not</span>
         String a = <span class="tok-s">&quot;UPI&quot;</span>;
         String b = <span class="tok-s">&quot;UPI&quot;</span>;
+        String folded = <span class="tok-s">&quot;UP&quot;</span> + <span class="tok-s">&quot;I&quot;</span>;
         String c = <span class="tok-k">new</span> String(<span class="tok-s">&quot;UPI&quot;</span>);
         String left = <span class="tok-s">&quot;UP&quot;</span>;
         String built = left + <span class="tok-s">&quot;I&quot;</span>;
         System.out.println(a == b);
+        System.out.println(a == folded);
         System.out.println(a == c);
         System.out.println(a.equals(c));
         System.out.println(a == c.intern());
@@ -293,12 +298,13 @@ CS
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+true
 false
 true
 true
 false
 true</code></pre></figure>
-<p>Notice how <code>a</code> and <code>b</code> point to the same pooled <code>&quot;UPI&quot;</code>, so <code>a == b</code> is <code>true</code>. Meanwhile, <code>c</code> and <code>built</code> live at separate heap addresses (<code>a == c</code> and <code>a == built</code> are both <code>false</code>), while <code>c.intern()</code> returns the pooled address (<code>true</code>) and <code>equals()</code> returns <code>true</code> every single time.</p>
+<p>Notice how <code>a</code>, <code>b</code>, and the compile-time constant <code>&quot;UP&quot; + &quot;I&quot;</code> (<code>folded</code>) all point to the same pooled <code>&quot;UPI&quot;</code>, so <code>a == b</code> and <code>a == folded</code> are <code>true</code>. Meanwhile, <code>c</code> and runtime <code>built</code> (<code>left + &quot;I&quot;</code>) live at separate heap addresses (<code>a == c</code> and <code>a == built</code> are both <code>false</code>), while <code>c.intern()</code> returns the pooled address (<code>true</code>) and <code>equals()</code> returns <code>true</code> every single time.</p>
 <p>Next, watch immutability in action with <code>trim</code>, <code>toUpperCase</code>, <code>replace</code>, <code>isEmpty</code>, <code>isBlank</code>, and <code>compareTo</code>.</p>
 <figure class="code"><figcaption><span>NameClean.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NameClean {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -366,7 +372,7 @@ CS
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Calling <code>city.trim();</code> without reassigning <code>city = city.trim();</code>, which throws away the new trimmed <code>String</code> and leaves <code>city</code> unchanged.</li><li>Comparing strings with <code>==</code>, which accidentally works on literals in tests and breaks on <code>new String(...)</code> or user input.</li><li>Writing <code>input.equals(&quot;upi&quot;)</code> when <code>input</code> might be <code>null</code>, instead of the null-safe <code>&quot;upi&quot;.equals(input)</code>.</li><li>Using <code>+</code> to concatenate strings inside a loop, which allocates and copies a brand-new <code>String</code> on every iteration.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li>A <code>String</code> is immutable, so methods like <code>trim()</code>, <code>replace()</code>, and <code>toUpperCase()</code> never edit the original—they return a new <code>String</code> (or <code>this</code> when nothing changed, such as <code>trim()</code> with no outer spaces or <code>substring(0)</code>).</li><li>String literals share a single object in the String pool, whereas <code>new String(...)</code> and runtime concatenation create separate objects in heap memory.</li><li>Always compare string contents with <code>equals()</code> (ideally <code>&quot;literal&quot;.equals(var)</code> to avoid <code>NullPointerException</code>), never <code>==</code>.</li><li><code>length()</code> is a method, <code>substring(start, end)</code> excludes <code>end</code>, and <code>isBlank()</code> catches whitespace-only text that <code>isEmpty()</code> misses.</li><li>Avoid <code>+</code> on <code>String</code> inside loops because of repeated object copying; reach for <code>StringBuilder</code> instead.</li></ul>
+<ul><li>A <code>String</code> is immutable, so methods like <code>trim()</code>, <code>replace()</code>, and <code>toUpperCase()</code> never edit the original—they return a new <code>String</code> (or <code>this</code> when nothing changed, such as <code>trim()</code> with no outer spaces or <code>substring(0)</code>).</li><li>String literals and compile-time constant expressions (<code>&quot;UP&quot; + &quot;I&quot;</code>) share a single object in the String pool, whereas <code>new String(...)</code> and runtime concatenation (<code>left + &quot;I&quot;</code>) create separate objects in heap memory.</li><li>Always compare string contents with <code>equals()</code> (ideally <code>&quot;literal&quot;.equals(var)</code> to avoid <code>NullPointerException</code>), never <code>==</code>.</li><li><code>length()</code> is a method, <code>substring(start, end)</code> excludes <code>end</code>, and <code>isBlank()</code> catches whitespace-only text that <code>isEmpty()</code> misses.</li><li>Avoid <code>+</code> on <code>String</code> inside loops because of repeated object copying; reach for <code>StringBuilder</code> instead.</li></ul>
 
 <p class="next-pointer">Next chapter: <a href="../string-builder/"><strong>StringBuilder</strong></a> — StringBuilder provides a mutable character buffer so loops can assemble text in place without allocating a new String every pass.</p><h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Given <code>String a = new String(&quot;upi&quot;);</code> and <code>String b = &quot;upi&quot;;</code>, what do <code>a == b</code> and <code>a.equals(b)</code> print?</li></ol>
@@ -405,6 +411,6 @@ CS
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js?v=8fe43780" defer></script>
+  <script src="../../../assets/site.js?v=89b875b7" defer></script>
 </body>
 </html>

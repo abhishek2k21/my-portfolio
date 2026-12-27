@@ -21,9 +21,9 @@ An **exception** is a Java object that represents a failure and immediately inte
 
 ### Checked vs. unchecked exceptions on the call stack
 
-When a method hits `throw new BadFee("negative")`, the JVM stops executing that method on the spot and walks backward up the call stack looking for a matching `catch` block. Every exception class sits under `Throwable`, which has two branches: `Error` (JVM-level failures such as `OutOfMemoryError`) and `Exception`. Java splits these into two families:
+When a method hits `throw new BadFee("negative")`, the JVM stops executing that method on the spot and walks backward up the call stack looking for a matching `catch` block. Every exception class sits under `Throwable`, which has two branches: `Error` (JVM-level failures such as `OutOfMemoryError`) and `Exception`. By the Java Language Specification (JLS), **unchecked** exceptions are `RuntimeException` and `Error` (plus all of their subclasses), while **checked** exceptions are every other `Throwable` type—that includes `Throwable` itself, `Exception` itself, and all `Exception` subclasses outside `RuntimeException`:
 
-| | Checked (`Exception` subclasses, excluding `RuntimeException` and its subclasses) | Unchecked (`RuntimeException` subclasses, plus every `Error`) |
+| | Checked (`Throwable`, `Exception`, and `Exception` subclasses outside `RuntimeException`) | Unchecked (`RuntimeException`, `Error`, and all their subclasses) |
 | --- | --- | --- |
 | Compiler enforcement | Must declare `throws` or `catch` | No `throws` or `catch` required |
 | When to use | Recoverable caller/input failures (`BadFee`) | Programming bugs and broken method contracts (`BadSlot`, `NullPointerException`, `IllegalArgumentException`) |
@@ -200,7 +200,7 @@ It prints `40` followed by `done`. `pay(40)` succeeds so `catch` is skipped, and
 ## Summary
 
 - `throw` exits a method immediately with an exception object instead of a magic return code.
-- `Throwable` splits into `Error` and `Exception`; **checked exceptions** (`Exception` subclasses excluding `RuntimeException`) require `throws` or a `catch`, while **unchecked** ones (`RuntimeException` subclasses such as `IllegalArgumentException`, plus every `Error`) do not.
+- `Throwable` splits into `Error` and `Exception`; **unchecked** exceptions are `RuntimeException`, `Error`, and their subclasses (no `throws` or `catch` required), while **checked** exceptions are all other `Throwable` types (including `Throwable` itself, `Exception`, and `Exception` subclasses outside `RuntimeException`), which require `throws` or `catch`.
 - `finally` runs after `try`/`catch` on normal and exception exits (not on `System.exit(...)`, a JVM crash, or a kill); never `return` from `finally`. Use multi-catch (`A | B`) when unrelated exceptions share one handler.
 - **Try-with-resources** automatically closes `AutoCloseable` resources when the `try` block finishes.
 - Never write empty `catch` blocks—log, handle, or rethrow.
@@ -224,7 +224,7 @@ It prints `40` followed by `done`. `pay(40)` succeeds so `catch` is skipped, and
 :::qa
 What is the difference between checked and unchecked exceptions?
 ---
-Checked exceptions (`Exception` subclasses, excluding `RuntimeException`) are enforced by the compiler—methods must declare `throws` and callers must catch or propagate them. Unchecked exceptions (`RuntimeException` subclasses, plus every `Error`) have no compiler enforcement and typically represent programming bugs or broken contracts, such as `IllegalArgumentException` for an invalid argument.
+Under the JLS, **unchecked** exceptions are `RuntimeException` and `Error` (and all their subclasses)—they have no compiler enforcement and typically represent programming bugs, broken contracts (such as `IllegalArgumentException`), or JVM-level failures. **Checked** exceptions are every other `Throwable` type—including `Throwable` itself, `Exception` itself, and `Exception` subclasses other than `RuntimeException`—and the compiler requires methods to declare `throws` or callers to `catch` them.
 :::
 
 :::qa
@@ -253,7 +253,7 @@ It silently discards the error and lets execution continue in an invalid state, 
 
 ### Say this in the interview:
 
-- "`Throwable` splits into `Error` (unrecoverable JVM failures) and `Exception`; checked exceptions are `Exception` subclasses excluding `RuntimeException`, and every `Error` is unchecked."
+- "By the JLS, unchecked exceptions are `RuntimeException`, `Error`, and their subclasses; checked exceptions are all other `Throwable` types (including `Throwable` itself, `Exception`, and `Exception` subclasses outside `RuntimeException`)."
 - "Unchecked exceptions signal bugs or contract violations, which is why `IllegalArgumentException` is the standard way to reject a bad argument."
 - "Prefer `try-with-resources` for `AutoCloseable` handles so resources close deterministically and secondary close errors attach as suppressed exceptions."
 - "`finally` runs on normal and exception exits, except when the JVM halts abruptly via `System.exit(...)`, a fatal crash, or an OS kill signal."

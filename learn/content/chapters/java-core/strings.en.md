@@ -31,9 +31,9 @@ Why not let `String` mutate in place? Java's designers made `String` immutable f
 
 ### The String Pool and why `==` betrays you
 
-When you write a string literal like `String a = "UPI";`, the JVM checks a special area in the heap called the **String pool**. If `"UPI"` is already there, Java reuses the exact same reference; if not, it puts `"UPI"` in the pool. That is why `a == b` is `true` for two literals—both variables hold the same memory address.
+When you write a string literal like `String a = "UPI";`, the JVM checks a special area in the heap called the **String pool**. If `"UPI"` is already there, Java reuses the exact same reference; if not, it puts `"UPI"` in the pool. That is why `a == b` is `true` for two literals—both variables hold the same memory address. The same happens for compile-time constant expressions like `"UP" + "I"`: `javac` folds them at compile time into `"UPI"`, so `"UP" + "I" == "UPI"` is also `true`.
 
-Write `new String("UPI")` or join strings at runtime (`left + "I"`), and Java creates a **new object** on the regular heap. The text matches, so `a.equals(c)` is `true`. The addresses differ, so `a == c` is `false`. Calling `c.intern()` returns the pooled reference instead.
+Write `new String("UPI")` or join strings at runtime using a non-constant variable (`left + "I"`), and Java creates a **new object** on the regular heap. The text matches, so `a.equals(c)` is `true`. The addresses differ, so `a == c` is `false`. Calling `c.intern()` returns the pooled reference instead.
 
 | | `==` | `equals()` |
 | --- | --- | --- |
@@ -58,13 +58,15 @@ First, trace pooled literals, `new String`, `intern()`, and runtime concatenatio
 ```java PoolCheck.java run
 public class PoolCheck {
     public static void main(String[] args) {
-        // literals share one pooled object; new and + do not
+        // literals and compile-time constants share the pool; new and runtime + do not
         String a = "UPI";
         String b = "UPI";
+        String folded = "UP" + "I";
         String c = new String("UPI");
         String left = "UP";
         String built = left + "I";
         System.out.println(a == b);
+        System.out.println(a == folded);
         System.out.println(a == c);
         System.out.println(a.equals(c));
         System.out.println(a == c.intern());
@@ -78,6 +80,7 @@ public class PoolCheck {
 
 ```output
 true
+true
 false
 true
 true
@@ -85,7 +88,7 @@ false
 true
 ```
 
-Notice how `a` and `b` point to the same pooled `"UPI"`, so `a == b` is `true`. Meanwhile, `c` and `built` live at separate heap addresses (`a == c` and `a == built` are both `false`), while `c.intern()` returns the pooled address (`true`) and `equals()` returns `true` every single time.
+Notice how `a`, `b`, and the compile-time constant `"UP" + "I"` (`folded`) all point to the same pooled `"UPI"`, so `a == b` and `a == folded` are `true`. Meanwhile, `c` and runtime `built` (`left + "I"`) live at separate heap addresses (`a == c` and `a == built` are both `false`), while `c.intern()` returns the pooled address (`true`) and `equals()` returns `true` every single time.
 
 Next, watch immutability in action with `trim`, `toUpperCase`, `replace`, `isEmpty`, `isBlank`, and `compareTo`.
 
@@ -184,7 +187,7 @@ Suppose you write `String id = "  UPI  ".trim().toLowerCase();`. What is `id`, a
 ## Summary
 
 - A `String` is immutable, so methods like `trim()`, `replace()`, and `toUpperCase()` never edit the original—they return a new `String` (or `this` when nothing changed, such as `trim()` with no outer spaces or `substring(0)`).
-- String literals share a single object in the String pool, whereas `new String(...)` and runtime concatenation create separate objects in heap memory.
+- String literals and compile-time constant expressions (`"UP" + "I"`) share a single object in the String pool, whereas `new String(...)` and runtime concatenation (`left + "I"`) create separate objects in heap memory.
 - Always compare string contents with `equals()` (ideally `"literal".equals(var)` to avoid `NullPointerException`), never `==`.
 - `length()` is a method, `substring(start, end)` excludes `end`, and `isBlank()` catches whitespace-only text that `isEmpty()` misses.
 - Avoid `+` on `String` inside loops because of repeated object copying; reach for `StringBuilder` instead.

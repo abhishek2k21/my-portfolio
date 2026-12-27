@@ -31,7 +31,7 @@ Agar koi teesri class `Guest` `implements Pass` likhne ki koshish kare, to `java
 
 ### Compiler exhaustive pattern switches kaise check karta hai
 
-Kyunki compiler ko pakka pata hai ki `Pass` ko sirf `Student` aur `Staff` hi implement kar sakte hain, dono ko cover karne wale `switch (pass)` mein `default` ki zaroorat hi nahi padti. Aur iska asli fayda tab dikhta hai jab cheh mahine baad aap `permits Student, Staff, Visitor` jodte ho—har `switch (pass)` mein turant compile error aayega jab tak aap `Visitor` ka case handle na kar lo.
+Kyunki compiler ko pakka pata hai ki `Pass` ko sirf `Student` aur `Staff` hi implement kar sakte hain, dono ko cover karne wale `switch (pass)` mein `default` ki zaroorat hi nahi padti. Aur iska asli fayda tab dikhta hai jab cheh mahine baad aap `permits Student, Staff, Visitor` jodte ho—har bina `default` wale exhaustive `switch (pass)` mein turant compile error aayega jab tak aap `Visitor` ka case handle na kar lo.
 
 | | Sealed interface | Open interface | Pattern arm |
 | --- | --- | --- | --- |
@@ -124,7 +124,7 @@ record Staff(String desk) implements Pass {}
 - Permitted subtypes ka `final`, `sealed`, ya `non-sealed` hona zaroori hai (records aur plain enums implicitly `final` hote hain).
 - Sealed types par exhaustive `switch` expressions ko `default` branch ki zaroorat nahi hoti.
 - Pattern arms (`case Student s -> ...`) type test karte hain, variable bind karte hain, aur fall-through rokte hain.
-- Naya permitted subtype jodne par har switch mein compile error aata hai jab tak handle na kiya jaaye.
+- Naya permitted subtype jodne par har bina `default` wale exhaustive switch mein compile error aata hai jab tak handle na kiya jaaye.
 
 ## Practice
 

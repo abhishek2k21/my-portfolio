@@ -58,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css?v=4ee4d861">
+  <link rel="stylesheet" href="../../../assets/site.css?v=470f1084">
   
 </head>
 <body>
@@ -242,8 +242,61 @@ sms</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>sms
 mail</code></pre></figure>
 <p>Notification order <code>join()</code> order (<code>sms</code> phir <code>mail</code>) ko mirror karta hai.</p>
+<p>Aakhir mein, subscriber reference ko ek variable mein save karein taaki <code>desk.leave(sms)</code> <code>drop()</code> se pehle us exact listener ko detach kar sake.</p>
+<figure class="code"><figcaption><span>LeaveDesk.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LeaveDesk {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// save the subscriber reference so leave() can detach that exact instance</span>
+        Desk desk = <span class="tok-k">new</span> Desk();
+        Subscriber mail = <span class="tok-k">new</span> MailBox();
+        Subscriber sms = <span class="tok-k">new</span> SmsBox();
+        desk.join(mail);
+        desk.join(sms);
+        desk.leave(sms);
+        desk.drop();
+    }
+}
+
+<span class="tok-k">interface</span> Subscriber {
+    <span class="tok-k">void</span> onDrop();
+}
+
+<span class="tok-k">class</span> MailBox <span class="tok-k">implements</span> Subscriber {
+    <span class="tok-k">public</span> <span class="tok-k">void</span> onDrop() {
+        System.out.println(<span class="tok-s">&quot;mail&quot;</span>);
+    }
+}
+
+<span class="tok-k">class</span> SmsBox <span class="tok-k">implements</span> Subscriber {
+    <span class="tok-k">public</span> <span class="tok-k">void</span> onDrop() {
+        System.out.println(<span class="tok-s">&quot;sms&quot;</span>);
+    }
+}
+
+<span class="tok-k">class</span> Desk {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> List&lt;Subscriber&gt; boxes = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+
+    <span class="tok-k">void</span> join(Subscriber box) {
+        boxes.add(box);
+    }
+
+    <span class="tok-k">void</span> leave(Subscriber box) {
+        boxes.remove(box);
+    }
+
+    <span class="tok-k">void</span> drop() {
+        <span class="tok-k">for</span> (Subscriber box : boxes) {
+            box.onDrop();
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>mail</code></pre></figure>
+<p>Kyunki <code>sms</code> ko ek variable mein save karke <code>desk.leave(sms)</code> mein pass kiya gaya, <code>boxes.remove(sms)</code> use dhoondh kar hata deta hai aur sirf <code>mail</code> bachta hai.</p>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo" tabindex="-1">Khud try karo</a></h3>
-<p>Agar sirf <code>MailBox</code> <code>join()</code> call kare, to <code>drop()</code> kya print karega, aur agar koi subscriber join na kare to kya hoga?</p>
+<p>Agar sirf <code>MailBox</code> <code>Desk</code> se join ho, to <code>drop()</code> kya print karega, aur agar koi subscriber registered na ho to kya hoga?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sirf <code>MailBox</code> join hone par <code>drop()</code> <code>mail</code> print karega. Agar list khaali ho, to loop zero baar chalta hai aur kuch print nahi hota.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li><code>drop()</code> ke andar channels hardcode kar dena, jisse har naye channel par <code>Desk</code> edit karna padta hai.</li><li><code>Subscriber</code> class bana kar <code>desk.join(...)</code> call karna bhool jaana, jisse woh chupchap baithi rehti hai aur use kabhi <code>onDrop()</code> nahi milta.</li><li>Ek subscriber ki uncaught exception ko loop se bahar nikalne dena—agar <code>MailBox</code> throw kare to <code>try-catch</code> ke bina <code>SmsBox</code> skip ho jaata hai.</li><li>Observer ko direct calls se tez samajhna; list iterate karne mein thoda overhead lagta hai, jo hum loose coupling ke liye pay karte hain.</li></ul>
@@ -254,7 +307,7 @@ mail</code></pre></figure>
 <ol><li><code>DropNews</code> kya print karta hai, aur <code>drop()</code> mein <code>&quot;mail&quot;</code> ya <code>&quot;sms&quot;</code> ka zikr kyun nahi hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>mail</code> phir <code>sms</code>. <code>drop()</code> sirf <code>boxes</code> ke har <code>Subscriber</code> par <code>onDrop()</code> call karta hai, jisse channel details <code>MailBox</code> aur <code>SmsBox</code> ke andar rehti hain.</p></div></details>
 <ol start="2"><li><code>SmsFirst</code> pehle <code>sms</code> kyun print karta hai, aur ek subscriber ki exception baakiyon par kya asar daal sakti hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>SmsBox</code> ne pehle <code>join()</code> call kiya, isliye <code>drop()</code> use pehle notify karta hai. Plain <code>for</code> loop mein pehle <code>onDrop()</code> ki uncaught exception loop se bahar nikal jaati hai aur baaki subscribers skip ho jaate hain.</p></div></details>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>SmsBox</code> pehle join hua, isliye <code>drop()</code> use pehle notify karta hai. Plain <code>for</code> loop mein pehle <code>onDrop()</code> ki uncaught exception loop se bahar nikal jaati hai aur baaki subscribers skip ho jaate hain.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Observer mein Desk ko concrete subscriber behavior kyun nahi pata hota?</summary><div class="qa__a prose"><p><code>Desk</code> sirf <code>Subscriber</code> interface (<code>onDrop()</code>) par depend karta hai. Channel implementations (<code>MailBox</code>, <code>SmsBox</code>) <code>join()</code> se register hoti hain, jisse naye channels jodne par <code>Desk</code> edit-free rehta hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Is Observer implementation mein notification order kaun tay karta hai?</summary><div class="qa__a prose"><p><code>join()</code> ka registration order (<code>ArrayList</code> insertion order). Agar koi subscriber join na kare, to <code>drop()</code> zero baar chalta hai.</p></div></details>
@@ -269,7 +322,7 @@ mail</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 61 of 68</p>
       <p class="lede">The Observer pattern lets an event source notify a dynamic list of subscribers through a shared interface without coupling to concrete channels.</p>
       <ul class="meta">
-        <li>4 min read</li>
+        <li>5 min read</li>
         <li><a class="tag" href="../../../search/?tag=observer">observer</a> <a class="tag" href="../../../search/?tag=subscriber">subscriber</a> <a class="tag" href="../../../search/?tag=notify">notify</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-registration-order-and-loose-coupling">Registration order and loose coupling</a></li><li><a href="#en-observer-list-vs-direct-calls">Observer list vs direct calls</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-say-this-in-the-interview">Say this in the interview:</a></li></ol></li></ol></nav>
@@ -394,8 +447,61 @@ sms</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>sms
 mail</code></pre></figure>
 <p>Notification order mirrors <code>join()</code> order (<code>sms</code> then <code>mail</code>).</p>
+<p>Finally, save a subscriber reference so <code>desk.leave(sms)</code> removes that exact listener before <code>drop()</code> runs.</p>
+<figure class="code"><figcaption><span>LeaveDesk.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LeaveDesk {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// save the subscriber reference so leave() can detach that exact instance</span>
+        Desk desk = <span class="tok-k">new</span> Desk();
+        Subscriber mail = <span class="tok-k">new</span> MailBox();
+        Subscriber sms = <span class="tok-k">new</span> SmsBox();
+        desk.join(mail);
+        desk.join(sms);
+        desk.leave(sms);
+        desk.drop();
+    }
+}
+
+<span class="tok-k">interface</span> Subscriber {
+    <span class="tok-k">void</span> onDrop();
+}
+
+<span class="tok-k">class</span> MailBox <span class="tok-k">implements</span> Subscriber {
+    <span class="tok-k">public</span> <span class="tok-k">void</span> onDrop() {
+        System.out.println(<span class="tok-s">&quot;mail&quot;</span>);
+    }
+}
+
+<span class="tok-k">class</span> SmsBox <span class="tok-k">implements</span> Subscriber {
+    <span class="tok-k">public</span> <span class="tok-k">void</span> onDrop() {
+        System.out.println(<span class="tok-s">&quot;sms&quot;</span>);
+    }
+}
+
+<span class="tok-k">class</span> Desk {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> List&lt;Subscriber&gt; boxes = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+
+    <span class="tok-k">void</span> join(Subscriber box) {
+        boxes.add(box);
+    }
+
+    <span class="tok-k">void</span> leave(Subscriber box) {
+        boxes.remove(box);
+    }
+
+    <span class="tok-k">void</span> drop() {
+        <span class="tok-k">for</span> (Subscriber box : boxes) {
+            box.onDrop();
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>mail</code></pre></figure>
+<p>Because <code>sms</code> was saved in a variable and passed to <code>desk.leave(sms)</code>, <code>boxes.remove(sms)</code> finds and detaches it, leaving only <code>mail</code>.</p>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself" tabindex="-1">Try it yourself</a></h3>
-<p>If only <code>MailBox</code> calls <code>join()</code>, what does <code>drop()</code> print, and what happens if no subscribers join?</p>
+<p>If only <code>MailBox</code> is joined to <code>Desk</code>, what does <code>drop()</code> print, and what happens if no subscribers are registered?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>With only <code>MailBox</code> joined, <code>drop()</code> prints <code>mail</code>. If the list is empty, the loop runs zero times and prints nothing.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Hardcoding channels inside <code>drop()</code>, which forces you to edit <code>Desk</code> every time a new channel arrives.</li><li>Creating a <code>Subscriber</code> class and forgetting to call <code>desk.join(...)</code>, so it sits silently and never receives <code>onDrop()</code>.</li><li>Letting one subscriber's uncaught exception escape the <code>for</code> loop—if <code>MailBox</code> throws, <code>SmsBox</code> gets skipped unless each call is wrapped in <code>try-catch</code>.</li><li>Assuming Observer is faster than direct method calls; iterating a list has minor overhead, and you pay that tiny cost for loose coupling.</li></ul>
@@ -406,7 +512,7 @@ mail</code></pre></figure>
 <ol><li>What does <code>DropNews</code> print, and why doesn't <code>drop()</code> mention <code>&quot;mail&quot;</code> or <code>&quot;sms&quot;</code>?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>mail</code> then <code>sms</code>. <code>drop()</code> only calls <code>onDrop()</code> on each <code>Subscriber</code> in <code>boxes</code>, keeping channel details inside <code>MailBox</code> and <code>SmsBox</code>.</p></div></details>
 <ol start="2"><li>Why does <code>SmsFirst</code> print <code>sms</code> first, and how can an exception in one subscriber affect others?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>SmsBox</code> called <code>join()</code> first, so <code>drop()</code> notifies it first. In a plain <code>for</code> loop, an uncaught exception in the first <code>onDrop()</code> exits the loop and skips remaining subscribers.</p></div></details>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>SmsBox</code> was joined first, so <code>drop()</code> notifies it first. In a plain <code>for</code> loop, an uncaught exception in the first <code>onDrop()</code> exits the loop and skips remaining subscribers.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>Why doesn't Desk know concrete subscriber behavior in Observer?</summary><div class="qa__a prose"><p><code>Desk</code> only depends on the <code>Subscriber</code> interface (<code>onDrop()</code>). Channel implementations (<code>MailBox</code>, <code>SmsBox</code>) are registered via <code>join()</code>, keeping <code>Desk</code> closed to edits when new channels are added.</p></div></details>
 <details class="note qa" id="en-q2"><summary>What determines the notification order in this Observer implementation?</summary><div class="qa__a prose"><p>The <code>join()</code> registration order (<code>ArrayList</code> insertion order). If no subscribers join, <code>drop()</code> runs zero times.</p></div></details>
@@ -441,6 +547,6 @@ mail</code></pre></figure>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js?v=8fe43780" defer></script>
+  <script src="../../../assets/site.js?v=89b875b7" defer></script>
 </body>
 </html>

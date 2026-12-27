@@ -31,9 +31,9 @@ Java ke designers `String` ko mutable bhi rakh sakte the, phir immutable kyun ra
 
 ### String Pool aur `==` kyun dhokha deta hai
 
-Jab aap literal likhte ho jaise `String a = "UPI";`, to JVM heap ke andar **String pool** check karta hai. Agar `"UPI"` pehle se wahan hai, to Java wahi purana address de deta hai; nahi hai, to pool mein `"UPI"` bana deta hai. Isliye do literals par `a == b` `true` aata hai—kyunki dono ke paas ek hi memory address hai.
+Jab aap literal likhte ho jaise `String a = "UPI";`, to JVM heap ke andar **String pool** check karta hai. Agar `"UPI"` pehle se wahan hai, to Java wahi purana address de deta hai; nahi hai, to pool mein `"UPI"` bana deta hai. Isliye do literals par `a == b` `true` aata hai—kyunki dono ke paas ek hi memory address hai. Yahi baat compile-time constant expressions par bhi laagu hoti hai: `"UP" + "I"` ko `javac` compile time par hi `"UPI"` mein fold kar deta hai, isliye `"UP" + "I" == "UPI"` bhi `true` hota hai.
 
-Lekin jaise hi aap `new String("UPI")` likhte ho ya runtime par `left + "I"` jodte ho, Java regular heap mein ek **bilkul naya object** banata hai. Characters same hain, isliye `a.equals(c)` `true` hai, lekin memory address alag hone se `a == c` `false` ho jaata hai. `c.intern()` call karne par pool wala reference wapas milta hai.
+Lekin jaise hi aap `new String("UPI")` likhte ho ya runtime par kisi non-constant variable ke saath `left + "I"` jodte ho, Java regular heap mein ek **bilkul naya object** banata hai. Characters same hain, isliye `a.equals(c)` `true` hai, lekin memory address alag hone se `a == c` `false` ho jaata hai. `c.intern()` call karne par pool wala reference wapas milta hai.
 
 | | `==` | `equals()` |
 | --- | --- | --- |
@@ -58,13 +58,15 @@ Pehle memory mein pooled literals, `new String`, `intern()`, aur runtime `+` ko 
 ```java PoolCheck.java run
 public class PoolCheck {
     public static void main(String[] args) {
-        // literals share one pooled object; new and + do not
+        // literals and compile-time constants share the pool; new and runtime + do not
         String a = "UPI";
         String b = "UPI";
+        String folded = "UP" + "I";
         String c = new String("UPI");
         String left = "UP";
         String built = left + "I";
         System.out.println(a == b);
+        System.out.println(a == folded);
         System.out.println(a == c);
         System.out.println(a.equals(c));
         System.out.println(a == c.intern());
@@ -78,6 +80,7 @@ public class PoolCheck {
 
 ```output
 true
+true
 false
 true
 true
@@ -85,7 +88,7 @@ false
 true
 ```
 
-Dekho `a` aur `b` ek hi pooled `"UPI"` ko point karte hain, isliye `a == b` `true` hai. Wahin `c` aur `built` alag heap addresses par bane hain (`a == c` aur `a == built` dono `false`), jabki `c.intern()` pool wala address deta hai (`true`) aur `equals()` har case mein `true` deta hai.
+Dekho `a`, `b`, aur compile-time constant `"UP" + "I"` (`folded`) ek hi pooled `"UPI"` ko point karte hain, isliye `a == b` aur `a == folded` `true` hain. Wahin `c` aur runtime `built` (`left + "I"`) alag heap addresses par bane hain (`a == c` aur `a == built` dono `false`), jabki `c.intern()` pool wala address deta hai (`true`) aur `equals()` har case mein `true` deta hai.
 
 Ab `trim`, `toUpperCase`, `replace`, `isEmpty`, `isBlank`, aur `compareTo` ke saath immutability dekho.
 
@@ -184,7 +187,7 @@ Agar aap likho `String id = "  UPI  ".trim().toLowerCase();`, to `id` kya hoga a
 ## Summary
 
 - `String` immutable hai, isliye `trim()`, `replace()`, aur `toUpperCase()` jaise methods original ko nahi badalte balki naya `String` (ya koi badlav na hone par `this`, jaise bina outer spaces par `trim()` ya `substring(0)`) return karte hain.
-- String literals String pool mein ek hi object share karte hain, jabki `new String(...)` aur runtime `+` heap mein naye objects banate hain.
+- String literals aur compile-time constant expressions (`"UP" + "I"`) String pool mein ek hi object share karte hain, jabki `new String(...)` aur runtime concatenation (`left + "I"`) heap mein naye objects banate hain.
 - Text compare karne ke liye hamesha `equals()` (behtar hai `"literal".equals(var)`) use karo, `==` kabhi nahi.
 - `length()` ek method hai, `substring(start, end)` mein `end` exclusive hota hai, aur `isBlank()` whitespace-only strings ko bhi pakadta hai.
 - Loops mein `+` se string jodne se bacho kyunki baar-baar naye objects bante hain; uske liye `StringBuilder` use karo.

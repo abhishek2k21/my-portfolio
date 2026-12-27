@@ -10,7 +10,7 @@ template: concept
 
 ## Why it matters
 
-Socho ek traditional Java web server par ek saath 10,000 requests aa jayein. Har classic **platform thread** ek OS thread ka 1:1 wrapper hota hai aur apni native stack ke liye lagbhag 1 MB **virtual address space** reserve karta hai (yeh shuruat mein hi 10 GB physical RAM turant commit nahi karta—physical pages stack depth badhne par commit hote hain, par hazaaron OS threads ka stack footprint aur kernel scheduling overhead phir bhi bhaari padta hai), jabki 95% time woh sirf database ya kisi REST API ke response ka wait kar rahe hote hain.
+Socho ek traditional Java web server par ek saath 10,000 requests aa jayein. Har classic **platform thread** ek OS thread ka 1:1 wrapper hota hai aur apni native stack ke liye lagbhag 1 MB **virtual address space** reserve karta hai (yeh shuruat mein hi 10 GB physical RAM turant commit nahi karta—physical pages stack depth badhne par commit hote hain, par hazaaron OS threads ka stack footprint aur kernel scheduling overhead phir bhi bhaari padta hai), jabki zyada-tar waqt woh sirf database ya kisi REST API ke response ka wait kar rahe hote hain.
 
 Virtual threads is problem ko jad se solve karte hain: aap bilkul simple blocking code likhte ho, aur JVM hazaaron—balki laakhon—waiting tasks ko kuch hi OS carrier threads par chalata rehta hai.
 
@@ -43,7 +43,7 @@ Results padhne ya `main` exit karne se pehle hamesha `worker.join()` lagao. Virt
 
 **Java 21** mein unmounting ki ek badi saavdhani hai: **pinning**. Agar koi virtual thread `synchronized` block ya method ke andar (ya native/JNI call ke dauran) socket/DB I/O ya `Thread.sleep` par block ho jaaye, to woh apne OS carrier thread se **pin** ho jaata hai aur unmount *nahi* kar paata. Jab tak I/O khatam nahi hota, woh carrier thread bhi block rehta hai aur doosre virtual threads ko mauka nahi milta.
 
-Java 21 mein pinning se bachne ke liye blocking I/O ke aas-paas `synchronized` ki jagah `ReentrantLock` use karein—`ReentrantLock` par wait karte waqt ya uske andar block hone par virtual thread aasaani se unmount ho jaata hai. (Bina blocking wale chhote in-memory `synchronized` blocks theek hain, aur **Java 24** mein JEP 491 ke saath `synchronized` pinning fix kar di gayi hai.)
+Java 21 mein pinning se bachne ke liye blocking I/O ke aas-paas `synchronized` ki jagah `ReentrantLock` use karein—`ReentrantLock` par wait karte waqt ya uske andar block hone par virtual thread aasaani se unmount ho jaata hai. (Bina blocking wale chhote in-memory `synchronized` blocks theek hain, aur **Java 24** mein JEP 491 ke saath `synchronized` pinning fix kar di gayi hai—halanki stack par native/JNI frames ab bhi carrier ko pin kar sakte hain.)
 
 ### `AtomicInteger` ke saath shared heap state safe rakhna
 
@@ -130,14 +130,14 @@ Bina `join()` ke `main` worker ke khatam hone ka wait nahi karta, isliye schedul
 - Yeh umeed karna ki CPU-bound `for` loops virtual threads par tez chalenge—tight CPU loop kabhi carrier thread nahi chhodta.
 - Virtual threads ke beech plain `int` mutate karna, jabki concurrency ke liye `AtomicInteger` ya locks chahiye.
 - Virtual threads ko fixed-size pool mein daalna; yeh har task par naya banana aur khatam hone par chhod dena hi sahi pattern hai.
-- Java 21 mein `synchronized` block ke andar blocking I/O karna, jisse virtual thread apne carrier thread se pin ho jaata hai—blocking I/O ke aas-paas `ReentrantLock` use karein (`Java 24` mein `synchronized` pinning hata di gayi hai).
+- Java 21 mein `synchronized` block ke andar blocking I/O karna, jisse virtual thread apne carrier thread se pin ho jaata hai—blocking I/O ke aas-paas `ReentrantLock` use karein (`Java 24` mein JEP 491 ne `synchronized` pinning hata di hai, halanki native/JNI frames ab bhi pin kar sakte hain).
 
 ## Summary
 
 - `Thread.startVirtualThread` ek lightweight JVM-managed thread (Java 21+) start karta hai aur `join()` deterministic ordering ke liye uske khatam hone ka wait karta hai.
 - Virtual threads heap state share karte hain, aur `AtomicInteger.addAndGet(1)` atomic hardware primitives (jaise x86-64 par `LOCK XADD`) se safely `2` tak pahunchta hai.
 - Blocking virtual threads apne OS carrier thread se unmount ho jaate hain, jisse hazaaron waiting I/O tasks chhota carrier pool share kar paate hain.
-- Java 21 mein `synchronized` (ya native call) ke andar block hone se carrier thread **pin** ho jaata hai—blocking I/O ke liye `ReentrantLock` chunein (Java 24 mein `synchronized` pinning fix ho chuki hai).
+- Java 21 mein `synchronized` (ya native call) ke andar block hone se carrier thread **pin** ho jaata hai—blocking I/O ke liye `ReentrantLock` chunein (Java 24 JEP 491 mein `synchronized` pinning fix ho chuki hai, halanki native/JNI frames ab bhi pin kar sakte hain).
 - Virtual threads CPU-bound kaam ko tez nahi karte; unka fayda kam stack overhead aur high-concurrency I/O scalability hai.
 
 ## Practice
@@ -177,7 +177,7 @@ CPU-bound loop poore time apne carrier thread ko busy rakhta hai. Virtual thread
 :::qa
 Java 21 mein carrier thread pinning kya hai, aur isse kaise bachein?
 ---
-Java 21 mein agar koi virtual thread `synchronized` block/method (ya native call) ke andar I/O ya `sleep` par block hota hai, to woh apne OS carrier thread se **pin** ho jaata hai aur unmount nahi kar paata. Isse bachne ke liye blocking I/O ke aas-paas `synchronized` ki jagah `ReentrantLock` use karein jo cleanly unmount hota hai (`Java 24` mein `synchronized` pinning fix kar di gayi hai).
+Java 21 mein agar koi virtual thread `synchronized` block/method (ya native call) ke andar I/O ya `sleep` par block hota hai, to woh apne OS carrier thread se **pin** ho jaata hai aur unmount nahi kar paata. Isse bachne ke liye blocking I/O ke aas-paas `synchronized` ki jagah `ReentrantLock` use karein jo cleanly unmount hota hai (`Java 24` mein JEP 491 se `synchronized` pinning fix ho gayi hai, halanki native/JNI frames ab bhi pin kar sakte hain).
 :::
 
 :::qa
@@ -189,5 +189,5 @@ Platform thread apni OS stack ke liye ~1 MB virtual address space reserve karta 
 ### Interview me ye bolo:
 
 - "Virtual threads (Java 21) lightweight JVM-scheduled threads hain jo blocking I/O ke waqt OS carrier thread ko free (unmount) kar dete hain."
-- "Java 21 mein `synchronized` ke andar blocking call carrier thread ko pin kar deti hai, isliye wahan `ReentrantLock` behtar hai (Java 24 JEP 491 mein yeh fix ho gaya)."
+- "Java 21 mein `synchronized` ke andar blocking call carrier thread ko pin kar deti hai, isliye wahan `ReentrantLock` behtar hai (Java 24 JEP 491 mein yeh fix ho gaya, halanki native/JNI frames ab bhi pin kar sakte hain)."
 - "Virtual threads CPU-bound math fast nahi karte aur inhe pool nahi karna chahiye—per-task virtual thread banao aur DB limit ke liye `Semaphore` lagao."

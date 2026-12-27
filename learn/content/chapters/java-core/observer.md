@@ -170,9 +170,71 @@ mail
 
 Notification order `join()` order (`sms` phir `mail`) ko mirror karta hai.
 
+Aakhir mein, subscriber reference ko ek variable mein save karein taaki `desk.leave(sms)` `drop()` se pehle us exact listener ko detach kar sake.
+
+```java LeaveDesk.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class LeaveDesk {
+    public static void main(String[] args) {
+        // save the subscriber reference so leave() can detach that exact instance
+        Desk desk = new Desk();
+        Subscriber mail = new MailBox();
+        Subscriber sms = new SmsBox();
+        desk.join(mail);
+        desk.join(sms);
+        desk.leave(sms);
+        desk.drop();
+    }
+}
+
+interface Subscriber {
+    void onDrop();
+}
+
+class MailBox implements Subscriber {
+    public void onDrop() {
+        System.out.println("mail");
+    }
+}
+
+class SmsBox implements Subscriber {
+    public void onDrop() {
+        System.out.println("sms");
+    }
+}
+
+class Desk {
+    private final List<Subscriber> boxes = new ArrayList<>();
+
+    void join(Subscriber box) {
+        boxes.add(box);
+    }
+
+    void leave(Subscriber box) {
+        boxes.remove(box);
+    }
+
+    void drop() {
+        for (Subscriber box : boxes) {
+            box.onDrop();
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+mail
+```
+
+Kyunki `sms` ko ek variable mein save karke `desk.leave(sms)` mein pass kiya gaya, `boxes.remove(sms)` use dhoondh kar hata deta hai aur sirf `mail` bachta hai.
+
 ### Khud try karo
 
-Agar sirf `MailBox` `join()` call kare, to `drop()` kya print karega, aur agar koi subscriber join na kare to kya hoga?
+Agar sirf `MailBox` `Desk` se join ho, to `drop()` kya print karega, aur agar koi subscriber registered na ho to kya hoga?
 
 :::answer
 Sirf `MailBox` join hone par `drop()` `mail` print karega. Agar list khaali ho, to loop zero baar chalta hai aur kuch print nahi hota.
@@ -204,7 +266,7 @@ Sirf `MailBox` join hone par `drop()` `mail` print karega. Agar list khaali ho, 
 2. `SmsFirst` pehle `sms` kyun print karta hai, aur ek subscriber ki exception baakiyon par kya asar daal sakti hai?
 
 :::answer
-`SmsBox` ne pehle `join()` call kiya, isliye `drop()` use pehle notify karta hai. Plain `for` loop mein pehle `onDrop()` ki uncaught exception loop se bahar nikal jaati hai aur baaki subscribers skip ho jaate hain.
+`SmsBox` pehle join hua, isliye `drop()` use pehle notify karta hai. Plain `for` loop mein pehle `onDrop()` ki uncaught exception loop se bahar nikal jaati hai aur baaki subscribers skip ho jaate hain.
 :::
 
 ## Interview Q&A

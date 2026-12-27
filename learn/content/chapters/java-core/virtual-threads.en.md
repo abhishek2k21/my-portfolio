@@ -43,7 +43,7 @@ Always call `worker.join()` (or use a structured scope/executor) before reading 
 
 Unmounting has one famous catch in **Java 21**: **pinning**. If a virtual thread blocks (for example, on socket/DB I/O or `Thread.sleep`) while inside a `synchronized` block or method—or during a native/JNI call—it becomes **pinned** to its OS carrier thread and *cannot* unmount. That carrier thread stays blocked until the I/O finishes, starving other virtual threads if many requests pin carriers at once.
 
-To avoid pinning on Java 21, guard blocking I/O sections with `ReentrantLock` instead of `synchronized`—waiting on or blocking inside a `ReentrantLock` lets the virtual thread unmount cleanly. (Keep short, pure in-memory `synchronized` blocks if they never block, and note that `synchronized` pinning was fixed in **Java 24** via JEP 491.)
+To avoid pinning on Java 21, guard blocking I/O sections with `ReentrantLock` instead of `synchronized`—waiting on or blocking inside a `ReentrantLock` lets the virtual thread unmount cleanly. (Keep short, pure in-memory `synchronized` blocks if they never block, and note that `synchronized` pinning was fixed in **Java 24** via JEP 491—though native/JNI frames on the stack can still pin the carrier.)
 
 ### Sharing heap state safely with `AtomicInteger`
 
@@ -130,14 +130,14 @@ Without `join()`, `main` does not wait for the worker to finish, so the schedule
 - Expecting CPU-bound `for` loops to run faster on virtual threads—a tight CPU loop never yields its carrier thread.
 - Mutating a plain `int` across virtual threads instead of using `AtomicInteger` or proper synchronization.
 - Putting virtual threads into a fixed-size thread pool; they are meant to be created fresh per task and discarded when done.
-- Performing blocking I/O inside a `synchronized` block on Java 21, which pins the virtual thread to its OS carrier thread—use `ReentrantLock` around blocking I/O instead (`synchronized` pinning was removed in Java 24).
+- Performing blocking I/O inside a `synchronized` block on Java 21, which pins the virtual thread to its OS carrier thread—use `ReentrantLock` around blocking I/O instead (`synchronized` pinning was removed in Java 24 via JEP 491, though native/JNI frames can still pin).
 
 ## Summary
 
 - `Thread.startVirtualThread` launches a lightweight JVM-managed thread (Java 21+) and `join()` waits for it to finish deterministically.
 - Virtual threads share heap state, and `AtomicInteger.addAndGet(1)` reaches `2` safely via atomic hardware primitives (e.g., `LOCK XADD` on x86-64).
 - Blocking virtual threads unmount from their OS carrier thread, letting thousands of waiting I/O tasks share a small carrier pool.
-- In Java 21, blocking inside `synchronized` (or native code) **pins** the carrier thread—prefer `ReentrantLock` around blocking I/O (Java 24 fixes `synchronized` pinning).
+- In Java 21, blocking inside `synchronized` (or native code) **pins** the carrier thread—prefer `ReentrantLock` around blocking I/O (Java 24 JEP 491 fixes `synchronized` pinning, though native/JNI frames can still pin).
 - Virtual threads do not speed up CPU-bound work; their win is low stack footprint and high-concurrency I/O scalability.
 
 ## Practice
@@ -177,7 +177,7 @@ A CPU-bound loop keeps its carrier thread busy the entire time. Virtual threads 
 :::qa
 What is carrier thread pinning in Java 21, and how do you avoid it?
 ---
-In Java 21, if a virtual thread blocks on I/O or `sleep` while inside a `synchronized` block/method (or a native call), it is **pinned** to its OS carrier thread and cannot unmount, holding up that carrier. Avoid it by replacing `synchronized` around blocking I/O with `ReentrantLock`, which unmounts cleanly (`synchronized` pinning was fixed in Java 24).
+In Java 21, if a virtual thread blocks on I/O or `sleep` while inside a `synchronized` block/method (or a native call), it is **pinned** to its OS carrier thread and cannot unmount, holding up that carrier. Avoid it by replacing `synchronized` around blocking I/O with `ReentrantLock`, which unmounts cleanly (`synchronized` pinning was fixed in Java 24 via JEP 491, though native/JNI frames can still pin).
 :::
 
 :::qa
@@ -189,5 +189,5 @@ A platform thread reserves roughly 1 MB of virtual address space for its OS stac
 ### Say this in the interview:
 
 - "Virtual threads (final in Java 21) are lightweight JVM-managed threads ideal for high-concurrency blocking I/O, unmounting from OS carrier threads while waiting."
-- "In Java 21, blocking inside a `synchronized` block pins the virtual thread to its carrier OS thread, so prefer `ReentrantLock` around blocking I/O (synchronized pinning was lifted in Java 24)."
+- "In Java 21, blocking inside a `synchronized` block pins the virtual thread to its carrier OS thread, so prefer `ReentrantLock` around blocking I/O (Java 24 JEP 491 lifted `synchronized` pinning, though native/JNI frames can still pin)."
 - "Never pool virtual threads—create one per task via `Executors.newVirtualThreadPerTaskExecutor()` and bound downstream DB/API concurrency with a `Semaphore`."

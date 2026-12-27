@@ -58,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css?v=4ee4d861">
+  <link rel="stylesheet" href="../../../assets/site.css?v=470f1084">
   
 </head>
 <body>
@@ -228,7 +228,7 @@ C 15
 <details class="note qa" id="hi-q4"><summary>Is file mein generics kya hain?</summary><div class="qa__a prose"><p><code>ArrayList&lt;Order&gt;</code>, <code>HashMap&lt;String, Integer&gt;</code>, aur <code>Comparable&lt;Order&gt;</code>. Har type argument compiler ko compile time par galti pakadne deta hai aur manual casts hatata hai.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Duplicate id total par kya asar daalti hai?</summary><div class="qa__a prose"><p><code>ArrayList</code> duplicates allow karti hai, isliye <code>Collections.sort</code> dono ko bagal mein rakhta hai aur loop dono amounts jod deta hai. Agar duplicate IDs rokni hon, to <code>add</code> se pehle seen IDs ka <code>HashSet&lt;String&gt;</code> check karo.</p></div></details>
 <h3 id="hi-interview-me-ye-bolo"><a href="#hi-interview-me-ye-bolo" tabindex="-1">Interview me ye bolo:</a></h3>
-<ul><li>&quot;Raw collections ke bajay <code>List&lt;Order&gt;</code> aur <code>Map&lt;String, Integer&gt;</code> jaise typed generics rakhne se runtime <code>ClassCastException</code> khatam ho jaata hai.&quot;</li><li>&quot;Per-customer ya per-item totals jodne ke liye <code>getOrDefault</code> ya <code>merge</code> code ko chhota aur bug-free banata hai.&quot;</li><li>&quot;Original order history bachane ke liye sort hamesha copy list par chalana chahiye.&quot;</li></ul></div>
+<ul><li>&quot;Raw collections ke bajay <code>List&lt;Order&gt;</code> aur <code>Map&lt;String, Integer&gt;</code> jaise typed generics rakhne se type mismatches compile time par hi pakde jaate hain (raw types ya unchecked casts se runtime par <code>ClassCastException</code> ab bhi aa sakta hai).&quot;</li><li>&quot;Per-customer ya per-item totals jodne ke liye <code>getOrDefault</code> ya <code>merge</code> code ko chhota aur bug-free banata hai.&quot;</li><li>&quot;Original order history bachane ke liye sort hamesha copy list par chalana chahiye.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../generics/"><span>Pichla</span><strong>Generics</strong></a><a class="pager__next" href="../enums/"><span>Agla</span><strong>Enums</strong></a></nav>
     </div>
@@ -375,6 +375,6 @@ C 15
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js?v=8fe43780" defer></script>
+  <script src="../../../assets/site.js?v=89b875b7" defer></script>
 </body>
 </html>

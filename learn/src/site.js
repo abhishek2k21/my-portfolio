@@ -269,6 +269,7 @@
       }
       paintReading();
       syncTopHeight();
+      if (focusBtn) focusBtn.focus({ preventScroll: true });
     });
   }
   if (focusBtn) {
@@ -283,6 +284,7 @@
         if (focusExitFab) focusExitFab.textContent = englishNow() ? "Exit focus (Esc)" : "Focus band karo (Esc)";
         root.classList.add("focus-reading");
         paintReading();
+        if (focusExitFab) focusExitFab.focus({ preventScroll: true });
       });
     });
   }
@@ -679,6 +681,7 @@
       headerResults.hidden = true;
       headerResults.innerHTML = "";
       headerInput.setAttribute("aria-expanded", "false");
+      headerInput.removeAttribute("aria-activedescendant");
       activeIdx = -1;
     }
 
@@ -714,12 +717,18 @@
 
     function paintActiveOption() {
       var opts = headerResults.querySelectorAll("a[role='option']");
+      var activeId = "";
       opts.forEach(function (opt, i) {
         var on = i === activeIdx;
         opt.classList.toggle("is-active", on);
         opt.setAttribute("aria-selected", on ? "true" : "false");
-        if (on) opt.scrollIntoView({ block: "nearest" });
+        if (on) {
+          activeId = opt.id || "";
+          opt.scrollIntoView({ block: "nearest" });
+        }
       });
+      if (activeId) headerInput.setAttribute("aria-activedescendant", activeId);
+      else headerInput.removeAttribute("aria-activedescendant");
     }
 
     function showHeader(query) {
@@ -748,11 +757,11 @@
         headerInput.setAttribute("aria-expanded", "true");
         return;
       }
-      headerResults.innerHTML = ranked.slice(0, 8).map(function (row) {
+      headerResults.innerHTML = ranked.slice(0, 8).map(function (row, idx) {
         var title = esc(english ? row.item.titleEn || row.item.title : row.item.title);
         var snip = esc(headerSnippet(row.item, tokens));
         return (
-          '<a role="option" aria-selected="false" href="' + esc(rootUrl + row.item.url) + '">' +
+          '<a id="hs-opt-' + idx + '" role="option" aria-selected="false" href="' + esc(rootUrl + row.item.url) + '">' +
           '<span class="header-results__title">' + title + "</span>" +
           (snip ? '<span class="header-results__snippet">' + snip + "</span>" : "") +
           "</a>"
@@ -1482,9 +1491,18 @@
     var wraps = document.querySelectorAll(".table-wrap");
     if (!wraps.length) return;
     function update(wrap) {
-      var canScrollRight = wrap.scrollWidth > wrap.clientWidth + 2 &&
-        wrap.scrollLeft + wrap.clientWidth < wrap.scrollWidth - 2;
+      var overflow = wrap.scrollWidth > wrap.clientWidth + 2;
+      var canScrollRight = overflow && wrap.scrollLeft + wrap.clientWidth < wrap.scrollWidth - 2;
       wrap.classList.toggle("has-scroll-right", canScrollRight);
+      if (overflow) {
+        wrap.setAttribute("tabindex", "0");
+        wrap.setAttribute("role", "region");
+        wrap.setAttribute("aria-label", englishNow() ? "Scrollable table" : "Scrollable table");
+      } else {
+        wrap.removeAttribute("tabindex");
+        wrap.removeAttribute("role");
+        wrap.removeAttribute("aria-label");
+      }
     }
     wraps.forEach(function (wrap) {
       update(wrap);

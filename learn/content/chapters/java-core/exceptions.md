@@ -21,9 +21,9 @@ Named exception throw karne se galat path turant ruk jaata hai aur call stack ta
 
 ### Call stack par checked vs. unchecked exceptions
 
-Jaise hi method mein `throw new BadFee("negative");` chalta hai, JVM wahi ruk jaati hai aur call stack par peeche jaakar matching `catch` block dhoondhti hai. Har exception class `Throwable` ke neeche hoti hai, jiske do branches hain: `Error` (JVM-level failures jaise `OutOfMemoryError`) aur `Exception`. Java in exceptions ko do hisson mein baant-ta hai:
+Jaise hi method mein `throw new BadFee("negative");` chalta hai, JVM wahi ruk jaati hai aur call stack par peeche jaakar matching `catch` block dhoondhti hai. Har exception class `Throwable` ke neeche hoti hai, jiske do branches hain: `Error` (JVM-level failures jaise `OutOfMemoryError`) aur `Exception`. Java Language Specification (JLS) ke mutabik, **unchecked** exceptions hain `RuntimeException` aur `Error` (aur unki sabhi subclasses), jabki **checked** exceptions hain baaki sabhi `Throwable` types—jismein `Throwable` khud, `Exception` khud, aur `RuntimeException` ke alawa baaki sabhi `Exception` subclasses aati hain:
 
-| | Checked (`Exception` subclasses, `RuntimeException` aur uske subclasses chhod kar) | Unchecked (`RuntimeException` subclasses, plus har `Error`) |
+| | Checked (`Throwable`, `Exception`, aur `RuntimeException` ke bahar ki `Exception` subclasses) | Unchecked (`RuntimeException`, `Error`, aur unki sabhi subclasses) |
 | --- | --- | --- |
 | Compiler enforcement | `throws` declare karna ya `catch` zaroori | `throws` ya `catch` zaroori nahi |
 | Kab use karo | Recoverable caller/input failures (`BadFee`) | Programming bugs aur toota hua method contract (`BadSlot`, `NullPointerException`, `IllegalArgumentException`) |
@@ -200,7 +200,7 @@ Agar `FeeCheck` ke usi `try / catch / finally` block mein `pay(40)` call ho, to 
 ## Summary
 
 - `throw` magic return code ke bajay exception object ke saath method se turant bahar nikalta hai.
-- `Throwable` ke do branches hain—`Error` aur `Exception`; **checked exceptions** (`RuntimeException` chhod kar baaki `Exception` subclasses) ke liye `throws` ya `catch` zaroori hai, **unchecked** (`RuntimeException` subclasses jaise `IllegalArgumentException`, plus har `Error`) ke liye nahi.
+- `Throwable` ke do branches hain—`Error` aur `Exception`; **unchecked** exceptions `RuntimeException`, `Error`, aur unki subclasses hain (bina `throws`/`catch` ke), jabki **checked** exceptions baaki sabhi `Throwable` types hain (jismein `Throwable`, `Exception`, aur `RuntimeException` ke alawa `Exception` subclasses aati hain), jin par `throws` ya `catch` zaroori hai.
 - `finally` `try`/`catch` ke baad normal aur exception dono exits par chalta hai (`System.exit(...)`, JVM crash ya kill chhod kar); `finally` se kabhi `return` mat karo. Unrelated exceptions ka handler same ho to multi-catch (`A | B`) use karo.
 - **Try-with-resources** `try` block khatam hone par `AutoCloseable` resources ko automatically close karta hai.
 - Khali `catch` blocks kabhi mat likho—log karo, handle karo, ya rethrow karo.
@@ -224,7 +224,7 @@ Agar `FeeCheck` ke usi `try / catch / finally` block mein `pay(40)` call ho, to 
 :::qa
 Checked aur unchecked exceptions mein kya farak hai?
 ---
-Checked exceptions (`Exception` subclasses, `RuntimeException` chhod kar) compiler enforce karta hai—methods ko `throws` declare karna aur callers ko catch/propagate karna padta hai. Unchecked exceptions (`RuntimeException` subclasses, plus har `Error`) par compiler enforcement nahi hoti aur yeh aksar programming bugs ya toote contract dikhati hain, jaise galat argument par `IllegalArgumentException`.
+JLS ke mutabik, **unchecked** exceptions `RuntimeException` aur `Error` (aur unki sabhi subclasses) hain—in par compiler enforcement nahi hoti aur yeh programming bugs, toote contract (jaise `IllegalArgumentException`), ya JVM failures dikhati hain. **Checked** exceptions baaki sabhi `Throwable` types hain—jismein `Throwable` khud, `Exception` khud, aur `RuntimeException` ke alawa `Exception` subclasses aati hain—jinhein compiler `throws` ya `catch` se enforce karta hai.
 :::
 
 :::qa
@@ -253,7 +253,7 @@ Yeh error ko silently discard kar deta hai aur program ko invalid state mein cha
 
 ### Interview me ye bolo:
 
-- "`Throwable` ke do branches hain—`Error` aur `Exception`; `RuntimeException` chhod kar baaki `Exception` subclasses checked hain, aur har `Error` unchecked hai."
+- "JLS ke hisaab se unchecked exceptions `RuntimeException`, `Error`, aur unki subclasses hain; checked exceptions baaki sabhi `Throwable` types hain (jismein `Throwable` khud, `Exception`, aur `RuntimeException` ke alawa `Exception` subclasses aati hain)."
 - "Unchecked exceptions bugs ya contract violation dikhati hain, isliye galat argument reject karne ke liye `IllegalArgumentException` standard hai."
 - "Files aur connections ke liye `try-with-resources` best hai kyunki block khatam hote hi `close()` apne aap safe tareeke se call hota hai."
 - "`finally` normal aur exception dono paths par chalta hai, siwaye `System.exit(...)`, JVM crash ya OS kill signal ke."

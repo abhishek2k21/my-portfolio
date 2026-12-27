@@ -25,15 +25,15 @@ To persist the note, `Files.writeString(Path.of("notes.txt"), note.name() + "," 
 
 ### Locking the shared counter and waiting with `join`
 
-In the second program, two worker threads each record a processed `Note` on a shared `Desk` instance via `desk.add()`. Inside `Desk`, `synchronized void add()` performs `total = total + 1` to count processed notes. Why is `synchronized` non-negotiable here? Because `total = total + 1` is actually three steps in bytecode: read `total`, add `1`, write `total`. Without the intrinsic lock on `desk`, both threads can read `0` at the same time and both write `1`, silently losing an update.
+In the second program, two worker threads each record a processed `Note` on a shared `Desk` instance via `desk.record(...)`. Inside `Desk`, `synchronized void record(NoteCount.Note note)` performs `total = total + 1` to count processed notes. Why is `synchronized` non-negotiable here? Because `total = total + 1` is actually three steps in bytecode: read `total`, add `1`, write `total`. Without the intrinsic lock on `desk`, both threads can read `0` at the same time and both write `1`, silently losing an update.
 
-Calling `a.start()` and `b.start()` only schedules the threads—`main` would race ahead and print `0` or `1` if it didn't wait. Calling `a.join()` and `b.join()` blocks `main` until both threads return from `add()`, guaranteeing `desk.total()` prints `2`. Keeping the file persistence step and the concurrent note counter in separate small programs keeps each responsibility clear and easy to follow.
+Calling `a.start()` and `b.start()` only schedules the threads—`main` would race ahead and print `0` or `1` if it didn't wait. Calling `a.join()` and `b.join()` blocks `main` until both threads return from `record(...)`, guaranteeing `desk.total()` prints `2`. Keeping the file persistence step and the concurrent note counter in separate small programs keeps each responsibility clear and easy to follow.
 
 | | record | file | synchronized desk |
 | --- | --- | --- | --- |
 | What it is | Name and fee, immutable | The name on disk | A counter two threads update |
-| Syntax | `record Note(String name, int fee)` | `Files.writeString` and `readString` | `synchronized void add()` |
-| When to use | The note you print and compare | The line that must survive the method | Two adds that must both count |
+| Syntax | `record Note(String name, int fee)` | `Files.writeString` and `readString` | `synchronized void record(...)` |
+| When to use | The note you print and compare | The line that must survive the method | Two `record` calls that must both count |
 | Performance or memory | One small object | The bytes of one line | One lock, the desk |
 | Common pitfall | Looking for a setter | An absolute path | Printing the total before join |
 
@@ -97,7 +97,16 @@ public class NoteCount {
         System.out.println(desk.total());
     }
 
-    record Note(String name, int fee) {}
+    record Note(String name, int fee) {
+        Note {
+            if (name == null || name.isBlank()) {
+                throw new IllegalArgumentException("name cannot be blank");
+            }
+            if (fee < 0) {
+                throw new IllegalArgumentException("fee cannot be negative");
+            }
+        }
+    }
 }
 
 class Desk {
@@ -147,10 +156,10 @@ Rejected: name cannot be blank
 
 ### Try it yourself
 
-Two threads call `synchronized add` on one desk, then both join. What is `total()`?
+Two threads call `synchronized record` on one desk, then both join. What is `total()`?
 
 :::answer
-`2`. Each `add` increases the field by one under the desk's lock, preventing lost updates, and `join` ensures `main` waits until both threads finish before printing.
+`2`. Each `record` call increases the field by one under the desk's lock, preventing lost updates, and `join` ensures `main` waits until both threads finish before printing.
 :::
 
 ## Common mistakes
@@ -165,7 +174,7 @@ Two threads call `synchronized add` on one desk, then both join. What is `total(
 
 - `Note[name=Meera, fee=40]` is produced by the record's generated `toString()`, and `note.name()` returns `"Meera"`.
 - `Files.writeString` and `Files.readString` handle relative file I/O cleanly without leaving streams open.
-- `synchronized void add()` locks the shared `Desk` so two concurrent increments never collapse into one.
+- `synchronized void record(...)` locks the shared `Desk` so two concurrent increments never collapse into one.
 - `a.join()` and `b.join()` force `main` to wait until both threads finish, guaranteeing `2` is printed.
 - Keeping the file round-trip and the threaded counter in separate programs avoids interleaved, nondeterministic output.
 
@@ -200,7 +209,7 @@ It proves the name survived writing to disk and reading back: `readString` retur
 :::qa
 Why do the threads join before the print?
 ---
-`start()` returns as soon as the thread is scheduled, not when `add()` finishes. Without `join()`, `main` could print `0` or `1` before the worker threads complete.
+`start()` returns as soon as the thread is scheduled, not when `record()` finishes. Without `join()`, `main` could print `0` or `1` before the worker threads complete.
 :::
 
 :::qa

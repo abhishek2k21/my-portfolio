@@ -31,7 +31,7 @@ If some unrelated class `Guest` tries to write `implements Pass`, `javac` reject
 
 ### How `javac` checks exhaustive pattern switches
 
-Because the compiler knows `Student` and `Staff` are the only two types that can ever implement `Pass`, a `switch (pass)` covering both needs no `default` branch. Even better, if you add `permits Student, Staff, Visitor` six months later, every `switch (pass)` across your codebase immediately fails to compile until you handle `Visitor`.
+Because the compiler knows `Student` and `Staff` are the only two types that can ever implement `Pass`, a `switch (pass)` covering both needs no `default` branch. Even better, if you add `permits Student, Staff, Visitor` six months later, every exhaustive `switch (pass)` without a `default` branch across your codebase immediately fails to compile until you handle `Visitor`.
 
 | | Sealed interface | Open interface | Pattern arm |
 | --- | --- | --- | --- |
@@ -124,7 +124,7 @@ What do `label(new Student("Meera"))` and `label(new Staff("gate"))` print?
 - Permitted subtypes must be `final`, `sealed`, or `non-sealed` (records and plain enums are implicitly `final`).
 - Exhaustive `switch` expressions over sealed types require no `default` branch.
 - Pattern arms (`case Student s -> ...`) test the type, bind the variable, and prevent fall-through.
-- Adding a new permitted subtype produces compile errors in every switch until handled.
+- Adding a new permitted subtype produces compile errors in every exhaustive switch without a `default` branch until handled.
 
 ## Practice
 

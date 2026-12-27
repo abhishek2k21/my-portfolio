@@ -70,6 +70,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html {
   scroll-behavior: smooth;
@@ -1238,6 +1239,12 @@ html:fullscreen .shell {
     right: 0;
   }
   .table-wrap > table { min-width: 32rem; }
+  .toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.25rem 0;
+  }
   .fig {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -1641,6 +1648,9 @@ html:fullscreen .focus-exit-fab { display: inline-flex; align-items: center; }
   .top, .sidebar, .pager, .foot, .menu-btn, .backdrop { display: none !important; }
   .shell { display: block; width: auto; }
   .code { break-inside: avoid; }
+  .code, .code pre, .code code { background: #f4f4f5 !important; color: #09090b !important; }
+  .code figcaption { background: #e4e4e7 !important; color: #09090b !important; }
+  .tok-k, .tok-s, .tok-c, .tok-n, .tok-l, .tok-a { color: #09090b !important; }
   .table-wrap { overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; }
   body { background: white; color: black; }
 }

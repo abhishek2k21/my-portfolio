@@ -211,6 +211,6 @@ Duplicate id total par kya asar daalti hai?
 
 ### Interview me ye bolo:
 
-- "Raw collections ke bajay `List<Order>` aur `Map<String, Integer>` jaise typed generics rakhne se runtime `ClassCastException` khatam ho jaata hai."
+- "Raw collections ke bajay `List<Order>` aur `Map<String, Integer>` jaise typed generics rakhne se type mismatches compile time par hi pakde jaate hain (raw types ya unchecked casts se runtime par `ClassCastException` ab bhi aa sakta hai)."
 - "Per-customer ya per-item totals jodne ke liye `getOrDefault` ya `merge` code ko chhota aur bug-free banata hai."
 - "Original order history bachane ke liye sort hamesha copy list par chalana chahiye."

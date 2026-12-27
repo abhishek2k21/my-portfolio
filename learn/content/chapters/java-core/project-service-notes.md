@@ -32,8 +32,8 @@ Doosre program mein do worker threads ek hi `Desk` object par ek-ek `Note` recor
 | | record | file | synchronized desk |
 | --- | --- | --- | --- |
 | Kya hai | Naam aur fee, immutable | Disk pe naam | Counter jise do threads update karein |
-| Syntax | `record Note(String name, int fee)` | `Files.writeString` aur `readString` | `synchronized void add()` |
-| Kab use karo | Note jo print aur compare karo | Line jo method ke baad bhi rahe | Do adds jo dono ginen |
+| Syntax | `record Note(String name, int fee)` | `Files.writeString` aur `readString` | `synchronized void record(...)` |
+| Kab use karo | Note jo print aur compare karo | Line jo method ke baad bhi rahe | Do `record` calls jo dono ginen |
 | Speed ya memory | Ek chhota object | Ek line ke bytes | Ek lock, desk |
 | Common pitfall | Setter dhoondhna | Absolute path | join se pehle total print karna |
 
@@ -97,7 +97,16 @@ public class NoteCount {
         System.out.println(desk.total());
     }
 
-    record Note(String name, int fee) {}
+    record Note(String name, int fee) {
+        Note {
+            if (name == null || name.isBlank()) {
+                throw new IllegalArgumentException("name cannot be blank");
+            }
+            if (fee < 0) {
+                throw new IllegalArgumentException("fee cannot be negative");
+            }
+        }
+    }
 }
 
 class Desk {
@@ -147,10 +156,10 @@ Rejected: name cannot be blank
 
 ### Khud try karo
 
-Do threads ek desk pe `synchronized add` call karti hain, phir dono join hoti hain. `total()` kya hai?
+Do threads ek desk pe `synchronized record` call karti hain, phir dono join hoti hain. `total()` kya hai?
 
 :::answer
-`2`. Har `add` desk ke lock ke andar field ko ek se badhata hai taaki koi update miss na ho, aur `join` ensure karta hai ki `main` dono threads ke khatam hone ke baad hi print kare.
+`2`. Har `record` call desk ke lock ke andar field ko ek se badhata hai taaki koi update miss na ho, aur `join` ensure karta hai ki `main` dono threads ke khatam hone ke baad hi print kare.
 :::
 
 ## Common mistakes
@@ -165,7 +174,7 @@ Do threads ek desk pe `synchronized add` call karti hain, phir dono join hoti ha
 
 - `Note[name=Meera, fee=40]` record ke generated `toString()` se aata hai, aur `note.name()` `"Meera"` deta hai.
 - `Files.writeString` aur `Files.readString` relative path par file I/O saaf tareeke se karte hain bina koi stream khula chhode.
-- `synchronized void add()` shared `Desk` ko lock karta hai taaki do concurrent increments kabhi ek na hon.
+- `synchronized void record(...)` shared `Desk` ko lock karta hai taaki do concurrent increments kabhi ek na hon.
 - `a.join()` aur `b.join()` `main` ko dono threads ke khatam hone tak rokte hain, jisse pakka `2` print hota hai.
 - File round-trip aur threaded counter ko alag programs mein rakhne se output interleave nahi hota.
 
@@ -200,7 +209,7 @@ Yeh sabit karta hai ki naam disk par likhkar wapas sahi salamat padha gaya: `rea
 :::qa
 Print se pehle threads join kyun hoti hain?
 ---
-`start()` tabhi return kar deta hai jab thread schedule ho jaati hai, `add()` khatam hone par nahi. Bina `join()` ke `main` worker threads ke poora hone se pehle hi `0` ya `1` print kar sakta hai.
+`start()` tabhi return kar deta hai jab thread schedule ho jaati hai, `record()` khatam hone par nahi. Bina `join()` ke `main` worker threads ke poora hone se pehle hi `0` ya `1` print kar sakta hai.
 :::
 
 :::qa

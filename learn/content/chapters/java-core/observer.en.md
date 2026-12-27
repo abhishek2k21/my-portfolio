@@ -170,9 +170,71 @@ mail
 
 Notification order mirrors `join()` order (`sms` then `mail`).
 
+Finally, save a subscriber reference so `desk.leave(sms)` removes that exact listener before `drop()` runs.
+
+```java LeaveDesk.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class LeaveDesk {
+    public static void main(String[] args) {
+        // save the subscriber reference so leave() can detach that exact instance
+        Desk desk = new Desk();
+        Subscriber mail = new MailBox();
+        Subscriber sms = new SmsBox();
+        desk.join(mail);
+        desk.join(sms);
+        desk.leave(sms);
+        desk.drop();
+    }
+}
+
+interface Subscriber {
+    void onDrop();
+}
+
+class MailBox implements Subscriber {
+    public void onDrop() {
+        System.out.println("mail");
+    }
+}
+
+class SmsBox implements Subscriber {
+    public void onDrop() {
+        System.out.println("sms");
+    }
+}
+
+class Desk {
+    private final List<Subscriber> boxes = new ArrayList<>();
+
+    void join(Subscriber box) {
+        boxes.add(box);
+    }
+
+    void leave(Subscriber box) {
+        boxes.remove(box);
+    }
+
+    void drop() {
+        for (Subscriber box : boxes) {
+            box.onDrop();
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+mail
+```
+
+Because `sms` was saved in a variable and passed to `desk.leave(sms)`, `boxes.remove(sms)` finds and detaches it, leaving only `mail`.
+
 ### Try it yourself
 
-If only `MailBox` calls `join()`, what does `drop()` print, and what happens if no subscribers join?
+If only `MailBox` is joined to `Desk`, what does `drop()` print, and what happens if no subscribers are registered?
 
 :::answer
 With only `MailBox` joined, `drop()` prints `mail`. If the list is empty, the loop runs zero times and prints nothing.
@@ -204,7 +266,7 @@ With only `MailBox` joined, `drop()` prints `mail`. If the list is empty, the lo
 2. Why does `SmsFirst` print `sms` first, and how can an exception in one subscriber affect others?
 
 :::answer
-`SmsBox` called `join()` first, so `drop()` notifies it first. In a plain `for` loop, an uncaught exception in the first `onDrop()` exits the loop and skips remaining subscribers.
+`SmsBox` was joined first, so `drop()` notifies it first. In a plain `for` loop, an uncaught exception in the first `onDrop()` exits the loop and skips remaining subscribers.
 :::
 
 ## Interview Q&A

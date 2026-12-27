@@ -58,7 +58,7 @@
     })();
   </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../assets/site.css?v=4ee4d861">
+  <link rel="stylesheet" href="../../../assets/site.css?v=470f1084">
   
 </head>
 <body>
@@ -260,7 +260,7 @@
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li>Builder pattern <code>this</code> return karne wale named fluent setters use karta hai taaki call sites self-documenting rahein.</li><li><code>build()</code> call karne par final <code>String</code> (<code>&quot;medium cheese&quot;</code>) milta hai; bina <code>build()</code> ke aapke paas <code>LabelBuilder</code> rehta hai.</li><li>Setter order output order par asar nahi daalta: <code>.cheese(...).size(...)</code> ab bhi <code>&quot;medium cheese&quot;</code> deta hai.</li><li>Jab ek hi type (jaise <code>String</code>) ke kai fields hon, to builders silent positional argument swaps ko rokte hain.</li><li>Jab arguments kam aur distinct types ke hon, tab normal constructor use karein.</li></ul>
 
-<p class="next-pointer">Agla chapter: <a href="../factory/"><strong>Factory</strong></a> — Simple factory (static factory method) object creation ko ek shared interface ke peeche centralize karta hai taaki callers kabhi new se concrete classes se na judein.</p><h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
+<p class="next-pointer">Agla chapter: <a href="../factory/"><strong>Factory</strong></a> — Simple Factory object creation ko ek shared interface ke peeche centralize karta hai taaki callers kabhi new se concrete classes se na judein.</p><h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>size(&quot;medium&quot;)</code> aur <code>cheese(&quot;cheese&quot;)</code> call karne ke baad <code>build()</code> kya print karta hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>medium cheese</code>. Setters <code>LabelBuilder</code> par dono fields store karte hain, aur <code>build()</code> unhe ek space se jodta hai.</p></div></details>
 <ol start="2"><li>Jab dono parameters <code>String</code> hon to <code>new Label(&quot;cheese&quot;, &quot;medium&quot;)</code> compile kyun ho jaata hai, aur builder ise kaise rokta hai?</li></ol>
@@ -422,7 +422,7 @@
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li>The Builder pattern uses named fluent setters returning <code>this</code> so call sites are self-documenting.</li><li>Calling <code>build()</code> produces the final <code>String</code> (<code>&quot;medium cheese&quot;</code>); without <code>build()</code>, you hold <code>LabelBuilder</code>.</li><li>Setter order does not affect output order: <code>.cheese(...).size(...)</code> still produces <code>&quot;medium cheese&quot;</code>.</li><li>Builders prevent silent positional argument swaps when multiple fields share the same type (e.g., <code>String</code>).</li><li>Use a plain constructor when arguments are few and have distinct types.</li></ul>
 
-<p class="next-pointer">Next chapter: <a href="../factory/"><strong>Factory</strong></a> — A simple factory (static factory method) centralizes object creation behind a shared interface so callers never couple to concrete classes with new.</p><h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
+<p class="next-pointer">Next chapter: <a href="../factory/"><strong>Factory</strong></a> — A Simple Factory centralizes object creation behind a shared interface so callers never couple to concrete classes with new.</p><h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>After calling <code>size(&quot;medium&quot;)</code> and <code>cheese(&quot;cheese&quot;)</code>, what does <code>build()</code> print?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>medium cheese</code>. The setters store both fields on <code>LabelBuilder</code>, and <code>build()</code> joins them with a space.</p></div></details>
 <ol start="2"><li>Why does <code>new Label(&quot;cheese&quot;, &quot;medium&quot;)</code> compile when both parameters are <code>String</code>, and how does a builder prevent it?</li></ol>
@@ -461,6 +461,6 @@
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>
   </footer>
-  <script src="../../../assets/site.js?v=8fe43780" defer></script>
+  <script src="../../../assets/site.js?v=89b875b7" defer></script>
 </body>
 </html>
