@@ -148,6 +148,27 @@ gate A
 
 Numbers trace karo: `"samosa"` `16` mein se `6` slots leta hai, isliye `capacity()` `16` hi rehti hai. Phir `"0123456789!"` (11 characters) jodne par `length()` `17` ho jaati hai, jo `16` ko cross karke buffer ko `(16 * 2) + 2 = 34` par resize kar deti hai.
 
+Ek classic trap yaad rakho: **`StringBuilder` ne `Object.equals()` override nahi kiya hai**, isliye `a.equals(b)` text nahi balki reference identity (`==`) check karta hai. Content compare karne ke liye `a.toString().equals(b.toString())` likho:
+
+```java BuilderEquals.java run
+public class BuilderEquals {
+    public static void main(String[] args) {
+        // StringBuilder inherits Object.equals() -> checks identity, not text
+        StringBuilder a = new StringBuilder("java");
+        StringBuilder b = new StringBuilder("java");
+        System.out.println(a.equals(b));
+        System.out.println(a.toString().equals(b.toString()));
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+true
+```
+
 ### Khud try karo
 
 Ek `StringBuilder` mein `"idli"` hai. Aap `append(" vada")` call karke `toString()` do baar print karte ho. Kya print hoga?

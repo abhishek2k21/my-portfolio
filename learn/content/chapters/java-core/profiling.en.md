@@ -113,8 +113,9 @@ jcmd <pid> GC.heap_dump filename=lesson.hprof
 
 ```output
 "main" #1
-        at Fee.add(Fee.java:12)
-        at Card.load(Card.java:4)
+        at Fee.add(CpuHotspotDemo.java:21)
+        at Card.load(CpuHotspotDemo.java:13)
+        at CpuHotspotDemo.main(CpuHotspotDemo.java:4)
 ```
 
 `Fee.add` sits at the top of the stack (executing at that moment) and `Card.load` underneath is its caller. On a flame graph, a wide `Fee.add` bar means it appeared across many stack samples.

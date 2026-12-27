@@ -165,8 +165,9 @@ asprof -d 30 -f flame.html &lt;pid&gt;</code></pre></figure>
 <figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>jcmd &lt;pid&gt; GC.heap_dump filename=lesson.hprof</code></pre></figure>
 <p><strong>Expected output</strong> (<code>jcmd &lt;pid&gt; Thread.print</code> se sample)</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&quot;main&quot; #1
-        at Fee.add(Fee.java:12)
-        at Card.load(Card.java:4)</code></pre></figure>
+        at Fee.add(CpuHotspotDemo.java:21)
+        at Card.load(CpuHotspotDemo.java:13)
+        at CpuHotspotDemo.main(CpuHotspotDemo.java:4)</code></pre></figure>
 <p><code>Fee.add</code> stack ke sabse upar hai (us pal chal raha tha) aur neeche <code>Card.load</code> uska caller hai. Flame graph par chauda <code>Fee.add</code> bar ka matlab hai ki woh kai stack samples mein aaya.</p>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p><code>GC.heap_info</code> retained objects ke naam kyun nahi dikhata, aur flame graph ki width left-to-right timeline kyun nahi hai?</p>
@@ -252,8 +253,9 @@ asprof -d 30 -f flame.html &lt;pid&gt;</code></pre></figure>
 <figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>jcmd &lt;pid&gt; GC.heap_dump filename=lesson.hprof</code></pre></figure>
 <p><strong>Expected output</strong> (sample from <code>jcmd &lt;pid&gt; Thread.print</code>)</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&quot;main&quot; #1
-        at Fee.add(Fee.java:12)
-        at Card.load(Card.java:4)</code></pre></figure>
+        at Fee.add(CpuHotspotDemo.java:21)
+        at Card.load(CpuHotspotDemo.java:13)
+        at CpuHotspotDemo.main(CpuHotspotDemo.java:4)</code></pre></figure>
 <p><code>Fee.add</code> sits at the top of the stack (executing at that moment) and <code>Card.load</code> underneath is its caller. On a flame graph, a wide <code>Fee.add</code> bar means it appeared across many stack samples.</p>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p>Why doesn't <code>GC.heap_info</code> list retained objects by name, and why isn't flame-graph width a left-to-right timeline?</p>

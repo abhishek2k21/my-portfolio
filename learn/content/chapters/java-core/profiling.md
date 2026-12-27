@@ -113,8 +113,9 @@ jcmd <pid> GC.heap_dump filename=lesson.hprof
 
 ```output
 "main" #1
-        at Fee.add(Fee.java:12)
-        at Card.load(Card.java:4)
+        at Fee.add(CpuHotspotDemo.java:21)
+        at Card.load(CpuHotspotDemo.java:13)
+        at CpuHotspotDemo.main(CpuHotspotDemo.java:4)
 ```
 
 `Fee.add` stack ke sabse upar hai (us pal chal raha tha) aur neeche `Card.load` uska caller hai. Flame graph par chauda `Fee.add` bar ka matlab hai ki woh kai stack samples mein aaya.

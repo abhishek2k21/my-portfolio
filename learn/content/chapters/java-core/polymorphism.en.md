@@ -171,6 +171,33 @@ desk 2
 
 - `StaffPass` never overrode the zero-argument `gate()`, so `card.gate()` falls back to `Pass.gate()`. Calling `card.gate(2)` wouldn't even compile because `Pass` has no `gate(int)` method.
 
+In interviews, name both kinds explicitly: method **overloading** is **compile-time polymorphism**, whereas method **overriding** (dispatched on the runtime object) is **runtime polymorphism**. Also watch **downcasting**: assigning a child object to a parent variable (**upcasting**) is always safe, while casting a parent variable back to the wrong subtype throws `ClassCastException` at runtime:
+
+```java CastTrap.java run
+public class CastTrap {
+    public static void main(String[] args) {
+        // upcasting is implicit and safe; wrong downcast fails at runtime
+        Shape s = new Circle();
+        try {
+            Square sq = (Square) s;
+            System.out.println(sq);
+        } catch (ClassCastException e) {
+            System.out.println("Bad downcast caught");
+        }
+    }
+}
+
+class Shape {}
+class Circle extends Shape {}
+class Square extends Shape {}
+```
+
+**Expected output**
+
+```output
+Bad downcast caught
+```
+
 ### Try it yourself
 
 Given `Pass card = new StaffPass();`, where `StaffPass` overrides `gate()` to return `"staff"` and declares `String kind = "staff"` (while `Pass` has `String kind = "student"`), what do `card.gate()` and `card.kind` print?

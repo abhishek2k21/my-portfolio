@@ -2,7 +2,7 @@
 title: Nested classes
 slug: nested-classes
 section: java-core
-description: Class ke andar class inner class (outer instance se judi), static nested class (standalone), ya anonymous class (inline one-off) ho sakti hai.
+description: Class ke andar class static nested class, non-static inner class, method ke andar local class, ya anonymous class ho sakti hai.
 tags: [nested, inner, anonymous]
 template: concept
 ---
@@ -17,7 +17,7 @@ Nesting tightly coupled helpers ko unki owning class ke andar rakhti hai—bas s
 
 **Nested class** woh class hoti hai jo kisi doosri class ke andar declare ki jaati hai.
 
-Outer object se kitna tight rishta hai, iske hisab se Java teen forms deta hai: non-static **inner class** outer instance ka ek hidden reference rakhti hai aur uske `private` fields padh sakti hai; **`static` nested class** mein koi outer reference nahi hota aur woh `new Outer.Nested(...)` se banti hai; aur **anonymous class** `new` expression par inline bani ek unnamed one-off implementation hoti hai.
+Outer scope se kitna tight rishta hai, iske hisab se Java **char (4)** forms deta hai: non-static **inner class** outer instance ka ek hidden reference rakhti hai aur uske `private` fields padh sakti hai; **`static` nested class** mein koi outer reference nahi hota aur woh `new Outer.Nested(...)` se banti hai; **local class** kisi method ya block ke andar declare hui named class hoti hai; aur **anonymous class** `new` expression par inline bani ek unnamed one-off implementation hoti hai.
 
 ## How it works
 
@@ -33,9 +33,31 @@ Ab yahan ek catch hai: woh hidden outer reference `desk` ko tab tak zinda rakhta
 
 Isliye builders (`Order.Builder`) aur helper data carriers lagbhag hamesha `static` nested classes hote hain—woh outer class ke andar saaf grouped rehte hain bina outer `this` ko memory mein roke.
 
-### Anonymous classes aur effectively final rule
+### Anonymous classes, local classes, aur effectively final rule
 
-Kai baar aapko sirf ek jagah ek interface ka implementation chahiye hota hai, jaise `new Greeting() { public String hello(String name) { ... } }`. Compiler peeche ek synthetic class file (`AnonGreet$1.class`) banata hai aur inline ek object instantiate kar deta hai. Lambdas ki tarah (ye ch40 me detail me hai, abhi sirf naam yaad rakho) anonymous classes bhi surrounding method ke sirf wahi local variables padh sakti hain jo **effectively final** hon (kabhi reassign na huye hon).
+**Local class** kisi method ya block ke andar declare ki gayi named helper class hoti hai—jab woh logic sirf usi ek method mein chahiye ho. **Anonymous class** naam bhi hata kar seedha `new Greeting() { public String hello(String name) { ... } }` expression banati hai. Dono ke liye compiler synthetic class file (jaise `AnonGreet$1.class`) banata hai. Lambdas ki tarah (ye ch40 me detail me hai, abhi sirf naam yaad rakho) local aur anonymous classes surrounding method ke sirf wahi local variables padh sakti hain jo **effectively final** hon (kabhi reassign na huye hon).
+
+```java LocalClassDemo.java run
+public class LocalClassDemo {
+    public static void main(String[] args) {
+        // local class captures effectively-final variable prefix
+        String prefix = "ID-";
+        class Formatter {
+            String format(int num) {
+                return prefix + num;
+            }
+        }
+        Formatter fmt = new Formatter();
+        System.out.println(fmt.format(42));
+    }
+}
+```
+
+**Expected output**
+
+```output
+ID-42
+```
 
 | | Inner class | `static` nested class | Anonymous class |
 | --- | --- | --- | --- |

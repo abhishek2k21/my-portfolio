@@ -241,7 +241,7 @@ When both threads in `SameOrder` lock `first` and then `second`, what is `count(
 
 ## Summary
 
-- `ExecutorService` reuses bounded worker threads; `submit(Callable)` returns a `Future` and `shutdown()` lets the JVM exit.
+- `ExecutorService` reuses worker threads (note that `newFixedThreadPool`/`newSingleThreadExecutor` use unbounded queues and `newCachedThreadPool` uses unbounded threads—configure `ThreadPoolExecutor` for strict bounds); `submit(Callable)` returns a `Future` and `shutdown()` lets the JVM exit.
 - Consistent lock ordering (`first` then `second`) eliminates circular-wait deadlocks.
 - `AtomicInteger.incrementAndGet()` updates a counter without locks using a CAS retry loop plus `volatile` *happens-before* visibility.
 - `ConcurrentHashMap` supports concurrent `put()` calls safely without locking the entire map.

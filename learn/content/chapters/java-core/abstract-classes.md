@@ -48,10 +48,10 @@ Jab `bus.line()` chalta hai, to execution `Ticket.line()` ke andar jaata hai, `t
 | --- | --- | --- |
 | Kya hai | Shared code + optional abstract holes wali base class | Complete class jise instantiate kar sakte hain |
 | Direct `new` | Compile error | Allowed |
-
-(Access modifiers `private`/`protected`/`public` ch26 me detail me hai, abhi sirf naam yaad rakho.)
 | Syntax | `abstract class Ticket`, `abstract int fare();` | `class BusTicket extends Ticket` |
 | Common pitfall | `abstract` ki jagah dummy `return 0;` likhna | Inherited `abstract` method implement karna bhoolna |
+
+(Access modifiers `private`/`protected`/`public` ch26 me detail me hai, abhi sirf naam yaad rakho.)
 
 Shared fields, constructors, aur common skeleton (`line()`) ko `abstract` parent mein rakho, aur sirf badalne wale step (`fare()`) ko `abstract` mark karo.
 

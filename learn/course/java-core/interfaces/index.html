@@ -110,7 +110,7 @@
         <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=interface">interface</a> <a class="tag" href="../../../search/?tag=implements">implements</a> <a class="tag" href="../../../search/?tag=default">default</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-implements-aur-public-kyun-zaroori-hai"><code>implements</code> aur <code>public</code> kyun zaroori hai</a></li><li><a href="#hi-default-methods-aur-interface-constants"><code>default</code> methods aur interface constants</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-implements-aur-public-kyun-zaroori-hai"><code>implements</code> aur <code>public</code> kyun zaroori hai</a></li><li><a href="#hi-default-static-private-methods-aur-diamond-problem"><code>default</code>, <code>static</code>, <code>private</code> methods, aur diamond problem</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Ek bus ticket mein <code>fare()</code> bhi hota hai kyunki uska paisa lagta hai, aur <code>label()</code> bhi hota hai kyunki use screen par print karna hota hai. Ab socho ek gift card ya invoice bhi <code>Payable</code> ho sakta hai bina ticket ke fields share kiye, aur ek gate ya user profile <code>Named</code> ho sakta hai bina kisi fare ke. Kyunki Java ek class ko sirf <strong>ek</strong> parent class <code>extends</code> karne deta hai, aap ek saath <code>Payable</code> abstract class aur <code>Named</code> abstract class dono ko extend nahi kar sakte.</p>
 <p><strong>Interface</strong> is problem ko solve karta hai—yeh <em>class kya kar sakti hai</em> ko <em>uska parent kaun hai</em> se alag kar deta hai. Ek class jitne chahe utne interfaces implement kar sakti hai, aur callers concrete class jaane bina <code>Payable</code> ya <code>Named</code> par kaam kar sakte hain.</p>
@@ -126,8 +126,37 @@
     <span class="tok-k">public</span> String label() { <span class="tok-k">return</span> <span class="tok-s">&quot;bus&quot;</span>; }
 }</code></pre></figure>
 <p>Parent classes ki tarah <code>Payable card = new BusTicket();</code> mein bhi polymorphism chalta hai. Variable type <code>Payable</code> tay karta hai kya compile hoga, isliye <code>card</code> <code>fare()</code> aur <code>slip()</code> call kar sakta hai, par <code>label()</code> nahi—kyunki <code>label()</code> <code>Named</code> ka hai, <code>Payable</code> ka nahi.</p>
-<h3 id="hi-default-methods-aur-interface-constants"><a href="#hi-default-methods-aur-interface-constants"><code>default</code> methods aur interface constants</a></h3>
-<p>Shuruat mein interfaces mein sirf abstract method signatures hote the. Modern Java mein <code>default</code> methods aaye—jaise <code>default String slip() { return &quot;fare &quot; + fare(); }</code>—taaki interface reusable behavior de sake bina har purani class ko tode. Jab <code>BusTicket</code> par <code>slip()</code> chalta hai, to <code>fare()</code> dynamically <code>BusTicket.fare()</code> par dispatch hota hai.</p>
+<h3 id="hi-default-static-private-methods-aur-diamond-problem"><a href="#hi-default-static-private-methods-aur-diamond-problem"><code>default</code>, <code>static</code>, <code>private</code> methods, aur diamond problem</a></h3>
+<p>Shuruat mein interfaces mein sirf abstract method signatures hote the. Modern Java ne teen cheezein jodi hain:</p>
+<ul><li><strong><code>default</code> methods</strong> (Java 8) taaki interface purani classes ko tode bina reusable behavior de sake.</li><li><strong><code>static</code> methods</strong> (Java 8) helper utilities ke liye jo <code>InterfaceName.helper()</code> se call hoti hain.</li><li><strong><code>private</code> methods</strong> (Java 9) taaki ek hi interface ke kai <code>default</code> methods common helper logic share kar sakein.</li></ul>
+<p>Agar ek class <strong>do interfaces</strong> implement kare jinmein same <code>default</code> method ho (<strong>diamond problem</strong>), to <code>javac</code> guess nahi karta—class ko method override karke <code>InterfaceName.super.method()</code> se explicitly batana padta hai:</p>
+<figure class="code"><figcaption><span>DiamondFix.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DiamondFix {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// explicit override resolves conflicting default methods</span>
+        Receipt r = <span class="tok-k">new</span> Receipt();
+        System.out.println(r.tag());
+        System.out.println(Printable.kind());
+    }
+}
+
+<span class="tok-k">interface</span> Printable {
+    <span class="tok-k">default</span> String tag() { <span class="tok-k">return</span> <span class="tok-s">&quot;print&quot;</span>; }
+    <span class="tok-k">static</span> String kind() { <span class="tok-k">return</span> <span class="tok-s">&quot;doc&quot;</span>; }
+}
+
+<span class="tok-k">interface</span> Exportable {
+    <span class="tok-k">default</span> String tag() { <span class="tok-k">return</span> <span class="tok-s">&quot;export&quot;</span>; }
+}
+
+<span class="tok-k">class</span> Receipt <span class="tok-k">implements</span> Printable, Exportable {
+    <span class="tok-a">@Override</span>
+    <span class="tok-k">public</span> String tag() {
+        <span class="tok-k">return</span> Printable.<span class="tok-k">super</span>.tag() + <span class="tok-s">&quot;+&quot;</span> + Exportable.<span class="tok-k">super</span>.tag();
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>print+export
+doc</code></pre></figure>
 <p>Interfaces mein constructors nahi hote aur woh per-object instance fields nahi rakh sakte. Agar aap <code>interface Fare</code> ke andar <code>int BUS = 25;</code> likhte ho, to Java use <code>public static final int BUS = 25;</code> maanta hai—ek shared constant jise <code>Fare.BUS</code> se padhte hain, aur <code>Fare.BUS = 30;</code> likhne par compile error aata hai.</p>
 <table><thead><tr><th></th><th><code>abstract class</code></th><th><code>interface</code></th></tr></thead><tbody><tr><td>Kya hai</td><td>Fields, constructors, aur methods wali base class</td><td>Pure capability contract (bina instance fields ke)</td></tr><tr><td>Multiple inheritance</td><td>Sirf 1 <code>extends</code> allowed</td><td>Kai <code>implements</code> allowed</td></tr><tr><td>Fields</td><td>Instance fields allowed</td><td>Sirf <code>public static final</code> constants</td></tr><tr><td>Common pitfall</td><td>Do classes <code>extends</code> karne ki koshish</td><td>Implemented methods par <code>public</code> bhoolna</td></tr></tbody></table>
 <p>Jab subclasses ko common instance fields aur constructor setup (<code>super(...)</code>) share karna ho, tab <code>abstract class</code> lo; aur jab alag-alag classes mein koi shared capability dikhani ho, tab <code>interface</code> use karo.</p>
@@ -248,10 +277,10 @@ fare 25</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 25 of 68</p>
       <p class="lede">An interface defines a method contract that classes implement. A class can implement multiple interfaces and inherit default methods.</p>
       <ul class="meta">
-        <li>5 min read</li>
+        <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=interface">interface</a> <a class="tag" href="../../../search/?tag=implements">implements</a> <a class="tag" href="../../../search/?tag=default">default</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-implements-and-why-public-is-mandatory"><code>implements</code> and why <code>public</code> is mandatory</a></li><li><a href="#en-default-methods-and-interface-constants"><code>default</code> methods and interface constants</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-implements-and-why-public-is-mandatory"><code>implements</code> and why <code>public</code> is mandatory</a></li><li><a href="#en-default-static-private-methods-and-the-diamond-problem"><code>default</code>, <code>static</code>, <code>private</code> methods, and the diamond problem</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>A bus ticket has a <code>fare()</code> because you pay for it, and a <code>label()</code> because you print it on a screen. A gift card or an invoice might also be <code>Payable</code> without sharing any ticket fields, while a gate or a user profile might be <code>Named</code> without having a fare. Because Java only lets a class <code>extends</code> <strong>one</strong> parent class, you cannot inherit from both a <code>Payable</code> abstract class and a <code>Named</code> abstract class at the same time.</p>
 <p>An <strong>interface</strong> solves this by separating <em>what a class can do</em> from <em>who its parent class is</em>. One class can implement as many interfaces as it needs, and callers can work with <code>Payable</code> or <code>Named</code> without caring about the concrete class behind them.</p>
@@ -267,8 +296,37 @@ fare 25</code></pre></figure>
     <span class="tok-k">public</span> String label() { <span class="tok-k">return</span> <span class="tok-s">&quot;bus&quot;</span>; }
 }</code></pre></figure>
 <p>Just like with parent classes, <code>Payable card = new BusTicket();</code> uses polymorphism. The variable type <code>Payable</code> controls what compiles, so <code>card</code> can call <code>fare()</code> and <code>slip()</code>, but it cannot call <code>label()</code> because <code>label()</code> belongs to <code>Named</code>, not <code>Payable</code>.</p>
-<h3 id="en-default-methods-and-interface-constants"><a href="#en-default-methods-and-interface-constants"><code>default</code> methods and interface constants</a></h3>
-<p>Originally, interfaces could only hold abstract method signatures. Modern Java adds <code>default</code> methods—like <code>default String slip() { return &quot;fare &quot; + fare(); }</code>—so an interface can ship reusable behavior without forcing every existing implementing class to rewrite it. When <code>slip()</code> runs on a <code>BusTicket</code>, <code>fare()</code> dispatches dynamically to <code>BusTicket.fare()</code>.</p>
+<h3 id="en-default-static-private-methods-and-the-diamond-problem"><a href="#en-default-static-private-methods-and-the-diamond-problem"><code>default</code>, <code>static</code>, <code>private</code> methods, and the diamond problem</a></h3>
+<p>Originally, interfaces could only hold abstract method signatures. Modern Java adds:</p>
+<ul><li><strong><code>default</code> methods</strong> (Java 8) so an interface can ship reusable behavior like <code>default String slip() { return &quot;fare &quot; + fare(); }</code> without breaking existing classes.</li><li><strong><code>static</code> methods</strong> (Java 8) for helper utilities called as <code>InterfaceName.helper()</code>.</li><li><strong><code>private</code> methods</strong> (Java 9) to share helper logic between multiple <code>default</code> methods inside the same interface.</li></ul>
+<p>What if a class implements <strong>two interfaces</strong> that define the exact same <code>default</code> method (<strong>diamond problem</strong>)? <code>javac</code> refuses to guess—the class must override the method and explicitly pick or combine them using <code>InterfaceName.super.method()</code>:</p>
+<figure class="code"><figcaption><span>DiamondFix.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DiamondFix {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// explicit override resolves conflicting default methods</span>
+        Receipt r = <span class="tok-k">new</span> Receipt();
+        System.out.println(r.tag());
+        System.out.println(Printable.kind());
+    }
+}
+
+<span class="tok-k">interface</span> Printable {
+    <span class="tok-k">default</span> String tag() { <span class="tok-k">return</span> <span class="tok-s">&quot;print&quot;</span>; }
+    <span class="tok-k">static</span> String kind() { <span class="tok-k">return</span> <span class="tok-s">&quot;doc&quot;</span>; }
+}
+
+<span class="tok-k">interface</span> Exportable {
+    <span class="tok-k">default</span> String tag() { <span class="tok-k">return</span> <span class="tok-s">&quot;export&quot;</span>; }
+}
+
+<span class="tok-k">class</span> Receipt <span class="tok-k">implements</span> Printable, Exportable {
+    <span class="tok-a">@Override</span>
+    <span class="tok-k">public</span> String tag() {
+        <span class="tok-k">return</span> Printable.<span class="tok-k">super</span>.tag() + <span class="tok-s">&quot;+&quot;</span> + Exportable.<span class="tok-k">super</span>.tag();
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>print+export
+doc</code></pre></figure>
 <p>Interfaces have no constructors and cannot store per-object instance fields. If you write <code>int BUS = 25;</code> inside <code>interface Fare</code>, Java treats it as <code>public static final int BUS = 25;</code>—a single shared constant accessed as <code>Fare.BUS</code>, and trying to reassign <code>Fare.BUS = 30;</code> fails to compile.</p>
 <table><thead><tr><th></th><th><code>abstract class</code></th><th><code>interface</code></th></tr></thead><tbody><tr><td>What it is</td><td>Base class with fields, constructors, and methods</td><td>Pure capability contract (no instance fields)</td></tr><tr><td>Multiple inheritance</td><td>Only 1 <code>extends</code> allowed</td><td>Many <code>implements</code> allowed</td></tr><tr><td>Fields</td><td>Instance fields allowed</td><td>Only <code>public static final</code> constants</td></tr><tr><td>Common pitfall</td><td>Trying to <code>extends</code> two classes</td><td>Omitting <code>public</code> on implemented methods</td></tr></tbody></table>
 <p>Reach for an <code>abstract class</code> when subclasses share common instance fields and constructor setup (<code>super(...)</code>); reach for an <code>interface</code> when you want to declare a capability that unrelated classes can all implement.</p>

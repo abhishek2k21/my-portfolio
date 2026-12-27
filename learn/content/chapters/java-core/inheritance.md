@@ -17,7 +17,7 @@ Aap chahte ho ki common behavior ek parent class (`MessCard`) mein rahe, aur `St
 
 **Inheritance** mein ek child class (`extends`) parent class ko specialize karti hai—parent ke non-private methods aur fields reuse karte hue apna naya behavior jodti hai.
 
-Dhyan rakhne wali do cheezein inherit **nahi** hotin: `private` fields (child ko `label()` jaise parent methods ke zariye hi access milta hai) aur **constructors**. Kyunki constructors inherit nahi hote, child class ko apna constructor likh kar line 1 par `super(...)` call karna padta hai taaki object ka parent hissa initialize ho sake.
+Dhyan rakhne wali do cheezein inherit **nahi** hotin: `private` fields (child ko `label()` jaise parent methods ke zariye hi access milta hai) aur **constructors**. Agar parent ke paas accessible no-arg constructor hai to child constructor likhna optional hai—`javac` default constructor mein implicit `super()` daal deta hai. Explicit `super(args)` sirf tab likhna padta hai jab parent ke paas accessible no-arg constructor na ho.
 
 ## How it works
 
@@ -225,7 +225,7 @@ Agar `StaffCard` mein sirf `StaffCard(String name, String desk)` ho, to `new Sta
 :::qa
 `extends` kya inherit karta hai aur kya nahi?
 ---
-Subclass parent ke non-private methods aur fields inherit karti hai. Yeh constructors inherit **nahi** karti (apna constructor likh kar `super(...)` call karna padta hai) aur parent ke `private` members ko seedhe access nahi kar sakti.
+Subclass parent ke non-private methods aur fields inherit karti hai. Yeh constructors inherit **nahi** karti (parent mein accessible no-arg constructor ho to implicit `super()`, warna explicit `super(args)` se chain karti hai) aur parent ke `private` members ko seedhe access nahi kar sakti.
 :::
 
 :::qa

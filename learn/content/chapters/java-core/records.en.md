@@ -95,6 +95,35 @@ false
 86
 ```
 
+Remember: **records are only shallowly immutable**. If a component holds a mutable `List`, external code can still mutate the list unless your compact constructor makes a **defensive copy** with `List.copyOf(items)`:
+
+```java ShallowRecord.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class ShallowRecord {
+    public static void main(String[] args) {
+        // compact constructor copies the list so caller mutations cannot leak in
+        List<String> source = new ArrayList<>(List.of("Java"));
+        Bag bag = new Bag(source);
+        source.add("SQL");
+        System.out.println(bag.items());
+    }
+}
+
+record Bag(List<String> items) {
+    Bag {
+        items = List.copyOf(items);
+    }
+}
+```
+
+**Expected output**
+
+```output
+[Java]
+```
+
 ### Try it yourself
 
 Given two separate `new Card("Meera", 86)` instances, what does `equals` return, and what does `toString` produce?

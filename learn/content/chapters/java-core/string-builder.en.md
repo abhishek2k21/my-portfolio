@@ -148,6 +148,27 @@ gate A
 
 Trace the numbers: `"samosa"` uses `6` of the `16` slots, so `capacity()` stays `16`. Appending `"0123456789!"` (11 characters) brings `length()` to `17`, which overflows `16` and triggers a resize to `(16 * 2) + 2 = 34`.
 
+Watch out for one classic trap: **`StringBuilder` does NOT override `Object.equals()`**, so `a.equals(b)` compares object references (`==`), not characters. Compare via `a.toString().equals(b.toString())` instead:
+
+```java BuilderEquals.java run
+public class BuilderEquals {
+    public static void main(String[] args) {
+        // StringBuilder inherits Object.equals() -> checks identity, not text
+        StringBuilder a = new StringBuilder("java");
+        StringBuilder b = new StringBuilder("java");
+        System.out.println(a.equals(b));
+        System.out.println(a.toString().equals(b.toString()));
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+true
+```
+
 ### Try it yourself
 
 A `StringBuilder` holds `"idli"`. You call `append(" vada")` and then print `toString()` twice. What prints?

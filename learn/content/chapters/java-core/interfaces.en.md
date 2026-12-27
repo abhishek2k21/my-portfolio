@@ -36,9 +36,48 @@ class BusTicket implements Payable, Named {
 
 Just like with parent classes, `Payable card = new BusTicket();` uses polymorphism. The variable type `Payable` controls what compiles, so `card` can call `fare()` and `slip()`, but it cannot call `label()` because `label()` belongs to `Named`, not `Payable`.
 
-### `default` methods and interface constants
+### `default`, `static`, `private` methods, and the diamond problem
 
-Originally, interfaces could only hold abstract method signatures. Modern Java adds `default` methods—like `default String slip() { return "fare " + fare(); }`—so an interface can ship reusable behavior without forcing every existing implementing class to rewrite it. When `slip()` runs on a `BusTicket`, `fare()` dispatches dynamically to `BusTicket.fare()`.
+Originally, interfaces could only hold abstract method signatures. Modern Java adds:
+- **`default` methods** (Java 8) so an interface can ship reusable behavior like `default String slip() { return "fare " + fare(); }` without breaking existing classes.
+- **`static` methods** (Java 8) for helper utilities called as `InterfaceName.helper()`.
+- **`private` methods** (Java 9) to share helper logic between multiple `default` methods inside the same interface.
+
+What if a class implements **two interfaces** that define the exact same `default` method (**diamond problem**)? `javac` refuses to guess—the class must override the method and explicitly pick or combine them using `InterfaceName.super.method()`:
+
+```java DiamondFix.java run
+public class DiamondFix {
+    public static void main(String[] args) {
+        // explicit override resolves conflicting default methods
+        Receipt r = new Receipt();
+        System.out.println(r.tag());
+        System.out.println(Printable.kind());
+    }
+}
+
+interface Printable {
+    default String tag() { return "print"; }
+    static String kind() { return "doc"; }
+}
+
+interface Exportable {
+    default String tag() { return "export"; }
+}
+
+class Receipt implements Printable, Exportable {
+    @Override
+    public String tag() {
+        return Printable.super.tag() + "+" + Exportable.super.tag();
+    }
+}
+```
+
+**Expected output**
+
+```output
+print+export
+doc
+```
 
 Interfaces have no constructors and cannot store per-object instance fields. If you write `int BUS = 25;` inside `interface Fare`, Java treats it as `public static final int BUS = 25;`—a single shared constant accessed as `Fare.BUS`, and trying to reassign `Fare.BUS = 30;` fails to compile.
 

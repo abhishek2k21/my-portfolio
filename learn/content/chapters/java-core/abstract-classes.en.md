@@ -11,7 +11,7 @@ template: concept
 
 Suppose you create a base `Ticket` class with a `fare()` method. Because every ticket type has a different price, you are tempted to write a dummy `int fare() { return 0; }` in `Ticket` just so `line()` can call `fare()` and compile. Now imagine a teammate adds `class FerryTicket extends Ticket` and forgets to override `fare()`—Java compiles it without a warning, and every ferry passenger rides for free.
 
-Marking `Ticket` and `fare()` as `abstract` turns that silent runtime bug into a compile-time error, while still letting every subclass inherit `name`, the constructor, and `line()`.
+Marking `Ticket` and `fare()` as `abstract` turns that silent runtime bug into a compile-time error, while still letting every subclass inherit `name` and `line()` (constructors are never inherited—subclasses chain to them via `super(...)`).
 
 ## Definition
 

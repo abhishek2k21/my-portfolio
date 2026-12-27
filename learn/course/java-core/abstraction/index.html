@@ -284,7 +284,7 @@ turned right</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 22 of 68</p>
       <p class="lede">Abstraction exposes what an object can do while hiding how it does it internally. Encapsulation protects data; abstraction hides implementation steps.</p>
       <ul class="meta">
-        <li>5 min read</li>
+        <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=abstraction">abstraction</a> <a class="tag" href="../../../search/?tag=encapsulation">encapsulation</a> <a class="tag" href="../../../search/?tag=oop">oop</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-actions-over-internal-steps">Actions over internal steps</a></li><li><a href="#en-abstraction-vs-encapsulation">Abstraction vs encapsulation</a></li><li><a href="#en-depending-on-general-types">Depending on general types</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
@@ -297,7 +297,7 @@ turned right</code></pre></figure>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
 <h3 id="en-actions-over-internal-steps"><a href="#en-actions-over-internal-steps">Actions over internal steps</a></h3>
 <p>Think about how you design a class's public API. A poorly abstracted <code>Atm</code> exposes <code>getNotes()</code> and <code>setNotes()</code>, forcing <code>main</code> to do <code>int needed = rupees / 100;</code> and <code>atm.setNotes(atm.getNotes() - needed)</code>. Now the note denomination is leaked everywhere.</p>
-<p>Instead, keep <code>notes</code> <code>private</code> and expose <code>withdraw(int rupees)</code>. The caller simply states the intent (&quot;give me 200 rupees&quot;), and <code>Atm</code> validates the request (rejecting <code>rupees &lt;= 0</code> with <code>IllegalArgumentException</code> so <code>withdraw(-100)</code> can never add notes, and refusing requests that exceed available stock) before handling the division and deduction internally. Tomorrow you can swap in 50-rupee notes or a multi-denomination algorithm inside <code>withdraw</code>, and not a single line of caller code needs to change.</p>
+<p>Instead, keep <code>notes</code> <code>private</code> and expose <code>withdraw(int rupees)</code>. The caller simply states the intent (&quot;give me 200 rupees&quot;), and <code>Atm</code> validates the request (rejecting <code>rupees &lt;= 0</code> or non-multiples of <code>100</code> with <code>IllegalArgumentException</code> so <code>withdraw(-100)</code>, <code>withdraw(50)</code>, and <code>withdraw(150)</code> can never corrupt stock, and refusing requests that exceed available notes) before handling the division and deduction internally. Tomorrow you can swap in 50-rupee notes or a multi-denomination algorithm inside <code>withdraw</code>, and not a single line of caller code needs to change.</p>
 <h3 id="en-abstraction-vs-encapsulation"><a href="#en-abstraction-vs-encapsulation">Abstraction vs encapsulation</a></h3>
 <p>People often mix up encapsulation and abstraction because both hide things, yet they hide completely different things for different reasons.</p>
 <table><thead><tr><th></th><th>Encapsulation</th><th>Abstraction</th></tr></thead><tbody><tr><td>What it hides</td><td><strong>Data</strong> and state invariants</td><td><strong>Implementation steps</strong> and complexity</td></tr><tr><td>Key question</td><td>Who can write this field, and what values are valid?</td><td>What high-level action should the caller see?</td></tr><tr><td>Typical tools</td><td><code>private</code> fields + validation methods</td><td>Clean public actions, parent types, <code>abstract</code> / <code>interface</code></td></tr><tr><td>Common pitfall</td><td>Blind setters (<code>setMarks(140)</code>)</td><td>Exposing <code>getNotes()</code>/<code>setNotes()</code> instead of <code>withdraw()</code></td></tr></tbody></table>
@@ -326,8 +326,8 @@ turned right</code></pre></figure>
     }
 
     String withdraw(<span class="tok-k">int</span> rupees) {
-        <span class="tok-k">if</span> (rupees &lt;= <span class="tok-n">0</span>) {
-            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Amount must be positive&quot;</span>);
+        <span class="tok-k">if</span> (rupees &lt;= <span class="tok-n">0</span> || rupees % <span class="tok-n">100</span> != <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Amount must be a positive multiple of 100&quot;</span>);
         }
         <span class="tok-k">int</span> needed = rupees / <span class="tok-n">100</span>;
         <span class="tok-k">if</span> (needed &gt; notes) {
@@ -341,15 +341,17 @@ turned right</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cash 200
 no</code></pre></figure>
 <ul><li><code>withdraw(200)</code> calculates <code>needed = 2</code>, checks <code>2 &lt;= 5</code>, and leaves <code>3</code> notes in <code>notes</code>. When <code>withdraw(900)</code> asks for <code>9</code> notes, <code>9 &gt; 3</code> triggers <code>&quot;no&quot;</code>—all without <code>main</code> ever touching <code>notes</code>.</li></ul>
-<p>Next, verify that <code>withdraw(-100)</code> is rejected immediately with <code>IllegalArgumentException</code> instead of subtracting <code>-1</code> and adding notes to the machine.</p>
+<p>Next, verify that <code>withdraw(-100)</code> and <code>withdraw(150)</code> are rejected immediately with <code>IllegalArgumentException</code> instead of adding notes or dispensing cash without deducting the remainder.</p>
 <figure class="code"><figcaption><span>InvalidWithdraw.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InvalidWithdraw {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// negative withdrawals are rejected so notes can never increase</span>
+        <span class="tok-c">// reject negative amounts and non-multiples of 100</span>
         Atm atm = <span class="tok-k">new</span> Atm(<span class="tok-n">5</span>);
-        <span class="tok-k">try</span> {
-            atm.withdraw(-<span class="tok-n">100</span>);
-        } <span class="tok-k">catch</span> (IllegalArgumentException e) {
-            System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> bad : <span class="tok-k">new</span> <span class="tok-k">int</span>[] { -<span class="tok-n">100</span>, <span class="tok-n">150</span> }) {
+            <span class="tok-k">try</span> {
+                atm.withdraw(bad);
+            } <span class="tok-k">catch</span> (IllegalArgumentException e) {
+                System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+            }
         }
         System.out.println(atm.withdraw(<span class="tok-n">900</span>));
     }
@@ -366,8 +368,8 @@ no</code></pre></figure>
     }
 
     String withdraw(<span class="tok-k">int</span> rupees) {
-        <span class="tok-k">if</span> (rupees &lt;= <span class="tok-n">0</span>) {
-            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Amount must be positive&quot;</span>);
+        <span class="tok-k">if</span> (rupees &lt;= <span class="tok-n">0</span> || rupees % <span class="tok-n">100</span> != <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Amount must be a positive multiple of 100&quot;</span>);
         }
         <span class="tok-k">int</span> needed = rupees / <span class="tok-n">100</span>;
         <span class="tok-k">if</span> (needed &gt; notes) {
@@ -378,9 +380,10 @@ no</code></pre></figure>
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Rejected: Amount must be positive
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Rejected: Amount must be a positive multiple of 100
+Rejected: Amount must be a positive multiple of 100
 no</code></pre></figure>
-<ul><li>Guarding <code>rupees &lt;= 0</code> stops <code>withdraw(-100)</code> at the door, and <code>withdraw(900)</code> still returns <code>&quot;no&quot;</code> because only <code>5</code> notes exist.</li></ul>
+<ul><li>Guarding <code>rupees &lt;= 0 || rupees % 100 != 0</code> stops both <code>withdraw(-100)</code> and <code>withdraw(150)</code> at the door, and <code>withdraw(900)</code> still returns <code>&quot;no&quot;</code> because only <code>5</code> notes exist.</li></ul>
 <p>Next, <code>use(Machine)</code> depends only on <code>Machine.press()</code>, so any subtype plugs right in.</p>
 <figure class="code"><figcaption><span>PressButton.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PressButton {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {

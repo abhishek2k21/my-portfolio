@@ -208,7 +208,7 @@ Immutability makes String pool sharing safe across variables, allows `String` to
 :::qa
 What is the difference between == and equals() on Strings?
 ---
-`==` checks whether two variables point to the exact same object address in memory (reference equality), which only matches for pooled literals or `.intern()`. `equals()` compares the character sequence inside the objects and should always be used for text comparison.
+`==` checks whether two variables point to the exact same object address in memory (reference equality)—it is `true` for ANY two references to the same object (such as `String b = a;`, pooled literals, or `.intern()`). `equals()` compares the character sequence inside the objects and should always be used for text comparison.
 :::
 
 :::qa

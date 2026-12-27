@@ -2,7 +2,7 @@
 title: Nested Classes
 slug: nested-classes
 section: java-core
-description: A class inside another class can be an inner class (tied to an outer instance), a static nested class (standalone), or an anonymous class (inline one-off).
+description: A class inside another class can be a static nested class, a non-static inner class, a local class inside a method/block, or an anonymous class.
 tags: [nested, inner, anonymous]
 template: concept
 ---
@@ -17,7 +17,7 @@ Nesting puts tightly coupled helpers right inside the class that owns them—as 
 
 A **nested class** is any class declared inside another class.
 
-Java gives you three forms depending on how tightly the helper is tied to an outer object: a non-static **inner class** holds a hidden link to one outer instance and can read its `private` fields; a **`static` nested class** has no outer link and is constructed as `new Outer.Nested(...)`; and an **anonymous class** is an unnamed one-off implementation created inline at a `new` expression.
+Java gives you **four** forms depending on how tightly the helper is tied to an outer scope: a non-static **inner class** holds a hidden link to one outer instance and can read its `private` fields; a **`static` nested class** has no outer link and is constructed as `new Outer.Nested(...)`; a **local class** is a named class declared inside a method or block; and an **anonymous class** is an unnamed one-off implementation created inline at a `new` expression.
 
 ## How it works
 
@@ -33,9 +33,31 @@ Adding `static` (`static class Slip`) breaks that hidden link. `Desk.Slip` behav
 
 That is why builders (`Order.Builder`) and helper data carriers are almost always `static` nested classes—they group cleanly under the outer class without retaining an outer `this` reference.
 
-### Anonymous classes and the effectively final rule
+### Anonymous classes, local classes, and the effectively final rule
 
-Sometimes you only need one implementation of an interface in a single spot, like `new Greeting() { public String hello(String name) { ... } }`. The compiler generates a synthetic class file (like `AnonGreet$1.class`) and creates one instance inline. Like lambdas (covered in detail in ch40—just recognize the name for now), anonymous classes can only read local variables from the enclosing method if those variables are **effectively final** (never reassigned).
+A **local class** is a named class declared right inside a method or block—handy when a small helper is only needed inside one method. An **anonymous class** drops even the name for a single `new Greeting() { public String hello(String name) { ... } }` expression. The compiler generates synthetic class files (like `AnonGreet$1.class`) for both. Like lambdas (covered in detail in ch40—just recognize the name for now), local and anonymous classes can only read local variables from the enclosing method if those variables are **effectively final** (never reassigned).
+
+```java LocalClassDemo.java run
+public class LocalClassDemo {
+    public static void main(String[] args) {
+        // local class captures effectively-final variable prefix
+        String prefix = "ID-";
+        class Formatter {
+            String format(int num) {
+                return prefix + num;
+            }
+        }
+        Formatter fmt = new Formatter();
+        System.out.println(fmt.format(42));
+    }
+}
+```
+
+**Expected output**
+
+```output
+ID-42
+```
 
 | | Inner class | `static` nested class | Anonymous class |
 | --- | --- | --- | --- |

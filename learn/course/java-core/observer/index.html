@@ -116,7 +116,7 @@
 <p>Ab soch ko ulta karo: <code>Desk</code> ko yeh jaanne ki zaroorat hi kyun hai ki <em>kaun-kaun</em> sun raha hai? <code>Desk</code> ko bas itna bolna hai, &quot;Bhai, naya update aaya hai!&quot; aur apni subscribers list ko notify kar dena hai. Koi bhi naya channel shared <code>Subscriber</code> interface ke zariye khud list mein jud jaata hai, aur <code>Desk</code> ko kabhi haath nahi lagana padta.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
 <p><strong>Observer</strong> pattern ek event source (subject, yahan <code>Desk</code>) ko subscribers (<code>Subscriber</code>) ki list rakhne aur event hone par sabko notify karne deta hai.</p>
-<p>Har subscriber <code>desk.join(subscriber)</code> call karke register hota hai. Jab <code>desk.drop()</code> chalta hai, to woh us list par loop chala kar har registered subscriber par <code>onDrop()</code> call karta hai. Kyunki <code>Desk</code> sirf <code>Subscriber</code> interface jaanta hai, use <code>MailBox</code> ya <code>SmsBox</code> jaisi concrete classes ka bilkul pata nahi hota.</p>
+<p>Bahar ka wiring code (yahan <code>main</code>) <code>desk.join(subscriber)</code> call karke subscribers register karta hai—aur <code>desk.leave(subscriber)</code> se unsubscribe bhi kar sakta hai taaki purane listeners memory leak na karein. Jab <code>desk.drop()</code> chalta hai, to woh us list par loop chala kar har registered subscriber par <code>onDrop()</code> call karta hai. Kyunki <code>Desk</code> sirf <code>Subscriber</code> interface jaanta hai, use <code>MailBox</code> ya <code>SmsBox</code> jaisi concrete classes ka bilkul pata nahi hota.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
 <h3 id="hi-registration-order-aur-loose-coupling"><a href="#hi-registration-order-aur-loose-coupling">Registration order aur loose coupling</a></h3>
 <p>Memory mein trace karo jab do subscribers <code>Desk</code> par join karte hain:</p>
@@ -167,6 +167,10 @@ desk.drop();              <span class="tok-c">// pehle &quot;mail&quot; phir &qu
         boxes.add(box);
     }
 
+    <span class="tok-k">void</span> leave(Subscriber box) {
+        boxes.remove(box);
+    }
+
     <span class="tok-k">void</span> drop() {
         <span class="tok-k">for</span> (Subscriber box : boxes) {
             box.onDrop();
@@ -212,6 +216,10 @@ sms</code></pre></figure>
 
     <span class="tok-k">void</span> join(Subscriber box) {
         boxes.add(box);
+    }
+
+    <span class="tok-k">void</span> leave(Subscriber box) {
+        boxes.remove(box);
     }
 
     <span class="tok-k">void</span> drop() {
@@ -260,7 +268,7 @@ mail</code></pre></figure>
 <p>Flip the relationship around: why should <code>Desk</code> know <em>who</em> is listening? <code>Desk</code> only needs to shout, &quot;Something just dropped!&quot; to a list of subscribers. Any new channel simply signs up on that list through a shared <code>Subscriber</code> interface, and <code>Desk</code> never changes again.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
 <p>The <strong>Observer</strong> pattern lets an event source (subject, here <code>Desk</code>) keep a list of subscribers (<code>Subscriber</code>) and notify all of them whenever an event fires.</p>
-<p>Each subscriber registers itself by calling <code>desk.join(subscriber)</code>. When <code>desk.drop()</code> runs, it loops over that list and calls <code>onDrop()</code> on every registered subscriber. Because <code>Desk</code> only knows the <code>Subscriber</code> interface, it stays completely unaware of concrete classes like <code>MailBox</code> or <code>SmsBox</code>.</p>
+<p>External wiring code (here <code>main</code>) registers subscribers by calling <code>desk.join(subscriber)</code>—and can detach them with <code>desk.leave(subscriber)</code> so short-lived listeners do not leak memory. When <code>desk.drop()</code> runs, it loops over that list and calls <code>onDrop()</code> on every registered subscriber. Because <code>Desk</code> only knows the <code>Subscriber</code> interface, it stays completely unaware of concrete classes like <code>MailBox</code> or <code>SmsBox</code>.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
 <h3 id="en-registration-order-and-loose-coupling"><a href="#en-registration-order-and-loose-coupling">Registration order and loose coupling</a></h3>
 <p>Walk through what happens in memory when two subscribers join <code>Desk</code>:</p>
@@ -311,6 +319,10 @@ desk.drop();              <span class="tok-c">// prints &quot;mail&quot; then &q
         boxes.add(box);
     }
 
+    <span class="tok-k">void</span> leave(Subscriber box) {
+        boxes.remove(box);
+    }
+
     <span class="tok-k">void</span> drop() {
         <span class="tok-k">for</span> (Subscriber box : boxes) {
             box.onDrop();
@@ -356,6 +368,10 @@ sms</code></pre></figure>
 
     <span class="tok-k">void</span> join(Subscriber box) {
         boxes.add(box);
+    }
+
+    <span class="tok-k">void</span> leave(Subscriber box) {
+        boxes.remove(box);
     }
 
     <span class="tok-k">void</span> drop() {

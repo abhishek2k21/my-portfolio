@@ -39,6 +39,10 @@ The Garbage Collector starts from **GC roots**—active stack variables, static 
 
 That split also explains the two famous errors: infinite recursion keeps pushing stack frames until the thread's stack overflows (`StackOverflowError`), whereas holding onto too many reachable objects (like an unbounded cache) fills the heap until GC cannot free enough room (`OutOfMemoryError`).
 
+### Heap generations, Metaspace, and sizing flags
+
+Inside the heap, modern generational GCs split objects by age: newly allocated objects start in the **Young Generation** (**Eden** + **Survivor** spaces `S0`/`S1`), where minor GCs are fast and frequent; objects that survive several collections get promoted to the **Old (Tenured) Generation**. Class metadata itself lives outside the heap in native memory called **Metaspace** (replacing Java 7's `PermGen`). On startup, you tune these regions with `-Xms` (initial heap), `-Xmx` (max heap, e.g. `-Xmx512m`), and `-Xss` (per-thread stack size).
+
 :::diagram
 title: Stack frame pointing to Heap object
 caption: Local primitives and the reference variable live in the thread's stack frame; the Box object itself lives on the shared heap until GC collects it.

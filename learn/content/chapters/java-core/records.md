@@ -95,6 +95,35 @@ false
 86
 ```
 
+Ek zaroori baat: **records sirf shallowly immutable hote hain**. Agar component mein mutable `List` ho, to bahar se `.add(...)` karke list badli ja sakti hai jab tak compact constructor `List.copyOf(items)` se **defensive copy** na banaye:
+
+```java ShallowRecord.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class ShallowRecord {
+    public static void main(String[] args) {
+        // compact constructor copies the list so caller mutations cannot leak in
+        List<String> source = new ArrayList<>(List.of("Java"));
+        Bag bag = new Bag(source);
+        source.add("SQL");
+        System.out.println(bag.items());
+    }
+}
+
+record Bag(List<String> items) {
+    Bag {
+        items = List.copyOf(items);
+    }
+}
+```
+
+**Expected output**
+
+```output
+[Java]
+```
+
 ### Khud try karo
 
 Do alag `new Card("Meera", 86)` instances ke liye `equals` kya return karega, aur `toString` kya banayega?

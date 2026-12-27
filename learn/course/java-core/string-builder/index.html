@@ -204,6 +204,19 @@ llor reenap</code></pre></figure>
 20
 gate A</code></pre></figure>
 <p>Numbers trace karo: <code>&quot;samosa&quot;</code> <code>16</code> mein se <code>6</code> slots leta hai, isliye <code>capacity()</code> <code>16</code> hi rehti hai. Phir <code>&quot;0123456789!&quot;</code> (11 characters) jodne par <code>length()</code> <code>17</code> ho jaati hai, jo <code>16</code> ko cross karke buffer ko <code>(16 * 2) + 2 = 34</code> par resize kar deti hai.</p>
+<p>Ek classic trap yaad rakho: <strong><code>StringBuilder</code> ne <code>Object.equals()</code> override nahi kiya hai</strong>, isliye <code>a.equals(b)</code> text nahi balki reference identity (<code>==</code>) check karta hai. Content compare karne ke liye <code>a.toString().equals(b.toString())</code> likho:</p>
+<figure class="code"><figcaption><span>BuilderEquals.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BuilderEquals {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// StringBuilder inherits Object.equals() -&gt; checks identity, not text</span>
+        StringBuilder a = <span class="tok-k">new</span> StringBuilder(<span class="tok-s">&quot;java&quot;</span>);
+        StringBuilder b = <span class="tok-k">new</span> StringBuilder(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(a.equals(b));
+        System.out.println(a.toString().equals(b.toString()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true</code></pre></figure>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p>Ek <code>StringBuilder</code> mein <code>&quot;idli&quot;</code> hai. Aap <code>append(&quot; vada&quot;)</code> call karke <code>toString()</code> do baar print karte ho. Kya print hoga?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Dono lines <code>idli vada</code> print karengi. <code>toString()</code> current <code>length()</code> characters ko ek naye <code>String</code> mein copy karta hai aur <code>StringBuilder</code> ko clear ya change nahi karta.</p></div></details>
@@ -326,6 +339,19 @@ llor reenap</code></pre></figure>
 20
 gate A</code></pre></figure>
 <p>Trace the numbers: <code>&quot;samosa&quot;</code> uses <code>6</code> of the <code>16</code> slots, so <code>capacity()</code> stays <code>16</code>. Appending <code>&quot;0123456789!&quot;</code> (11 characters) brings <code>length()</code> to <code>17</code>, which overflows <code>16</code> and triggers a resize to <code>(16 * 2) + 2 = 34</code>.</p>
+<p>Watch out for one classic trap: <strong><code>StringBuilder</code> does NOT override <code>Object.equals()</code></strong>, so <code>a.equals(b)</code> compares object references (<code>==</code>), not characters. Compare via <code>a.toString().equals(b.toString())</code> instead:</p>
+<figure class="code"><figcaption><span>BuilderEquals.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BuilderEquals {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// StringBuilder inherits Object.equals() -&gt; checks identity, not text</span>
+        StringBuilder a = <span class="tok-k">new</span> StringBuilder(<span class="tok-s">&quot;java&quot;</span>);
+        StringBuilder b = <span class="tok-k">new</span> StringBuilder(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(a.equals(b));
+        System.out.println(a.toString().equals(b.toString()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true</code></pre></figure>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p>A <code>StringBuilder</code> holds <code>&quot;idli&quot;</code>. You call <code>append(&quot; vada&quot;)</code> and then print <code>toString()</code> twice. What prints?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Both lines print <code>idli vada</code>. Calling <code>toString()</code> reads the current <code>length()</code> characters into a new <code>String</code> without clearing or modifying the <code>StringBuilder</code>.</p></div></details>

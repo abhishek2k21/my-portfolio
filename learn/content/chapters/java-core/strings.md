@@ -208,7 +208,7 @@ Immutability ki wajah se String pool mein safe sharing ho paati hai, `String` ap
 :::qa
 Strings par == aur equals() mein kya farak hai?
 ---
-`==` memory mein object references (addresses) compare karta hai, jo sirf pooled literals ya `.intern()` par match hota hai. `equals()` objects ke andar ke actual characters compare karta hai, isliye text comparison ke liye hamesha `equals()` use karna chahiye.
+`==` memory mein object references (addresses) compare karta hai—yeh kisi bhi do variables par `true` dega jo same object ko point karein (jaise `String b = a;`, pooled literals, ya `.intern()`). `equals()` objects ke andar ke actual characters compare karta hai, isliye text comparison ke liye hamesha `equals()` use karna chahiye.
 :::
 
 :::qa

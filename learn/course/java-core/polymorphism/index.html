@@ -220,6 +220,25 @@ staff</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student
 desk 2</code></pre></figure>
 <ul><li><code>StaffPass</code> ne bina parameter wala <code>gate()</code> override hi nahi kiya, isliye <code>card.gate()</code> <code>Pass.gate()</code> par chala jaata hai. <code>card.gate(2)</code> to compile bhi nahi hoga kyunki <code>Pass</code> ke paas <code>gate(int)</code> hai hi nahi.</li></ul>
+<p>Interviews mein dono naam saaf bolo: method <strong>overloading</strong> <strong>compile-time polymorphism</strong> hai, aur method <strong>overriding</strong> <strong>runtime polymorphism</strong> (dynamic dispatch) hai. <strong>Casting</strong> bhi dhyan rakho: child ko parent mein rakhna (<strong>upcasting</strong>) hamesha safe hai, par galat child type mein <strong>downcast</strong> karne par runtime mein <code>ClassCastException</code> aata hai:</p>
+<figure class="code"><figcaption><span>CastTrap.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CastTrap {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// upcasting is implicit and safe; wrong downcast fails at runtime</span>
+        Shape s = <span class="tok-k">new</span> Circle();
+        <span class="tok-k">try</span> {
+            Square sq = (Square) s;
+            System.out.println(sq);
+        } <span class="tok-k">catch</span> (ClassCastException e) {
+            System.out.println(<span class="tok-s">&quot;Bad downcast caught&quot;</span>);
+        }
+    }
+}
+
+<span class="tok-k">class</span> Shape {}
+<span class="tok-k">class</span> Circle <span class="tok-k">extends</span> Shape {}
+<span class="tok-k">class</span> Square <span class="tok-k">extends</span> Shape {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Bad downcast caught</code></pre></figure>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p>Maan lo <code>Pass card = new StaffPass();</code> hai, jahan <code>StaffPass</code> <code>gate()</code> ko override karke <code>&quot;staff&quot;</code> return karta hai aur <code>String kind = &quot;staff&quot;</code> declare karta hai (jabki <code>Pass</code> mein <code>String kind = &quot;student&quot;</code> hai). <code>card.gate()</code> aur <code>card.kind</code> kya print karenge?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>card.gate()</code> <code>staff</code> print karega (methods runtime object ko follow karte hain), aur <code>card.kind</code> <code>student</code> print karega (fields compile-time variable type <code>Pass</code> ko follow karte hain).</p></div></details>
@@ -360,6 +379,25 @@ staff</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student
 desk 2</code></pre></figure>
 <ul><li><code>StaffPass</code> never overrode the zero-argument <code>gate()</code>, so <code>card.gate()</code> falls back to <code>Pass.gate()</code>. Calling <code>card.gate(2)</code> wouldn't even compile because <code>Pass</code> has no <code>gate(int)</code> method.</li></ul>
+<p>In interviews, name both kinds explicitly: method <strong>overloading</strong> is <strong>compile-time polymorphism</strong>, whereas method <strong>overriding</strong> (dispatched on the runtime object) is <strong>runtime polymorphism</strong>. Also watch <strong>downcasting</strong>: assigning a child object to a parent variable (<strong>upcasting</strong>) is always safe, while casting a parent variable back to the wrong subtype throws <code>ClassCastException</code> at runtime:</p>
+<figure class="code"><figcaption><span>CastTrap.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CastTrap {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// upcasting is implicit and safe; wrong downcast fails at runtime</span>
+        Shape s = <span class="tok-k">new</span> Circle();
+        <span class="tok-k">try</span> {
+            Square sq = (Square) s;
+            System.out.println(sq);
+        } <span class="tok-k">catch</span> (ClassCastException e) {
+            System.out.println(<span class="tok-s">&quot;Bad downcast caught&quot;</span>);
+        }
+    }
+}
+
+<span class="tok-k">class</span> Shape {}
+<span class="tok-k">class</span> Circle <span class="tok-k">extends</span> Shape {}
+<span class="tok-k">class</span> Square <span class="tok-k">extends</span> Shape {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Bad downcast caught</code></pre></figure>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p>Given <code>Pass card = new StaffPass();</code>, where <code>StaffPass</code> overrides <code>gate()</code> to return <code>&quot;staff&quot;</code> and declares <code>String kind = &quot;staff&quot;</code> (while <code>Pass</code> has <code>String kind = &quot;student&quot;</code>), what do <code>card.gate()</code> and <code>card.kind</code> print?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>card.gate()</code> prints <code>staff</code> (methods follow the runtime object), and <code>card.kind</code> prints <code>student</code> (fields follow the compile-time variable type <code>Pass</code>).</p></div></details>

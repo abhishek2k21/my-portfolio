@@ -25,7 +25,7 @@ At the boundary, callers invoke meaningful domain actions like `withdraw(200)`, 
 
 Think about how you design a class's public API. A poorly abstracted `Atm` exposes `getNotes()` and `setNotes()`, forcing `main` to do `int needed = rupees / 100;` and `atm.setNotes(atm.getNotes() - needed)`. Now the note denomination is leaked everywhere.
 
-Instead, keep `notes` `private` and expose `withdraw(int rupees)`. The caller simply states the intent ("give me 200 rupees"), and `Atm` validates the request (rejecting `rupees <= 0` with `IllegalArgumentException` so `withdraw(-100)` can never add notes, and refusing requests that exceed available stock) before handling the division and deduction internally. Tomorrow you can swap in 50-rupee notes or a multi-denomination algorithm inside `withdraw`, and not a single line of caller code needs to change.
+Instead, keep `notes` `private` and expose `withdraw(int rupees)`. The caller simply states the intent ("give me 200 rupees"), and `Atm` validates the request (rejecting `rupees <= 0` or non-multiples of `100` with `IllegalArgumentException` so `withdraw(-100)`, `withdraw(50)`, and `withdraw(150)` can never corrupt stock, and refusing requests that exceed available notes) before handling the division and deduction internally. Tomorrow you can swap in 50-rupee notes or a multi-denomination algorithm inside `withdraw`, and not a single line of caller code needs to change.
 
 ### Abstraction vs encapsulation
 
@@ -69,8 +69,8 @@ class Atm {
     }
 
     String withdraw(int rupees) {
-        if (rupees <= 0) {
-            throw new IllegalArgumentException("Amount must be positive");
+        if (rupees <= 0 || rupees % 100 != 0) {
+            throw new IllegalArgumentException("Amount must be a positive multiple of 100");
         }
         int needed = rupees / 100;
         if (needed > notes) {
@@ -91,17 +91,19 @@ no
 
 - `withdraw(200)` calculates `needed = 2`, checks `2 <= 5`, and leaves `3` notes in `notes`. When `withdraw(900)` asks for `9` notes, `9 > 3` triggers `"no"`—all without `main` ever touching `notes`.
 
-Next, verify that `withdraw(-100)` is rejected immediately with `IllegalArgumentException` instead of subtracting `-1` and adding notes to the machine.
+Next, verify that `withdraw(-100)` and `withdraw(150)` are rejected immediately with `IllegalArgumentException` instead of adding notes or dispensing cash without deducting the remainder.
 
 ```java InvalidWithdraw.java run
 public class InvalidWithdraw {
     public static void main(String[] args) {
-        // negative withdrawals are rejected so notes can never increase
+        // reject negative amounts and non-multiples of 100
         Atm atm = new Atm(5);
-        try {
-            atm.withdraw(-100);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Rejected: " + e.getMessage());
+        for (int bad : new int[] { -100, 150 }) {
+            try {
+                atm.withdraw(bad);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Rejected: " + e.getMessage());
+            }
         }
         System.out.println(atm.withdraw(900));
     }
@@ -118,8 +120,8 @@ class Atm {
     }
 
     String withdraw(int rupees) {
-        if (rupees <= 0) {
-            throw new IllegalArgumentException("Amount must be positive");
+        if (rupees <= 0 || rupees % 100 != 0) {
+            throw new IllegalArgumentException("Amount must be a positive multiple of 100");
         }
         int needed = rupees / 100;
         if (needed > notes) {
@@ -134,11 +136,12 @@ class Atm {
 **Expected output**
 
 ```output
-Rejected: Amount must be positive
+Rejected: Amount must be a positive multiple of 100
+Rejected: Amount must be a positive multiple of 100
 no
 ```
 
-- Guarding `rupees <= 0` stops `withdraw(-100)` at the door, and `withdraw(900)` still returns `"no"` because only `5` notes exist.
+- Guarding `rupees <= 0 || rupees % 100 != 0` stops both `withdraw(-100)` and `withdraw(150)` at the door, and `withdraw(900)` still returns `"no"` because only `5` notes exist.
 
 Next, `use(Machine)` depends only on `Machine.press()`, so any subtype plugs right in.
 

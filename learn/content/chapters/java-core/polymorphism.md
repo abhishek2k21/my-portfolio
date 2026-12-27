@@ -171,6 +171,33 @@ desk 2
 
 - `StaffPass` ne bina parameter wala `gate()` override hi nahi kiya, isliye `card.gate()` `Pass.gate()` par chala jaata hai. `card.gate(2)` to compile bhi nahi hoga kyunki `Pass` ke paas `gate(int)` hai hi nahi.
 
+Interviews mein dono naam saaf bolo: method **overloading** **compile-time polymorphism** hai, aur method **overriding** **runtime polymorphism** (dynamic dispatch) hai. **Casting** bhi dhyan rakho: child ko parent mein rakhna (**upcasting**) hamesha safe hai, par galat child type mein **downcast** karne par runtime mein `ClassCastException` aata hai:
+
+```java CastTrap.java run
+public class CastTrap {
+    public static void main(String[] args) {
+        // upcasting is implicit and safe; wrong downcast fails at runtime
+        Shape s = new Circle();
+        try {
+            Square sq = (Square) s;
+            System.out.println(sq);
+        } catch (ClassCastException e) {
+            System.out.println("Bad downcast caught");
+        }
+    }
+}
+
+class Shape {}
+class Circle extends Shape {}
+class Square extends Shape {}
+```
+
+**Expected output**
+
+```output
+Bad downcast caught
+```
+
 ### Khud try karo
 
 Maan lo `Pass card = new StaffPass();` hai, jahan `StaffPass` `gate()` ko override karke `"staff"` return karta hai aur `String kind = "staff"` declare karta hai (jabki `Pass` mein `String kind = "student"` hai). `card.gate()` aur `card.kind` kya print karenge?

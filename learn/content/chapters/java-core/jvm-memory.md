@@ -39,6 +39,10 @@ Garbage Collector **GC roots**—jaise active stack variables, static fields, au
 
 Yahi split dono famous errors ko samjhata hai: infinite recursion stack frames bharti jaati hai jab tak thread ka stack bhar na jaaye (`StackOverflowError`), jabki bahut saare reachable objects (jaise bina limit ka cache) heap bhar dete hain aur GC jagah khaali nahi kar paata (`OutOfMemoryError`).
 
+### Heap generations, Metaspace, aur sizing flags
+
+Generational GCs heap ko age ke hisaab se baantti hain: naye objects **Young Generation** (**Eden** + **Survivor** `S0`/`S1`) mein bante hain jahan minor GC fast aur frequent hoti hai; kai collections bach jaane wale objects **Old (Tenured) Generation** mein promote ho jaate hain. Class metadata heap ke bahar native memory **Metaspace** mein rehta hai (jisne Java 7 ke `PermGen` ko replace kiya). Startup par size tune karne ke liye `-Xms` (initial heap), `-Xmx` (max heap, jaise `-Xmx512m`), aur `-Xss` (per-thread stack size) flags lagte hain.
+
 :::diagram
 title: Stack frame se Heap object tak
 caption: Local primitives aur reference variable thread ke stack frame mein rehte hain; asli Box object shared heap par rehta hai jab tak GC use collect na kare.

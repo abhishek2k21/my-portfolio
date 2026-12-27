@@ -241,7 +241,7 @@ Jab `SameOrder` mein dono threads pehle `first` aur phir `second` lock karti hai
 
 ## Summary
 
-- `ExecutorService` bounded worker threads reuse karta hai; `submit(Callable)` `Future` deta hai aur `shutdown()` JVM ko exit karne deta hai.
+- `ExecutorService` worker threads reuse karta hai (`newFixedThreadPool`/`newSingleThreadExecutor` ki queue aur `newCachedThreadPool` ke threads unbounded hote hain—strict bounds ke liye `ThreadPoolExecutor` configure karo); `submit(Callable)` `Future` deta hai aur `shutdown()` JVM ko exit karne deta hai.
 - Fixed lock ordering (`first` phir `second`) circular-wait deadlocks ko rokti hai.
 - `AtomicInteger.incrementAndGet()` CAS retry loop aur `volatile` *happens-before* visibility se bina lock ke counter badhata hai.
 - `ConcurrentHashMap` poore map ko lock kiye bina concurrent `put()` calls safely handle karta hai.

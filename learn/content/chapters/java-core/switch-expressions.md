@@ -15,7 +15,7 @@ Purane colon `switch` mein agar ek bhi `break` bhool gaye, to koi compile error 
 
 **Switch expression** selector ko check karke `case X -> ...` arms ke zariye ek single value return karta hai.
 
-Purane colon `switch` statement ke ulta, har `->` arm sirf apna right-hand side chalata hai aur turant bahar aa jaata hai—**koi fall-through nahi** hota aur `break` likhne ki zaroorat nahi padti. Agar kisi branch mein `{ ... }` ke andar ek se zyada statements likhni hon, to value wapas dene ke liye `yield` lagate hain (`return` kabhi nahi). Kyunki switch expression ko har haal mein ek value deni hoti hai, compiler **exhaustiveness** check karta hai: ya to `default` do (`int`/`String` ke liye), ya `enum` ke saare constants list karo.
+Purane colon `switch` statement ke ulta, har `->` arm sirf apna right-hand side chalata hai aur turant bahar aa jaata hai—**koi fall-through nahi** hota aur `break` likhne ki zaroorat nahi padti. Agar kisi branch mein `{ ... }` ke andar ek se zyada statements likhni hon, to switch expression ki value dene ke liye `yield` lagate hain (jabki poore method se early exit karna ho to `return` bhi legal hai). Kyunki switch expression ko har haal mein ek value deni hoti hai, compiler **exhaustiveness** check karta hai: ya to `default` do (`int`/`String` ke liye), ya `enum` ke saare constants list karo.
 
 ## How it works
 
@@ -40,7 +40,7 @@ Ab ek zaroori sawaal: Java ne `return` reuse karne ke bajaye `yield` kyun banaya
 | Kya hai | Single-arm value expression | Fall-through wala statement | Multi-line expression arm |
 | Syntax | `case 8 -> "B"` | `case 8: ... break;` | `default -> { yield "C"; }` |
 | Fall-through | Kabhi nahi | Haan, agar `break` missing ho | Kabhi nahi |
-| Common pitfall | `int` par `default` chhodna | `break` bhoolna | `yield` ke bajaye `return` likhna |
+| Common pitfall | `int` par `default` chhodna | `break` bhoolna | `yield` ki jagah galti se `return` likhna |
 
 `enum` ke saath ek zabardast trick hai: jab aap `enum` ke saare constants list kar rahe ho, to jaan-boojhkar **`default` mat likho**. Kyun? Kyunki agar cheh mahine baad koi teammate `enum Day` mein `WED` jodta hai, to `javac` har us `switch (day)` par compile error dega jahan `WED` handle nahi hua—bug production mein jaane se pehle hi pakda jayega.
 

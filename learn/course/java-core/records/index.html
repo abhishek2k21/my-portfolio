@@ -161,6 +161,27 @@ true</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
 86</code></pre></figure>
+<p>Ek zaroori baat: <strong>records sirf shallowly immutable hote hain</strong>. Agar component mein mutable <code>List</code> ho, to bahar se <code>.add(...)</code> karke list badli ja sakti hai jab tak compact constructor <code>List.copyOf(items)</code> se <strong>defensive copy</strong> na banaye:</p>
+<figure class="code"><figcaption><span>ShallowRecord.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ShallowRecord {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// compact constructor copies the list so caller mutations cannot leak in</span>
+        List&lt;String&gt; source = <span class="tok-k">new</span> ArrayList&lt;&gt;(List.of(<span class="tok-s">&quot;Java&quot;</span>));
+        Bag bag = <span class="tok-k">new</span> Bag(source);
+        source.add(<span class="tok-s">&quot;SQL&quot;</span>);
+        System.out.println(bag.items());
+    }
+}
+
+<span class="tok-k">record</span> Bag(List&lt;String&gt; items) {
+    Bag {
+        items = List.copyOf(items);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[Java]</code></pre></figure>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p>Do alag <code>new Card(&quot;Meera&quot;, 86)</code> instances ke liye <code>equals</code> kya return karega, aur <code>toString</code> kya banayega?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>equals</code> <code>true</code> return karega aur <code>toString</code> <code>Card[name=Meera, marks=86]</code> banayega.</p></div></details>
@@ -188,7 +209,7 @@ true</code></pre></figure>
       <p class="kicker"><a href="../">Java Core</a> · Chapter 52 of 68</p>
       <p class="lede">A Java record is an immutable data carrier that generates its constructor, accessors, equals, hashCode, and toString from a single header.</p>
       <ul class="meta">
-        <li>4 min read</li>
+        <li>5 min read</li>
         <li><a class="tag" href="../../../search/?tag=record">record</a> <a class="tag" href="../../../search/?tag=equals">equals</a> <a class="tag" href="../../../search/?tag=tostring">tostring</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-what-the-compiler-generates-from-one-header">What the compiler generates from one header</a></li><li><a href="#en-record-vs-regular-class-vs-javabean">Record vs. regular class vs. JavaBean</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
@@ -242,6 +263,27 @@ true</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
 86</code></pre></figure>
+<p>Remember: <strong>records are only shallowly immutable</strong>. If a component holds a mutable <code>List</code>, external code can still mutate the list unless your compact constructor makes a <strong>defensive copy</strong> with <code>List.copyOf(items)</code>:</p>
+<figure class="code"><figcaption><span>ShallowRecord.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ShallowRecord {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// compact constructor copies the list so caller mutations cannot leak in</span>
+        List&lt;String&gt; source = <span class="tok-k">new</span> ArrayList&lt;&gt;(List.of(<span class="tok-s">&quot;Java&quot;</span>));
+        Bag bag = <span class="tok-k">new</span> Bag(source);
+        source.add(<span class="tok-s">&quot;SQL&quot;</span>);
+        System.out.println(bag.items());
+    }
+}
+
+<span class="tok-k">record</span> Bag(List&lt;String&gt; items) {
+    Bag {
+        items = List.copyOf(items);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[Java]</code></pre></figure>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p>Given two separate <code>new Card(&quot;Meera&quot;, 86)</code> instances, what does <code>equals</code> return, and what does <code>toString</code> produce?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>equals</code> returns <code>true</code> and <code>toString</code> produces <code>Card[name=Meera, marks=86]</code>.</p></div></details>

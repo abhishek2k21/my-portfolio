@@ -15,7 +15,7 @@ In a classic colon `switch`, forgetting a single `break` doesn't cause a compile
 
 A **switch expression** evaluates a selector and returns a single value using `case X -> ...` arms.
 
-Unlike the old colon `switch` statement, each `->` arm executes only its own right-hand side and exits immediately—there is **no fall-through** and no `break` needed. If a branch needs multiple statements inside `{ ... }`, you hand back the branch's result with `yield` (never `return`). Because a switch expression must produce a value in every scenario, the compiler enforces **exhaustiveness**: every possible input must be handled, either with `default` (for `int` or `String`) or by listing every constant of an `enum`.
+Unlike the old colon `switch` statement, each `->` arm executes only its own right-hand side and exits immediately—there is **no fall-through** and no `break` needed. If a branch needs multiple statements inside `{ ... }`, you hand back the branch's result with `yield` (whereas `return` inside a switch expression block is legal when you want to exit the enclosing method early). Because a switch expression must produce a value in every scenario, the compiler enforces **exhaustiveness**: every possible input must be handled, either with `default` (for `int` or `String`) or by listing every constant of an `enum`.
 
 ## How it works
 
@@ -40,7 +40,7 @@ Wait—why does Java have `yield` instead of reusing `return`? Because `return` 
 | What it is | Single-arm value expression | Statement with fall-through | Multi-line expression arm |
 | Syntax | `case 8 -> "B"` | `case 8: ... break;` | `default -> { yield "C"; }` |
 | Fall-through | Never | Yes, if `break` is missing | Never |
-| Common pitfall | Missing `default` on `int` | Forgetting `break` | Using `return` instead of `yield` |
+| Common pitfall | Missing `default` on `int` | Forgetting `break` | Using `return` when you meant `yield` |
 
 Here's a huge win with `enum`s: when you list every constant in an `enum` switch, deliberately **leave out `default`**. Why? Because if a teammate adds a new constant like `WED` to `enum Day` six months from now, `javac` will immediately fail the build at every `switch (day)` until you explicitly decide what `WED` should return.
 

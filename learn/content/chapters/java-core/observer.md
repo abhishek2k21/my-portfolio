@@ -18,7 +18,7 @@ Ab soch ko ulta karo: `Desk` ko yeh jaanne ki zaroorat hi kyun hai ki *kaun-kaun
 
 **Observer** pattern ek event source (subject, yahan `Desk`) ko subscribers (`Subscriber`) ki list rakhne aur event hone par sabko notify karne deta hai.
 
-Har subscriber `desk.join(subscriber)` call karke register hota hai. Jab `desk.drop()` chalta hai, to woh us list par loop chala kar har registered subscriber par `onDrop()` call karta hai. Kyunki `Desk` sirf `Subscriber` interface jaanta hai, use `MailBox` ya `SmsBox` jaisi concrete classes ka bilkul pata nahi hota.
+Bahar ka wiring code (yahan `main`) `desk.join(subscriber)` call karke subscribers register karta hai—aur `desk.leave(subscriber)` se unsubscribe bhi kar sakta hai taaki purane listeners memory leak na karein. Jab `desk.drop()` chalta hai, to woh us list par loop chala kar har registered subscriber par `onDrop()` call karta hai. Kyunki `Desk` sirf `Subscriber` interface jaanta hai, use `MailBox` ya `SmsBox` jaisi concrete classes ka bilkul pata nahi hota.
 
 ## How it works
 
@@ -89,6 +89,10 @@ class Desk {
         boxes.add(box);
     }
 
+    void leave(Subscriber box) {
+        boxes.remove(box);
+    }
+
     void drop() {
         for (Subscriber box : boxes) {
             box.onDrop();
@@ -143,6 +147,10 @@ class Desk {
 
     void join(Subscriber box) {
         boxes.add(box);
+    }
+
+    void leave(Subscriber box) {
+        boxes.remove(box);
     }
 
     void drop() {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Nested classes — Java Core" data-title-en="Nested Classes — Java Core" data-desc-hi="Class ke andar class inner class (outer instance se judi), static nested class (standalone), ya anonymous class (inline one-off) ho sakti hai." data-desc-en="A class inside another class can be an inner class (tied to an outer instance), a static nested class (standalone), or an anonymous class (inline one-off)." data-chapter="true">
+<html lang="hi" data-title-hi="Nested classes — Java Core" data-title-en="Nested Classes — Java Core" data-desc-hi="Class ke andar class static nested class, non-static inner class, method ke andar local class, ya anonymous class ho sakti hai." data-desc-en="A class inside another class can be a static nested class, a non-static inner class, a local class inside a method/block, or an anonymous class." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,16 +24,16 @@
     })();
   </script>
   <title>Nested classes — Java Core</title>
-  <meta name="description" content="Class ke andar class inner class (outer instance se judi), static nested class (standalone), ya anonymous class (inline one-off) ho sakti hai.">
+  <meta name="description" content="Class ke andar class static nested class, non-static inner class, method ke andar local class, ya anonymous class ho sakti hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/nested-classes/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Nested classes — Java Core">
-  <meta property="og:description" content="Class ke andar class inner class (outer instance se judi), static nested class (standalone), ya anonymous class (inline one-off) ho sakti hai.">
+  <meta property="og:description" content="Class ke andar class static nested class, non-static inner class, method ke andar local class, ya anonymous class ho sakti hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/nested-classes/">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Nested classes — Java Core">
-  <meta name="twitter:description" content="Class ke andar class inner class (outer instance se judi), static nested class (standalone), ya anonymous class (inline one-off) ho sakti hai.">
+  <meta name="twitter:description" content="Class ke andar class static nested class, non-static inner class, method ke andar local class, ya anonymous class ho sakti hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -105,18 +105,18 @@
       <h1><span class="lang-hi">Nested classes</span><span class="lang-en">Nested Classes</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 39 of 68</p>
-      <p class="lede">Class ke andar class inner class (outer instance se judi), static nested class (standalone), ya anonymous class (inline one-off) ho sakti hai.</p>
+      <p class="lede">Class ke andar class static nested class, non-static inner class, method ke andar local class, ya anonymous class ho sakti hai.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=nested">nested</a> <a class="tag" href="../../../search/?tag=inner">inner</a> <a class="tag" href="../../../search/?tag=anonymous">anonymous</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-inner-class-private-fields-kaise-padhti-hai-aur-memory-leak-kyun-kar-sakti-hai">Inner class <code>private</code> fields kaise padhti hai (aur memory leak kyun kar sakti hai)</a></li><li><a href="#hi-static-nested-classes-safer-default-kyun-hain"><code>static</code> nested classes safer default kyun hain</a></li><li><a href="#hi-anonymous-classes-aur-effectively-final-rule">Anonymous classes aur effectively final rule</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-inner-class-private-fields-kaise-padhti-hai-aur-memory-leak-kyun-kar-sakti-hai">Inner class <code>private</code> fields kaise padhti hai (aur memory leak kyun kar sakti hai)</a></li><li><a href="#hi-static-nested-classes-safer-default-kyun-hain"><code>static</code> nested classes safer default kyun hain</a></li><li><a href="#hi-anonymous-classes-local-classes-aur-effectively-final-rule">Anonymous classes, local classes, aur effectively final rule</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Maan lo aapke paas ek <code>Desk</code> class hai aur do chhote helpers hain: ek <code>Counter</code> jise <code>Desk</code> ka <code>private int cups</code> padhna hai, aur ek <code>Slip</code> jo bina <code>Desk</code> object ke sirf <code>Desk</code> ke naam ke neeche rehna chahta hai. In chhoti classes ko package mein alag-alag files mein failane se codebase clutter hota hai, aur <code>Counter</code> ko bahar rakhne par woh <code>Desk</code> ke <code>private</code> fields nahi padh payega.</p>
 <p>Nesting tightly coupled helpers ko unki owning class ke andar rakhti hai—bas sahi nested form chunna zaroori hai taaki outer objects galti se memory mein na atke rahein.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
 <p><strong>Nested class</strong> woh class hoti hai jo kisi doosri class ke andar declare ki jaati hai.</p>
-<p>Outer object se kitna tight rishta hai, iske hisab se Java teen forms deta hai: non-static <strong>inner class</strong> outer instance ka ek hidden reference rakhti hai aur uske <code>private</code> fields padh sakti hai; <strong><code>static</code> nested class</strong> mein koi outer reference nahi hota aur woh <code>new Outer.Nested(...)</code> se banti hai; aur <strong>anonymous class</strong> <code>new</code> expression par inline bani ek unnamed one-off implementation hoti hai.</p>
+<p>Outer scope se kitna tight rishta hai, iske hisab se Java <strong>char (4)</strong> forms deta hai: non-static <strong>inner class</strong> outer instance ka ek hidden reference rakhti hai aur uske <code>private</code> fields padh sakti hai; <strong><code>static</code> nested class</strong> mein koi outer reference nahi hota aur woh <code>new Outer.Nested(...)</code> se banti hai; <strong>local class</strong> kisi method ya block ke andar declare hui named class hoti hai; aur <strong>anonymous class</strong> <code>new</code> expression par inline bani ek unnamed one-off implementation hoti hai.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
 <h3 id="hi-inner-class-private-fields-kaise-padhti-hai-aur-memory-leak-kyun-kar-sakti-hai"><a href="#hi-inner-class-private-fields-kaise-padhti-hai-aur-memory-leak-kyun-kar-sakti-hai">Inner class <code>private</code> fields kaise padhti hai (aur memory leak kyun kar sakti hai)</a></h3>
 <p>Jab aap <code>Desk</code> ke andar non-static <code>class Counter</code> likhte ho, to <code>javac</code> chupchaap har <code>Counter</code> object ke andar outer <code>Desk</code> ka ek hidden reference daal deta hai. Kyunki dono classes ek hi <code>Desk</code> scope mein hain, <code>Counter</code> <code>Desk</code> ka <code>private int cups</code> seedhe padh sakta hai, aur ise banane ke liye ek <code>Desk</code> instance chahiye (<code>desk.counter()</code> ya <code>desk.new Counter()</code>).</p>
@@ -124,8 +124,23 @@
 <h3 id="hi-static-nested-classes-safer-default-kyun-hain"><a href="#hi-static-nested-classes-safer-default-kyun-hain"><code>static</code> nested classes safer default kyun hain</a></h3>
 <p><code>static</code> lagate hi (<code>static class Slip</code>) woh hidden link toot jaata hai. <code>Desk.Slip</code> bilkul ek normal top-level class ki tarah behave karti hai jo bas <code>Desk</code> ke naam ke neeche grouped hai: aap bina kisi <code>Desk</code> object ke <code>new Desk.Slip(&quot;Meera&quot;)</code> bana sakte ho, aur yeh <code>Desk</code> ke instance fields tab tak nahi padh sakti jab tak aap <code>Desk</code> pass na karo.</p>
 <p>Isliye builders (<code>Order.Builder</code>) aur helper data carriers lagbhag hamesha <code>static</code> nested classes hote hain—woh outer class ke andar saaf grouped rehte hain bina outer <code>this</code> ko memory mein roke.</p>
-<h3 id="hi-anonymous-classes-aur-effectively-final-rule"><a href="#hi-anonymous-classes-aur-effectively-final-rule">Anonymous classes aur effectively final rule</a></h3>
-<p>Kai baar aapko sirf ek jagah ek interface ka implementation chahiye hota hai, jaise <code>new Greeting() { public String hello(String name) { ... } }</code>. Compiler peeche ek synthetic class file (<code>AnonGreet$1.class</code>) banata hai aur inline ek object instantiate kar deta hai. Lambdas ki tarah (ye ch40 me detail me hai, abhi sirf naam yaad rakho) anonymous classes bhi surrounding method ke sirf wahi local variables padh sakti hain jo <strong>effectively final</strong> hon (kabhi reassign na huye hon).</p>
+<h3 id="hi-anonymous-classes-local-classes-aur-effectively-final-rule"><a href="#hi-anonymous-classes-local-classes-aur-effectively-final-rule">Anonymous classes, local classes, aur effectively final rule</a></h3>
+<p><strong>Local class</strong> kisi method ya block ke andar declare ki gayi named helper class hoti hai—jab woh logic sirf usi ek method mein chahiye ho. <strong>Anonymous class</strong> naam bhi hata kar seedha <code>new Greeting() { public String hello(String name) { ... } }</code> expression banati hai. Dono ke liye compiler synthetic class file (jaise <code>AnonGreet$1.class</code>) banata hai. Lambdas ki tarah (ye ch40 me detail me hai, abhi sirf naam yaad rakho) local aur anonymous classes surrounding method ke sirf wahi local variables padh sakti hain jo <strong>effectively final</strong> hon (kabhi reassign na huye hon).</p>
+<figure class="code"><figcaption><span>LocalClassDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LocalClassDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// local class captures effectively-final variable prefix</span>
+        String prefix = <span class="tok-s">&quot;ID-&quot;</span>;
+        <span class="tok-k">class</span> Formatter {
+            String format(<span class="tok-k">int</span> num) {
+                <span class="tok-k">return</span> prefix + num;
+            }
+        }
+        Formatter fmt = <span class="tok-k">new</span> Formatter();
+        System.out.println(fmt.format(<span class="tok-n">42</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ID-42</code></pre></figure>
 <table><thead><tr><th></th><th>Inner class</th><th><code>static</code> nested class</th><th>Anonymous class</th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek outer instance se judi</td><td>Outer class name ke neeche grouped</td><td>Bina naam ka inline one-off object</td></tr><tr><td>Syntax</td><td><code>class Counter</code></td><td><code>static class Slip</code></td><td><code>new Greeting() { ... }</code></td></tr><tr><td>Outer instance chahiye</td><td>Haan</td><td>Nahi (<code>new Desk.Slip(...)</code>)</td><td>Sirf agar non-static method mein ho</td></tr><tr><td>Outer <code>private</code> fields dikhte hain</td><td>Haan</td><td>Nahi (sirf <code>static</code> outer members)</td><td>Haan (non-static context mein)</td></tr><tr><td>Common pitfall</td><td>Outer <code>this</code> hold karke memory leak</td><td>Outer instance fields padhne ki ummeed</td><td>Named class ki jagah lambi body likhna</td></tr></tbody></table>
 <p>Jab tak helper ko sach mein outer instance na chahiye ho, <code>static</code> nested prefer karo, aur lambi anonymous class ke bajay named class (ya single-method interface par lambda) use karo.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
@@ -227,18 +242,18 @@
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 39 of 68</p>
-      <p class="lede">A class inside another class can be an inner class (tied to an outer instance), a static nested class (standalone), or an anonymous class (inline one-off).</p>
+      <p class="lede">A class inside another class can be a static nested class, a non-static inner class, a local class inside a method/block, or an anonymous class.</p>
       <ul class="meta">
         <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=nested">nested</a> <a class="tag" href="../../../search/?tag=inner">inner</a> <a class="tag" href="../../../search/?tag=anonymous">anonymous</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-how-an-inner-class-sees-private-fields-and-why-it-can-leak-memory">How an inner class sees <code>private</code> fields (and why it can leak memory)</a></li><li><a href="#en-why-static-nested-classes-are-the-safer-default">Why <code>static</code> nested classes are the safer default</a></li><li><a href="#en-anonymous-classes-and-the-effectively-final-rule">Anonymous classes and the effectively final rule</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-how-an-inner-class-sees-private-fields-and-why-it-can-leak-memory">How an inner class sees <code>private</code> fields (and why it can leak memory)</a></li><li><a href="#en-why-static-nested-classes-are-the-safer-default">Why <code>static</code> nested classes are the safer default</a></li><li><a href="#en-anonymous-classes-local-classes-and-the-effectively-final-rule">Anonymous classes, local classes, and the effectively final rule</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>Suppose you have a <code>Desk</code> class and two small helpers: a <code>Counter</code> that needs to read <code>Desk</code>'s <code>private int cups</code>, and a <code>Slip</code> that belongs under <code>Desk</code>'s namespace without needing a <code>Desk</code> object at all. Scattering tiny helper classes across the package clutters your codebase, and putting <code>Counter</code> outside <code>Desk</code> cuts off its access to <code>private</code> fields.</p>
 <p>Nesting puts tightly coupled helpers right inside the class that owns them—as long as you pick the right kind of nested class so you don't accidentally pin outer objects in memory.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
 <p>A <strong>nested class</strong> is any class declared inside another class.</p>
-<p>Java gives you three forms depending on how tightly the helper is tied to an outer object: a non-static <strong>inner class</strong> holds a hidden link to one outer instance and can read its <code>private</code> fields; a <strong><code>static</code> nested class</strong> has no outer link and is constructed as <code>new Outer.Nested(...)</code>; and an <strong>anonymous class</strong> is an unnamed one-off implementation created inline at a <code>new</code> expression.</p>
+<p>Java gives you <strong>four</strong> forms depending on how tightly the helper is tied to an outer scope: a non-static <strong>inner class</strong> holds a hidden link to one outer instance and can read its <code>private</code> fields; a <strong><code>static</code> nested class</strong> has no outer link and is constructed as <code>new Outer.Nested(...)</code>; a <strong>local class</strong> is a named class declared inside a method or block; and an <strong>anonymous class</strong> is an unnamed one-off implementation created inline at a <code>new</code> expression.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
 <h3 id="en-how-an-inner-class-sees-private-fields-and-why-it-can-leak-memory"><a href="#en-how-an-inner-class-sees-private-fields-and-why-it-can-leak-memory">How an inner class sees <code>private</code> fields (and why it can leak memory)</a></h3>
 <p>When you declare a non-static <code>class Counter</code> inside <code>Desk</code>, <code>javac</code> quietly injects a hidden reference to the enclosing <code>Desk</code> instance inside every <code>Counter</code> object. Because both classes live in the same <code>Desk</code> declaration scope, <code>Counter</code> can read <code>Desk</code>'s <code>private int cups</code> directly, and you must have a <code>Desk</code> instance to create one (<code>desk.counter()</code> or <code>desk.new Counter()</code>).</p>
@@ -246,8 +261,23 @@
 <h3 id="en-why-static-nested-classes-are-the-safer-default"><a href="#en-why-static-nested-classes-are-the-safer-default">Why <code>static</code> nested classes are the safer default</a></h3>
 <p>Adding <code>static</code> (<code>static class Slip</code>) breaks that hidden link. <code>Desk.Slip</code> behaves like a normal top-level class that just happens to live under <code>Desk</code>'s name: you create it with <code>new Desk.Slip(&quot;Meera&quot;)</code> with no <code>Desk</code> object at all, and it cannot read <code>Desk</code>'s instance fields unless you explicitly pass a <code>Desk</code> in.</p>
 <p>That is why builders (<code>Order.Builder</code>) and helper data carriers are almost always <code>static</code> nested classes—they group cleanly under the outer class without retaining an outer <code>this</code> reference.</p>
-<h3 id="en-anonymous-classes-and-the-effectively-final-rule"><a href="#en-anonymous-classes-and-the-effectively-final-rule">Anonymous classes and the effectively final rule</a></h3>
-<p>Sometimes you only need one implementation of an interface in a single spot, like <code>new Greeting() { public String hello(String name) { ... } }</code>. The compiler generates a synthetic class file (like <code>AnonGreet$1.class</code>) and creates one instance inline. Like lambdas (covered in detail in ch40—just recognize the name for now), anonymous classes can only read local variables from the enclosing method if those variables are <strong>effectively final</strong> (never reassigned).</p>
+<h3 id="en-anonymous-classes-local-classes-and-the-effectively-final-rule"><a href="#en-anonymous-classes-local-classes-and-the-effectively-final-rule">Anonymous classes, local classes, and the effectively final rule</a></h3>
+<p>A <strong>local class</strong> is a named class declared right inside a method or block—handy when a small helper is only needed inside one method. An <strong>anonymous class</strong> drops even the name for a single <code>new Greeting() { public String hello(String name) { ... } }</code> expression. The compiler generates synthetic class files (like <code>AnonGreet$1.class</code>) for both. Like lambdas (covered in detail in ch40—just recognize the name for now), local and anonymous classes can only read local variables from the enclosing method if those variables are <strong>effectively final</strong> (never reassigned).</p>
+<figure class="code"><figcaption><span>LocalClassDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LocalClassDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// local class captures effectively-final variable prefix</span>
+        String prefix = <span class="tok-s">&quot;ID-&quot;</span>;
+        <span class="tok-k">class</span> Formatter {
+            String format(<span class="tok-k">int</span> num) {
+                <span class="tok-k">return</span> prefix + num;
+            }
+        }
+        Formatter fmt = <span class="tok-k">new</span> Formatter();
+        System.out.println(fmt.format(<span class="tok-n">42</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ID-42</code></pre></figure>
 <table><thead><tr><th></th><th>Inner class</th><th><code>static</code> nested class</th><th>Anonymous class</th></tr></thead><tbody><tr><td>What it is</td><td>Tied to one outer instance</td><td>Grouped under outer class name</td><td>Unnamed inline one-off object</td></tr><tr><td>Syntax</td><td><code>class Counter</code></td><td><code>static class Slip</code></td><td><code>new Greeting() { ... }</code></td></tr><tr><td>Outer instance needed</td><td>Yes</td><td>No (<code>new Desk.Slip(...)</code>)</td><td>Only if inside a non-static method</td></tr><tr><td>Sees outer <code>private</code> fields</td><td>Yes</td><td>No (only <code>static</code> outer members)</td><td>Yes (in non-static context)</td></tr><tr><td>Common pitfall</td><td>Memory leak holding outer <code>this</code></td><td>Expecting it to read outer instance fields</td><td>Writing long bodies instead of a named class</td></tr></tbody></table>
 <p>Default to <code>static</code> nested unless the helper genuinely needs an outer instance, and reach for a named class (or a lambda for single-method interfaces) instead of a sprawling anonymous class.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>

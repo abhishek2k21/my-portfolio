@@ -18,7 +18,7 @@ Flip the relationship around: why should `Desk` know *who* is listening? `Desk` 
 
 The **Observer** pattern lets an event source (subject, here `Desk`) keep a list of subscribers (`Subscriber`) and notify all of them whenever an event fires.
 
-Each subscriber registers itself by calling `desk.join(subscriber)`. When `desk.drop()` runs, it loops over that list and calls `onDrop()` on every registered subscriber. Because `Desk` only knows the `Subscriber` interface, it stays completely unaware of concrete classes like `MailBox` or `SmsBox`.
+External wiring code (here `main`) registers subscribers by calling `desk.join(subscriber)`—and can detach them with `desk.leave(subscriber)` so short-lived listeners do not leak memory. When `desk.drop()` runs, it loops over that list and calls `onDrop()` on every registered subscriber. Because `Desk` only knows the `Subscriber` interface, it stays completely unaware of concrete classes like `MailBox` or `SmsBox`.
 
 ## How it works
 
@@ -89,6 +89,10 @@ class Desk {
         boxes.add(box);
     }
 
+    void leave(Subscriber box) {
+        boxes.remove(box);
+    }
+
     void drop() {
         for (Subscriber box : boxes) {
             box.onDrop();
@@ -143,6 +147,10 @@ class Desk {
 
     void join(Subscriber box) {
         boxes.add(box);
+    }
+
+    void leave(Subscriber box) {
+        boxes.remove(box);
     }
 
     void drop() {

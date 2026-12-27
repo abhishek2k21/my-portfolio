@@ -36,9 +36,48 @@ class BusTicket implements Payable, Named {
 
 Parent classes ki tarah `Payable card = new BusTicket();` mein bhi polymorphism chalta hai. Variable type `Payable` tay karta hai kya compile hoga, isliye `card` `fare()` aur `slip()` call kar sakta hai, par `label()` nahi—kyunki `label()` `Named` ka hai, `Payable` ka nahi.
 
-### `default` methods aur interface constants
+### `default`, `static`, `private` methods, aur diamond problem
 
-Shuruat mein interfaces mein sirf abstract method signatures hote the. Modern Java mein `default` methods aaye—jaise `default String slip() { return "fare " + fare(); }`—taaki interface reusable behavior de sake bina har purani class ko tode. Jab `BusTicket` par `slip()` chalta hai, to `fare()` dynamically `BusTicket.fare()` par dispatch hota hai.
+Shuruat mein interfaces mein sirf abstract method signatures hote the. Modern Java ne teen cheezein jodi hain:
+- **`default` methods** (Java 8) taaki interface purani classes ko tode bina reusable behavior de sake.
+- **`static` methods** (Java 8) helper utilities ke liye jo `InterfaceName.helper()` se call hoti hain.
+- **`private` methods** (Java 9) taaki ek hi interface ke kai `default` methods common helper logic share kar sakein.
+
+Agar ek class **do interfaces** implement kare jinmein same `default` method ho (**diamond problem**), to `javac` guess nahi karta—class ko method override karke `InterfaceName.super.method()` se explicitly batana padta hai:
+
+```java DiamondFix.java run
+public class DiamondFix {
+    public static void main(String[] args) {
+        // explicit override resolves conflicting default methods
+        Receipt r = new Receipt();
+        System.out.println(r.tag());
+        System.out.println(Printable.kind());
+    }
+}
+
+interface Printable {
+    default String tag() { return "print"; }
+    static String kind() { return "doc"; }
+}
+
+interface Exportable {
+    default String tag() { return "export"; }
+}
+
+class Receipt implements Printable, Exportable {
+    @Override
+    public String tag() {
+        return Printable.super.tag() + "+" + Exportable.super.tag();
+    }
+}
+```
+
+**Expected output**
+
+```output
+print+export
+doc
+```
 
 Interfaces mein constructors nahi hote aur woh per-object instance fields nahi rakh sakte. Agar aap `interface Fare` ke andar `int BUS = 25;` likhte ho, to Java use `public static final int BUS = 25;` maanta hai—ek shared constant jise `Fare.BUS` se padhte hain, aur `Fare.BUS = 30;` likhne par compile error aata hai.
 
