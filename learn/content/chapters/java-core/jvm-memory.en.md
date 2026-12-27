@@ -37,7 +37,7 @@ Here is what happens in memory. The JVM pushes a stack frame for `main`. Inside 
 
 The Garbage Collector starts from **GC roots**—active stack variables, static fields, and running threads—and follows every reference into the heap. Anything it can reach stays alive. The moment `box` goes out of scope (or `main` returns and its stack frame pops), `Box(3)` has no incoming arrow from any GC root, so GC is free to reclaim it. Notice why `System.gc()` is discouraged in production: it is merely a polite hint to the JVM, not a command, and can trigger heavy stop-the-world pauses.
 
-That split also explains the two famous errors: infinite recursion keeps pushing stack frames until the thread's stack overflows (`StackOverflowError`), whereas holding onto too many reachable objects (like an unbounded cache) fills the heap until GC cannot free enough room (`OutOfMemoryError`).
+That split also explains the two famous errors: infinite recursion keeps pushing stack frames until the thread's stack overflows (`StackOverflowError`), whereas holding onto too many reachable objects (like an unbounded cache) fills the heap until GC cannot free enough room (`OutOfMemoryError: Java heap space`—though `OutOfMemoryError` can also happen outside the heap, such as `OutOfMemoryError: Metaspace` if too many classes are loaded).
 
 ### Heap generations, Metaspace, and sizing flags
 
@@ -148,7 +148,7 @@ With `final int pass = 40`, what is printed, and what happens if the next line t
 2. Given `final int pass = 40`, a `try` block printing `try`, and a `finally` block printing `finally`, what prints?
 
 :::answer
-`40`, `try`, and `finally`. `final` locks `pass` to `40`, and `finally` runs unconditionally when leaving `try`.
+`40`, `try`, and `finally`. `final` locks `pass` to `40`, and `finally` runs when leaving `try` (unless `System.exit(...)` is called or the JVM crashes).
 :::
 
 ## Interview Q&A
@@ -174,7 +174,7 @@ A GC root is a starting point the collector treats as live—such as active stac
 :::qa
 How do StackOverflowError and OutOfMemoryError differ?
 ---
-`StackOverflowError` happens when a thread's call stack fills up (e.g., infinite recursion without a base case), whereas `OutOfMemoryError` happens when the heap is full of reachable objects that GC cannot reclaim.
+`StackOverflowError` happens when a thread's call stack fills up (e.g., infinite recursion without a base case), whereas `OutOfMemoryError` happens when a memory region runs out of space—most commonly the heap filling with reachable objects GC cannot reclaim, though native regions like **Metaspace** can also throw `OutOfMemoryError`.
 :::
 
 ### Say this in the interview:

@@ -2,7 +2,7 @@
 title: Generics
 slug: generics
 section: java-core
-description: Generics add compile-time type safety with type parameters like <T> and bounds like <T extends Comparable<T>>, while type erasure removes <T> at runtime.
+description: Generics add compile-time type safety with type parameters like <T> and bounds like <T extends Comparable<T>>, while compile-time type erasure removes <T> (leaving Signature metadata in bytecode).
 tags: [generics, erasure, bounds]
 template: concept
 ---
@@ -17,7 +17,7 @@ Generics flip that bug from runtime to compile time. When you write `Box<String>
 
 **Generics** let you parameterize classes, interfaces, and methods with type parameters inside angle brackets (`<T>`).
 
-Instead of duplicating `StringBox`, `IntegerBox`, and `OrderBox`, you write `Box<T>` once and supply the real type when you use it. The compiler verifies types at compile time, inserts casts for you on `get()`, and then removes `<T>` from the bytecode at runtime through **type erasure**. You can also constrain `T` with bounds like `<T extends Comparable<T>>` so generic methods can call `compareTo()`.
+Instead of duplicating `StringBox`, `IntegerBox`, and `OrderBox`, you write `Box<T>` once and supply the real type when you use it. The compiler verifies types at compile time, inserts casts for you on `get()`, and then removes `<T>` at compile time through **type erasure** (while keeping generic `Signature` metadata in class and method headers in bytecode). You can also constrain `T` with bounds like `<T extends Comparable<T>>` so generic methods can call `compareTo()`.
 
 ## How it works
 
@@ -25,7 +25,7 @@ Instead of duplicating `StringBox`, `IntegerBox`, and `OrderBox`, you write `Box
 
 Suppose you write `class Box<T>` with a field `private final T value;`. When a caller creates `Box<String> box = new Box<String>("Meera");`, the compiler binds `T` to `String` for that variable. Calling `box.get()` returns a `String` directly—no manual `(String)` cast needed.
 
-Now compare that with writing raw `Box` (or raw `ArrayList`) without `<>`. Java only allows raw types so legacy pre-Java 5 code still compiles, and doing so turns off compile-time type checking completely. Everything silently becomes `Object` again, bringing back the exact `ClassCastException` trap generics were built to eliminate.
+Now compare that with writing raw `Box` (or raw `ArrayList`) without `<>`. Java only allows raw types so legacy pre-Java 5 code still compiles, and doing so bypasses generic type-argument checking (emitting unchecked warnings, while regular Java types and casts are still checked). Everything silently becomes `Object` again, bringing back the exact `ClassCastException` trap generics were built to eliminate.
 
 ### Tracing type erasure step by step
 
@@ -65,7 +65,7 @@ When a method genuinely needs to accept flexible generic collections, use **wild
 
 | | Generic (`Box<String>`) | Raw (`Box`) |
 | --- | --- | --- |
-| Type check | Compile time | Disabled (`Object` everywhere) |
+| Type check | Compile time | Generic type-arg check bypassed (unchecked warnings; normal Java types still checked) |
 | Cast on `get()` | Inserted by compiler | Manual cast (risks `ClassCastException`) |
 | Runtime bytecode | Erased to `Box` | `Box` |
 | Common pitfall | Trying `new T()` or `instanceof Box<String>` | Mixing incompatible types silently |
@@ -190,7 +190,7 @@ It returns `10` (as an `Integer`, no cast needed) because `10.compareTo(10)` is 
 
 ## Common mistakes
 
-- Reaching for raw types (`Box`, `List`) turns off compile-time checks and lets `ClassCastException` hide until runtime.
+- Reaching for raw types (`Box`, `List`) bypasses generic type-argument checks (emitting unchecked warnings) and lets `ClassCastException` hide until runtime.
 - Writing `new T()` inside a generic class fails to compile because type erasure removes `T` before runtime.
 - Writing `instanceof Box<String>` fails to compile because `<String>` does not exist in bytecode at runtime.
 - Overloading `foo(Box<String>)` and `foo(Box<Integer>)` in the same class fails because both erase to `foo(Box)`.
@@ -200,7 +200,7 @@ It returns `10` (as an `Integer`, no cast needed) because `10.compareTo(10)` is 
 
 - Generics (`<T>`) catch type mismatches at compile time and let the compiler handle casts for you.
 - Never use raw types like `Box` or `ArrayList`—always pass a concrete type argument.
-- Type erasure strips `<T>` from compiled bytecode, which is why `new T()` and `instanceof Box<String>` are illegal.
+- Compile-time type erasure removes `<T>` (leaving only `Signature` metadata in class/method headers), so runtime instances do not know their `T` and `new T()` / `instanceof Box<String>` are illegal.
 - Bounded type parameters like `<T extends Comparable<T>>` guarantee `T` supports methods such as `compareTo`.
 - Generics are invariant (`List<String>` is not a `List<Object>`); use PECS wildcards—`? extends T` to read from a producer and `? super T` to write into a consumer.
 
@@ -229,13 +229,13 @@ Generics move type errors from runtime (`ClassCastException`) to compile time an
 :::qa
 What is type erasure in Java?
 ---
-After compile-time type checking, the compiler removes generic type arguments (`<T>`) from bytecode so `Box<String>` and `Box<Integer>` share one `Box` class at runtime. That is why `new T()` and `instanceof Box<String>` don't compile.
+After compile-time type checking, the compiler erases generic type arguments (`<T>`) (keeping `Signature` metadata in class/method headers, while runtime instances do not know their `T`) so `Box<String>` and `Box<Integer>` share one `Box` class at runtime. That is why `new T()` and `instanceof Box<String>` don't compile.
 :::
 
 :::qa
 Why should you avoid raw types?
 ---
-Raw types disable compile-time type checking and return `Object`, allowing invalid types to enter a collection and crash later with `ClassCastException`.
+Raw types bypass generic type-argument checking (emitting unchecked warnings, though normal Java types and casts still check) and return `Object`, allowing invalid types to enter a collection and crash later with `ClassCastException`.
 :::
 
 :::qa

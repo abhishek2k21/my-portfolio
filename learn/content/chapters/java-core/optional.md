@@ -43,7 +43,7 @@ Kyunki `orElse(...)` ek normal Java method call hai, uska argument **pehle** eva
 
 Agar aap `if (opt.isPresent())` likh kar andar `opt.get()` call karte ho, to aap wahi purana `if (x != null)` code lamba karke likh rahe ho. `Optional` ka asli fayda tab milta hai jab aap value bahar nikale bina steps ko chain karte ho:
 - **`map(fn)`**: value maujood ho to use badal kar naye `Optional` mein wrap kar deta hai (agar box empty ho ya `fn` `null` lautaaye, to seedha `Optional.empty()` milta hai).
-- **`flatMap(fn)`**: tab use karein jab `fn` khud ek `Optional<U>` return kare—`map(fn)` lagane par nested `Optional<Optional<U>>` ban jaata hai, jabki `flatMap(fn)` use flat `Optional<U>` rakhta hai.
+- **`flatMap(fn)`**: tab use karein jab `fn` khud ek `Optional<U>` return kare—`map(fn)` lagane par nested `Optional<Optional<U>>` ban jaata hai, jabki `flatMap(fn)` use flat `Optional<U>` rakhta hai (dhyan rahe: `map(fn)` ke ulat, agar `fn` khud `null` return kare, to `flatMap` `NullPointerException` throw karta hai).
 - **`filter(predicate)`**: condition `true` ho to value rakhta hai, warna box ko `Optional.empty()` bana deta hai.
 - **`ifPresent(consumer)`**: chain ke aakhir mein value bachi ho tabhi action (jaise print ya notification) chalata hai; empty hone par chupchaap skip kar deta hai.
 
@@ -167,7 +167,7 @@ Jab `"  aman@gmail.com  "` `@college.edu` wale `filter` mein fail hua, to chain 
 
 - `Optional<T>` explicitly ek aisi return value model karta hai jo present ya empty ho sakti hai.
 - `Optional.of(val)` `null` ko turant reject karta hai; `Optional.ofNullable(val)` `null` ko `Optional.empty()` mein badal deta hai; `Optional.empty()` seedha empty container banata hai.
-- Manual `if` checks ke bina value badalne ke liye `map`, `Optional` return karne wale functions par `Optional<Optional<T>>` se bachne ke liye `flatMap`, check karne ke liye `filter`, aur action chalane ke liye `ifPresent` chain karein.
+- Manual `if` checks ke bina value badalne ke liye `map`, `Optional` return karne wale functions par `Optional<Optional<T>>` se bachne ke liye `flatMap` (agar `fn` `null` lautaaye to `NullPointerException` aata hai), check karne ke liye `filter`, aur action chalane ke liye `ifPresent` chain karein.
 - `orElse(val)` saste constants ke liye eagerly chalta hai, jabki `orElseGet(supplier)` sirf empty hone par lazily chalta hai.
 - Raw `get()` se bachein aur `Optional` ko field ya parameter type ke roop mein use na karein.
 

@@ -122,7 +122,7 @@ Aap Java program ek baar likhte aur compile karte ho, aur woh har us OS (Windows
 :::qa
 Backend development ke liye kaun sa Java version target karna chahiye?
 ---
-Koi LTS release target karo—**JDK 21** (ya kai existing services mein 17, aur naya LTS 25). Core language fundamentals Java 8, 11, 17, 21, aur 25 sab mein same rehte hain.
+Koi LTS release target karo—**JDK 21** (ya kai existing services mein 17, aur naya LTS 25). Core fundamentals jaise classes, variables, loops, aur collections Java 8, 11, 17, 21, aur 25 mein same rehte hain, lekin `var`, records, text blocks, sealed classes, aur virtual threads jaise naye features Java 8 mein nahi hote.
 :::
 
 ### Interview me ye bolo:

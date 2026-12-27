@@ -2,7 +2,7 @@
 title: Records
 slug: records
 section: java-core
-description: Java record ek immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai.
+description: Java record ek shallowly immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai.
 tags: [record, equals, tostring]
 template: concept
 ---
@@ -179,7 +179,7 @@ Records shallowly immutable data carriers ke roop mein design kiye gaye hain. Co
 :::qa
 Record JavaBean se kaise alag hai?
 ---
-JavaBean mutable hota hai aur usmein no-arg constructor tatha `get`/`set` methods hote hain. Record immutable hota hai, jisme component-named accessors, koi setters nahi, aur ek canonical constructor hota hai.
+JavaBean mutable hota hai aur usmein no-arg constructor tatha `get`/`set` methods hote hain. Record shallowly immutable hota hai (saare component fields `final` hote hain, par `List` jaise mutable components ke liye defensive copy chahiye hoti hai), jisme component-named accessors, koi setters nahi, aur ek canonical constructor hota hai.
 :::
 
 :::qa
@@ -190,6 +190,6 @@ Nahi, kyunki har record implicitly `java.lang.Record` ko extend karta hai. Lekin
 
 ### Interview me ye bolo:
 
-- "`record` immutable data DTOs ke liye `private final` fields, constructor, `name()` accessors, aur value-based `equals`/`hashCode`/`toString` khud generate karta hai."
+- "`record` shallowly immutable data DTOs ke liye `private final` fields, constructor, `name()` accessors, aur value-based `equals`/`hashCode`/`toString` khud generate karta hai."
 - "Record sirf shallowly immutable hota hai—agar andar `List` component ho to compact constructor mein `List.copyOf(...)` se defensive copy banani chahiye."
 - "Record kisi class ko `extends` nahi kar sakta, par interfaces (aur `sealed` interfaces) implement kar sakta hai."

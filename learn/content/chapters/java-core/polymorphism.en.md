@@ -33,8 +33,13 @@ Second, at **runtime**, the JVM follows the `staff` reference to the actual `Sta
 
 Beginners often confuse overriding and overloading because both involve methods with the same name, yet Java resolves them at completely different times.
 
-- Overriding happens when `StaffPass extends Pass` redeclares `String gate()` with the exact same name and parameter list. Calling `gate()` on `Pass staff = new StaffPass()` dispatches to `StaffPass.gate()` at runtime.
-- Overloading happens when you add `String gate(int desk)`—same name, different parameter list. That creates a brand-new method. A `Pass` variable cannot even see `gate(int)`, and calling `card.gate()` still runs `Pass.gate()`.
+- Overriding happens when `StaffPass extends Pass` redeclares `String gate()` with the exact same name and parameter list (mark it with `@Override` so the compiler verifies you actually overrode a parent method). Calling `gate()` on `Pass staff = new StaffPass()` dispatches to `StaffPass.gate()` at runtime.
+- Overloading happens when you add `String gate(int desk)`—same name, different parameter list. That creates a brand-new method. A `Pass` variable cannot even see `gate(int)`, and calling `staff.gate()` still runs `Pass.gate()`.
+
+Three overriding rules trip up interviews:
+
+- **`private` and `final` methods cannot be overridden**: `private` methods are not visible to subclasses (declaring the same signature in a child creates an unrelated method), and `final` methods are locked against overriding (the compiler rejects any attempt).
+- **No access narrowing**: an overriding method cannot have a stricter access modifier than the parent method (e.g., overriding a `public` method as `protected` or package-private fails to compile; widening package-private to `protected` or `public` is allowed).
 
 | | Overloading | Overriding |
 | --- | --- | --- |
@@ -92,6 +97,7 @@ class Pass {
 }
 
 class StaffPass extends Pass {
+    @Override
     String gate() {
         return "staff";
     }
@@ -132,6 +138,7 @@ class Pass {
 class StaffPass extends Pass {
     String kind = "staff";
 
+    @Override
     String gate() {
         return "staff";
     }
@@ -276,7 +283,7 @@ Given `Pass card = new StaffPass();`, where `StaffPass` overrides `gate()` to re
 - Adding a parameter like `gate(int)` and expecting a `Pass` variable to dispatch to it—changing parameters creates an overload, not an override.
 - Reading `card.kind` through a parent variable and expecting the child's field value; fields are hidden, not overridden.
 - Trying to call a child-only method on a parent variable—the compiler rejects any method not declared on the variable's type.
-- Changing only the return type of a method with the same name and parameters, which fails to compile unless the new return type is a subtype of the original.
+- Trying to override a `private` or `final` method, or narrowing access visibility (like overriding a `public` method as package-private)—`final` and access narrowing fail to compile, while `private` creates a separate method.
 - Downcasting without an `instanceof` check—if the object is a different subtype, the cast throws `ClassCastException` at runtime.
 - Expecting a child's `static` method to override the parent's—static methods are hidden, and the reference type decides which one runs.
 
@@ -284,7 +291,7 @@ Given `Pass card = new StaffPass();`, where `StaffPass` overrides `gate()` to re
 
 - A parent variable can hold any child object, and overridden methods dispatch to the child's body at runtime.
 - Variable type controls what compiles; runtime object type controls which overridden method executes.
-- Overloading is compile-time polymorphism; overriding (exact same signature) is runtime polymorphism via dynamic dispatch.
+- Overloading is compile-time polymorphism; overriding (exact same signature, marked with `@Override`, no access narrowing, and not `private`/`final`) is runtime polymorphism via dynamic dispatch.
 - Fields and `static` methods are hidden, not overridden—they always resolve from the reference type.
 - Upcasting is implicit and safe; downcasting is explicit and can throw `ClassCastException`, so guard it with `instanceof`.
 

@@ -32,7 +32,7 @@ Think of a `HashSet` as an array of numbered buckets. When you call `add(obj)` o
 Now look at what happens if you override `equals()` on `Card` without overriding `hashCode()`:
 
 ```java
-// Broken: equals() without hashCode() -> two "L18" objects get different Object hashCodes -> different buckets -> size is 2
+// Broken: equals() without hashCode() -> two "L18" objects usually get different Object hashCodes -> different buckets -> usually size 2 (unless identity hashes collide)
 // Fixed:  both equals() and hashCode() use `id` -> same bucket, then equals() matches -> size is 1
 ```
 
@@ -158,7 +158,7 @@ import java.util.HashSet;
 
 public class CardSet {
     public static void main(String[] args) {
-        // equals without hashCode does not collapse the set
+        // equals without hashCode usually yields size 2 (unless identity hashes collide -> 1)
         HashSet<Card> broken = new HashSet<Card>();
         broken.add(new Card("L18"));
         broken.add(new Card("L18"));
@@ -199,7 +199,7 @@ class Good {
 }
 ```
 
-**Expected output**
+**Expected output** (typical run; an identity hash collision on `Card` could theoretically print `1`)
 
 ```output
 2

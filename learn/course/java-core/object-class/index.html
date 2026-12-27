@@ -216,7 +216,7 @@ true</code></pre></figure>
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> CardHashSet {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// BrokenCard overrides equals without hashCode -&gt; HashSet keeps both (size 2)</span>
+        <span class="tok-c">// BrokenCard overrides equals without hashCode -&gt; usually size 2 (unless identity hashes collide)</span>
         HashSet&lt;BrokenCard&gt; broken = <span class="tok-k">new</span> HashSet&lt;&gt;();
         broken.add(<span class="tok-k">new</span> BrokenCard(<span class="tok-s">&quot;L18&quot;</span>));
         broken.add(<span class="tok-k">new</span> BrokenCard(<span class="tok-s">&quot;L18&quot;</span>));
@@ -260,7 +260,7 @@ true</code></pre></figure>
         <span class="tok-k">return</span> id.hashCode();
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
+<p><strong>Expected output</strong> (typical run; identity hash collision par <code>BrokenCard</code> <code>1</code> bhi de sakta hai)</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 1</code></pre></figure>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo" tabindex="-1">Khud try karo</a></h3>
@@ -278,7 +278,7 @@ true</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>toString. Parent wali method class ka naam, @, aur identity print karti hai jo har run badalti hai. toString likho jo id aur naam return kare, aur println wahi text dikhayega. Default text ko test mein assert mat karo.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Har class ke paas toString aur equals kyun hain?</summary><div class="qa__a prose"><p>Har class Object extend karti hai, chahe source extends Object na likhe. Object toString, equals, aur hashCode define karta hai. Defaults identity hain. toString mein hex token hai jo har run badalta hai, aur equals == jaisa hai. Jab value maayne rakhe, aap unhe override karte ho. println toString call karta hai, isliye bina override wala card log mein padha nahi jata.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>equals aur hashCode ka contract kya hai?</summary><div class="qa__a prose"><p>Contract yahan woh rule hai jo dono methods saath follow karein. Agar a.equals(b) true hai, a.hashCode() b.hashCode() ke barabar hona chahiye. HashSet aur HashMap bucket hash se chunte hain aur phir equals call karte hain. Alag hash do equal cards ko alag buckets mein chhupa sakte hain, aur set dono rakhta hai. Same hash aur equals false sirf collision hai. Dono methods mein wahi fields compare karo, aur jab object set mein baitha ho un fields ko mat badlo.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>equals aur hashCode ka contract kya hai?</summary><div class="qa__a prose"><p>Contract yahan woh rule hai jo dono methods saath follow karein. Agar a.equals(b) true hai, a.hashCode() b.hashCode() ke barabar hona chahiye. HashSet aur HashMap bucket hash se chunte hain aur phir equals call karte hain. Alag hash do equal cards ko alag buckets mein chhupa sakte hain, aur set dono rakhta hai. Same hash aur equals false sirf collision hai. hashCode mein equals wale hi fields (ya unhi ka ek subset) use karo, aur jab object set mein baitha ho un fields ko mat badlo.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>equals Object kyun leta hai?</summary><div class="qa__a prose"><p>Object par method equals(Object) hai. Aapka override wahi signature use kare warna woh parent method ki jagah nahi leta. Argument Card na ho, isliye instanceof pehle aata hai aur false par false return hota hai. Us check ke baad cast safe hai. equals(Card) overload hai, override nahi, aur collections use nahi bulayengi.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>== sahi check kab hai?</summary><div class="qa__a prose"><p>Jab matlab memory mein ek object ho. Do new Card kabhi == nahi, chahe id same ho. == &quot;kya yeh wahi card hai jo maine abhi banaya&quot; ke liye hai aur equals &quot;kya yeh wahi member hai&quot; ke liye. Strings ne wahi farak dikhaya tha. == do literals par true ho sakta hai aur new String par false. Cards ka pool nahi hota. Do cards par == lagbhag hamesha false hai.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Test mein default toString kyun galat hai?</summary><div class="qa__a prose"><p>Usme identity hash hai jo har run badalta hai, isliye expected output fixed string nahi ho sakti. toString likho jo woh fields return kare jin ki parwah hai, jaise id aur naam. println aur seedha toString call phir wahi stable line print karte hain. Default un objects ke liye chhod do jinhe aap kabhi print nahi karte.</p></div></details>
@@ -390,7 +390,7 @@ true</code></pre></figure>
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> CardHashSet {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// BrokenCard overrides equals without hashCode -&gt; HashSet keeps both (size 2)</span>
+        <span class="tok-c">// BrokenCard overrides equals without hashCode -&gt; usually size 2 (unless identity hashes collide)</span>
         HashSet&lt;BrokenCard&gt; broken = <span class="tok-k">new</span> HashSet&lt;&gt;();
         broken.add(<span class="tok-k">new</span> BrokenCard(<span class="tok-s">&quot;L18&quot;</span>));
         broken.add(<span class="tok-k">new</span> BrokenCard(<span class="tok-s">&quot;L18&quot;</span>));
@@ -434,7 +434,7 @@ true</code></pre></figure>
         <span class="tok-k">return</span> id.hashCode();
     }
 }</code></pre></figure>
-<p><strong>Expected output</strong></p>
+<p><strong>Expected output</strong> (typical run; an identity hash collision on <code>BrokenCard</code> could theoretically print <code>1</code>)</p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 1</code></pre></figure>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself" tabindex="-1">Try it yourself</a></h3>
@@ -452,7 +452,7 @@ true</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>toString. The parent method prints the class name, @, and an identity that changes every run. Write toString so it returns the id and the name, and println will show that text. Do not assert the default text in a test.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>Why does every class have toString and equals?</summary><div class="qa__a prose"><p>Every class extends Object, even when the source does not write extends Object. Object defines toString, equals, and hashCode. The defaults are identity. toString has a hex token that changes every run, and equals behaves like ==. When the value matters, you override them. println calls toString, so a card with no override cannot be read in a log.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What is the contract of equals and hashCode?</summary><div class="qa__a prose"><p>A contract here is the rule both methods follow together. If a.equals(b) is true, a.hashCode() must equal b.hashCode(). HashSet and HashMap pick the bucket from the hash and then call equals. Different hashes can hide two equal cards in different buckets, and the set keeps both. The same hash with equals false is only a collision. Compare the same fields in both methods, and do not change those fields while the object sits in the set.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is the contract of equals and hashCode?</summary><div class="qa__a prose"><p>A contract here is the rule both methods follow together. If a.equals(b) is true, a.hashCode() must equal b.hashCode(). HashSet and HashMap pick the bucket from the hash and then call equals. Different hashes can hide two equal cards in different buckets, and the set keeps both. The same hash with equals false is only a collision. Use the same fields (or a subset of them) in hashCode as in equals, and do not change those fields while the object sits in the set.</p></div></details>
 <details class="note qa" id="en-q3"><summary>Why does equals take Object?</summary><div class="qa__a prose"><p>The method on Object is equals(Object). Your override must use that signature or it does not replace the parent method. The argument might not be a Card, so instanceof comes first and false returns false. After that check the cast is safe. equals(Card) is an overload, not an override, and collections will not call it.</p></div></details>
 <details class="note qa" id="en-q4"><summary>When is == the right check?</summary><div class="qa__a prose"><p>When you mean one object in memory. Two new Card calls are never ==, even when the id is the same. == is for &quot;is this the card I just made&quot; and equals is for &quot;is this the same member&quot;. Strings showed the same split. == can be true for two literals and false for new String. Cards are not pooled. == on two cards is almost always false.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Why is the default toString wrong in a test?</summary><div class="qa__a prose"><p>It contains an identity hash that changes every run, so the expected output cannot be a fixed string. Write toString so it returns the fields you care about, such as the id and the name. println and a direct toString call then print the same stable line. Leave the default for objects you never print.</p></div></details>

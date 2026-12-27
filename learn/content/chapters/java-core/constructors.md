@@ -23,7 +23,11 @@ Ise `new` ka setup gatekeeper samjho: iska naam **exact class jaisa** hota hai, 
 
 ### `new` par memory mein kya hota hai aur `void` sab kyun bigaadta hai
 
-Jab aap `Student meera = new Student("Meera", 86);` likhte ho, to teen steps line se hote hain. Pehle, `new` heap memory mein `Student` ke liye jagah banata hai aur fields mein defaults daalta hai (`name` ke liye `null`, `marks` ke liye `0`). Doosre, Java turant matching `Student(...)` constructor ke andar jaata hai aur un fields mein asli values bharta hai. Teesre, constructor khatam hote hi `new` us heap address ko `meera` mein return kar deta hai.
+Jab aap `Student meera = new Student("Meera", 86);` likhte ho, to ek strict initialization order chalta hai:
+
+1. Agar `Student` abhi tak initialize nahi hui hai, to JVM uske `static` field initializers aur `static` blocks ek baar chalata hai (class initialization par).
+2. Har `new` par Java heap memory mein `Student` ke liye jagah banata hai aur default zero/`null` values (`name` ke liye `null`, `marks` ke liye `0`) rakhta hai, phir `super(...)` (parent constructor) chalta hai, phir instance field initializers aur instance initializer blocks order mein chalte hain, aur uske baad matching `Student(...)` constructor body chalti hai.
+3. Constructor khatam hote hi `new` us heap address ko `meera` mein return kar deta hai.
 
 Yahan ek bahut common galti hoti hai: agar aap galti se aage `void` laga do—`void Student(String studentName, int studentMarks)`—to Java koi error nahi deta. Woh ise ek normal method maan leta hai jiska naam class jaisa hai, aur `new` use poori tarah ignore kar deta hai.
 

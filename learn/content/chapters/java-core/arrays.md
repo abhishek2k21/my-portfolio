@@ -30,8 +30,8 @@ Array aap do tareekon se bana sakte ho:
 Loop chalate waqt hamesha `for (int i = 0; i < marks.length; i++)` likho. Yahan 90% log `<=` lagane ki galti karte hain, jisse loop `marks[marks.length]` par pahunch kar crash ho jaata hai. Grid ya matrix ke liye `int[][] grid` arrays ka array hota hai (`grid[row][col]`).
 
 :::diagram
-title: Five marks, indexes from zero
-caption: The first mark sits at index 0 and the last at index 4. length is 5 and is not itself a slot you can read as a mark.
+title: Paanch marks, index zero se shuru
+caption: Pehla mark index 0 par hai aur aakhri index 4 par. length 5 hai aur yeh koi slot nahi hai jise aap mark ki tarah padh sako.
 lane: "[0] 72" | "[1] 81" | "[2] 69" | "[3] 90" | "[4] 77"
 :::
 

@@ -2,7 +2,7 @@
 title: Maps
 slug: maps
 section: java-core
-description: A map stores key-value pairs for O(1) lookup, where putting an existing key replaces its value.
+description: A map stores key-value pairs for fast lookup (O(1) average in HashMap), where putting an existing key replaces its value.
 tags: [hashmap, treemap, buckets]
 template: concept
 ---
@@ -17,7 +17,7 @@ A `Map` solves both problems at once. Instead of searching by position, you look
 
 A **`Map<K, V>`** is a collection of key-value pairs where every key is unique. Think of it like a dictionary or an index: you hand it a key, and it hands back the associated value.
 
-Calling `put(key, value)` inserts a new pair if the key is absent, or overwrites the existing value if the key is already there. Calling `get(key)` returns the value in O(1) average time, or `null` if the key is missing. Because keys cannot repeat, `size()` counts unique keys, not how many times you called `put`.
+Calling `put(key, value)` inserts a new pair if the key is absent, or overwrites the existing value if the key is already there. Calling `get(key)` returns the value in O(1) average time for `HashMap` and `LinkedHashMap` (or O(log n) for sorted `TreeMap`), or `null` if the key is missing. Because keys cannot repeat, `size()` counts unique keys, not how many times you called `put`.
 
 ## How it works
 
@@ -66,7 +66,7 @@ lane: key "ORD-101" | hashCode() -> bucket[3] | equals() match | value "SHIPPED"
 | --- | --- | --- | --- | --- |
 | What it is | Hash table | Hash table + doubly-linked list | Red-black tree (sorted) | Thread-safe hash table |
 | Order | Unpredictable | Insertion order | Sorted by key (`Comparable`/`Comparator`) | Unpredictable |
-| Null keys | Allows 1 `null` key | Allows 1 `null` key | Rejects `null` keys | Rejects `null` keys & values |
+| Null keys | Allows 1 `null` key | Allows 1 `null` key | Rejects `null` in natural order (`null`-allowing `Comparator` accepts 1 `null`) | Rejects `null` keys & values |
 | Lookup | O(1) average | O(1) average | O(log n) | O(1) average |
 | Common pitfall | Relying on iteration order | Extra memory for links | Unsortable key type | Using `Hashtable` instead |
 
@@ -257,9 +257,9 @@ Always in multi-threaded code. `Hashtable` synchronizes the entire map on every 
 :::
 
 :::qa
-Why iterate with entrySet() instead of keySet(), and when do computeIfAbsent, merge, and Map.of shine?
+Why iterate with entrySet() instead of keySet(), and when do putIfAbsent, computeIfAbsent, merge, and Map.of shine?
 ---
-`entrySet()` gives you each `Map.Entry<K, V>` directly, avoiding a repeated `map.get(key)` lookup on every iteration. Use `computeIfAbsent` to lazily initialize values like `List` buckets for grouping, `merge(k, 1, Integer::sum)` for frequency counters, and `Map.of` for small immutable lookup maps without `null`s or duplicate keys.
+`entrySet()` gives you each `Map.Entry<K, V>` directly, avoiding a repeated `map.get(key)` lookup on every iteration. Use `putIfAbsent` to insert a fallback only when a key is absent or mapped to `null`, `computeIfAbsent` to lazily initialize values like `List` buckets for grouping, `merge(k, 1, Integer::sum)` for frequency counters, and `Map.of` for small immutable lookup maps without `null`s or duplicate keys.
 :::
 
 ### Say this in the interview:

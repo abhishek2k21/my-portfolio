@@ -141,7 +141,7 @@ class Desk {
 Meera
 ```
 
-`new Desk.Slip("Meera")` needs no `Desk` object and cannot touch `Desk`'s instance fields.
+`new Desk.Slip("Meera")` needs no `Desk` object and cannot touch `Desk`'s instance fields without an outer `Desk` reference.
 
 Finally, an anonymous class implements `Greeting` inline without a class name.
 
@@ -189,7 +189,7 @@ It prints `3`. `cups` is a `private` instance field on `Desk`, which `Counter` c
 ## Summary
 
 - A non-static inner class holds a hidden reference to its outer instance and can read its `private` fields directly.
-- A `static` nested class has no outer reference, constructs as `new Outer.Nested()`, and cannot access outer instance fields on its own.
+- A `static` nested class has no outer reference, constructs as `new Outer.Nested()`, and cannot access outer instance fields without an outer object reference.
 - Prefer `static` nested classes (such as builders) unless you specifically need an outer instance, so outer objects don't stay pinned in memory.
 - Java has four nested forms: `static` nested, inner, local (a named class inside a method or block), and anonymous (`new Interface() { ... }`).
 - Local and anonymous classes can capture only effectively final locals; for a single-method interface, a lambda can usually replace an anonymous class.

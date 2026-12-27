@@ -15,7 +15,7 @@ Instead of letting every developer reinvent the wheel, Java ships four core shap
 
 ## Definition
 
-A **functional interface** is an interface with **exactly one abstract method**. It can have as many `default` or `static` helper methods as it wants—as long as there is only one abstract method for a lambda to implement, the compiler is happy.
+A **functional interface** is an interface with **exactly one abstract method**. It can have as many `default` or `static` helper methods as it wants—and abstract methods matching public methods of `java.lang.Object` (such as `equals`, `hashCode`, or `toString`) do not count toward the limit either—as long as there is only one abstract method for a lambda to implement.
 
 In `java.util.function`, the four workhorses are:
 - `Predicate<T>` checks a condition and returns a `boolean` through `test(T t)`.
@@ -192,7 +192,7 @@ num=4
 :::qa
 What makes an interface a functional interface?
 ---
-It must declare exactly one abstract method. Any number of `default` or `static` methods is allowed (for example, `Predicate.and`), and annotating with `@FunctionalInterface` asks the compiler to enforce this rule.
+It must declare exactly one abstract method. Any number of `default` or `static` methods—plus abstract methods matching `java.lang.Object` (`equals`, `hashCode`, `toString`)—are allowed (for example, `Predicate.and`), and annotating with `@FunctionalInterface` asks the compiler to enforce this rule.
 :::
 
 :::qa

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Records — Java Core" data-title-en="Records — Java Core" data-desc-hi="Java record ek immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai." data-desc-en="A Java record is an immutable data carrier that generates its constructor, accessors, equals, hashCode, and toString from a single header." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Records — Java Core" data-title-en="Records — Java Core" data-desc-hi="Java record ek shallowly immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai." data-desc-en="A Java record is a shallowly immutable data carrier that generates its constructor, accessors, equals, hashCode, and toString from a single header." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Records — Java Core</title>
-  <meta name="description" content="Java record ek immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai.">
+  <meta name="description" content="Java record ek shallowly immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/records/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Records — Java Core">
-  <meta property="og:description" content="Java record ek immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai.">
+  <meta property="og:description" content="Java record ek shallowly immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/records/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Records — Java Core">
-  <meta name="twitter:description" content="Java record ek immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai.">
+  <meta name="twitter:description" content="Java record ek shallowly immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Records — Java Core","description":"Java record ek immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/records/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Records — Java Core","description":"Java record ek shallowly immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/java-core/records/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,7 +115,7 @@
       <h1><span class="lang-hi">Records</span><span class="lang-en">Records</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 52 of 68</p>
-      <p class="lede">Java record ek immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai.</p>
+      <p class="lede">Java record ek shallowly immutable data carrier hai jo ek single header se apna constructor, accessors, equals, hashCode, aur toString generate karta hai.</p>
       <ul class="meta">
         <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=record">record</a> <a class="tag" href="../../../search/?tag=equals">equals</a> <a class="tag" href="../../../search/?tag=tostring">tostring</a></li>
@@ -208,16 +208,16 @@ true</code></pre></figure>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Compiler record ke liye kya generate karta hai?</summary><div class="qa__a prose"><p>Yeh har header component ke liye <code>private final</code> fields, ek canonical constructor, component-named accessors (<code>name()</code>, <code>marks()</code>), aur value-based <code>equals</code>, <code>hashCode</code>, tatha <code>toString</code> generate karta hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>Record mein setters kyun nahi hote?</summary><div class="qa__a prose"><p>Records shallowly immutable data carriers ke roop mein design kiye gaye hain. Component references ko <code>final</code> rakhne se reassignment rukti hai aur <code>Map</code> keys ya <code>Set</code> elements ke liye <code>hashCode</code> stability bani rehti hai—lekin agar component <code>List</code> jaisa mutable object ho, to true immutability aur thread-safe sharing ke liye compact constructor mein defensive copy (<code>List.copyOf(...)</code>) banana zaroori hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Record JavaBean se kaise alag hai?</summary><div class="qa__a prose"><p>JavaBean mutable hota hai aur usmein no-arg constructor tatha <code>get</code>/<code>set</code> methods hote hain. Record immutable hota hai, jisme component-named accessors, koi setters nahi, aur ek canonical constructor hota hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Record JavaBean se kaise alag hai?</summary><div class="qa__a prose"><p>JavaBean mutable hota hai aur usmein no-arg constructor tatha <code>get</code>/<code>set</code> methods hote hain. Record shallowly immutable hota hai (saare component fields <code>final</code> hote hain, par <code>List</code> jaise mutable components ke liye defensive copy chahiye hoti hai), jisme component-named accessors, koi setters nahi, aur ek canonical constructor hota hai.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Kya record kisi doosri class ko extend kar sakta hai?</summary><div class="qa__a prose"><p>Nahi, kyunki har record implicitly <code>java.lang.Record</code> ko extend karta hai. Lekin yeh interfaces implement kar sakta hai aur <code>sealed</code> interface ka permitted subtype ban sakta hai. (Sealed types ch55 me detail me hai, abhi sirf naam yaad rakho.)</p></div></details>
 <h3 id="hi-interview-me-ye-bolo"><a href="#hi-interview-me-ye-bolo" tabindex="-1">Interview me ye bolo:</a></h3>
-<ul><li>&quot;<code>record</code> immutable data DTOs ke liye <code>private final</code> fields, constructor, <code>name()</code> accessors, aur value-based <code>equals</code>/<code>hashCode</code>/<code>toString</code> khud generate karta hai.&quot;</li><li>&quot;Record sirf shallowly immutable hota hai—agar andar <code>List</code> component ho to compact constructor mein <code>List.copyOf(...)</code> se defensive copy banani chahiye.&quot;</li><li>&quot;Record kisi class ko <code>extends</code> nahi kar sakta, par interfaces (aur <code>sealed</code> interfaces) implement kar sakta hai.&quot;</li></ul></div>
+<ul><li>&quot;<code>record</code> shallowly immutable data DTOs ke liye <code>private final</code> fields, constructor, <code>name()</code> accessors, aur value-based <code>equals</code>/<code>hashCode</code>/<code>toString</code> khud generate karta hai.&quot;</li><li>&quot;Record sirf shallowly immutable hota hai—agar andar <code>List</code> component ho to compact constructor mein <code>List.copyOf(...)</code> se defensive copy banani chahiye.&quot;</li><li>&quot;Record kisi class ko <code>extends</code> nahi kar sakta, par interfaces (aur <code>sealed</code> interfaces) implement kar sakta hai.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../var-keyword/"><span>Pichla</span><strong>var</strong></a><a class="pager__next" href="../switch-expressions/"><span>Agla</span><strong>Switch expressions</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 52 of 68</p>
-      <p class="lede">A Java record is an immutable data carrier that generates its constructor, accessors, equals, hashCode, and toString from a single header.</p>
+      <p class="lede">A Java record is a shallowly immutable data carrier that generates its constructor, accessors, equals, hashCode, and toString from a single header.</p>
       <ul class="meta">
         <li>5 min read</li>
         <li><a class="tag" href="../../../search/?tag=record">record</a> <a class="tag" href="../../../search/?tag=equals">equals</a> <a class="tag" href="../../../search/?tag=tostring">tostring</a></li>
@@ -310,7 +310,7 @@ true</code></pre></figure>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>What does the compiler generate for a record?</summary><div class="qa__a prose"><p>It generates <code>private final</code> fields for each header component, a canonical constructor, component-named accessors (<code>name()</code>, <code>marks()</code>), and value-based <code>equals</code>, <code>hashCode</code>, and <code>toString</code>.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why does a record have no setters?</summary><div class="qa__a prose"><p>Records are designed as shallowly immutable data carriers. Making component references <code>final</code> prevents reassignment and keeps <code>hashCode</code> stable for <code>Map</code> keys or <code>Set</code> elements—though if a component is a mutable object like <code>List</code>, you must still make a defensive copy (<code>List.copyOf(...)</code>) in a compact constructor for true immutability and thread-safe sharing.</p></div></details>
-<details class="note qa" id="en-q3"><summary>How is a record different from a JavaBean?</summary><div class="qa__a prose"><p>A JavaBean is mutable with a no-arg constructor and <code>get</code>/<code>set</code> methods. A record is immutable with component-named accessors, no setters, and a canonical constructor.</p></div></details>
+<details class="note qa" id="en-q3"><summary>How is a record different from a JavaBean?</summary><div class="qa__a prose"><p>A JavaBean is mutable with a no-arg constructor and <code>get</code>/<code>set</code> methods. A record is shallowly immutable (all component fields are <code>final</code>, though mutable components like <code>List</code> need a defensive copy) with component-named accessors, no setters, and a canonical constructor.</p></div></details>
 <details class="note qa" id="en-q4"><summary>Can a record extend another class?</summary><div class="qa__a prose"><p>No, because every record implicitly extends <code>java.lang.Record</code>. However, a record can implement interfaces and serve as a permitted subtype of a <code>sealed</code> interface. (Sealed types are covered in detail in ch55—just recognize the name for now.)</p></div></details>
 <h3 id="en-say-this-in-the-interview"><a href="#en-say-this-in-the-interview" tabindex="-1">Say this in the interview:</a></h3>
 <ul><li>&quot;A Java <code>record</code> is a <code>final</code> transparent data carrier that auto-generates <code>private final</code> components, a canonical constructor, accessors like <code>name()</code>, and value-based <code>equals</code>, <code>hashCode</code>, and <code>toString</code>.&quot;</li><li>&quot;Records are only shallowly immutable—if a component is a <code>List</code>, make a defensive copy like <code>List.copyOf(items)</code> inside a compact constructor.&quot;</li><li>&quot;Records cannot extend another class (they implicitly extend <code>java.lang.Record</code>), though they freely implement interfaces, including <code>sealed</code> interfaces.&quot;</li></ul></div>

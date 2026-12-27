@@ -17,7 +17,7 @@ Once you see what `javac` actually writes into the `.class` file, you'll know ri
 
 **`var`** is a reserved type name (not a strict keyword—old code with a variable named `var` still compiles) for **local variable type inference** in Java 10 and later.
 
-When you write `var`, the compiler looks at the initializer on the right-hand side, figures out its exact static type, and permanently locks that variable to that type. You must initialize a `var` variable on the same line (`var x;` and `var x = null;` both fail to compile), and you can only use it for local variables inside methods, loops, or blocks—never for class fields, method parameters, or return types.
+When you write `var`, the compiler looks at the initializer on the right-hand side, figures out its exact static type, and permanently locks that variable to that type. You must initialize a `var` variable on the same line (`var x;` and `var x = null;` both fail to compile), and you can only use it for local variables inside methods, loops, or blocks (plus Java 11+ lambda parameters when every parameter uses `var`, e.g., `(var x, var y) -> ...`, which is useful for adding annotations like `(@NonNull var x) -> ...`)—never for class fields, method parameters, or return types.
 
 ## How it works
 
@@ -111,7 +111,7 @@ Meera
 - The inferred type is permanently locked (`var marks = 86` is `int` and cannot later hold a `String`).
 - Always initialize `var` on the declaration line with a non-`null` expression.
 - Keep generic type arguments on the right (`new ArrayList<String>()`) instead of an empty diamond `<>()`.
-- `var` is forbidden on class fields, method parameters, and return types.
+- `var` is forbidden on class fields, method parameters, and return types (though Java 11+ allows `(var x, var y) -> ...` in lambdas when all parameters use `var`, mainly to attach annotations).
 
 ## Practice
 
@@ -156,5 +156,5 @@ No. `var marks = 86` is still a primitive `int` on the stack, and `var names = n
 ### Say this in the interview:
 
 - "`var` is purely compile-time local-variable type inference—Java remains 100% statically typed and rejects reassigning a different type later."
-- "`var` is restricted to local variables with an immediate non-null initializer; it is illegal on fields, method parameters, and return types."
+- "`var` is restricted to local variables with an immediate non-null initializer (and Java 11+ lambda parameters if every parameter uses `var`, useful for annotations); it is illegal on fields, method parameters, and return types."
 - "Avoid `var x = new ArrayList<>();` with an empty diamond because `javac` infers `ArrayList<Object>`."

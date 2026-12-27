@@ -47,7 +47,7 @@ Text compare karne ke liye `==` par kabhi bharosa mat karo—hamesha `equals()` 
 
 Kuch rozmarra ke methods par aksar log galti kar dete hain:
 - `isEmpty()` sirf tab `true` deta hai jab `length() == 0` ho, jabki `isBlank()` (Java 11+) `"  "` jaise sirf spaces wale strings par bhi `true` deta hai.
-- `trim()` aur `strip()` dono aage-peeche ke spaces hata kar naya `String` dete hain (`strip()` sabhi Unicode spaces bhi saaf karta hai).
+- `trim()` aur `strip()` dono aage-peeche ke spaces hata kar `String` dete hain—spaces hatne par naya `String`, aur agar kuch strip karne ko na ho to wahi `this` return hota hai (`strip()` sabhi Unicode spaces bhi saaf karta hai).
 - `substring(start, end)` `start` ko shamil karta hai aur `end` se ek pehle ruk jaata hai (`end` exclusive hai).
 - `compareTo()` `int` return karta hai (equal par `0`, chhota hone par negative, bada hone par positive)—ise `boolean` mat samjho.
 

@@ -2,7 +2,7 @@
 title: "Virtual threads"
 slug: virtual-threads
 section: java-core
-description: "Virtual threads are lightweight JVM-managed threads (Java 21+) that yield their carrier thread while waiting on I/O."
+description: "Virtual threads are lightweight JVM-managed threads (Java 21+) that yield their carrier thread on most blocking I/O (such as socket I/O and Thread.sleep)."
 tags: ["virtual-thread", "join", "atomic"]
 code: java
 template: concept
@@ -59,7 +59,7 @@ Calling `count.addAndGet(1)` on an `AtomicInteger` safely increments without loc
 | Memory | Tiny heap-allocated stack; scales to thousands+ | ~1 MB reserved virtual stack space per OS thread |
 | Common pitfall | Pinning carrier via blocking I/O in `synchronized` (Java 21) | Spawning thousands of OS threads for I/O |
 
-Use virtual threads whenever tasks spend most of their time waiting on network, disk, or `java.util.concurrent` locks like `ReentrantLock` (which unmount cleanly, unlike `synchronized` which pins the carrier thread in Java 21); keep fixed platform thread pools for pure CPU-heavy number crunching.
+Use virtual threads whenever tasks spend most of their time waiting on network I/O, `Thread.sleep`, or `java.util.concurrent` locks like `ReentrantLock` (which unmount cleanly, unlike `synchronized` in Java 21 or certain file/native calls); keep fixed platform thread pools for pure CPU-heavy number crunching.
 
 ## Example
 
@@ -136,7 +136,7 @@ Without `join()`, `main` does not wait for the worker to finish, so the schedule
 
 - `Thread.startVirtualThread` launches a lightweight JVM-managed thread (Java 21+) and `join()` waits for it to finish deterministically.
 - Virtual threads share heap state, and `AtomicInteger.addAndGet(1)` reaches `2` safely via atomic hardware primitives (e.g., `LOCK XADD` on x86-64).
-- Blocking virtual threads unmount from their OS carrier thread, letting thousands of waiting I/O tasks share a small carrier pool.
+- Virtual threads on JDK-managed blocking operations (like socket I/O, `Thread.sleep`, or `ReentrantLock`) unmount from their OS carrier thread, letting thousands of waiting tasks share a small carrier pool (though some file I/O and native calls can still block/pin).
 - In Java 21, blocking inside `synchronized` (or native code) **pins** the carrier thread—prefer `ReentrantLock` around blocking I/O (Java 24 JEP 491 fixes `synchronized` pinning, though native/JNI frames can still pin).
 - Virtual threads do not speed up CPU-bound work; their win is low stack footprint and high-concurrency I/O scalability.
 
@@ -188,6 +188,6 @@ A platform thread reserves roughly 1 MB of virtual address space for its OS stac
 
 ### Say this in the interview:
 
-- "Virtual threads (final in Java 21) are lightweight JVM-managed threads ideal for high-concurrency blocking I/O, unmounting from OS carrier threads while waiting."
+- "Virtual threads (final in Java 21) are lightweight JVM-managed threads ideal for high-concurrency blocking I/O, unmounting from OS carrier threads on JDK-managed blocking calls (like sockets, `Thread.sleep`, and `ReentrantLock`, though some file/native calls can still pin)."
 - "In Java 21, blocking inside a `synchronized` block pins the virtual thread to its carrier OS thread, so prefer `ReentrantLock` around blocking I/O (Java 24 JEP 491 lifted `synchronized` pinning, though native/JNI frames can still pin)."
 - "Never pool virtual threads—create one per task via `Executors.newVirtualThreadPerTaskExecutor()` and bound downstream DB/API concurrency with a `Semaphore`."

@@ -133,7 +133,7 @@ Given `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`, wha
 
 ## Common mistakes
 
-- Comparing two `Integer` objects with `==` instead of `.equals()`, which passes in tests with small numbers (`-128`..`127`) and silently fails in production with larger IDs.
+- Comparing two `Integer` objects with `==` instead of `.equals()`: only `-128`..`127` is guaranteed to be cached, so `==` can fail on larger IDs on default JVM settings (and even if `-XX:AutoBoxCacheMax` caches a larger range and makes `==` return `true`, you must never rely on it).
 - Unboxing a `null` wrapper in an expression like `marks + 1` or `int x = map.get("missing")` (maps are covered in chapter 31; `get` returns `null` for a missing key), which throws `NullPointerException`.
 - Calling `a.equals(b)` when `a` may be `null`, which throws `NullPointerException`; use `Objects.equals(a, b)` instead.
 - Using `Integer` everywhere for loop counters and local math instead of primitive `int`, paying unnecessary heap allocations and risking `NullPointerException`.

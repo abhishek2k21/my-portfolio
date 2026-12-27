@@ -15,7 +15,7 @@ Kyun? Kyunki constructor ke andar Java ko do `name` dikhte hain—ek parameter a
 
 ## Definition
 
-**`this`** ek implicit `final` reference hai jo har constructor aur instance method ko apne aap pass hota hai aur current object ko point karta hai—yani woh specific instance jis par abhi constructor ya method chal raha hai. Kyunki yeh `final` hai, aap `this` ko reassign nahi kar sakte (`this = other;` compile nahi hota).
+**`this`** ek keyword (receiver expression) hai jo har constructor aur instance method ke andar current object ko represent karta hai—yani woh specific instance jis par abhi constructor ya method chal raha hai. Yeh koi declared variable nahi hai, aur aap is par assignment nahi kar sakte (`this = other;` compile nahi hota).
 
 Jab bhi aap `meera.print()` call karte ho, Java chupke se `meera` ko `this` bana kar `print()` mein bhej deta hai. Isi wajah se `this.name` `meera` ke field tak pahunchta hai, `this(...)` usi class ke doosre constructor ko kaam forward kar sakta hai, aur `static` methods mein `this` bilkul nahi chalta (kyunki unke paas koi object hota hi nahi).
 
@@ -177,7 +177,7 @@ Field `null` rahega kyunki dono taraf seedha `name` parameter ko point karta hai
 
 ## Summary
 
-- `this` us current object instance ka implicit `final` reference hai jis par constructor ya instance method chal raha hai (ise reassign nahi kiya ja sakta).
+- `this` ek keyword (receiver expression) hai jo current object instance ko represent karta hai jis par constructor ya instance method chal raha hai; yeh koi declared variable nahi hai aur is par assignment nahi ho sakta.
 - `this.field = field` parameter shadowing ko todta hai aur value object ke field mein likhta hai.
 - Instance method ke andar unshadowed field ka seedha naam bhi `this.field` hi hota hai.
 - `this(...)` usi class ke doosre constructor ko chain karta hai aur sabse pehla statement hona chahiye.

@@ -29,7 +29,7 @@ Jab aap `Student meera = new Student();` likhte ho, to memory mein do cheezein h
 
 Yeh stack/heap picture ek conceptual model hai, absolute law nahi. JIT compiler escape analysis se aise object ko scalar-replace kar sakta hai jo method se bahar nahi jaata, yani heap allocation hota hi nahi. References bhi hamesha stack par nahi hote: woh CPU registers mein, ya heap objects ke andar fields ki tarah bhi reh sakte hain.
 
-Ab dhyan se dekho agar aap `Student rahul = meera;` likho to kya hoga. Yahan `new` nahi chala, isliye **koi doosra object nahi bana**. Java ne bas `meera` ka address `rahul` mein copy kar diya—ab dono variables heap par ek hi `Student` ko point kar rahe hain! `rahul.marks` badloge to `meera.marks` bhi badal jayega. Ek alag student banane ke liye doosri baar `new Student()` chalana zaroori hai.
+Ab dhyan se dekho agar aap `Student rahul = meera;` likho to kya hoga. Yahan `new` nahi chala, isliye **koi doosra object nahi bana**. Java ne bas `meera` ka reference `rahul` mein copy kar diya—ab dono variables ek hi `Student` object ko refer kar rahe hain (reference literally koi raw memory address nahi hota; JVM use registers mein rakh sakti hai ya escape analysis se heap allocation skip bhi kar sakti hai)! `rahul.marks` badloge to `meera.marks` bhi badal jayega. Ek alag student banane ke liye doosri baar `new Student()` chalana zaroori hai.
 
 ### Fields vs local variables, aur `main` ko object kyun chahiye
 
@@ -79,7 +79,7 @@ Meera 90
 Rahul 71
 ```
 
-Kyunki `new Student()` do baar chala, `meera` aur `rahul` heap par do alag objects ko point karte hain. `meera.marks` ko `90` karne par `rahul.marks` `71` hi rehta hai.
+Kyunki `new Student()` do baar chala, `meera` aur `rahul` do alag objects ko refer karte hain (conceptually heap par). `meera.marks` ko `90` karne par `rahul.marks` `71` hi rehta hai.
 
 Ab dekho ki bina kuch assign kiye naye allocate hue object mein kya values rehti hain.
 
@@ -153,12 +153,12 @@ Jab `card.rename("Aman")` chalta hai, woh `card` ke `name` field mein `"Aman"` l
 Maan lo aap likhte ho `Student a = new Student(); a.name = "Meera"; Student b = a; b.name = "Rahul";` aur phir `a.name` print karte ho. Kya print hoga?
 
 :::answer
-`Rahul` print hoga. Kyunki `Student b = a;` ne `new Student()` chalane ke bajaye sirf reference copy kiya, isliye `a` aur `b` dono heap memory mein ek hi object ko point kar rahe hain.
+`Rahul` print hoga. Kyunki `Student b = a;` ne `new Student()` chalane ke bajaye sirf reference copy kiya, isliye `a` aur `b` dono ek hi object ko refer kar rahe hain (conceptually heap memory mein).
 :::
 
 ## Common mistakes
 
-- `Student b = a;` ko object ki copy samajhna, jabki yeh `b` ko `a` wale hi heap object ka alias bana deta hai.
+- `Student b = a;` ko object ki copy samajhna, jabki yeh `b` ko `a` wale hi object ka alias bana deta hai.
 - Unassigned `String` field se `null` ke bajaye `""` (empty string) ki ummeed rakhna.
 - `static main` se bina `new` ke object banaye seedha instance method call karne ki koshish karna.
 - Parameter ka naam field ke barabar rakh kar `name = name;` likh dena, jo parameter ko khud par assign karke object ki field ko unchanged chhod deta hai.

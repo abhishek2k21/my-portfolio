@@ -35,7 +35,7 @@ String line = new LabelBuilder()
 
 Because `size("medium")` returns `this` (the same `LabelBuilder` instance), you can immediately dot-call `.cheese("cheese")` on it. Then `.build()` takes both stored fields and returns `size + " " + cheese`.
 
-Two neat consequences follow from this design. First, if you forget `.build()` at the end, the expression evaluates to `LabelBuilder`, not `String`—so the compiler catches it right away if you try to pass it where a `String` is expected. Second, calling `.cheese("cheese").size("medium").build()` gives the exact same `"medium cheese"`, because `build()` controls the assembly order. Third, `build()` acts as a validation gate: checking `size == null || size.isBlank()` (and `cheese`) and throwing `IllegalArgumentException` guarantees a caller never silently gets `"null cheese"` when a required setter is skipped.
+Three neat consequences follow from this design. First, if you forget `.build()` at the end, the expression evaluates to `LabelBuilder`, not `String`—so the compiler catches it right away if you try to pass it where a `String` is expected. Second, calling `.cheese("cheese").size("medium").build()` gives the exact same `"medium cheese"`, because `build()` controls the assembly order. Third, `build()` acts as a validation gate: checking `size == null || size.isBlank()` (and `cheese`) and throwing `IllegalArgumentException` guarantees a caller never silently gets `"null cheese"` when a required setter is skipped.
 
 ### Builder vs positional constructor
 

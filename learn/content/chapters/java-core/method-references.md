@@ -11,7 +11,7 @@ template: concept
 
 `text -> text.length()` ko dhyaan se dekho. Tumne ek parameter `text` sirf isliye banaya taaki us par `.length()` call kar sako aur kuch nahi. Yeh faltu parameter code mein noise badhata hai jabki koi naya logic hai hi nahi.
 
-Jab koi lambda sirf ek maujood method ko seedha call kar raha ho—jaise `String.length()`, `Integer.sum(...)`, ya `System.out.println(...)`—to Java kehta hai itna lamba mat likho, `::` lagao aur seedha us method ki taraf ishara kar do (`String::length`).
+Jab koi lambda sirf ek maujood method ko seedha call kar raha ho—jaise `s.length()` (`String::length`), `Integer.sum(...)`, ya `System.out.println(...)`—to Java kehta hai itna lamba mat likho, `::` lagao aur seedha us method ki taraf ishara kar do (`String::length`).
 
 ## Definition
 

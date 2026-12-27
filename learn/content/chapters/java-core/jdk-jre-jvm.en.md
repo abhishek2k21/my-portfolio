@@ -29,7 +29,7 @@ Let's trace what happens step by step. Your CPU only understands native machine 
 
 :::diagram
 title: From source to a running main
-caption: javac writes HelloCampus.class from the source file. The java command asks the JVM to start main. The processor never reads the .java text.
+caption: javac writes Hello.class from Hello.java. The java command asks the JVM to start main. The processor never reads the .java text.
 lane: Hello.java | javac | Hello.class bytecode | JVM interpreter and JIT | OS and CPU
 :::
 
@@ -37,7 +37,7 @@ lane: Hello.java | javac | Hello.class bytecode | JVM interpreter and JIT | OS a
 
 People often ask in interviews, "Is Java compiled or interpreted?" The honest answer is **both**, and there's a smart reason why.
 
-At compile time, `javac` turns `.java` into `.class` bytecode. At runtime, inside the JVM, the **interpreter** starts executing that bytecode line by line right away so your program doesn't stall. Meanwhile, the **JIT (Just-In-Time) compiler** watches which methods get called over and over ("hot" paths) and compiles those hot methods directly into fast native machine code. You get portability from bytecode *and* near-native speed on long-running backend services.
+At compile time, `javac` turns `.java` into `.class` bytecode. At runtime, inside the JVM, the **interpreter** starts executing that bytecode instruction by instruction (opcode by opcode) right away so your program doesn't stall. Meanwhile, the **JIT (Just-In-Time) compiler** watches which methods get called over and over ("hot" paths) and compiles those hot methods directly into fast native machine code. You get portability from bytecode *and* near-native speed on long-running backend services.
 
 ### JDK vs JRE vs JVM (what sits inside what)
 

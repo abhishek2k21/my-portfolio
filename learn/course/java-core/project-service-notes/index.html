@@ -139,7 +139,8 @@
 <p>Neeche ke dono programs ek hi chhoti backend service ke do layers hain:</p>
 <ol><li><strong>Data + storage (<code>ServiceNotes</code>):</strong> immutable <code>record</code> mein note banata hai aur <code>Files.writeString</code> / <code>Files.readString</code> se disk par save aur read karta hai.</li><li><strong>Concurrency guard (counter):</strong> shared request count ko <code>synchronized</code> method mein protect karta hai taaki do worker threads ke writes kabhi ek-doosre ko overwrite na karein.</li></ol>
 <p>Pehle file aur record, phir counter. Output dekhne se pehle khud trace karo.</p>
-<figure class="code"><figcaption><span>ServiceNotes.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.nio.file.Files;
+<figure class="code"><figcaption><span>ServiceNotes.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.nio.charset.StandardCharsets;
+<span class="tok-k">import</span> java.nio.file.Files;
 <span class="tok-k">import</span> java.nio.file.Path;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> ServiceNotes {
@@ -147,8 +148,8 @@
         <span class="tok-c">// the note (name and fee) goes to disk, the record stays in memory</span>
         Note note = <span class="tok-k">new</span> Note(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>);
         Path path = Path.of(<span class="tok-s">&quot;notes.txt&quot;</span>);
-        Files.writeString(path, note.name() + <span class="tok-s">&quot;,&quot;</span> + note.fee() + <span class="tok-s">&quot;\n&quot;</span>);
-        System.out.print(Files.readString(path));
+        Files.writeString(path, note.name() + <span class="tok-s">&quot;,&quot;</span> + note.fee() + <span class="tok-s">&quot;\n&quot;</span>, StandardCharsets.UTF_8);
+        System.out.print(Files.readString(path, StandardCharsets.UTF_8));
         System.out.println(note);
     }
 }
@@ -228,7 +229,7 @@ Note[name=Meera, fee=40]</code></pre></figure>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li><code>Note</code> mein setter lagane ki koshish karna—records immutable hote hain, isliye value badalne par naya <code>Note</code> banao.</li><li><code>a.join()</code> aur <code>b.join()</code> se pehle hi <code>desk.total()</code> print kar dena, jisse worker threads ke saath race hokar <code>0</code> ya <code>1</code> print ho sakta hai.</li><li>Bina <code>synchronized</code> ke multiple threads se shared <code>int</code> badhana, jisme dono threads ek hi value padhkar ek doosre ka update overwrite kar deti hain.</li><li>Relative <code>Path.of(&quot;notes.txt&quot;)</code> ke bajaye hardcoded absolute path use karna.</li><li>Jab file mein pehle se <code>\n</code> likha ho tab <code>Files.readString(path)</code> par <code>println</code> call karna, jisse ek extra khaali line print hoti hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><code>Note[name=Meera, fee=40]</code> record ke generated <code>toString()</code> se aata hai, aur <code>note.name()</code> <code>&quot;Meera&quot;</code> deta hai.</li><li><code>Files.writeString</code> aur <code>Files.readString</code> relative path par file I/O saaf tareeke se karte hain bina koi stream khula chhode.</li><li><code>synchronized void record(...)</code> shared <code>Desk</code> ko lock karta hai taaki do concurrent increments kabhi ek na hon.</li><li><code>a.join()</code> aur <code>b.join()</code> <code>main</code> ko dono threads ke khatam hone tak rokte hain, jisse pakka <code>2</code> print hota hai.</li><li>File round-trip aur threaded counter ko alag programs mein rakhne se output interleave nahi hota.</li></ul>
+<ul><li><code>Note[name=Meera, fee=40]</code> record ke generated <code>toString()</code> se aata hai, aur <code>note.name()</code> <code>&quot;Meera&quot;</code> deta hai.</li><li><code>Files.writeString</code> aur <code>Files.readString</code> relative path par file I/O saaf tareeke se karte hain bina koi stream khula chhode.</li><li><code>synchronized void record(...)</code> shared <code>Desk</code> ko lock karta hai taaki do concurrent increments kabhi ek na hon.</li><li><code>a.join()</code> aur <code>b.join()</code> <code>main</code> ko dono threads ke khatam hone tak rokte hain, jisse pakka <code>2</code> print hota hai.</li><li>File round-trip aur threaded counter ko alag chhote programs mein rakhne se har example ek responsibility par focused rehta hai: disk I/O vs. thread synchronization.</li></ul>
 
 <p class="next-pointer">Agla chapter: <a href="../strategy/"><strong>Strategy</strong></a> — Strategy pattern interchangeable rules ko ek interface ke peeche rakhta hai taaki callers if-else chains edit kiye bina reference badal kar behavior swap karein.</p><h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>new Note(&quot;Meera&quot;, 40)</code> <code>&quot;Meera,40\n&quot;</code> ke roop mein likha jata hai, <code>readString</code> se wapas padha jata hai, <code>print</code> se, phir record print hota hai. Do lines kya hain?</li></ol>
@@ -272,7 +273,8 @@ Note[name=Meera, fee=40]</code></pre></figure>
 <p>Read the programs below as two layers of the same tiny backend service:</p>
 <ol><li><strong>Storage + data model (<code>ServiceNotes</code>):</strong> models one note as an immutable <code>record</code> and writes/reads it on disk with <code>Files.writeString</code> and <code>Files.readString</code>.</li><li><strong>Concurrency guard (the counter):</strong> wraps the shared request count in a <code>synchronized</code> method so two worker threads updating the same counter never lose a write.</li></ol>
 <p>The file and the record, then the counter. Trace each line before checking the output.</p>
-<figure class="code"><figcaption><span>ServiceNotes.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.nio.file.Files;
+<figure class="code"><figcaption><span>ServiceNotes.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.nio.charset.StandardCharsets;
+<span class="tok-k">import</span> java.nio.file.Files;
 <span class="tok-k">import</span> java.nio.file.Path;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> ServiceNotes {
@@ -280,8 +282,8 @@ Note[name=Meera, fee=40]</code></pre></figure>
         <span class="tok-c">// the note (name and fee) goes to disk, the record stays in memory</span>
         Note note = <span class="tok-k">new</span> Note(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>);
         Path path = Path.of(<span class="tok-s">&quot;notes.txt&quot;</span>);
-        Files.writeString(path, note.name() + <span class="tok-s">&quot;,&quot;</span> + note.fee() + <span class="tok-s">&quot;\n&quot;</span>);
-        System.out.print(Files.readString(path));
+        Files.writeString(path, note.name() + <span class="tok-s">&quot;,&quot;</span> + note.fee() + <span class="tok-s">&quot;\n&quot;</span>, StandardCharsets.UTF_8);
+        System.out.print(Files.readString(path, StandardCharsets.UTF_8));
         System.out.println(note);
     }
 }
@@ -361,7 +363,7 @@ Note[name=Meera, fee=40]</code></pre></figure>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Trying to add a setter to <code>Note</code>—records are immutable, so construct a new <code>Note</code> when values change.</li><li>Printing <code>desk.total()</code> before calling <code>a.join()</code> and <code>b.join()</code>, which races with the worker threads and can print <code>0</code> or <code>1</code>.</li><li>Incrementing a shared <code>int</code> across threads without <code>synchronized</code>, which allows two threads to read the same value and overwrite each other.</li><li>Hardcoding an absolute path for <code>notes.txt</code> instead of using a relative <code>Path.of(&quot;notes.txt&quot;)</code>.</li><li>Calling <code>println</code> on <code>Files.readString(path)</code> when the file already ends with <code>\n</code>, which prints an extra blank line.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li><code>Note[name=Meera, fee=40]</code> is produced by the record's generated <code>toString()</code>, and <code>note.name()</code> returns <code>&quot;Meera&quot;</code>.</li><li><code>Files.writeString</code> and <code>Files.readString</code> handle relative file I/O cleanly without leaving streams open.</li><li><code>synchronized void record(...)</code> locks the shared <code>Desk</code> so two concurrent increments never collapse into one.</li><li><code>a.join()</code> and <code>b.join()</code> force <code>main</code> to wait until both threads finish, guaranteeing <code>2</code> is printed.</li><li>Keeping the file round-trip and the threaded counter in separate programs avoids interleaved, nondeterministic output.</li></ul>
+<ul><li><code>Note[name=Meera, fee=40]</code> is produced by the record's generated <code>toString()</code>, and <code>note.name()</code> returns <code>&quot;Meera&quot;</code>.</li><li><code>Files.writeString</code> and <code>Files.readString</code> handle relative file I/O cleanly without leaving streams open.</li><li><code>synchronized void record(...)</code> locks the shared <code>Desk</code> so two concurrent increments never collapse into one.</li><li><code>a.join()</code> and <code>b.join()</code> force <code>main</code> to wait until both threads finish, guaranteeing <code>2</code> is printed.</li><li>Keeping the file round-trip and the threaded counter in separate small programs keeps each example focused on one responsibility: disk I/O vs. thread synchronization.</li></ul>
 
 <p class="next-pointer">Next chapter: <a href="../strategy/"><strong>Strategy</strong></a> — The Strategy pattern encapsulates interchangeable rules behind an interface so callers swap behavior by changing a reference, not editing if-else chains.</p><h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>new Note(&quot;Meera&quot;, 40)</code> is written as <code>&quot;Meera,40\n&quot;</code>, read back with <code>readString</code>, printed with <code>print</code>, then the record is printed. What are the two lines?</li></ol>

@@ -33,8 +33,13 @@ Doosra step **runtime** par hota hai. JVM `staff` reference ko follow karke heap
 
 Bahut log overriding aur overloading mein confuse hote hain kyunki dono mein method ka naam same hota hai, par Java dono ko bilkul alag time par resolve karta hai.
 
-- Overriding tab hoti hai jab `StaffPass extends Pass` bilkul wahi naam aur parameter list ke saath `String gate()` dobara likhta hai. `Pass staff = new StaffPass()` par `gate()` call karne se runtime par `StaffPass.gate()` chalta hai.
-- Overloading tab hoti hai jab aap `String gate(int desk)` jodte ho—naam wahi, par parameter list alag. Isse ek bilkul naya method banta hai. `Pass` variable ko `gate(int)` dikhta hi nahi, aur `card.gate()` ab bhi `Pass.gate()` hi chalata hai.
+- Overriding tab hoti hai jab `StaffPass extends Pass` bilkul wahi naam aur parameter list ke saath `String gate()` dobara likhta hai (`@Override` lagane se compiler check kar leta hai ki parent method sach mein override hua). `Pass staff = new StaffPass()` par `gate()` call karne se runtime par `StaffPass.gate()` chalta hai.
+- Overloading tab hoti hai jab aap `String gate(int desk)` jodte ho—naam wahi, par parameter list alag. Isse ek bilkul naya method banta hai. `Pass` variable ko `gate(int)` dikhta hi nahi, aur `staff.gate()` ab bhi `Pass.gate()` hi chalata hai.
+
+Overriding ke teen rules interviews mein zaroor pooche jaate hain:
+
+- **`private` aur `final` methods override nahi ho sakte**: `private` methods subclass ko dikhte hi nahi (child mein same signature likhne se ek alag unrelated method banta hai), aur `final` methods ko compiler override karne hi nahi deta.
+- **Access narrow nahi kar sakte**: overriding method ka access modifier parent method se zyada strict nahi ho sakta (jaise `public` method ko child mein `protected` ya package-private banana compile error deta hai; package-private ko `protected` ya `public` karna allowed hai).
 
 | | Overloading | Overriding |
 | --- | --- | --- |
@@ -92,6 +97,7 @@ class Pass {
 }
 
 class StaffPass extends Pass {
+    @Override
     String gate() {
         return "staff";
     }
@@ -132,6 +138,7 @@ class Pass {
 class StaffPass extends Pass {
     String kind = "staff";
 
+    @Override
     String gate() {
         return "staff";
     }
@@ -276,7 +283,7 @@ Maan lo `Pass card = new StaffPass();` hai, jahan `StaffPass` `gate()` ko overri
 - `gate(int)` jaisa parameter jod kar yeh sochna ki `Pass` variable uspe dispatch karega—parameters badalne se override nahi, ek alag overload banta hai.
 - Parent variable se `card.kind` padh kar child ki field value expect karna; fields hide hote hain, override nahi.
 - Parent variable par child-only method call karne ki koshish karna—compiler sirf variable ke type par declared methods hi allow karta hai.
-- Same naam aur parameters ke saath sirf return type badal dena; jab tak naya return type purane ka subtype na ho, code compile nahi hoga.
+- `private` ya `final` method ko override karne ki koshish karna, ya access visibility narrow karna (jaise `public` method ko package-private banana)—`final` aur access narrowing compile fail karte hain, aur `private` ek alag method bana deta hai.
 - Bina `instanceof` check ke downcast karna—agar object koi doosra subtype hai, to cast runtime par `ClassCastException` dega.
 - Child ke `static` method se parent ka method override hone ki ummeed rakhna—static methods hide hote hain, aur reference type tay karta hai kaun sa chalega.
 
@@ -284,7 +291,7 @@ Maan lo `Pass card = new StaffPass();` hai, jahan `StaffPass` `gate()` ko overri
 
 - Parent variable kisi bhi child object ko hold kar sakta hai, aur overridden methods runtime par child ki body chalate hain.
 - Variable type tay karta hai kya compile hoga; runtime object type tay karta hai kaun sa overridden method chalega.
-- Overloading compile-time polymorphism hai; overriding (exact same signature) dynamic dispatch wala runtime polymorphism hai.
+- Overloading compile-time polymorphism hai; overriding (exact same signature, `@Override` ke saath, bina access narrowing ke, aur `private`/`final` nahi) dynamic dispatch wala runtime polymorphism hai.
 - Fields aur `static` methods hide hote hain, override nahi—woh hamesha reference type se resolve hote hain.
 - Upcasting implicit aur safe hai; downcasting explicit hai aur `ClassCastException` de sakta hai, isliye use `instanceof` se guard karo.
 

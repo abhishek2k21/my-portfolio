@@ -153,7 +153,7 @@ desk
 
 Both calls hit the same `ONE` instance and return the deterministic string `"desk"`.
 
-In Java, an `enum` Singleton (`enum AppConfig { INSTANCE; }`) is the safest option because a classic `private` constructor can still be broken by reflection (`setAccessible(true)`), serialization/deserialization (without `readResolve()`), or `clone()`, whereas the JVM protects `enum` singletons against all three.
+In Java, an `enum` Singleton (`enum AppConfig { INSTANCE; }`) is the safest option because, in general, a classic `private` constructor can still be broken by reflection (`setAccessible(true)`), or—if the singleton class implements `Serializable` (without `readResolve()`) or `Cloneable`—by deserialization or `clone()`, whereas the JVM protects `enum` singletons against all three.
 
 ```java EnumSingletonDemo.java run
 public class EnumSingletonDemo {
@@ -303,4 +303,4 @@ Without `volatile`, the compiler or CPU can reorder `instance = new ConfigDesk()
 
 - "An `enum` Singleton (`enum Desk { INSTANCE; }`) is the safest Java singleton because the JVM guards it against reflection and serialization duplicates out of the box."
 - "In lazy double-checked locking, the instance field MUST be `volatile` so instruction reordering never exposes a half-initialized object to another thread."
-- "A `private` constructor alone does not stop reflection (`setAccessible(true)`), deserialization, or cloning, and dependency-injected singletons (like Spring beans) keep code far easier to unit-test."
+- "In general, a `private` constructor alone does not stop reflection (`setAccessible(true)`), or—if `Serializable`/`Cloneable`—deserialization or cloning; dependency-injected singletons (like Spring beans) also keep code far easier to unit-test."

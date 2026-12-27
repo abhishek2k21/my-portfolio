@@ -11,7 +11,7 @@ template: concept
 
 Look closely at `text -> text.length()`. You are inventing a parameter name (`text`) only to immediately call `.length()` on it and do nothing else. That extra parameter adds noise without adding any new logic.
 
-When a lambda is just a thin wrapper around a single existing method—like calling `String.length()`, `Integer.sum(...)`, or `System.out.println(...)` inside a stream—Java lets you point straight at that method with `::` (`String::length`).
+When a lambda is just a thin wrapper around a single existing method—like calling `s.length()` (`String::length`), `Integer.sum(...)`, or `System.out.println(...)` inside a stream—Java lets you point straight at that method with `::` (`String::length`).
 
 ## Definition
 

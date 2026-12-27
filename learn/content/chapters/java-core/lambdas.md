@@ -56,7 +56,7 @@ Chhote inline behavior ke liye lambda use karo, reusable ya complex domain logic
 ### `@FunctionalInterface`, `this`, aur lambda ko argument mein pass karna
 
 - **`@FunctionalInterface` optional hai.** Upar `Greeting` aur `Charge` par koi annotation nahi hai, phir bhi lambda chal jaata hai kyunki dono mein exactly ek abstract method hai. `@FunctionalInterface` lagane se bas itna hota hai ki agar koi baad mein doosra abstract method jode to `javac` turant error de.
-- **`this` matlab enclosing object.** Lambda naya object scope nahi banata, isliye uske andar `this` us class ke instance ko point karta hai jisme lambda likha hai. Anonymous class ke andar `this` khud anonymous object hota hai.
+- **`this` matlab enclosing object.** Lambda naya object scope nahi banata, isliye uske andar `this` us class ke instance ko point karta hai jisme lambda likha hai—aur `static` method ya `static` context mein likhe lambda ke andar `this` illegal hota hai, bilkul normal `static` method ki tarah. Anonymous class ke andar `this` khud anonymous object hota hai.
 - **Lambda argument ki tarah pass hota hai.** Sabse common use hai kisi method ko behavior dena jiska parameter functional interface ho, jaise `format("Meera", s -> this.prefix + s)`. Parameter ka type hi lambda ka target type ban jaata hai.
 
 Example section ka `LambdaThisDemo` program teeno cheezein ek saath dikhata hai.
@@ -206,7 +206,7 @@ Lambda ke dwara capture kiya gaya local variable enclosing method mein dubara re
 :::qa
 Lambda anonymous class se kaise alag hai?
 ---
-Anonymous class fields define kar sakti hai aur multiple abstract methods implement kar sakti hai, jabki lambda minimal syntax ke saath sirf ek abstract method implement karta hai. Anonymous class ke andar `this` anonymous object hota hai; lambda ke andar `this` enclosing class ka instance hota hai. Dono effectively final local variables capture kar sakte hain.
+Anonymous class fields define kar sakti hai aur multiple abstract methods implement kar sakti hai, jabki lambda minimal syntax ke saath sirf ek abstract method implement karta hai. Anonymous class ke andar `this` anonymous object hota hai; lambda ke andar `this` enclosing class ka instance hota hai (aur `static` context mein lambda ke andar `this` illegal hai, bilkul kisi bhi `static` method ki tarah). Dono effectively final local variables capture kar sakte hain.
 :::
 
 :::qa

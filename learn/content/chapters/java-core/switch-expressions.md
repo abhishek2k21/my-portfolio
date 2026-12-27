@@ -15,7 +15,7 @@ Purane colon `switch` mein agar ek bhi `break` bhool gaye, to koi compile error 
 
 **Switch expression** selector ko check karke `case X -> ...` arms ke zariye ek single value return karta hai.
 
-Purane colon `switch` statement ke ulta, har `->` arm sirf apna right-hand side chalata hai aur turant bahar aa jaata hai—**koi fall-through nahi** hota aur `break` likhne ki zaroorat nahi padti. Agar kisi branch mein `{ ... }` ke andar ek se zyada statements likhni hon, to switch expression ki value dene ke liye `yield` lagate hain (jabki poore method se early exit karna ho to `return` bhi legal hai). Kyunki switch expression ko har haal mein ek value deni hoti hai, compiler **exhaustiveness** check karta hai: ya to `default` do (`int`/`String` ke liye), ya `enum` ke saare constants list karo.
+Purane colon `switch` statement ke ulta, har `->` arm sirf apna right-hand side chalata hai aur turant bahar aa jaata hai—**koi fall-through nahi** hota aur `break` likhne ki zaroorat nahi padti. Agar kisi branch mein `{ ... }` ke andar ek se zyada statements likhni hon, to switch expression ki value dene ke liye `yield` lagate hain (jabki poore method se early exit karna ho to `return` bhi legal hai). Kyunki switch expression ko har haal mein ek value deni hoti hai, compiler **exhaustiveness** check karta hai: har possible input handle hona chahiye—ya to `default` dekar (`int`/`String` ke liye), `enum` ke saare constants list karke, ya `boolean`, `sealed` hierarchy, ya total pattern ke saare cases cover karke.
 
 ## How it works
 

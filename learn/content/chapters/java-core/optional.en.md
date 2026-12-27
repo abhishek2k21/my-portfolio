@@ -43,7 +43,7 @@ Because `orElse(...)` is a normal Java method call, its argument is evaluated **
 
 If you check `if (opt.isPresent())` and then call `opt.get()`, you have just written `if (x != null)` with extra steps. `Optional` shines when you chain transformations without ever unwrapping early:
 - **`map(fn)`**: transforms the value inside if present and wraps the result in a new `Optional` (if `fn` returns `null` or the box is already empty, it yields `Optional.empty()`).
-- **`flatMap(fn)`**: use this when `fn` itself returns an `Optional<U>`—calling `map(fn)` would wrap it into a nested `Optional<Optional<U>>`, whereas `flatMap(fn)` keeps it flat as `Optional<U>`.
+- **`flatMap(fn)`**: use this when `fn` itself returns an `Optional<U>`—calling `map(fn)` would wrap it into a nested `Optional<Optional<U>>`, whereas `flatMap(fn)` keeps it flat as `Optional<U>` (note: unlike `map(fn)`, if `fn` itself returns `null`, `flatMap` throws `NullPointerException`).
 - **`filter(predicate)`**: keeps the value if the condition returns `true`, or turns the box into `Optional.empty()` when the check fails.
 - **`ifPresent(consumer)`**: runs an action (like printing or sending a notification) only when a value is still present at the end of the chain, quietly doing nothing when empty.
 
@@ -167,7 +167,7 @@ Compare `Optional.empty().orElse("guest")` and `Optional.of("Meera").orElse("gue
 
 - `Optional<T>` explicitly models a return value that may be present or empty.
 - `Optional.of(val)` rejects `null` immediately; `Optional.ofNullable(val)` turns `null` into `Optional.empty()`; `Optional.empty()` creates an empty container directly.
-- Chain `map` to transform, `flatMap` to unwrap functions returning `Optional` (avoiding `Optional<Optional<T>>`), `filter` to validate, and `ifPresent` to act on a present value without manual `if` checks.
+- Chain `map` to transform, `flatMap` to unwrap functions returning `Optional` (avoiding `Optional<Optional<T>>`; `fn` returning `null` throws `NullPointerException`), `filter` to validate, and `ifPresent` to act on a present value without manual `if` checks.
 - `orElse(val)` evaluates eagerly for constants, while `orElseGet(supplier)` evaluates lazily only when empty.
 - Avoid raw `get()` and avoid using `Optional` as a field or parameter type.
 

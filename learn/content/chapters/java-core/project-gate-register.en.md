@@ -31,7 +31,7 @@ Next, walk through `swipes` once with a `HashSet<String>` named `seen`. Remember
 
 Now call `Collections.sort(unique)`. Because `String` implements `Comparable` (covered in chapter 35), `unique` sorts alphabetically into `Aman`, `Meera`, `Rahul`. Notice why we sort `unique` rather than `swipes`: sorting `swipes` would just put both `"Rahul"` entries next to each other and still bill him twice.
 
-Finally, build a `HashMap<String, Integer>` for `fee` with `Aman -> 40`, `Meera -> 50`, and `Rahul -> 40`. Inside the receipt loop, `fee.get(name)` returns an `Integer` object, which Java unboxes into a primitive `int` `amount` and adds to `total` (starting at `0`). That unboxing is safe only because every name in `unique` was put into `fee` beforehand—if a key were missing, `get` would return `null` and unboxing it into `int` would throw a `NullPointerException`.
+Finally, build a `HashMap<String, Integer>` for `fee` with `Aman -> 40`, `Meera -> 50`, and `Rahul -> 40`. Inside the receipt loop, `fee.getOrDefault(name, 0)` returns an `Integer` object, which Java unboxes into a primitive `int` `amount` and adds to `total` (starting at `0`). Using `getOrDefault(name, 0)` guarantees a safe `0` fallback even if a key were missing, avoiding a `NullPointerException` from unboxing `null` on a raw `get`.
 
 | | list of swipes | set of names | map of fees |
 | --- | --- | --- | --- |
@@ -77,7 +77,7 @@ public class GateRegister {
         fee.put("Rahul", 40);
         int total = 0;
         for (String name : unique) {
-            int amount = fee.get(name);
+            int amount = fee.getOrDefault(name, 0);
             total = total + amount;
             System.out.println(name + " " + amount);
         }
@@ -145,7 +145,7 @@ The fees stay 40, 50, and 40, and the unique sorted names are Aman, Meera, Rahul
 - `ArrayList` (`swipes`) preserves every gate event in arrival order, keeping `size()` at `4`.
 - `HashSet.add(name)` returns `false` on repeat swipes, so `unique` holds only `3` names.
 - `HashMap<String, Integer>` maps each name to its fee, replacing the old fee if the same key is `put` again.
-- `Collections.sort(unique)` orders the receipt alphabetically before the loop sums `fee.get(name)` into `total`.
+- `Collections.sort(unique)` orders the receipt alphabetically before the loop sums `fee.getOrDefault(name, 0)` into `total`.
 - The final total is `130` (`40 + 50 + 40`), proving a duplicate swipe does not trigger a second charge.
 
 ## Practice
@@ -179,7 +179,7 @@ The receipt is one line per person. Sorting the log orders four swipes and leave
 :::qa
 Why is the total an int and the fee an Integer?
 ---
-A map stores objects, so the fee is an Integer. get returns that object. Assigning it to an int is unboxing. The total starts at 0 and adds only real amounts, so it does not need to be null. The unbox is safe here because every name was put before get. A missing key makes get return null and the unbox throws. That is why the puts happen before the loop.
+A map stores objects, so the fee is an Integer. `getOrDefault(name, 0)` returns that object (or 0 if absent). Assigning it to an int is unboxing. The total starts at 0 and adds only real amounts, so it does not need to be null. With a raw get(name), a missing key returns null and unboxing throws; getOrDefault(name, 0) prevents that crash.
 :::
 
 :::qa

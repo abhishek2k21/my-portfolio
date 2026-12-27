@@ -16,7 +16,7 @@ Shuruat mein zyada tar log ya to purane `java.io.File` ke boilerplate mein ulajh
 ## Definition
 
 `java.nio.file` package file handling ko teen saaf hisson mein baantta hai:
-- `Path` kisi file ya folder ki location ka immutable pointer hai, jaise `Path.of("note.txt")`. `Path` banane se file open nahi hoti aur na hi disk par kuch check hota hai.
+- `Path` kisi file ya folder ki location ka immutable pointer hai, jaise `Path.of("note.txt")`. `Path` banane ya `resolve`/`normalize` jaise `Path` methods call karne se file open nahi hoti, disk par kuch check nahi hota, aur na hi `IOException` throw hota hai.
 - `Files.writeString` aur `Files.readString` chhoti UTF-8 text files ke liye one-shot helpers hain—ek hi call mein file kholte hain, poora text transfer karte hain, aur band kar dete hain.
 - `BufferedReader` (`Files.newBufferedReader` se milta hai) file ko chunks mein stream karta hai taaki aap `readLine()` se ek-ek line process kar sako.
 
@@ -24,7 +24,7 @@ Shuruat mein zyada tar log ya to purane `java.io.File` ke boilerplate mein ulajh
 
 ### `Path.of` disk ko touch kyun nahi karta, aur `Files` kaam kaise karta hai
 
-`Path.of("note.txt")` ko aise samjho jaise kisi lifafe par pata likhna. Isse na ghar banta hai aur na aapne darwaza khatkhataya hai. Yeh aapke program ki current working directory ke hisaab se path resolve karta hai.
+`Path.of("note.txt")` (aur `resolve` ya `normalize` jaise `Path` methods) ko aise samjho jaise kisi lifafe par pata likhna ya adjust karna. Isse na ghar banta hai, na aapne darwaza khatkhataya hai, aur inmein se koi bhi method `IOException` throw nahi karta. Yeh aapke program ki current working directory ke hisaab se path resolve karta hai.
 
 Asli disk I/O tab shuru hota hai jab aap yeh `Path` `Files` ko dete ho. `Files.writeString(note, "hello")` OS se kehta hai ki `note.txt` banao (ya pehle se ho to overwrite karo), `"hello"` ko UTF-8 bytes mein badal kar OS ko de do, aur file descriptor band kar do. Bytes OS ko dena aur disk par save hona ek baat nahi hai: OS unhein kuch der apne page cache mein rakh sakta hai, isliye `writeString` (ya `flush()`) ke turant baad bijli gayi to data phir bhi kho sakta hai. Jab durability sach mein zaroori ho, tab `FileChannel.force(true)` call karo ya file ko `StandardOpenOption.SYNC` / `DSYNC` ke saath kholo, taaki bytes storage device tak pahunchein. `Files.readString(note)` woh saare bytes wapas padh kar heap memory mein ek `String` bana deta hai. Kyunki disk operations fail ho sakte hain (permission nahi hai, storage full hai), dono methods checked `IOException` throw karte hain—isliye aapko ise handle ya declare karna padta hai. Har `Files` method aisa nahi karta: `Files.exists(path)` sirf `true` ya `false` return karta hai (permission error jaise case mein jab pata na chale to `false`) aur kabhi `IOException` throw nahi karta.
 
@@ -126,7 +126,7 @@ Yeh `null` return karegi, jo `BufferedReader.readLine()` ka end-of-file (EOF) si
 
 ## Summary
 
-- `Path.of(...)` disk ko touch kiye ya stream khole bina file path ka reference banata hai.
+- `Path.of(...)` aur `resolve`/`normalize` jaise `Path` methods disk ko touch kiye, stream khole, ya `IOException` throw kiye bina file path ka reference banate ya transform karte hain.
 - `Files.writeString` aur `Files.readString` chhoti UTF-8 text files ko ek hi call mein read/write karke handle band kar dete hain.
 - `Files.newBufferedReader` badi files ko `readLine()` se line-by-line stream karta hai aur EOF par `null` deta hai.
 - `BufferedReader` ko try-with-resources mein rakhne se exception ya early return par bhi `close()` pakka chalta hai.
@@ -151,7 +151,7 @@ Yeh `null` return karegi, jo `BufferedReader.readLine()` ka end-of-file (EOF) si
 :::qa
 `Path` aur `Files` mein kya farak hai?
 ---
-`Path` ek file system location ka immutable reference hai (disk ko touch nahi karta). `Files` static utility methods (`readString`, `writeString`, `newBufferedReader`) deta hai jo actual disk I/O karte hain.
+`Path` ek file system location ka immutable reference hai (disk ko touch nahi karta, aur `Path.of`, `resolve`, `normalize` jaise methods kabhi `IOException` throw nahi karte). `Files` static utility methods (`readString`, `writeString`, `newBufferedReader`) deta hai jo actual disk I/O karte hain aur `IOException` throw karte hain.
 :::
 
 :::qa

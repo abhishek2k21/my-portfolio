@@ -2,7 +2,7 @@
 title: "Virtual threads"
 slug: virtual-threads
 section: java-core
-description: "Virtual threads lightweight JVM-managed threads (Java 21+) hain jo I/O par wait karte waqt apna carrier thread chhod dete hain."
+description: "Virtual threads lightweight JVM-managed threads (Java 21+) hain jo zyada-tar blocking I/O (jaise socket I/O aur Thread.sleep) par wait karte waqt carrier thread chhod dete hain."
 tags: ["virtual-thread", "join", "atomic"]
 code: java
 template: concept
@@ -34,7 +34,7 @@ worker.join(); // main yahan rukta hai jab tak worker khatam na ho
 ```
 
 1. `startVirtualThread` Java heap mein ek chhoti, growable stack ke saath virtual `Thread` banata hai aur use JVM ke carrier pool (`ForkJoinPool`) par schedule karta hai.
-2. Jab tak `worker` Java code chala raha hai, woh ek OS carrier thread par baitha rehta hai. Jaise hi woh `Thread.sleep(...)`, DB call, ya socket read par block hota hai, JVM uski stack ko heap mein park kar deta hai aur carrier thread turant free ho jaata hai.
+2. Jab tak `worker` Java code chala raha hai, woh ek OS carrier thread par baitha rehta hai. Jaise hi woh `Thread.sleep(...)` ya socket read par block hota hai (aur agar DB driver socket I/O use kare bina `synchronized`/native pinning ke), JVM uski stack ko heap mein park kar deta hai aur carrier thread turant free ho jaata hai.
 3. I/O poora hote hi JVM `worker` ko kisi free carrier thread par wapas mount karta hai aur wahin se aage chalata hai.
 
 Results padhne ya `main` exit karne se pehle hamesha `worker.join()` lagao. Virtual threads default mein daemon threads hote hain—agar `main` pehle khatam ho gaya, to JVM turant band ho jayega bina `worker` ka wait kiye. Aur ordering ke liye multiple virtual threads ke andar `System.out.println` par bharosa mat karo; har `println` andar se synchronized hota hai isliye ek line ke beech characters mix nahi hote, par lines kisi bhi order mein aa sakti hain—`join()` ke baad `main` se print karna sabse safe hai.
@@ -59,7 +59,7 @@ Virtual threads lightweight zaroor hain, par woh ab bhi wahi heap memory share k
 | Memory | Chhoti heap-allocated stack; hazaaron+ scale | Har OS thread par ~1 MB reserved virtual stack space |
 | Common pitfall | `synchronized` ke andar blocking I/O se pinning (Java 21) | I/O ke liye hazaaron OS threads banana |
 
-Jab tasks zyada time network, disk, ya `ReentrantLock` jaise `java.util.concurrent` locks par wait karti hon (jo cleanly unmount hote hain, jabki `synchronized` Java 21 mein carrier thread ko pin kar deta hai) to virtual threads chunein; pure CPU-heavy calculations ke liye platform thread pools hi sahi hain.
+Jab tasks zyada time network I/O, `Thread.sleep`, ya `ReentrantLock` jaise `java.util.concurrent` locks par wait karti hon (jo cleanly unmount hote hain, jabki Java 21 mein `synchronized` ya kuch file/native calls carrier thread ko pin kar sakte hain) to virtual threads chunein; pure CPU-heavy calculations ke liye platform thread pools hi sahi hain.
 
 ## Example
 
@@ -136,7 +136,7 @@ Bina `join()` ke `main` worker ke khatam hone ka wait nahi karta, isliye schedul
 
 - `Thread.startVirtualThread` ek lightweight JVM-managed thread (Java 21+) start karta hai aur `join()` deterministic ordering ke liye uske khatam hone ka wait karta hai.
 - Virtual threads heap state share karte hain, aur `AtomicInteger.addAndGet(1)` atomic hardware primitives (jaise x86-64 par `LOCK XADD`) se safely `2` tak pahunchta hai.
-- Blocking virtual threads apne OS carrier thread se unmount ho jaate hain, jisse hazaaron waiting I/O tasks chhota carrier pool share kar paate hain.
+- JDK-managed blocking operations (jaise socket I/O, `Thread.sleep`, ya `ReentrantLock`) par virtual threads apne OS carrier thread se unmount ho jaate hain, jisse hazaaron waiting tasks chhota carrier pool share kar paate hain (halanki kuch file I/O aur native calls ab bhi block/pin kar sakte hain).
 - Java 21 mein `synchronized` (ya native call) ke andar block hone se carrier thread **pin** ho jaata hai—blocking I/O ke liye `ReentrantLock` chunein (Java 24 JEP 491 mein `synchronized` pinning fix ho chuki hai, halanki native/JNI frames ab bhi pin kar sakte hain).
 - Virtual threads CPU-bound kaam ko tez nahi karte; unka fayda kam stack overhead aur high-concurrency I/O scalability hai.
 
@@ -188,6 +188,6 @@ Platform thread apni OS stack ke liye ~1 MB virtual address space reserve karta 
 
 ### Interview me ye bolo:
 
-- "Virtual threads (Java 21) lightweight JVM-scheduled threads hain jo blocking I/O ke waqt OS carrier thread ko free (unmount) kar dete hain."
+- "Virtual threads (Java 21) lightweight JVM-scheduled threads hain jo JDK-managed blocking calls (sockets, `Thread.sleep`, `ReentrantLock`) par OS carrier thread ko free (unmount) kar dete hain (halanki kuch file/native calls ab bhi pin kar sakte hain)."
 - "Java 21 mein `synchronized` ke andar blocking call carrier thread ko pin kar deti hai, isliye wahan `ReentrantLock` behtar hai (Java 24 JEP 491 mein yeh fix ho gaya, halanki native/JNI frames ab bhi pin kar sakte hain)."
 - "Virtual threads CPU-bound math fast nahi karte aur inhe pool nahi karna chahiye—per-task virtual thread banao aur DB limit ke liye `Semaphore` lagao."

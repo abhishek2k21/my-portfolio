@@ -43,7 +43,7 @@ Yahan do baatein pakki yaad rakho. Pehli, variable ka type hamesha interface (`D
 | Kya hai | Interface ke peeche ek class per rule | Ek hi method mein branches |
 | Syntax | `Discount rule` + `rule.apply(100)` | `if (type.equals("FLAT")) ...` |
 | Naya rule jodna | Nayi class jodein; caller untouched | Pricing method khol kar edit karein |
-| Common pitfall | Variable ko `FlatDiscount` type dena | Ek fixed rule ko over-engineer karna |
+| Common pitfall | Variable ko `FlatDiscount` type dena ya ek fixed rule ko over-engineer karna | Har naye rule par wahi method edit karna |
 
 Jab rules waqt ke saath badalte ya badhte rahein—jaise payment gateways, tax rules, ya retry policies—tab **Strategy** lagao. Agar sirf ek chhota fixed rule hai jo kabhi nahi badlega, to seedha `if` likho; bina wajah 4 classes mat banao.
 

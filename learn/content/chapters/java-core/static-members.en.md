@@ -200,7 +200,7 @@ Two `Visitor` objects (`Meera` and `Rahul`) each call `enter()` once, starting w
 
 - A `static` field has one shared slot on the class; its initializer and `static` blocks run once at class initialization (first active use), not merely at class load.
 - Per-object attributes (`name`, `balance`, `orderId`) belong in instance fields, never in `static` slots.
-- A `static` method has no `this` reference, so it must receive an object parameter to read instance fields.
+- A `static` method has no `this` reference—it can run without any object (like stateless helpers), and only needs an object reference passed in *if* it wants to access an instance field or method.
 - Always access `static` members as `ClassName.member` rather than `instance.member` so shared state is obvious.
 - Use `static` for shared counters, constants (`static final`), and stateless utility helpers.
 

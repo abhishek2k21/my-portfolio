@@ -12,7 +12,7 @@ template: concept
 
 For years, grabbing the last element of a `List` in Java meant writing `list.get(list.size() - 1)`. Not only is that clunky to read when all you want is the newest audit event or the tail of a log, it is also an off-by-one trap—and on an empty list, `size() - 1` turns into `-1` and throws `IndexOutOfBoundsException`. Meanwhile, `Deque` had `getFirst()`/`getLast()`, `SortedSet` had `first()`/`last()`, and `LinkedHashSet` had no clean way to grab the last element at all.
 
-Java 21 unified all ordered collections under a single interface so you get `getFirst()`, `getLast()`, and `reversed()` everywhere.
+Java 21 unified ordered collections under `SequencedCollection` / `SequencedSet` (giving you `getFirst()`, `getLast()`, and `reversed()`) and ordered maps under `SequencedMap` (giving you `firstEntry()`, `lastEntry()`, `putFirst()`, `putLast()`, and `reversed()`).
 
 ## Definition
 

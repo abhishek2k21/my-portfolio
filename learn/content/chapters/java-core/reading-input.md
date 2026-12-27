@@ -151,6 +151,6 @@ Nahi. `Scanner` CLI/stream input ke liye hai; Spring Boot jaise web frameworks n
 
 ### Interview me ye bolo:
 
-- "`nextInt()` sirf number padhta hai aur newline buffer mein chhod deta hai, isliye turant baad wala `nextLine()` khali string padh leta hai."
+- "`nextInt()` sirf number padhta hai aur trailing delimiter buffer mein chhod deta hai, isliye turant baad wala `nextLine()` khali string (ya usi line ka bacha hua text) padh leta hai."
 - "`Scanner` sirf Enter par hi nahi, apne configured delimiter (default whitespace) ya stream close hone tak input ka wait karta hai."
 - "`InputMismatchException` se bachne ke liye `nextInt()` se pehle `hasNextInt()` check lagana safe practice hai."

@@ -174,12 +174,12 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cash 200
 no</code></pre></figure>
 <ul><li><code>withdraw(200)</code> andar se <code>needed = 2</code> nikalta hai, <code>2 &lt;= 5</code> check karta hai, aur <code>notes</code> mein <code>3</code> chhodta hai. Jab <code>withdraw(900)</code> <code>9</code> notes maangta hai, to <code>9 &gt; 3</code> dekh kar <code>&quot;no&quot;</code> return hota hai—bina <code>main</code> ko <code>notes</code> dikhaye.</li></ul>
-<p>Ab check karo ki <code>withdraw(-100)</code> aur <code>withdraw(150)</code> dono turant <code>IllegalArgumentException</code> ke saath reject hote hain—na notes badhte hain aur na hi bacha hua 50 rupaye bina deduct hue milta hai.</p>
+<p>Ab check karo ki <code>withdraw(-100)</code>, <code>withdraw(50)</code>, aur <code>withdraw(150)</code> teeno turant <code>IllegalArgumentException</code> ke saath reject hote hain—na notes badhte hain aur na hi bacha hua 50 rupaye bina deduct hue milta hai.</p>
 <figure class="code"><figcaption><span>InvalidWithdraw.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InvalidWithdraw {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// reject negative amounts and non-multiples of 100</span>
         Atm atm = <span class="tok-k">new</span> Atm(<span class="tok-n">5</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> bad : <span class="tok-k">new</span> <span class="tok-k">int</span>[] { -<span class="tok-n">100</span>, <span class="tok-n">150</span> }) {
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> bad : <span class="tok-k">new</span> <span class="tok-k">int</span>[] { -<span class="tok-n">100</span>, <span class="tok-n">50</span>, <span class="tok-n">150</span> }) {
             <span class="tok-k">try</span> {
                 atm.withdraw(bad);
             } <span class="tok-k">catch</span> (IllegalArgumentException e) {
@@ -215,8 +215,9 @@ no</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Rejected: Amount must be a positive multiple of 100
 Rejected: Amount must be a positive multiple of 100
+Rejected: Amount must be a positive multiple of 100
 no</code></pre></figure>
-<ul><li><code>rupees &lt;= 0 || rupees % 100 != 0</code> guard <code>withdraw(-100)</code> aur <code>withdraw(150)</code> ko turant rok deta hai, aur <code>withdraw(900)</code> ab bhi <code>&quot;no&quot;</code> deta hai kyunki machine mein sirf <code>5</code> notes hain.</li></ul>
+<ul><li><code>rupees &lt;= 0 || rupees % 100 != 0</code> guard <code>withdraw(-100)</code>, <code>withdraw(50)</code>, aur <code>withdraw(150)</code> ko turant rok deta hai, aur <code>withdraw(900)</code> ab bhi <code>&quot;no&quot;</code> deta hai kyunki machine mein sirf <code>5</code> notes hain.</li></ul>
 <p>Ab dekho <code>use(Machine)</code> sirf <code>Machine.press()</code> par depend karta hai, isliye koi bhi subtype bina dikkat fit ho jaata hai.</p>
 <figure class="code"><figcaption><span>PressButton.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PressButton {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -251,24 +252,26 @@ no</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cash
 receipt</code></pre></figure>
 <ul><li>Kal ko agar aap ek <code>Kiosk</code> subclass jodte ho, to <code>use(Machine)</code> bina ek bhi badlav ke uske saath chalega.</li></ul>
-<p>Aakhiri example mein <code>Car</code> steering-rack ya wheel linkage ke bajay seedha <code>turn(String side)</code> action deti hai. Achha action apna input bhi check karta hai: sirf <code>&quot;left&quot;</code> aur <code>&quot;right&quot;</code> allowed hain, isliye <code>turn(&quot;banana&quot;)</code> <code>IllegalArgumentException</code> ke saath reject hota hai.</p>
+<p>Aakhiri example mein <code>Car</code> steering-rack ya wheel linkage ke bajay seedha <code>turn(String side)</code> action deti hai. Achha action apna input bhi check karta hai: sirf <code>&quot;left&quot;</code> aur <code>&quot;right&quot;</code> allowed hain, isliye <code>turn(&quot;banana&quot;)</code> aur <code>turn(null)</code> dono <code>IllegalArgumentException</code> ke saath reject hote hain.</p>
 <figure class="code"><figcaption><span>SteerOnly.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SteerOnly {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// turn hides the wheels and rejects unknown directions</span>
+        <span class="tok-c">// turn hides the wheels and rejects unknown or null directions</span>
         Car car = <span class="tok-k">new</span> Car();
         System.out.println(car.turn(<span class="tok-s">&quot;left&quot;</span>));
         System.out.println(car.turn(<span class="tok-s">&quot;right&quot;</span>));
-        <span class="tok-k">try</span> {
-            car.turn(<span class="tok-s">&quot;banana&quot;</span>);
-        } <span class="tok-k">catch</span> (IllegalArgumentException e) {
-            System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+        <span class="tok-k">for</span> (String bad : <span class="tok-k">new</span> String[] { <span class="tok-s">&quot;banana&quot;</span>, <span class="tok-l">null</span> }) {
+            <span class="tok-k">try</span> {
+                car.turn(bad);
+            } <span class="tok-k">catch</span> (IllegalArgumentException e) {
+                System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+            }
         }
     }
 }
 
 <span class="tok-k">class</span> Car {
     String turn(String side) {
-        <span class="tok-k">if</span> (!side.equals(<span class="tok-s">&quot;left&quot;</span>) &amp;&amp; !side.equals(<span class="tok-s">&quot;right&quot;</span>)) {
+        <span class="tok-k">if</span> (!<span class="tok-s">&quot;left&quot;</span>.equals(side) &amp;&amp; !<span class="tok-s">&quot;right&quot;</span>.equals(side)) {
             <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Unknown direction: &quot;</span> + side);
         }
         <span class="tok-k">return</span> <span class="tok-s">&quot;turned &quot;</span> + side;
@@ -277,7 +280,8 @@ receipt</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>turned left
 turned right
-Rejected: Unknown direction: banana</code></pre></figure>
+Rejected: Unknown direction: banana
+Rejected: Unknown direction: null</code></pre></figure>
 <ul><li>Driver bas batata hai ki kis taraf mudna hai (<em>kya</em>); wheels kaise ghoomte hain (<em>kaise</em>) woh <code>Car</code> ke andar rehta hai, aur galat direction wheels tak pahunchti hi nahi.</li></ul>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo" tabindex="-1">Khud try karo</a></h3>
 <p>Ek <code>Atm</code> <code>5</code> notes se shuru hota hai aur aap ek baar <code>withdraw(100)</code> call karte ho. Kya print hoga, aur kya caller ko pata chalega ki kitne note bache hain?</p>
@@ -363,12 +367,12 @@ Rejected: Unknown direction: banana</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cash 200
 no</code></pre></figure>
 <ul><li><code>withdraw(200)</code> calculates <code>needed = 2</code>, checks <code>2 &lt;= 5</code>, and leaves <code>3</code> notes in <code>notes</code>. When <code>withdraw(900)</code> asks for <code>9</code> notes, <code>9 &gt; 3</code> triggers <code>&quot;no&quot;</code>—all without <code>main</code> ever touching <code>notes</code>.</li></ul>
-<p>Next, verify that <code>withdraw(-100)</code> and <code>withdraw(150)</code> are rejected immediately with <code>IllegalArgumentException</code> instead of adding notes or dispensing cash without deducting the remainder.</p>
+<p>Next, verify that <code>withdraw(-100)</code>, <code>withdraw(50)</code>, and <code>withdraw(150)</code> are rejected immediately with <code>IllegalArgumentException</code> instead of adding notes or dispensing cash without deducting the remainder.</p>
 <figure class="code"><figcaption><span>InvalidWithdraw.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InvalidWithdraw {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// reject negative amounts and non-multiples of 100</span>
         Atm atm = <span class="tok-k">new</span> Atm(<span class="tok-n">5</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> bad : <span class="tok-k">new</span> <span class="tok-k">int</span>[] { -<span class="tok-n">100</span>, <span class="tok-n">150</span> }) {
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> bad : <span class="tok-k">new</span> <span class="tok-k">int</span>[] { -<span class="tok-n">100</span>, <span class="tok-n">50</span>, <span class="tok-n">150</span> }) {
             <span class="tok-k">try</span> {
                 atm.withdraw(bad);
             } <span class="tok-k">catch</span> (IllegalArgumentException e) {
@@ -404,8 +408,9 @@ no</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Rejected: Amount must be a positive multiple of 100
 Rejected: Amount must be a positive multiple of 100
+Rejected: Amount must be a positive multiple of 100
 no</code></pre></figure>
-<ul><li>Guarding <code>rupees &lt;= 0 || rupees % 100 != 0</code> stops both <code>withdraw(-100)</code> and <code>withdraw(150)</code> at the door, and <code>withdraw(900)</code> still returns <code>&quot;no&quot;</code> because only <code>5</code> notes exist.</li></ul>
+<ul><li>Guarding <code>rupees &lt;= 0 || rupees % 100 != 0</code> stops <code>withdraw(-100)</code>, <code>withdraw(50)</code>, and <code>withdraw(150)</code> at the door, and <code>withdraw(900)</code> still returns <code>&quot;no&quot;</code> because only <code>5</code> notes exist.</li></ul>
 <p>Next, <code>use(Machine)</code> depends only on <code>Machine.press()</code>, so any subtype plugs right in.</p>
 <figure class="code"><figcaption><span>PressButton.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PressButton {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -440,24 +445,26 @@ no</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cash
 receipt</code></pre></figure>
 <ul><li>If you add a <code>Kiosk</code> subclass tomorrow, <code>use(Machine)</code> works on it immediately with zero edits.</li></ul>
-<p>Finally, <code>Car</code> exposes a simple <code>turn(String side)</code> action instead of steering-rack angles or wheel linkages. A good action also guards its input: only <code>&quot;left&quot;</code> and <code>&quot;right&quot;</code> are allowed, so <code>turn(&quot;banana&quot;)</code> is rejected with <code>IllegalArgumentException</code>.</p>
+<p>Finally, <code>Car</code> exposes a simple <code>turn(String side)</code> action instead of steering-rack angles or wheel linkages. A good action also guards its input: only <code>&quot;left&quot;</code> and <code>&quot;right&quot;</code> are allowed, so <code>turn(&quot;banana&quot;)</code> and <code>turn(null)</code> are both rejected with <code>IllegalArgumentException</code>.</p>
 <figure class="code"><figcaption><span>SteerOnly.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SteerOnly {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// turn hides the wheels and rejects unknown directions</span>
+        <span class="tok-c">// turn hides the wheels and rejects unknown or null directions</span>
         Car car = <span class="tok-k">new</span> Car();
         System.out.println(car.turn(<span class="tok-s">&quot;left&quot;</span>));
         System.out.println(car.turn(<span class="tok-s">&quot;right&quot;</span>));
-        <span class="tok-k">try</span> {
-            car.turn(<span class="tok-s">&quot;banana&quot;</span>);
-        } <span class="tok-k">catch</span> (IllegalArgumentException e) {
-            System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+        <span class="tok-k">for</span> (String bad : <span class="tok-k">new</span> String[] { <span class="tok-s">&quot;banana&quot;</span>, <span class="tok-l">null</span> }) {
+            <span class="tok-k">try</span> {
+                car.turn(bad);
+            } <span class="tok-k">catch</span> (IllegalArgumentException e) {
+                System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+            }
         }
     }
 }
 
 <span class="tok-k">class</span> Car {
     String turn(String side) {
-        <span class="tok-k">if</span> (!side.equals(<span class="tok-s">&quot;left&quot;</span>) &amp;&amp; !side.equals(<span class="tok-s">&quot;right&quot;</span>)) {
+        <span class="tok-k">if</span> (!<span class="tok-s">&quot;left&quot;</span>.equals(side) &amp;&amp; !<span class="tok-s">&quot;right&quot;</span>.equals(side)) {
             <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Unknown direction: &quot;</span> + side);
         }
         <span class="tok-k">return</span> <span class="tok-s">&quot;turned &quot;</span> + side;
@@ -466,7 +473,8 @@ receipt</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>turned left
 turned right
-Rejected: Unknown direction: banana</code></pre></figure>
+Rejected: Unknown direction: banana
+Rejected: Unknown direction: null</code></pre></figure>
 <ul><li>The driver says <em>what</em> direction to turn; <em>how</em> the wheels angle and rotate stays inside <code>Car</code>, and invalid directions never reach the wheels.</li></ul>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself" tabindex="-1">Try it yourself</a></h3>
 <p>An <code>Atm</code> starts with <code>5</code> notes and you call <code>withdraw(100)</code> once. What prints, and does the caller know how many notes remain?</p>

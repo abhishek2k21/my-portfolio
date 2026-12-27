@@ -56,7 +56,7 @@ Aur `null` par kya hoga? Purane `instanceof` ki tarah `null instanceof String na
 | Kya hai | Ek step mein type test aur binding | Ek line test, agli line cast |
 | Syntax | `instanceof String name` | `instanceof String` phir `(String) value` |
 | Scope | `name` sirf safal check ke andar | Cast variable galat jagah ya galat type mein ja sakta hai |
-| Runtime cost | Wahi type test, zero extra cast | Wahi type test, redundant cast |
+| Runtime cost | Wahi type test, koi explicit source cast nahi (compiler/JVM ab bhi check aur bind karta hai) | Wahi type test, redundant cast |
 | Common pitfall | `else` mein `name` use karna | `Integer` check karke `String` cast karna |
 
 Java 16+ ke kisi bhi project mein hamesha pattern `instanceof` hi use karo taaki compiler check aur variable type ka match khud enforce kare.

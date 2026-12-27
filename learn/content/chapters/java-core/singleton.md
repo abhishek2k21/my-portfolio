@@ -70,7 +70,7 @@ Yahan `private static volatile ConfigDesk instance;` mein **`volatile` lagana ma
 | --- | --- | --- | --- |
 | Kya hai | Class initialization par bana `static final` object | Pehli call par `volatile` + lock se bana object | Har caller/test ke liye naya instance |
 | Test isolation | Test A ke changes Test B mein leak hote hain | Yahan bhi global state tests mein leak hoti hai | Har test ko isolated state milti hai |
-| Thread safety | JVM class load se safe | Sirf tab safe jab `instance` `volatile` ho | Default mein har caller ke liye alag |
+| Thread safety | JVM class initialization se safe | Sirf tab safe jab `instance` `volatile` ho | Default mein har caller ke liye alag |
 | Common pitfall | Shared mutable state se tests tootna | `volatile` bhoolna (half-initialized read) | Galti se `static` fields chhod dena |
 
 Testable code mein objects ko constructor parameters (dependency injection) se pass karo taaki har test apna fresh, isolated instance bana sake. Singleton tabhi chuno jab domain mein sach mein ek global instance chahiye ho aur uski state immutable ho ya tests ke beech reset hoti ho.
@@ -153,7 +153,7 @@ desk
 
 Dono calls ek hi `ONE` instance par jaati hain aur deterministic string `"desk"` return karti hain.
 
-Java mein `enum` Singleton (`enum AppConfig { INSTANCE; }`) sabse safe option hai kyunki classic `private` constructor ko reflection (`setAccessible(true)`), serialization/deserialization (bina `readResolve()`), aur `clone()` tod sakte hain, jabki JVM `enum` ko in teeno se bachata hai.
+Java mein `enum` Singleton (`enum AppConfig { INSTANCE; }`) sabse safe option hai kyunki aam taur par classic `private` constructor ko reflection (`setAccessible(true)`), ya—agar singleton class `Serializable` (bina `readResolve()`) ya `Cloneable` implement kare—to deserialization ya `clone()` tod sakte hain, jabki JVM `enum` ko in teeno se bachata hai.
 
 ```java EnumSingletonDemo.java run
 public class EnumSingletonDemo {

@@ -117,7 +117,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 25 of 68</p>
       <p class="lede">Interface ek method contract hai jise classes implement karti hain. Ek class kai interfaces implement kar sakti hai aur default methods inherit kar sakti hai.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=interface">interface</a> <a class="tag" href="../../../search/?tag=implements">implements</a> <a class="tag" href="../../../search/?tag=default">default</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-implements-aur-public-kyun-zaroori-hai"><code>implements</code> aur <code>public</code> kyun zaroori hai</a></li><li><a href="#hi-default-static-private-methods-aur-diamond-problem"><code>default</code>, <code>static</code>, <code>private</code> methods, aur diamond problem</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
@@ -235,13 +235,15 @@ fare 25</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>25
 fare 25</code></pre></figure>
 <ul><li><code>card</code> ka type <code>Payable</code> hai, isliye <code>javac</code> <code>fare()</code> aur <code>slip()</code> allow karta hai. Runtime par JVM <code>fare()</code> ko <code>BusTicket</code> par dispatch karta hai.</li></ul>
-<p>Aakhiri example mein dekho <code>Fare.BUS</code> kaise ek implicit <code>public static final</code> constant ki tarah kaam karta hai.</p>
+<p>Aakhiri example mein dekho <code>Fare.BUS</code> kaise ek implicit <code>public static final</code> constant ki tarah kaam karta hai, aur Java 9+ ka <code>private</code> interface method <code>default</code> methods ke beech common logic kaise share karta hai.</p>
 <figure class="code"><figcaption><span>FareBoard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FareBoard {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// BUS is a public static final constant on the interface</span>
+        <span class="tok-c">// BUS is a public static final constant; private helpers serve default methods</span>
         System.out.println(Fare.BUS);
         BusTicket bus = <span class="tok-k">new</span> BusTicket();
         System.out.println(bus.fare());
+        System.out.println(bus.summary());
+        System.out.println(bus.receipt());
     }
 }
 
@@ -249,6 +251,18 @@ fare 25</code></pre></figure>
     <span class="tok-k">int</span> BUS = <span class="tok-n">25</span>;
 
     <span class="tok-k">int</span> fare();
+
+    <span class="tok-k">default</span> String summary() {
+        <span class="tok-k">return</span> format(<span class="tok-s">&quot;Fare&quot;</span>, fare());
+    }
+
+    <span class="tok-k">default</span> String receipt() {
+        <span class="tok-k">return</span> format(<span class="tok-s">&quot;Paid&quot;</span>, fare());
+    }
+
+    <span class="tok-k">private</span> String format(String prefix, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> prefix + <span class="tok-s">&quot;: &quot;</span> + amount;
+    }
 }
 
 <span class="tok-k">class</span> BusTicket <span class="tok-k">implements</span> Fare {
@@ -258,15 +272,17 @@ fare 25</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>25
-25</code></pre></figure>
+25
+Fare: 25
+Paid: 25</code></pre></figure>
 <ul><li><code>Fare.BUS</code> seedha <code>Fare</code> interface par rehta hai, har <code>BusTicket</code> object ke andar nahi. Har object ki apni state implementing classes mein hi rakhi jaati hai.</li></ul>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo" tabindex="-1">Khud try karo</a></h3>
 <p><code>Payable card = new BusTicket();</code> diya hai (jahan <code>BusTicket</code> <code>Named</code> implement nahi karta). Kya <code>card.slip()</code> compile hoga, aur kya <code>card.label()</code> compile hoga?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>card.slip()</code> compile hoga aur <code>fare 25</code> print karega kyunki <code>slip()</code> <code>Payable</code> par <code>default</code> method hai. <code>card.label()</code> compile nahi hoga kyunki <code>label()</code> <code>Payable</code> par declared nahi hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Implemented interface methods par <code>public</code> lagana bhool jaana—abstract interface methods implicitly <code>public</code> hote hain, isliye <code>public</code> chhodne par visibility package-private ho jaati hai aur code compile nahi hota.</li><li>Seedha <code>new Payable()</code> call karne ki koshish karna; interfaces par <code>new</code> nahi chalta, kisi implementing class ka object banana padta hai.</li><li>Interface ke andar <code>int BUS = 25;</code> ko har object ka alag field samajhna, jabki woh <code>public static final</code> constant hota hai.</li><li><code>Payable</code> reference par kisi doosre interface (<code>Named.label()</code>) ka method call karna; compiler ko sirf <code>Payable</code> par declared methods dikhte hain.</li></ul>
+<ul><li>Implemented interface methods par <code>public</code> lagana bhool jaana—abstract interface methods implicitly <code>public</code> hote hain, isliye <code>public</code> chhodne par visibility package-private ho jaati hai aur code compile nahi hota.</li><li>Seedha <code>new Payable()</code> call karne ki koshish karna; interfaces par <code>new</code> nahi chalta, kisi implementing class ka object banana padta hai.</li><li>Interface ke andar <code>int BUS = 25;</code> ko har object ka alag field samajhna, jabki woh <code>public static final</code> constant hota hai.</li><li><code>Payable</code> reference par kisi doosre interface (<code>Named.label()</code>) ka method call karna; compiler ko sirf <code>Payable</code> par declared methods dikhte hain.</li><li>Do interfaces mein same <code>default</code> method hone par (diamond problem) bina override aur <code>InterfaceName.super.method()</code> ke compile karne ki koshish karna.</li><li>Interface ke <code>static</code> method ko <code>InterfaceName.method()</code> ki jagah implementing class ya object par call karna, ya interface ke <code>private</code> helper ko bahar se call karne ki koshish karna.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><code>interface</code> method contract define karta hai; classes <code>implements</code> aur <code>public</code> methods ke saath use fulfill karti hain.</li><li>Ek class sirf ek class ko <code>extends</code> par kai interfaces ko <code>implements</code> kar sakti hai.</li><li>Reference type (<code>Payable</code>) tay karta hai kya compile hoga; runtime object tay karta hai kaun si body chalegi.</li><li><code>default</code> methods interfaces ko reusable concrete behavior dene dete hain bina purani implementations tode.</li><li>Interface ke andar har field implicitly <code>public static final</code> (shared constant) hota hai.</li></ul>
+<ul><li><code>interface</code> method contract define karta hai; classes <code>implements</code> aur <code>public</code> methods ke saath use fulfill karti hain.</li><li>Ek class sirf ek class ko <code>extends</code> par kai interfaces ko <code>implements</code> kar sakti hai.</li><li>Reference type (<code>Payable</code>) tay karta hai kya compile hoga; runtime object tay karta hai kaun si body chalegi.</li><li>Interfaces mein <code>default</code> methods (Java 9+ mein <code>private</code> helpers ke saath internal logic share karne ke liye) aur <code>static</code> utility methods ho sakte hain; do interfaces mein same <code>default</code> method aane par (diamond problem) override karke <code>InterfaceName.super.method()</code> se resolve karo.</li><li>Interface ke andar har field implicitly <code>public static final</code> (shared constant) hota hai.</li></ul>
 
 <p class="next-pointer">Agla chapter: <a href="../packages-and-access/"><strong>Packages aur access</strong></a> — Package namespace ko folders se map karta hai. public, protected, package-private, aur private control karte hain ki class ya member kaun access kar sakta hai.</p><h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>BusTicket</code> <code>Payable</code> aur <code>Named</code> implement karta hai, jahan <code>fare()</code> <code>25</code>, <code>label()</code> <code>&quot;bus&quot;</code>, aur <code>slip()</code> <code>Payable</code> se inherited hai. <code>bus.fare()</code>, <code>bus.label()</code>, aur <code>bus.slip()</code> kya print karenge?</li></ol>
@@ -405,13 +421,15 @@ fare 25</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>25
 fare 25</code></pre></figure>
 <ul><li><code>card</code> is typed as <code>Payable</code>, so <code>javac</code> allows <code>fare()</code> and <code>slip()</code>. At runtime, the JVM dispatches <code>fare()</code> to <code>BusTicket</code>.</li></ul>
-<p>Finally, see how <code>Fare.BUS</code> behaves as an implicit <code>public static final</code> constant.</p>
+<p>Finally, see how <code>Fare.BUS</code> behaves as an implicit <code>public static final</code> constant, and how a <code>private</code> interface method (Java 9+) shares formatting logic between <code>default</code> methods.</p>
 <figure class="code"><figcaption><span>FareBoard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FareBoard {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// BUS is a public static final constant on the interface</span>
+        <span class="tok-c">// BUS is a public static final constant; private helpers serve default methods</span>
         System.out.println(Fare.BUS);
         BusTicket bus = <span class="tok-k">new</span> BusTicket();
         System.out.println(bus.fare());
+        System.out.println(bus.summary());
+        System.out.println(bus.receipt());
     }
 }
 
@@ -419,6 +437,18 @@ fare 25</code></pre></figure>
     <span class="tok-k">int</span> BUS = <span class="tok-n">25</span>;
 
     <span class="tok-k">int</span> fare();
+
+    <span class="tok-k">default</span> String summary() {
+        <span class="tok-k">return</span> format(<span class="tok-s">&quot;Fare&quot;</span>, fare());
+    }
+
+    <span class="tok-k">default</span> String receipt() {
+        <span class="tok-k">return</span> format(<span class="tok-s">&quot;Paid&quot;</span>, fare());
+    }
+
+    <span class="tok-k">private</span> String format(String prefix, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> prefix + <span class="tok-s">&quot;: &quot;</span> + amount;
+    }
 }
 
 <span class="tok-k">class</span> BusTicket <span class="tok-k">implements</span> Fare {
@@ -428,15 +458,17 @@ fare 25</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>25
-25</code></pre></figure>
+25
+Fare: 25
+Paid: 25</code></pre></figure>
 <ul><li><code>Fare.BUS</code> lives on the <code>Fare</code> interface itself, not inside each <code>BusTicket</code> object. Any per-object state belongs in the implementing class.</li></ul>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself" tabindex="-1">Try it yourself</a></h3>
 <p>Given <code>Payable card = new BusTicket();</code> (where <code>BusTicket</code> does not implement <code>Named</code>), does <code>card.slip()</code> compile, and does <code>card.label()</code> compile?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>card.slip()</code> compiles and prints <code>fare 25</code> because <code>slip()</code> is a <code>default</code> method on <code>Payable</code>. <code>card.label()</code> does not compile because <code>label()</code> is not declared on <code>Payable</code>.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Omitting <code>public</code> on implemented interface methods—because abstract interface methods are implicitly <code>public</code>, leaving it off makes the class method package-private and fails to compile.</li><li>Trying to instantiate <code>new Payable()</code> directly; interfaces cannot be constructed with <code>new</code>, so instantiate an implementing class instead.</li><li>Treating a field like <code>int BUS = 25;</code> inside an interface as per-object state when it is actually a <code>public static final</code> constant.</li><li>Calling a method from another interface (<code>Named.label()</code>) on a <code>Payable</code> variable; the compiler only sees methods declared on <code>Payable</code>.</li></ul>
+<ul><li>Omitting <code>public</code> on implemented interface methods—because abstract interface methods are implicitly <code>public</code>, leaving it off makes the class method package-private and fails to compile.</li><li>Trying to instantiate <code>new Payable()</code> directly; interfaces cannot be constructed with <code>new</code>, so instantiate an implementing class instead.</li><li>Treating a field like <code>int BUS = 25;</code> inside an interface as per-object state when it is actually a <code>public static final</code> constant.</li><li>Calling a method from another interface (<code>Named.label()</code>) on a <code>Payable</code> variable; the compiler only sees methods declared on <code>Payable</code>.</li><li>Implementing two interfaces with the same <code>default</code> method (diamond problem) without overriding it and resolving via <code>InterfaceName.super.method()</code>.</li><li>Calling an interface's <code>static</code> method on an implementing class or instance instead of <code>InterfaceName.method()</code>, or trying to call an interface's <code>private</code> helper from outside the interface.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li>An <code>interface</code> defines a method contract; classes fulfill it using <code>implements</code> with <code>public</code> methods.</li><li>A class can <code>extends</code> only one class but <code>implements</code> multiple interfaces.</li><li>The reference type (<code>Payable</code>) controls which methods compile; the runtime object decides which body runs.</li><li><code>default</code> methods let interfaces provide reusable concrete behavior without breaking existing implementations.</li><li>Any field inside an interface is implicitly <code>public static final</code> (a shared constant).</li></ul>
+<ul><li>An <code>interface</code> defines a method contract; classes fulfill it using <code>implements</code> with <code>public</code> methods.</li><li>A class can <code>extends</code> only one class but <code>implements</code> multiple interfaces.</li><li>The reference type (<code>Payable</code>) controls which methods compile; the runtime object decides which body runs.</li><li>Interfaces support <code>default</code> methods (with <code>private</code> helpers in Java 9+ to share internal logic) and <code>static</code> utility methods; if two interfaces define the same <code>default</code> method (diamond problem), override it and resolve via <code>InterfaceName.super.method()</code>.</li><li>Any field inside an interface is implicitly <code>public static final</code> (a shared constant).</li></ul>
 
 <p class="next-pointer">Next chapter: <a href="../packages-and-access/"><strong>Packages and Access</strong></a> — A package maps a namespace to folders. public, protected, package-private, and private control who can access a class or member.</p><h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>BusTicket</code> implements <code>Payable</code> and <code>Named</code>, with <code>fare()</code> returning <code>25</code>, <code>label()</code> returning <code>&quot;bus&quot;</code>, and <code>slip()</code> inherited from <code>Payable</code>. What do <code>bus.fare()</code>, <code>bus.label()</code>, and <code>bus.slip()</code> print?</li></ol>

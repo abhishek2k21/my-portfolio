@@ -184,7 +184,7 @@ Putting `2 + 2` first flips the failure message so the actual value is reported 
 
 - Structure `@Test` methods using **AAA (Arrange–Act–Assert)**, and keep `expected` first in `assertEquals(expected, actual)`.
 - `assertThrows(IllegalArgumentException.class, () -> fee(0))` requires an `Executable` lambda; passing `fee(0)` directly is a compile-time type error.
-- `@ExtendWith(MockitoExtension.class)` initializes `@Mock` fields and enforces **strict stubs** (flagging unused stubs with `UnnecessaryStubbingException`).
+- `@ExtendWith(MockitoExtension.class)` initializes `@Mock` fields and enforces **strict stubs** (flagging unused stubs with `UnnecessaryStubbingException` and wrong-argument calls to stubbed methods with `PotentialStubbingProblem`).
 - `when(...).thenReturn(...)` stubs mock return values, while `verify(mailer).send("Meera")` checks side-effecting calls.
 - `Mockito.spy` wraps a real object for partial mocking—use `doReturn(...).when(spy)` so the real method is not invoked during stubbing.
 
@@ -213,7 +213,7 @@ How do assertEquals and assertThrows differ?
 :::qa
 Why is a @Mock field null without MockitoExtension, and what are strict stubs?
 ---
-`@Mock` only marks the field; `@ExtendWith(MockitoExtension.class)` instantiates and injects mocks before each test and enables strict stubbing by default, failing with `UnnecessaryStubbingException` if a stubbed call is never used.
+`@Mock` only marks the field; `@ExtendWith(MockitoExtension.class)` instantiates and injects mocks before each test and enables strict stubbing by default, failing with `UnnecessaryStubbingException` if a stubbed call is never used and `PotentialStubbingProblem` if a stubbed method is called with unexpected arguments.
 :::
 
 :::qa
@@ -231,5 +231,5 @@ Mockito returns smart defaults: `0` for numbers, `false` for `boolean`, empty co
 ### Say this in the interview:
 
 - "Structure unit tests with AAA (*Arrange, Act, Assert*): JUnit 5 runs `@Test` assertions while Mockito stubs external collaborators (`when(...).thenReturn(...)`) and verifies interactions."
-- "`assertThrows(Ex.class, () -> service.call())` requires a lambda (`Executable`) so JUnit invokes and catches the failure—passing `service.call()` directly fails to compile (or runs too early)."
-- "With `@ExtendWith(MockitoExtension.class)`, strict stubbing flags unused stubs automatically, and on a `Mockito.spy` prefer `doReturn(...).when(spy)...` to avoid triggering the real method during setup."
+- "`assertThrows(Ex.class, () -> service.call())` requires a lambda (`Executable`) so JUnit invokes and catches the failure—passing `service.call()` directly fails to compile with a type mismatch."
+- "With `@ExtendWith(MockitoExtension.class)`, strict stubbing flags unused stubs (`UnnecessaryStubbingException`) and wrong-argument stub calls (`PotentialStubbingProblem`), and on a `Mockito.spy` prefer `doReturn(...).when(spy)...` to avoid triggering the real method during setup."

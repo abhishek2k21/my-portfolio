@@ -16,7 +16,7 @@ Most beginners either get stuck in legacy `java.io.File` boilerplate or try to l
 ## Definition
 
 The `java.nio.file` package splits file handling into three clear pieces:
-- `Path` is an immutable pointer to a file or directory location, such as `Path.of("note.txt")`. Creating a `Path` does **not** open any file, check the disk, or allocate OS handles.
+- `Path` is an immutable pointer to a file or directory location, such as `Path.of("note.txt")`. Creating a `Path` or calling `Path` methods like `resolve` or `normalize` does **not** open any file, check the disk, allocate OS handles, or throw `IOException`.
 - `Files.writeString` and `Files.readString` are one-shot helpers for small UTF-8 text files—they open the file, transfer all characters, and close it in a single call.
 - `BufferedReader` (opened via `Files.newBufferedReader`) streams a file into memory chunk by chunk so you can process one line at a time with `readLine()`.
 
@@ -24,7 +24,7 @@ The `java.nio.file` package splits file handling into three clear pieces:
 
 ### Why `Path.of` does nothing on disk, and how `Files` talks to the OS
 
-Think of `Path.of("note.txt")` as writing an address on an envelope. The house doesn't have to exist yet, and you haven't knocked on the door. It resolves relative to your program's current working directory.
+Think of `Path.of("note.txt")` (and `Path` methods like `resolve` or `normalize`) as writing or adjusting an address on an envelope. The house doesn't have to exist yet, you haven't knocked on the door, and none of these methods throw `IOException`. It resolves relative to your program's current working directory.
 
 Actual disk I/O only starts when you pass that `Path` to `Files`. Calling `Files.writeString(note, "hello")` asks the OS to create `note.txt` (or overwrite it if it's already there), encode `"hello"` in UTF-8 bytes, hand those bytes to the operating system, and close the file descriptor. Handing bytes to the OS is not the same as saving them on disk: the OS may keep them in its page cache for a while, so a power cut right after `writeString` (or after a `flush()`) can still lose them. When durability really matters, force the bytes onto the storage device with `FileChannel.force(true)` or open the file with `StandardOpenOption.SYNC` / `DSYNC`. Calling `Files.readString(note)` reads all those bytes back into a single `String` in heap memory. Because disks can fail—missing permissions, full storage, missing parent folders—both methods throw the checked `IOException`, forcing you to handle or declare it. Not every `Files` method does this: `Files.exists(path)` just returns `true` or `false` (it returns `false` when it cannot tell, for example on a permission error) and never throws `IOException`.
 
@@ -126,7 +126,7 @@ It would return `null`, which is how `BufferedReader.readLine()` signals end-of-
 
 ## Summary
 
-- `Path.of(...)` builds a file path reference without touching the disk or opening any stream.
+- `Path.of(...)` and `Path` methods like `resolve` or `normalize` build or transform a file path reference without touching the disk, opening any stream, or throwing `IOException`.
 - `Files.writeString` and `Files.readString` transfer small UTF-8 text files in a single call and close the handle for you.
 - `Files.newBufferedReader` streams large files line by line via `readLine()`, returning `null` at EOF.
 - Wrapping `BufferedReader` in try-with-resources guarantees `close()` runs even on exceptions or early returns.
@@ -151,7 +151,7 @@ It would return `null`, which is how `BufferedReader.readLine()` signals end-of-
 :::qa
 What is the difference between `Path` and `Files`?
 ---
-`Path` is an immutable reference to a file system location (it doesn't touch the disk). `Files` provides static utility methods (`readString`, `writeString`, `newBufferedReader`) that perform actual disk I/O.
+`Path` is an immutable reference to a file system location (it doesn't touch the disk, and methods like `Path.of`, `resolve`, and `normalize` never throw `IOException`). `Files` provides static utility methods (`readString`, `writeString`, `newBufferedReader`) that perform actual disk I/O and throw `IOException`.
 :::
 
 :::qa

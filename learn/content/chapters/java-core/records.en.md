@@ -2,7 +2,7 @@
 title: Records
 slug: records
 section: java-core
-description: A Java record is an immutable data carrier that generates its constructor, accessors, equals, hashCode, and toString from a single header.
+description: A Java record is a shallowly immutable data carrier that generates its constructor, accessors, equals, hashCode, and toString from a single header.
 tags: [record, equals, tostring]
 template: concept
 ---
@@ -179,7 +179,7 @@ Records are designed as shallowly immutable data carriers. Making component refe
 :::qa
 How is a record different from a JavaBean?
 ---
-A JavaBean is mutable with a no-arg constructor and `get`/`set` methods. A record is immutable with component-named accessors, no setters, and a canonical constructor.
+A JavaBean is mutable with a no-arg constructor and `get`/`set` methods. A record is shallowly immutable (all component fields are `final`, though mutable components like `List` need a defensive copy) with component-named accessors, no setters, and a canonical constructor.
 :::
 
 :::qa

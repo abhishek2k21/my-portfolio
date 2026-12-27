@@ -50,6 +50,7 @@ Neeche ke dono programs ek hi chhoti backend service ke do layers hain:
 Pehle file aur record, phir counter. Output dekhne se pehle khud trace karo.
 
 ```java ServiceNotes.java run
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -58,8 +59,8 @@ public class ServiceNotes {
         // the note (name and fee) goes to disk, the record stays in memory
         Note note = new Note("Meera", 40);
         Path path = Path.of("notes.txt");
-        Files.writeString(path, note.name() + "," + note.fee() + "\n");
-        System.out.print(Files.readString(path));
+        Files.writeString(path, note.name() + "," + note.fee() + "\n", StandardCharsets.UTF_8);
+        System.out.print(Files.readString(path, StandardCharsets.UTF_8));
         System.out.println(note);
     }
 }
@@ -176,7 +177,7 @@ Do threads ek desk pe `synchronized record` call karti hain, phir dono join hoti
 - `Files.writeString` aur `Files.readString` relative path par file I/O saaf tareeke se karte hain bina koi stream khula chhode.
 - `synchronized void record(...)` shared `Desk` ko lock karta hai taaki do concurrent increments kabhi ek na hon.
 - `a.join()` aur `b.join()` `main` ko dono threads ke khatam hone tak rokte hain, jisse pakka `2` print hota hai.
-- File round-trip aur threaded counter ko alag programs mein rakhne se output interleave nahi hota.
+- File round-trip aur threaded counter ko alag chhote programs mein rakhne se har example ek responsibility par focused rehta hai: disk I/O vs. thread synchronization.
 
 ## Practice
 

@@ -91,14 +91,14 @@ no
 
 - `withdraw(200)` andar se `needed = 2` nikalta hai, `2 <= 5` check karta hai, aur `notes` mein `3` chhodta hai. Jab `withdraw(900)` `9` notes maangta hai, to `9 > 3` dekh kar `"no"` return hota hai—bina `main` ko `notes` dikhaye.
 
-Ab check karo ki `withdraw(-100)` aur `withdraw(150)` dono turant `IllegalArgumentException` ke saath reject hote hain—na notes badhte hain aur na hi bacha hua 50 rupaye bina deduct hue milta hai.
+Ab check karo ki `withdraw(-100)`, `withdraw(50)`, aur `withdraw(150)` teeno turant `IllegalArgumentException` ke saath reject hote hain—na notes badhte hain aur na hi bacha hua 50 rupaye bina deduct hue milta hai.
 
 ```java InvalidWithdraw.java run
 public class InvalidWithdraw {
     public static void main(String[] args) {
         // reject negative amounts and non-multiples of 100
         Atm atm = new Atm(5);
-        for (int bad : new int[] { -100, 150 }) {
+        for (int bad : new int[] { -100, 50, 150 }) {
             try {
                 atm.withdraw(bad);
             } catch (IllegalArgumentException e) {
@@ -138,10 +138,11 @@ class Atm {
 ```output
 Rejected: Amount must be a positive multiple of 100
 Rejected: Amount must be a positive multiple of 100
+Rejected: Amount must be a positive multiple of 100
 no
 ```
 
-- `rupees <= 0 || rupees % 100 != 0` guard `withdraw(-100)` aur `withdraw(150)` ko turant rok deta hai, aur `withdraw(900)` ab bhi `"no"` deta hai kyunki machine mein sirf `5` notes hain.
+- `rupees <= 0 || rupees % 100 != 0` guard `withdraw(-100)`, `withdraw(50)`, aur `withdraw(150)` ko turant rok deta hai, aur `withdraw(900)` ab bhi `"no"` deta hai kyunki machine mein sirf `5` notes hain.
 
 Ab dekho `use(Machine)` sirf `Machine.press()` par depend karta hai, isliye koi bhi subtype bina dikkat fit ho jaata hai.
 
@@ -186,26 +187,28 @@ receipt
 
 - Kal ko agar aap ek `Kiosk` subclass jodte ho, to `use(Machine)` bina ek bhi badlav ke uske saath chalega.
 
-Aakhiri example mein `Car` steering-rack ya wheel linkage ke bajay seedha `turn(String side)` action deti hai. Achha action apna input bhi check karta hai: sirf `"left"` aur `"right"` allowed hain, isliye `turn("banana")` `IllegalArgumentException` ke saath reject hota hai.
+Aakhiri example mein `Car` steering-rack ya wheel linkage ke bajay seedha `turn(String side)` action deti hai. Achha action apna input bhi check karta hai: sirf `"left"` aur `"right"` allowed hain, isliye `turn("banana")` aur `turn(null)` dono `IllegalArgumentException` ke saath reject hote hain.
 
 ```java SteerOnly.java run
 public class SteerOnly {
     public static void main(String[] args) {
-        // turn hides the wheels and rejects unknown directions
+        // turn hides the wheels and rejects unknown or null directions
         Car car = new Car();
         System.out.println(car.turn("left"));
         System.out.println(car.turn("right"));
-        try {
-            car.turn("banana");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Rejected: " + e.getMessage());
+        for (String bad : new String[] { "banana", null }) {
+            try {
+                car.turn(bad);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Rejected: " + e.getMessage());
+            }
         }
     }
 }
 
 class Car {
     String turn(String side) {
-        if (!side.equals("left") && !side.equals("right")) {
+        if (!"left".equals(side) && !"right".equals(side)) {
             throw new IllegalArgumentException("Unknown direction: " + side);
         }
         return "turned " + side;
@@ -219,6 +222,7 @@ class Car {
 turned left
 turned right
 Rejected: Unknown direction: banana
+Rejected: Unknown direction: null
 ```
 
 - Driver bas batata hai ki kis taraf mudna hai (*kya*); wheels kaise ghoomte hain (*kaise*) woh `Car` ke andar rehta hai, aur galat direction wheels tak pahunchti hi nahi.

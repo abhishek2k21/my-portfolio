@@ -32,7 +32,7 @@ In Java, dividing two `int` values always produces an `int`. If you want the lef
 | When to use | Per-person share, page counts | Leftover rupee, even/odd (`n % 2 == 0`) |
 | Common pitfall | Expecting `33.333` from two `int`s | Reading `%` as "percent" |
 
-Here's the catch: if you actually need `33.333...`, at least one side of `/` has to be a `double` (for example, `100.0 / 3`). Otherwise Java truncates toward zero.
+Here's the catch: if you actually need `33.333...`, at least one side of `/` has to be a `double` (for example, `100.0 / 3`). Otherwise Java truncates toward zero. For negative numbers, the sign of `%` follows the **dividend** (left operand): `-7 % 3` is `-1`, whereas `7 % -3` is `1`.
 
 Division by zero also behaves very differently between integers and floating-point numbers:
 - **Integer division or remainder by zero** (`10 / 0` or `10 % 0`) immediately throws an `ArithmeticException` at runtime.
@@ -154,6 +154,7 @@ public class CompoundAndZero {
         // Floating-point vs integer division by zero
         System.out.println(1.0 / 0.0);
         System.out.println(0.0 / 0.0);
+        System.out.println(-7 % 3);
         int zero = 0;
         try {
             System.out.println(10 / zero);
@@ -171,10 +172,11 @@ public class CompoundAndZero {
 12
 Infinity
 NaN
+-1
 int / 0 caught
 ```
 
-`balance` moves through `120 -> 110 -> 220 -> 44 -> 2`, and `whole += 2.5` implicitly casts `12.5` to `int`, printing `12`. Then `1.0 / 0.0` prints `Infinity`, `0.0 / 0.0` prints `NaN`, and `10 / zero` throws `ArithmeticException`, which `catch` handles cleanly (`try/catch` is covered in detail in chapter 27—for now just recognize that it catches the runtime error).
+`balance` moves through `120 -> 110 -> 220 -> 44 -> 2`, and `whole += 2.5` implicitly casts `12.5` to `int`, printing `12`. Then `1.0 / 0.0` prints `Infinity`, `0.0 / 0.0` prints `NaN`, `-7 % 3` prints `-1` (sign follows the dividend `-7`), and `10 / zero` throws `ArithmeticException`, which `catch` handles cleanly (`try/catch` is covered in detail in chapter 27—for now just recognize that it catches the runtime error).
 
 ### Try it yourself
 
@@ -195,7 +197,7 @@ What is `2 + 3 * 4`, and what is `(2 + 3) * 4`?
 
 - Binary operators compute new values without mutating operands unless assigned back with `=` or compound assignments (`+=`, `-=`, `*=`, `/=`, `%=`).
 - `*`, `/`, and `%` execute before `+` and `-`; use parentheses when clarity or custom order matters.
-- Integer division (`/`) truncates toward zero and `%` returns the remainder; `int / 0` throws `ArithmeticException`, while `1.0 / 0.0` yields `Infinity` and `0.0 / 0.0` yields `NaN`.
+- Integer division (`/`) truncates toward zero and `%` returns the remainder (sign follows the dividend, so `-7 % 3 == -1`); `int / 0` throws `ArithmeticException`, while `1.0 / 0.0` yields `Infinity` and `0.0 / 0.0` yields `NaN`.
 - `&&` and `||` short-circuit when the left operand decides the result, protecting null checks.
 - `i++` returns the old value before incrementing; `++i` increments before returning.
 

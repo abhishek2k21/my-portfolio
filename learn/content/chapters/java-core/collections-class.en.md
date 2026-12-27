@@ -11,13 +11,13 @@ template: concept
 
 Every time you need to sort a list, find the highest score, or run a fast lookup, writing your own loop from scratch wastes time and invites off-by-one bugs. Java's `java.util.Collections` class gives you battle-tested static methods—like `sort`, `binarySearch`, `reverse`, `min`, `max`, and `unmodifiableList`—that work directly on `List` and `Collection` objects.
 
-Just as importantly, understanding how these helpers behave under the hood saves you from silent traps, like `binarySearch` returning a bogus index on an unsorted list without throwing any error.
+Just as importantly, understanding how these helpers behave under the hood saves you from silent traps, like `binarySearch` returning an undefined result on an unsorted list without throwing any error.
 
 ## Definition
 
 **`java.util.Collections`** is a utility class of static helper methods—it is not a data structure itself, and you never create an instance of it with `new Collections()`.
 
-Calling `sort(list)` or `reverse(list)` modifies the passed `List` in place rather than creating a new list. Calling `binarySearch(list, key)` finds an element in O(log n) time, **provided `list` is already sorted in ascending order**. Meanwhile, `min`, `max`, and `frequency` scan every element in O(n) time, so they work fine even when the collection is unsorted.
+Calling `sort(list)` or `reverse(list)` modifies the passed `List` in place rather than creating a new list. Calling `binarySearch(list, key)` finds an element in O(log n) time on a sorted `RandomAccess` list (like `ArrayList`, falling back to O(n) on non-`RandomAccess` lists like `LinkedList`), **provided `list` is already sorted in ascending order** (otherwise the result is undefined). Meanwhile, `min`, `max`, and `frequency` scan every element in O(n) time, so they work fine even when the collection is unsorted.
 
 ## How it works
 
@@ -25,7 +25,7 @@ Calling `sort(list)` or `reverse(list)` modifies the passed `List` in place rath
 
 `Collections.sort(list)` arranges elements in place using their natural order (`Comparable`—which `String` and `Integer` already implement; covered in detail in chapter 35). Once the list is sorted ascending, `Collections.binarySearch(list, key)` jumps to the middle element, checks whether your key is smaller or larger, and throws away half the list on every step. That `O(log n)` speed relies on the list implementing the `RandomAccess` marker interface (like `ArrayList`). On a non-`RandomAccess` list (like `LinkedList`), `binarySearch` still returns the right answer if sorted, but falls back to an `O(n)` iterator walk—so `RandomAccess` is about speed, not correctness.
 
-Notice what happens if you forget to sort first, or if you call `Collections.reverse(names)` and then run `binarySearch`: the halving logic assumes smaller values sit on the left and larger values sit on the right. When that assumption is broken, `binarySearch` does not throw an exception—it silently returns a wrong answer. Also, when a key is missing, `binarySearch` returns a negative number encoding `-(insertionPoint) - 1`, so never pass its return value directly into `list.get(i)` without checking `idx >= 0`.
+Notice what happens if you forget to sort first, or if you call `Collections.reverse(names)` and then run `binarySearch`: the halving logic assumes smaller values sit on the left and larger values sit on the right. When that assumption is broken, `binarySearch` does not throw an exception—it silently returns an undefined result. Also, when a key is missing, `binarySearch` returns a negative number encoding `-(insertionPoint) - 1`, so never pass its return value directly into `list.get(i)` without checking `idx >= 0`.
 
 ```java
 Collections.sort(names);                    // ascending: [Aman, Meera, Rahul]
@@ -162,7 +162,7 @@ No. `"Zara"` is absent, so `binarySearch` returns a negative number (`-(insertio
 
 ## Common mistakes
 
-- Calling `binarySearch` on an unsorted or reversed list, which silently returns an invalid index instead of throwing an exception.
+- Calling `binarySearch` on an unsorted or reversed list, which silently returns an undefined result instead of throwing an exception.
 - Passing a negative return value from `binarySearch` straight into `list.get()`, which crashes with `IndexOutOfBoundsException`.
 - Calling `min` or `max` on an empty collection without checking `isEmpty()` first, which throws `NoSuchElementException`.
 - Confusing `Collection` (the root interface for `List`, `Set`, and `Queue`) with `Collections` (the static utility class).
@@ -171,7 +171,7 @@ No. `"Zara"` is absent, so `binarySearch` returns a negative number (`-(insertio
 
 - `Collections` is a static utility class—not a container—with helper methods for `List` and `Collection` objects.
 - `sort` and `reverse` modify the passed `List` directly in place.
-- `binarySearch` runs in O(log n) time, but only produces valid results when the list is sorted in ascending order.
+- `binarySearch` runs in O(log n) time on a sorted `RandomAccess` list (degrading to O(n) on non-`RandomAccess` lists like `LinkedList`), and produces undefined results if the list is unsorted.
 - `min`, `max`, and `frequency` scan all elements in O(n) time and do not require a sorted list.
 - Use `Collections.sort` for `List`s, `Arrays.sort` for arrays, and `unmodifiableList` when you need a read-only view.
 
@@ -194,7 +194,7 @@ No. `"Zara"` is absent, so `binarySearch` returns a negative number (`-(insertio
 :::qa
 Why must a list be sorted before calling binarySearch?
 ---
-`binarySearch` halves the search space on each step by comparing against the midpoint, assuming smaller values are on the left and larger values are on the right. On an unsorted or reversed list, that assumption fails and `binarySearch` returns an incorrect result.
+`binarySearch` halves the search space on each step by comparing against the midpoint, assuming smaller values are on the left and larger values are on the right. On an unsorted or reversed list, that assumption fails and the result is undefined.
 :::
 
 :::qa

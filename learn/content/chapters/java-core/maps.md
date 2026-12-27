@@ -2,7 +2,7 @@
 title: Maps
 slug: maps
 section: java-core
-description: Map key-value pairs ko O(1) lookup ke liye store karta hai, aur same key par dubara put purani value replace kar deta hai.
+description: Map key-value pairs ko fast lookup (HashMap mein O(1) average) ke liye store karta hai, aur same key par dubara put purani value replace kar deta hai.
 tags: [hashmap, treemap, buckets]
 template: concept
 ---
@@ -17,7 +17,7 @@ Socho aapke paas ek `List` mein 50,000 orders hain aur aapko `"ORD-102"` ka stat
 
 **`Map<K, V>`** key-value pairs ka collection hai jahan har key unique hoti hai. Ise ek dictionary ki tarah samjho: aap key dete ho, aur woh usse judi value lauta deta hai.
 
-`put(key, value)` nayi key hone par pair insert karta hai, aur agar key pehle se hai to purani value ko overwrite kar deta hai. `get(key)` O(1) average time mein value deta hai, ya key na milne par `null`. Kyunki keys repeat nahi hotin, `size()` unique keys ginta hai, yeh nahi ki aapne `put` kitni baar call kiya.
+`put(key, value)` nayi key hone par pair insert karta hai, aur agar key pehle se hai to purani value ko overwrite kar deta hai. `HashMap` aur `LinkedHashMap` mein `get(key)` O(1) average time mein value deta hai (jabki sorted `TreeMap` mein O(log n) lagta hai), ya key na milne par `null`. Kyunki keys repeat nahi hotin, `size()` unique keys ginta hai, yeh nahi ki aapne `put` kitni baar call kiya.
 
 ## How it works
 
@@ -66,7 +66,7 @@ lane: key "ORD-101" | hashCode() -> bucket[3] | equals() match | value "SHIPPED"
 | --- | --- | --- | --- | --- |
 | Kya hai | Hash table | Hash table + doubly-linked list | Red-black tree (sorted) | Thread-safe hash table |
 | Order | Fixed nahi | Insertion order | Key se sorted (`Comparable`/`Comparator`) | Fixed nahi |
-| Null keys | 1 `null` key allowed | 1 `null` key allowed | `null` keys mana | `null` keys & values mana |
+| Null keys | 1 `null` key allowed | 1 `null` key allowed | Natural order par mana (`null`-allowing `Comparator` 1 `null` leta hai) | `null` keys & values mana |
 | Lookup | O(1) average | O(1) average | O(log n) | O(1) average |
 | Common pitfall | Iteration order pe bharosa | Links ke liye extra memory | Unsortable key type | Iski jagah `Hashtable` lena |
 
@@ -257,9 +257,9 @@ Multi-threaded code mein hamesha `ConcurrentHashMap` use karein. `Hashtable` har
 :::
 
 :::qa
-keySet() ke bajay entrySet() se loop kyun lagayein, aur computeIfAbsent, merge, wa Map.of kab kaam aate hain?
+keySet() ke bajay entrySet() se loop kyun lagayein, aur putIfAbsent, computeIfAbsent, merge, wa Map.of kab kaam aate hain?
 ---
-`entrySet()` seedha har `Map.Entry<K, V>` deta hai jisse har step par extra `map.get(key)` lookup bachta hai. Grouping lists ke lazy initialization ke liye `computeIfAbsent`, frequency counters ke liye `merge(k, 1, Integer::sum)`, aur bina `null` ya duplicate keys wale chhote immutable maps ke liye `Map.of` use karein.
+`entrySet()` seedha har `Map.Entry<K, V>` deta hai jisse har step par extra `map.get(key)` lookup bachta hai. Existing value ko bina overwrite kiye default rakhne ke liye `putIfAbsent`, grouping lists ke lazy initialization ke liye `computeIfAbsent`, frequency counters ke liye `merge(k, 1, Integer::sum)`, aur bina `null` ya duplicate keys wale chhote immutable maps ke liye `Map.of` use karein.
 :::
 
 ### Interview me ye bolo:

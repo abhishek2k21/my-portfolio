@@ -26,7 +26,7 @@ Dono methods returned `int` ke sign se order batate hain: negative matlab pehla 
 
 Jab `Card` `Comparable<Card>` implement karta hai, tab `Collections.sort(cards)` aur `TreeSet<Card>` jaise sorted structures `a.compareTo(b)` call karke cards ko apne aap order kar lete hain. Yahan `id.compareTo(other.id)` `String` ke apne `compareTo` ko call karta hai, jo `"L18"` ko `"L20"` se pehle rakhta hai.
 
-Ek baat ka dhyan rakho: `compareTo` ko `equals` ke saath consistent rakho—jab bhi `a.equals(b)` `true` ho, `a.compareTo(b)` ko `0` return karna chahiye. Aisa kyun? Kyunki `TreeSet` aur `TreeMap` duplicates pakadne ke liye `equals()` nahi, balki `compareTo == 0` check karte hain. Agar `compareTo` do aise cards par `0` de jinhe `equals()` alag maanta hai, to `TreeSet` unme se ek ko chupchaap drop kar dega.
+Ek baat ka dhyan rakho: `compareTo` ko `equals` ke saath dono directions mein consistent rakho (`a.compareTo(b) == 0` <-> `a.equals(b)`). Aisa kyun? Kyunki `TreeSet` aur `TreeMap` duplicates pakadne ke liye `equals()` nahi, balki `compareTo == 0` check karte hain: agar `compareTo == 0` par `equals` `false` ho to `TreeSet` alag item drop kar dega, aur agar `equals` `true` ho par `compareTo != 0` ho to `TreeSet` duplicates rakh lega.
 
 ### `Comparator<T>` se alag sort rules lagana
 
@@ -34,7 +34,7 @@ Ab socho ek screen par cards `id` se sort chahiye, aur doosri par `marks` se. `c
 
 ```java
 cards.sort(new ByMarks());                  // explicit Comparator
-cards.sort(Comparator.comparingInt(Card::marks)); // concise Java 8+ style (lambdas/method refs ch40 me detail me hai, abhi sirf naam yaad rakho)
+cards.sort(Comparator.comparingInt(Card::marks)); // concise Java 8+ style (lambdas ch40 aur method refs ch42 mein detail mein hain, abhi sirf naam yaad rakho)
 cards.sort(Comparator.comparingInt(Card::marks).thenComparing(Card::id)); // tie-breaker
 cards.sort(Comparator.comparingInt(Card::marks).reversed()); // descending order
 ```
@@ -148,6 +148,7 @@ class Card {
 }
 
 class ByMarks implements Comparator<Card> {
+    @Override
     public int compare(Card a, Card b) {
         return Integer.compare(a.marks(), b.marks());
     }
@@ -183,7 +184,7 @@ class ByMarks implements Comparator<Card> {
 - `Comparable<T>` class ke andar `compareTo(T other)` ke zariye uska natural sort order define karta hai.
 - `Comparator<T>` target class ko badle bina `compare(T a, T b)` se alag-alag sort rules deta hai.
 - Dono negative (`< 0`), `0` (barabar), ya positive (`> 0`) return karke batate hain ki kaun sa element pehle aayega.
-- `compareTo(b) == 0` ko `equals(b) == true` ke saath consistent rakho taaki `TreeSet` aur `TreeMap` sahi chalein.
+- `compareTo(b) == 0` aur `equals(b)` ko dono directions mein consistent rakho (`a.compareTo(b) == 0` <-> `a.equals(b)`) taaki `TreeSet` aur `TreeMap` sahi chalein.
 - Integer overflow bugs se bachne ke liye `a - b` ke bajaye hamesha `Integer.compare(a, b)` use karo.
 
 ## Practice
@@ -211,7 +212,7 @@ Comparable aur Comparator mein kya farak hai?
 :::qa
 compareTo ka equals se match hona kyun zaroori hai?
 ---
-`TreeSet` aur `TreeMap` jaise sorted structures equality/uniqueness check karne ke liye `compareTo == 0` use karte hain. Agar `compareTo` do aise objects ke liye `0` return kare jahan `equals` `false` hai, to `TreeSet` unhe duplicate maankar ek ko drop kar dega.
+`TreeSet` aur `TreeMap` jaise sorted structures equality/uniqueness check karne ke liye `compareTo == 0` use karte hain. Agar `compareTo` do aise objects ke liye `0` return kare jahan `equals` `false` hai, to `TreeSet` unhe duplicate maankar ek ko drop kar dega; aur agar `equals` `true` ho par `compareTo != 0` ho, to `TreeSet` duplicates rakh lega—isliye `a.compareTo(b) == 0` <-> `a.equals(b)` rakhein.
 :::
 
 :::qa

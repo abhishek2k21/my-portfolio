@@ -44,9 +44,9 @@ One detail interviewers love asking: swapping the two modifiers to `static publi
 | What it is | Writes text, stays on same line | Writes text, adds newline | Writes formatted string with placeholders |
 | Syntax | `System.out.print("Gate ")` | `System.out.println("Walk in")` | `System.out.printf("Marks: %d%n", 86)` |
 | When to use | Stitching one line from pieces | Logs, slips, standard output | Fixed decimals (`%.2f`) or aligned tables |
-| Common pitfall | Next log sticks to this line | Extra blank line if called twice | Using `%d` for a `double` (also: `\n` works, but `%n` is preferred as the platform line separator) |
+| Common pitfall | Next log sticks to this line | Calling `println()` with no args prints a blank line (two `println("x")` calls do not) | Using `%d` for a `double` (also: `\n` works, but `%n` is preferred as the platform line separator) |
 
-Default to `println` for normal output, reach for `print` when you're stitching one line together in pieces, and use `printf` with `%n` (an OS-independent newline) whenever you need clean decimal formatting.
+Default to `println` for normal output, reach for `print` when you're stitching one line together in pieces, and use `printf` with `%n` (the platform-specific line separator: `\n` on Linux/macOS and `\r\n` on Windows) whenever you need clean decimal formatting.
 
 ## Example
 

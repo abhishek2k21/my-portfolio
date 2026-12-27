@@ -29,7 +29,7 @@ Log aksar in dono mein confuse hote hain, isliye inhe alag samjho:
 - `length()` batata hai ki buffer mein **abhi kitne characters store hain**.
 - `capacity()` batata hai ki resize hone se pehle internal array mein **total kitne slots allocated hain**.
 
-Default `new StringBuilder()` `16` slots ke saath banta hai. Agar aap initial text do jaise `new StringBuilder("idli")`, to Java `4 + 16 = 20` slots allocate karta hai. Jab bhi koi `append` `length()` ko `capacity()` se aage le jaata hai, to `StringBuilder` `(oldCapacity * 2) + 2` formula se buffer badhata hai—jaise `16` seedha `34` ban jaata hai. `.toString()` call karne par sirf `length()` active characters naye `String` mein copy hote hain aur `StringBuilder` clear nahi hota.
+Default `new StringBuilder()` `16` slots ke saath banta hai. Agar aap initial text do jaise `new StringBuilder("idli")`, to Java `4 + 16 = 20` slots allocate karta hai. Jab bhi koi `append` `length()` ko `capacity()` se aage le jaata hai, to OpenJDK ka `StringBuilder` aam taur par `(oldCapacity * 2) + 2` formula se buffer badhata hai (yeh ek implementation detail hai, jisse `16` `34` ban jaata hai)—ya agar ek hi bada append zyada jagah maange (jaise 100 characters append karna), to capacity seedha `>= 100` par chali jaati hai, `34` par nahi. `.toString()` call karne par sirf `length()` active characters naye `String` mein copy hote hain aur `StringBuilder` clear nahi hota.
 
 ### `String`, `StringBuilder`, aur `StringBuffer` ki tulna
 
@@ -146,7 +146,7 @@ public class CapacityNote {
 gate A
 ```
 
-Numbers trace karo: `"samosa"` `16` mein se `6` slots leta hai, isliye `capacity()` `16` hi rehti hai. Phir `"0123456789!"` (11 characters) jodne par `length()` `17` ho jaati hai, jo `16` ko cross karke buffer ko `(16 * 2) + 2 = 34` par resize kar deti hai.
+Numbers trace karo: `"samosa"` `16` mein se `6` slots leta hai, isliye `capacity()` `16` hi rehti hai. Phir `"0123456789!"` (11 characters) jodne par `length()` `17` ho jaati hai, jo `16` ko cross karke OpenJDK ke resize formula `(16 * 2) + 2 = 34` ko trigger karti hai (jabki ek saath 100 characters append karne par capacity `>= 100` ho jaati).
 
 Ek classic trap yaad rakho: **`StringBuilder` ne `Object.equals()` override nahi kiya hai**, isliye `a.equals(b)` text nahi balki reference identity (`==`) check karta hai. Content compare karne ke liye `a.toString().equals(b.toString())` likho:
 
@@ -189,7 +189,7 @@ Dono lines `idli vada` print karengi. `toString()` current `length()` characters
 
 - `StringBuilder` ek hi mutable buffer mein `append`, `insert`, `delete`, aur `reverse` se text ko in-place edit karta hai.
 - Loops mein `+` ki jagah `StringBuilder` use karne se O(n²) temporary `String` allocations aur copying bachti hai.
-- `length()` stored characters ginta hai, jabki `capacity()` `16` (ya `initial.length() + 16`) se shuru hokar `(oldCapacity * 2) + 2` se badhti hai.
+- `length()` stored characters ginta hai, jabki `capacity()` `16` (ya `initial.length() + 16`) se shuru hokar OpenJDK mein aam taur par `(oldCapacity * 2) + 2` se badhti hai (ya 100-char jaise bade appends par seedha `>= newLength` ho jaati hai).
 - `.toString()` current characters ka ek immutable `String` snapshot deta hai aur builder ko clear nahi karta—text compare karne ke liye `a.toString().equals(b.toString())` use karo kyunki `StringBuilder.equals()` reference identity check karta hai.
 - `StringBuffer` `synchronized` thread-safe version hai; normal single-threaded code mein `StringBuilder` hi use karo.
 
@@ -198,7 +198,7 @@ Dono lines `idli vada` print karengi. `toString()` current `length()` characters
 1. Ek `StringBuilder` ki `length() == 6` aur `capacity() == 16` hai, aur aap ek character append karte ho. Uske baad `length()` aur `capacity()` kya honge?
 
 :::answer
-`length()` `7` ho jayegi aur `capacity()` `16` hi rahegi, kyunki `7` abhi bhi `16` ke andar fit hota hai. Buffer `34` par tabhi resize hoga jab `length()` `16` se zyada hogi.
+`length()` `7` ho jayegi aur `capacity()` `16` hi rahegi, kyunki `7` abhi bhi `16` ke andar fit hota hai. Buffer OpenJDK mein tabhi resize hoga (chhote overflow par `34`, ya bade append par `>= newLength`) jab `length()` `16` se zyada hogi.
 :::
 
 ## Interview Q&A
@@ -212,7 +212,7 @@ Kyunki `String` immutable hai, loop mein `s = s + item` har pass par ek naya `St
 :::qa
 StringBuilder mein length() aur capacity() mein kya farak hai?
 ---
-`length()` buffer mein abhi maujood characters ki ginti hai, jabki `capacity()` resize hone se pehle total allocated slots hain (default `16`, aur bharne par `(oldCapacity * 2) + 2` se badhti hai).
+`length()` buffer mein abhi maujood characters ki ginti hai, jabki `capacity()` resize hone se pehle total allocated slots hain (default `16`, aur OpenJDK implementation mein chhote overflow par `(oldCapacity * 2) + 2` ya 100-char jaise bade append par `>= 100` tak badhti hai).
 :::
 
 :::qa

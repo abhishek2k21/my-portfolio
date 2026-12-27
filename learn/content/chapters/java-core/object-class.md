@@ -145,7 +145,7 @@ import java.util.HashSet;
 
 public class CardHashSet {
     public static void main(String[] args) {
-        // BrokenCard overrides equals without hashCode -> HashSet keeps both (size 2)
+        // BrokenCard overrides equals without hashCode -> usually size 2 (unless identity hashes collide)
         HashSet<BrokenCard> broken = new HashSet<>();
         broken.add(new BrokenCard("L18"));
         broken.add(new BrokenCard("L18"));
@@ -191,7 +191,7 @@ class FixedCard {
 }
 ```
 
-**Expected output**
+**Expected output** (typical run; identity hash collision par `BrokenCard` `1` bhi de sakta hai)
 
 ```output
 2
@@ -248,7 +248,7 @@ Har class Object extend karti hai, chahe source extends Object na likhe. Object 
 :::qa
 equals aur hashCode ka contract kya hai?
 ---
-Contract yahan woh rule hai jo dono methods saath follow karein. Agar a.equals(b) true hai, a.hashCode() b.hashCode() ke barabar hona chahiye. HashSet aur HashMap bucket hash se chunte hain aur phir equals call karte hain. Alag hash do equal cards ko alag buckets mein chhupa sakte hain, aur set dono rakhta hai. Same hash aur equals false sirf collision hai. Dono methods mein wahi fields compare karo, aur jab object set mein baitha ho un fields ko mat badlo.
+Contract yahan woh rule hai jo dono methods saath follow karein. Agar a.equals(b) true hai, a.hashCode() b.hashCode() ke barabar hona chahiye. HashSet aur HashMap bucket hash se chunte hain aur phir equals call karte hain. Alag hash do equal cards ko alag buckets mein chhupa sakte hain, aur set dono rakhta hai. Same hash aur equals false sirf collision hai. hashCode mein equals wale hi fields (ya unhi ka ek subset) use karo, aur jab object set mein baitha ho un fields ko mat badlo.
 :::
 
 :::qa

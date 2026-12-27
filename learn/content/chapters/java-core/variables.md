@@ -50,8 +50,8 @@ Yahan teen baatein hain jahan 90% log shuruat mein atak jaate hain. Pehla, whole
 Roz ke code mein normal counts ke liye `int`, 2 billion se badi IDs ke liye `long`, non-money decimals ke liye `double`, paise ke liye whole integers (`int`/`long`), aur text ke liye `String` (double quotes) use karo.
 
 :::diagram
-title: One named slot
-caption: The slot is called roll, its type is int, and the value inside is 17. The type is the shape of the box, not a second value.
+title: Ek named slot
+caption: Slot ka naam roll hai, iska type int hai, aur andar value 17 hai. Type box ka shape hai, koi doosri value nahi.
 lane: roll | int | 17
 :::
 

@@ -44,9 +44,9 @@ Ek classic interview detail: modifiers ko aage-peeche karke `static public void 
 | Kya hai | Text likh kar usi line pe rehta hai | Text likh kar newline deta hai | Placeholders ke saath formatted text likhta hai |
 | Syntax | `System.out.print("Gate ")` | `System.out.println("Walk in")` | `System.out.printf("Marks: %d%n", 86)` |
 | Kab use karo | Ek line ko tukdon mein jodna | Logs, slips, normal output | Fixed decimals (`%.2f`) ya aligned tables |
-| Common pitfall | Agla log isi line se chipak jaana | Do baar call pe extra blank line | `double` pe `%d` lagana (`\n` bhi chalta hai, par platform line separator ke liye `%n` behtar hai) |
+| Common pitfall | Agla log isi line se chipak jaana | Bina argument `println()` call se blank line aati hai (do `println("x")` calls se nahi) | `double` pe `%d` lagana (`\n` bhi chalta hai, par platform line separator ke liye `%n` behtar hai) |
 
-Normal output ke liye `println` default rakho, ek hi line tukdon mein jodni ho to `print` use karo, aur decimals ya columns format karne hon to `%n` (OS-independent newline) ke saath `printf` chalao.
+Normal output ke liye `println` default rakho, ek hi line tukdon mein jodni ho to `print` use karo, aur decimals ya columns format karne hon to `%n` (platform-specific line separator: Linux/macOS par `\n` aur Windows par `\r\n`) ke saath `printf` chalao.
 
 ## Example
 

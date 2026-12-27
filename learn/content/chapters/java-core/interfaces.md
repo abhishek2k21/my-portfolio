@@ -174,15 +174,17 @@ fare 25
 
 - `card` ka type `Payable` hai, isliye `javac` `fare()` aur `slip()` allow karta hai. Runtime par JVM `fare()` ko `BusTicket` par dispatch karta hai.
 
-Aakhiri example mein dekho `Fare.BUS` kaise ek implicit `public static final` constant ki tarah kaam karta hai.
+Aakhiri example mein dekho `Fare.BUS` kaise ek implicit `public static final` constant ki tarah kaam karta hai, aur Java 9+ ka `private` interface method `default` methods ke beech common logic kaise share karta hai.
 
 ```java FareBoard.java run
 public class FareBoard {
     public static void main(String[] args) {
-        // BUS is a public static final constant on the interface
+        // BUS is a public static final constant; private helpers serve default methods
         System.out.println(Fare.BUS);
         BusTicket bus = new BusTicket();
         System.out.println(bus.fare());
+        System.out.println(bus.summary());
+        System.out.println(bus.receipt());
     }
 }
 
@@ -190,6 +192,18 @@ interface Fare {
     int BUS = 25;
 
     int fare();
+
+    default String summary() {
+        return format("Fare", fare());
+    }
+
+    default String receipt() {
+        return format("Paid", fare());
+    }
+
+    private String format(String prefix, int amount) {
+        return prefix + ": " + amount;
+    }
 }
 
 class BusTicket implements Fare {
@@ -204,6 +218,8 @@ class BusTicket implements Fare {
 ```output
 25
 25
+Fare: 25
+Paid: 25
 ```
 
 - `Fare.BUS` seedha `Fare` interface par rehta hai, har `BusTicket` object ke andar nahi. Har object ki apni state implementing classes mein hi rakhi jaati hai.
@@ -222,13 +238,15 @@ class BusTicket implements Fare {
 - Seedha `new Payable()` call karne ki koshish karna; interfaces par `new` nahi chalta, kisi implementing class ka object banana padta hai.
 - Interface ke andar `int BUS = 25;` ko har object ka alag field samajhna, jabki woh `public static final` constant hota hai.
 - `Payable` reference par kisi doosre interface (`Named.label()`) ka method call karna; compiler ko sirf `Payable` par declared methods dikhte hain.
+- Do interfaces mein same `default` method hone par (diamond problem) bina override aur `InterfaceName.super.method()` ke compile karne ki koshish karna.
+- Interface ke `static` method ko `InterfaceName.method()` ki jagah implementing class ya object par call karna, ya interface ke `private` helper ko bahar se call karne ki koshish karna.
 
 ## Summary
 
 - `interface` method contract define karta hai; classes `implements` aur `public` methods ke saath use fulfill karti hain.
 - Ek class sirf ek class ko `extends` par kai interfaces ko `implements` kar sakti hai.
 - Reference type (`Payable`) tay karta hai kya compile hoga; runtime object tay karta hai kaun si body chalegi.
-- `default` methods interfaces ko reusable concrete behavior dene dete hain bina purani implementations tode.
+- Interfaces mein `default` methods (Java 9+ mein `private` helpers ke saath internal logic share karne ke liye) aur `static` utility methods ho sakte hain; do interfaces mein same `default` method aane par (diamond problem) override karke `InterfaceName.super.method()` se resolve karo.
 - Interface ke andar har field implicitly `public static final` (shared constant) hota hai.
 
 ## Practice

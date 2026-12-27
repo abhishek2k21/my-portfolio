@@ -37,7 +37,7 @@ lane: Hello.java | javac | Hello.class bytecode | JVM interpreter and JIT | OS a
 
 Interviews mein aksar poochha jaata hai: "Java compiled hai ya interpreted?" Seedha jawab hai **dono**, aur iske peeche ek smart reason hai.
 
-Compile time par `javac` `.java` ko `.class` bytecode mein badalta hai. Run time par JVM ke andar **interpreter** turant line by line bytecode chalana shuru karta hai taaki startup slow na ho. Saath hi, **JIT (Just-In-Time) compiler** dekhta rehta hai ki kaun se methods baar-baar chal rahe hain ("hot" code), aur unhe fast native machine code mein compile kar deta hai. Is tarah aapko portability bhi milti hai aur long-running backend services mein zabardast speed bhi.
+Compile time par `javac` `.java` ko `.class` bytecode mein badalta hai. Run time par JVM ke andar **interpreter** turant ek-ek bytecode instruction (opcode) chalana shuru karta hai taaki startup slow na ho. Saath hi, **JIT (Just-In-Time) compiler** dekhta rehta hai ki kaun se methods baar-baar chal rahe hain ("hot" code), aur unhe fast native machine code mein compile kar deta hai. Is tarah aapko portability bhi milti hai aur long-running backend services mein zabardast speed bhi.
 
 ### JDK vs JRE vs JVM (kaun kiske andar hai)
 

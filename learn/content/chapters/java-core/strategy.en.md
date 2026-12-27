@@ -43,7 +43,7 @@ Notice two crucial things here. First, always declare the variable using the int
 | What it is | One class per rule behind an interface | Branches inside a single method |
 | Syntax | `Discount rule` + `rule.apply(100)` | `if (type.equals("FLAT")) ...` |
 | Adding a new rule | Add a new class; caller untouched | Reopen and edit the pricing method |
-| Common pitfall | Typing variable as `FlatDiscount` | Over-engineering a single fixed rule |
+| Common pitfall | Typing variable as `FlatDiscount` or over-engineering one fixed rule | Editing the same method for every new rule |
 
 Use **Strategy** when rules vary or keep growing over time—like payment gateways, tax calculators, or retry policies. If you genuinely have one simple rule that will never change, a plain `if` is totally fine; do not create four files just to feel architectural.
 

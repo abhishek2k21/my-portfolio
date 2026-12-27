@@ -32,7 +32,7 @@ Jab aap `set.add(x)` call karte ho, to agar `x` sach mein naya hai to woh `true`
 Ab dekho kya hota hai agar aap `Card` par `equals()` override karo par `hashCode()` bhool jao:
 
 ```java
-// Broken: hashCode() ke bina equals() -> dono "L18" objects ko alag Object hashCodes milte hain -> alag buckets -> size 2
+// Broken: hashCode() ke bina equals() -> dono "L18" objects ko aam taur par alag Object hashCodes milte hain -> alag buckets -> aam taur par size 2 (unless identity hashes collide)
 // Fixed:  equals() aur hashCode() dono `id` use karte hain -> same bucket, phir equals() match -> size 1
 ```
 
@@ -158,7 +158,7 @@ import java.util.HashSet;
 
 public class CardSet {
     public static void main(String[] args) {
-        // equals without hashCode does not collapse the set
+        // equals without hashCode usually yields size 2 (unless identity hashes collide -> 1)
         HashSet<Card> broken = new HashSet<Card>();
         broken.add(new Card("L18"));
         broken.add(new Card("L18"));
@@ -199,7 +199,7 @@ class Good {
 }
 ```
 
-**Expected output**
+**Expected output** (typical run; identity hash collision par `Card` `1` bhi de sakta hai)
 
 ```output
 2

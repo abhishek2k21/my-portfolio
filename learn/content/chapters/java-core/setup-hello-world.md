@@ -11,7 +11,7 @@ template: concept
 
 Day one pe lagbhag sabko ek hi issue aata hai: aap Java install karte ho, terminal kholte ho, `javac` type karte ho, aur saamne aata hai "command not found." Jab `javac` `PATH` mein na ho to kuch bhi compile nahi hota—na aapke practice programs aur na hi koi CI build.
 
-Kisi IDE ya framework pe jaane se pehle terminal mein `java -version`, `javac -version`, aur ek chhota program chala kar dekh lena sabse fast tareeka hai confirm karne ka ki setup bilkul theek hai. Yeh poora course JDK 21 maan kar chalta hai (This whole course assumes JDK 21).
+Kisi IDE ya framework pe jaane se pehle terminal mein `java -version`, `javac -version`, aur ek chhota program chala kar dekh lena sabse fast tareeka hai confirm karne ka ki setup bilkul theek hai. Is course ke saare rules **JDK 21** maan kar chalte hain (**Java 25** baad mein `super()` ko first constructor statement rakhne aur `static main` / compact source files wale rules ko relax karta hai).
 
 ## Definition
 

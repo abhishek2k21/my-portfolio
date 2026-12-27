@@ -200,7 +200,7 @@ Do `Visitor` objects (`Meera` aur `Rahul`) ek-ek baar `enter()` call karte hain,
 
 - `static` field ki class par ek shared copy hoti hai; uska initializer aur `static` blocks class initialization (pehle active use) par ek baar chalte hain, sirf class load par nahi.
 - Per-object attributes (`name`, `balance`, `orderId`) instance fields mein aate hain, `static` slots mein kabhi nahi.
-- `static` method mein `this` nahi hota, isliye instance field padhne ke liye object parameter lena padta hai.
+- `static` method mein `this` nahi hota—yeh bina kisi object ke chal sakta hai (jaise stateless helpers), aur object reference sirf *tab* chahiye hota hai jab use kisi instance field ya method ko access karna ho.
 - Shared state saaf dikhane ke liye `instance.member` ki jagah hamesha `ClassName.member` likho.
 - `static` ko shared counters, constants (`static final`), aur stateless utility helpers ke liye rakho.
 

@@ -23,7 +23,11 @@ Think of it as the setup gatekeeper for `new`: it must have the **exact same nam
 
 ### What happens in memory on `new` and why `void` breaks it
 
-When you write `Student meera = new Student("Meera", 86);`, three things happen in order. First, `new` carves out space for a `Student` object on the heap with default field values (`null` for `name`, `0` for `marks`). Second, Java immediately jumps into the matching `Student(...)` constructor to fill those fields. Third, once the constructor finishes, `new` returns the heap address into `meera`.
+When you write `Student meera = new Student("Meera", 86);`, a strict initialization order runs:
+
+1. If `Student` has not been initialized yet, the JVM runs its `static` field initializers and `static` blocks once (at class initialization).
+2. On each `new`, Java allocates heap space for the `Student` object with default zero/`null` values (`null` for `name`, `0` for `marks`), runs `super(...)` (the parent constructor), runs any instance field initializers and instance initializer blocks in order, and then runs the matching `Student(...)` constructor body.
+3. Once the constructor finishes, `new` returns the heap address into `meera`.
 
 Now here is a classic trap: if you accidentally put `void` in front of it—`void Student(String studentName, int studentMarks)`—Java does not throw an error. Instead, it treats it as an ordinary method that just happens to share the class name, and `new` completely ignores it.
 

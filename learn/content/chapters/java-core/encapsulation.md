@@ -33,12 +33,12 @@ Wallet(int opening) {
 }
 
 void add(int rupees) {
-    if (rupees < 0) return;              // negative top-up reject karo
-    balance += rupees;
+    if (rupees < 0) return;                  // negative top-up reject karo
+    balance = Math.addExact(balance, rupees); // int overflow par ArithmeticException throw karo
 }
 ```
 
-Caller ki zaroorat ke hisaab se aap galat input par ya to chup-chaap return kar sakte ho (jaise `Wallet.add`), ya `boolean` return kar sakte ho (jaise `Subject.setMarks` `false` deta hai) taaki caller ko pata chale update reject hua. Ek baat aur dhyan rakho: `private` **class-scoped** hota hai (sirf nestmates—yani ek hi top-level class ke andar ki nested classes—ke saath shared), file-scoped nahi: chahe `MessAccount` aur `Wallet` ek hi `.java` file mein alag top-level classes hon, `MessAccount` seedhe `card.balance` ko nahi padh ya badal sakta.
+Caller ki zaroorat ke hisaab se aap galat input par ya to chup-chaap return kar sakte ho (jaise `Wallet.add`), ya `boolean` return kar sakte ho (jaise `Subject.setMarks` `false` deta hai) taaki caller ko pata chale update reject hua. Ek baat aur dhyan rakho: `private` **class-scoped** hota hai (sirf nestmates—yani ek hi top-level class ke andar ki nested classes—ke saath shared), file-scoped ya instance-scoped nahi. Iska matlab: chahe `MessAccount` aur `Wallet` ek hi `.java` file mein alag top-level classes hon, `MessAccount` seedhe `card.balance` ko nahi padh ya badal sakta; lekin `Wallet` ke *andar* ka code kisi doosre `Wallet` instance ke `other.balance` ko seedhe access **kar sakta hai** (jaise copy constructor ya `transferTo(Wallet other, int rupees)` mein).
 
 ### Getters `int` aur `String` par safe kyun hain, `List` par kyun nahi
 
@@ -80,7 +80,7 @@ class Wallet {
         if (rupees < 0) {
             return;
         }
-        balance = balance + rupees;
+        balance = Math.addExact(balance, rupees);
     }
 
     int getBalance() {
@@ -102,11 +102,16 @@ Agle example mein `Subject.setMarks` `0`–`100` ki range check karta hai aur `b
 ```java MarksCap.java run
 public class MarksCap {
     public static void main(String[] args) {
-        // 140 is rejected and the stored marks stay 86
+        // 140 is rejected and the stored marks stay 86; blank names throw IllegalArgumentException
         Subject paper = new Subject("Meera");
         System.out.println(paper.setMarks(86));
         System.out.println(paper.setMarks(140));
         System.out.println(paper.line());
+        try {
+            new Subject("  ");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid name rejected");
+        }
     }
 }
 
@@ -115,6 +120,9 @@ class Subject {
     private int marks;
 
     Subject(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name must not be blank");
+        }
         this.name = name;
     }
 
@@ -138,20 +146,31 @@ class Subject {
 true
 false
 Meera 86
+Invalid name rejected
 ```
 
-`setMarks(86)` range check pass karke `true` deta hai, jabki `setMarks(140)` `incoming > 100` par fail hokar `false` lautata hai aur `marks` `86` hi rehte hain. Dhyan do ki yahan `Subject(String name)` `null` (ya blank) naam accept kar lega kyunki humne `name` validate nahi kiya—asli code mein string fields par bhi guard lagao (jaise `name == null || name.isBlank()` check karna).
+`setMarks(86)` range check pass karke `true` deta hai, jabki `setMarks(140)` `incoming > 100` par fail hokar `false` lautata hai aur `marks` `86` hi rehte hain. Dhyan do ki `Subject(String name)` `String` field ko bhi guard karta hai—`null` ya blank naam par `IllegalArgumentException` throw hota hai.
 
-Aakhiri example mein `Wallet` ka constructor negative opening balance ko `0` par clamp karta hai.
+Aakhiri example mein `Wallet` ka constructor negative opening balance ko `0` par clamp karta hai, `add()` `Math.addExact` se `int` overflow rokta hai, aur same-class method (`transferTo`) doosre `Wallet` instance ke `other.balance` ko seedhe access karta hai.
 
 ```java ClosedWallet.java run
 public class ClosedWallet {
     public static void main(String[] args) {
-        // a negative opening is stored as 0
+        // a negative opening is stored as 0; same-class methods can access other.balance
         Wallet card = new Wallet(-50);
         System.out.println(card.getBalance());
         card.add(20);
         System.out.println(card.getBalance());
+
+        Wallet spare = new Wallet(5);
+        spare.transferTo(card, 5);
+        System.out.println(card.getBalance() + " " + spare.getBalance());
+
+        try {
+            card.add(Integer.MAX_VALUE);
+        } catch (ArithmeticException e) {
+            System.out.println("Overflow blocked");
+        }
     }
 }
 
@@ -169,7 +188,15 @@ class Wallet {
         if (rupees < 0) {
             return;
         }
-        balance = balance + rupees;
+        balance = Math.addExact(balance, rupees);
+    }
+
+    void transferTo(Wallet other, int rupees) {
+        if (rupees < 0 || rupees > balance) {
+            return;
+        }
+        balance -= rupees;
+        other.balance = Math.addExact(other.balance, rupees); // same-class private access
     }
 
     int getBalance() {
@@ -183,9 +210,11 @@ class Wallet {
 ```output
 0
 20
+25 0
+Overflow blocked
 ```
 
-Kyunki constructor aur `add()` dono `balance` ki raksha karte hain, ab koi bhi rasta `balance` ko `0` se neeche nahi le ja sakta.
+Kyunki constructor negatives clamp karta hai, `add()` negatives reject karke `Math.addExact` se `int` overflow (jo warna negative wrap kar deta) rokta hai, aur `transferTo` `other.balance` ko guard karta hai, ab koi bhi rasta `balance` ko `0` se neeche nahi le ja sakta.
 
 ### Khud try karo
 
@@ -209,7 +238,7 @@ Kyunki constructor aur `add()` dono `balance` ki raksha karte hain, ab koi bhi r
 - Constructors aur mutator methods dono mein validation lagao taaki galat state kabhi store hi na ho.
 - Bina validation ke `private` sirf extra code hai—invariant check hi data ko sach mein bachata hai.
 - Getters se primitives (`int`) ya immutable types (`String`) return karna safe hai; mutable objects ki defensive copy do.
-- `private` access ko declaring class (aur uske nestmates—usi top-level class ke andar ki nested classes) tak limit karta hai, ek hi `.java` file ki alag top-level classes tak nahi.
+- `private` access ko declaring class (aur uske nestmates—usi top-level class ke andar ki nested classes) tak limit karta hai, ek hi `.java` file ki alag top-level classes tak nahi; usi class ke andar ke methods doosre instance ke `private` field (jaise `other.balance`) ko access kar sakte hain.
 
 ## Practice
 

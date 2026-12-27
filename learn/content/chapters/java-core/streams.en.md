@@ -2,7 +2,7 @@
 title: Streams
 slug: streams
 section: java-core
-description: A Stream processes collections via lazy intermediate operations (filter, map) and one terminal operation (reduce, collect) without mutating the source.
+description: A Stream processes collections via lazy intermediate operations (filter, map) and one terminal operation (reduce, collect), leaving the source unmutated by default.
 tags: [stream, filter, map, reduce]
 template: concept
 ---
@@ -11,7 +11,7 @@ template: concept
 
 Think about how you normally process a list with a `for` loop: you create a temporary list, write an `if` to filter, transform the item, and add to an accumulator—all tangled together in one block. If someone reads that loop six months later, they have to trace every line to figure out *what* you are trying to compute, and one stray `.remove()` call silently corrupts the original list.
 
-A `Stream` flips that around: you describe *what* each step should do as a clean pipeline (`filter`, then `map`, then `reduce`), and Java fuses stateless operations into a single pass without mutating your original collection (stateful operations like `sorted`, `distinct`, or `groupingBy` buffer elements first).
+A `Stream` flips that around: you describe *what* each step should do as a clean pipeline (`filter`, then `map`, then `reduce`), and Java fuses stateless operations into a single pass without mutating your original collection by default (unless a lambda deliberately causes side effects, which is an anti-pattern; stateful operations like `sorted`, `distinct`, or `groupingBy` buffer elements first).
 
 ## Definition
 
@@ -194,7 +194,7 @@ With the same three names and `name.length() > 3`, what is the sum of lengths, a
 
 - Leaving off a terminal operation like `collect`, `reduce`, `count`, or `forEach`; without one, the intermediate steps sit idle and never execute.
 - Reusing a `Stream` variable after a terminal operation has already run—this throws `IllegalStateException`, so always call `.stream()` again for a new pipeline.
-- Expecting `filter(...)` to delete elements from the original `List`; streams are read-only pipelines, so collect into a new list with `collect(Collectors.toList())` when you want a filtered copy.
+- Expecting `filter(...)` to delete elements from the original `List`; stream operations themselves do not mutate the source, so collect into a new list with `collect(Collectors.toList())` when you want a filtered copy.
 - Mutating an external list or counter inside `forEach(...)`, which breaks the stateless design of streams and causes subtle bugs if the stream ever runs in parallel.
 - Using `map(List::stream)` instead of `flatMap(List::stream)` on nested collections, which produces a `Stream<Stream<T>>` instead of a flat `Stream<T>`.
 
@@ -231,7 +231,7 @@ Intermediate operations (`filter`, `map`) are lazy and return a new `Stream`. Te
 :::qa
 Why did names.size() stay 3 after filtering?
 ---
-Streams do not modify their underlying source. `filter` only skips non-matching elements within the pipeline; to get a smaller list, collect into a new list with `collect`.
+Stream operations do not modify their underlying source by default (though a lambda inside `forEach` or `map` could mutate external or source state as an anti-pattern). `filter` only skips non-matching elements within the pipeline; to get a smaller list, collect into a new list with `collect`.
 :::
 
 :::qa

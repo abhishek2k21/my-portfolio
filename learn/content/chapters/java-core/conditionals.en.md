@@ -221,7 +221,7 @@ No. Java strictly requires a `boolean` expression in `if (...)`; `if (count)` fa
 :::qa
 Is default required in a switch?
 ---
-No, `default` is optional, though recommended at the end to handle unexpected values cleanly.
+In a classic `switch` statement, `default` is optional (though recommended at the end to handle unexpected values cleanly). However, `switch` expressions (which return a value) and pattern switches must be exhaustive—so they require `default` unless every possible case (such as all `enum` constants or `sealed` subtypes) is already covered.
 :::
 
 ### Say this in the interview:

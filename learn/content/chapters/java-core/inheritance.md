@@ -15,9 +15,9 @@ Aap chahte ho ki common behavior ek parent class (`MessCard`) mein rahe, aur `St
 
 ## Definition
 
-**Inheritance** mein ek child class (`extends`) parent class ko specialize karti hai—parent ke non-private methods aur fields reuse karte hue apna naya behavior jodti hai.
+**Inheritance** mein ek child class (`extends`) parent class ko specialize karti hai—parent ke `public` aur `protected` methods aur fields (aur same package mein hone par package-private members; doosre package ki subclass mein package-private members inherit **nahi** hote) reuse karte hue apna naya behavior jodti hai.
 
-Dhyan rakhne wali do cheezein inherit **nahi** hotin: `private` fields (child ko `label()` jaise parent methods ke zariye hi access milta hai) aur **constructors**. Agar parent ke paas accessible no-arg constructor hai to child constructor likhna optional hai—`javac` default constructor mein implicit `super()` daal deta hai. Explicit `super(args)` sirf tab likhna padta hai jab parent ke paas accessible no-arg constructor na ho.
+Dhyan rakhne wali do cheezein inherit **nahi** hotin: `private` fields (child ko `label()` jaise parent methods ke zariye hi access milta hai) aur **constructors**. Agar parent ke paas accessible no-arg constructor hai to child constructor na likhne par `javac` `super()` wala default no-arg constructor bana deta hai, aur child constructor likh kar `super()` chhodne par `javac` uski line 1 par `super()` daal deta hai. Explicit `super(args)` tab likhna padta hai jab parent ke paas accessible no-arg constructor na ho.
 
 ## How it works
 
@@ -200,8 +200,8 @@ Agar `StaffCard` mein sirf `StaffCard(String name, String desk)` ho, to `new Sta
 
 ## Summary
 
-- `extends` ek **is-a** child class banata hai jo parent ke non-private methods aur fields inherit karti hai.
-- Constructors inherit nahi hote; agar parent mein accessible no-arg constructor na ho to child ko line 1 par `super(...)` call karne wala constructor likhna padta hai (warna `javac` implicit `super()` wala default constructor daal deta hai).
+- `extends` ek **is-a** child class banata hai jo parent ke `public` aur `protected` members inherit karti hai (aur package-private members sirf same package mein; doosre package mein package-private members inherit **nahi** hote).
+- Constructors inherit nahi hote; agar aap koi constructor na likho to `javac` `super()` call karne wala default no-arg constructor banata hai, aur agar aap constructor likh kar `super(...)` chhod do to `javac` usmein line 1 par `super()` daal deta hai—isliye parent mein accessible no-arg constructor na hone par explicit `super(args)` likhna zaroori hai.
 - Parent ke `private` fields subclasses se chhupe rehte hain aur parent methods ke zariye hi access hote hain.
 - Sachhe **is-a** subtypes ke liye `extends` aur `desk` jaise **has-a** attributes ke liye fields (composition) use karo.
 - Fields inherit karne se structure share hota hai, memory nahi—har child object ke paas apne instance fields ki alag copy hoti hai.
@@ -225,7 +225,7 @@ Agar `StaffCard` mein sirf `StaffCard(String name, String desk)` ho, to `new Sta
 :::qa
 `extends` kya inherit karta hai aur kya nahi?
 ---
-Subclass parent ke non-private methods aur fields inherit karti hai. Yeh constructors inherit **nahi** karti (parent mein accessible no-arg constructor ho to implicit `super()`, warna explicit `super(args)` se chain karti hai) aur parent ke `private` members ko seedhe access nahi kar sakti.
+Subclass parent ke `public` aur `protected` methods aur fields inherit karti hai (aur same package mein ho to package-private members bhi; doosre package ki subclass mein package-private members inherit **nahi** hote). Yeh constructors inherit **nahi** karti (parent mein accessible no-arg constructor ho to implicit `super()`, warna explicit `super(args)` se chain karti hai) aur parent ke `private` members ko seedhe access nahi kar sakti.
 :::
 
 :::qa

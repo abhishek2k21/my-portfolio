@@ -11,13 +11,13 @@ template: concept
 
 Har baar jab aapko koi list sort karni ho, sabse bada number nikaalna ho, ya fast search chalani ho, tab khud ka loop likhne mein time bhi kharab hota hai aur off-by-one bugs bhi aa jaate hain. Java ki `java.util.Collections` class aapko `sort`, `binarySearch`, `reverse`, `min`, `max`, aur `unmodifiableList` jaise tested static helpers deti hai jo seedha `List` aur `Collection` par kaam karte hain.
 
-Aur utna hi zaroori yeh samajhna bhi hai ki yeh methods andar se kaise chalte hain—jaise unsorted list par `binarySearch` bina error diye chupchaap galat index kyun pakda deta hai.
+Aur utna hi zaroori yeh samajhna bhi hai ki yeh methods andar se kaise chalte hain—jaise unsorted list par `binarySearch` bina error diye chupchaap undefined result kyun de deta hai.
 
 ## Definition
 
 **`java.util.Collections`** static helper methods ki ek utility class hai—yeh khud koi container nahi hai, aur aap kabhi `new Collections()` karke iska object nahi banate.
 
-`sort(list)` aur `reverse(list)` nayi list nahi banate, balki jo `List` aap pass karte ho usi ko in-place badal dete hain. `binarySearch(list, key)` O(log n) mein element dhoondhta hai, **lekin sirf tab jab `list` ascending order mein sorted ho**. Wahin `min`, `max`, aur `frequency` O(n) mein poori collection scan karte hain, isliye inhe sorted list ki zaroorat nahi hoti.
+`sort(list)` aur `reverse(list)` nayi list nahi banate, balki jo `List` aap pass karte ho usi ko in-place badal dete hain. `binarySearch(list, key)` sorted `RandomAccess` list (jaise `ArrayList`) par O(log n) mein element dhoondhta hai (`LinkedList` jaisi non-`RandomAccess` list par O(n) lagta hai), **aur yeh sirf tab sahi kaam karta hai jab `list` ascending order mein sorted ho** (unsorted list par result undefined hota hai). Wahin `min`, `max`, aur `frequency` O(n) mein poori collection scan karte hain, isliye inhe sorted list ki zaroorat nahi hoti.
 
 ## How it works
 
@@ -25,7 +25,7 @@ Aur utna hi zaroori yeh samajhna bhi hai ki yeh methods andar se kaise chalte ha
 
 `Collections.sort(list)` elements ko unke natural order (`Comparable`—jo `String` aur `Integer` mein pehle se hota hai; detail chapter 35 mein aayegi) ke hisaab se in-place sort karta hai. Ek baar list ascending sort ho gayi, to `Collections.binarySearch(list, key)` beech wale element par jaata hai, check karta hai ki aapki key chhoti hai ya badi, aur har step par aadhi list chhod deta hai. Yeh `O(log n)` speed sirf tab milti hai jab list `RandomAccess` marker interface implement karti ho (jaise `ArrayList`). `LinkedList` jaisi non-`RandomAccess` list par `binarySearch` sahi result to deta hai (agar sorted ho), par `O(n)` iterator walk par gir jaata hai—isliye `RandomAccess` speed ke liye hai, correctness ke liye nahi.
 
-Ab dekho galti kahan hoti hai: agar aap pehle sort karna bhool jaao, ya `Collections.reverse(names)` chalane ke baad `binarySearch` call kar do, to yeh halving logic toot jaata hai kyunki woh maan kar chalta hai ki chhoti values left mein aur badi values right mein hain. Aisi haalat mein `binarySearch` exception nahi fekta—woh chupchaap galat result de deta hai. Aur jab key list mein na mile, tab `binarySearch` ek negative number (`-(insertionPoint) - 1`) deta hai, isliye bina `idx >= 0` check kiye use kabhi `list.get(i)` mein mat daalna.
+Ab dekho galti kahan hoti hai: agar aap pehle sort karna bhool jaao, ya `Collections.reverse(names)` chalane ke baad `binarySearch` call kar do, to yeh halving logic toot jaata hai kyunki woh maan kar chalta hai ki chhoti values left mein aur badi values right mein hain. Aisi haalat mein `binarySearch` exception nahi fekta—woh chupchaap undefined result de deta hai. Aur jab key list mein na mile, tab `binarySearch` ek negative number (`-(insertionPoint) - 1`) deta hai, isliye bina `idx >= 0` check kiye use kabhi `list.get(i)` mein mat daalna.
 
 ```java
 Collections.sort(names);                    // ascending: [Aman, Meera, Rahul]
@@ -162,7 +162,7 @@ Nahi. `"Zara"` list mein nahi hai, isliye `binarySearch` negative number (`-(ins
 
 ## Common mistakes
 
-- Unsorted ya reversed list par `binarySearch` chalana, jo exception dene ke bajaye chupchaap galat index lauta deta hai.
+- Unsorted ya reversed list par `binarySearch` chalana, jo exception dene ke bajaye chupchaap undefined result lauta deta hai.
 - `binarySearch` se aaye negative result ko seedha `list.get()` mein pass karna, jisse `IndexOutOfBoundsException` aata hai.
 - Khali collection par bina `isEmpty()` check kiye `min` ya `max` call karna, jisse `NoSuchElementException` throw hota hai.
 - `Collection` (jo `List`, `Set`, `Queue` ka root interface hai) aur `Collections` (jo static utility class hai) ko ek hi samajh lena.
@@ -171,7 +171,7 @@ Nahi. `"Zara"` list mein nahi hai, isliye `binarySearch` negative number (`-(ins
 
 - `Collections` ek static utility class hai—container nahi—jo `List` aur `Collection` objects par helper methods deti hai.
 - `sort` aur `reverse` pass ki gayi `List` ko seedha in-place mutate karte hain.
-- `binarySearch` O(log n) mein chalta hai, par sahi result sirf tab deta hai jab list ascending order mein sorted ho.
+- `binarySearch` sorted `RandomAccess` list par O(log n) mein chalta hai (`LinkedList` jaisi non-`RandomAccess` list par O(n)), aur unsorted list par result undefined hota hai.
 - `min`, `max`, aur `frequency` O(n) mein har element scan karte hain aur inhe pehle se sorted list nahi chahiye.
 - `List` ke liye `Collections.sort` aur arrays ke liye `Arrays.sort` use karo; read-only view ke liye `unmodifiableList` lagao.
 
@@ -194,7 +194,7 @@ Nahi. `"Zara"` list mein nahi hai, isliye `binarySearch` negative number (`-(ins
 :::qa
 binarySearch se pehle list ka sorted hona kyun zaroori hai?
 ---
-`binarySearch` har step par midpoint se compare karke search space aadha karta hai, yeh maante hue ki chhoti values left mein aur badi values right mein hain. Unsorted ya reversed list par yeh assumption fail ho jaati hai aur galat result milta hai.
+`binarySearch` har step par midpoint se compare karke search space aadha karta hai, yeh maante hue ki chhoti values left mein aur badi values right mein hain. Unsorted ya reversed list par yeh assumption fail ho jaati hai aur result undefined hota hai.
 :::
 
 :::qa

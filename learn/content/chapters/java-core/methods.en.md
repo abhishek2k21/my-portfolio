@@ -25,7 +25,7 @@ Every method has a **signature**, made up of its name and its parameter types in
 
 ### Method signatures and compile-time overloading
 
-Java lets you define multiple methods with the exact same name in the same class, as long as their parameter lists differ in count, type, or order. For example, `fee(int tuition)` and `fee(int tuition, int bus)` are **overloaded**. At compile time, Java looks at the arguments you pass at the call site and binds the call to the matching method.
+Java lets you define multiple methods with the exact same name in the same class (or across a superclass and subclass when the subclass adds a method with the same name and a different parameter list), as long as their parameter lists differ in count, type, or order. For example, `fee(int tuition)` and `fee(int tuition, int bus)` are **overloaded**. At compile time, Java looks at the arguments you pass at the call site and binds the call to the matching method.
 
 Why can't you overload two methods that differ *only* by return type, like `int fee(int)` and `double fee(int)`? Because if someone writes `fee(40000);` without saving the result, the compiler has no way to tell which one you meant!
 
@@ -214,7 +214,7 @@ Java is strictly pass-by-value. For primitives, the value itself is copied into 
 :::qa
 What is the difference between overloading and overriding?
 ---
-Overloading means defining multiple methods with the same name and different parameter lists in the same class, resolved at compile time. Overriding means a subclass redefines an inherited method with the same name and parameter list (the return type may be the same or a subtype, called a covariant return type), resolved at runtime based on the actual object.
+Overloading means defining multiple methods with the same name and different parameter lists—in the same class or across a subclass and superclass—resolved at compile time. Overriding means a subclass redefines an inherited method with the same name and parameter list (the return type may be the same or a subtype, called a covariant return type), resolved at runtime based on the actual object.
 :::
 
 :::qa

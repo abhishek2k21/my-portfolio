@@ -17,13 +17,13 @@ An `enum` solves both problems by locking the valid values down at compile time�
 
 An **`enum`** is a special Java class that defines a fixed, compile-time set of named singleton instances.
 
-Because every constant is created once when the enum loads, callers cannot use `new` to invent extra values at runtime. Each constant automatically gets `name()` and `toString()` for its declared name, `ordinal()` for its zero-based position, and `valueOf("MON")` to look up a constant by exact name. Constants can also pass arguments to a `private` constructor to hold `final` fields like `LUNCH(40)`.
+Because every constant is created once when the enum class is initialized, callers cannot use `new` to invent extra values at runtime. Each constant automatically gets `name()` and `toString()` for its declared name, `ordinal()` for its zero-based position, and `valueOf("MON")` to look up a constant by exact name. Constants can also pass arguments to a `private` constructor to hold `final` fields like `LUNCH(40)`.
 
 ## How it works
 
 ### Why `==` is safe and why `ordinal()` is a trap
 
-When a classloader loads `enum Day { MON, TUE }`, it creates exactly one `Day.MON` object and one `Day.TUE` object for that classloader (one instance per classloader; a normal app has just one). Unlike a hand-rolled singleton class, Java's `enum` also protects against duplicate instances via reflection (`Constructor.newInstance` throws `IllegalArgumentException`) and serialization (deserializing resolves to the existing constant). That singleton guarantee gives you two practical wins:
+When `enum Day { MON, TUE }` is initialized (during class initialization, not mere class loading), the JVM creates exactly one `Day.MON` object and one `Day.TUE` object for that classloader (one instance per classloader; a normal app has just one). Unlike a hand-rolled singleton class, Java's `enum` also protects against duplicate instances via reflection (`Constructor.newInstance` throws `IllegalArgumentException`) and serialization (deserializing resolves to the existing constant). That singleton guarantee gives you two practical wins:
 
 - **Compare with `==`:** `today == Day.TUE` is fast, readable, and `null`-safe—if `today` is `null`, `today == Day.TUE` evaluates to `false`, whereas `today.equals(Day.TUE)` crashes with `NullPointerException`.
 - **Exact `valueOf()`:** `Day.valueOf("MON")` returns `Day.MON`, while `Day.valueOf("mon")` throws `IllegalArgumentException` because matching is case-sensitive.
@@ -32,7 +32,7 @@ Now for the trap that catches almost everyone once: **`ordinal()`**. `MON.ordina
 
 ### Attaching fields, private constructors, and inheritance rules
 
-An `enum` is not just a list of labels—`LUNCH(40)` calls `Meal(int price)` once for `LUNCH` when `Meal` is loaded. Enum constructors are implicitly `private` (you cannot call `new Meal(10)` from outside), and whenever fields or methods follow the constants, you must end the constant list with a semicolon `;`.
+An `enum` is not just a list of labels—`LUNCH(40)` calls `Meal(int price)` once for `LUNCH` when `Meal` is initialized. Enum constructors are implicitly `private` (you cannot call `new Meal(10)` from outside), and whenever fields or methods follow the constants, you must end the constant list with a semicolon `;`.
 
 One inheritance rule to keep in mind: every `enum` implicitly extends `java.lang.Enum`, and Java only allows single class inheritance, so an `enum` cannot `extends` another class. It can, however, implement one or more interfaces.
 

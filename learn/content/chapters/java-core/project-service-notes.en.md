@@ -50,6 +50,7 @@ Read the programs below as two layers of the same tiny backend service:
 The file and the record, then the counter. Trace each line before checking the output.
 
 ```java ServiceNotes.java run
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -58,8 +59,8 @@ public class ServiceNotes {
         // the note (name and fee) goes to disk, the record stays in memory
         Note note = new Note("Meera", 40);
         Path path = Path.of("notes.txt");
-        Files.writeString(path, note.name() + "," + note.fee() + "\n");
-        System.out.print(Files.readString(path));
+        Files.writeString(path, note.name() + "," + note.fee() + "\n", StandardCharsets.UTF_8);
+        System.out.print(Files.readString(path, StandardCharsets.UTF_8));
         System.out.println(note);
     }
 }
@@ -176,7 +177,7 @@ Two threads call `synchronized record` on one desk, then both join. What is `tot
 - `Files.writeString` and `Files.readString` handle relative file I/O cleanly without leaving streams open.
 - `synchronized void record(...)` locks the shared `Desk` so two concurrent increments never collapse into one.
 - `a.join()` and `b.join()` force `main` to wait until both threads finish, guaranteeing `2` is printed.
-- Keeping the file round-trip and the threaded counter in separate programs avoids interleaved, nondeterministic output.
+- Keeping the file round-trip and the threaded counter in separate small programs keeps each example focused on one responsibility: disk I/O vs. thread synchronization.
 
 ## Practice
 

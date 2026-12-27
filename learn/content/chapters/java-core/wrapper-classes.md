@@ -133,7 +133,7 @@ Diya hai `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`. 
 
 ## Common mistakes
 
-- Do `Integer` objects ko `.equals()` ke bajay `==` se compare karna, jo chhote numbers (`-128`..`127`) par chal jaata hai aur bade IDs par silently fail hota hai.
+- Do `Integer` objects ko `.equals()` ke bajay `==` se compare karna: sirf `-128`..`127` hi guaranteed cached hai, isliye default JVM par bade IDs par `==` fail ho sakta hai (aur agar `-XX:AutoBoxCacheMax` se cache badha ho to `==` `true` bhi de sakta hai—isliye `==` par kabhi bharosa mat karo).
 - `marks + 1` ya `int x = map.get("missing")` (maps chapter 31 mein aayenge; missing key par `get` `null` deta hai) jaise expression mein `null` wrapper unbox karna, jisse `NullPointerException` aata hai.
 - Jab `a` `null` ho sakta ho tab `a.equals(b)` call karna, jo `NullPointerException` deta hai; iski jagah `Objects.equals(a, b)` use karo.
 - Loop counters aur normal math ke liye bhi `int` ki jagah `Integer` use karna, jisse faltu heap allocations aur `NPE` ka risk badhta hai.

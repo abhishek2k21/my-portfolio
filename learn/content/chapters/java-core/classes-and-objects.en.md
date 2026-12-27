@@ -29,7 +29,7 @@ When you write `Student meera = new Student();`, two things happen:
 
 This stack/heap picture is a conceptual model, not an absolute law. The JIT compiler may use escape analysis to scalar-replace an object that never leaves a method, so no heap allocation happens at all. References are not always on the stack either: they can sit in CPU registers, or inside heap objects as fields.
 
-Now watch what happens if you write `Student rahul = meera;`. There is no `new` keyword here, so **no second object is created**. Java simply copies the address from `meera` into `rahul`, meaning both variables point to the exact same `Student` on the heap. Change `rahul.marks` and `meera.marks` changes too! To get an independent student, you must call `new Student()` a second time.
+Now watch what happens if you write `Student rahul = meera;`. There is no `new` keyword here, so **no second object is created**. Java simply copies the reference from `meera` into `rahul`, meaning both variables refer to the exact same `Student` object (a reference is not literally a raw memory address—the JVM may represent it abstractly, keep it in registers, or eliminate the heap allocation altogether via escape analysis). Change `rahul.marks` and `meera.marks` changes too! To get an independent student, you must call `new Student()` a second time.
 
 ### Fields vs local variables, and why `main` needs an object
 
@@ -79,7 +79,7 @@ Meera 90
 Rahul 71
 ```
 
-Because `new Student()` ran twice, `meera` and `rahul` point to two separate objects on the heap. Updating `meera.marks` to `90` leaves `rahul.marks` at `71`.
+Because `new Student()` ran twice, `meera` and `rahul` refer to two separate objects (conceptually on the heap). Updating `meera.marks` to `90` leaves `rahul.marks` at `71`.
 
 Next, see what a newly allocated object holds before you assign any of its fields.
 
@@ -153,12 +153,12 @@ When `card.rename("Aman")` runs, it writes `"Aman"` into `card`'s `name` field, 
 Suppose you write `Student a = new Student(); a.name = "Meera"; Student b = a; b.name = "Rahul";` and then print `a.name`. What prints?
 
 :::answer
-`Rahul` prints. Because `Student b = a;` only copied the reference rather than calling `new Student()`, both `a` and `b` point to the exact same object in heap memory.
+`Rahul` prints. Because `Student b = a;` only copied the reference rather than calling `new Student()`, both `a` and `b` refer to the exact same object (conceptually in heap memory).
 :::
 
 ## Common mistakes
 
-- Thinking `Student b = a;` clones the object, when it actually makes `b` an alias pointing to the exact same heap object as `a`.
+- Thinking `Student b = a;` clones the object, when it actually makes `b` an alias referring to the exact same object as `a`.
 - Expecting an unassigned `String` field to default to `""` (empty string) instead of `null`.
 - Trying to call an instance method directly from `static main` without creating an object with `new` first.
 - Naming a parameter the same as a field and writing `name = name;`, which assigns the parameter to itself and leaves the object's field unchanged.

@@ -141,7 +141,7 @@ class Desk {
 Meera
 ```
 
-`new Desk.Slip("Meera")` ko koi `Desk` object nahi chahiye aur yeh `Desk` ke instance fields access nahi kar sakti.
+`new Desk.Slip("Meera")` ko koi `Desk` object nahi chahiye aur yeh bina outer `Desk` reference ke `Desk` ke instance fields access nahi kar sakti.
 
 Aakhiri example mein anonymous class bina class name ke inline `Greeting` implement karti hai.
 
@@ -189,7 +189,7 @@ Ek `Desk` `3` cups ke saath banaya gaya hai, aur `desk.counter().value()` print 
 ## Summary
 
 - Non-static inner class outer instance ka hidden reference rakhti hai aur uske `private` fields seedhe padh sakti hai.
-- `static` nested class mein koi outer reference nahi hota, `new Outer.Nested()` se banti hai, aur outer instance fields khud se nahi padh sakti.
+- `static` nested class mein koi outer reference nahi hota, `new Outer.Nested()` se banti hai, aur bina outer reference ke outer instance fields nahi padh sakti.
 - Builders jaise helpers ke liye `static` nested classes prefer karo jab tak outer instance sach mein zaroori na ho, taaki memory leak na ho.
 - Java mein char nested forms hain: `static` nested, inner, local (method ya block ke andar named class), aur anonymous (`new Interface() { ... }`).
 - Local aur anonymous classes sirf effectively final locals capture kar sakti hain; single-method interface ke liye aksar lambda anonymous class ki jagah le sakta hai.

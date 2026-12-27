@@ -15,7 +15,7 @@ Why? Because inside that constructor, Java sees two variables named `name`—the
 
 ## Definition
 
-**`this`** is a `final` reference passed implicitly to every constructor and instance method, pointing to the current object—the specific instance on which the constructor or method is running. Because it is `final`, you cannot reassign `this` (writing `this = other;` fails to compile).
+**`this`** is a keyword (a receiver expression) available inside every constructor and instance method that represents the current object—the specific instance on which the constructor or method is running. It is not a declared variable, and you cannot assign to it (`this = other;` fails to compile).
 
 Whenever you call `meera.print()`, Java secretly passes `meera` as `this` into `print()`. That is why `this.name` reaches the field on `meera`, why `this(...)` can forward work to another constructor in the same class, and why `static` methods cannot use `this` at all (they have no object attached to them).
 
@@ -177,7 +177,7 @@ The field stays `null` because bare `name` on both sides refers to the parameter
 
 ## Summary
 
-- `this` is an implicit `final` reference to the current object instance executing a constructor or instance method (it cannot be reassigned).
+- `this` is a keyword (receiver expression) representing the current object instance executing a constructor or instance method; it is not a declared variable and cannot be assigned to.
 - Writing `this.field = field` breaks parameter shadowing and writes into the object's field.
 - Inside an instance method, bare field names automatically mean `this.field` as long as no local variable shares the name.
 - `this(...)` chains one constructor to another in the same class and must be the very first statement.

@@ -26,7 +26,7 @@ Both methods communicate order through the sign of the returned `int`: negative 
 
 When `Card` implements `Comparable<Card>`, `Collections.sort(cards)` and sorted structures like `TreeSet<Card>` know how to order cards automatically by calling `a.compareTo(b)`. Here, `id.compareTo(other.id)` delegates to `String`'s own `compareTo`, which puts `"L18"` before `"L20"`.
 
-Keep `compareTo` consistent with `equals`: whenever `a.equals(b)` is `true`, `a.compareTo(b)` should return `0`. Why does that matter? Because `TreeSet` and `TreeMap` do not call `equals()` to detect duplicates—they check `compareTo == 0`. If `compareTo` returns `0` for two cards that `equals()` treats as distinct, `TreeSet` will silently drop one of them.
+Keep `compareTo` consistent with `equals` in both directions: `a.compareTo(b) == 0` <-> `a.equals(b)`. Why does that matter? Because `TreeSet` and `TreeMap` do not call `equals()` to detect duplicates—they check `compareTo == 0`. If `compareTo` returns `0` when `equals()` is `false`, `TreeSet` will silently drop one of them; if `equals()` is `true` while `compareTo != 0`, `TreeSet` will keep duplicates.
 
 ### Plugging in alternate rules with `Comparator<T>`
 
@@ -34,7 +34,7 @@ What if one screen needs cards sorted by `id`, and another needs them sorted by 
 
 ```java
 cards.sort(new ByMarks());                  // explicit Comparator
-cards.sort(Comparator.comparingInt(Card::marks)); // concise Java 8+ style (covered in detail in ch40)
+cards.sort(Comparator.comparingInt(Card::marks)); // concise Java 8+ style (lambdas in ch40, method references in ch42)
 cards.sort(Comparator.comparingInt(Card::marks).thenComparing(Card::id)); // tie-breaker
 cards.sort(Comparator.comparingInt(Card::marks).reversed()); // descending order
 ```
@@ -148,6 +148,7 @@ class Card {
 }
 
 class ByMarks implements Comparator<Card> {
+    @Override
     public int compare(Card a, Card b) {
         return Integer.compare(a.marks(), b.marks());
     }
@@ -183,7 +184,7 @@ class ByMarks implements Comparator<Card> {
 - `Comparable<T>` defines a class's natural order via `compareTo(T other)` inside the class itself.
 - `Comparator<T>` defines external sort rules via `compare(T a, T b)` without modifying the target class.
 - Both return negative (`< 0`), `0` (equal in order), or positive (`> 0`) to tell the sorting algorithm which element goes first.
-- Keep `compareTo(b) == 0` consistent with `equals(b) == true` so `TreeSet` and `TreeMap` behave predictably.
+- Keep `compareTo` consistent with `equals` in both directions (`a.compareTo(b) == 0` <-> `a.equals(b)`) so `TreeSet` and `TreeMap` behave predictably.
 - Always compare numbers with `Integer.compare(a, b)` rather than `a - b` to prevent integer overflow bugs.
 
 ## Practice
@@ -211,7 +212,7 @@ What is the difference between Comparable and Comparator?
 :::qa
 Why must compareTo agree with equals?
 ---
-Sorted structures like `TreeSet` and `TreeMap` use `compareTo == 0` to check equality/uniqueness. If `compareTo` returns `0` for two objects where `equals` is `false`, `TreeSet` treats them as duplicates and drops one.
+Sorted structures like `TreeSet` and `TreeMap` use `compareTo == 0` to check equality/uniqueness. If `compareTo` returns `0` for two objects where `equals` is `false`, `TreeSet` treats them as duplicates and drops one; if `equals` is `true` while `compareTo != 0`, `TreeSet` keeps duplicates. Keep `a.compareTo(b) == 0` <-> `a.equals(b)`.
 :::
 
 :::qa

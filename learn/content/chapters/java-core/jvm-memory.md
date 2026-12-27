@@ -37,7 +37,7 @@ Ab dekho memory mein kya hota hai. JVM `main` ke liye ek stack frame banata hai.
 
 Garbage Collector **GC roots**—jaise active stack variables, static fields, aur running threads—se shuru karke har reference ko follow karta hai. Jis object tak woh pahunch paata hai woh zinda hai. Jaise hi `box` scope se bahar jaata hai (ya `main` return hokar stack frame pop hota hai), `Box(3)` par kisi GC root se koi arrow nahi bachta, aur GC use reclaim kar sakta hai. Dhyan rakhna, production mein `System.gc()` mat chalana—yeh JVM ko sirf ek hint deta hai aur heavy stop-the-world pauses la sakta hai.
 
-Yahi split dono famous errors ko samjhata hai: infinite recursion stack frames bharti jaati hai jab tak thread ka stack bhar na jaaye (`StackOverflowError`), jabki bahut saare reachable objects (jaise bina limit ka cache) heap bhar dete hain aur GC jagah khaali nahi kar paata (`OutOfMemoryError`).
+Yahi split dono famous errors ko samjhata hai: infinite recursion stack frames bharti jaati hai jab tak thread ka stack bhar na jaaye (`StackOverflowError`), jabki bahut saare reachable objects (jaise bina limit ka cache) heap bhar dete hain aur GC jagah khaali nahi kar paata (`OutOfMemoryError: Java heap space`—halanki `OutOfMemoryError` heap ke bahar bhi aa sakta hai, jaise bahut zyada classes load hone par `OutOfMemoryError: Metaspace`).
 
 ### Heap generations, Metaspace, aur sizing flags
 
@@ -148,7 +148,7 @@ finally
 2. `final int pass = 40`, `try` jo `try` print kare, aur `finally` jo `finally` print kare—kya print hoga?
 
 :::answer
-`40`, `try`, aur `finally`. `final` `pass` ko `40` par lock karta hai, aur `finally` `try` se nikalte waqt har haal mein chalta hai.
+`40`, `try`, aur `finally`. `final` `pass` ko `40` par lock karta hai, aur `finally` `try` se nikalte waqt chalta hai (jab tak `System.exit(...)` na chale ya JVM crash na ho).
 :::
 
 ## Interview Q&A
@@ -174,7 +174,7 @@ GC root woh shuruati point hai jise collector live maanta hai—jaise active sta
 :::qa
 StackOverflowError aur OutOfMemoryError mein kya farak hai?
 ---
-`StackOverflowError` tab aata hai jab thread ka call stack bhar jaaye (jaise bina base case wali infinite recursion), jabki `OutOfMemoryError` tab aata hai jab heap reachable objects se bhar jaaye jinhe GC reclaim nahi kar sakta.
+`StackOverflowError` tab aata hai jab thread ka call stack bhar jaaye (jaise bina base case wali infinite recursion), jabki `OutOfMemoryError` tab aata hai jab koi memory region bhar jaaye—sabse aam heap ka reachable objects se bharna hai jinhe GC reclaim nahi kar sakta, par **Metaspace** jaise native regions mein bhi `OutOfMemoryError` aa sakta hai.
 :::
 
 ### Interview me ye bolo:

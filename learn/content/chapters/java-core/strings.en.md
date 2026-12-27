@@ -47,7 +47,7 @@ Never gamble with `==` for text—always compare characters with `equals()` or `
 
 A few everyday methods trip people up when they assume they work like arrays or booleans:
 - `isEmpty()` returns `true` only when `length() == 0`, whereas `isBlank()` (Java 11+) also returns `true` for whitespace-only strings like `"  "`.
-- `trim()` and `strip()` both return a new `String` with leading and trailing whitespace removed (`strip()` handles more Unicode whitespace than `trim()`, though non-breaking space `U+00A0` survives).
+- `trim()` and `strip()` both return a `String` with leading and trailing whitespace removed—returning a new `String` when characters are removed, or `this` when nothing needed stripping (`strip()` handles more Unicode whitespace than `trim()`, though non-breaking space `U+00A0` survives).
 - `substring(start, end)` includes `start` and stops right before `end` (`end` is exclusive).
 - `compareTo()` returns an `int` (`0` if equal, negative if smaller alphabetically, positive if larger)—never treat it as a `boolean`.
 

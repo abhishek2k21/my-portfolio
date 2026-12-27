@@ -56,7 +56,7 @@ Use a lambda for short inline behavior, a named method for reusable or complex d
 ### `@FunctionalInterface`, `this`, and passing a lambda as an argument
 
 - **`@FunctionalInterface` is optional.** `Greeting` and `Charge` above have no annotation, yet lambdas target them fine because each has exactly one abstract method. Adding `@FunctionalInterface` just makes `javac` fail fast if someone later adds a second abstract method.
-- **`this` means the enclosing object.** A lambda does not create a new object scope, so `this` inside it refers to the instance of the class that contains the lambda. Inside an anonymous class, `this` refers to the anonymous object itself.
+- **`this` means the enclosing object.** A lambda does not create a new object scope, so `this` inside it refers to the instance of the class that contains the lambda—and using `this` inside a lambda written in a `static` method or `static` context is illegal, just like any `this` in a `static` method. Inside an anonymous class, `this` refers to the anonymous object itself.
 - **Lambdas are passed as arguments.** The most common use is handing behavior to a method whose parameter is a functional interface, such as `format("Meera", s -> this.prefix + s)`. The parameter type gives the lambda its target type.
 
 The `LambdaThisDemo` program in the Example section shows all three together.
@@ -206,7 +206,7 @@ A local variable captured by a lambda cannot be reassigned anywhere in the enclo
 :::qa
 How does a lambda differ from an anonymous class?
 ---
-An anonymous class can define fields and implement multiple abstract methods, whereas a lambda implements only one abstract method with minimal syntax. Inside an anonymous class `this` is the anonymous object; inside a lambda `this` is the enclosing class instance. Both can capture effectively final local variables.
+An anonymous class can define fields and implement multiple abstract methods, whereas a lambda implements only one abstract method with minimal syntax. Inside an anonymous class `this` is the anonymous object; inside a lambda `this` is the enclosing class instance (and in a `static` context, `this` inside a lambda is illegal, just like in any `static` method). Both can capture effectively final local variables.
 :::
 
 :::qa

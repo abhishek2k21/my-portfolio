@@ -25,7 +25,7 @@ Har method ka ek **signature** hota hai, jo uske naam aur order mein parameter t
 
 ### Method signature aur compile-time overloading
 
-Java aapko ek hi class mein same naam ke kai methods banane deta hai, bas unki parameter list alag honi chahiye (count, type, ya order mein). Jaise `fee(int tuition)` aur `fee(int tuition, int bus)` **overloaded** hain. Compile time par hi Java arguments dekh kar decide kar leta hai ki kaun sa method call hoga.
+Java aapko ek hi class mein (ya superclass aur subclass ke beech jab subclass same naam aur alag parameter list wala method add kare) same naam ke kai methods banane deta hai, bas unki parameter list alag honi chahiye (count, type, ya order mein). Jaise `fee(int tuition)` aur `fee(int tuition, int bus)` **overloaded** hain. Compile time par hi Java arguments dekh kar decide kar leta hai ki kaun sa method call hoga.
 
 Par sirf return type badal kar overloading kyun nahi ho sakti, jaise `int fee(int)` aur `double fee(int)`? Kyunki agar koi bina result store kiye `fee(40000);` likh de, to compiler samajh hi nahi payega ki dono mein se kise call karna hai!
 
@@ -214,7 +214,7 @@ Java strictly pass-by-value hai. Primitives mein value ki copy parameter mein ja
 :::qa
 Overloading aur overriding mein kya farak hai?
 ---
-Overloading ek hi class mein same naam aur alag parameter lists wale methods banata hai, jo compile time par resolve hote hain. Overriding mein subclass parent ke same naam aur same parameter list wale method ko redefine karta hai (return type same ya uska subtype ho sakta hai, jise covariant return type kehte hain), jo runtime par actual object ke hisaab se resolve hota hai.
+Overloading ek hi class mein (ya subclass aur superclass ke beech) same naam aur alag parameter lists wale methods banata hai, jo compile time par resolve hote hain. Overriding mein subclass parent ke same naam aur same parameter list wale method ko redefine karta hai (return type same ya uska subtype ho sakta hai, jise covariant return type kehte hain), jo runtime par actual object ke hisaab se resolve hota hai.
 :::
 
 :::qa

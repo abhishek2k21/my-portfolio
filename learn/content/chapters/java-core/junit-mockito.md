@@ -184,7 +184,7 @@ Test suite chalane par upar dikhaye gaye chaaron `@Test` methods (`FeeMathTest` 
 
 - `@Test` methods ko **AAA (Arrange–Act–Assert)** mein likhein aur `assertEquals(expected, actual)` mein expected value pehle rakhein.
 - `assertThrows(IllegalArgumentException.class, () -> fee(0))` ko `Executable` lambda chahiye; seedha `fee(0)` likhna compile-time type error deta hai.
-- `@ExtendWith(MockitoExtension.class)` `@Mock` fields initialize karta hai aur **strict stubs** enforce karta hai (unused stubs par `UnnecessaryStubbingException`).
+- `@ExtendWith(MockitoExtension.class)` `@Mock` fields initialize karta hai aur **strict stubs** enforce karta hai (unused stubs par `UnnecessaryStubbingException` aur galat arguments ke saath call par `PotentialStubbingProblem`).
 - `when(...).thenReturn(...)` return values stub karta hai, jabki `verify(mailer).send("Meera")` side-effect calls check karta hai.
 - `Mockito.spy` partial mocking ke liye asli object wrap karta hai—asli method chalne se bachane ke liye `doReturn(...).when(spy)` use karein.
 
@@ -213,7 +213,7 @@ assertEquals aur assertThrows mein kya farak hai?
 :::qa
 MockitoExtension ke bina @Mock field null kyun rehta hai, aur strict stubs kya hain?
 ---
-`@Mock` sirf field ko mark karta hai; `@ExtendWith(MockitoExtension.class)` har test se pehle mocks inject karta hai aur default mein strict stubbing chalu rakhta hai, jo unused stubs par `UnnecessaryStubbingException` throw karke test fail kar deta hai.
+`@Mock` sirf field ko mark karta hai; `@ExtendWith(MockitoExtension.class)` har test se pehle mocks inject karta hai aur default mein strict stubbing chalu rakhta hai, jo unused stubs par `UnnecessaryStubbingException` aur stubbed method ko galat arguments se call karne par `PotentialStubbingProblem` throw karke test fail kar deta hai.
 :::
 
 :::qa
@@ -232,4 +232,4 @@ Mockito smart defaults return karta hai: numbers ke liye `0`, `boolean` ke liye 
 
 - "Unit tests ko AAA (*Arrange, Act, Assert*) mein likhte hain—JUnit 5 assertions check karta hai aur Mockito DB/API dependencies ko mock karta hai."
 - "`assertThrows` mein `() ->` lambda dena zaroori hai kyunki direct method call dene par `Executable` type mismatch se code compile hi nahi hota."
-- "`MockitoExtension` strict stubs enforce karke unused stubs pakadta hai, aur partial mock `spy` par real call rokne ke liye `doReturn(...).when(spy)` lagate hain."
+- "`MockitoExtension` strict stubs enforce karke unused stubs (`UnnecessaryStubbingException`) aur wrong-argument stub calls (`PotentialStubbingProblem`) pakadta hai, aur partial mock `spy` par real call rokne ke liye `doReturn(...).when(spy)` lagate hain."

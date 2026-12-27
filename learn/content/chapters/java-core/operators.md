@@ -32,7 +32,7 @@ Java mein do `int` values ko divide karne par result bhi `int` hi aata hai. Agar
 | Kab use karo | Per-person share, page counts | Bacha hua rupaya, even/odd (`n % 2 == 0`) |
 | Common pitfall | Do `int`s se `33.333` ki ummeed | `%` ko "percent" samajh lena |
 
-Ab dekho hota kya hai: agar aapko sach mein `33.333...` chahiye, to `/` ke kam se kam ek side `double` hona zaroori hai (jaise `100.0 / 3`). Warna Java zero ki taraf truncate kar deta hai.
+Ab dekho hota kya hai: agar aapko sach mein `33.333...` chahiye, to `/` ke kam se kam ek side `double` hona zaroori hai (jaise `100.0 / 3`). Warna Java zero ki taraf truncate kar deta hai. Negative numbers ke liye `%` ka sign hamesha **dividend** (left operand) ko follow karta hai: `-7 % 3` `-1` deta hai, jabki `7 % -3` `1` deta hai.
 
 Zero se divide karne par integers aur floating-point ka behavior bhi bilkul alag hota hai:
 - **Integer division ya remainder by zero** (`10 / 0` ya `10 % 0`) runtime par seedha `ArithmeticException` throw karta hai.
@@ -154,6 +154,7 @@ public class CompoundAndZero {
         // Floating-point vs integer division by zero
         System.out.println(1.0 / 0.0);
         System.out.println(0.0 / 0.0);
+        System.out.println(-7 % 3);
         int zero = 0;
         try {
             System.out.println(10 / zero);
@@ -171,10 +172,11 @@ public class CompoundAndZero {
 12
 Infinity
 NaN
+-1
 int / 0 caught
 ```
 
-`balance` step by step `120 -> 110 -> 220 -> 44 -> 2` banta hai, aur `whole += 2.5` implicitly `int` mein cast hokar `12` print karta hai. Phir `1.0 / 0.0` `Infinity` aur `0.0 / 0.0` `NaN` print karta hai, jabki `10 / zero` `ArithmeticException` throw karta hai jise `catch` block sambhal leta hai (`try/catch` ch27 me detail me hai, abhi sirf naam yaad rakho).
+`balance` step by step `120 -> 110 -> 220 -> 44 -> 2` banta hai, aur `whole += 2.5` implicitly `int` mein cast hokar `12` print karta hai. Phir `1.0 / 0.0` `Infinity`, `0.0 / 0.0` `NaN`, aur `-7 % 3` `-1` (sign dividend `-7` ko follow karta hai) print karta hai, jabki `10 / zero` `ArithmeticException` throw karta hai jise `catch` block sambhal leta hai (`try/catch` ch27 me detail me hai, abhi sirf naam yaad rakho).
 
 ### Khud try karo
 
@@ -195,7 +197,7 @@ int / 0 caught
 
 - Binary operators original variables ko badle bina nayi values compute karte hain jab tak `=` ya compound assignments (`+=`, `-=`, `*=`, `/=`, `%=`) se assign na karo.
 - `*`, `/`, aur `%` `+` aur `-` se pehle chalte hain; custom order ke liye parentheses lagao.
-- Integer division (`/`) zero ki taraf truncate karta hai aur `%` remainder deta hai; `int / 0` `ArithmeticException` deta hai, jabki `1.0 / 0.0` `Infinity` aur `0.0 / 0.0` `NaN` deta hai.
+- Integer division (`/`) zero ki taraf truncate karta hai aur `%` remainder deta hai (sign dividend ko follow karta hai, jaise `-7 % 3 == -1`); `int / 0` `ArithmeticException` deta hai, jabki `1.0 / 0.0` `Infinity` aur `0.0 / 0.0` `NaN` deta hai.
 - `&&` aur `||` left side se result decide hone par short-circuit karte hain, jo null checks ko safe rakhta hai.
 - `i++` badhane se pehle purani value deta hai; `++i` badhane ke baad nayi value deta hai.
 

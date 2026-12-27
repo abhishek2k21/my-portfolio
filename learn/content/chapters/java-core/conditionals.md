@@ -221,7 +221,7 @@ Nahi. Java mein `if (...)` ke andar strictly `boolean` expression chahiye; `if (
 :::qa
 Kya switch mein default likhna zaroori hai?
 ---
-Nahi, `default` optional hai, lekin unexpected values ko cleanly handle karne ke liye end mein rakhna acchi practice hai.
+Classic `switch` statement mein `default` optional hota hai (halanki unexpected values ko cleanly handle karne ke liye end mein rakhna acchi practice hai). Lekin `switch` expressions (jo value return karte hain) aur pattern switches ka exhaustive hona zaroori hai—isliye unmein `default` lagana padta hai jab tak saare possible cases (jaise sabhi `enum` constants ya `sealed` subtypes) cover na hon.
 :::
 
 ### Interview me ye bolo:

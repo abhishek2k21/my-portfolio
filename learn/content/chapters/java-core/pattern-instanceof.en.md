@@ -56,7 +56,7 @@ And what about `null`? Just like classic `instanceof`, `null instanceof String n
 | What it is | Type test and variable binding in one step | Type test on one line, cast on the next |
 | Syntax | `instanceof String name` | `instanceof String` then `(String) value` |
 | Scope | `name` exists only where the check succeeds | Cast variable can be misused or mismatched |
-| Runtime cost | Same type test, zero extra cast | Same type test, redundant cast |
+| Runtime cost | Same type test, no explicit source cast (compiler/JVM still checks and binds) | Same type test, redundant source cast |
 | Common pitfall | Referencing `name` inside `else` | Checking `Integer` but casting to `String` |
 
 In any Java 16+ codebase, reach for pattern `instanceof` by default so the compiler enforces that the check and the variable type always agree.

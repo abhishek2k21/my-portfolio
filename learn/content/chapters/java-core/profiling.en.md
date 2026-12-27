@@ -28,7 +28,7 @@ If you want a quick check on memory regions, `jcmd <pid> GC.heap_info` prints a 
 
 ### Tracing CPU flame graphs vs heap dumps
 
-For **CPU bottlenecks**, attach JFR (`jcmd <pid> JFR.start duration=30s filename=lesson.jfr`) or `async-profiler` (`asprof -d 30 -f flame.html <pid>`). Modern profilers like **JFR** and **`async-profiler`** use **low-overhead asynchronous sampling** (OS/hardware timers and async stack walking) to record call stacks **without global stop-the-world debugger pauses** of the JVM. Note platform support before choosing: **`async-profiler` (`asprof`) runs on Linux and macOS, NOT Windows**—on Windows, use built-in JFR (`jcmd <pid> JFR.start`). Once recorded, open `lesson.jfr` in **JDK Mission Control (`jmc`)**, **IntelliJ Profiler**, or inspect it from the terminal with **`jfr print lesson.jfr`**. Keep two sampling rules in mind:
+For **CPU bottlenecks**, attach JFR (`jcmd <pid> JFR.start duration=30s filename=lesson.jfr`) or `async-profiler` (`asprof -d 30 -f flame.html <pid>`). Both **JFR** and **`async-profiler`** are low-overhead sampling profilers that avoid full debugger pauses, though they sample differently: in JDK 21, JFR execution sampling records Java stacks at **safepoints** (which can introduce safepoint bias), whereas **`async-profiler` (`asprof`)** uses OS/hardware perf timers and `AsyncGetCallTrace` to sample **without waiting for safepoints**. Note platform support before choosing: **`async-profiler` (`asprof`) runs on Linux and macOS, NOT Windows**—on Windows, use built-in JFR (`jcmd <pid> JFR.start`). Once recorded, open `lesson.jfr` in **JDK Mission Control (`jmc`)**, **IntelliJ Profiler**, or inspect it from the terminal with **`jfr print lesson.jfr`**. Keep two sampling rules in mind:
 - **Width means sample count, not single-call duration:** A wide `Fee.add` bar means `Fee.add` showed up in a large share of samples—either because one call was slow, or because it was called thousands of times in a tight loop. Colors in `async-profiler` only distinguish frame types (Java, native, kernel), never errors.
 - **Ultra-short methods can be missed:** Because sampling happens at periodic ticks, a tiny method that starts and finishes between two ticks may not show up in the profile at all.
 
@@ -36,7 +36,7 @@ For **memory leaks or `OutOfMemoryError`**, take a **heap dump** with `jcmd <pid
 
 | | Flame graph (`asprof` / JFR) | Heap dump (`GC.heap_dump`) |
 | --- | --- | --- |
-| What it shows | Async-sampled CPU call stacks | Retained heap objects & GC root chains |
+| What it shows | Sampled CPU call stacks (`asprof` async; JFR safepoint-based in JDK 21) | Retained heap objects & GC root chains |
 | Command & viewer | `JFR.start` (`jmc`, IntelliJ, `jfr print`) or `asprof` (Linux/macOS only) | `jcmd <pid> GC.heap_dump filename=lesson.hprof` (Eclipse MAT, VisualVM) |
 | When to use | High CPU / slow endpoints | High memory / `OutOfMemoryError` |
 | Common pitfall | Reading width as single-call duration, or colors as errors | Mistaking `GC.heap_info` for a full object dump |
@@ -45,13 +45,22 @@ Reach for a **flame graph** (`asprof` or JFR) when CPU or request latency spikes
 
 ## Example
 
-First, here is a runnable deterministic CPU workload (`Card.load` calling `Fee.add` 200,000 times). It finishes in a few milliseconds here (even 500 million steps can finish in ~1 second); locally, wrap the work in a 15–30 second loop (for example using `System.nanoTime()`) when you want the JVM to stay busy long enough to run `jps` and attach `jcmd` or `asprof`.
+First, here is a runnable deterministic CPU workload (`Card.load` calling `Fee.add` 200,000 times). By default (`seconds = 0`), it finishes in a few milliseconds; locally, pass `15` or `30` as a CLI argument (`java CpuHotspotDemo 20`) to run a `System.nanoTime()` loop long enough to run `jps` and attach `jcmd` or `asprof`.
 
 ```java CpuHotspotDemo.java run
 public class CpuHotspotDemo {
     public static void main(String[] args) {
-        // bounded 200,000-step loop finishes fast here; raise iterations locally to attach jcmd/asprof
-        long total = Card.load(200_000);
+        // pass seconds (e.g. 20) locally to keep CPU busy for jps/jcmd/asprof; default 0 runs fast
+        long seconds = args.length > 0 ? Long.parseLong(args[0]) : 0;
+        long total = 0;
+        if (seconds > 0) {
+            long deadline = System.nanoTime() + seconds * 1_000_000_000L;
+            while (System.nanoTime() < deadline) {
+                total += Card.load(200_000);
+            }
+        } else {
+            total = Card.load(200_000);
+        }
         System.out.println("Checksum: " + total);
     }
 }
@@ -141,7 +150,7 @@ Why doesn't `GC.heap_info` list retained objects by name, and why isn't flame-gr
 
 - `jps` lists running Java processes so you can attach `jcmd` or `asprof` to the right `<pid>`.
 - `jcmd <pid> Thread.print` dumps thread call stacks (`Fee.add` on top of `Card.load`).
-- JFR and `async-profiler` (`asprof`, Linux/macOS only—not Windows) use low-overhead async sampling without global JVM pauses, where flame-graph width equals sample count.
+- `async-profiler` (`asprof`, Linux/macOS only—not Windows) samples asynchronously without safepoints, while JFR in JDK 21 samples execution at safepoints (both avoid full debugger pauses, and flame-graph width equals sample count).
 - Record JFR profiles with `jcmd <pid> JFR.start duration=30s filename=lesson.jfr` and open `.jfr` files in JDK Mission Control (`jmc`), IntelliJ Profiler, or `jfr print`.
 - `GC.heap_info` summarizes heap regions, whereas `GC.heap_dump` writes `.hprof` snapshots you inspect in Eclipse MAT or VisualVM.
 
@@ -187,6 +196,6 @@ Sampling profilers inspect the stack at periodic intervals. A very short method 
 
 ### Say this in the interview:
 
-- "Measure before guessing: use `jps` and `jcmd` to capture low-overhead JFR recordings (without safe-point pauses), or `GC.heap_dump` (`.hprof`, which does cause a stop-the-world pause) from a live JVM."
+- "Measure before guessing: use `jps` and `jcmd` to capture low-overhead JFR recordings (note: JFR execution sampling is safepoint-based in JDK 21, unlike `async-profiler` which samples asynchronously without safepoints), or `GC.heap_dump` (`.hprof`, which causes a stop-the-world pause) from a live JVM."
 - "Inspect `.jfr` CPU/allocation recordings in JDK Mission Control (`jmc`) or IntelliJ Profiler, and analyze `.hprof` memory leaks in Eclipse MAT or VisualVM."
 - "`async-profiler` (`asprof`) produces accurate native + Java flame graphs on Linux and macOS (it is not supported on Windows)."

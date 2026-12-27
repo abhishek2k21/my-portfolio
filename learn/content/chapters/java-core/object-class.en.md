@@ -145,7 +145,7 @@ import java.util.HashSet;
 
 public class CardHashSet {
     public static void main(String[] args) {
-        // BrokenCard overrides equals without hashCode -> HashSet keeps both (size 2)
+        // BrokenCard overrides equals without hashCode -> usually size 2 (unless identity hashes collide)
         HashSet<BrokenCard> broken = new HashSet<>();
         broken.add(new BrokenCard("L18"));
         broken.add(new BrokenCard("L18"));
@@ -191,7 +191,7 @@ class FixedCard {
 }
 ```
 
-**Expected output**
+**Expected output** (typical run; an identity hash collision on `BrokenCard` could theoretically print `1`)
 
 ```output
 2
@@ -248,7 +248,7 @@ Every class extends Object, even when the source does not write extends Object. 
 :::qa
 What is the contract of equals and hashCode?
 ---
-A contract here is the rule both methods follow together. If a.equals(b) is true, a.hashCode() must equal b.hashCode(). HashSet and HashMap pick the bucket from the hash and then call equals. Different hashes can hide two equal cards in different buckets, and the set keeps both. The same hash with equals false is only a collision. Compare the same fields in both methods, and do not change those fields while the object sits in the set.
+A contract here is the rule both methods follow together. If a.equals(b) is true, a.hashCode() must equal b.hashCode(). HashSet and HashMap pick the bucket from the hash and then call equals. Different hashes can hide two equal cards in different buckets, and the set keeps both. The same hash with equals false is only a collision. Use the same fields (or a subset of them) in hashCode as in equals, and do not change those fields while the object sits in the set.
 :::
 
 :::qa

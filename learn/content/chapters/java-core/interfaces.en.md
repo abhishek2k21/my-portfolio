@@ -174,15 +174,17 @@ fare 25
 
 - `card` is typed as `Payable`, so `javac` allows `fare()` and `slip()`. At runtime, the JVM dispatches `fare()` to `BusTicket`.
 
-Finally, see how `Fare.BUS` behaves as an implicit `public static final` constant.
+Finally, see how `Fare.BUS` behaves as an implicit `public static final` constant, and how a `private` interface method (Java 9+) shares formatting logic between `default` methods.
 
 ```java FareBoard.java run
 public class FareBoard {
     public static void main(String[] args) {
-        // BUS is a public static final constant on the interface
+        // BUS is a public static final constant; private helpers serve default methods
         System.out.println(Fare.BUS);
         BusTicket bus = new BusTicket();
         System.out.println(bus.fare());
+        System.out.println(bus.summary());
+        System.out.println(bus.receipt());
     }
 }
 
@@ -190,6 +192,18 @@ interface Fare {
     int BUS = 25;
 
     int fare();
+
+    default String summary() {
+        return format("Fare", fare());
+    }
+
+    default String receipt() {
+        return format("Paid", fare());
+    }
+
+    private String format(String prefix, int amount) {
+        return prefix + ": " + amount;
+    }
 }
 
 class BusTicket implements Fare {
@@ -204,6 +218,8 @@ class BusTicket implements Fare {
 ```output
 25
 25
+Fare: 25
+Paid: 25
 ```
 
 - `Fare.BUS` lives on the `Fare` interface itself, not inside each `BusTicket` object. Any per-object state belongs in the implementing class.
@@ -222,13 +238,15 @@ Given `Payable card = new BusTicket();` (where `BusTicket` does not implement `N
 - Trying to instantiate `new Payable()` directly; interfaces cannot be constructed with `new`, so instantiate an implementing class instead.
 - Treating a field like `int BUS = 25;` inside an interface as per-object state when it is actually a `public static final` constant.
 - Calling a method from another interface (`Named.label()`) on a `Payable` variable; the compiler only sees methods declared on `Payable`.
+- Implementing two interfaces with the same `default` method (diamond problem) without overriding it and resolving via `InterfaceName.super.method()`.
+- Calling an interface's `static` method on an implementing class or instance instead of `InterfaceName.method()`, or trying to call an interface's `private` helper from outside the interface.
 
 ## Summary
 
 - An `interface` defines a method contract; classes fulfill it using `implements` with `public` methods.
 - A class can `extends` only one class but `implements` multiple interfaces.
 - The reference type (`Payable`) controls which methods compile; the runtime object decides which body runs.
-- `default` methods let interfaces provide reusable concrete behavior without breaking existing implementations.
+- Interfaces support `default` methods (with `private` helpers in Java 9+ to share internal logic) and `static` utility methods; if two interfaces define the same `default` method (diamond problem), override it and resolve via `InterfaceName.super.method()`.
 - Any field inside an interface is implicitly `public static final` (a shared constant).
 
 ## Practice

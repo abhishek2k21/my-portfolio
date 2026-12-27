@@ -2,7 +2,7 @@
 title: Streams
 slug: streams
 section: java-core
-description: Stream source ko mutate kiye bina lazy intermediate operations (filter, map) aur ek terminal operation (reduce, collect) se collections process karta hai.
+description: Stream by default source ko mutate kiye bina lazy intermediate operations (filter, map) aur ek terminal operation (reduce, collect) se collections process karta hai.
 tags: [stream, filter, map, reduce]
 template: concept
 ---
@@ -11,7 +11,7 @@ template: concept
 
 Socho jab aap ek normal `for` loop se list process karte ho: ek temporary list banao, `if` lagao, value badlo, aur accumulator mein jodo—sab kuch ek hi block mein uljha rehta hai. Chhah mahine baad koi woh loop padhe, to har line trace karni padti hai yeh samajhne ke liye ki code kar kya raha hai, aur ek galti se laga `.remove()` original list ko bhi bigaad deta hai.
 
-`Stream` iska ulta approach deta hai: aap har step ko ek saaf pipeline ki tarah likhte ho (`filter`, phir `map`, phir `reduce`), aur Java stateless operations ko ek hi pass mein chala deta hai bina original collection ko badle (stateful operations jaise `sorted`, `distinct`, ya `groupingBy` pehle elements buffer karte hain).
+`Stream` iska ulta approach deta hai: aap har step ko ek saaf pipeline ki tarah likhte ho (`filter`, phir `map`, phir `reduce`), aur Java stateless operations ko ek hi pass mein chala deta hai bina original collection ko mutate kiye (jab tak aap lambda mein khud side-effect na likhein, jo ek anti-pattern hai; stateful operations jaise `sorted`, `distinct`, ya `groupingBy` pehle elements buffer karte hain).
 
 ## Definition
 
@@ -194,7 +194,7 @@ Unhi teen naamon aur `name.length() > 3` ke saath lengths ka sum kya hoga, aur k
 
 - Terminal operation (`collect`, `reduce`, `count`, ya `forEach`) lagana bhool jana; iske bina intermediate steps kabhi execute nahi hote.
 - Terminal operation chalne ke baad usi `Stream` ko dubara use karna, jisse `IllegalStateException` aata hai—nayi pipeline ke liye hamesha `.stream()` dubara call karein.
-- Yeh sochna ki `filter(...)` original `List` se elements delete kar dega; streams read-only hoti hain, isliye filtered copy ke liye `collect(Collectors.toList())` use karein.
+- Yeh sochna ki `filter(...)` original `List` se elements delete kar dega; stream operations khud source ko mutate nahi kartin, isliye filtered copy ke liye `collect(Collectors.toList())` use karein.
 - `forEach(...)` ke andar bahar ki kisi list ya counter ko mutate karna, jo streams ke stateless design ko todta hai aur parallel hone par bugs laata hai.
 - Nested lists par `flatMap(List::stream)` ke bajay `map(List::stream)` laga dena, jisse flat elements ke bajay `Stream<Stream<T>>` ban jaati hai.
 
@@ -231,7 +231,7 @@ Intermediate operations (`filter`, `map`) lazy hote hain aur ek nayi `Stream` re
 :::qa
 Filtering ke baad names.size() 3 kyun raha?
 ---
-Streams apne underlying source ko modify nahi kartin. `filter` sirf pipeline ke andar non-matching elements ko skip karta hai; chhoti list ke liye `collect` se nayi list banayein.
+Stream operations by default apne underlying source ko modify nahi kartin (haan, `forEach` ya `map` ke andar likha lambda external ya source state badal sakta hai, jo ek anti-pattern hai). `filter` sirf pipeline ke andar non-matching elements ko skip karta hai; chhoti list ke liye `collect` se nayi list banayein.
 :::
 
 :::qa

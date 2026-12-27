@@ -17,13 +17,13 @@ Agar aap day ya meal type ko `String` mein rakhte ho, to `"Lunch"` ya `"lnch"` j
 
 **`enum`** Java ki ek khaas class hai jo named singleton instances ka ek fixed, compile-time set define karti hai.
 
-Har constant enum load hote waqt sirf ek baar banta hai, isliye bahar se koi `new` karke naye values nahi bana sakta. Har constant ko `name()`/`toString()` (declared naam ke liye), `ordinal()` (zero-based position ke liye), aur `valueOf("MON")` (exact naam se lookup ke liye) built-in milte hain. Constants `private` constructor ko arguments pass karke `final` fields bhi rakh sakte hain, jaise `LUNCH(40)`.
+Har constant enum class initialize hote waqt sirf ek baar banta hai, isliye bahar se koi `new` karke naye values nahi bana sakta. Har constant ko `name()`/`toString()` (declared naam ke liye), `ordinal()` (zero-based position ke liye), aur `valueOf("MON")` (exact naam se lookup ke liye) built-in milte hain. Constants `private` constructor ko arguments pass karke `final` fields bhi rakh sakte hain, jaise `LUNCH(40)`.
 
 ## How it works
 
 ### `==` safe kyun hai aur `ordinal()` ek trap kyun hai
 
-Jab JVM ka classloader `enum Day { MON, TUE }` load karta hai, to us classloader ke andar `Day.MON` ka sirf ek object aur `Day.TUE` ka sirf ek object banta hai (yaani har classloader par ek instance; normal app mein ek hi classloader hota hai). Hand-written singleton class ke ulat, Java `enum` reflection (`Constructor.newInstance` `IllegalArgumentException` throw karta hai) aur serialization (deserialize karne par wahi existing constant milta hai) se duplicate instances banne se bhi bachata hai. Is singleton guarantee se aapko do bade fayde milte hain:
+Jab `enum Day { MON, TUE }` class initialize hoti hai (class initialization par, sirf class loading par nahi), to us classloader ke andar `Day.MON` ka sirf ek object aur `Day.TUE` ka sirf ek object banta hai (yaani har classloader par ek instance; normal app mein ek hi classloader hota hai). Hand-written singleton class ke ulat, Java `enum` reflection (`Constructor.newInstance` `IllegalArgumentException` throw karta hai) aur serialization (deserialize karne par wahi existing constant milta hai) se duplicate instances banne se bhi bachata hai. Is singleton guarantee se aapko do bade fayde milte hain:
 
 - **`==` se compare karo:** `today == Day.TUE` fast, saaf, aur `null`-safe hai—agar `today` `null` hua to `today == Day.TUE` `false` dega, jabki `today.equals(Day.TUE)` `NullPointerException` se crash ho jayega.
 - **Exact `valueOf()`:** `Day.valueOf("MON")` `Day.MON` deta hai, jabki `Day.valueOf("mon")` case mismatch ki wajah se `IllegalArgumentException` throw karta hai.
@@ -32,7 +32,7 @@ Ab us trap ki baat jo lagbhag har developer ko ek baar pakadta hai: **`ordinal()
 
 ### Fields, private constructors, aur inheritance ke rules
 
-`enum` sirf naamo ki list nahi hai—`LUNCH(40)` enum load hote waqt `LUNCH` ke liye ek baar `Meal(int price)` chalata hai. Enum constructors implicitly `private` hote hain (bahar se `new Meal(10)` nahi chalega), aur jab constants ke baad fields ya methods aayein, to constant list ke aakhir mein semicolon `;` lagana zaroori hai.
+`enum` sirf naamo ki list nahi hai—`LUNCH(40)` enum class initialize hote waqt `LUNCH` ke liye ek baar `Meal(int price)` chalata hai. Enum constructors implicitly `private` hote hain (bahar se `new Meal(10)` nahi chalega), aur jab constants ke baad fields ya methods aayein, to constant list ke aakhir mein semicolon `;` lagana zaroori hai.
 
 Inheritance ka ek rule yaad rakho: har `enum` implicitly `java.lang.Enum` ko extend karta hai, aur Java mein sirf single class inheritance chalti hai, isliye `enum` kisi aur class ko `extends` nahi kar sakta. Haan, yeh ek ya kai interfaces implement zaroor kar sakta hai.
 

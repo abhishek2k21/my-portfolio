@@ -117,7 +117,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 19 of 68</p>
       <p class="lede">Fields private rakho aur controlled methods expose karo jo har write par validation rules enforce karein.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=encapsulation">encapsulation</a> <a class="tag" href="../../../search/?tag=private">private</a> <a class="tag" href="../../../search/?tag=invariant">invariant</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-sirf-private-kaafi-nahivalidation-rule-hi-asli-guard-hai">Sirf <code>private</code> kaafi nahi—validation rule hi asli guard hai</a></li><li><a href="#hi-getters-int-aur-string-par-safe-kyun-hain-list-par-kyun-nahi">Getters <code>int</code> aur <code>String</code> par safe kyun hain, <code>List</code> par kyun nahi</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
@@ -136,10 +136,10 @@
 }
 
 <span class="tok-k">void</span> add(<span class="tok-k">int</span> rupees) {
-    <span class="tok-k">if</span> (rupees &lt; <span class="tok-n">0</span>) <span class="tok-k">return</span>;              <span class="tok-c">// negative top-up reject karo</span>
-    balance += rupees;
+    <span class="tok-k">if</span> (rupees &lt; <span class="tok-n">0</span>) <span class="tok-k">return</span>;                  <span class="tok-c">// negative top-up reject karo</span>
+    balance = Math.addExact(balance, rupees); <span class="tok-c">// int overflow par ArithmeticException throw karo</span>
 }</code></pre></figure>
-<p>Caller ki zaroorat ke hisaab se aap galat input par ya to chup-chaap return kar sakte ho (jaise <code>Wallet.add</code>), ya <code>boolean</code> return kar sakte ho (jaise <code>Subject.setMarks</code> <code>false</code> deta hai) taaki caller ko pata chale update reject hua. Ek baat aur dhyan rakho: <code>private</code> <strong>class-scoped</strong> hota hai (sirf nestmates—yani ek hi top-level class ke andar ki nested classes—ke saath shared), file-scoped nahi: chahe <code>MessAccount</code> aur <code>Wallet</code> ek hi <code>.java</code> file mein alag top-level classes hon, <code>MessAccount</code> seedhe <code>card.balance</code> ko nahi padh ya badal sakta.</p>
+<p>Caller ki zaroorat ke hisaab se aap galat input par ya to chup-chaap return kar sakte ho (jaise <code>Wallet.add</code>), ya <code>boolean</code> return kar sakte ho (jaise <code>Subject.setMarks</code> <code>false</code> deta hai) taaki caller ko pata chale update reject hua. Ek baat aur dhyan rakho: <code>private</code> <strong>class-scoped</strong> hota hai (sirf nestmates—yani ek hi top-level class ke andar ki nested classes—ke saath shared), file-scoped ya instance-scoped nahi. Iska matlab: chahe <code>MessAccount</code> aur <code>Wallet</code> ek hi <code>.java</code> file mein alag top-level classes hon, <code>MessAccount</code> seedhe <code>card.balance</code> ko nahi padh ya badal sakta; lekin <code>Wallet</code> ke <em>andar</em> ka code kisi doosre <code>Wallet</code> instance ke <code>other.balance</code> ko seedhe access <strong>kar sakta hai</strong> (jaise copy constructor ya <code>transferTo(Wallet other, int rupees)</code> mein).</p>
 <h3 id="hi-getters-int-aur-string-par-safe-kyun-hain-list-par-kyun-nahi"><a href="#hi-getters-int-aur-string-par-safe-kyun-hain-list-par-kyun-nahi" tabindex="-1">Getters <code>int</code> aur <code>String</code> par safe kyun hain, <code>List</code> par kyun nahi</a></h3>
 <p>Jab getter <code>int</code> return karta hai, to Java value ki copy bhejta hai—caller apni copy badle bhi to object ka field nahi badalta. <code>String</code> return karna bhi safe hai kyunki <code>String</code> immutable hota hai. Khatra tab aata hai jab aap getter se koi mutable object jaise <code>List</code> ya <code>StringBuilder</code> seedhe return kar dete ho: caller us par <code>.add()</code> ya <code>.clear()</code> chala kar aapke object ki private state peeche se bigaad sakta hai. Mutable collections ke liye hamesha copy ya unmodifiable view return karo.</p>
 <div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Direct field access</th><th scope="col"><code>private</code> field + validated method</th></tr></thead><tbody><tr><th scope="row">Kaun likh sakta hai</th><td>Koi bhi caller jiske paas reference ho</td><td>Sirf class khud gatekeeper methods ke zariye</td></tr><tr><th scope="row">Example</th><td><code>card.marks = 140;</code> chup-chaap chal jaata hai</td><td><code>paper.setMarks(140)</code> <code>false</code> return karta hai</td></tr><tr><th scope="row">State guarantee</th><td>Koi nahi—galat value tik jaati hai</td><td>Har write par invariants pakke rehte hain</td></tr><tr><th scope="row">Common pitfall</th><td>Checks sirf <code>main</code> mein lagana</td><td>Bina check wala blind setter (<code>marks = incoming</code>) likhna</td></tr></tbody></table></div>
@@ -169,7 +169,7 @@
         <span class="tok-k">if</span> (rupees &lt; <span class="tok-n">0</span>) {
             <span class="tok-k">return</span>;
         }
-        balance = balance + rupees;
+        balance = Math.addExact(balance, rupees);
     }
 
     <span class="tok-k">int</span> getBalance() {
@@ -182,11 +182,16 @@
 <p>Agle example mein <code>Subject.setMarks</code> <code>0</code>–<code>100</code> ki range check karta hai aur <code>boolean</code> feedback deta hai.</p>
 <figure class="code"><figcaption><span>MarksCap.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MarksCap {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 140 is rejected and the stored marks stay 86</span>
+        <span class="tok-c">// 140 is rejected and the stored marks stay 86; blank names throw IllegalArgumentException</span>
         Subject paper = <span class="tok-k">new</span> Subject(<span class="tok-s">&quot;Meera&quot;</span>);
         System.out.println(paper.setMarks(<span class="tok-n">86</span>));
         System.out.println(paper.setMarks(<span class="tok-n">140</span>));
         System.out.println(paper.line());
+        <span class="tok-k">try</span> {
+            <span class="tok-k">new</span> Subject(<span class="tok-s">&quot;  &quot;</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException e) {
+            System.out.println(<span class="tok-s">&quot;Invalid name rejected&quot;</span>);
+        }
     }
 }
 
@@ -195,6 +200,9 @@
     <span class="tok-k">private</span> <span class="tok-k">int</span> marks;
 
     Subject(String name) {
+        <span class="tok-k">if</span> (name == <span class="tok-l">null</span> || name.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;name must not be blank&quot;</span>);
+        }
         <span class="tok-k">this</span>.name = name;
     }
 
@@ -213,16 +221,27 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
 false
-Meera 86</code></pre></figure>
-<p><code>setMarks(86)</code> range check pass karke <code>true</code> deta hai, jabki <code>setMarks(140)</code> <code>incoming &gt; 100</code> par fail hokar <code>false</code> lautata hai aur <code>marks</code> <code>86</code> hi rehte hain. Dhyan do ki yahan <code>Subject(String name)</code> <code>null</code> (ya blank) naam accept kar lega kyunki humne <code>name</code> validate nahi kiya—asli code mein string fields par bhi guard lagao (jaise <code>name == null || name.isBlank()</code> check karna).</p>
-<p>Aakhiri example mein <code>Wallet</code> ka constructor negative opening balance ko <code>0</code> par clamp karta hai.</p>
+Meera 86
+Invalid name rejected</code></pre></figure>
+<p><code>setMarks(86)</code> range check pass karke <code>true</code> deta hai, jabki <code>setMarks(140)</code> <code>incoming &gt; 100</code> par fail hokar <code>false</code> lautata hai aur <code>marks</code> <code>86</code> hi rehte hain. Dhyan do ki <code>Subject(String name)</code> <code>String</code> field ko bhi guard karta hai—<code>null</code> ya blank naam par <code>IllegalArgumentException</code> throw hota hai.</p>
+<p>Aakhiri example mein <code>Wallet</code> ka constructor negative opening balance ko <code>0</code> par clamp karta hai, <code>add()</code> <code>Math.addExact</code> se <code>int</code> overflow rokta hai, aur same-class method (<code>transferTo</code>) doosre <code>Wallet</code> instance ke <code>other.balance</code> ko seedhe access karta hai.</p>
 <figure class="code"><figcaption><span>ClosedWallet.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClosedWallet {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a negative opening is stored as 0</span>
+        <span class="tok-c">// a negative opening is stored as 0; same-class methods can access other.balance</span>
         Wallet card = <span class="tok-k">new</span> Wallet(-<span class="tok-n">50</span>);
         System.out.println(card.getBalance());
         card.add(<span class="tok-n">20</span>);
         System.out.println(card.getBalance());
+
+        Wallet spare = <span class="tok-k">new</span> Wallet(<span class="tok-n">5</span>);
+        spare.transferTo(card, <span class="tok-n">5</span>);
+        System.out.println(card.getBalance() + <span class="tok-s">&quot; &quot;</span> + spare.getBalance());
+
+        <span class="tok-k">try</span> {
+            card.add(Integer.MAX_VALUE);
+        } <span class="tok-k">catch</span> (ArithmeticException e) {
+            System.out.println(<span class="tok-s">&quot;Overflow blocked&quot;</span>);
+        }
     }
 }
 
@@ -240,7 +259,15 @@ Meera 86</code></pre></figure>
         <span class="tok-k">if</span> (rupees &lt; <span class="tok-n">0</span>) {
             <span class="tok-k">return</span>;
         }
-        balance = balance + rupees;
+        balance = Math.addExact(balance, rupees);
+    }
+
+    <span class="tok-k">void</span> transferTo(Wallet other, <span class="tok-k">int</span> rupees) {
+        <span class="tok-k">if</span> (rupees &lt; <span class="tok-n">0</span> || rupees &gt; balance) {
+            <span class="tok-k">return</span>;
+        }
+        balance -= rupees;
+        other.balance = Math.addExact(other.balance, rupees); <span class="tok-c">// same-class private access</span>
     }
 
     <span class="tok-k">int</span> getBalance() {
@@ -249,15 +276,17 @@ Meera 86</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-20</code></pre></figure>
-<p>Kyunki constructor aur <code>add()</code> dono <code>balance</code> ki raksha karte hain, ab koi bhi rasta <code>balance</code> ko <code>0</code> se neeche nahi le ja sakta.</p>
+20
+25 0
+Overflow blocked</code></pre></figure>
+<p>Kyunki constructor negatives clamp karta hai, <code>add()</code> negatives reject karke <code>Math.addExact</code> se <code>int</code> overflow (jo warna negative wrap kar deta) rokta hai, aur <code>transferTo</code> <code>other.balance</code> ko guard karta hai, ab koi bhi rasta <code>balance</code> ko <code>0</code> se neeche nahi le ja sakta.</p>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo" tabindex="-1">Khud try karo</a></h3>
 <p><code>setMarks(86)</code> ke <code>true</code> return karne ke baad aap <code>setMarks(-1)</code> call karte ho aur phir <code>line()</code>. <code>setMarks(-1)</code> kya return karega, aur <code>line()</code> kya print karega?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>setMarks(-1)</code> <code>false</code> return karega, aur <code>line()</code> ab bhi <code>Meera 86</code> print karega. <code>-1 &lt; 0</code> hone ke kaaran guard <code>marks</code> overwrite kiye bina return kar jaata hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Fields ko <code>private</code> karke bina kisi validation ke blind getters/setters bana dena—isse protection nahi, sirf extra boilerplate milta hai.</li><li>Validation checks ko class ke andar rakhne ke bajay sirf <code>main</code> ya controller mein lagana, jisse doosre callers galat data likh sakte hain.</li><li>Getter se mutable <code>List</code>, array, ya <code>StringBuilder</code> seedhe return kar dena, jisse caller aapke methods ko bypass karke internal state badal sakta hai.</li><li>Yeh maan lena ki ek hi <code>.java</code> file ki alag top-level classes ek-doosre ke <code>private</code> fields padh sakti hain; <code>private</code> declaring class (aur uske nestmates—ek hi top-level class ke andar ki nested classes) tak scoped hota hai.</li><li><code>marks</code> jaise numbers validate karna par <code>String</code> parameters par check bhool jaana, jisse <code>null</code> ya blank naam andar aa sakta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li>Mutable fields ko <code>private</code> rakho taaki bahar ka code aapki class ke rules bypass na kar sake.</li><li>Constructors aur mutator methods dono mein validation lagao taaki galat state kabhi store hi na ho.</li><li>Bina validation ke <code>private</code> sirf extra code hai—invariant check hi data ko sach mein bachata hai.</li><li>Getters se primitives (<code>int</code>) ya immutable types (<code>String</code>) return karna safe hai; mutable objects ki defensive copy do.</li><li><code>private</code> access ko declaring class (aur uske nestmates—usi top-level class ke andar ki nested classes) tak limit karta hai, ek hi <code>.java</code> file ki alag top-level classes tak nahi.</li></ul>
+<ul><li>Mutable fields ko <code>private</code> rakho taaki bahar ka code aapki class ke rules bypass na kar sake.</li><li>Constructors aur mutator methods dono mein validation lagao taaki galat state kabhi store hi na ho.</li><li>Bina validation ke <code>private</code> sirf extra code hai—invariant check hi data ko sach mein bachata hai.</li><li>Getters se primitives (<code>int</code>) ya immutable types (<code>String</code>) return karna safe hai; mutable objects ki defensive copy do.</li><li><code>private</code> access ko declaring class (aur uske nestmates—usi top-level class ke andar ki nested classes) tak limit karta hai, ek hi <code>.java</code> file ki alag top-level classes tak nahi; usi class ke andar ke methods doosre instance ke <code>private</code> field (jaise <code>other.balance</code>) ko access kar sakte hain.</li></ul>
 
 <p class="next-pointer">Agla chapter: <a href="../inheritance/"><strong>Inheritance</strong></a> — Child class parent class ko extend karke methods reuse karti hai aur apna behaviour jodti hai. Constructors inherit nahi hote, isliye child super(...) call karti hai.</p><h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Ek <code>Wallet</code> <code>100</code> se khulta hai, phir <code>add(40)</code> aur <code>add(-10)</code> chalta hai. <code>getBalance()</code> kya print karega, aur yeh <code>130</code> kyun nahi hota?</li></ol>
@@ -297,10 +326,10 @@ Meera 86</code></pre></figure>
 }
 
 <span class="tok-k">void</span> add(<span class="tok-k">int</span> rupees) {
-    <span class="tok-k">if</span> (rupees &lt; <span class="tok-n">0</span>) <span class="tok-k">return</span>;              <span class="tok-c">// reject negative top-up</span>
-    balance += rupees;
+    <span class="tok-k">if</span> (rupees &lt; <span class="tok-n">0</span>) <span class="tok-k">return</span>;                  <span class="tok-c">// reject negative top-up</span>
+    balance = Math.addExact(balance, rupees); <span class="tok-c">// throw ArithmeticException on int overflow</span>
 }</code></pre></figure>
-<p>Depending on what the caller needs, you can either ignore bad input silently (like <code>Wallet.add</code> returning early) or return a <code>boolean</code> (like <code>Subject.setMarks</code> returning <code>false</code>) so the caller knows the update was rejected. Also keep in mind that <code>private</code> is <strong>class-scoped</strong> (shared only with nestmates—nested classes inside the same top-level class), not file-scoped: even if <code>MessAccount</code> and <code>Wallet</code> sit as separate top-level classes in the same <code>.java</code> file, <code>MessAccount</code> cannot read or write <code>card.balance</code> directly.</p>
+<p>Depending on what the caller needs, you can either ignore bad input silently (like <code>Wallet.add</code> returning early) or return a <code>boolean</code> (like <code>Subject.setMarks</code> returning <code>false</code>) so the caller knows the update was rejected. Also keep in mind that <code>private</code> is <strong>class-scoped</strong> (shared only with nestmates—nested classes inside the same top-level class), not file-scoped and not instance-scoped. Two consequences follow: even if <code>MessAccount</code> and <code>Wallet</code> sit as separate top-level classes in the same <code>.java</code> file, <code>MessAccount</code> cannot read or write <code>card.balance</code> directly; conversely, code <em>inside</em> <code>Wallet</code> <strong>can</strong> directly access <code>other.balance</code> on another <code>Wallet</code> instance (useful for copy constructors or transfers like <code>transferTo(Wallet other, int rupees)</code>).</p>
 <h3 id="en-why-getters-stay-safe-with-int-and-string-but-not-with-list"><a href="#en-why-getters-stay-safe-with-int-and-string-but-not-with-list" tabindex="-1">Why getters stay safe with <code>int</code> and <code>String</code>, but not with <code>List</code></a></h3>
 <p>If a getter returns <code>int</code>, Java copies the number by value—changing the caller's copy cannot touch the object's field. Returning <code>String</code> is also safe because <code>String</code> is immutable. The trap is returning a mutable internal object like a <code>List</code> or <code>StringBuilder</code> directly: the caller can run <code>.add()</code> or <code>.clear()</code> on it and mutate your object's private state behind your back. Always return a copy or an unmodifiable view for mutable collections.</p>
 <div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Direct field access</th><th scope="col"><code>private</code> field + validated method</th></tr></thead><tbody><tr><th scope="row">Who can write</th><td>Any caller with a reference</td><td>Only the class itself via gatekeeper methods</td></tr><tr><th scope="row">Example</th><td><code>card.marks = 140;</code> succeeds silently</td><td><code>paper.setMarks(140)</code> returns <code>false</code></td></tr><tr><th scope="row">State guarantee</th><td>None—any invalid value sticks</td><td>Invariants hold on every write</td></tr><tr><th scope="row">Common pitfall</th><td>Putting checks only in <code>main</code></td><td>Writing a blind setter (<code>marks = incoming</code>)</td></tr></tbody></table></div>
@@ -330,7 +359,7 @@ Meera 86</code></pre></figure>
         <span class="tok-k">if</span> (rupees &lt; <span class="tok-n">0</span>) {
             <span class="tok-k">return</span>;
         }
-        balance = balance + rupees;
+        balance = Math.addExact(balance, rupees);
     }
 
     <span class="tok-k">int</span> getBalance() {
@@ -343,11 +372,16 @@ Meera 86</code></pre></figure>
 <p>Next, <code>Subject.setMarks</code> enforces the <code>0</code>–<code>100</code> range and returns <code>boolean</code> feedback.</p>
 <figure class="code"><figcaption><span>MarksCap.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MarksCap {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 140 is rejected and the stored marks stay 86</span>
+        <span class="tok-c">// 140 is rejected and the stored marks stay 86; blank names throw IllegalArgumentException</span>
         Subject paper = <span class="tok-k">new</span> Subject(<span class="tok-s">&quot;Meera&quot;</span>);
         System.out.println(paper.setMarks(<span class="tok-n">86</span>));
         System.out.println(paper.setMarks(<span class="tok-n">140</span>));
         System.out.println(paper.line());
+        <span class="tok-k">try</span> {
+            <span class="tok-k">new</span> Subject(<span class="tok-s">&quot;  &quot;</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException e) {
+            System.out.println(<span class="tok-s">&quot;Invalid name rejected&quot;</span>);
+        }
     }
 }
 
@@ -356,6 +390,9 @@ Meera 86</code></pre></figure>
     <span class="tok-k">private</span> <span class="tok-k">int</span> marks;
 
     Subject(String name) {
+        <span class="tok-k">if</span> (name == <span class="tok-l">null</span> || name.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;name must not be blank&quot;</span>);
+        }
         <span class="tok-k">this</span>.name = name;
     }
 
@@ -374,16 +411,27 @@ Meera 86</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
 false
-Meera 86</code></pre></figure>
-<p><code>setMarks(86)</code> passes the range check and returns <code>true</code>, while <code>setMarks(140)</code> fails <code>incoming &gt; 100</code>, returns <code>false</code>, and leaves <code>marks</code> at <code>86</code>. Notice that <code>Subject(String name)</code> here accepts <code>null</code> (or blank) names because it does not validate <code>name</code> yet—in production code, guard string fields too (for example, checking <code>name == null || name.isBlank()</code>).</p>
-<p>Finally, <code>Wallet</code>'s constructor clamps a negative opening balance to <code>0</code>.</p>
+Meera 86
+Invalid name rejected</code></pre></figure>
+<p><code>setMarks(86)</code> passes the range check and returns <code>true</code>, while <code>setMarks(140)</code> fails <code>incoming &gt; 100</code>, returns <code>false</code>, and leaves <code>marks</code> at <code>86</code>. Notice <code>Subject(String name)</code> also guards its <code>String</code> field by throwing <code>IllegalArgumentException</code> if <code>name</code> is <code>null</code> or blank.</p>
+<p>Finally, <code>Wallet</code>'s constructor clamps a negative opening balance to <code>0</code>, <code>add()</code> blocks <code>int</code> overflow with <code>Math.addExact</code>, and a same-class method (<code>transferTo</code>) can read <code>other.balance</code> directly on another <code>Wallet</code> instance.</p>
 <figure class="code"><figcaption><span>ClosedWallet.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClosedWallet {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a negative opening is stored as 0</span>
+        <span class="tok-c">// a negative opening is stored as 0; same-class methods can access other.balance</span>
         Wallet card = <span class="tok-k">new</span> Wallet(-<span class="tok-n">50</span>);
         System.out.println(card.getBalance());
         card.add(<span class="tok-n">20</span>);
         System.out.println(card.getBalance());
+
+        Wallet spare = <span class="tok-k">new</span> Wallet(<span class="tok-n">5</span>);
+        spare.transferTo(card, <span class="tok-n">5</span>);
+        System.out.println(card.getBalance() + <span class="tok-s">&quot; &quot;</span> + spare.getBalance());
+
+        <span class="tok-k">try</span> {
+            card.add(Integer.MAX_VALUE);
+        } <span class="tok-k">catch</span> (ArithmeticException e) {
+            System.out.println(<span class="tok-s">&quot;Overflow blocked&quot;</span>);
+        }
     }
 }
 
@@ -401,7 +449,15 @@ Meera 86</code></pre></figure>
         <span class="tok-k">if</span> (rupees &lt; <span class="tok-n">0</span>) {
             <span class="tok-k">return</span>;
         }
-        balance = balance + rupees;
+        balance = Math.addExact(balance, rupees);
+    }
+
+    <span class="tok-k">void</span> transferTo(Wallet other, <span class="tok-k">int</span> rupees) {
+        <span class="tok-k">if</span> (rupees &lt; <span class="tok-n">0</span> || rupees &gt; balance) {
+            <span class="tok-k">return</span>;
+        }
+        balance -= rupees;
+        other.balance = Math.addExact(other.balance, rupees); <span class="tok-c">// same-class private access</span>
     }
 
     <span class="tok-k">int</span> getBalance() {
@@ -410,15 +466,17 @@ Meera 86</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-20</code></pre></figure>
-<p>Because both the constructor and <code>add()</code> guard <code>balance</code>, there is no path left that can push <code>balance</code> below <code>0</code>.</p>
+20
+25 0
+Overflow blocked</code></pre></figure>
+<p>Because the constructor clamps negatives, <code>add()</code> rejects negatives and uses <code>Math.addExact</code> to block <code>int</code> overflow (which would otherwise wrap negative), and <code>transferTo</code> guards <code>other.balance</code>, there is no path left that can push <code>balance</code> below <code>0</code>.</p>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself" tabindex="-1">Try it yourself</a></h3>
 <p>After <code>setMarks(86)</code> returns <code>true</code>, you call <code>setMarks(-1)</code> and then <code>line()</code>. What does <code>setMarks(-1)</code> return, and what does <code>line()</code> print?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>setMarks(-1)</code> returns <code>false</code>, and <code>line()</code> still prints <code>Meera 86</code>. Because <code>-1 &lt; 0</code>, the guard returns early without overwriting <code>marks</code>.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Making fields <code>private</code> and then generating blind getters and setters with zero validation—that gives you boilerplate without protection.</li><li>Putting validation checks only in <code>main</code> or a controller instead of inside the class itself, leaving other callers free to write bad data.</li><li>Returning a mutable <code>List</code>, array, or <code>StringBuilder</code> directly from a getter, allowing callers to mutate internal state without going through your methods.</li><li>Assuming separate top-level classes in the same <code>.java</code> file can access each other's <code>private</code> fields; <code>private</code> is scoped to the declaring class (and its nestmates—nested classes inside the same top-level class).</li><li>Validating numeric fields like <code>marks</code> while forgetting to validate <code>String</code> parameters, which allows <code>null</code> or blank names to slip in.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li>Keep mutable fields <code>private</code> so external code cannot bypass your class's rules.</li><li>Enforce validation in both constructors and mutator methods so invalid state can never be stored.</li><li><code>private</code> without validation is just boilerplate—the invariant check is what actually protects your data.</li><li>Returning primitives (<code>int</code>) or immutable types (<code>String</code>) from getters is safe; return defensive copies for mutable objects.</li><li><code>private</code> restricts access to the declaring class (and its nestmates—nested classes inside the same top-level class), not separate top-level classes in the same <code>.java</code> file.</li></ul>
+<ul><li>Keep mutable fields <code>private</code> so external code cannot bypass your class's rules.</li><li>Enforce validation in both constructors and mutator methods so invalid state can never be stored.</li><li><code>private</code> without validation is just boilerplate—the invariant check is what actually protects your data.</li><li>Returning primitives (<code>int</code>) or immutable types (<code>String</code>) from getters is safe; return defensive copies for mutable objects.</li><li><code>private</code> restricts access to the declaring class (and its nestmates—nested classes inside the same top-level class), not separate top-level classes in the same <code>.java</code> file; inside that class, methods can access <code>private</code> fields on other instances of the same class (e.g., <code>other.balance</code>).</li></ul>
 
 <p class="next-pointer">Next chapter: <a href="../inheritance/"><strong>Inheritance</strong></a> — A child class extends a parent class to reuse methods and add specific behavior. Constructors are not inherited, so the child calls super(...).</p><h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>A <code>Wallet</code> opens with <code>100</code>, followed by <code>add(40)</code> and <code>add(-10)</code>. What does <code>getBalance()</code> print, and why isn't it <code>130</code>?</li></ol>

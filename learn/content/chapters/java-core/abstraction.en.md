@@ -91,14 +91,14 @@ no
 
 - `withdraw(200)` calculates `needed = 2`, checks `2 <= 5`, and leaves `3` notes in `notes`. When `withdraw(900)` asks for `9` notes, `9 > 3` triggers `"no"`—all without `main` ever touching `notes`.
 
-Next, verify that `withdraw(-100)` and `withdraw(150)` are rejected immediately with `IllegalArgumentException` instead of adding notes or dispensing cash without deducting the remainder.
+Next, verify that `withdraw(-100)`, `withdraw(50)`, and `withdraw(150)` are rejected immediately with `IllegalArgumentException` instead of adding notes or dispensing cash without deducting the remainder.
 
 ```java InvalidWithdraw.java run
 public class InvalidWithdraw {
     public static void main(String[] args) {
         // reject negative amounts and non-multiples of 100
         Atm atm = new Atm(5);
-        for (int bad : new int[] { -100, 150 }) {
+        for (int bad : new int[] { -100, 50, 150 }) {
             try {
                 atm.withdraw(bad);
             } catch (IllegalArgumentException e) {
@@ -138,10 +138,11 @@ class Atm {
 ```output
 Rejected: Amount must be a positive multiple of 100
 Rejected: Amount must be a positive multiple of 100
+Rejected: Amount must be a positive multiple of 100
 no
 ```
 
-- Guarding `rupees <= 0 || rupees % 100 != 0` stops both `withdraw(-100)` and `withdraw(150)` at the door, and `withdraw(900)` still returns `"no"` because only `5` notes exist.
+- Guarding `rupees <= 0 || rupees % 100 != 0` stops `withdraw(-100)`, `withdraw(50)`, and `withdraw(150)` at the door, and `withdraw(900)` still returns `"no"` because only `5` notes exist.
 
 Next, `use(Machine)` depends only on `Machine.press()`, so any subtype plugs right in.
 
@@ -186,26 +187,28 @@ receipt
 
 - If you add a `Kiosk` subclass tomorrow, `use(Machine)` works on it immediately with zero edits.
 
-Finally, `Car` exposes a simple `turn(String side)` action instead of steering-rack angles or wheel linkages. A good action also guards its input: only `"left"` and `"right"` are allowed, so `turn("banana")` is rejected with `IllegalArgumentException`.
+Finally, `Car` exposes a simple `turn(String side)` action instead of steering-rack angles or wheel linkages. A good action also guards its input: only `"left"` and `"right"` are allowed, so `turn("banana")` and `turn(null)` are both rejected with `IllegalArgumentException`.
 
 ```java SteerOnly.java run
 public class SteerOnly {
     public static void main(String[] args) {
-        // turn hides the wheels and rejects unknown directions
+        // turn hides the wheels and rejects unknown or null directions
         Car car = new Car();
         System.out.println(car.turn("left"));
         System.out.println(car.turn("right"));
-        try {
-            car.turn("banana");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Rejected: " + e.getMessage());
+        for (String bad : new String[] { "banana", null }) {
+            try {
+                car.turn(bad);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Rejected: " + e.getMessage());
+            }
         }
     }
 }
 
 class Car {
     String turn(String side) {
-        if (!side.equals("left") && !side.equals("right")) {
+        if (!"left".equals(side) && !"right".equals(side)) {
             throw new IllegalArgumentException("Unknown direction: " + side);
         }
         return "turned " + side;
@@ -219,6 +222,7 @@ class Car {
 turned left
 turned right
 Rejected: Unknown direction: banana
+Rejected: Unknown direction: null
 ```
 
 - The driver says *what* direction to turn; *how* the wheels angle and rotate stays inside `Car`, and invalid directions never reach the wheels.

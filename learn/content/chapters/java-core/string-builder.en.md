@@ -29,7 +29,7 @@ It is easy to mix these two up, so keep them distinct:
 - `length()` tells you how many characters are **currently stored** in the buffer.
 - `capacity()` tells you the **total allocated slots** in the internal array before a resize is needed.
 
-By default, `new StringBuilder()` allocates `16` slots. If you pass an initial string like `new StringBuilder("idli")`, Java allocates `4 + 16 = 20` slots. Whenever an `append` pushes `length()` past `capacity()`, `StringBuilder` grows the buffer using `(oldCapacity * 2) + 2`—so `16` jumps to `34`. Calling `.toString()` copies only the `length()` active characters into a `String` and leaves the `StringBuilder` intact.
+By default, `new StringBuilder()` allocates `16` slots. If you pass an initial string like `new StringBuilder("idli")`, Java allocates `4 + 16 = 20` slots. Whenever an `append` pushes `length()` past `capacity()`, OpenJDK's `StringBuilder` typically grows the buffer to `(oldCapacity * 2) + 2` (an implementation detail, so `16` jumps to `34`)—or directly to at least the new required length when a single large append needs more (for example, appending 100 characters into a 16-slot buffer jumps capacity to `>= 100`, not `34`). Calling `.toString()` copies only the `length()` active characters into a `String` and leaves the `StringBuilder` intact.
 
 ### Comparing `String`, `StringBuilder`, and `StringBuffer`
 
@@ -146,7 +146,7 @@ public class CapacityNote {
 gate A
 ```
 
-Trace the numbers: `"samosa"` uses `6` of the `16` slots, so `capacity()` stays `16`. Appending `"0123456789!"` (11 characters) brings `length()` to `17`, which overflows `16` and triggers a resize to `(16 * 2) + 2 = 34`.
+Trace the numbers: `"samosa"` uses `6` of the `16` slots, so `capacity()` stays `16`. Appending `"0123456789!"` (11 characters) brings `length()` to `17`, which overflows `16` and triggers OpenJDK's resize formula `(16 * 2) + 2 = 34` (whereas appending 100 characters at once would jump capacity to `>= 100`).
 
 Watch out for one classic trap: **`StringBuilder` does NOT override `Object.equals()`**, so `a.equals(b)` compares object references (`==`), not characters. Compare via `a.toString().equals(b.toString())` instead:
 
@@ -189,7 +189,7 @@ Both lines print `idli vada`. Calling `toString()` reads the current `length()` 
 
 - `StringBuilder` edits text in place inside a single mutable buffer using `append`, `insert`, `delete`, and `reverse`.
 - Using `StringBuilder` instead of `+` inside loops avoids O(n²) temporary `String` allocations and copies.
-- `length()` counts stored characters, while `capacity()` starts at `16` (or `initial.length() + 16`) and grows via `(oldCapacity * 2) + 2`.
+- `length()` counts stored characters, while `capacity()` starts at `16` (or `initial.length() + 16`) and typically grows in OpenJDK via `(oldCapacity * 2) + 2` (or to `>= newLength` for large appends like 100 characters).
 - Calling `.toString()` snapshots the current characters into an immutable `String` without clearing the builder—and use `a.toString().equals(b.toString())` to compare text, because `StringBuilder.equals()` checks reference identity.
 - `StringBuffer` is the thread-safe `synchronized` counterpart; prefer `StringBuilder` for normal single-threaded code.
 
@@ -198,7 +198,7 @@ Both lines print `idli vada`. Calling `toString()` reads the current `length()` 
 1. A `StringBuilder` currently has `length() == 6` and `capacity() == 16`, and you append one character. What are `length()` and `capacity()` afterward?
 
 :::answer
-`length()` becomes `7` and `capacity()` stays `16`, because `7` still fits inside `16`. The buffer only resizes to `34` once `length()` exceeds `16`.
+`length()` becomes `7` and `capacity()` stays `16`, because `7` still fits inside `16`. In OpenJDK, the buffer only resizes (to `34` for small overflows, or `>= newLength` for large appends) once `length()` exceeds `16`.
 :::
 
 ## Interview Q&A
@@ -212,7 +212,7 @@ Because `String` is immutable, `s = s + item` inside a loop allocates a new `Str
 :::qa
 What is the difference between length() and capacity() in StringBuilder?
 ---
-`length()` is the number of characters currently stored in the buffer, whereas `capacity()` is the total number of slots allocated before a resize is triggered (defaulting to `16` and growing via `(oldCapacity * 2) + 2`).
+`length()` is the number of characters currently stored in the buffer, whereas `capacity()` is the total number of slots allocated before a resize is triggered (defaulting to `16`; in OpenJDK it grows via `(oldCapacity * 2) + 2` for small overflows, or directly to `>= newLength` such as `>= 100` for a 100-character append).
 :::
 
 :::qa

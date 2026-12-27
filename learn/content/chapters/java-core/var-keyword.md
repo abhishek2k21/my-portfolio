@@ -17,7 +17,7 @@ Ek baar aap yeh dekh lo ki `javac` `.class` file mein andar likhta kya hai, to a
 
 **`var`** Java 10+ mein **local variable type inference** ke liye ek reserved type name hai (strict keyword nahi hai, taaki purana code jahan kisi variable ka naam `var` tha woh toote nahi).
 
-Jab aap `var` likhte ho, compiler right-hand side ke initializer se exact static type nikalta hai aur us variable par hamesha ke liye lock kar deta hai. `var` ko usi line par initialize karna zaroori hai (`var x;` aur `var x = null;` dono compile error dete hain), aur aap isse sirf methods, loops, ya blocks ke local variables par use kar sakte ho—class fields, method parameters, ya return types par nahi.
+Jab aap `var` likhte ho, compiler right-hand side ke initializer se exact static type nikalta hai aur us variable par hamesha ke liye lock kar deta hai. `var` ko usi line par initialize karna zaroori hai (`var x;` aur `var x = null;` dono compile error dete hain), aur aap isse sirf methods, loops, ya blocks ke local variables par use kar sakte ho (saath hi Java 11+ mein lambda parameters par bhi jab har parameter `var` use kare, jaise `(var x, var y) -> ...`, jo `(@NonNull var x) -> ...` jaise annotations lagane ke liye kaam aata hai)—class fields, method parameters, ya return types par nahi.
 
 ## How it works
 
@@ -111,7 +111,7 @@ Meera
 - Inferred type permanently lock ho jaata hai (`var marks = 86` `int` hai aur baad mein `String` nahi rakh sakta).
 - `var` ko hamesha declaration line par hi non-`null` expression se initialize karein.
 - Khali diamond `<>()` ke bajaye generic type arguments right par rakhein (`new ArrayList<String>()`).
-- Class fields, method parameters, aur return types par `var` mana hai.
+- Class fields, method parameters, aur return types par `var` mana hai (halanki Java 11+ lambdas mein `(var x, var y) -> ...` allow karta hai jab saare parameters `var` use karein, khaaskar annotations lagane ke liye).
 
 ## Practice
 
@@ -156,5 +156,5 @@ Nahi. `var marks = 86` ab bhi stack par primitive `int` hai, aur `var names = ne
 ### Interview me ye bolo:
 
 - "`var` dynamic typing nahi hai; compiler initializer dekh kar compile time par hi exact static type lock kar deta hai."
-- "`var` sirf local variables ke liye hai jahan turant non-null value di gayi ho—fields, parameters, ya return types par allowed nahi hai."
+- "`var` sirf local variables ke liye hai jahan turant non-null value di gayi ho (aur Java 11+ lambda parameters par agar sab `var` use karein, annotations ke liye)—fields, method parameters, ya return types par allowed nahi hai."
 - "`var list = new ArrayList<>();` mat likho kyunki type info na hone par woh `ArrayList<Object>` ban jaata hai."

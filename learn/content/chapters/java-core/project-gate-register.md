@@ -31,7 +31,7 @@ Ab `swipes` par ek baar loop chalao aur `seen` naam ka `HashSet<String>` use kar
 
 Ab `Collections.sort(unique)` chalao. Kyunki `String` pehle se `Comparable` (chapter 35 mein detail aayegi) hai, `unique` apne aap `Aman`, `Meera`, `Rahul` ke order mein sort ho jaata hai. Dhyan do humne `unique` ko sort kiya hai, `swipes` ko nahi—agar `swipes` sort karte to dono `"Rahul"` saath aa jaate par bill phir bhi do baar banta.
 
-Aakhir mein `HashMap<String, Integer>` `fee` banao aur `Aman -> 40`, `Meera -> 50`, `Rahul -> 40` put karo. Receipt loop ke andar `fee.get(name)` ek `Integer` object deta hai, jise Java primitive `int` `amount` mein unbox karke `total` (jo `0` se shuru hota hai) mein jod deta hai. Yeh unboxing sirf isliye safe hai kyunki `unique` ka har naam pehle hi `fee` mein put ho chuka hai—agar koi key missing hoti, to `get` `null` deta aur unbox karte hi `NullPointerException` aa jaata.
+Aakhir mein `HashMap<String, Integer>` `fee` banao aur `Aman -> 40`, `Meera -> 50`, `Rahul -> 40` put karo. Receipt loop ke andar `fee.getOrDefault(name, 0)` ek `Integer` object deta hai, jise Java primitive `int` `amount` mein unbox karke `total` (jo `0` se shuru hota hai) mein jod deta hai. `getOrDefault(name, 0)` lagane se agar koi key missing bhi ho, to `null` unbox hokar `NullPointerException` aane ke bajaye safely `0` milta hai.
 
 | | swipes ki list | naam ka set | fees ka map |
 | --- | --- | --- | --- |
@@ -77,7 +77,7 @@ public class GateRegister {
         fee.put("Rahul", 40);
         int total = 0;
         for (String name : unique) {
-            int amount = fee.get(name);
+            int amount = fee.getOrDefault(name, 0);
             total = total + amount;
             System.out.println(name + " " + amount);
         }
@@ -145,7 +145,7 @@ Fees 40, 50, aur 40 rehti hain, aur unique sorted naam Aman, Meera, Rahul hain. 
 - `ArrayList` (`swipes`) har gate event ko arrival order mein rakhta hai, isliye iska size `4` rehta hai.
 - `HashSet.add(name)` repeat swipe par `false` deta hai, jisse `unique` list mein sirf `3` naam aate hain.
 - `HashMap<String, Integer>` har naam ko uski fee se map karta hai, aur same key par dubara `put` purani fee replace kar deta hai.
-- `Collections.sort(unique)` receipt ko alphabetically order karta hai, phir loop `fee.get(name)` ko `total` mein jodta hai.
+- `Collections.sort(unique)` receipt ko alphabetically order karta hai, phir loop `fee.getOrDefault(name, 0)` ko `total` mein jodta hai.
 - Final total `130` (`40 + 50 + 40`) aata hai, jo dikhata hai ki duplicate swipe ka dobara bill nahi bana.
 
 ## Practice
@@ -179,7 +179,7 @@ Receipt har insaan ki ek line hai. Log sort karna chaar swipes order karta hai a
 :::qa
 Total int kyun hai aur fee Integer?
 ---
-Map objects rakhta hai, isliye fee Integer hai. get woh object return karta hai. int mein assign karna unbox hai. Total 0 se shuru hota hai aur sirf asli amounts jodta hai, isliye use null hone ki zaroorat nahi. Yahan unbox safe hai kyunki har naam get se pehle put hua. Gayab key get ko null deti hai aur unbox throw karta hai. Isliye puts loop se pehle hote hain.
+Map objects rakhta hai, isliye fee Integer hai. `getOrDefault(name, 0)` woh object return karta hai (ya missing hone par 0). int mein assign karna unbox hai. Total 0 se shuru hota hai aur sirf asli amounts jodta hai, isliye use null hone ki zaroorat nahi. Agar raw get(name) use karein to gayab key null deti hai aur unbox throw karta hai; getOrDefault(name, 0) us crash ko rokta hai.
 :::
 
 :::qa

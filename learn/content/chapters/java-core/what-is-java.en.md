@@ -122,7 +122,7 @@ You write and compile a Java program once, and it runs on any OS (Windows, macOS
 :::qa
 Which Java version should you target for backend development?
 ---
-Target an LTS release—**JDK 21** (or 17 in many existing production services, with 25 as the newer LTS). Core language fundamentals remain identical across Java 8, 11, 17, 21, and 25.
+Target an LTS release—**JDK 21** (or 17 in many existing production services, with 25 as the newer LTS). Core fundamentals such as classes, variables, loops, and collections work the same across Java 8, 11, 17, 21, and 25, though newer features like `var`, records, text blocks, sealed classes, and virtual threads do not exist in Java 8.
 :::
 
 ### Say this in the interview:

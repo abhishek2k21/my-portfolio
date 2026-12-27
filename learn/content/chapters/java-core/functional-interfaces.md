@@ -15,7 +15,7 @@ Isliye har developer ko alag interface banane ke bajaye Java ne `java.util.funct
 
 ## Definition
 
-**Functional interface** woh interface hai jisme **exact ek abstract method** hoti hai. Uske andar kitne bhi `default` ya `static` helper methods ho sakte hain—bas abstract method ek hi honi chahiye taaki lambda usse bind ho sake.
+**Functional interface** woh interface hai jisme **exact ek abstract method** hoti hai. Uske andar kitne bhi `default` ya `static` helper methods ho sakte hain—aur `java.lang.Object` ke public methods (`equals`, `hashCode`, `toString`) se match karne wale abstract methods bhi single-abstract-method ginti mein nahi gine jaate—bas apna abstract method ek hi hona chahiye taaki lambda usse bind ho sake.
 
 `java.util.function` ke chaar main interfaces yeh hain:
 - `Predicate<T>` ek condition check karke `boolean` deta hai (`test(T t)`).
@@ -192,7 +192,7 @@ num=4
 :::qa
 Interface ko functional interface kya banata hai?
 ---
-Usmein exact ek abstract method honi chahiye. Kitne bhi `default` ya `static` methods allowed hain (jaise `Predicate.and`), aur `@FunctionalInterface` annotation compiler ko yeh rule enforce karne ke liye kehta hai.
+Usmein exact ek abstract method honi chahiye. Kitne bhi `default` ya `static` methods, aur `java.lang.Object` (`equals`, `hashCode`, `toString`) se match karne wale abstract methods allowed hain (jaise `Predicate.and`), aur `@FunctionalInterface` annotation compiler ko yeh rule enforce karne ke liye kehta hai.
 :::
 
 :::qa
@@ -216,5 +216,5 @@ Chaar core abstract methods hain: `Predicate.test(T)` (`boolean` deta hai), `Fun
 ### Interview me ye bolo:
 
 - "Char core functional interfaces yaad rakho: `Predicate` (`T -> boolean`), `Function` (`T -> R`), `Consumer` (`T -> void`), aur `Supplier` (`() -> T`)."
-- "Interface mein `default` aur `static` methods kitne bhi hon, bas abstract method sirf ek hona chahiye."
+- "Interface mein `default`, `static`, aur `java.lang.Object` (`equals`, `hashCode`, `toString`) se match karne wale methods kitne bhi hon, bas apna abstract method sirf ek hona chahiye."
 - "Loops ya heavy streams mein autoboxing bachane ke liye `IntPredicate` aur `ToIntFunction` jaise primitive variants use hote hain."
