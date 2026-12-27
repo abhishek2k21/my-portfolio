@@ -39,17 +39,40 @@ People often ask in interviews, "Is Java compiled or interpreted?" The honest an
 
 At compile time, `javac` turns `.java` into `.class` bytecode. At runtime, inside the JVM, the **interpreter** starts executing that bytecode line by line right away so your program doesn't stall. Meanwhile, the **JIT (Just-In-Time) compiler** watches which methods get called over and over ("hot" paths) and compiles those hot methods directly into fast native machine code. You get portability from bytecode *and* near-native speed on long-running backend services.
 
-### JDK vs JRE vs JVM
+### JDK vs JRE vs JVM (what sits inside what)
+
+The easiest way to remember the relationship is three nested boxes: **JDK ⊃ JRE ⊃ JVM**.
+
+```text
++------------------------------------------------------------+
+| JDK  (Development Kit: javac, jar, javadoc, javap, jcmd)   |
+|  +------------------------------------------------------+  |
+|  | JRE  (Runtime: core class libraries + JVM)           |  |
+|  |  +------------------------------------------------+  |  |
+|  |  | JVM  (ClassLoader, Heap/Stack/Metaspace,       |  |  |
+|  |  |       Interpreter, JIT Compiler, GC)           |  |  |
+|  |  +------------------------------------------------+  |  |
+|  +------------------------------------------------------+  |
++------------------------------------------------------------+
+```
+
+- **JVM (Java Virtual Machine):** The execution engine with three main parts:
+  - **ClassLoader:** Loads, verifies, links, and initializes `.class` files (Bootstrap → Platform → Application classloaders).
+  - **Runtime Memory:** Heap (objects), Stack (per-thread frames), Metaspace (class metadata), and PC Register.
+  - **Execution Engine:** Interpreter + JIT compiler + Garbage Collector (GC).
+- **JRE (Java Runtime Environment):** Bundles the JVM plus standard Java class libraries (`java.lang`, `java.util`, `java.io`, etc.) so compiled apps can *run*. Note: since **Java 11**, Oracle no longer ships a standalone JRE download—teams use `jlink` to generate trimmed custom runtimes (or use vendor runtime images like `eclipse-temurin:21-jre` in Docker).
+- **JDK (Java Development Kit):** Everything in the runtime plus developer tools: `javac` (compiler), `java` (launcher), `jar` (packager), `javap` (bytecode disassembler), `jshell` (REPL), `jdb` (debugger), `javadoc` (docs), and `jps`/`jcmd` (diagnostics).
 
 | | JDK | JRE | JVM |
 | --- | --- | --- | --- |
 | What it is | Full developer toolkit | Runtime bundle (JVM + libraries) | Engine that executes bytecode |
-| Commands | `javac` and `java` | `java` (runs `.class` / `.jar`) | Launched by `java` |
+| Contains | Runtime + `javac`, `jar`, `javap`, `jcmd` | JVM + standard libraries | ClassLoader, memory, interpreter, JIT, GC |
+| Commands | `javac`, `java`, `jar`, `jshell` | `java` (runs `.class` / `.jar`) | Launched by `java` |
 | Where used | Dev laptops and CI build steps | Servers running built artifacts | Every running Java process |
-| Memory/Size | Largest; includes compiler | Smaller; no compiler | Uses heap and stack at runtime |
-| Common pitfall | Multiple JDKs breaking `PATH` | Expecting `javac` in a runtime image | Calling the JVM "the language" |
+| Platform dependency | OS-specific install | OS-specific install | OS-specific binary (runs portable bytecode) |
+| Common pitfall | Multiple JDKs breaking `PATH` | Expecting `javac` or standalone Oracle JRE 11+ | Calling the JVM "the language" |
 
-In practice, keep **JDK 21** on your laptop and CI runners because you need `javac` to build. Ship a **runtime-only** image to production so you skip compiler bloat. On a JDK, since **Java 11**, `java HelloCampus.java` also works for a single file—it compiles in memory and passes the bytecode straight to the JVM.
+In practice, keep **JDK 21** on your laptop and CI runners because you need `javac` to build. Ship a **runtime-only** image (or a `jlink` custom runtime) to production so you skip compiler bloat. On a JDK, since **Java 11**, `java HelloCampus.java` also works for a single file—it compiles in memory and passes the bytecode straight to the JVM.
 
 ## Example
 
@@ -74,15 +97,17 @@ JVM is running this class
 
 If you delete `RunNote.class`, `java RunNote` immediately fails—even though `RunNote.java` is still sitting right there in the folder (running uncompiled source directly requires the Java 11+ single-file form `java RunNote.java` on a JDK).
 
-Next, print the three pipeline stages in order to cement the mental model.
+Next, verify at runtime that the JVM's **Application ClassLoader** loaded this compiled class into memory and that the standard runtime library (`String`) is loaded by the bootstrap classloader (`null` in Java).
 
 ```java ClassSteps.java run
 public class ClassSteps {
     public static void main(String[] args) {
-        // Three stages, printed only after the JVM starts
-        System.out.println("1 source");
-        System.out.println("2 bytecode");
-        System.out.println("3 run");
+        // Your class is loaded by the Application ClassLoader
+        System.out.println("class=" + ClassSteps.class.getName());
+        System.out.println("appLoaderPresent=" + (ClassSteps.class.getClassLoader() != null));
+        // Core JDK class String comes from the bootstrap loader (represented as null)
+        System.out.println("stringBootstrap=" + (String.class.getClassLoader() == null));
+        System.out.println("vmNamePresent=" + (System.getProperty("java.vm.name") != null));
     }
 }
 ```
@@ -90,12 +115,13 @@ public class ClassSteps {
 **Expected output**
 
 ```output
-1 source
-2 bytecode
-3 run
+class=ClassSteps
+appLoaderPresent=true
+stringBootstrap=true
+vmNamePresent=true
 ```
 
-All three lines execute together at stage 3 once the JVM invokes `main`.
+This proves both layers are alive at runtime: `ClassSteps` was loaded from bytecode by the JVM's application classloader, while `String` came from the core runtime library.
 
 ### Try it yourself
 
@@ -116,7 +142,7 @@ Yes—`java RunNote` still runs as long as `RunNote.class` is present, because t
 
 - `javac` compiles `.java` source into portable `.class` **bytecode**, and the **JVM** executes that bytecode.
 - The **JVM** is the execution engine (with an interpreter and JIT compiler), not the Java language itself.
-- The **JRE** bundles the JVM plus standard class libraries needed to run compiled programs.
+- The **JRE** bundles the JVM plus standard class libraries needed to run compiled programs (since Java 11, teams use `jlink` or vendor runtime images instead of a standalone Oracle JRE).
 - The **JDK** includes the runtime plus developer tools like `javac` for building code.
 - The same `.class` bytecode runs on any OS with a compatible JVM.
 

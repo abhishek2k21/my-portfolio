@@ -39,17 +39,40 @@ Interviews mein aksar poochha jaata hai: "Java compiled hai ya interpreted?" See
 
 Compile time par `javac` `.java` ko `.class` bytecode mein badalta hai. Run time par JVM ke andar **interpreter** turant line by line bytecode chalana shuru karta hai taaki startup slow na ho. Saath hi, **JIT (Just-In-Time) compiler** dekhta rehta hai ki kaun se methods baar-baar chal rahe hain ("hot" code), aur unhe fast native machine code mein compile kar deta hai. Is tarah aapko portability bhi milti hai aur long-running backend services mein zabardast speed bhi.
 
-### JDK vs JRE vs JVM
+### JDK vs JRE vs JVM (kaun kiske andar hai)
+
+Ise yaad rakhne ka sabse simple tareeka hai teen nested boxes: **JDK ⊃ JRE ⊃ JVM**.
+
+```text
++------------------------------------------------------------+
+| JDK  (Development Kit: javac, jar, javadoc, javap, jcmd)   |
+|  +------------------------------------------------------+  |
+|  | JRE  (Runtime: core class libraries + JVM)           |  |
+|  |  +------------------------------------------------+  |  |
+|  |  | JVM  (ClassLoader, Heap/Stack/Metaspace,       |  |  |
+|  |  |       Interpreter, JIT Compiler, GC)           |  |  |
+|  |  +------------------------------------------------+  |  |
+|  +------------------------------------------------------+  |
++------------------------------------------------------------+
+```
+
+- **JVM (Java Virtual Machine):** Execution engine jiske teen main hisse hain:
+  - **ClassLoader:** `.class` files load, verify, link, aur initialize karta hai (Bootstrap → Platform → Application classloaders).
+  - **Runtime Memory:** Heap (objects), Stack (per-thread frames), Metaspace (class metadata), aur PC Register.
+  - **Execution Engine:** Interpreter + JIT compiler + Garbage Collector (GC).
+- **JRE (Java Runtime Environment):** JVM aur standard class libraries (`java.lang`, `java.util`, `java.io`, etc.) ka bundle jo compiled apps *run* karta hai. Note: **Java 11** ke baad Oracle alag se standalone JRE download nahi deta—teams `jlink` se chhota custom runtime banati hain (ya Docker mein `eclipse-temurin:21-jre` jaisi vendor runtime image use karti hain).
+- **JDK (Java Development Kit):** Poora runtime plus developer tools: `javac` (compiler), `java` (launcher), `jar` (packager), `javap` (bytecode dekhne ke liye), `jshell` (REPL), `jdb` (debugger), `javadoc` (docs), aur `jps`/`jcmd` (diagnostics).
 
 | | JDK | JRE | JVM |
 | --- | --- | --- | --- |
 | Kya hai | Poora developer toolkit | Runtime bundle (JVM + libraries) | Engine jo bytecode chalata hai |
-| Commands | `javac` aur `java` | `java` (`.class` / `.jar` chalata hai) | `java` command se start hota hai |
+| Andar kya hai | Runtime + `javac`, `jar`, `javap`, `jcmd` | JVM + standard libraries | ClassLoader, memory, interpreter, JIT, GC |
+| Commands | `javac`, `java`, `jar`, `jshell` | `java` (`.class` / `.jar` chalata hai) | `java` command se start hota hai |
 | Kahan use hota | Dev laptops aur CI build steps | Servers jo built artifacts chalate hain | Har running Java process |
-| Memory/Size | Sabse bada; compiler included | Chhota; compiler nahi hota | Runtime pe heap aur stack use karta hai |
-| Common pitfall | Multiple JDKs se `PATH` tootna | Runtime image mein `javac` dhoondhna | JVM ko "language" bol dena |
+| Platform dependency | OS-specific install | OS-specific install | OS-specific binary (portable bytecode chalata hai) |
+| Common pitfall | Multiple JDKs se `PATH` tootna | `javac` ya standalone Oracle JRE 11+ dhoondhna | JVM ko "language" bol dena |
 
-Practically dekho to apne laptop aur CI runners pe **JDK 21** rakho kyunki wahan `javac` chahiye, aur production servers pe sirf **runtime-only** image deploy karo. (JDK par ek kaam ka shortcut: **Java 11** ke baad single-file program ke liye `java HelloCampus.java` likhna bilkul valid hai—launcher source ko disk par `.class` likhe bina seedha memory mein bytecode mein compile karke JVM ko de deta hai.)
+Practically dekho to apne laptop aur CI runners pe **JDK 21** rakho kyunki wahan `javac` chahiye, aur production servers pe sirf **runtime-only** image (ya `jlink` custom runtime) deploy karo. (JDK par ek kaam ka shortcut: **Java 11** ke baad single-file program ke liye `java HelloCampus.java` likhna bilkul valid hai—launcher source ko disk par `.class` likhe bina seedha memory mein bytecode mein compile karke JVM ko de deta hai.)
 
 ## Example
 
@@ -74,15 +97,17 @@ JVM is running this class
 
 Agar aap `RunNote.class` delete kar do, to folder mein `RunNote.java` hone ke bawajood `java RunNote` fail ho jayega (bina `.class` banaye single file seedha chalane ke liye JDK par Java 11+ ka `java RunNote.java` syntax lagta hai).
 
-Ab teeno pipeline stages order mein print karke dekho.
+Ab runtime par prove karo ki JVM ke **Application ClassLoader** ne aapki compiled class load ki aur core library (`String`) bootstrap loader (`null`) se aayi.
 
 ```java ClassSteps.java run
 public class ClassSteps {
     public static void main(String[] args) {
-        // Three stages, printed only after the JVM starts
-        System.out.println("1 source");
-        System.out.println("2 bytecode");
-        System.out.println("3 run");
+        // Your class is loaded by the Application ClassLoader
+        System.out.println("class=" + ClassSteps.class.getName());
+        System.out.println("appLoaderPresent=" + (ClassSteps.class.getClassLoader() != null));
+        // Core JDK class String comes from the bootstrap loader (represented as null)
+        System.out.println("stringBootstrap=" + (String.class.getClassLoader() == null));
+        System.out.println("vmNamePresent=" + (System.getProperty("java.vm.name") != null));
     }
 }
 ```
@@ -90,12 +115,13 @@ public class ClassSteps {
 **Expected output**
 
 ```output
-1 source
-2 bytecode
-3 run
+class=ClassSteps
+appLoaderPresent=true
+stringBootstrap=true
+vmNamePresent=true
 ```
 
-Teeno lines stage 3 pe ek saath print hoti hain jab JVM `main` ko call karti hai.
+Yeh saaf dikhata hai ki dono layers live hain: `ClassSteps` ko JVM ke application classloader ne bytecode se load kiya, jabki `String` core runtime library se aayi.
 
 ### Khud try karo
 
@@ -116,7 +142,7 @@ Haan—jab tak `RunNote.class` folder mein hai, `java RunNote` chalega kyunki JV
 
 - `javac` `.java` source ko portable `.class` **bytecode** mein compile karta hai, aur **JVM** us bytecode ko chalati hai.
 - **JVM** execution engine hai (interpreter + JIT compiler ke saath), Java language khud nahi.
-- **JRE** mein JVM aur standard libraries hoti hain compiled programs chalane ke liye.
+- **JRE** mein JVM aur standard libraries hoti hain compiled programs chalane ke liye (Java 11+ ke baad teams standalone Oracle JRE ke bajay `jlink` ya vendor runtime images use karti hain).
 - **JDK** mein runtime ke saath `javac` jaise developer tools hote hain code build karne ke liye.
 - Ek hi `.class` bytecode har us OS pe chal sakta hai jahan compatible JVM installed ho.
 
