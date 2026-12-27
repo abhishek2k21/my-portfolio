@@ -2,7 +2,7 @@
 title: DTOs and mapping
 slug: dto-mapping
 section: spring
-description: Never expose JPA entities directly—use request and response DTOs with manual mapping or MapStruct to prevent over-posting, LazyInitializationException, field leaks, and API coupling.
+description: A DTO is a small object you send across the API, not the database entity.
 tags: [dto, mapping, jackson]
 template: concept
 code: java
@@ -10,64 +10,81 @@ code: java
 
 ## Why it matters
 
-Returning or accepting a `@Entity` directly in a `@RestController` creates four real production bugs:
-1. **Over-posting (mass assignment):** An attacker can send extra JSON fields (`role`, `balance`, `id`) in a POST/PUT body and overwrite protected columns.
-2. **Lazy-loading `LazyInitializationException`:** When `open-in-view=false`, Jackson calling a `LAZY` association getter outside the transaction crashes serialization (or fires N+1 queries if `open-in-view=true`).
-3. **Leaking internal fields:** Database `id`, `passwordHash`, or audit columns leak onto the wire.
-4. **API coupling:** Renaming or adding a database column breaks mobile and web clients immediately.
+Think of a parcel label versus the warehouse shelf. The label shows only what the receiver needs; the shelf record holds cost price, supplier, and internal notes. You never ship the shelf record.
 
-Interviewers expect you to explain those four risks, separate request/response DTOs, and know when to use manual mapping vs **MapStruct**. Here, `DtoGet` returns `200` and `DtoPost` returns `201` with `{"name":"Meera","fee":40}`.
+If you return a database entity directly from a controller, its internal `id`—and every future column you add—leaks into the caller's API contract. The caller only needs `name` and `fee`, not your internal database primary key. Without a separate DTO, your HTTP wire format and your database table shape stay tightly coupled.
+
+Interviewers expect you to know request DTOs, response DTOs, manual field mapping, and MapStruct by name.
+
+Where you'll see this in a real job: the UI screen displays a name and a fee, while the table `id` stays hidden on the server. Here, `DtoGet` returns `200` with `{"name":"Meera","fee":40}`, and `DtoPost` returns `201` with that same JSON—using two lines of manual mapping. MapStruct is named and shown below as the library option; the runnable code stays manual so you see every copied field.
 
 ## Definition
 
-Think of a DTO like a restaurant menu card vs the kitchen's inventory sheet: the customer orders from the menu (request DTO) and receives a plated dish (response DTO), never the kitchen's raw ledger with supplier prices and shelf IDs (the JPA entity).
+A DTO (Data Transfer Object) is a small object designed specifically to travel across your API boundary, separate from your database entity. While an `@Entity` class stays tied to a database table row and holds an `id`, the DTO keeps only the fields the API caller actually needs.
 
-Formally, a **DTO (Data Transfer Object)** is a dedicated request or response contract (often a Java `record`) at the controller boundary, kept separate from the `@Entity` persistence model.
-
-A tiny example: `GET /card` returns `{"name":"Meera","fee":40}` with no `id` because `CardView` has only `name` and `fee`.
+A tiny example: the GET response body is `{"name":"Meera","fee":40}`, with no `id` anywhere in the JSON because the DTO does not have one.
 
 ## How it works
 
-### Boot 4.2.0 pom.xml: manual mapping vs MapStruct
+### The response
 
-With `spring-boot-starter-parent` `4.2.0` (`spring-boot-starter-webmvc` replaces Boot 3's `spring-boot-starter-web`, using `jakarta.*`), small DTOs (2–5 fields) are cleanest with explicit manual mapping (`new CardView(row.getName(), row.getFee())`). For larger objects with 15+ fields or nested lists, add **MapStruct** (`org.mapstruct:mapstruct`), which generates type-safe, zero-reflection mapping code at compile time:
+`CardView` is a Java record whose components are declared in order: `name`, then `fee`. Jackson serializes the record into JSON text (and deserializes JSON back into a record) using that exact component order, so because there is no `id` component, no `id` appears in the JSON.
 
-```xml
-<dependency>
-  <groupId>org.springframework.boot</groupId>
-  <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-<dependency>
-  <groupId>org.mapstruct</groupId>
-  <artifactId>mapstruct</artifactId>
-  <version>1.6.3</version>
-</dependency>
-```
+`ViewRow` is the database entity containing `id`, `name`, and `fee`. `ViewService.one()` saves the row and returns `new CardView(row.getName(), row.getFee())`, so the controller returns `CardView` rather than the entity. `DtoGet` then prints status `200` and that JSON body for `GET /card`.
+
+If the controller had returned `ViewRow` directly, the JSON would expose `id` (such as `1`), which belongs to the database and could change whenever the table starts empty. Keeping `CardView` limited to `name` and `fee` keeps the API contract stable. The rule is absolute: never expose the entity directly. Three reasons interviewers accept: every new column (a password hash, an internal flag) would leak into the API automatically; LAZY relationships (chapter 19) can explode during JSON serialization outside a transaction with `LazyInitializationException` or endless nested JSON; and on the way in, binding JSON straight onto an entity lets a client set fields it should never touch, like `id` or a `role` flag (mass assignment). A DTO is the allow-list in both directions.
+
+### The request
+
+`CardForm` is the record parsed from the POST request body, and `CardOut` is the record sent back in the response—both hold `name` and `fee`, with no `id`. `FormService.take()` builds a `FormRow` entity from `CardForm`, saves it, and maps the saved row's getters back into a `CardOut`. All mapping in the runnable code is done by hand; MapStruct below is the named library alternative, not on this course classpath.
+
+`DtoPost` sends `{"name":"Meera","fee":40}` with `Content-Type: application/json`, which tells Spring Boot to parse the request bytes as JSON into `CardForm`. It returns status `201` via `ResponseEntity.status(201)` along with the `CardOut` JSON body, never exposing the entity.
+
+`server.port` is set to `0` for a random port, HTTP is enabled because this chapter tests real endpoints, H2 runs in memory with `create-drop`, and banners/logs are turned off so only the status and body print.
+
+Even though `CardForm` and `CardOut` have identical fields right now, keeping them as two separate types matters: a request might later accept a `note` field that the response should not echo back, which becomes impossible if one record serves both roles. Note that `DtoGet` saves the row before building the view, so the database generates an `id`, but the printed output never touches or logs `row.getId()` because this contract only locks `name` and `fee`.
+
+### Manual mapping, and MapStruct by name
+
+The runnable code maps by hand: `new CardOut(row.getName(), row.getFee())`. Two fields, fully visible, nothing to configure. When a project has dozens of DTOs, the standard library is MapStruct: you declare a mapper interface and an annotation processor generates the copying code at compile time (no reflection at runtime, and unmapped fields can fail the build). The same two directions look like this (snippet only: MapStruct is not in the course pom, so this page does not run it):
 
 ```java
+import org.mapstruct.Mapper;
+
 @Mapper(componentModel = "spring")
-public interface CardMapper {
-    CardView toView(ViewRow row);
-    FormRow toEntity(CardForm form);
+interface CardMapper {
+    CardOut toOut(FormRow row);
+
+    FormRow toRow(CardForm form);
 }
 ```
 
-### Request vs response DTOs
+```xml
+<dependency>
+    <groupId>org.mapstruct</groupId>
+    <artifactId>mapstruct</artifactId>
+    <version>1.6.3</version>
+</dependency>
+<!-- plus the mapstruct-processor on the compiler plugin's annotationProcessorPaths -->
+```
 
-Even when `CardForm` (request) and `CardOut` (response) share the same fields today, keep them as separate `record` types. Tomorrow `CardForm` might accept a `couponCode` or `password` that `CardOut` must never echo back, and `CardOut` might include a computed `status` that callers cannot set on input.
+`componentModel = "spring"` makes the generated mapper a Spring bean you inject like any service. Field names must match (`name` to `name`), or you write `@Mapping(source = "...", target = "...")`. Interview line: manual for two fields, MapStruct when mapping code repeats across many DTOs, and either way the entity stays inside.
 
-| | `@Entity` | Manual DTO mapping | MapStruct `@Mapper` |
-| --- | --- | --- | --- |
-| What it is | Database row model | Hand-written `record` copy | Compile-time generated mapper |
-| When to use | Service & repository only | Small DTOs (2–5 fields) | Large or nested DTOs |
-| Runtime cost | Persistence proxy + lazy traps | Zero overhead | Zero reflection overhead |
-| Common pitfall | Exposing directly in controller | Forgetting a field | Missing annotation processor setup |
+| | entity | DTO |
+| --- | --- | --- |
+| What it is | The row, with an id | The name and the fee on the wire |
+| Syntax | `@Entity class ViewRow` | `record CardView(String name, int fee)` |
+| When to use | save and find | The HTTP body |
+| Speed or memory | The persistence object | A small record |
+| Common pitfall | Returning it from the controller | Forgetting to copy a field |
 
-`server.port=0` picks a random HTTP port, H2 runs in memory with `create-drop`, and `open-in-view=false` ensures entities stay strictly inside the service layer.
+Which one should you pick? Keep the entity inside your service and repository layers, and use DTOs at the controller boundary. Both `DtoGet` and `DtoPost` print `{"name":"Meera","fee":40}`, keeping the `id` out of the response.
+
+The next chapter combines validation, controller advice, and a transactional method into a complete CRUD API (before adding security).
 
 ## Example
 
-A GET returning `CardView` (`200`), then a POST accepting `CardForm` and returning `CardOut` (`201`) using manual mapping. Guess: `200` and JSON, then `201` and the same JSON.
+A GET that builds a view, then a POST that takes a form. Guess: `200` and the JSON, then `201` and the same JSON.
 
 ```java DtoGet.java run
 package dev.learn.library;
@@ -246,72 +263,77 @@ public class DtoPost {
 {"name":"Meera","fee":40}
 ```
 
-Try it yourself. If `FormDesk.make` accepted `FormRow` directly instead of `CardForm`, what could a caller send in the JSON body?
+`DtoGet` saves a row and returns a view. A plain return has status `200`. The body has no id, because the record has no id. `DtoPost` turns the form into a row and sends `CardOut` with `201`. The header is JSON. The two bodies match: name, then fee.
+
+Line by line, `DtoGet` starts the context, reads the port, and sends GET `/card`. The service saves Meera and `40`, then copies only the name and the fee. Jackson writes those two fields. `DtoPost` posts that same JSON, sets `Content-Type`, and prints status `201`. The entity id is absent from both prints.
+
+Try it yourself. Why is the id missing from the body?
 
 :::answer
-A caller could send {"id":99,"name":"Meera","fee":40} (or any internal field like role or balance) and bind it straight onto the JPA entity—that is the over-posting (mass assignment) vulnerability.
+CardView and CardOut have only name and fee. Jackson writes those components. The entity id stays inside the service. The controller does not return the entity, so 1 is not in the JSON.
 :::
 
 ## Common mistakes
 
-- Returning a `@Entity` from a controller, which leaks internal fields (`id`, `passwordHash`) and triggers `LazyInitializationException` when `open-in-view=false`.
-- Accepting a `@Entity` in `@RequestBody`, exposing the API to over-posting / mass assignment attacks.
-- Reusing one DTO type for both request input and response output, coupling input validation to response fields.
-- Coupling the database schema directly to the JSON contract so any column rename breaks API clients.
-- Using reflection-heavy runtime mappers when manual `record` mapping or compile-time **MapStruct** is faster and type-safe.
+- Returning the entity from the controller. The id shows up in the body.
+- Using one type for the request DTO and the entity. A later extra field would change the contract.
+- Adding MapStruct for two fields, or mapping by hand across fifty DTOs. Manual here, MapStruct when it repeats; test the mapper either way.
+- Forgetting `Content-Type: application/json` on the POST. Without the header, the record is not built.
+- Setting `web-application-type` to `none`, which turns HTTP off.
+- Locking the id into the JSON contract when the sample's contract is the name and the fee.
 
 ## Summary
 
-- **Never expose entities.** Exposing `@Entity` causes over-posting, `LazyInitializationException`, internal field leaks, and tight API coupling.
-- **Separate DTOs.** Use distinct request (`CardForm`) and response (`CardView`, `CardOut`) Java `record` types at the controller boundary.
-- **Manual vs MapStruct.** Use manual mapping for small 2–5 field DTOs and **MapStruct** (`@Mapper(componentModel = "spring")`) for large or nested objects.
-- **Status codes.** `DtoGet` returns `200` and `DtoPost` returns `201` with `{"name":"Meera","fee":40}` and no `id`.
-- **Layer boundary.** Keep `ViewRow` and `FormRow` strictly inside services and repositories with `open-in-view=false`.
+- **View.** `CardView` has the name and the fee. The GET body has no id.
+- **Status and form.** `DtoGet` is `200`; `DtoPost` is `201`, because the code set that status. The POST takes `CardForm` and returns `CardOut`, and the text matches.
+- **Copy and MapStruct.** `name()` and `fee()` are copied onto the row by hand in the runnable code; when DTOs multiply, `@Mapper(componentModel = "spring")` generates the same copy at compile time. Named here, not run here.
+- **Never expose.** Entity out leaks columns and LAZY graphs; entity in allows mass assignment. DTO is the allow-list.
+- **Entity.** `ViewRow` and `FormRow` stay in the table. They do not go on the wire.
 
-The next chapter combines DTOs, pagination, `Location` headers, `PUT` vs `PATCH`, caching, and file upload into a full CRUD API.
+The next chapter is a student CRUD API: validation, advice, and one transaction, on H2.
 
 ## Practice
 
-1. Suppose `ViewRow` has a `@ManyToOne(fetch = FetchType.LAZY) DeskRow desk;` field, `open-in-view=false`, and a controller returns `ViewRow` directly instead of `CardView`. What happens when Jackson serializes the response?
+1. A client POSTs `{"name":"Ravi","fee":55}` to `DtoPost`. Trace the mapping: which object holds the data at each step, and what is the exact response?
 
 :::answer
-Jackson invokes getDesk() outside the closed Hibernate session, throwing LazyInitializationException (and failing the HTTP response with 500). Mapping to CardView inside the service avoids touching lazy associations during JSON serialization.
+Jackson builds `CardForm("Ravi", 55)`. `FormService.take` copies it by hand into a `FormRow` entity and saves it; the database assigns an id that nobody prints. The saved row is mapped back into `CardOut("Ravi", 55)`, and the response is 201 with `{"name":"Ravi","fee":55}`. The entity never crosses the controller boundary.
 :::
 
-2. In `DtoPost`, if the client sends `{"name":"Asha","fee":60,"extra":"ignored"}`, what does `DtoPost` return (assuming Jackson's default unknown-property handling)?
+2. Next month `FormRow` gains a `passwordHash` column for login work (chapter 25). The controller still returns `CardOut`. Does the hash leak? What if the controller returned `FormRow` directly?
 
 :::answer
-201 and {"name":"Asha","fee":60}. CardForm only has name and fee, so extra is never copied into FormRow or CardOut.
+With `CardOut`, no: the record has only `name` and `fee`, so Jackson cannot print a field that is not there. Returning `FormRow` directly would add `passwordHash` (and `id`) to the JSON automatically, because Jackson serializes every getter. That silent leak is why the entity is never exposed.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why should you never expose a JPA entity directly from a REST controller?
+Why are the entity and the DTO separate?
 ---
-Four reasons: (1) over-posting—clients can inject protected fields like role or id via @RequestBody; (2) LazyInitializationException—Jackson triggers LAZY getters outside the transaction when open-in-view=false; (3) leaking internal fields like passwordHash or internal IDs; and (4) API coupling—renaming a DB column breaks clients.
+The entity is the table row with its id and internal columns; the DTO is the allow-list you send across the API. Returning the entity leaks every future column, risks LAZY serialization failures, and lets clients mass-assign fields like `id` on the way in.
 :::
 
 :::qa
-When do you use manual mapping vs MapStruct?
+Manual mapping or MapStruct?
 ---
-Manual mapping (constructor or Java record factory) is explicit and best for small DTOs with 2–5 fields, as in DtoGet and DtoPost. MapStruct (@Mapper(componentModel = "spring")) is ideal for large or nested objects because it generates plain Java mapping code at compile time with zero reflection overhead.
+Manual for a few fields: `new CardOut(row.getName(), row.getFee())` is visible and testable. MapStruct when mapping repeats across many DTOs: `@Mapper(componentModel = "spring")` generates the copy code at compile time, with no runtime reflection.
 :::
 
 :::qa
-Why separate request DTOs from response DTOs even if their fields match today?
+Why separate request and response DTOs?
 ---
-Requests and responses evolve independently: a request DTO may later need validation annotations or write-only fields (like password or couponCode), while a response DTO may include server-generated fields (like id or createdAt). Keeping them separate prevents accidental data leaks.
+They change for different reasons. A request may accept a `note` the response never echoes, and the response may add a server field the client must not send. One shared type makes both directions leak into each other.
 :::
 
 :::qa
-How does MapStruct differ from runtime reflection mappers?
+Why is the POST status 201 and the GET status 200?
 ---
-MapStruct runs as an annotation processor at compile time and generates plain getter/setter or constructor calls, catching missing or mismatched fields at build time with zero reflection cost.
+`DtoGet` returns the record normally, so 200. `DtoPost` sets `ResponseEntity.status(201)` because a resource was created; the body is the same JSON shape in both, because status and body are different facts.
 :::
 
-### Say this in the interview:
-
-- "I never expose JPA entities at the controller boundary because it risks over-posting, `LazyInitializationException`, internal field leaks, and tight DB-to-API coupling."
-- "I separate request and response DTOs as Java `record`s—using manual mapping for small DTOs and **MapStruct** for large or nested models with zero reflection overhead."
-- "With `open-in-view=false`, all DTO mapping happens inside the service layer before Jackson serializes the JSON."
+:::qa
+When should the id be in the response?
+---
+When the caller needs it for the next GET and it is stable, as in the CRUD chapter (23) that follows. Even then it travels as a DTO field you chose, never because the entity was returned directly.
+:::

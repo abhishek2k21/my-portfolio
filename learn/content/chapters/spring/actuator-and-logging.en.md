@@ -2,104 +2,191 @@
 title: Actuator and logging
 slug: actuator-and-logging
 section: spring
-description: Spring Boot Actuator health (Boot 4 vs Boot 3 body), graceful shutdown, structured logging, @Async, @Scheduled, and application events.
-tags: [actuator, health, logging, async, scheduled]
+description: Actuator exposes health and metrics endpoints, and this chapter opens only health.
+tags: [actuator, health, logging]
 template: concept
 code: java
 ---
 
 ## Why it matters
 
-An external system—like a load balancer or Kubernetes probe—needs to know whether your service is healthy without calling business endpoints. At the same time, production services need graceful shutdown during deploys, structured logs, and background tasks that do not block HTTP threads.
+Think of a hospital monitor. What is happening inside the patient shows on a screen — without operating. Actuator is that monitor: whether the service is alive and how many requests arrived is visible from outside. But put every monitor button in public and anyone can read the inside report.
 
-Interviewers expect you to distinguish `health`, `info`, and `metrics`, explain why sensitive endpoints stay locked down, configure graceful shutdown, and wire `@Async`, `@Scheduled`, and `ApplicationEventPublisher` / `@EventListener`.
+Interviewers ask about health, metrics, endpoint exposure, cache, async, and graceful shutdown. This chapter teaches opening the monitor correctly — and closing it correctly.
 
-Where you'll see this in a real job: a load balancer polls `/actuator/health`, `SIGTERM` triggers graceful shutdown during rolling deploys, and background events run asynchronously off the request thread. Here, `HealthLock` gets `200` (`UP`) on `/actuator/health` and `404` on `/actuator/info` and `/actuator/metrics`, while `DeskLog` logs `desk` at `INFO` and counts `1` hit.
+In a real job the load balancer reads only `/actuator/health`. Here `HealthLock` returns `200` and `UP` on health, `404` on `info` and `metrics`, and `DeskLog` returns `desk`, `Meera`, `1` for one request.
 
 ## Definition
 
-Think of Actuator as a car's dashboard: the engine-check light (`health`) tells the driver—or load balancer—whether the car can drive, the odometer (`metrics`) tracks counts, and the black-box recorder (`logging`) records discrete events.
+Spring Boot Actuator provides operational endpoints — `health` (can the service answer?) and `metrics` (numbers like request count). A log is one line recording that something happened.
 
-Spring Boot Actuator exposes operational endpoints such as `health` and `metrics` over HTTP, while SLF4J/Logback records structured execution events, and Spring's `@Async`, `@Scheduled`, and event listeners handle background work.
+Small example: GET `/actuator/health` returns `200` and `"status":"UP"`. In this chapter `info` and `metrics` return `404`, because only health is exposed.
 
 ## How it works
 
-### Dependency setup: Boot 4.2.0 vs Boot 3.x
+### Expose only health
 
-```xml
-<!-- Spring Boot 4.2.0 (Boot 3.x uses spring-boot-starter-web instead of webmvc) -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-actuator</artifactId>
-</dependency>
-```
+`management.endpoints.web.exposure.include=health` means only health is open over HTTP. Being on the classpath does not open an endpoint; if it is not in the include list, the URL returns `404`. `show-details=never` hides the inner details.
 
-### Health endpoint: Boot 4 vs Boot 3 response body
+Remember the health-body version difference. In this course's Boot 4.2.0 the body is `{"groups":["liveness","readiness"],"status":"UP"}` — the probe groups show even with details off. In the Boot 3.x interview baseline the usual body is just `{"status":"UP"}`; groups appear when probes are enabled. So never lock the whole string in a test; assert the `status` field — the string changes with the version. `liveness` means the process is alive, `readiness` means it can take traffic now.
 
-Setting `management.endpoints.web.exposure.include=health` exposes only `/actuator/health`, leaving `info`, `metrics`, `env`, and `heapdump` closed (`404`). With `management.endpoint.health.show-details=never`, internal DB/disk details are hidden, **but Boot 4.2 includes probe groups by default**:
+Exposure warning: `env` shows environment variables and property values, `heapdump` hands out a file of the whole memory that can hold secrets and passwords, `beans` and `threaddump` reveal the inner structure. Never put `include=*` in public. Whatever endpoint you open, keep it behind authentication or an internal network; usually only health stays open, with details off.
 
-- **Spring Boot 4.2:** `{"groups":["liveness","readiness"],"status":"UP"}`
-- **Spring Boot 3.x (default without probe groups):** `{"status":"UP"}`
+### Metrics and Micrometer
 
-`liveness` means the process is alive; `readiness` means it can accept traffic.
+Micrometer is the library that collects metrics; Actuator shows them at `/actuator/metrics`, like the count and time of `http.server.requests`. For your own counter, build it from `MeterRegistry`. (Ahead of teaching: Prometheus/Grafana dashboards; here, just see the counter's shape.) Never put a per-request value like a student id in a tag — every new value creates a new series and memory fills up. That is called cardinality.
 
-### Graceful shutdown and logging levels
+```java DeskMetrics.java
+package dev.learn.library;
 
-During rolling deploys, Kubernetes sends `SIGTERM`. Without graceful shutdown, in-flight HTTP requests are killed mid-response. Enabling it lets Spring Boot stop accepting new requests and finish active ones up to a timeout:
-
-```properties
-server.shutdown=graceful
-spring.lifecycle.timeout-per-shutdown-phase=30s
-```
-
-For logging, production sticks to `INFO` or `WARN` (`DEBUG` logs verbose SQL/headers that can leak secrets). `DeskLog` sets root to `OFF`, `dev.learn.library` to `INFO`, and `%msg%n` so stdout prints `desk` deterministically without timestamps.
-
-### `@Async`, `@Scheduled`, and Application Events
-
-Decouple slow side effects (like sending an email or audit log) from HTTP request threads using `ApplicationEventPublisher`, `@EventListener`, `@Async`, and `@Scheduled`:
-
-```java
-record CardCreatedEvent(String name) {}
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.stereotype.Service;
 
 @Service
-class CardPublisher {
-    private final ApplicationEventPublisher events;
-    CardPublisher(ApplicationEventPublisher events) { this.events = events; }
-
-    void create(String name) {
-        events.publishEvent(new CardCreatedEvent(name));
+public class DeskMetrics {
+    private final Counter created;
+    DeskMetrics(MeterRegistry registry) {
+        this.created = Counter.builder("students.created")
+                .description("Students created")
+                .register(registry);
     }
-}
-
-@Component
-class CardSideEffects {
-    @Async
-    @EventListener
-    void onCardCreated(CardCreatedEvent event) {
-        // Runs on a task executor thread, not the HTTP request thread
-    }
-
-    @Scheduled(fixedDelay = 60_000)
-    void sweepExpiredTokens() {
-        // Runs periodically in the background (@EnableAsync + @EnableScheduling on @SpringBootApplication)
+    void studentCreated() {
+        // One increment per created student; no per-student tag (cardinality).
+        created.increment();
     }
 }
 ```
 
-| | `health` | `info` | `metrics` |
+### Log level
+
+`DeskLog` keeps the root level `OFF` so Boot's startup lines stay out, the package at `INFO`, and the pattern `%msg%n` — no timestamp, so output is identical every run. In production the pattern carries time and the level is `INFO` or `WARN`. `DEBUG` can write every SQL statement and header, which may include a token; run it briefly to catch a bug, then return to `INFO`. Never log a password or token, at any level.
+
+### Cache: @Cacheable
+
+When reading the same row again and again is costly, `@Cacheable` remembers the result: first call hits the database, later calls come from cache. You need `@EnableCaching` and the cache starter. Remember two traps. First, self-invocation: `this.one(id)` bypasses the proxy and the cache never applies — exactly like chapter 23's `this.both()`. Second, eviction: update the fee without clearing the cache and the old fee keeps coming back. So put `@CacheEvict` on the update, or set a TTL so entries expire on their own. A cache can always serve stale data — think before caching money or permissions.
+
+```java StudentCache.java
+package dev.learn.library;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Service;
+
+@Configuration
+@EnableCaching
+class CacheConfig {
+}
+
+@Service
+public class StudentCache {
+    private final StudentRepo repo;
+    StudentCache(StudentRepo repo) { this.repo = repo; }
+
+    @Cacheable(value = "students", key = "#id")
+    public StudentView one(Long id) {
+        return repo.findById(id).map(this::view).orElseThrow();
+    }
+
+    @CacheEvict(value = "students", key = "#id")
+    public StudentView updateFee(Long id, int fee) {
+        StudentRow row = repo.findById(id).orElseThrow();
+        row.setFee(fee);
+        return view(repo.save(row));
+    }
+
+    public StudentView oneViaSelf(Long id) {
+        return this.one(id); // trap: bypasses the cache proxy, always hits the DB
+    }
+
+    private StudentView view(StudentRow row) {
+        return new StudentView(row.getId(), row.getName(), row.getFee());
+    }
+}
+```
+
+### Async, scheduling, and events
+
+An `@Async` method runs on another thread; the request does not wait, like sending a welcome mail. You need `@EnableAsync`, and the self-invocation trap applies here too — `this.sendWelcome()` runs on the same thread. Exceptions in async work do not reach the caller, so log them or catch them through the `CompletableFuture`. Keep the thread pool bounded, or every request spawns a new thread.
+
+`@Scheduled(fixedRate = 60_000)` runs every 60 seconds; a `cron` expression works too. Keep the work small and idempotent — no harm if it runs twice. With several instances, scheduled work runs on every instance; you will need a lock or a single designated instance.
+
+With application events, one part calls `publishEvent` and another listens with `@EventListener` — neither knows the other directly. `@TransactionalEventListener(AFTER_COMMIT)` runs only after the transaction commits, so no mail goes to a student who was rolled back.
+
+```java DeskJobs.java
+package dev.learn.library;
+
+import java.util.concurrent.CompletableFuture;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+record StudentCreated(Long id, String name) {}
+
+@org.springframework.context.annotation.Configuration
+@EnableAsync
+@EnableScheduling
+class JobsConfig {
+}
+
+@Service
+class WelcomeMailer {
+    @Async
+    CompletableFuture<String> sendWelcome(String name) {
+        // slow mail work runs on another thread; the request does not wait
+        return CompletableFuture.completedFuture("sent to " + name);
+    }
+}
+
+@Service
+public class DeskJobs {
+    private final ApplicationEventPublisher events;
+    private final WelcomeMailer mailer;
+    DeskJobs(ApplicationEventPublisher events, WelcomeMailer mailer) {
+        this.events = events; this.mailer = mailer;
+    }
+
+    void createStudent(Long id, String name) {
+        // save the row first, then publish; listeners react after commit
+        events.publishEvent(new StudentCreated(id, name));
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    void onCreated(StudentCreated event) {
+        mailer.sendWelcome(event.name());
+    }
+
+    @Scheduled(fixedRate = 60_000)
+    void heartbeat() {
+        // runs every 60 seconds; keep it short and idempotent
+    }
+}
+```
+
+### Graceful shutdown
+
+If in-flight requests are cut when the process stops during a deploy, users see errors. Set `server.shutdown=graceful`: the server stops taking new requests, lets running ones finish, then stops. `spring.lifecycle.timeout-per-shutdown-phase=30s` is the maximum wait; after that the process is forced down. Readiness goes `DOWN` first so the load balancer stops sending new traffic.
+
+| | health | metrics | env/heapdump |
 | --- | --- | --- | --- |
-| What it is | Whether the process can take traffic | Build version or commit metadata | Numeric counters and timers |
-| Syntax | `/actuator/health` | `/actuator/info` | `/actuator/metrics` |
-| When to use | Load balancers and k8s probes | Internal deploy verification | Dashboards behind auth/internal net |
-| Common pitfall | Exposing `show-details=always` publicly | Treating it as a readiness check | Opening `include=*` (`env`, `heapdump`) |
+| What it is | Can it take traffic | Numbers, count and time | Inner report and memory |
+| Syntax | `/actuator/health` | `/actuator/metrics` | Outside the include list |
+| When to open | For the balancer, details off | Behind auth or internal network | Never in public |
+| Pitfall | Details always | Id in a tag, cardinality | Secret leak |
+
+Which do I pick? Open health, keep metrics closed until secured, and keep the rest outside the include list.
 
 ## Example
 
-Health and two closed paths first (`200`, UP JSON, `404`, `404`). Then one logged request (`desk`, `Meera`, `1`).
+First health and two closed paths, then one request's log line. Guess: `200`, the UP JSON, `404`, `404`, then `desk`, `Meera`, `1`.
 
 ```java HealthLock.java run
 package dev.learn.library;
@@ -114,7 +201,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class HealthLock {
     public static void main(String[] args) throws Exception {
-        // Only health is exposed. info and metrics stay closed.
+        // Only health is exposed. info stays closed.
         System.setProperty("server.port", "0");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("logging.level.root", "OFF");
@@ -186,7 +273,7 @@ class LogDesk {
 @SpringBootApplication
 public class DeskLog {
     public static void main(String[] args) throws Exception {
-        // The log line has no timestamp so stdout stays deterministic.
+        // The log line has no clock. The counter is the same request.
         System.setProperty("server.port", "0");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("spring.main.log-startup-info", "false");
@@ -213,66 +300,75 @@ Meera
 1
 ```
 
-Try it yourself. Why does `HealthLock` return `404` for `/actuator/metrics` even though Actuator is on the classpath?
+Line by line: `HealthLock` prints the health body exactly as Boot 4.2 writes it, then the `404`s for info and metrics. In `DeskLog`, first the log line `desk`, then the body `Meera`, then the counter `1` — all three from one GET.
+
+Try it yourself. Why is metrics `404` when Actuator is on the classpath?
 
 :::answer
-management.endpoints.web.exposure.include is set to health only. Having Actuator on the classpath enables the endpoints internally, but only endpoints in the web exposure list are reachable over HTTP.
+The include list holds only health. Being on the classpath does not open a URL. HealthLock prints 404 for GET /actuator/metrics, and 404 for info too. The balancer only needs health.
 :::
 
 ## Common mistakes
 
-- Setting `management.endpoints.web.exposure.include=*` in production, which exposes `env`, `beans`, and `heapdump`.
-- Leaving `server.shutdown` at `immediate` instead of `graceful`, killing in-flight requests on `SIGTERM`.
-- Leaving root logging at `DEBUG` in production, flooding logs and risking leaking tokens/headers.
-- Forgetting `@EnableAsync` or `@EnableScheduling` when adding `@Async` or `@Scheduled` methods.
-- Calling an `@Async` method on `this` inside the same class—Spring's proxy is bypassed and the method runs synchronously.
+- Setting `include=*`. Secrets leak through `env` and `heapdump`.
+- Locking the whole health-body string in a test. Boot 3 and Boot 4 bodies differ; assert the `status` field.
+- Not evicting the cache on update. The old fee keeps coming back.
+- Calling `this.one(id)` or `this.sendWelcome()`. The proxy is bypassed; neither cache nor async applies.
+- Putting a student id in a metric tag. Cardinality swells the series and memory.
+- Skipping graceful shutdown. In-flight requests get cut on deploy.
 
 ## Summary
 
-- **Health lock.** Expose only `health` publicly (`200`, `UP`); Boot 4.2 includes `liveness`/`readiness` groups while Boot 3 defaults to `{"status":"UP"}`.
-- **Closed endpoints.** Keep `info`, `metrics`, `env`, and `heapdump` closed (`404`) or behind internal auth.
-- **Graceful shutdown.** Set `server.shutdown=graceful` and `timeout-per-shutdown-phase` so rolling deploys finish active requests.
-- **Logging.** Use `INFO`/`WARN` in production; `DeskLog` formats `%msg%n` for deterministic output.
-- **Background work.** Use `ApplicationEventPublisher` + `@EventListener`, `@Async`, and `@Scheduled` for decoupled async and periodic jobs.
+- **Health.** `200`, status `UP`; Boot 4 also shows groups, Boot 3 usually only the status.
+- **Exposure.** Only health open; `env`/`heapdump` never in public.
+- **Metrics/Log.** Micrometer counters, no id in tags; production logs at `INFO`, never a token.
+- **Cache/Async.** `@Cacheable` + `@CacheEvict`, `@Async` + `@Scheduled` + events; the self-invocation trap in both.
+- **Shutdown.** `server.shutdown=graceful` lets running requests finish.
 
-The next chapter packages your JAR into a multi-stage Docker image and wires Postgres with Docker Compose.
+Next is chapter 27, Docker — the image this service will run in. Chapter 28 is the library service and 29 is microservices.
 
 ## Practice
 
-1. A pod receives `SIGTERM` while a `POST /orders` request still needs 4 seconds to finish. With `server.shutdown=graceful` and `spring.lifecycle.timeout-per-shutdown-phase=30s`, what happens?
+1. Student `7`'s fee is cached as `40`. The fee is updated to `65` but `@CacheEvict` is missing. What does the next `one(7)` return, and what is the right fix?
 
 :::answer
-Spring Boot stops accepting new requests, marks readiness as OUT_OF_SERVICE, and waits up to 30 seconds for the 4-second in-flight request to complete cleanly before shutting down the JVM.
+The old fee 40, because the cache entry is still there and the database is never read. Fix: put @CacheEvict(value = "students", key = "#id") on the update method, or set a short TTL. After eviction the next call loads 65 from the database.
 :::
 
-2. You annotate `sendReceipt()` with `@Async` inside `OrderService` and call `this.sendReceipt()` from `placeOrder()` in the same class. Does it run on a background thread?
+2. The `@Scheduled(fixedRate = 60_000)` heartbeat runs on three instances. How many times does it run in a minute, and what is the problem?
 
 :::answer
-No. Self-invocation bypasses the Spring AOP proxy, so sendReceipt() executes synchronously on the HTTP request thread. Move sendReceipt() to a separate bean or trigger it via ApplicationEventPublisher + @Async @EventListener.
+Three times, once per instance, because scheduling happens inside each process. The problem: one job runs three times, like three mails. Fix: keep the work idempotent, add a distributed lock, or give scheduled work to only one instance.
 :::
 
 ## Interview Q&A
 
 :::qa
-How does Boot 4's /actuator/health body differ from Boot 3 when show-details=never?
+What is the difference between health, metrics, and env?
 ---
-In Spring Boot 3 (without probe groups explicitly enabled), /actuator/health returns {"status":"UP"}. In Spring Boot 4.2, liveness and readiness probe groups are included by default even with show-details=never, returning {"groups":["liveness","readiness"],"status":"UP"}.
+Health says whether the service can take traffic, so the balancer reads it. Metrics are numbers like request count, collected by Micrometer. Env shows property values, so it is never opened in public.
 :::
 
 :::qa
-Why is management.endpoints.web.exposure.include=* dangerous in production?
+How do Boot 3 and Boot 4 health bodies differ?
 ---
-It exposes sensitive operational endpoints such as /actuator/env, /actuator/beans, and /actuator/heapdump over HTTP, which can leak configuration properties, internal class names, or memory contents. Expose only health publicly and protect metrics/info behind authentication or an internal network.
+In Boot 4 the groups liveness and readiness show in the body even with details off. In Boot 3 the usual body is only status UP, and groups appear when probes are enabled. So tests assert the status field, not the whole string.
 :::
 
 :::qa
-How do graceful shutdown, @Async, and ApplicationEventPublisher work together in production?
+What are the two @Cacheable traps?
 ---
-server.shutdown=graceful ensures the web server stops accepting new traffic on SIGTERM and finishes in-flight requests before exiting. ApplicationEventPublisher decouples side effects from the main transaction, and @Async @EventListener runs those side effects on a background executor rather than blocking the HTTP thread.
+First, self-invocation: this.one(id) bypasses the proxy and the cache never applies. Second, forgetting eviction: after an update, stale data keeps coming back. So put CacheEvict on updates or set a TTL.
 :::
 
-### Say this in the interview:
+:::qa
+When do you use @Async and @Scheduled?
+---
+Async when the request should not wait, like a welcome mail on another thread. Scheduled when work must run by itself on time, like a heartbeat every minute. Keep both small and avoid self-invocation.
+:::
 
-- "We expose only `/actuator/health` publicly (`show-details=never`), keep `env` and `heapdump` disabled, and note that Boot 4.2 includes `liveness`/`readiness` groups in the health JSON by default."
-- "Setting `server.shutdown=graceful` lets Spring Boot drain in-flight HTTP requests on `SIGTERM` during rolling deployments instead of dropping active connections."
-- "We decouple side effects with `ApplicationEventPublisher` and `@Async` `@EventListener`, and run periodic cleanup with `@Scheduled`."
+:::qa
+What does graceful shutdown do?
+---
+The server stops taking new requests but lets running ones finish, then stops. Readiness goes DOWN first so the balancer sends no new traffic. After the timeout the process is forced down.
+:::

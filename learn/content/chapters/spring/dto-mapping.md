@@ -2,7 +2,7 @@
 title: DTO aur mapping
 slug: dto-mapping
 section: spring
-description: JPA entity ko kabhi seedha expose mat karo—over-posting, LazyInitializationException, field leaks, aur API coupling rokne ke liye manual mapping ya MapStruct ke saath DTOs use karo.
+description: DTO woh chhota object hai jo aap API ke paar bhejte ho, database ki entity nahi.
 tags: [dto, mapping, jackson]
 template: concept
 code: java
@@ -10,64 +10,81 @@ code: java
 
 ## Why it matters
 
-`@RestController` se `@Entity` seedha return ya accept karne par chaar asli production bugs aate hain:
-1. **Over-posting (mass assignment):** Attacker POST/PUT JSON mein extra fields (`role`, `balance`, `id`) bhej kar protected columns badal sakta hai.
-2. **Lazy-loading `LazyInitializationException`:** Jab `open-in-view=false` ho, toh transaction ke bahar Jackson `LAZY` association getter call karke crash ho jaata hai (ya `open-in-view=true` par N+1 queries chalata hai).
-3. **Internal fields leak:** Database `id`, `passwordHash`, ya audit columns wire par bahar aa jaate hain.
-4. **API coupling:** Database column rename karte hi mobile aur web clients toot jaate hain.
+Parcel label aur warehouse shelf socho. Label par sirf wahi dikhta hai jo receiver ko chahiye; shelf record mein cost price, supplier, aur internal notes hote hain. Shelf record kabhi ship nahi hota.
 
-Interviewer aapse yeh chaaron risks, alag request/response DTOs, aur manual mapping vs **MapStruct** ke baare mein poochta hai. Yahan `DtoGet` `200` aur `DtoPost` `201` ke saath `{"name":"Meera","fee":40}` deta hai.
+Agar aap database entity ko seedha controller se return kar doge, toh uski internal `id`—aur aage judne wala har naya column—caller ke API contract mein aa jaayega. Caller ko sirf naam aur fee chahiye, database ka internal number nahi. Bina alag DTO object ke aapka HTTP response format aur database table ka structure ek hi cheez se bandh jaate hain.
+
+Interviewer aapse request DTO, response DTO, haath se ki gayi field mapping, aur naam se MapStruct ke baare mein poochta hai.
+
+Asli job mein screen par sirf naam aur fee dikhte hain, aur table ki `id` us screen ke contract ka hissa nahi hoti. Yahan `DtoGet` `200` ke saath `{"name":"Meera","fee":40}` deta hai, aur `DtoPost` `201` ke saath wahi JSON deta hai—sirf do lines ki manual mapping se. MapStruct neeche library option ki tarah naam aur code ke saath dikhaya gaya hai; chalne wala code manual rehta hai taaki har copied field dikhe.
 
 ## Definition
 
-DTO ko restaurant ke menu card jaisa samjho vs kitchen ki inventory sheet: customer menu (request DTO) se order deta hai aur tayyar plate (response DTO) paata hai, kabhi kitchen ka raw register nahi jisme supplier rate aur shelf IDs likhe hon (JPA entity).
+DTO (Data Transfer Object) ek chhota object hai jo aap API ke paar bhejte ho, aur yeh database entity se alag hota hai. Entity woh Java class hai jo database table ki row se judi rehti hai aur usme `id` hota hai, jabki DTO mein sirf wahi fields rakhe jaate hain jo caller ko chahiye.
 
-Formally, **DTO (Data Transfer Object)** controller boundary par ek dedicated request ya response contract (aksar Java `record`) hai, jo `@Entity` persistence model se alag rehta hai.
-
-Chhota example: `GET /card` `{"name":"Meera","fee":40}` deta hai, jisme `id` nahi hai kyunki `CardView` mein sirf `name` aur `fee` hain.
+Chhota example: GET ki response body `{"name":"Meera","fee":40}` hai, jisme `id` kahin nahi hai kyunki DTO mein `id` field hai hi nahi.
 
 ## How it works
 
-### Boot 4.2.0 pom.xml: manual mapping vs MapStruct
+### Response
 
-`spring-boot-starter-parent` `4.2.0` mein (`spring-boot-starter-webmvc` Boot 3 ke `spring-boot-starter-web` ki jagah leta hai, `jakarta.*` ke saath), chhote DTOs (2–5 fields) ke liye explicit manual mapping (`new CardView(row.getName(), row.getFee())`) sabse saaf hai. 15+ fields ya nested lists wale bade objects ke liye **MapStruct** (`org.mapstruct:mapstruct`) lagayein, jo compile time par type-safe, zero-reflection mapping code banata hai:
+`CardView` ek Java record hai jiske components ek fixed order mein likhe hain: pehle `name`, phir `fee`. Jackson library isi component order mein record ko JSON text mein likhti hai (aur JSON ko wapas record banati hai); kyunki isme koi `id` component nahi hai, JSON mein `id` nahi aati.
 
-```xml
-<dependency>
-  <groupId>org.springframework.boot</groupId>
-  <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-<dependency>
-  <groupId>org.mapstruct</groupId>
-  <artifactId>mapstruct</artifactId>
-  <version>1.6.3</version>
-</dependency>
-```
+`ViewRow` database entity hai jisme `id`, `name`, aur `fee` teenon hain. `ViewService.one()` row ko save karta hai aur `new CardView(row.getName(), row.getFee())` return karta hai, isliye controller entity ke bajay `CardView` return karta hai. `DtoGet` `GET /card` ke liye status `200` aur yahi JSON body print karta hai.
+
+Agar controller seedha `ViewRow` return karta toh body mein `id` (jaise `1`) bhi aa jaati, jo database ki apni cheez hai aur table khali shuru hone par badal sakti hai. `CardView` mein sirf `name` aur `fee` rakhne se API contract stable rehta hai. Rule pakka hai: entity ko kabhi seedha bahar mat bhejo. Teen wajah jo interviewer maanta hai: har naya column (password hash, internal flag) apne aap API mein leak ho jaayega; LAZY relationships (chapter 19) transaction ke bahar JSON serialization mein `LazyInitializationException` ya kabhi na khatam hone wale nested JSON se phat sakti hain; aur andar aate waqt JSON ko seedha entity par baandhne se client woh fields set kar sakta hai jo use kabhi chhune nahi chahiye, jaise `id` ya `role` flag (mass assignment). DTO dono dishaon mein allow-list hai.
+
+### Request
+
+`CardForm` woh record hai jo POST body se banta hai, aur `CardOut` woh record hai jo response mein wapas jaata hai—dono mein `name` aur `fee` hain, `id` nahi. `FormService.take()` `CardForm` se `FormRow` entity banata hai, use save karta hai, aur row ke getters se `CardOut` return karta hai. Chalne wale code mein saari mapping haath se ki gayi hai; neeche wala MapStruct naam wala library alternative hai, is course classpath par nahi hai.
+
+`DtoPost` `Content-Type: application/json` header ke saath `{"name":"Meera","fee":40}` bhejta hai, jisse Spring Boot samajh jaata hai ki request bytes ko JSON maan kar `CardForm` mein badalna hai. Yeh `ResponseEntity.status(201)` se status `201` aur `CardOut` JSON body bhejta hai, aur entity kabhi bahar nahi jaati.
+
+Yahan `server.port=0` ek random port chunta hai, HTTP isliye chalu hai kyunki yeh chapter asli endpoints test karta hai, H2 memory mein `create-drop` ke saath chalta hai, aur banner tatha logs band rakhe gaye hain taaki sirf status aur body saaf dikhein.
+
+Bhale hi `CardForm` aur `CardOut` ke fields abhi ek jaise hon, dono ko alag types rakhna zaroori hai: kal ko request mein ek `note` field aa sakta hai jo response mein nahi dikhana ho, aur agar ek hi record dono kaam karega toh woh alag nahi reh paayega. Dhyan dein ki `DtoGet` view banane se pehle row save karta hai isliye table mein `id` banti hai, par printed output kabhi `row.getId()` ko nahi chhoota kyunki yeh contract sirf `name` aur `fee` ko lock karta hai.
+
+### Manual mapping, aur naam se MapStruct
+
+Chalne wala code haath se map karta hai: `new CardOut(row.getName(), row.getFee())`. Do fields, poori tarah dikhte hue, configure karne ko kuch nahi. Jab project mein darjanon DTOs hon, standard library MapStruct hai: tum mapper interface declare karte ho aur annotation processor compile time par copying code generate kar deta hai (runtime par reflection nahi, aur unmapped fields build fail kar sakte hain). Wahi do dishaein aisi dikhti hain (sirf snippet: MapStruct course pom mein nahi hai, isliye yeh page use chalata nahi):
 
 ```java
+import org.mapstruct.Mapper;
+
 @Mapper(componentModel = "spring")
-public interface CardMapper {
-    CardView toView(ViewRow row);
-    FormRow toEntity(CardForm form);
+interface CardMapper {
+    CardOut toOut(FormRow row);
+
+    FormRow toRow(CardForm form);
 }
 ```
 
-### Request vs response DTOs
+```xml
+<dependency>
+    <groupId>org.mapstruct</groupId>
+    <artifactId>mapstruct</artifactId>
+    <version>1.6.3</version>
+</dependency>
+<!-- plus the mapstruct-processor on the compiler plugin's annotationProcessorPaths -->
+```
 
-Bhale hi `CardForm` (request) aur `CardOut` (response) ke fields aaj ek jaise hon, dono ko alag `record` types rakhein. Kal `CardForm` mein `couponCode` ya `password` aa sakta hai jo `CardOut` mein wapas nahi jaana chahiye, aur `CardOut` mein server-computed `status` aa sakta hai jo caller set nahi kar sakta.
+`componentModel = "spring"` generated mapper ko Spring bean banata hai jise tum kisi service ki tarah inject karte ho. Field naam match karne chahiye (`name` se `name`), varna `@Mapping(source = "...", target = "...")` likhte ho. Interview line: do fields ke liye manual, jab mapping code kai DTOs mein dohraaye to MapStruct, aur dono haal mein entity andar rehti hai.
 
-| | `@Entity` | Manual DTO mapping | MapStruct `@Mapper` |
-| --- | --- | --- | --- |
-| Kya hai | Database row model | Haath se `record` copy | Compile-time generated mapper |
-| Kab use ho | Sirf service & repository | Chhote DTOs (2–5 fields) | Bade ya nested DTOs |
-| Runtime cost | Persistence proxy + lazy traps | Zero overhead | Zero reflection overhead |
-| Common pitfall | Controller se seedha return karna | Koi field copy karna bhoolna | Annotation processor setup miss hona |
+| | entity | DTO |
+| --- | --- | --- |
+| Kya hai | Row, id ke saath | Wire pe naam aur fee |
+| Syntax | `@Entity class ViewRow` | `record CardView(String name, int fee)` |
+| Kab use karo | save aur find | HTTP body |
+| Speed ya memory | Persistence object | Chhota record |
+| Common pitfall | Controller se return kar dena | Field copy karna bhoolna |
 
-`server.port=0` random HTTP port chunta hai, H2 memory mein `create-drop` ke saath chalta hai, aur `open-in-view=false` entities ko strictly service layer ke andar rakhta hai.
+Kaun sa chunoon? Service aur repository ke andar entity rakho, aur controller ke edge par DTO use karo. `DtoGet` aur `DtoPost` dono `{"name":"Meera","fee":40}` print karte hain, aur `id` un lines mein nahi aati.
+
+Agla chapter in sab cheezon ko ek complete CRUD API mein jodega: validation, controller advice, aur ek transactional method (security se pehle).
 
 ## Example
 
-Pehle GET jo `CardView` (`200`) deta hai, phir POST jo `CardForm` le kar manual mapping se `CardOut` (`201`) deta hai. Guess: `200` aur JSON, phir `201` aur wahi JSON.
+Pehle GET jo view banata hai. Phir POST jo form leta hai. Guess: `200` aur JSON, phir `201` aur wahi JSON.
 
 ```java DtoGet.java run
 package dev.learn.library;
@@ -246,72 +263,77 @@ public class DtoPost {
 {"name":"Meera","fee":40}
 ```
 
-Khud try karo. Agar `FormDesk.make` `CardForm` ki jagah seedha `FormRow` accept karta, toh caller JSON body mein kya bhej sakta tha?
+`DtoGet` row save karta hai aur view return karta hai. Status aam return pe `200` hai. Body mein id nahi, kyunki record mein id nahi. `DtoPost` form ko row banata hai aur `CardOut` ko `201` ke saath bhejta hai. Header JSON hai. Dono bodies ek jaise hain: name phir fee.
+
+Line by line, `DtoGet` context start karta hai, port padhta hai, aur GET `/card` bhejta hai. Service Meera aur `40` save karti hai, phir sirf name aur fee copy karti hai. Jackson wahi do fields likhta hai. `DtoPost` wahi JSON POST karta hai, `Content-Type` set karta hai, aur status `201` print karta hai. Entity ki id dono prints mein nahi aati.
+
+Khud try karo. Id body mein kyun nahi aati?
 
 :::answer
-Caller {"id":99,"name":"Meera","fee":40} (ya role, balance jaise internal fields) bhej sakta tha jo seedha JPA entity par bind ho jaate—yahi over-posting (mass assignment) vulnerability hai.
+CardView aur CardOut mein sirf name aur fee hain. Jackson wahi components likhta hai. Entity ki id service ke andar rehti hai. Controller entity return nahi karta, isliye 1 JSON mein nahi hai.
 :::
 
 ## Common mistakes
 
-- Controller se `@Entity` return karna, jisse internal fields (`id`, `passwordHash`) leak hote hain aur `open-in-view=false` par `LazyInitializationException` aata hai.
-- `@RequestBody` mein `@Entity` accept karna, jisse over-posting / mass assignment attacks hote hain.
-- Request input aur response output ke liye ek hi DTO type reuse karna.
-- Database schema ko seedha JSON contract se jod dena taaki column rename hote hi clients toot jaayein.
-- Manual `record` mapping ya compile-time **MapStruct** ki jagah reflection-heavy runtime mappers use karna.
+- Entity ko controller se return karna. Id body mein aa jaati hai.
+- Request DTO aur entity ko ek hi type bana dena. Kal ek extra field contract ko badal deti hai.
+- Do fields ke liye MapStruct jodna, ya pachaas DTOs mein haath se mapping. Yahan manual, dohraaye to MapStruct; mapper ko test dono haal mein karo.
+- POST pe `Content-Type: application/json` bhoolna. Bina header ke record nahi banta.
+- `web-application-type=none` laga dena, phir HTTP band ho jaana.
+- Id ko JSON contract mein lock karna, jab sample ka contract naam aur fee hai.
 
 ## Summary
 
-- **Entities kabhi expose mat karo.** `@Entity` expose karne se over-posting, `LazyInitializationException`, internal field leaks, aur tight API coupling hoti hai.
-- **Alag DTOs.** Controller boundary par alag request (`CardForm`) aur response (`CardView`, `CardOut`) Java `record` types rakhein.
-- **Manual vs MapStruct.** Chhote 2–5 field DTOs ke liye manual mapping aur bade/nested objects ke liye **MapStruct** (`@Mapper(componentModel = "spring")`) use karein.
-- **Status codes.** `DtoGet` `200` aur `DtoPost` `201` deta hai, `{"name":"Meera","fee":40}` ke saath aur bina `id` ke.
-- **Layer boundary.** `open-in-view=false` ke saath `ViewRow` aur `FormRow` ko service aur repository ke andar hi rakhein.
+- **View.** `CardView` mein name aur fee hain. GET body mein id nahi hai.
+- **Status aur form.** `DtoGet` `200` hai; `DtoPost` `201` hai, kyunki code ne status set kiya. POST `CardForm` leta hai aur `CardOut` deta hai, text wahi hai.
+- **Copy aur MapStruct.** Chalne wale code mein `name()` aur `fee()` haath se row pe jaate hain; DTOs badhne par `@Mapper(componentModel = "spring")` wahi copy compile time par generate karta hai. Yahan naam liya gaya hai, chalaya nahi gaya.
+- **Kabhi bahar nahi.** Entity bahar jaaye to columns aur LAZY graphs leak hote hain; entity andar aaye to mass assignment hota hai. DTO allow-list hai.
+- **Entity.** `ViewRow` aur `FormRow` table mein rehte hain. Wire pe nahi jaate.
 
-Agla chapter DTOs, pagination, `Location` header, `PUT` vs `PATCH`, caching, aur file upload ko ek complete CRUD API mein jodta hai.
+Agla chapter student CRUD hai: validation, advice, aur ek transaction, H2 pe.
 
 ## Practice
 
-1. Maan lo `ViewRow` mein `@ManyToOne(fetch = FetchType.LAZY) DeskRow desk;` field hai, `open-in-view=false` hai, aur controller `CardView` ki jagah seedha `ViewRow` return karta hai. Jackson response serialize karte waqt kya hoga?
+1. Client `DtoPost` ko POST `{"name":"Ravi","fee":55}` karta hai. Mapping trace karo: har step par data kis object mein hai, aur exact response kya hai?
 
 :::answer
-Jackson band ho chuke Hibernate session ke bahar getDesk() call karega, jisse LazyInitializationException aayega aur HTTP response 500 se fail hoga. Service ke andar CardView mein map karne se JSON serialization lazy associations ko nahi chhooti.
+Jackson `CardForm("Ravi", 55)` banata hai. `FormService.take` use haath se `FormRow` entity mein copy karke save karta hai; database ek id deta hai jo koi print nahi karta. Saved row wapas `CardOut("Ravi", 55)` mein map hoti hai, aur response 201 ke saath `{"name":"Ravi","fee":55}` hai. Entity controller boundary kabhi paar nahi karti.
 :::
 
-2. `DtoPost` mein agar client `{"name":"Asha","fee":60,"extra":"ignored"}` bheje, toh `DtoPost` kya return karega (Jackson ke default unknown-property behavior ke saath)?
+2. Agle mahine `FormRow` mein login kaam (chapter 25) ke liye `passwordHash` column judta hai. Controller ab bhi `CardOut` return karta hai. Hash leak hoga kya? Controller seedha `FormRow` return karta to kya hota?
 
 :::answer
-201 aur {"name":"Asha","fee":60}. CardForm mein sirf name aur fee hain, isliye extra kabhi FormRow ya CardOut mein copy nahi hota.
+`CardOut` ke saath nahi: record mein sirf `name` aur `fee` hain, isliye Jackson woh field print kar hi nahi sakta jo hai hi nahi. Seedha `FormRow` return karne par `passwordHash` (aur `id`) apne aap JSON mein jud jaata, kyunki Jackson har getter serialize karta hai. Yahi chup chaap leak hai jis ke liye entity kabhi bahar nahi bhejte.
 :::
 
 ## Interview Q&A
 
 :::qa
-REST controller se JPA entity seedha expose kyun nahi karni chahiye?
+Entity aur DTO alag kyun hain?
 ---
-Chaar wajahon se: (1) over-posting—clients @RequestBody mein role ya id jaise protected fields bhej sakte hain; (2) LazyInitializationException—open-in-view=false par Jackson transaction ke bahar LAZY getters trigger karke crash hota hai; (3) passwordHash ya internal IDs leak hote hain; aur (4) API coupling—DB column rename karne se clients toot jaate hain.
+Entity table ki row hai uski id aur internal columns ke saath; DTO woh allow-list hai jo tum API ke paar bhejte ho. Entity return karne se har bhavishya ka column leak hota hai, LAZY serialization fail ho sakta hai, aur client andar aate waqt `id` jaise fields mass-assign kar sakta hai.
 :::
 
 :::qa
-Manual mapping aur MapStruct kab use karte hain?
+Manual mapping ya MapStruct?
 ---
-Manual mapping (constructor ya Java record factory) 2–5 fields wale chhote DTOs ke liye explicit aur best hai, jaise DtoGet aur DtoPost mein. MapStruct (@Mapper(componentModel = "spring")) bade ya nested objects ke liye best hai kyunki yeh compile time par plain Java mapping code generate karta hai, zero reflection overhead ke saath.
+Kuch fields ke liye manual: `new CardOut(row.getName(), row.getFee())` dikhta hai aur test hota hai. Jab mapping kai DTOs mein dohraaye to MapStruct: `@Mapper(componentModel = "spring")` compile time par copy code generate karta hai, runtime reflection ke bina.
 :::
 
 :::qa
-Request DTO aur response DTO ko alag kyun rakhte hain jab fields same hon?
+Request aur response DTOs alag kyun?
 ---
-Requests aur responses alag-alag badalte hain: request DTO mein baad mein validation annotations ya write-only fields (password, couponCode) aa sakti hain, jabki response DTO mein server-generated fields (id, createdAt) ho sakti hain. Alag rakhne se accidental data leak rukta hai.
+Woh alag wajah se badalte hain. Request ek `note` le sakti hai jo response kabhi wapas nahi deta, aur response server field jod sakta hai jo client ko bhejna mana hai. Ek shared type dono dishaon ko ek doosre mein leak kar deta hai.
 :::
 
 :::qa
-MapStruct runtime reflection mappers se kaise alag hai?
+POST status 201 aur GET status 200 kyun hai?
 ---
-MapStruct compile time par annotation processor ki tarah chalta hai aur plain getter/setter ya constructor calls generate karta hai, jisse build time par hi missing fields pakdi jaati hain aur runtime reflection cost zero hoti hai.
+`DtoGet` record normal tareeke se return karta hai, isliye 200. `DtoPost` `ResponseEntity.status(201)` set karta hai kyunki resource bana hai; body dono mein wahi JSON shape hai, kyunki status aur body alag facts hain.
 :::
 
-### Interview me ye bolo:
-
-- "Main controller boundary par JPA entities kabhi expose nahi karta kyunki isse over-posting, `LazyInitializationException`, internal field leaks, aur DB-to-API coupling ka risk rehta hai."
-- "Main request aur response DTOs ko alag Java `record`s rakhta hoon—chhote DTOs ke liye manual mapping aur bade/nested models ke liye **MapStruct** use karta hoon."
-- "`open-in-view=false` ke saath saari DTO mapping service layer ke andar hoti hai, Jackson serialization se pehle."
+:::qa
+Id response mein kab honi chahiye?
+---
+Jab caller ko agle GET ke liye woh chahiye ho aur woh stable ho, jaise aage wale CRUD chapter (23) mein. Tab bhi woh tumhare chune hue DTO field ki tarah jaati hai, kabhi isliye nahi ki entity seedha return ho gayi.
+:::

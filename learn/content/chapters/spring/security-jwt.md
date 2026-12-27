@@ -1,234 +1,184 @@
 ---
-title: Security and JWT
+title: Security aur JWT
 slug: security-jwt
 section: spring
-description: BCrypt, UserDetailsService, exp claims, refresh rotation, @PreAuthorize 403, CORS, aur OAuth2 ke comparison ke saath hand-rolled JWT authentication.
-tags: [security, jwt, bcrypt, authentication, authorization]
+description: JWT woh signed token hai jo client wapas bhejta hai, taaki server jaan sake ki yeh kaun hai.
+tags: [security, jwt, authentication]
 template: concept
 code: java
 ---
 
 ## Why it matters
 
-Abhi tak ek open API mein koi bhi caller kisi bhi row ko overwrite kar sakta hai. Data badalne se pehle server ko jaanna hota hai ki **aap kaun ho** (authentication) aur **aapko kya karne ki permission hai** (authorization).
+Socho library ka gate hai aur ek band kamra hai. Gate par pehchaan card dikhana ek baat hai, band kamre ki chaabi hona doosri baat hai. Chapter 23 ki API abhi khuli hai — koi bhi POST bhej sakta hai. Is chapter mein gate bhi lagega aur kamre ki chaabi bhi.
 
-Interviewers aapse expect karte hain ki aap authentication aur authorization ko alag rakhein, `BCryptPasswordEncoder` se passwords verify karein, JWT par short `exp` lifetime lagayein, refresh tokens rotate karein, `@PreAuthorize` se `403` enforce karein, CORS configure karein, aur jaanein ki hand-rolled JWT ki jagah OAuth2 kab use hota hai.
+Interviewer authentication aur authorization ka farq, `401` banam `403`, token expiry, aur password hashing poochta hai. Yeh chapter wahi sab code mein dikhata hai.
 
-Asli job mein: user repository-backed `UserDetailsService` se login karta hai, 15-minute ka access JWT aur ek refresh token paata hai, aur har request par bearer token bhejta hai. Yahan `JwtMiss` teen `401` rejections (missing token, galat `BCrypt` password, aur expired JWT) dikhata hai, jabki `JwtPass` `200` login, `200` `/desk`, admin-only route par `403`, aur `200` refresh rotation dikhata hai.
+Asli job mein Meera login karke `/desk` padhti hai, `/admin` par use `403` milta hai, aur Asha admin hone par `200` paati hai. Bina token, galat password, kharab token, aur expire token — chaaron `401` hain.
 
 ## Definition
 
-Airport example socho: security gate par passport dikhana batata hai ki **aap kaun ho** (authentication—login par aur har request par JWT signature + `exp` check karne par). Lounge ke darwaze par boarding pass dikhana batata hai ki **aapko andar jaane ki permission hai ya nahi** (authorization—`ROLE_ADMIN` vs `ROLE_USER` check karna).
+JWT (JSON Web Token) ek signed token hai jo client har request ke saath bhejta hai, taaki server bina session rakhe jaan sake ki caller kaun hai. Token ke teen hisse hain: header, payload (claims), aur signature.
 
-JWT (JSON Web Token) ek signed, time-limited token hai jise client `Authorization: Bearer <token>` mein bhejta hai taaki stateless servers bina server-side session store kiye har request ko authenticate kar sakein.
+Chhota example: login par 15 minute ka token milta hai. `/desk` usse subject `Meera` deta hai; wahi token `/admin` par `403` deta hai, kyunki Meera admin nahi hai.
 
 ## How it works
 
-### Dependency setup: Boot 4.2.0 vs Boot 3.x
+### Do sawal: authentication aur authorization
 
-Boot 4.2.0 aur Boot 3.x dono `spring-boot-starter-security` aur `spring-boot-starter-oauth2-resource-server` (`JwtEncoder`/`JwtDecoder` ke liye) use karte hain. Boot 4.2.0 mein `spring-boot-starter-webmvc` lagta hai, jabki Boot 3.x mein `spring-boot-starter-web` (dono `SecurityFilterChain` bean aur `jakarta.servlet.*` use karte hain).
+Authentication matlab "tum kaun ho?" Login par password check hona authentication hai. Token ka signature verify hona bhi authentication hai — server pakka karta hai ki token usi ne banaya tha aur caller wahi hai jo subject mein likha hai. Authorization matlab "tumhe yeh kaam karne ki ijaazat hai?" `/admin` par `ROLE_ADMIN` check authorization hai.
 
-```xml
-<!-- Spring Boot 4.2.0 (Boot 3.x mein webmvc ki jagah spring-boot-starter-web) -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-security</artifactId>
-</dependency>
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
-</dependency>
+Isi se status banta hai. Pehchaan na bane — token nahi, signature galat, token expire, password galat — toh `401`. Pehchaan ban gayi par ijaazat nahi — Meera ka token sahi hai, par woh admin nahi — toh `403`. Signature check ko authorization kehna galat hai; woh authentication hai.
+
+### Password, user, aur role
+
+Password kabhi plain text mein store ya compare nahi hota. Database mein BCrypt hash rehta hai: `passwordEncoder.encode("desk-40")` hash banata hai, login par `passwords.matches(raw, hash)` check karta hai. Plain `equals` compare kabhi mat likho — database leak hua toh saare password khul jaayenge. BCrypt har hash mein salt milata hai, isliye ek hi password ke do hash alag dikhte hain.
+
+`UserDetailsService` repository se user laata hai: username se `AppUser` row, uska hash, aur uska role. Meera ka role `ROLE_USER` hai, Asha ka `ROLE_ADMIN`. Role token ke `roles` claim mein jaata hai. `JwtAuthenticationConverter` us claim ko authorities mein badalta hai, taaki `@PreAuthorize("hasRole('ADMIN')")` kaam kare. `hasRole('ADMIN')` andar `ROLE_ADMIN` dhoondta hai — prefix do baar mat lagao. `@EnableMethodSecurity` ke bina `@PreAuthorize` chupchaap ignore ho jaata hai.
+
+### Token: iat, exp, aur secret
+
+Claims mein `subject` (kaun), `iat` (kab bana), `exp` (kab expire), aur `roles` hain. Access token sirf 15 minute jeeta hai. `JwtMiss` ek expire token banakar bhejta hai — signature sahi hai, phir bhi `401`, kyunki `exp` beet chuka hai. Chhota expiry isliye: token chori ho toh nuksaan 15 minute tak seemit hai. Token print nahi hota, kyunki `iat` har run badalta hai.
+
+Signing secret code mein hardcode nahi hai. Bean use `app.jwt.secret` property se padhta hai. Production mein yeh property environment variable ya secret manager se aayegi, har instance par ek hi, aur kabhi log nahi hogi. Is demo ke `main` mein har run ek random secret banta hai taaki sample bina asli secret ke chale — production mein aisa karoge toh restart par saare token mar jaayenge aur doosri instance token verify nahi kar paayegi.
+
+Chain stateless hai, CSRF band hai kyunki yeh Bearer token wali JSON API hai, browser form nahi. `/login` `permitAll` hai, baaki sab `authenticated`. CORS bean sirf `http://localhost:5173` ko ijazat deta hai — browser ka frontend doosre origin se aata hai, isliye `Authorization` header ke saath preflight pass hona chahiye. `allowedOrigins` mein `*` mat lagao jab credentials ya token ja rahe hon.
+
+```xml pom.xml
+<dependencies>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+    </dependency>
+</dependencies>
 ```
 
-### Authentication vs authorization (aur `BCrypt` + `UserDetailsService`)
+### Refresh token
 
-- **Authentication (`401 Unauthorized`):** Pehchan verify karna. `/login` par `UserDetailsService` repository se user load karta hai aur `BCryptPasswordEncoder.matches(raw, hash)` password check karta hai—kabhi plaintext `.equals()` mat karo. Agli requests par `oauth2ResourceServer` JWT ka cryptographic signature aur `exp` timestamp verify karta hai. Signature verification **authentication** hai, authorization nahi.
-- **Authorization (`403 Forbidden`):** Authentication pass hone ke *baad* permissions check karna. `@EnableMethodSecurity` ke saath `@PreAuthorize("hasRole('ADMIN')")` ek authenticated `ROLE_USER` ko `403` se rokta hai, `401` se nahi.
+Access token 15 minute mein marega, toh user ko baar-baar login na karna pade isliye refresh token hota hai: lamba jeene wala, opaque (random) token, jo sirf naya access token lene ke kaam aata hai. Server uska hash store karta hai, plain token nahi. Har use par rotation hota hai: purana revoke, naya issue. Logout par revoke. Agar revoke kiya hua purana token phir aaye, toh chori maan kar user ke saare refresh token revoke kar do.
 
-### Access tokens (`iat`, `exp`), refresh rotation, secret config, aur CORS
+```java RefreshTokens.java
+package dev.learn.library;
 
-Access tokens ko short-lived rakho (jaise `iat` aur `exp` se 15 minutes) kyunki stateless JWT ko expire hone se pehle revoke nahi kiya ja sakta. Iske saath server-side stored refresh token rakho: `POST /refresh` par purane refresh token ko **revoke** karke naya access + refresh pair issue karo (rotation), aur `POST /logout` par refresh token delete karo.
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Base64;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Optional;
 
-Signing key ko kabhi source code mein hardcode mat karo—use environment/config (`jwt.secret=${JWT_SECRET}`) se load karo. Doosre origin ke browser clients ke liye `CorsConfigurationSource` bean mein explicit `allowedOrigins` aur `.cors(Customizer.withDefaults())` lagao, aur CSRF sirf stateless bearer-token APIs ke liye disable rakho.
+class RefreshRow {
+    String tokenHash;
+    String username;
+    Instant expiresAt;
+    boolean revoked;
+    RefreshRow(String tokenHash, String username, Instant expiresAt) {
+        this.tokenHash = tokenHash; this.username = username; this.expiresAt = expiresAt;
+    }
+}
 
-### Hand-rolled JWT vs OAuth2 Authorization Code flow
+interface RefreshRepo {
+    void save(RefreshRow row);
+    Optional<RefreshRow> findByHash(String tokenHash);
+    List<RefreshRow> findByUsername(String username);
+}
 
-Yeh chapter **hand-rolled first-party JWT login** dikhata hai—OAuth2 nahi. **OAuth2 Authorization Code + PKCE** mein app browser ko Authorization Server (Keycloak, Auth0, Google) ke `/authorize` endpoint par bhejti hai, user wahan login aur consent deta hai, server authorization `code` lautata hai, aur backend `/token` par us code ko access/ID token se exchange karta hai.
+public class RefreshTokens {
+    private final RefreshRepo repo;
+    private final SecureRandom random = new SecureRandom();
+    RefreshTokens(RefreshRepo repo) { this.repo = repo; }
 
-**OAuth2/OIDC** tab use karo jab aapko multiple apps mein SSO, third-party login ("Sign in with Google"), ya centralized identity chahiye. **Hand-rolled JWT** sirf simple single-app username/password APIs ke liye rakho.
+    String issue(String username) {
+        byte[] raw = new byte[32];
+        random.nextBytes(raw);
+        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
+        repo.save(new RefreshRow(hash(token), username,
+                Instant.now().plus(7, ChronoUnit.DAYS)));
+        return token;
+    }
 
-| | Session | Hand-rolled JWT | OAuth2 / OIDC |
-| --- | --- | --- | --- |
-| Identity kaun check karta hai | Server `HttpSession` cookie | Local `/login` + `BCrypt` + JWT | External Authorization Server (`/authorize`, `/token`) |
-| Multiple nodes par stateless | Shared session store chahiye | Haan (signature + `exp` check) | Haan (JWKS public keys) |
-| Revocation | Turant (session delete) | Short `exp` + refresh token store | Short `exp` + IdP revocation |
-| Kab best hai | Server-rendered browser apps | Simple first-party REST APIs | SSO, third-party login, enterprise apps |
+    String rotate(String presented) {
+        RefreshRow row = repo.findByHash(hash(presented))
+                .orElseThrow(() -> new IllegalArgumentException("unknown refresh token"));
+        if (row.revoked) {
+            // An old token came back: treat it as theft, revoke every token of the user.
+            repo.findByUsername(row.username).forEach(r -> { r.revoked = true; repo.save(r); });
+            throw new IllegalArgumentException("refresh token reuse");
+        }
+        if (row.expiresAt.isBefore(Instant.now())) {
+            throw new IllegalArgumentException("refresh token expired");
+        }
+        row.revoked = true;
+        repo.save(row);
+        return issue(row.username);
+    }
+
+    void revoke(String presented) {
+        repo.findByHash(hash(presented)).ifPresent(row -> {
+            row.revoked = true;
+            repo.save(row);
+        });
+    }
+
+    private String hash(String token) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(token.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (Exception ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+}
+```
+
+### Hand-rolled JWT banam OAuth2
+
+Yeh chapter hand-rolled JWT hai: apna login, apna token. Yeh OAuth2 nahi hai, bhale hi starter ke naam mein `oauth2-resource-server` hai — woh starter sirf token verify karne ki machine deta hai.
+
+OAuth2 authorization-code flow mein login kisi identity provider (Google, Keycloak, company ka SSO) ke paas hota hai: (1) app user ko provider par bhejta hai, (2) user wahan login karke consent deta hai, (3) provider ek short-lived code ke saath wapas bhejta hai, (4) app server-side us code ko access token (aur aksar id token) se badalta hai, (5) API us token ko provider ki public key se verify karti hai. App ko user ka password kabhi dikhta hi nahi.
+
+| | Hand-rolled JWT | OAuth2 / OIDC provider |
+| --- | --- | --- |
+| Login kahan | Apni app, apna password store | Provider ke paas |
+| Kab use karo | Chhoti internal API, seekhna | Google/SSO login, kai apps |
+| Password zimmedari | Tumhari (BCrypt, reset, lockout) | Provider ki |
+| Pitfall | Secret leak, expiry bhoolna | Galat redirect URI, code leak |
+
+Kaun sa chunoon? Seekhne aur chhoti API ke liye hand-rolled theek hai. Asli users, SSO, ya "Login with Google" ho toh OAuth2 provider lo — password ki zimmedari mat uthao.
 
 ## Example
 
-Pehle `JwtMiss` teen `401` rejections dikhata hai: missing token, galat `BCrypt` password, aur ek **expired** JWT (`exp` past mein). Doosre mein `JwtPass` `Meera` (`ROLE_USER`) se login karta hai, `/desk` padhta hai (`200`), admin-only `DELETE /desk/1` par `403` paata hai, aur refresh token rotate karta hai (`200`).
+Pehle chaar refusal, phir sahi login aur `403`/`200` ka farq. Guess: `401` chaar baar, phir `401`, `200`, `200`, `Meera`, `403`, `200`, `200`, `admin`.
 
 ```java JwtMiss.java run
 package dev.learn.library;
 
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.time.Instant;
-import java.util.Map;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Bean;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
-import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
-import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
-
-record LoginReq(String name, String password) {}
-
-@RestController
-class MissAuthController {
-    private final UserDetailsService users;
-    private final PasswordEncoder encoder;
-    private final JwtEncoder jwtEncoder;
-
-    MissAuthController(UserDetailsService users, PasswordEncoder encoder, JwtEncoder jwtEncoder) {
-        this.users = users; this.encoder = encoder; this.jwtEncoder = jwtEncoder;
-    }
-
-    @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody LoginReq body) {
-        try {
-            var user = users.loadUserByUsername(body.name());
-            if (!encoder.matches(body.password(), user.getPassword())) return ResponseEntity.status(401).build();
-            Instant now = Instant.now();
-            JwtClaimsSet claims = JwtClaimsSet.builder()
-                .subject(user.getUsername())
-                .issuedAt(now)
-                .expiresAt(now.plusSeconds(900))
-                .build();
-            return ResponseEntity.ok(jwtEncoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue());
-        } catch (UsernameNotFoundException ex) {
-            return ResponseEntity.status(401).build();
-        }
-    }
-
-    @GetMapping("/desk")
-    public String desk() { return "ok"; }
-}
-
-@SpringBootApplication
-public class JwtMiss {
-    @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
-    @Bean UserDetailsService users(PasswordEncoder enc) {
-        var repo = Map.of("Meera", enc.encode("desk-40"));
-        return name -> {
-            String hash = repo.get(name);
-            if (hash == null) throw new UsernameNotFoundException(name);
-            return User.withUsername(name).password(hash).roles("USER").build();
-        };
-    }
-    @Bean SecretKey jwtKey(@Value("${jwt.secret}") String secret) {
-        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-    }
-    @Bean JwtEncoder jwtEncoder(SecretKey key) { return new NimbusJwtEncoder(new ImmutableSecret<>(key)); }
-    @Bean JwtDecoder jwtDecoder(SecretKey key) { return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build(); }
-    @Bean SecurityFilterChain chain(HttpSecurity http) throws Exception {
-        return http.csrf(AbstractHttpConfigurer::disable)
-            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(a -> a.requestMatchers("/login").permitAll().anyRequest().authenticated())
-            .oauth2ResourceServer(o -> o.jwt(j -> {}))
-            .build();
-    }
-
-    public static void main(String[] args) throws Exception {
-        System.setProperty("server.port", "0");
-        System.setProperty("spring.main.banner-mode", "off");
-        System.setProperty("logging.level.root", "OFF");
-        System.setProperty("spring.main.log-startup-info", "false");
-        System.setProperty("jwt.secret", System.getenv().getOrDefault("JWT_SECRET", "library-desk-sample-key-32bytes!"));
-        System.setProperty("spring.datasource.url", "jdbc:h2:mem:jwtmiss;DB_CLOSE_DELAY=-1");
-        System.setProperty("spring.datasource.username", "sa");
-        System.setProperty("spring.datasource.password", "");
-        try (var ctx = SpringApplication.run(JwtMiss.class, args)) {
-            String port = ctx.getEnvironment().getProperty("local.server.port");
-            HttpClient http = HttpClient.newHttpClient();
-            // 1. Missing token -> 401
-            System.out.println(http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/desk")).build(), HttpResponse.BodyHandlers.ofString()).statusCode());
-            // 2. Wrong BCrypt password -> 401
-            HttpRequest badLogin = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/login"))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString("{\"name\":\"Meera\",\"password\":\"nope\"}")).build();
-            System.out.println(http.send(badLogin, HttpResponse.BodyHandlers.ofString()).statusCode());
-            // 3. Expired JWT (exp past mein) -> 401
-            Instant past = Instant.now().minusSeconds(120);
-            JwtEncoder enc = ctx.getBean(JwtEncoder.class);
-            String expired = enc.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(),
-                JwtClaimsSet.builder().subject("Meera").issuedAt(past.minusSeconds(900)).expiresAt(past).build())).getTokenValue();
-            HttpRequest expReq = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/desk"))
-                .header("Authorization", "Bearer " + expired).build();
-            System.out.println(http.send(expReq, HttpResponse.BodyHandlers.ofString()).statusCode());
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-401
-401
-401
-```
-
-```java JwtPass.java run
-package dev.learn.library;
-
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Base64;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.config.Customizer;
@@ -239,157 +189,198 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
-import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
-record PassLogin(String name, String password) {}
-record TokenPair(String accessToken, String refreshToken) {}
+record Login(String name, String password) {}
+
+@Entity
+class AppUser {
+    @Id private String username;
+    private String passwordHash;
+    private String role;
+    public AppUser() {}
+    public AppUser(String username, String passwordHash, String role) {
+        this.username = username; this.passwordHash = passwordHash; this.role = role;
+    }
+    public String getPasswordHash() { return passwordHash; }
+    public String getRole() { return role; }
+}
+
+interface UserRepo extends JpaRepository<AppUser, String> {}
 
 @RestController
-class PassAuthController {
+class DeskAuth {
+    private final JwtEncoder encoder;
     private final UserDetailsService users;
-    private final PasswordEncoder encoder;
-    private final JwtEncoder jwtEncoder;
-    private final Map<String, String> refreshStore = new ConcurrentHashMap<>();
-
-    PassAuthController(UserDetailsService users, PasswordEncoder encoder, JwtEncoder jwtEncoder) {
-        this.users = users; this.encoder = encoder; this.jwtEncoder = jwtEncoder;
+    private final PasswordEncoder passwords;
+    DeskAuth(JwtEncoder encoder, UserDetailsService users, PasswordEncoder passwords) {
+        this.encoder = encoder; this.users = users; this.passwords = passwords;
     }
-
     @PostMapping("/login")
-    public ResponseEntity<TokenPair> login(@RequestBody PassLogin body) {
-        var user = users.loadUserByUsername(body.name());
-        if (!encoder.matches(body.password(), user.getPassword())) return ResponseEntity.status(401).build();
-        List<String> roles = user.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
-        return ResponseEntity.ok(issuePair(user.getUsername(), roles));
-    }
-
-    @PostMapping("/refresh")
-    public ResponseEntity<TokenPair> refresh(@RequestBody Map<String, String> body) {
-        String oldToken = body.get("refreshToken");
-        String username = oldToken == null ? null : refreshStore.remove(oldToken);
-        if (username == null) return ResponseEntity.status(401).build();
-        var user = users.loadUserByUsername(username);
-        List<String> roles = user.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
-        return ResponseEntity.ok(issuePair(username, roles));
-    }
-
-    private TokenPair issuePair(String username, List<String> roles) {
+    public ResponseEntity<String> login(@RequestBody Login body) {
+        UserDetails user;
+        try {
+            user = users.loadUserByUsername(body.name());
+        } catch (UsernameNotFoundException ex) {
+            return ResponseEntity.status(401).build();
+        }
+        if (!passwords.matches(body.password(), user.getPassword())) {
+            return ResponseEntity.status(401).build();
+        }
         Instant now = Instant.now();
+        List<String> roles = user.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority).toList();
         JwtClaimsSet claims = JwtClaimsSet.builder()
-            .subject(username).issuedAt(now).expiresAt(now.plusSeconds(900)).claim("roles", roles).build();
-        String access = jwtEncoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
-        String refresh = UUID.randomUUID().toString();
-        refreshStore.put(refresh, username);
-        return new TokenPair(access, refresh);
+                .subject(user.getUsername())
+                .issuedAt(now)
+                .expiresAt(now.plus(15, ChronoUnit.MINUTES))
+                .claim("roles", roles)
+                .build();
+        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+        String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        return ResponseEntity.ok(token);
     }
-
     @GetMapping("/desk")
-    public String desk(@AuthenticationPrincipal Jwt jwt) { return jwt.getSubject(); }
-
+    public String desk(@AuthenticationPrincipal Jwt jwt) {
+        return jwt.getSubject();
+    }
+    @GetMapping("/admin")
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/desk/{id}")
-    public ResponseEntity<Void> deleteDesk(@PathVariable("id") Long id) { return ResponseEntity.noContent().build(); }
+    public String admin() {
+        return "admin";
+    }
 }
 
 @SpringBootApplication
 @EnableMethodSecurity
-public class JwtPass {
-    @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
-    @Bean UserDetailsService users(PasswordEncoder enc) {
-        var repo = Map.of("Meera", enc.encode("desk-40"));
-        return name -> {
-            String hash = repo.get(name);
-            if (hash == null) throw new UsernameNotFoundException(name);
-            return User.withUsername(name).password(hash).roles("USER").build();
-        };
+public class JwtMiss {
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
-    @Bean SecretKey jwtKey(@Value("${jwt.secret}") String secret) {
-        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+    @Bean
+    UserDetailsService userDetailsService(UserRepo repo) {
+        return username -> repo.findById(username)
+                .map(u -> User.withUsername(username)
+                        .password(u.getPasswordHash())
+                        .authorities(u.getRole())
+                        .build())
+                .orElseThrow(() -> new UsernameNotFoundException(username));
     }
-    @Bean JwtEncoder jwtEncoder(SecretKey key) { return new NimbusJwtEncoder(new ImmutableSecret<>(key)); }
-    @Bean JwtDecoder jwtDecoder(SecretKey key) { return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build(); }
-    @Bean JwtAuthenticationConverter jwtAuthConverter() {
-        var g = new JwtGrantedAuthoritiesConverter();
-        g.setAuthoritiesClaimName("roles");
-        g.setAuthorityPrefix("");
-        var conv = new JwtAuthenticationConverter();
-        conv.setJwtGrantedAuthoritiesConverter(g);
-        return conv;
+    @Bean
+    SecretKey signingKey(@Value("${app.jwt.secret}") String base64Secret) {
+        byte[] key = Base64.getDecoder().decode(base64Secret);
+        return new SecretKeySpec(key, "HmacSHA256");
     }
-    @Bean CorsConfigurationSource corsConfigurationSource() {
-        var cfg = new CorsConfiguration();
-        cfg.setAllowedOrigins(List.of("https://app.example.com"));
-        cfg.setAllowedMethods(List.of("GET", "POST", "DELETE"));
-        cfg.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-        var src = new UrlBasedCorsConfigurationSource();
-        src.registerCorsConfiguration("/**", cfg);
-        return src;
+    @Bean
+    JwtEncoder jwtEncoder(SecretKey signingKey) {
+        return new NimbusJwtEncoder(new ImmutableSecret<>(signingKey));
     }
-    @Bean SecurityFilterChain chain(HttpSecurity http) throws Exception {
-        return http.cors(Customizer.withDefaults()).csrf(AbstractHttpConfigurer::disable)
+    @Bean
+    JwtDecoder jwtDecoder(SecretKey signingKey) {
+        return NimbusJwtDecoder.withSecretKey(signingKey).macAlgorithm(MacAlgorithm.HS256).build();
+    }
+    @Bean
+    JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
+        roles.setAuthoritiesClaimName("roles");
+        roles.setAuthorityPrefix("");
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(roles);
+        return converter;
+    }
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration cors = new CorsConfiguration();
+        cors.setAllowedOrigins(List.of("http://localhost:5173"));
+        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", cors);
+        return source;
+    }
+    @Bean
+    org.springframework.security.web.SecurityFilterChain chain(
+            HttpSecurity http, JwtAuthenticationConverter converter) throws Exception {
+        return http
+            .csrf(AbstractHttpConfigurer::disable)
+            .cors(Customizer.withDefaults())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(a -> a.requestMatchers("/login", "/refresh").permitAll().anyRequest().authenticated())
-            .oauth2ResourceServer(o -> o.jwt(j -> {}))
+            .authorizeHttpRequests(auth -> auth.requestMatchers("/login").permitAll().anyRequest().authenticated())
+            .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
             .build();
     }
-
     public static void main(String[] args) throws Exception {
+        // No token, wrong password, bad token, expired token: all 401.
+        byte[] secret = new byte[32];
+        new SecureRandom().nextBytes(secret);
+        System.setProperty("app.jwt.secret", Base64.getEncoder().encodeToString(secret));
         System.setProperty("server.port", "0");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("logging.level.root", "OFF");
         System.setProperty("spring.main.log-startup-info", "false");
-        System.setProperty("jwt.secret", System.getenv().getOrDefault("JWT_SECRET", "library-desk-sample-key-32bytes!"));
-        System.setProperty("spring.datasource.url", "jdbc:h2:mem:jwtpass;DB_CLOSE_DELAY=-1");
+        System.setProperty("spring.datasource.url", "jdbc:h2:mem:jwtmiss;DB_CLOSE_DELAY=-1");
         System.setProperty("spring.datasource.username", "sa");
         System.setProperty("spring.datasource.password", "");
-        try (var ctx = SpringApplication.run(JwtPass.class, args)) {
+        System.setProperty("spring.jpa.hibernate.ddl-auto", "create-drop");
+        System.setProperty("spring.jpa.open-in-view", "false");
+        try (var ctx = SpringApplication.run(JwtMiss.class, args)) {
+            PasswordEncoder passwords = ctx.getBean(PasswordEncoder.class);
+            ctx.getBean(UserRepo.class).saveAll(List.of(
+                    new AppUser("Meera", passwords.encode("desk-40"), "ROLE_USER"),
+                    new AppUser("Asha", passwords.encode("admin-40"), "ROLE_ADMIN")));
             String port = ctx.getEnvironment().getProperty("local.server.port");
             HttpClient http = HttpClient.newHttpClient();
-            HttpResponse<String> login = http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/login"))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString("{\"name\":\"Meera\",\"password\":\"desk-40\"}")).build(), HttpResponse.BodyHandlers.ofString());
-            System.out.println(login.statusCode());
-            String body = login.body();
-            String access = body.split("\"accessToken\":\"")[1].split("\"")[0];
-            String refresh = body.split("\"refreshToken\":\"")[1].split("\"")[0];
-            HttpResponse<String> ok = http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/desk"))
-                .header("Authorization", "Bearer " + access).build(), HttpResponse.BodyHandlers.ofString());
-            System.out.println(ok.statusCode());
-            System.out.println(ok.body());
-            // ROLE_USER @PreAuthorize("hasRole('ADMIN')") ko call kare -> 403 Forbidden
-            HttpResponse<String> forbidden = http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/desk/1"))
-                .header("Authorization", "Bearer " + access).DELETE().build(), HttpResponse.BodyHandlers.ofString());
-            System.out.println(forbidden.statusCode());
-            // Refresh rotation -> 200
-            HttpResponse<String> rotated = http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/refresh"))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString("{\"refreshToken\":\"" + refresh + "\"}")).build(), HttpResponse.BodyHandlers.ofString());
-            System.out.println(rotated.statusCode());
+            System.out.println(get(http, port, "/desk", null).statusCode());
+            System.out.println(login(http, port, "Meera", "nope").statusCode());
+            System.out.println(get(http, port, "/desk", "not-a-token").statusCode());
+            Instant past = Instant.now().minus(20, ChronoUnit.MINUTES);
+            JwtClaimsSet expired = JwtClaimsSet.builder()
+                    .subject("Meera").issuedAt(past)
+                    .expiresAt(past.plus(15, ChronoUnit.MINUTES))
+                    .claim("roles", List.of("ROLE_USER")).build();
+            String expiredToken = ctx.getBean(JwtEncoder.class)
+                    .encode(JwtEncoderParameters.from(
+                            JwsHeader.with(MacAlgorithm.HS256).build(), expired))
+                    .getTokenValue();
+            System.out.println(get(http, port, "/desk", expiredToken).statusCode());
         }
+    }
+    static HttpResponse<String> get(HttpClient http, String port, String path, String token) throws Exception {
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path));
+        if (token != null) b.header("Authorization", "Bearer " + token);
+        return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+    }
+    static HttpResponse<String> login(HttpClient http, String port, String name, String password) throws Exception {
+        HttpRequest req = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/login"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        "{\"name\":\"" + name + "\",\"password\":\"" + password + "\"}"))
+                .build();
+        return http.send(req, HttpResponse.BodyHandlers.ofString());
     }
 }
 ```
@@ -397,80 +388,320 @@ public class JwtPass {
 **Expected output**
 
 ```output
+401
+401
+401
+401
+```
+
+```java JwtPass.java run
+package dev.learn.library;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Base64;
+import java.util.List;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+
+record Login(String name, String password) {}
+
+@Entity
+class AppUser {
+    @Id private String username;
+    private String passwordHash;
+    private String role;
+    public AppUser() {}
+    public AppUser(String username, String passwordHash, String role) {
+        this.username = username; this.passwordHash = passwordHash; this.role = role;
+    }
+    public String getPasswordHash() { return passwordHash; }
+    public String getRole() { return role; }
+}
+
+interface UserRepo extends JpaRepository<AppUser, String> {}
+
+@RestController
+class DeskAuth {
+    private final JwtEncoder encoder;
+    private final UserDetailsService users;
+    private final PasswordEncoder passwords;
+    DeskAuth(JwtEncoder encoder, UserDetailsService users, PasswordEncoder passwords) {
+        this.encoder = encoder; this.users = users; this.passwords = passwords;
+    }
+    @PostMapping("/login")
+    public ResponseEntity<String> login(@RequestBody Login body) {
+        UserDetails user;
+        try {
+            user = users.loadUserByUsername(body.name());
+        } catch (UsernameNotFoundException ex) {
+            return ResponseEntity.status(401).build();
+        }
+        if (!passwords.matches(body.password(), user.getPassword())) {
+            return ResponseEntity.status(401).build();
+        }
+        Instant now = Instant.now();
+        List<String> roles = user.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority).toList();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .subject(user.getUsername())
+                .issuedAt(now)
+                .expiresAt(now.plus(15, ChronoUnit.MINUTES))
+                .claim("roles", roles)
+                .build();
+        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+        String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        return ResponseEntity.ok(token);
+    }
+    @GetMapping("/desk")
+    public String desk(@AuthenticationPrincipal Jwt jwt) {
+        return jwt.getSubject();
+    }
+    @GetMapping("/admin")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String admin() {
+        return "admin";
+    }
+}
+
+@SpringBootApplication
+@EnableMethodSecurity
+public class JwtPass {
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+    @Bean
+    UserDetailsService userDetailsService(UserRepo repo) {
+        return username -> repo.findById(username)
+                .map(u -> User.withUsername(username)
+                        .password(u.getPasswordHash())
+                        .authorities(u.getRole())
+                        .build())
+                .orElseThrow(() -> new UsernameNotFoundException(username));
+    }
+    @Bean
+    SecretKey signingKey(@Value("${app.jwt.secret}") String base64Secret) {
+        byte[] key = Base64.getDecoder().decode(base64Secret);
+        return new SecretKeySpec(key, "HmacSHA256");
+    }
+    @Bean
+    JwtEncoder jwtEncoder(SecretKey signingKey) {
+        return new NimbusJwtEncoder(new ImmutableSecret<>(signingKey));
+    }
+    @Bean
+    JwtDecoder jwtDecoder(SecretKey signingKey) {
+        return NimbusJwtDecoder.withSecretKey(signingKey).macAlgorithm(MacAlgorithm.HS256).build();
+    }
+    @Bean
+    JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
+        roles.setAuthoritiesClaimName("roles");
+        roles.setAuthorityPrefix("");
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(roles);
+        return converter;
+    }
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration cors = new CorsConfiguration();
+        cors.setAllowedOrigins(List.of("http://localhost:5173"));
+        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", cors);
+        return source;
+    }
+    @Bean
+    org.springframework.security.web.SecurityFilterChain chain(
+            HttpSecurity http, JwtAuthenticationConverter converter) throws Exception {
+        return http
+            .csrf(AbstractHttpConfigurer::disable)
+            .cors(Customizer.withDefaults())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -> auth.requestMatchers("/login").permitAll().anyRequest().authenticated())
+            .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
+            .build();
+    }
+    public static void main(String[] args) throws Exception {
+        // Signed token is not printed. User gets 403 on /admin, admin gets 200.
+        byte[] secret = new byte[32];
+        new SecureRandom().nextBytes(secret);
+        System.setProperty("app.jwt.secret", Base64.getEncoder().encodeToString(secret));
+        System.setProperty("server.port", "0");
+        System.setProperty("spring.main.banner-mode", "off");
+        System.setProperty("logging.level.root", "OFF");
+        System.setProperty("spring.main.log-startup-info", "false");
+        System.setProperty("spring.datasource.url", "jdbc:h2:mem:jwtpass;DB_CLOSE_DELAY=-1");
+        System.setProperty("spring.datasource.username", "sa");
+        System.setProperty("spring.datasource.password", "");
+        System.setProperty("spring.jpa.hibernate.ddl-auto", "create-drop");
+        System.setProperty("spring.jpa.open-in-view", "false");
+        try (var ctx = SpringApplication.run(JwtPass.class, args)) {
+            PasswordEncoder passwords = ctx.getBean(PasswordEncoder.class);
+            ctx.getBean(UserRepo.class).saveAll(List.of(
+                    new AppUser("Meera", passwords.encode("desk-40"), "ROLE_USER"),
+                    new AppUser("Asha", passwords.encode("admin-40"), "ROLE_ADMIN")));
+            String port = ctx.getEnvironment().getProperty("local.server.port");
+            HttpClient http = HttpClient.newHttpClient();
+            System.out.println(get(http, port, "/desk", null).statusCode());
+            HttpResponse<String> meera = login(http, port, "Meera", "desk-40");
+            System.out.println(meera.statusCode());
+            HttpResponse<String> desk = get(http, port, "/desk", meera.body());
+            System.out.println(desk.statusCode());
+            System.out.println(desk.body());
+            System.out.println(get(http, port, "/admin", meera.body()).statusCode());
+            HttpResponse<String> asha = login(http, port, "Asha", "admin-40");
+            System.out.println(asha.statusCode());
+            HttpResponse<String> admin = get(http, port, "/admin", asha.body());
+            System.out.println(admin.statusCode());
+            System.out.println(admin.body());
+        }
+    }
+    static HttpResponse<String> get(HttpClient http, String port, String path, String token) throws Exception {
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path));
+        if (token != null) b.header("Authorization", "Bearer " + token);
+        return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+    }
+    static HttpResponse<String> login(HttpClient http, String port, String name, String password) throws Exception {
+        HttpRequest req = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/login"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        "{\"name\":\"" + name + "\",\"password\":\"" + password + "\"}"))
+                .build();
+        return http.send(req, HttpResponse.BodyHandlers.ofString());
+    }
+}
+```
+
+**Expected output**
+
+```output
+401
 200
 200
 Meera
 403
 200
+200
+admin
 ```
 
-Khud try karo. `JwtPass` mein `DELETE /desk/1` `401` ki jagah `403` kyun deta hai?
+Line by line: `JwtMiss` bina token, galat password, kharab token, aur expire token — chaaron par `401` deta hai. `JwtPass` mein Meera login karke `/desk` par `200` aur `Meera` paati hai, `/admin` par `403`. Asha admin hai, use `/admin` par `200` aur `admin` milta hai. Token aur secret stdout par kabhi nahi aate.
+
+Khud try karo. Meera ka token `/desk` par chala par `/admin` par `403` kyun?
 
 :::answer
-Bearer token ka signature valid hai aur exp expire nahi hua hai, isliye Meera ROLE_USER ke roop mein authenticate ho jaati hai. Uske baad authorization @PreAuthorize("hasRole('ADMIN')") check karta hai aur 403 Forbidden se reject karta hai.
+Token ka signature sahi hai, isliye authentication pass hai aur subject Meera hai. Par roles claim mein sirf ROLE_USER hai, aur /admin par @PreAuthorize hasRole('ADMIN') hai. Pehchaan bani, ijaazat nahi — isliye 401 nahi, 403.
 :::
 
 ## Common mistakes
 
-- JWT signature verification ko "authorization" kehna—signature aur `exp` check **authentication** (`401`) hai; `@PreAuthorize` jaise role checks **authorization** (`403`) hain.
-- Bina `exp` claim ke JWT issue karna—leak hone par woh token hamesha ke liye valid rehta hai.
-- `BCryptPasswordEncoder.matches()` ki jagah plaintext `.equals()` se password compare karna.
-- Signing key ko source code mein hardcode karna, jabki use `${JWT_SECRET}` se config/env se lena chahiye.
-- `/refresh` aur `/logout` par purane refresh token ko revoke/rotate kiye bina reuse hone dena.
-- Hand-rolled JWT login ko OAuth2 Authorization Code flow samajh lena.
+- Signature verification ko authorization kehna. Woh authentication hai; role check authorization hai.
+- Password plain text mein store ya `equals` se compare karna. BCrypt hash aur `matches` use karo.
+- Token bina `exp` ke banana. Chori token hamesha chalega; 15 minute ka expiry rakho.
+- Secret code mein hardcode ya log karna. Config/environment se lo.
+- `@EnableMethodSecurity` bhoolna. `@PreAuthorize` chupchaap ignore ho jaata hai aur `/admin` khul jaata hai.
+- CORS mein `allowedOrigins("*")` token wali API par. Sirf apne frontend ka origin likho.
 
 ## Summary
 
-- **Authentication (`401`).** `UserDetailsService` + `BCryptPasswordEncoder` se credentials verify karo, aur har request par JWT signature + `exp` check karo.
-- **Authorization (`403`).** `@EnableMethodSecurity` aur `@PreAuthorize` se roles (`ROLE_ADMIN`, `ROLE_USER`) enforce karo.
-- **Short-lived + refresh.** Access tokens par `iat` aur `exp` (15 min) rakho; `/refresh` aur `/logout` par refresh tokens rotate aur revoke karo.
-- **Config & CORS.** `${JWT_SECRET}` ko environment config se load karo aur explicit `CorsConfigurationSource` rules lagao.
-- **OAuth2 vs hand-rolled.** SSO ya third-party login ke liye OAuth2 Authorization Code + PKCE use karo; simple first-party APIs ke liye hand-rolled JWT.
+- **Authentication.** Password check aur signature verify — kaun ho. Fail toh `401`.
+- **Authorization.** Role check — ijaazat hai ya nahi. Fail toh `403`.
+- **Token.** `iat` + 15 minute `exp` + `roles` claim; expire token `401` hai.
+- **Password.** BCrypt hash, `UserDetailsService` repository se, plain compare kabhi nahi.
+- **Refresh/OAuth2.** Refresh rotate aur revoke hota hai; asli login ke liye OAuth2 provider behtar hai.
 
-Agla chapter Actuator health aur structured logging kholta hai—aur dikhata hai ki Boot 4 vs Boot 3 health details kaise report karta hai.
+Agla chapter 26 actuator aur logging hai. Chapter 24 ka security test yahi `/admin` use karta hai.
 
 ## Practice
 
-1. Agar `Meera` `/refresh` se rotation hone ke baad wahi *purana* refresh token dobara bheje, toh `JwtPass` kaun sa status code dega aur kyun?
+1. Naya user Kabir `ROLE_USER` hai. Uska sahi token `/desk` aur `/admin` par kya dega, aur kyun?
 
 :::answer
-401 Unauthorized. PassAuthController rotation ke waqt refreshStore se purana refresh token remove kar deta hai, isliye dobara bhejne par null milta hai aur request reject ho jaati hai.
+/desk par 200 aur subject Kabir, kyunki signature sahi hai aur route sirf authenticated maangta hai. /admin par 403, kyunki roles mein ROLE_ADMIN nahi hai. Pehchaan bani hai, isliye 401 nahi.
 :::
 
-2. Aap ek SaaS app bana rahe ho jismein "Sign in with Google" aur teen microservices mein SSO chahiye. Hand-rolled JWT `/login` choose karoge ya OAuth2 Authorization Code + PKCE?
+2. Token 10:00 par bana, `exp` 10:15 hai. 10:16 par wahi token bheja, phir refresh token se naya access token liya, aur purana refresh token dobara bheja. Kya hoga?
 
 :::answer
-OAuth2 Authorization Code + PKCE (ek Identity Provider ya OIDC ke saath). Hand-rolled JWT sirf local username/password handle karta hai aur federated SSO ya third-party consent flow nahi deta.
+10:16 par access token expire hai, isliye sahi signature ke bawjood 401. Refresh se naya access token milega aur refresh token rotate hoga — purana revoke. Wahi purana refresh dobara bhejne par reuse maana jaayega aur user ke saare refresh token revoke ho jaayenge.
 :::
 
 ## Interview Q&A
 
 :::qa
-JWT security mein authentication (401) aur authorization (403) mein kya farak hai?
+Authentication aur authorization mein farq kya hai?
 ---
-Authentication check karta hai ki caller kaun hai—/login par BCrypt password match se ya API calls par JWT signature aur exp claim verify karke. Fail hone par 401 aata hai. Authorization authentication ke baad check karta hai ki caller kya kar sakta hai (jaise @PreAuthorize("hasRole('ADMIN')")). Fail hone par 403 aata hai.
+Authentication poochta hai tum kaun ho — password check aur token signature verify yahi hai. Authorization poochta hai tumhe ijaazat hai ya nahi — role check yahi hai. Pehla fail toh 401, doosra fail toh 403.
 :::
 
 :::qa
-Access JWTs ko short-lived kyun rakhte hain, aur refresh tokens kaise madad karte hain?
+401 kab aata hai, 403 kab?
 ---
-Stateless JWTs ko exp se pehle revoke karna mushkil hai, isliye unhe short-lived (jaise 15 minutes) rakhne se leak ka risk kam hota hai. Server-stored refresh token se client /refresh par naya access token le sakta hai, aur rotation (purana delete karke naya issue karna) token theft pakadne aur /logout revocation mein madad karta hai.
+Jab pehchaan na bane — token nahi, signature galat, token expire, ya password galat — tab 401. Jab pehchaan ban jaaye par role ijazat na de, jaise USER ka /admin, tab 403.
 :::
 
 :::qa
-OAuth2 Authorization Code flow hand-rolled JWT login se kaise alag hai?
+Password BCrypt se kyun, plain kyun nahi?
 ---
-Hand-rolled JWT mein aapka backend khud username aur BCrypt password check karke token sign karta hai. OAuth2 Authorization Code + PKCE mein browser Authorization Server (/authorize) par redirect hota hai, user wahan login karta hai, aur app /token par authorization code ko tokens se exchange karti hai. SSO aur third-party login ke liye OAuth2 use hota hai.
+Database leak ho toh plain password sab khul jaayenge. BCrypt salt ke saath slow hash banata hai, aur login par matches check hota hai. Plain equals compare kabhi nahi likhte.
 :::
 
 :::qa
-Hardcoded values ki jagah BCryptPasswordEncoder aur ${JWT_SECRET} kyun use karte hain?
+Access token 15 minute ka kyun, refresh token kyun?
 ---
-BCrypt har password ke liye salt aur adaptive work factor lagata hai taaki leaked hashes brute-force se bachein. ${JWT_SECRET} environment config se lene par signing key source control se bahar rehti hai aur har environment mein rotate ho sakti hai.
+Chhota access token chori ho toh nuksaan 15 minute tak seemit rehta hai. Refresh token naya access token deta hai bina dobara login ke. Har use par woh rotate hota hai aur logout par revoke.
 :::
 
-### Interview me ye bolo:
-
-- "JWT ka signature aur `exp` claim verify karna **authentication** (`401`) hai, jabki `@PreAuthorize("hasRole('ADMIN')")` jaise role checks **authorization** (`403`) hain."
-- "Hum access JWT ko short-lived (15 minutes) rakhte hain, `UserDetailsService` + `BCryptPasswordEncoder` se password verify karte hain, aur `/refresh` tatha `/logout` par refresh tokens rotate/revoke karte hain."
-- "Hand-rolled JWT login simple first-party APIs ke liye hai; SSO ya third-party login ke liye hum Authorization Server ke saath OAuth2 Authorization Code + PKCE use karte hain."
+:::qa
+Hand-rolled JWT aur OAuth2 mein kya farq hai?
+---
+Hand-rolled mein login aur password store apni app ke paas hai. OAuth2 authorization-code flow mein login provider ke paas hota hai aur app ko code se token milta hai, password kabhi nahi dikhta. SSO ya Google login ho toh provider lo.
+:::

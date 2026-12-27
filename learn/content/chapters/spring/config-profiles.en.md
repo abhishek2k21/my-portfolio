@@ -2,7 +2,7 @@
 title: Config and profiles
 slug: config-profiles
 section: spring
-description: "A profile chooses which fee bean is built, so mess is 40 and lab is 50 with the same class."
+description: "A profile chooses which fee bean is built, and config precedence decides which value wins when a key is set in many places."
 tags: [profile, properties, config]
 template: concept
 code: java
@@ -10,11 +10,13 @@ code: java
 
 ## Why it matters
 
-A fee hardcoded as 40 breaks the day the lab starts charging 50, and recompiling just to change a number is how a small library ships the wrong price. Interviewers ask about profiles, `@ConfigurationProperties`, and Boot's config precedence—expecting you to know that command-line arguments, system properties, and OS environment variables override config files. Where you'll see this in a real job: the exact same desk class charges 40 under the `mess` profile and 50 under the `lab` profile, with one compiled jar.
+Think of sticky notes on a notice board. The board says one price. A note stuck on top says another. You read the top note first. Config precedence works the same way: the top source wins.
+
+A fee hardcoded as 40 breaks the day the lab starts charging 50, and recompiling just to change a number is how a small library ships the wrong price. Interviewers ask about profiles and the exact order in which config sources override each other. Where you'll see this in a real job: the exact same desk class charges 40 under the `mess` profile and 50 under the `lab` profile, with one compiled jar.
 
 ## Definition
 
-Think of a profile like a phone's sound mode: the hardware stays identical, but switching from "silent" to "outdoor" swaps out which ringtone and volume settings are active. In Spring Boot, a profile is a named set of beans or settings that `spring.profiles.active` turns on, so `@Profile("mess")` marks a bean that exists only when `mess` is active. External configuration follows a strict precedence order—`command-line args > system properties > OS environment variables > profile-specific config > application.properties/yml > @PropertySource > defaults`—so later-layer values stay fixed while higher-priority settings override them.
+A profile is a named set of beans or settings that `spring.profiles.active` turns on, so `@Profile("mess")` marks a bean that exists only when `mess` is active. A properties file holds values Boot reads at startup. When the same key is set in many places, the higher-precedence source wins: command-line arguments first, then system properties, then environment variables, then files.
 
 Tiny example: with `mess` active, the price bean answers 40; with `lab` active, it answers 50.
 
@@ -26,17 +28,68 @@ Tiny example: with `mess` active, the price bean answers 40; with `lab` active, 
 
 `MessFee` sets `spring.profiles.active` to `mess` before `run`, so the context builds the mess bean and `getBean(Price.class).rupees()` prints 40; `LabFee` sets it to `lab` and prints 50. The quiet properties match the context chapter so the banner stays off the number, and `web-application-type` stays `none` because this chapter does not listen on a port.
 
-Because a profile is just a configuration setting, you can also put `spring.profiles.active=mess` in `application.properties`. Spring Boot resolves config using a strict precedence chain from highest to lowest priority:
+Profile is just a setting, so you can also put `spring.profiles.active=mess` in `application.properties`. When the same key is set in many places, precedence decides: the higher source wins. Learn this order, highest first:
 
-`command-line args > system properties > OS environment variables > profile-specific config > application.properties/yml > @PropertySource > defaults`
+1. Command-line arguments, like `--fee.rupees=60`
+2. System properties, like `-Dfee.rupees=55` or `System.setProperty`
+3. OS environment variables, like `FEE_RUPEES=50`
+4. Profile-specific config, like `application-mess.properties`
+5. `application.properties` or `application.yml`
+6. `@PropertySource` files
+7. Default values in code
 
-That means an OS environment variable (`SPRING_PROFILES_ACTIVE=lab`) overrides `application-lab.properties` and `application.properties`, a Java system property (`-Dspring.profiles.active=lab` or `System.setProperty`) overrides OS environment variables, and a command-line argument (`--spring.profiles.active=lab`) wins over all of them. That precedence order is the whole point of external config: the jar stays identical while the runtime decides `mess` or `lab`. Keep real secrets like database passwords in environment variables or a secret manager rather than committing them to files (the sample prices here are just teaching numbers).
+So a command-line argument beats a system property, and a system property beats an environment variable. The jar stays identical while the machine decides `mess` or `lab`. Keep real secrets like database passwords in the environment rather than committing them to files (the sample prices here are just teaching numbers).
+
+Relaxed binding means the same key has an environment-friendly name: dots and dashes become underscores, and letters become capital. `fee.rupees` becomes `FEE_RUPEES`, `my.app.port` becomes `MY_APP_PORT`, and `spring.profiles.active` becomes `SPRING_PROFILES_ACTIVE`.
 
 ### Properties and YAML
 
 `application.properties` uses lines of `key=value` with dots, whereas `application.yml` writes the same key-value map using indentation (spaces at the start of a line)—so `fee.rupees=40` in properties becomes `fee:` followed by `rupees: 40` in YAML. Boot binds either format by connecting file values to settings in your program. Here, the course's project file only turns off the banner and logs, while the prices live in `@Bean` methods so the profile switch is obvious in Java rather than hidden in a file. Later services can move 40 into `application-mess.properties` as `fee.rupees=40` and read it with `@Value("${fee.rupees}")`, which follows the same idea of passing values in from outside.
 
 Placing `@Profile` on a `@Configuration` class disables the entire class when the profile does not match, whereas placing it on a single `@Bean` method is narrower and skips only that method. These programs use the method form so both prices sit side by side in one class. Activating both profiles at once would create both beans and cause `getBean(Price.class)` to fail with two matches, so each program activates only one.
+
+
+### Reading config as an object: @ConfigurationProperties
+
+`@Value` reads one key at a time. For a group of keys, bind them to a record with `@ConfigurationProperties`. With `@Validated` and the validation starter (chapter 2), bad values fail at startup instead of charging a wrong price later.
+
+```java
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.validation.annotation.Validated;
+
+@ConfigurationProperties(prefix = "fee")
+@Validated
+record FeeProperties(@Positive int rupees, @NotBlank String desk) { }
+
+@Configuration
+@EnableConfigurationProperties(FeeProperties.class)
+class FeePropsConfig { }
+```
+
+With `fee.rupees=40` and `fee.desk=mess` in properties, Spring builds `FeeProperties(40, "mess")`. If `fee.rupees=-5`, validation fails at startup because of `@Positive`.
+
+A bean can also depend on a property value. `@ConditionalOnProperty` creates the bean only when the property matches:
+
+```java
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+class DiscountConfig {
+    @Bean
+    @ConditionalOnProperty(name = "fee.discount.enabled", havingValue = "true")
+    Discount discount() {
+        return new Discount(10); // exists only if fee.discount.enabled=true
+    }
+}
+
+record Discount(int percent) { }
+```
 
 | | application.properties | application.yml | profile |
 | --- | --- | --- | --- |
@@ -46,48 +99,7 @@ Placing `@Profile` on a `@Configuration` class disables the entire class when th
 | Performance or memory | Read once at startup | Read once at startup | Beans that do not match are not created |
 | Common pitfall | A secret committed in the file | A tab where a space was required | Two beans of one type both active |
 
-Which one should you pick? Keep your settings in properties or YAML—whichever format your team already uses—and use `@Profile` whenever an entire bean should exist only in one environment. Put secrets in environment variables above the file, and keep one `Price` class while switching only the active profile.
-
-### Typed config: `@ConfigurationProperties`, `@ConditionalOnProperty`, and relaxed binding
-
-For real services, instead of scattering `@Value("${...}")` everywhere, bind a whole prefix into a type-safe Java `record` with `@ConfigurationProperties` and validate it at startup using `@Validated`:
-
-```java
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.validation.annotation.Validated;
-
-@Validated
-@ConfigurationProperties(prefix = "my.app")
-public record AppProps(@Min(1024) int port, @NotBlank String name) {}
-```
-
-You can also toggle a bean with `@ConditionalOnProperty` without creating a separate profile:
-
-```java
-@Bean
-@ConditionalOnProperty(name = "my.app.feature-enabled", havingValue = "true")
-Price auditPrice() {
-    return new Price(60);
-}
-```
-
-Spring Boot's **relaxed binding** automatically maps OS environment variable names to property keys: `MY_APP_PORT=9090` in the OS environment binds to `my.app.port` in `AppProps`, overriding `my.app.port=8080` in `application.properties`, and `MY_APP_FEATURE_ENABLED=true` binds to `my.app.feature-enabled`.
-
-For web and validation starters in `pom.xml`, Spring Boot `4.2.0` uses `spring-boot-starter-webmvc` (whereas Boot 3 used `spring-boot-starter-web`):
-
-```xml
-<!-- Spring Boot 4.2.0 (Boot 3 used spring-boot-starter-web) -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-validation</artifactId>
-</dependency>
-```
+Which one should you pick? Keep your settings in properties or YAML—whichever format your team already uses—and use `@Profile` whenever an entire bean should exist only in one environment. Put secrets in environment variables, remember command-line and system properties sit above them, and keep one `Price` class while switching only the active profile.
 
 ## Example
 
@@ -222,32 +234,32 @@ Try it yourself. `LabFee` sets the profile to lab. What is printed?
 - Marking `Price` itself `@Component` and also declaring `@Bean` methods of that type.
 - Activating mess and lab together, then calling `getBean(Price.class)`.
 - Committing a database password in `application.properties`.
-- Assuming `application.properties` overrides an OS environment variable or command-line argument.
-- A YAML tab. YAML wants spaces.
-- Expecting the inactive bean or a disabled `@ConditionalOnProperty` bean to exist. It was not created.
+- Editing the class to change 40 into 50, in place of switching the profile.
+- Thinking an environment variable beats a system property. It does not: command-line, then system properties, then environment.
+- Expecting the inactive bean to exist and return a default. It was not created.
 
 ## Summary
 
-- **Profile.** `spring.profiles.active` activates `@Profile("mess")` (`Price(40)`) or `@Profile("lab")` (`Price(50)`).
-- **Precedence.** `command-line args > system properties > OS environment variables > profile-specific config > application.properties/yml > @PropertySource > defaults`.
-- **Typed binding.** `@ConfigurationProperties(prefix = "my.app")` binds a validated `record` at startup, and `@ConditionalOnProperty` toggles beans on a property value.
-- **Relaxed binding.** OS env var `MY_APP_PORT` automatically maps to `my.app.port` and overrides file settings.
-- **Files and secrets.** Properties and YAML are the same map; keep secrets out of committed files.
+- **Profile.** `spring.profiles.active` is mess or lab. One is on. `@Profile("mess")` builds `Price(40)`; lab builds `Price(50)`.
+- **Precedence.** Command-line arguments, then system properties, then OS environment variables, then profile config, then `application.properties`, then `@PropertySource`, then defaults.
+- **Relaxed binding.** `fee.rupees` is `FEE_RUPEES` as an environment variable, and `my.app.port` is `MY_APP_PORT`.
+- **Typed config.** `@ConfigurationProperties` binds a group of keys to a record; `@Validated` fails startup on bad values.
+- **Conditional bean.** `@ConditionalOnProperty` creates a bean only when the property matches. Secrets stay out of committed files.
 
-Next, a controller method answers an HTTP GET with the text Meera.
+Next, REST controllers (chapter 8): a controller method answers an HTTP GET with the text Meera.
 
 ## Practice
 
-1. `application.properties` sets `my.app.port=8080`, the OS environment has `MY_APP_PORT=9090`, and the app starts with `--my.app.port=7070`. What value does `AppProps.port()` receive?
+1. `fee.rupees` is set in five places: `application.properties` says 40, `application-mess.properties` says 45, environment variable `FEE_RUPEES` says 50, a system property says 55, and the command line says `--fee.rupees=60`. Which value wins?
 
 :::answer
-7070. Command-line arguments have the highest precedence, overriding both the OS environment variable MY_APP_PORT (relaxed-bound to my.app.port) and application.properties.
+60 wins. Command-line arguments have the highest precedence, above system properties, environment variables, profile config, and application.properties.
 :::
 
-2. What happens when `@ConditionalOnProperty(name = "my.app.feature-enabled", havingValue = "true")` is on a `@Bean` method and `my.app.feature-enabled` is absent?
+2. Same setup, but you remove the command-line argument and the system property. Which value wins now, and what is the environment variable name for `my.app.port`?
 
 :::answer
-That bean is not created. Because matchIfMissing defaults to false, Boot skips the method when the property is missing or set to anything other than "true".
+50 wins, from FEE_RUPEES. The environment variable beats profile config (45) and application.properties (40). By relaxed binding, my.app.port becomes MY_APP_PORT.
 :::
 
 ## Interview Q&A
@@ -255,35 +267,29 @@ That bean is not created. Because matchIfMissing defaults to false, Boot skips t
 :::qa
 What is a Spring profile?
 ---
-A named set of beans or settings that exist only when that name is active. MessFee sets spring.profiles.active to mess and prints 40. LabFee sets lab and prints 50. @Profile on the bean method includes or skips it. The Price class stays the same. Profiles are how one jar runs in both places with one codebase.
+Say: "A profile is a named set of beans and settings that exists only when active. The same jar charges 40 under mess and 50 under lab."
 :::
 
 :::qa
-What is Spring Boot's external configuration precedence order?
+What is the config precedence order?
 ---
-From highest to lowest: command-line args > system properties > OS environment variables > profile-specific config > application.properties/yml > @PropertySource > defaults. For example, --spring.profiles.active=lab beats System.setProperty, which beats SPRING_PROFILES_ACTIVE, which beats application-lab.properties and application.properties.
+Say: "Command-line arguments first, then system properties, then OS environment variables, then profile-specific config, then application.properties, then @PropertySource, then defaults."
 :::
 
 :::qa
-How do @ConfigurationProperties and relaxed binding work together?
+How does relaxed binding name an environment variable?
 ---
-@ConfigurationProperties(prefix = "my.app") binds a group of properties into a typed class or Java record, and adding @Validated enforces constraints like @Min or @NotBlank at startup. Relaxed binding maps OS environment variables like MY_APP_PORT to my.app.port automatically, so uppercase env vars bind cleanly to camelCase or dotted properties.
+Say: "Dots become underscores and letters become capital. fee.rupees becomes FEE_RUPEES, and my.app.port becomes MY_APP_PORT."
 :::
 
 :::qa
-When do you use @ConditionalOnProperty instead of @Profile?
+@Value or @ConfigurationProperties?
 ---
-Use @Profile for coarse environment switches like dev, mess, or prod. Use @ConditionalOnProperty(name = "my.app.feature-enabled", havingValue = "true") when you want a feature flag or single property to enable or disable a bean without creating a new profile.
+Say: "@Value reads one key. @ConfigurationProperties binds a group of keys to a typed record, and with @Validated bad values fail at startup."
 :::
 
 :::qa
-Why keep Price free of @Component when bean methods also exist?
+What does @ConditionalOnProperty do?
 ---
-@Component would ask the scan to build a Price, and the @Bean methods would build more. getBean(Price.class) then sees more than one and fails. A no-argument component cannot be built either, because Price has only a constructor that needs an int. Keep Price as a plain class and let PriceConfig construct it.
+Say: "It creates the bean only when the property has the expected value. For example, a discount bean exists only if fee.discount.enabled is true."
 :::
-
-### Say this in the interview:
-
-- "Spring Boot config precedence is `command-line args > system properties > OS environment variables > profile-specific config > application.properties/yml > @PropertySource > defaults`."
-- "With `@ConfigurationProperties` on a `@Validated` Java `record`, Boot binds and validates grouped settings at startup, and relaxed binding maps `MY_APP_PORT` directly to `my.app.port`."
-- "Use `@Profile` for environment-wide bean sets and `@ConditionalOnProperty` to toggle individual beans with a single property."

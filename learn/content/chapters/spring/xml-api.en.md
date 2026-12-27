@@ -10,11 +10,11 @@ template: concept
 
 ## Why it matters
 
+Picture a box with a label on it, and the same label again to close the box. An XML tag is that label: `<fee>40</fee>` means 40 inside the fee box.
+
 Sometimes a card payload arrives as XML tags whose order can change later. Splitting the raw string on `>` only reads the right fee until a new tag is inserted in the middle—after that, the same array index silently reads the wrong field without throwing any exception. Interviewers want to hear both why you need a real XML parser and why `DOCTYPE` declarations must be disabled. Where you'll see this in a real job: `<card><name>Meera</name><fee>40</fee></card>` extracts `Meera` and `40`, while a missing `<fee>` tag prints `missing`.
 
 ## Definition
-
-Think of XML like labeled shipping boxes: each item sits inside a box with a start label (`<fee>`) and an end label (`</fee>`). Instead of counting "third box from the left," you ask for the box labeled `fee`.
 
 XML is a text format built from tags, where each element has a start tag, inner text, and an end tag. An XML parser turns that text into a tree so you can look up fields by tag name rather than by string-split position.
 
@@ -34,17 +34,7 @@ String-splitting on `>` breaks because it never looks up tag names—pieces like
 
 A `DOCTYPE` declaration at the top of an XML document can define external rules that point to a file outside the document; if the parser reads that file, its contents can leak into an element. That is why we call `setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)` on the factory *before* calling `newDocumentBuilder()`—setting it afterward has no effect on an already-created builder.
 
-Because the card XML in this chapter has no doctype, parsing reaches `name` and `fee` normally, whereas any payload starting with `<!DOCTYPE` is rejected immediately. In Spring Boot 3 and Spring Boot 4.2.0, XML request and response bodies are handled automatically when you add `jackson-dataformat-xml` to `pom.xml` (Boot 4.2.0 manages Jackson 3's XML module while Boot 3 manages Jackson 2's, both via the same starter coordinate without a manual version):
-
-```xml
-<!-- Spring Boot 4.2.0 (also works in Boot 3; BOM manages the version) -->
-<dependency>
-    <groupId>com.fasterxml.jackson.dataformat</groupId>
-    <artifactId>jackson-dataformat-xml</artifactId>
-</dependency>
-```
-
-There is no HTTP server or Spring dependency in the runnable snippets below, so we run the JDK's `DocumentBuilder` directly.
+Because the card XML in this chapter has no doctype, parsing reaches `name` and `fee` normally, whereas any payload starting with `<!DOCTYPE` is rejected immediately. In Spring MVC, XML request bodies can be mapped automatically via `Jaxb2RootElementHttpMessageConverter`; there is no HTTP server or Spring import here, so we run the JDK's `DocumentBuilder` directly.
 
 ### A missing tag does not throw
 
@@ -53,6 +43,36 @@ When the `<fee>` element is completely absent, `getElementsByTagName("fee")` ret
 An empty `<fee></fee>` is a different case: the element exists with length `1` and an empty string as its text, so never confuse a missing tag with an empty tag. Also avoid calling `getTextContent()` on the parent `<card>` element, which concatenates all inner text into `"Meera40"`—query the specific `<fee>` element instead.
 
 JSON uses braces (`{"name":"Meera","fee":40}`) whereas XML uses start and end tags for the same two fields. Both parsers build a tree, though XML tags take more bytes; pick the parser that matches the payload format your endpoint receives.
+
+### XML in a Spring API: dependency and produces/consumes
+
+The honest picture: for a new API, JSON (ch12) is the default. XML still shows up when an old system (a bank, a government service, a SOAP service) speaks only XML, or when a config/feed file is XML. In a new project, choose XML only when the other side demands it.
+
+To turn a record into an XML body in Spring MVC you need Jackson's XML module. This course is Boot 4.2.0 (interview baseline Boot 3.x); the parent manages the version:
+
+```xml
+<dependency>
+    <groupId>tools.jackson.dataformat</groupId>
+    <artifactId>jackson-dataformat-xml</artifactId>
+</dependency>
+```
+
+On Boot 3.x the groupId was `com.fasterxml.jackson.dataformat`, with the same artifact `jackson-dataformat-xml`. Then declare on the mapping that the method takes and gives XML:
+
+```java
+@GetMapping(value = "/card", produces = MediaType.APPLICATION_XML_VALUE)
+Card card() {
+    return new Card("Meera", 40);
+}
+
+@PostMapping(value = "/card", consumes = MediaType.APPLICATION_XML_VALUE,
+             produces = MediaType.APPLICATION_XML_VALUE)
+Card save(@RequestBody Card card) {
+    return card;
+}
+```
+
+`produces` is the response format and `consumes` is the request format. A caller sending `Accept: application/xml` gets XML; without the XML dependency the same method gives JSON. This chapter's runnable samples use the JDK parser because they teach reading tags with no server; in a real API the converter above does the work.
 
 | | XML | JSON |
 | --- | --- | --- |
@@ -154,7 +174,7 @@ Not `missing`. `<fee></fee>` is an element, so the length is 1 and `getTextConte
 - Calling `setFeature` after `newDocumentBuilder`. That builder never sees the feature.
 - Calling `item(0).getTextContent` with no length check. A missing tag crashes on null.
 - Calling `getTextContent` on the card element to read the fee. Every inner text joins into one string.
-- Treating a missing `<fee>` and an empty `<fee></fee>` as one result. The first is missing, and the second is empty text.
+- Choosing XML in a new API for no reason. JSON is the default; XML is for when the other system (bank/SOAP/legacy service) demands it.
 
 ## Summary
 
@@ -162,51 +182,45 @@ Not `missing`. `<fee></fee>` is an element, so the length is 1 and `getTextConte
 - **Read by name.** `getElementsByTagName` finds a field by name, not by the index of a piece.
 - **Doctype off.** The disallow-doctype feature is set on the factory before the builder exists.
 - **Missing fee.** Length 0 prints `missing`, and the method is not called on null.
-- **JSON is another shape.** The course already uses a brace body. When tags arrive, run the parser.
+- **JSON/XML in an API.** The course already uses a brace body, and when tags arrive, run the parser; the `jackson-dataformat-xml` dependency plus `produces`/`consumes` turns a record into XML, JSON is the default for a new API, and XML is for old systems.
 
 The next chapter is Validation.
 
 ## Practice
 
-1. What is printed for the fee of `<card><name>Rohan</name></card>`, and why is there no exception?
+1. New input: the `ParseCard` parser reads the `fee` tag from XML `<card><name>Rahul</name><fee>60</fee></card>`. What prints?
 
 :::answer
-The print is `missing`. The fee element list is empty, so the length is 0, and the program writes `missing` and returns. `item(0)` is not called, so `getTextContent` is not thrown on null. The name `Rohan` stays in the tree and is not printed for this question.
+60. The parser finds the element by the tag name `fee` and returns its text `60`, whatever the order.
 :::
 
-2. A split treated the third piece as the fee on `<card><name>Asha</name><fee>75</fee></card>`, then `<id>9</id>` was inserted in the middle. What does the parser read for fee?
+2. New input: an old bank service accepts only XML. What does a Spring method need to take and give XML?
 
 :::answer
-The split index now reads `9` (the id), because the order of pieces changed. `DocumentBuilder` still looks up the tag name `fee` and returns `75`. The field name is the stable question, and the index is not. A new tag does not change what the parser is asked.
+The `jackson-dataformat-xml` dependency and `application/xml` in `consumes`/`produces` on the mapping. A new API would default to JSON; XML here is the bank's constraint.
 :::
-
 ## Interview Q&A
 
 :::qa
-Why should an XML body not be read with a split?
+Why not read an XML body by splitting the string?
 ---
-A split does not ask for the tag name. It cuts the string into pieces, and the fee shows up only while the index stays put. An id tag in the middle makes that same index read another value. An attribute and an amp entity move the pieces as well. DocumentBuilder finds the element by name, so the fee stays the fee when the order changes.
+Splitting never asks for the tag name, so a new tag makes the same index read a different value. A parser finds the element by name, so `fee` stays correct when the order changes.
 :::
 
 :::qa
 Why is disallow-doctype-decl true?
 ---
-A DOCTYPE can give the parser extra rules, and those rules can name a file outside the document. The parser can read that file and place the text inside an element. With the feature set, a document that has a doctype is rejected before name is read. setFeature is called on the factory, before newDocumentBuilder. The card in this chapter has no doctype, so Meera and 40 are printed.
+A DOCTYPE can point at an outside file and the parser may read it and leak the text (XXE). Turning the feature on rejects a document with a doctype before parsing.
 :::
 
 :::qa
-Why does the program not throw when the fee element is absent?
+How do you serve XML from a Spring API?
 ---
-getElementsByTagName returns an empty list and getLength is 0. item(0) on that list is null, and getTextContent on null crashes. MissingFee checks the length, prints missing, and returns. An empty fee tag is different: the element is there and the text is empty. For a missing tag, missing is the right answer.
+Add the `jackson-dataformat-xml` dependency and write `application/xml` in `produces`/`consumes` on the mapping. The record then converts to an XML body, just like JSON.
 :::
 
 :::qa
-Which reader matches the body, XML or JSON?
+When is XML used, and when JSON?
 ---
-When the body has tags, use DocumentBuilder or Jackson XML (`jackson-dataformat-xml` in Spring Boot 3 and 4.2.0), because that reads the tree of start and end tags. When the body has braces, use JSON, because the course already returns name and fee in that shape. Both parsers build a tree. The choice is the shape of the text that arrived, not a speed label.
+JSON is the default for a new API because it is smaller and simpler. XML appears with old systems, bank/SOAP services, or XML config/feeds, where the other side decides the format.
 :::
-
-### Say this in the interview:
-- "Never parse XML with `String.split` because inserting a new tag shifts array indexes; an XML parser looks up fields by tag name."
-- "Always set `disallow-doctype-decl` to `true` on `DocumentBuilderFactory` before calling `newDocumentBuilder()` to block XXE/DOCTYPE attacks."
-- "In Spring Boot 3 and 4.2.0, adding `jackson-dataformat-xml` lets Spring MVC bind XML request and response bodies automatically."

@@ -10,11 +10,13 @@ code: java
 
 ## Why it matters
 
+Front desk pe library register socho. Har book aate hi register mein likhi jaati hai. Aap book maango to desk nayi book nahi banata. Woh entry dhoondhkar wahi book deta hai. Context beans ke liye wahi register hai.
+
 `TinyBox` mein fee tabhi store hoti thi jab `main` `put` call karti, par ek asli app har object ke liye `put` yaad nahi rakh sakti. Context un objects ko khud banata hai jin par marker laga hota hai, aur phir maangne par unhe type ke hisaab se de deta hai. Interview mein `ApplicationContext`, `getBean`, aur Boot start karne wale `main` ke baare mein poocha jaata hai. Asli job mein library process start hoti hai, context 40 ki ek fee sambhal kar rakhta hai, aur desk wahi fee padhti hai.
 
 ## Definition
 
-Ek school ke central supply room ko socho jahan staff subah hi projectors banakar label ke saath store kar leta hai, aur jab koi classroom maange to sahi projector de deta hai. `ApplicationContext` container ka box hai, aur bean woh object hai jise framework manage karta hai—use banata hai, store karta hai, aur maangne par wapas deta hai. `@SpringBootApplication` us starting class par lagta hai jiska package aur uske subpackages scan hote hain, matlab framework wahan ki classes padhkar unhe banata hai jin par marker laga ho. `SpringApplication.run` context banata hai, aur `getBean` stored object return karta hai.
+`ApplicationContext` container ka box hai, aur bean woh object hai jise framework manage karta hai—use banata hai, store karta hai, aur maangne par wapas deta hai. `@SpringBootApplication` us starting class par lagta hai jiska package aur subpackages scan hote hain, matlab framework wahan ki classes padhkar unhe banata hai jin par marker laga ho. `SpringApplication.run` context banata hai, aur `getBean` stored object return karta hai.
 
 Chhota example: context ek `FeeBean` banata hai aur `price()` 40 print karta hai—`main` `new FeeBean()` call nahi karti, balki context khud banata hai.
 
@@ -22,48 +24,19 @@ Chhota example: context ek `FeeBean` banata hai aur `price()` 40 print karta hai
 
 ### Start
 
-`GateBoot` ek `public` class hai jisme `main` hai, aur yeh `dev.learn.library` package mein rehti hai (Maven chapter ke folder rule ke hisaab se). Class par laga `@SpringBootApplication` teen annotations ka shortcut hai: `@SpringBootConfiguration` (configuration source mark karta hai), `@EnableAutoConfiguration` (starters ki `AutoConfiguration.imports` padhkar default beans banata hai), aur `@ComponentScan` (`dev.learn.library` **aur uske saare subpackages**, jaise `dev.learn.library.fee`, ko `@Component` ke liye scan karta hai). Scan ko `FeeBean` mil jaata hai kyunki woh `dev.learn.library` mein hai aur us par `@Component` laga hai—context khud constructor call karta hai aur aapko `new` nahi likhna padta.
-
-Auto-configuration conditional annotations use karti hai taaki Boot sirf zaroorat par defaults banaye—jaise `@ConditionalOnClass` check karta hai ki library classpath par hai ya nahi, aur `@ConditionalOnMissingBean` peeche hat jaata hai agar aapne apna bean define kar diya ho. Agar kabhi check karna ho ki koi bean kyun bana ya nahi bana, to `--debug` ke saath app chalakar Conditions Evaluation Report dekh sakte ho:
-
-```java
-// concept-model
-@AutoConfiguration
-@ConditionalOnClass(FeeCalculator.class)
-class FeeAutoConfiguration {
-    @Bean
-    @ConditionalOnMissingBean
-    FeeCalculator defaultFee() {
-        return new FeeCalculator(40);
-    }
-}
-```
+`GateBoot` ek `public` class hai jisme `main` hai, aur yeh `dev.learn.library` package mein rehti hai (Maven chapter ke folder rule ke hisaab se). Class par laga `@SpringBootApplication` matlab config, auto-configuration, aur component scan (chapter 1), aur scan is package aur uske har subpackage ko dekhti hai, jaise `dev.learn.library.fees`. Scan ko `FeeBean` mil jaata hai kyunki woh isi file aur isi package mein hai aur us par `@Component` laga hai—`@Component` ka matlab hai ki is class ka ek object banao, isliye context khud constructor call karta hai aur aapko `new` nahi likhna padta.
 
 Chaar `System.setProperty` lines isliye hain taaki sample ka output sirf price tak seemit rahe. Warna banner, startup line, aur logs `40` ke saath aa jaate, aur Boot versions ke beech woh output badal sakta hai. Asli service ko log karna chahiye, par exact output check karne wala lesson shor band rakhta hai. `spring.main.web-application-type` ko `none` isliye rakha gaya hai kyunki yeh program port par listen nahi karta—pom se web starter classpath par hai, isliye is property ke bina Boot aisa server start kar deta jise aap abhi use nahi kar rahe.
 
 `SpringApplication.run` context return karta hai, jise try-with-resources se band kiya jaata hai (wahi pattern jo Java Core mein files ke liye use kiya tha) taaki process saaf tarah se ruke. Block ke andar `getBean(FeeBean.class)` type se bean maangta hai; us type ka ek hi component hai isliye call use return karti hai, aur `price()` 40 print karta hai kyunki method body 40 return karti hai (yeh number `main` ne pass nahi kiya).
 
-### Ek bean, ek type, aur lifecycle callbacks
+### Ek bean, ek type
 
-`DeskBoot` mein wahi startup ek alag component ke saath hai: `DeskBean.name()` `mess` return karta hai aur wahi print hota hai. Context scan use usi tarah dhoondh leta hai, aur aapko `new` nahi likhna padta. Agar ek hi type ke do components hon to kya hoga? Dono alag bean names se context mein reh sakte hain, aur Spring `NoUniqueBeanDefinitionException` **injection point par** (startup ke dauran, agar koi bean bina `@Primary` ya `@Qualifier` ke us type ko inject kare) ya **lookup time par** (jab `ctx.getBean(FeeBean.class)` type se call ho) throw karta hai.
-
-Spring bean ke lifecycle callbacks bhi chalata hai. Bean construct hone aur dependencies inject hone ke baad Spring `@PostConstruct` (`jakarta.annotation.PostConstruct`), phir `InitializingBean.afterPropertiesSet()`, aur context band hone par `@PreDestroy` (`jakarta.annotation.PreDestroy`) aur `DisposableBean.destroy()` chalata hai. (Har bean ki initialization ke aas-paas cross-cutting hooks ke liye Spring `BeanPostProcessor` use karta hai.)
-
-```java
-// concept-model
-@Component
-class CacheWarmup {
-    @PostConstruct
-    void init() { System.out.println("warmed"); }
-
-    @PreDestroy
-    void cleanup() { System.out.println("closed"); }
-}
-```
+`DeskBoot` mein wahi startup ek alag component ke saath hai: `DeskBean.name()` `mess` return karta hai aur wahi print hota hai. Context scan use usi tarah dhoondh leta hai, aur aapko `new` nahi likhna padta. Agar ek hi type ke do components hote, to `getBean` chun nahi paata. Fail kab hota hai? Kisi doosre bean ko constructor mein woh type chahiye to injection point startup pe bharta hai, isliye startup fail hota hai. Sirf `main` type se `getBean` call kare to startup chal jaata hai aur woh lookup call fail hoti hai. Chapter 3 mein chunne ke liye `@Primary` aur `@Qualifier` aaye the.
 
 `getBean` `TinyBox` ke `get` ka typed roop hai: class pass karne ki wajah se cast ki zaroorat nahi padti, jabki storage ka idea wahi hai—context instance ko sambhal kar rakhta hai, isliye usi run mein doosri `getBean` call bhi wahi instance deti hai. Scope chapter woh case dikhayega jahan har request par naya object banta hai. Print mein object ki identity mat daalo, balki price ya naam print karo kyunki woh values har run mein stable rehti hain.
 
-Context woh objects bhi banata hai jo aapne nahi likhe, jaise Boot ke apne internal hisse jo parent pom aur web starter laate hain. Aapka kaam `dev.learn.library` ya uske subpackages mein fee aur desk likhna hai; sibling package jaise `dev.learn.other` ki class default scan ko dikhai nahi deti jab tak aap `@ComponentScan` widen na karo.
+Context woh objects bhi banata hai jo aapne nahi likhe, jaise Boot ke apne internal hisse jo parent pom aur web starter laate hain. Aapka kaam scanned package ya uske subpackage mein fee aur desk likhna hai; parent ya sibling package ki class, jaise `dev.learn.other`, is scan ko dikhai nahi deti jab tak aap scan widen na karo.
 
 | | TinyBox | ApplicationContext | main mein `new` |
 | --- | --- | --- | --- |
@@ -162,34 +135,34 @@ Source mein koi new FeeBean() nahi karta. Context karta hai, @Component ki wajah
 ## Common mistakes
 
 - `new FeeBean()` call karna aur use `@Component` bhi maanna, phir yeh sochna ki aap kaun sa object pakde ho.
-- Ek type ki do `@Component` classes, isliye `getBean` chun nahi pata.
-- Application ke package ke bahar component, jahan yeh scan nahi dekhti.
+- Ek type ki do `@Component` classes bina `@Primary` ya `@Qualifier` ke, isliye injection ya `getBean` chun nahi pata.
+- Application ke package tree ke bahar component. Subpackages scan hote hain; sibling package nahi hota.
 - Chhote program mein context band karna bhoolna, isliye process baithi rehti hai.
 - Sample mein banner chhod dena jiska expected output ek number hai.
 - `getBean` ko har class ka style maan lena. Is lesson mein woh `main` ka hai. Aage constructors lete hain.
 
 ## Summary
 
-- **Context.** `SpringApplication.run` box banata hai aur use return karta hai.
-- **Nishaan.** `@SpringBootApplication` `dev.learn.library` scan karti hai. `@Component` banne ko kehta hai.
-- **Lookup.** `getBean(FeeBean.class)` fee return karta hai. Print 40 hai.
-- **Naam.** `DeskBean.name()` `mess` print karta hai. `main` ne `new` nahi kiya.
+- **Context.** `SpringApplication.run` box banata hai aur use return karta hai. Bean woh object hai jise framework sambhalta hai.
+- **Scan.** `@SpringBootApplication` `dev.learn.library` aur uske subpackages scan karti hai. Sibling package scan nahi hota.
+- **Lookup.** `getBean(FeeBean.class)` fee return karta hai. Print 40 hai. `DeskBean.name()` `mess` print karta hai.
+- **Ambiguity ki timing.** Ek type ke do beans startup pe fail karte hain agar injection point ko woh chahiye, ya `getBean` call pe agar sirf `main` dhoondhti hai.
 - **Khamoshi.** Chaar properties sample output se logs bahar rakhti hain.
 
-Aage `@Service` aur `@Repository` usi tarah ke bean ke naam hain, taaki padhne wala layer dekh sake.
+Aage `@Service`, `@Repository`, aur `@Controller` usi tarah ke bean ke naam hain, taaki padhne wala layer dekh sake (chapter 5).
 
 ## Practice
 
-1. Maan lo aap `FeeBean` ko `dev.learn.library.billing` (jo `dev.learn.library` ka subpackage hai) mein move karte ho aur ek `@PostConstruct` method jodte ho jo `"ready"` print karti hai. Kya `@SpringBootApplication` use phir bhi dhoondhega, aur `"ready"` kab print hoga?
+1. Application class `dev.learn.library` mein hai. Ek `@Component` class `ClockBean` `dev.learn.library.time` mein hai, aur doosri `@Component` `dev.learn.other` mein hai. Scan kaun si banayegi?
 
 :::answer
-Haan—@SpringBootApplication par laga @ComponentScan dev.learn.library aur uske saare subpackages (jaise dev.learn.library.billing) ko scan karta hai. "ready" SpringApplication.run() ke dauran print hoga, FeeBean banne aur dependencies inject hone ke turant baad, getBean se pehle. (Iske ulat, dev.learn.other jaisa sibling package miss ho jaayega.)
+ClockBean banegi, kyunki dev.learn.library.time scanned package ka subpackage hai. dev.learn.other wali class sibling package mein hai, isliye scan use nahi dekhti.
 :::
 
-2. Maan lo do `@Component` classes ek hi `FeeRule` interface implement karti hain, aur startup par koi bhi `FeeRule` ko inject nahi karta. `NoUniqueBeanDefinitionException` kab aayega?
+2. Do `Fee` beans hain. Koi doosra bean `Fee` inject nahi karta. Sirf `main` `getBean(Fee.class)` call karti hai. Startup fail hoga, ya lookup fail hogi?
 
 :::answer
-Yeh lookup time par aayega jab ctx.getBean(FeeRule.class) call hoga—uske pehle nahi. Agar koi doosra bean constructor mein bina @Primary ya @Qualifier ke FeeRule inject kare, to startup (injection point) par hi fail ho jaayega.
+Lookup fail hogi. Startup chal jaayega kyunki startup pe kisi injection point ko Fee nahi chahiye. main ki getBean call do beans mein chun nahi sakti, isliye woh call throw karti hai. Chunne ke liye @Primary ya @Qualifier lagao (chapter 3).
 :::
 
 ## Interview Q&A
@@ -197,35 +170,29 @@ Yeh lookup time par aayega jab ctx.getBean(FeeRule.class) call hoga—uske pehle
 :::qa
 ApplicationContext kya hai?
 ---
-Woh ek chalti hui process ka objects ka box hai. Bean ek object hai jise framework sambhalta hai. SpringApplication.run use us class se banata hai jo aap pass karte ho, yahan GateBoot ya DeskBoot. getBean type se ek bean return karta hai. TinyBox ko fee put karni padti thi. Context FeeBean isliye banata hai kyunki @Component hai aur package scan @SpringBootApplication se chali. Try-with-resources mein context band karna chhote program ko saaf khatam karta hai.
+Bolo: "Woh container hai jo beans banata, store karta, aur deta hai. SpringApplication.run use banata hai, aur getBean type se bean return karta hai."
 :::
 
 :::qa
-Yahan @SpringBootApplication kya karti hai?
+@SpringBootApplication kya karti hai?
 ---
-Yeh @SpringBootConfiguration, @EnableAutoConfiguration, aur @ComponentScan ko jodti hai. Yeh starting class mark karti hai, starter auto-configurations (@ConditionalOnClass aur @ConditionalOnMissingBean ke saath) chalu karti hai, aur dev.learn.library ke saath uske saare subpackages scan karti hai. Sibling package jaise dev.learn.other ki class miss ho jaati hai jab tak scan widen na ho.
+Bolo: "Woh @SpringBootConfiguration, @EnableAutoConfiguration, aur @ComponentScan ko jodti hai. Scan main package aur uske subpackages ko dekhti hai."
 :::
 
 :::qa
-Logging properties kyun set hain?
+Ek type ke do beans kab fail karte hain?
 ---
-Boot standard output pe banner aur startup logs print karta hai. Jo lesson akeli line 40 expect kare woh fail hota agar woh lines hoti, aur lines releases ke beech badal sakti hain. banner-mode off, root logging OFF, web-application-type none, aur log-startup-info false print ko price ya naam chhod dete hain. Asli service log karti hai. Khamoshi exact sample ke liye hai. Web type none hai kyunki yeh do programs HTTP serve nahi karte.
+Bolo: "Constructor ko woh type chahiye to injection point bharte waqt startup fail hota hai. Sirf main getBean call kare to woh lookup call fail hoti hai. @Primary ya @Qualifier chunav fix karta hai."
 :::
 
 :::qa
 getBean main mein kyun, har class mein kyun nahi?
 ---
-main kinaara hai. Use ek baar box se poochne ki jagah hai taaki aap object dekh sako. Agar har class getBean call kare, dependencies phir chhup jaati hain, wahi problem jo pehle chapter ne constructor se kholi. Agla step, jo TwoDesks mein pehle se sach hai, constructor parameter hai. Context woh constructor call kar sakta hai aur fee pass kar sakta hai. Aap usi pe jhukoge. getBean woh lookup hai jo aap chhote program ki shuruaat pe aur kuch tests mein use karte ho.
+Bolo: "main kinara hai, wahan ek lookup theek hai. Classes ke andar constructor injection dependencies ko dikhata hai aur test aasaan rakhta hai."
 :::
 
 :::qa
-Jab do beans ka type ek ho to kya hota hai?
+Ek component ban nahi raha. Kya check karoge?
 ---
-Ek hi type ke do beans alag naamon se context mein reh sakte hain, aur Spring NoUniqueBeanDefinitionException ambiguity ke point par throw karta hai: startup par agar koi bean bina @Primary ya @Qualifier ke inject kare, ya lookup time par jab ctx.getBean(Type.class) call ho.
+Bolo: "Main check karta hoon annotation hai ya nahi, aur class main package ya subpackage mein hai ya nahi. Sibling package scan ke bahar hota hai."
 :::
-
-### Interview me ye bolo:
-
-- "`@SpringBootApplication` teen cheezein jodta hai: `@SpringBootConfiguration`, `@EnableAutoConfiguration`, aur `@ComponentScan`, jo main package aur uske saare subpackages scan karta hai."
-- "Boot auto-configuration `@ConditionalOnClass` aur `@ConditionalOnMissingBean` use karti hai taaki aapka custom bean default ko replace kar sake; `--debug` se Conditions Evaluation Report dikhti hai."
-- "Bean lifecycle mein constructor injection ke baad `@PostConstruct` aur `InitializingBean` chalte hain, aur context close par `@PreDestroy` aur `DisposableBean`."

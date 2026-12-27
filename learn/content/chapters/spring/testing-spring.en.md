@@ -2,76 +2,39 @@
 title: Testing
 slug: testing-spring
 section: spring
-description: Test real service behavior, MockMvc slices with jsonPath and @WithMockUser, @DataJpaTest, and Testcontainers in Spring Boot 4.2.0 vs 3.x.
-tags: [junit, mockito, webmvctest, testcontainers]
+description: A test is a small program that locks one result so the next edit cannot break it quietly.
+tags: [junit, mockito, webmvctest]
 template: concept
 code: java
 ---
 
 ## Why it matters
 
-Even if your CRUD API worked once on your laptop, the very next edit can quietly break that `201` response or fee discount without you noticing. Without automated tests, your confidence only applies to that one manual run, not to future builds.
+Think of a rehearsal before a stage show. A mistake on show day is costly; the same mistake in rehearsal is cheap. A test is that rehearsal: when a code change breaks old behaviour, the build stops there, not in production.
 
-Interviewers expect you to know JUnit 5, Mockito (`@Mock` vs `@InjectMocks`), `@WebMvcTest` (including security and `jsonPath`), `@DataJpaTest`, and `@SpringBootTest` with Testcontainers.
+Interviewers ask the difference between JUnit, Mockito, `@WebMvcTest`, `@DataJpaTest`, and `@SpringBootTest`. The biggest question: does the test check real behaviour, or only repeat its own stub?
 
-Where you'll see this in a real job: checking that a student discount returns `40` becomes an automated assertion on every CI build. Here, `StubFee` tests real calculation logic with a mocked discount lookup (`40`), `BootFee` boots the full Spring context to return `200` and `40`, and the test snippets cover unit, web slice, JPA slice, and real Postgres integration tests.
+In a real job, chapter 23's routes get locked in tests: the late charge on a fee, a route's status and body, a repository query, and after chapter 25, security's `401`/`403`. Here `LateFee` prints `45` and `BootFee` opens the full context and returns `200` and `40`.
 
 ## Definition
 
-Think of testing like inspecting a car at different stages: you bench-test the brake caliper alone (unit test), test the dashboard wiring without an engine (web slice), test the fuel pump on a rig (JPA slice), and finally drive the assembled car on a test track (full-context integration test).
+A test is a small program that locks one expected behaviour so a new change cannot break it silently. You write the expected value, the code gives the actual, and if they differ the test fails.
 
-A test is a small program that locks in one expected behavior so a regression fails loudly. You specify the expected value, run the real code under test, and fail the build whenever the actual behavior differs.
+Small example: with a stored fee of `40` and a late charge of `5`, the service returns `45`. If someone removes the addition tomorrow, the test fails on the spot.
 
 ## How it works
 
-### Dependency setup: Boot 4.2.0 vs Boot 3.x
+### Real behaviour, not a tautology
 
-Spring Boot 4.2.0 splits test auto-configuration into modular starters, whereas Boot 3.x bundles everything into `spring-boot-starter-test`.
+The wrong test tells a mock to return `40` and then asserts `40` from the mock itself — it only repeats its stub and checks no logic. In the right test the mock only supplies data and the assertion is on the real code's result. Below, `FeeService` adds a late charge to the fee and throws for a missing student; both behaviours are tested.
 
-```xml
-<!-- Spring Boot 4.2.0 -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc-test</artifactId>
-    <scope>test</scope>
-</dependency>
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-data-jpa-test</artifactId>
-    <scope>test</scope>
-</dependency>
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-security-test</artifactId>
-    <scope>test</scope>
-</dependency>
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-testcontainers</artifactId>
-    <scope>test</scope>
-</dependency>
-<dependency>
-    <groupId>org.testcontainers</groupId>
-    <artifactId>testcontainers-postgresql</artifactId>
-    <scope>test</scope>
-</dependency>
+`@Mock` creates the fake collaborator, `@InjectMocks` builds the real service and injects the mocks into it. `@ExtendWith(MockitoExtension.class)` runs these annotations. Without Spring, this test runs in milliseconds.
 
-<!-- Spring Boot 3.x equivalent:
-     spring-boot-starter-test + spring-security-test
-     + spring-boot-testcontainers + org.testcontainers:postgresql -->
-```
-
-### Unit tests: real behavior with `@Mock` and `@InjectMocks`
-
-Never write a tautological test that mocks `repo.findByName("Meera")` and immediately asserts `repo.findByName("Meera")` returns that same object—that only tests Mockito itself. Instead, test real business logic inside a service:
-
-- **`@Mock`** creates a fake collaborator (`CardRepo`) whose return values you control with `when(...).thenReturn(...)`.
-- **`@InjectMocks`** creates the real class under test (`FeeService`) and injects those `@Mock` fields into its constructor.
-
-```java
+```java FeeServiceTest.java
 package dev.learn.library;
 
 import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -79,41 +42,64 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
+
+interface FeeRepo {
+    Optional<CardRow> findByName(String name);
+}
+
+class FeeService {
+    private final FeeRepo repo;
+    FeeService(FeeRepo repo) { this.repo = repo; }
+    int feeWithLateCharge(String name, int lateCharge) {
+        CardRow row = repo.findByName(name)
+                .orElseThrow(() -> new IllegalArgumentException("missing: " + name));
+        return row.getFee() + lateCharge;
+    }
+}
 
 @ExtendWith(MockitoExtension.class)
 public class FeeServiceTest {
+    // The mock only supplies data; assertions check the real service logic.
 
     @Mock
-    CardRepo cards;
+    FeeRepo repo;
 
     @InjectMocks
     FeeService service;
 
     @Test
-    void studentDiscountHalvesBaseFee() {
-        when(cards.findByName("Meera")).thenReturn(Optional.of(new CardRow("Meera", 80)));
-        // Tests real discount math inside FeeService, not just the mock return value
-        int payable = service.payableFee("Meera", true);
-        assertEquals(40, payable);
+    void lateChargeIsAddedToStoredFee() {
+        when(repo.findByName("Meera")).thenReturn(Optional.of(new CardRow("Meera", 40)));
+        assertEquals(45, service.feeWithLateCharge("Meera", 5));
+    }
+
+    @Test
+    void missingStudentIsRejected() {
+        when(repo.findByName("Ghost")).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class,
+                () -> service.feeWithLateCharge("Ghost", 5));
     }
 }
 ```
 
-### Web slice: `@WebMvcTest`, `jsonPath`, and `@WithMockUser`
+### Web slice and jsonPath
 
-`@WebMvcTest(FeeDesk.class)` loads only the web layer (controllers, Jackson JSON serialization, `@ControllerAdvice`, and security filters)—not JPA repositories or databases. In **Boot 4.2.0**, import `org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest`; in **Boot 3.x**, import `org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest` (and `@MockBean` in Boot 3.0–3.3 vs `@MockitoBean` in Boot 3.4+ and 4.x).
+`@WebMvcTest(FeeDesk.class)` loads only the web layer: controller, advice, and filters. The database and JPA do not start; the repository is stubbed with `@MockitoBean`. But note — security is not switched off: if Spring Security is on the classpath, its filters join the slice, so a request without a user can return `401`. That is why `@WithMockUser` appears below.
 
-Important: if `spring-boot-starter-security` is on the classpath, Spring Security **does** boot in `@WebMvcTest`. Either supply a simulated user with `@WithMockUser` to test authorization, or explicitly disable filters when testing pure routing.
+Remember the import difference. In this course's Boot 4.2.0 the import is `org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest`. In the Boot 3.x interview baseline the same annotation is `org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest`. Same job, different package.
 
-```java
+`MockMvc` sends requests without a server. `jsonPath("$").value(40)` checks the JSON number in the body. On student JSON, `jsonPath("$.name").value("Meera")` and `jsonPath("$.fee").value(40)` check field by field — better than comparing the whole string, because a field-order change does not break the test.
+
+```java FeeDeskTest.java
 package dev.learn.library;
 
 import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -124,6 +110,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(FeeDesk.class)
 public class FeeDeskTest {
+    // Web slice only: stub the repository, assert status and JSON body.
 
     @Autowired
     MockMvc mvc;
@@ -132,91 +119,199 @@ public class FeeDeskTest {
     CardRepo cards;
 
     @Test
-    @WithMockUser(username = "meera", roles = "USER")
-    void authenticatedUserGetsJsonFee() throws Exception {
+    void feeIsForty() throws Exception {
         when(cards.findByName("Meera")).thenReturn(Optional.of(new CardRow("Meera", 40)));
-        mvc.perform(get("/cards/Meera"))
-           .andExpect(status().isOk())
-           .andExpect(jsonPath("$.name").value("Meera"))
-           .andExpect(jsonPath("$.fee").value(40));
-    }
-
-    @Test
-    void unauthenticatedRequestReturns401() throws Exception {
-        mvc.perform(get("/cards/Meera")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/fee"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(40));
     }
 }
 ```
 
-### Data slice (`@DataJpaTest`) and Testcontainers Postgres
+### Repository slice and Testcontainers
 
-`@DataJpaTest` boots only JPA entities, repositories, and an embedded database so you can verify custom queries and constraints fast. To verify real PostgreSQL behavior (SQL dialect, migrations, unique constraints) without mocking, use `@SpringBootTest` with Testcontainers and `@ServiceConnection` (Spring Boot 3.1+ and 4.x):
+`@DataJpaTest` opens only the JPA layer: entities, repositories, and a test database. Each test runs in a transaction that rolls back at the end, so tests never see each other's data. Insert with `EntityManager`, call `clear()` so the read comes from the database and not the cache, then assert the repository query. In Boot 4 the import is `org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest`; in Boot 3.x it is `org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest`.
 
-```java
+```java CardRepoTest.java
+package dev.learn.library;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 @DataJpaTest
-class CardRepoTest {
-    @Autowired CardRepo cards;
+public class CardRepoTest {
+    // JPA slice: clear() forces a database read, not a cache hit.
+
+    @Autowired
+    CardRepo cards;
+
+    @PersistenceContext
+    EntityManager em;
 
     @Test
-    void findsSavedCardByName() {
-        cards.save(new CardRow("Meera", 40));
+    void savedCardIsFoundByName() {
+        em.persist(new CardRow("Meera", 40));
+        em.flush();
+        em.clear();
         assertEquals(40, cards.findByName("Meera").orElseThrow().getFee());
     }
 }
 ```
 
-```java
-@SpringBootTest
+A query that passes on H2 can fail on Postgres — dialect, types, and constraints differ. Testcontainers runs a real Postgres in a Docker container. (Ahead of teaching: Docker is chapter 27; here, just see the test's shape.) `@ServiceConnection` hands the container's URL, username, and password to Spring automatically. This test is slow, so run it on special queries and migrations, not every query.
+
+```java CardRepoPostgresTest.java
+package dev.learn.library;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+@DataJpaTest
 @Testcontainers
-class PostgresLibraryIT {
+public class CardRepoPostgresTest {
+    // Real Postgres via Testcontainers, not an H2 substitute.
+
     @Container
     @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16");
 
-    @Autowired CardRepo cards;
+    @Autowired
+    CardRepo cards;
 
     @Test
-    void persistsAndQueriesRealPostgres() {
+    void feeRoundTripsThroughPostgres() {
         cards.save(new CardRow("Meera", 40));
         assertEquals(40, cards.findByName("Meera").orElseThrow().getFee());
     }
 }
 ```
 
-| | Unit (`Mockito`) | Web slice (`@WebMvcTest`) | JPA slice (`@DataJpaTest`) | Full (`@SpringBootTest` + Testcontainers) |
+### Security test
+
+Chapter 25's `/admin` opens only for `ROLE_ADMIN`. `@WithMockUser(roles = "ADMIN")` creates that user without a login. Lock three cases: no user `401`, `USER` role `403`, `ADMIN` `200`. (Ahead of teaching: security is chapter 25; this test runs against that app.)
+
+```java AdminDeskTest.java
+package dev.learn.library;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(DeskAuth.class)
+public class AdminDeskTest {
+    // Three cases: no user 401, USER 403, ADMIN 200.
+
+    @Autowired
+    MockMvc mvc;
+
+    @Test
+    void noUserIs401() throws Exception {
+        mvc.perform(get("/admin")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void plainUserIs403() throws Exception {
+        mvc.perform(get("/admin")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminIs200() throws Exception {
+        mvc.perform(get("/admin")).andExpect(status().isOk());
+    }
+}
+```
+
+### Dependencies
+
+Test jars stay in `test` scope and never enter the production jar. Boot 4 splits the test starters; Boot 3.x had one `spring-boot-starter-test` plus `spring-security-test`. The parent pom (Boot 4.2.0) supplies versions, so the snippet has none.
+
+```xml pom.xml
+<dependencies>
+    <!-- Course: Spring Boot 4.2.0. Boot 3.x uses spring-boot-starter-test instead
+         of the split test starters below. -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc-test</artifactId>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-security-test</artifactId>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.testcontainers</groupId>
+        <artifactId>postgresql</artifactId>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.testcontainers</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <scope>test</scope>
+    </dependency>
+</dependencies>
+```
+
+`@SpringBootTest` opens the full context — every bean, the database, everything. Keep it for wiring and whole flows, not every route; `BootFee` below shows that full path from a `main` method.
+
+| | Unit | Web slice | JPA slice | Full context |
 | --- | --- | --- | --- | --- |
-| What boots | Single class under test | Controller, Jackson, Security | Entities and repositories | All beans and real Postgres |
-| Collaborators | `@Mock` + `@InjectMocks` | `@MockitoBean` for services/repos | Embedded DB or Testcontainers | Real wired beans |
-| When to use | Business rules and math | Routes, JSON, `401`/`403`, validation | JPQL/SQL queries and constraints | End-to-end wiring and DB dialect |
-| Speed | Milliseconds | Fast (hundreds of ms) | Fast | Slower (container + full context) |
-| Common pitfall | Testing the stub instead of logic | Assuming security is off | Skipping real Postgres dialect checks | Running it on every trivial check |
+| What it is | One class, mock partners | Controller + filters | Repository + DB | Every bean |
+| Syntax | `@Mock`, `@InjectMocks` | `@WebMvcTest` | `@DataJpaTest` | `@SpringBootTest` |
+| When to use | Logic | Route, status, JSON | Query | Wiring, whole flow |
+| Speed | Fastest | Middle | Middle | Slowest |
+| Pitfall | Asserting the stub itself | Forgetting security | Treating H2 as Postgres | Full context per test |
+
+Which do I pick? Logic in a unit test, routes in a slice, queries in a JPA slice, and the full context as rarely as possible.
 
 ## Example
 
-First, a runnable unit-level demo where `FeeCalculator` applies a mocked discount rate to compute the net fee (`50 - 10 = 40`). Second, `BootFee` boots a full Spring context, saves a row, and hits `GET /fee` over HTTP (`200` and `40`).
+First real logic on mock data, then the full context. Guess: `45`, then `200` and `40`.
 
-```java StubFee.java run
+```java LateFee.java run
 package dev.learn.library;
 
+import java.util.Optional;
 import org.mockito.Mockito;
 
-public class StubFee {
-    interface DiscountRepo { int discountFor(String tier); }
-
-    static class FeeCalculator {
-        private final DiscountRepo repo;
-        FeeCalculator(DiscountRepo repo) { this.repo = repo; }
-        int netFee(int baseFee, String tier) {
-            return Math.max(0, baseFee - repo.discountFor(tier));
+public class LateFee {
+    interface Repo { Optional<Integer> feeOf(String name); }
+    static class Service {
+        private final Repo repo;
+        Service(Repo repo) { this.repo = repo; }
+        int feeWithLateCharge(String name, int lateCharge) {
+            return repo.feeOf(name).orElseThrow() + lateCharge;
         }
     }
-
     public static void main(String[] args) {
-        // Mock only the lookup; test the real subtraction in FeeCalculator
-        DiscountRepo repo = Mockito.mock(DiscountRepo.class);
-        Mockito.when(repo.discountFor("STUDENT")).thenReturn(10);
-        FeeCalculator calc = new FeeCalculator(repo);
-        System.out.println(calc.netFee(50, "STUDENT"));
+        // The mock only supplies data; the addition is real service logic.
+        Repo repo = Mockito.mock(Repo.class);
+        Mockito.when(repo.feeOf("Meera")).thenReturn(Optional.of(40));
+        System.out.println(new Service(repo).feeWithLateCharge("Meera", 5));
     }
 }
 ```
@@ -224,7 +319,7 @@ public class StubFee {
 **Expected output**
 
 ```output
-40
+45
 ```
 
 ```java BootFee.java run
@@ -295,72 +390,75 @@ public class BootFee {
 40
 ```
 
-Try it yourself. Why would `FeeDeskTest` return `401` if you removed `@WithMockUser` when `spring-boot-starter-security` is present?
+In `LateFee` the mock only supplies fee `40`; `45` comes from the service's addition. Remove the addition and the output becomes `40` and the test fails — that is a real behaviour test. `BootFee` saves a row and GET `/fee` returns `200` and `40`. Mockito's agent warning may go to stderr; stdout is only the number.
+
+Try it yourself. In `FeeServiceTest`, what if the late charge becomes `0` instead of `5`?
 
 :::answer
-When spring-boot-starter-security is on the classpath, @WebMvcTest still loads Spring Security's filter chain. Without @WithMockUser (or explicitly disabling security filters for a routing-only test), the unauthenticated MockMvc request is rejected with 401 Unauthorized.
+The service returns 40 + 0 = 40, but assertEquals demands 45, so the test fails. That is correct: the test locked behaviour, not the stub. The stub still returns the same 40.
 :::
 
 ## Common mistakes
 
-- Writing a tautological test that stubs `repo.find(...)` and asserts `repo.find(...)` returns that stub—always test real service logic with `@InjectMocks`.
-- Assuming `@WebMvcTest` disables Spring Security—security filters boot whenever `spring-boot-starter-security` is on the classpath, so use `@WithMockUser` or disable filters explicitly.
-- Using the Boot 3 `@WebMvcTest` package (`org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest`) in a Boot 4.2.0 project instead of `org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest`.
-- Running `@SpringBootTest` with Testcontainers on every small unit rule instead of fast Mockito or slice tests.
-- Relying only on H2 in tests when production runs PostgreSQL—Postgres-specific SQL and constraints must be tested with Testcontainers.
+- Stubbing a mock and asserting the mock itself. No logic is checked; always assert the real code's result.
+- Assuming security is off in `@WebMvcTest`. The filters join; without a user you can get `401`, so add `@WithMockUser`.
+- `@SpringBootTest` on every test. A slice is enough for a route, and faster.
+- Treating an H2 test as proof for Postgres. Run special queries on Testcontainers.
+- Comparing the whole JSON string. Check fields with `jsonPath` so order changes do not break the test.
+- A test with no assertion. It always looks green.
 
 ## Summary
 
-- **Unit (`@Mock` + `@InjectMocks`).** Test real service behavior like discount math (`StubFee` prints `40`), never just the stub's return value.
-- **Web slice (`@WebMvcTest`).** Verify HTTP status, `jsonPath` fields, and security (`@WithMockUser`); note Boot 4.2.0 vs Boot 3.x package differences.
-- **Data slice (`@DataJpaTest`).** Test custom repository queries and JPA mappings without booting controllers.
-- **Integration (`@SpringBootTest` + Testcontainers).** Verify full wiring and real PostgreSQL behavior (`@ServiceConnection`) on critical flows.
-- **Speed pyramid.** Keep most tests at the unit and slice layers so CI stays fast and reliable.
+- **Unit.** `@Mock` supplies data, `@InjectMocks` the real service; the assert is on `45`.
+- **Slice.** `@WebMvcTest` is web layer plus security filters, no database; `jsonPath` checks the body.
+- **JPA.** `@DataJpaTest` covers repository and rollback; Testcontainers gives real Postgres.
+- **Security.** `@WithMockUser` locks `401`, `403`, and `200`.
+- **Full.** `BootFee` returns `200` and `40`; run the full context rarely.
 
-The next chapter explains who you are, how `BCrypt` and JWT `exp` claims work, and why a missing or expired token returns `401`.
+Next, chapter 25 adds security and JWT — that is where `/admin` is built.
 
 ## Practice
 
-1. Suppose `DiscountRepo` returns `15` for `"ALUMNI"` and `FeeCalculator.netFee(60, "ALUMNI")` runs. What does it print, and why is this not a tautological test?
+1. New student Sana has a stored fee of `70` and a late charge of `8`. What does `feeWithLateCharge("Sana", 8)` return, and what are the stub and the assert in the test?
 
 :::answer
-It prints 45 (60 - 15). It is not tautological because it exercises FeeCalculator's real subtraction and Math.max(0, ...) logic, rather than asserting directly on repo.discountFor("ALUMNI").
+78. Stub: when repo.findByName("Sana") is called, return CardRow("Sana", 70). The assert is on the service result 78, not on the mock. If the addition breaks, the test fails.
 :::
 
-2. A controller endpoint `POST /books` requires `ROLE_ADMIN`. If you write a `@WebMvcTest` with `@WithMockUser(username = "ravi", roles = "USER")` and perform `post("/books")`, what status code do you expect and why?
+2. Write two `jsonPath` assertions for student JSON `{"id":9,"name":"Sana","fee":70}`. Why not compare the whole string?
 
 :::answer
-403 Forbidden (assuming CSRF is handled or disabled in test config). @WithMockUser authenticates Ravi with ROLE_USER, so he passes authentication (not 401), but authorization rejects the request because ROLE_ADMIN is required.
+jsonPath("$.name").value("Sana") and jsonPath("$.fee").value(70). The whole string breaks on field order or a new field while behaviour stays the same. jsonPath locks only the field that matters.
 :::
 
 ## Interview Q&A
 
 :::qa
+When does a Mockito test become a tautology?
+---
+When you tell the mock to return 40 and assert 40 from the mock itself. In a right test the mock only supplies data and the assert is on the real service result, like 40 + 5 = 45. If the logic breaks, the test fails.
+:::
+
+:::qa
+What is the difference between @WebMvcTest and @SpringBootTest?
+---
+WebMvcTest loads only the web layer: controller, advice, filters, with the repository stubbed. SpringBootTest opens the full context, database included. Use a slice for routes and the full context for wiring, and that rarely.
+:::
+
+:::qa
+When @DataJpaTest, and when Testcontainers?
+---
+DataJpaTest is fast and checks basic query behaviour on H2, with rollback per test. Testcontainers runs real Postgres, so dialect-specific queries get caught there. It is slow, so run it on special queries.
+:::
+
+:::qa
 What is the difference between @Mock and @InjectMocks?
 ---
-@Mock creates a mock instance of a dependency (such as CardRepo) whose behavior you stub with when(...).thenReturn(...). @InjectMocks creates a real instance of the class under test (such as FeeService) and injects those @Mock objects into it so you can test the service's actual business logic.
+Mock is the fake collaborator whose answers you stub. InjectMocks builds the real class and injects the mocks into it. The logic runs for real while partners like the database stay fake.
 :::
 
 :::qa
-How does @WebMvcTest differ from @DataJpaTest and @SpringBootTest?
+How do you lock 401 and 403 in a security test?
 ---
-@WebMvcTest loads only the web layer (controllers, JSON serialization, and security filters when Security is on the classpath) and mocks services/repos with @MockitoBean. @DataJpaTest loads only JPA entities and repositories against a test database. @SpringBootTest boots the entire application context and is best paired with Testcontainers Postgres for end-to-end integration checks.
+Assert 401 for a request with no user. Assert 403 with WithMockUser roles USER and 200 with roles ADMIN. Security filters join WebMvcTest, so all three check inside the slice.
 :::
-
-:::qa
-What changed for @WebMvcTest in Spring Boot 4.2.0 compared to Boot 3.x?
----
-Spring Boot 4.2.0 modularizes test starters (such as spring-boot-starter-webmvc-test and spring-boot-starter-data-jpa-test) and moves @WebMvcTest to org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest, whereas Boot 3.x uses spring-boot-starter-test and org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest.
-:::
-
-:::qa
-Why use Testcontainers with PostgreSQL instead of only H2?
----
-H2 runs in memory with its own SQL dialect and can hide Postgres-specific issues such as native queries, index/constraint behavior, or Flyway/Liquibase migration errors. Testcontainers spins up a real PostgreSQL container and wires it cleanly with @ServiceConnection.
-:::
-
-### Say this in the interview:
-
-- "`@Mock` creates the fake dependency, while `@InjectMocks` builds the real service under test and injects those mocks so we test actual logic rather than stubs."
-- "`@WebMvcTest` loads only the web layer—and Spring Security filters still boot if security is on the classpath, so we test auth rules with `@WithMockUser` and JSON bodies with `jsonPath`."
-- "We use `@DataJpaTest` for repository queries and `@SpringBootTest` with Testcontainers Postgres (`@ServiceConnection`) for real database dialect and migration checks."

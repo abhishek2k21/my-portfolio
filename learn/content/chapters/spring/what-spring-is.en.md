@@ -10,11 +10,15 @@ code: java
 
 ## Why it matters
 
+Think of a hostel mess. The cook does not grow the vegetables. A manager brings them every morning, so the cook only cooks. Spring is that manager for objects: it brings each class the helper it needs.
+
+**Version baseline.** This course runs Spring Boot 4.2.0. Interviews still ask mostly Boot 3.x, so Boot 3.x is your interview baseline. Where the two differ, the chapter gives both names. The `jakarta.*` packages stay the same in both.
+
 When a `Gate` calls `new Fee()` inside itself, the real price never reaches that class. Testing with a different price forces you to open `Gate` and edit it, so every new rule ends up in the same file. Interviewers ask about this problem because Spring was built to move object creation outside your business classes. Where you'll see this in a real job: one desk class can charge 40 or 0 depending on the caller, because the price arrives from outside the class.
 
 ## Definition
 
-Think of a restaurant kitchen where the chef focuses on cooking while a prep station hands over pre-chopped ingredients, rather than the chef running out to the farm mid-order. Spring is a framework—a library that takes over a fixed job for your program, which here is creating and wiring objects. You write the class, and Spring creates the object and hands it the helpers it needs. This hand-over is called dependency injection: the class receives its helper from outside instead of calling `new` for it.
+Spring is a framework—a library that takes over a fixed job for your program, which here is creating and wiring objects. You write the class, and Spring creates the object and hands it the helpers it needs. This hand-over is called dependency injection: the class receives its helper from outside instead of calling `new` for it.
 
 Spring Boot is the launcher that starts the Spring framework with sensible defaults already chosen. When you ask for the web starter, Boot also starts an embedded server—a program that waits for incoming requests and sends back replies.
 
@@ -38,17 +42,50 @@ Wiring objects by hand stays clear while you only have a few classes. Once a lib
 
 That reversal is called inversion of control: you stop constructing objects yourself, and the framework creates them and hands them over. You still write the classes, but you stop writing the manual wiring list in every `main` method.
 
-Spring is that container, and Spring Boot is the launcher on top of it. A Boot application has a `main` method that starts the container, a `pom.xml` build file that lists starters, and dedicated folders for your classes and settings. A starter is a curated bundle of jars—for example, the web starter brings the embedded Tomcat server so you never write a server socket yourself. Under the hood, `@SpringBootApplication` combines `@SpringBootConfiguration`, `@EnableAutoConfiguration`, and `@ComponentScan` to wire your classes and apply Boot's defaults, which you can override whenever needed.
+Spring is that container, and Spring Boot is the launcher on top of it. A Boot application has a `main` method that starts the container, a build file that lists starters, and dedicated folders for your classes and settings. A starter is a bundle of jars—for example, the web starter brings the server so you never write a server socket yourself. Boot's choices act as defaults, and whenever a default does not fit, you override it.
 
-### Version baseline: Spring Boot 4.2.0 vs Spring Boot 3.x
+The runnable programs here are plain Java, so you see the wiring first. The annotation that starts Boot is below, and chapter 4 runs it.
 
-This course's `spring-library` project runs on **Spring Boot 4.2.0** (Java 21), while most job interviews still use **Spring Boot 3.x** as their baseline. Both use the `jakarta.*` package namespace, so your core Spring concepts transfer directly. The main differences to know between Boot 3.x and Boot 4.2.0 are:
+### Auto-configuration: Boot sets the table
 
-- **Web starter:** `spring-boot-starter-web` in Boot 3.x is `spring-boot-starter-webmvc` in Boot 4.2.0.
-- **MVC test annotation:** `@WebMvcTest` lives in `org.springframework.boot.test.autoconfigure.web.servlet` in Boot 3.x, and in `org.springframework.boot.webmvc.test.autoconfigure` in Boot 4.2.0.
-- **Actuator health body:** `/actuator/health` reports `status` and `components` consistently when details are enabled (`management.endpoint.health.show-details`).
+Think of a hotel room. The bed, towel, and kettle are already there. You only bring your bag. Auto-configuration is that room: Boot looks at your classpath and sets up sensible beans for you.
 
-This chapter does not show `@Component` or `@SpringBootApplication`, which arrive in later chapters after the project folders. The programs here are plain Java—the same Java you finished in Java Core—because annotations only label this wiring, and they make real sense only after you have seen how manual wiring works.
+`@SpringBootApplication` is three annotations in one. `@SpringBootConfiguration` marks the main config class. `@EnableAutoConfiguration` turns on auto-configuration. `@ComponentScan` scans this package and its subpackages for your beans (chapter 4).
+
+```java
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+// @SpringBootApplication = @SpringBootConfiguration
+//     + @EnableAutoConfiguration + @ComponentScan
+@SpringBootApplication
+class LibraryApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(LibraryApplication.class, args);
+    }
+}
+```
+
+A starter is how you ask for a room type. Add the web starter (chapter 2) and Boot sees web classes on the classpath. It then creates a server and web beans. No starter, no server.
+
+Auto-configuration beans are conditional. `@ConditionalOnClass` means: create this bean only if that class is on the classpath. `@ConditionalOnMissingBean` means: create it only if you did not define your own. Your bean always wins, and Boot backs off.
+
+```java
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+class FeeConfig {
+    @Bean
+    @ConditionalOnMissingBean
+    Fee fee() {
+        return new Fee(40); // used only if you define no Fee bean yourself
+    }
+}
+```
+
+Not sure why a bean exists? Start the app with `--debug`. Boot prints a conditions report: positive matches (beans it created, and why) and negative matches (beans it skipped, and why). Read that report before you guess.
 
 | | `new` inside the class | constructor injection | container, later |
 | --- | --- | --- | --- |
@@ -150,30 +187,30 @@ Try it yourself. In `HandWire`, the fee is built with 40. What does `charge()` p
 - Treating a program that compiles as a correct one. `HiddenNew` compiles and prints 50.
 - Waiting for an annotation before you pass a helper. Constructor injection is already in Java Core.
 - Sharing one fee by copying the number 40 into two classes. Pass the same object.
-- Memorising Boot's year and skipping the wiring problem the interview is about.
+- Mixing versions: writing Boot 3 starter names in this Boot 4.2.0 course, or the reverse in a Boot 3.x interview answer.
 
 ## Summary
 
 - **Hidden new.** `new` inside the gate hides the fee. The print is 50, and 40 cannot get in.
 - **Injection.** `main` builds `Fee(40)` and passes it. The print is 40.
-- **Control.** A container builds that graph later so `main` does not keep growing.
-- **Boot.** Boot starts the container with defaults (`@SpringBootApplication`), and a server arrives with the web starter.
-- **Versions.** This course runs Spring Boot `4.2.0` (`spring-boot-starter-webmvc`, `jakarta.*`), while interviews often baseline on `3.x` (`spring-boot-starter-web`).
+- **Auto-configuration.** `@SpringBootApplication` is config plus auto-configuration plus component scan. Conditional beans back off when you define your own; `--debug` shows the conditions report.
+- **Starters.** A starter puts jars on the classpath. Boot then creates matching beans, like a server for the web starter.
+- **Versions.** This course is Boot 4.2.0. Your interview baseline is Boot 3.x, with equivalents given where they differ.
 
-Next, a Boot project has a fixed set of folders and a file that lists the starters. That file is the Maven build.
+Next, a Boot project has a fixed set of folders and a file that lists the starters. That file is the Maven build (chapter 2).
 
 ## Practice
 
-1. Suppose you change `HandWire` so `main` builds `new Fee(75)` and passes it to `new Gate(fee)`. What does `gate.charge()` print, and what happens if you instead call `new Gate()` with no argument?
+1. A canteen counter hides its helper: `charge()` returns `new Meal().price()`, and `Meal.price()` returns 80. The real price today is 65. What is printed, and what one change lets `main` pass 65?
 
 :::answer
-75 is printed, because Gate reads the Fee(75) passed into its constructor. Calling new Gate() with no argument fails to compile—javac rejects it because Gate only has a Gate(Fee) constructor. That compile-time check is why constructor injection prevents missing dependencies.
+80 is printed, because the counter builds its own Meal. Give the counter a constructor that takes a Meal, and let main pass new Meal(65). Then charge() prints 65, and the counter class does not change when the price changes.
 :::
 
-2. Your teammate says their interview project uses `spring-boot-starter-web` on Spring Boot 3.x, while this course's `pom.xml` uses `spring-boot-starter-webmvc` on Boot 4.2.0. Which package namespace do both use for servlet/validation APIs?
+2. You define your own `Fee` bean with price 55. Boot's auto-configuration also has a `Fee` bean marked `@ConditionalOnMissingBean` with price 40. Which price is used, and how do you check why?
 
 :::answer
-Both Spring Boot 3.x and Spring Boot 4.2.0 use the jakarta.* namespace. In Boot 4.2.0, the web starter was renamed from spring-boot-starter-web to spring-boot-starter-webmvc, and @WebMvcTest moved to org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest.
+55 is used. @ConditionalOnMissingBean means Boot creates its bean only if you defined none, so it backs off. Start with --debug and read the conditions report: your bean is the positive match, and Boot's bean is a negative match.
 :::
 
 ## Interview Q&A
@@ -181,35 +218,29 @@ Both Spring Boot 3.x and Spring Boot 4.2.0 use the jakarta.* namespace. In Boot 
 :::qa
 What problem does Spring solve?
 ---
-A class that builds its own helper hides that helper. HiddenNew prints 50 because the gate builds a fee that returns 50, and main cannot pass 40. Spring is the framework that creates the objects and hands each class the helper it asked for in its constructor. Your classes stay plain Java. The wiring moves to one place. Spring Boot starts that container with defaults, so you do not assemble the server and the jars by hand before the first request.
+Say: "A class that builds its own helper hides it, so tests and callers cannot change it. Spring creates the objects and hands each class the helper it asked for."
 :::
 
 :::qa
 What is the difference between Spring and Spring Boot?
 ---
-Spring is the container and the programming model around it. Spring Boot is the launcher. It has a main method, starters that bring jars, and defaults such as a server that runs inside the process. Boot does not replace your Gate class. A gate is still a gate. Boot is how the process starts and which libraries sit on the classpath. This chapter does not start Boot. It shows the wiring Boot will take over.
+Say: "Spring is the container that creates and wires beans. Spring Boot starts it with starters, defaults, and auto-configuration, so I write less setup."
 :::
 
 :::qa
-Is dependency injection a Spring feature?
+What does @SpringBootApplication contain?
 ---
-No. Passing a helper into a constructor is Java. HandWire does it with no Spring jar, and the print is 40. Spring's part is doing that wiring for a large graph, from the class declaration, rather than from a long main. If you cannot explain HandWire, the annotations in later chapters will look like labels with no meaning. Learn the pass-in first.
+Say: "It is three annotations in one: @SpringBootConfiguration, @EnableAutoConfiguration, and @ComponentScan. The scan covers the main class package and its subpackages."
 :::
 
 :::qa
-Why is a program that compiles still wrong here?
+How does auto-configuration decide what to create?
 ---
-HiddenNew compiles, runs, and prints 50. The bug is not a type error. The bug is that the helper is created in the wrong place, so the real price cannot be supplied. Interviewers ask this because production bugs of this shape pass the compiler. The fix is a constructor parameter. After that change, forgetting the fee is a compile error. That error is what you want, in place of a quiet wrong number.
+Say: "It checks conditions, like @ConditionalOnClass on the classpath and @ConditionalOnMissingBean. If I define my own bean, Boot backs off, and --debug prints the conditions report."
 :::
 
 :::qa
-What will the container do that main does today?
+Which Spring Boot version do you use?
 ---
-main decides there is one Fee of 40 and one Gate that receives it. A container reads the same decision from the classes. It builds the fee first, because the gate constructor needs the fee, and it holds the objects for the next caller. You will see that start in the application context chapter, after the project has a folder layout and a build file. Until then, keep passing helpers in by hand.
+Say: "This course runs Boot 4.2.0, and my interview baseline is Boot 3.x. Where names differ, like the web starter, I can give both."
 :::
-
-### Say this in the interview:
-
-- "Dependency injection is passing a class its collaborators from outside instead of calling `new` inside business methods, which makes testing and sharing one instance trivial."
-- "Spring is the IoC container that builds and wires those beans, while Spring Boot is the opinionated launcher that bundles starters and auto-configuration via `@SpringBootApplication`."
-- "Our course builds on Spring Boot 4.2.0 (`spring-boot-starter-webmvc`, `jakarta.*`), and the core concepts match Spring Boot 3.x (`spring-boot-starter-web`)."

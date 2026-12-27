@@ -10,11 +10,11 @@ code: java
 
 ## Why it matters
 
+Socho school gate par guard: bina ID card wala andar nahi jaata, guard gate par hi rok deta hai. Validation wahi guard hai jo galat request ko method se pehle rokta hai.
+
 Khali naam wala card save nahi hona chahiye—agar method phir bhi chal jaaye to store khali entry rakh leta hai aur bug baad mein saamne aata hai. Interview mein `@Valid`, `@NotBlank`, aur status `400` ke baare mein poocha jaata hai. Asli job mein khali naam `400` se reject hota hai, jabki `Meera` fee `40` ke saath `200` se accept hoti hai, kisi custom error text ke bina bhi.
 
 ## Definition
-
-Validation ko airport security gate ki tarah samjho: plane mein chadhne se *pehle* hi boarding pass aur ID check ho jaate hain, taaki galat ticket cabin crew tak na pahunche.
 
 Validation Jackson ke object banane ke baad aur aapki controller method chalne se pehle fields ko check karti hai: `@NotBlank` ka matlab hai ki string null nahi honi chahiye aur usme kam se kam ek non-space character hona chahiye, aur parameter par laga `@Valid` Boot ko woh checks chalane ke liye kehta hai. Fail hone par Boot method ko call kiye bina status `400` bhejta hai, aur pass hone par method chalkar `200` deti hai.
 
@@ -36,41 +36,66 @@ Boot ki default `400` body ek time-stamped JSON error hoti hai, isliye use asser
 
 Request `/card` par `Content-Type: application/json` bhejti hai kyunki body ek record hai, aur baaki REST chapters ki tarah port `0` aur logs band rakhe gaye hain.
 
-Spring Boot 4.2.0 (aur Boot 3) mein Bean Validation chalu karne ke liye `pom.xml` mein `spring-boot-starter-validation` jodo—dono `jakarta.validation.*` use karte hain:
+### Dependency pehle
+
+Validation ke liye starter chahiye; bina iske annotations kuch nahi karte. Course Boot 4.2.0 hai (interview baseline Boot 3.x, starter ka naam wahi hai), parent version manage karta hai:
 
 ```xml
-<!-- Spring Boot 4.2.0 (Boot 3 mein bhi yahi coordinate; jakarta.validation.* use hota hai) -->
 <dependency>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-validation</artifactId>
 </dependency>
 ```
 
-### Nested DTOs aur lists par cascade validation
+Annotations `jakarta.validation.*` package mein hain (Boot 3+ aur 4 dono mein `jakarta` hi hai).
 
-`@Valid` sirf top-level fields check karta hai jab tak aap nested object ya list element par bhi `@Valid` na lagayein. Agar `address` ya `List<@Valid Card>` par `@Valid` na ho, toh andar ka khali `city` ya khali card `name` bina ruke controller mein chala jaata hai:
+### Nested object: cascade validation
+
+Card ke andar address jaisa nested object ho to uspar bhi `@Valid` lagao, tabhi andar ke checks chalenge. Ise cascade validation kehte hain:
 
 ```java
 record Address(@NotBlank String city) {}
-record Member(@NotBlank String name, @Valid Address address, List<@Valid Card> cards) {}
+record Card(@NotBlank String name, @Valid Address address) {}
 ```
 
-### @Validated ke saath validation groups
+`@Valid` nested field par na ho to `city` khali hone par bhi request pass ho jaayegi — yeh aam chhupa bug hai.
 
-Kai baar ek hi DTO par create aur update ke alag rules hote hain—jaise create (`POST`) par `id` null hona chahiye aur update (`PUT`) par non-null. Standard `@Valid` groups accept nahi karta, isliye controller parameter par Spring ka `@Validated(OnCreate.class)` ya `@Validated(OnUpdate.class)` lagao:
+### Groups: @Validated
+
+Kabhi create par sakht check aur update par halka check chahiye. Tab constraint ko group do aur controller par `@Validated(Group.class)` lagao:
 
 ```java
-interface OnCreate {}
-interface OnUpdate {}
+interface Create {}
+record Card(@NotBlank(groups = Create.class) String name) {}
 
-record CardForm(
-        @Null(groups = OnCreate.class) @NotNull(groups = OnUpdate.class) Long id,
-        @NotBlank(groups = {OnCreate.class, OnUpdate.class}) String name,
-        @Min(value = 1, groups = {OnCreate.class, OnUpdate.class}) int fee) {}
-
-// @PostMapping("/cards") String create(@Validated(OnCreate.class) @RequestBody CardForm form)
-// @PutMapping("/cards")  String update(@Validated(OnUpdate.class) @RequestBody CardForm form)
+@PostMapping("/card")
+String make(@Validated(Create.class) @RequestBody Card card) { ... }
 ```
+
+Roz ke kaam mein groups kam lagte hain; pehle sada `@Valid` seekho, groups tab jab create/update ke rule sach mein alag hon.
+
+### Custom constraint: ek example
+
+Apna rule banana ho to annotation + validator banao. Example: fee hamesha 10 ke multiple mein ho:
+
+```java
+@Constraint(validatedBy = MultipleOfTenValidator.class)
+@Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT})
+@Retention(RetentionPolicy.RUNTIME)
+@interface MultipleOfTen {
+    String message() default "fee must be a multiple of 10";
+    Class<?>[] groups() default {};
+    Class<? extends Payload>[] payload() default {};
+}
+
+class MultipleOfTenValidator implements ConstraintValidator<MultipleOfTen, Integer> {
+    public boolean isValid(Integer fee, ConstraintValidatorContext ctx) {
+        return fee != null && fee % 10 == 0;
+    }
+}
+```
+
+Phir record mein `@MultipleOfTen int fee` lagao aur controller par `@Valid` rakho; rule fail ho to wahi 400 milega.
 
 | | @NotBlank | @Min | bina @Valid |
 | --- | --- | --- | --- |
@@ -205,69 +230,63 @@ Khud try karo. `{"name":"","fee":40}` ko kaun sa status milta hai?
 ## Common mistakes
 
 - `@NotBlank` bina `@Valid` ke. Khali naam method mein chala jata hai.
-- Nested DTO ya `List<Card>` par `@Valid` bhoolna, jisse andar ke constraints skip ho jaate hain.
-- Jab `OnCreate` / `OnUpdate` groups chahiye hon tab `@Valid` lagana—wahan `@Validated(OnCreate.class)` lagao.
 - Default 400 JSON print karna. Usme timestamp hai.
 - Naam ko `if` se check karna aur annotation bhi bhoolna, isliye do rules alag ho jaayein.
-- 400 ko 500 maan lena. Validation caller ki galti hai, toota server nahi.
+- Sirf spaces wala naam. `@NotBlank` use bhi reject karta hai. Sample `""` use karta hai.
+- `Content-Type: application/json` bhoolna, isliye body `Card` nahi banti aur failure blank check nahi hai.
+- Nested object par `@Valid` bhoolna. Andar ke checks nahi chalenge aur khali city pass ho jaayegi.
 
 ## Summary
 
-- **Starter aur gate.** `spring-boot-starter-validation` (`jakarta.validation.*` Boot 3 aur 4.2.0 mein) jodo, `name` pe `@NotBlank` aur argument pe `@Valid` lagao.
-- **Khali vs theek.** `{"name":"","fee":40}` par `card()` chale bina `400` aata hai, aur `Meera` par `200`.
-- **Cascade `@Valid`.** Nested DTO fields aur `List<@Valid Card>` par `@Valid` lagao taaki andar ke constraints bhi chalein.
-- **Groups.** Create aur update ke alag rules ke liye `@Validated(OnCreate.class)` / `@Validated(OnUpdate.class)` use karo.
-- **Body.** Default error document print nahi hota kyunki usme timestamp hai; agla chapter advice se use shape karega.
+- **Check.** Naam pe `@NotBlank`, argument pe `@Valid`.
+- **Khali/Theek.** `{"name":"","fee":40}` status 400 hai aur method nahi chalti; Meera status 200 hai aur body Meera hai.
+- **Body.** Default error document print nahi hota. Usme timestamp hai.
+- **Ek jagah.** Annotation hi rule hai. Method mein doosri copy mat rakho.
+- **Nested/groups/custom.** Nested object par `@Valid` (cascade), alag rule ke liye `@Validated` groups, apna rule custom constraint se; dependency `spring-boot-starter-validation` hai.
 
 Aage advice us 400 ko `{"error":"name"}` banati hai, text mein ghadi ke bina.
 
 ## Practice
 
-1. Caller `/card` par `{"name":"   ","fee":0}` post karta hai jahan `name` par `@NotBlank` aur `@RequestBody Card` par `@Valid` hai. Kaun sa status milega, aur kya `card()` chalegi?
+1. Naya input: `{"name":"Rahul","fee":60}` post hua, wahi `@NotBlank` wala Card. Status kya hoga?
 
 :::answer
-`400`. `@NotBlank` sirf spaces wali string (`"   "`) ko bhi `""` aur `null` ki tarah reject karta hai, aur `@Valid` yeh check `card()` mein jaane se pehle chalata hai. Method nahi chalti.
+200. Naam blank nahi hai, isliye `@Valid` check pass hota hai aur method chalti hai.
 :::
 
-2. `Member` record mein `@Valid Address address` hai, jahan `Address` mein `@NotBlank String city` hai. Agar caller `{"name":"Kiran","address":{"city":""},"cards":[]}` bheje toh kya hoga—aur agar `address` par `@Valid` na hota toh kya hota?
+2. Naya input: Card ke andar `Address` hai jisme `@NotBlank String city` hai, par Card mein address field par `@Valid` nahi laga. `city` khali bhejne par kya hoga?
 
 :::answer
-`address` par `@Valid` hone se cascade validation `city` ko check karti hai, `""` par fail hoti hai, aur `400` lautati hai. Agar `address` par `@Valid` na hota, toh Spring sirf `Member.name` (`"Kiran"`) check karta aur `Address.city` ko skip karke khali city ko controller mein jaane deta.
+Request pass ho jaayegi, kyunki cascade validation ke bina andar ka check chalta hi nahi. Fix: address field par `@Valid` lagao, tab khali city par 400 milega.
 :::
-
 ## Interview Q&A
 
 :::qa
 @Valid kya karta hai?
 ---
-Woh Boot se kehta hai ki Jackson object banane ke baad aur aapki method se pehle constraint annotations chalao. ValidCard {"name":"","fee":40} post karta hai aur 400 print karta hai kyunki @NotBlank fail hota hai. Method mein entry nahi hoti. Meera ka doosra post 200 print karta hai. @Valid ke bina @NotBlank record pe baitha rehta hai aur kuch nahi karta. Khali naam return ya store ho jata.
+`@Valid` Boot ko kehta hai ki Jackson ke object banane ke baad aur method se pehle constraint annotations chalao. Check fail ho to method nahi chalti aur status 400 milta hai.
 :::
 
 :::qa
-400 ki body kyun print nahi?
+Cascade validation kya hai?
 ---
-Boot ki default error JSON mein timestamp hota hai. Jo sample poora document expect kare woh kal fail hota hai. Is chapter ka contract status hai: khali naam pe 400, Meera pe 200. Agla chapter woh body likhta hai jo aap control karte ho, {"error":"name"}, bina ghadi ke. Jab tak woh advice na ho, sirf number print karo.
+Nested object ke field par `@Valid` lagane se andar ke checks bhi chalte hain, jaise Address ki khali city reject hoti hai. Woh `@Valid` bhool jao to andar ka rule kabhi chalta hi nahi.
 :::
 
 :::qa
-Annotations kahan baithte hain?
+@Validated groups kab use hote hain?
 ---
-@NotBlank record component name pe hai. @Valid controller argument pe hai, @RequestBody ke bagal. Jackson ko ab bhi Content-Type application/json chahiye. Validation JSON parse nahi karti. Woh us object ko check karti hai jo Jackson pehle bana chuka. Fee pe @Min(1) number ke liye wahi pattern hai. Sample ka fail hota case naam hai, woh field jo library form khali nahi chhod sakti.
+Jab create aur update ke rule alag hon, constraint ko group dekar controller par `@Validated(Create.class)` lagate hain. Roz ke kaam mein sada `@Valid` hi kaafi hota hai.
 :::
 
 :::qa
-Kya khali naam 500 hai?
+Custom constraint kaise banate hain?
 ---
-Nahi. 500 ka matlab server ne kuch throw kiya jise aapne client error nahi maana. Validation 400 hai. Caller ne khali naam bheja. GoodCard dikhata hai ki khush raasta ab bhi 200 aur Meera hai. Khali naam pe method ke andar throw karo to aapne 400 ki jagah 500 rakh diya. Check annotation pe chhod do.
+Ek annotation banao jispar `@Constraint(validatedBy = ...)` ho, aur ek validator class jo `ConstraintValidator` implement karke `isValid` mein rule likhe. Phir use `@NotBlank` ki tarah field par lagao.
 :::
 
 :::qa
-Cascade validation aur validation groups kaise kaam karte hain?
+Validation ke liye kaun si dependency chahiye?
 ---
-Nested DTO fields aur collection elements (`@Valid Address address`, `List<@Valid Card>`) par `@Valid` lagao taaki validation andar ke objects tak cascade ho, sirf outer DTO par na ruke. Jab create aur update ke rules alag hon (jaise create par `id` `@Null` aur update par `@NotNull`), tab Spring ka `@Validated(OnCreate.class)` ya `@Validated(OnUpdate.class)` use karo kyunki standard `@Valid` group classes accept nahi karta.
+`spring-boot-starter-validation` chahiye, warna annotations kuch nahi karte. Annotations `jakarta.validation.*` package mein hain, Boot 3.x aur 4.2.0 dono mein.
 :::
-
-### Interview me ye bolo:
-- "`@RequestBody` parameter ke saath har nested DTO aur `List<@Valid ...>` par bhi `@Valid` lagao—bina cascade `@Valid` ke andar ke constraints chupchaap skip ho jaate hain."
-- "Jab ek hi DTO mein `POST` aur `PUT` ke alag rules hon toh `@Validated(OnCreate.class)` aur `@Validated(OnUpdate.class)` use karo, kyunki `@Valid` groups support nahi karta."
-- "Boot 3 aur 4.2.0 `spring-boot-starter-validation` ke saath `jakarta.validation.*` use karte hain, aur fail hone par controller method chalne se pehle hi `400 Bad Request` milta hai."

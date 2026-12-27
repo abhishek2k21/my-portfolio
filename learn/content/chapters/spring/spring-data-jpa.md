@@ -2,7 +2,7 @@
 title: Spring Data JPA
 slug: spring-data-jpa
 section: spring
-description: Repositories @EnableJpaRepositories se milti hain, @ManyToOne default EAGER hai isliye FetchType.LAZY rakho, aur JOIN FETCH ya @EntityGraph N+1 rokta hai.
+description: Entity ek row hai. findByName us naam ki query hai. Page pehli seat dikhati hai, total do hai.
 tags: [jpa, entity, repository, page]
 template: concept
 code: java
@@ -10,95 +10,95 @@ code: java
 
 ## Why it matters
 
-Pichhle Library API mein cards in-memory list mein rehte the, jo process band hote hi gayab ho jaate the. Asli job mein database table chahiye jo rows save kare aur bina har jagah raw SQL likhe data wapas laaye. Interviewer aapse poochta hai ki repositories kaise discover hoti hain, `@ManyToOne` par `FetchType.LAZY` kyun zaroori hai, N+1 query trap ko `JOIN FETCH` ya `@EntityGraph` se kaise rokein, persistence context mein dirty checking kaise kaam karti hai, aur `@Version` ya auditing concurrent updates ko kaise bachate hain. Asli job mein Meera ki fee `40` save hoti hai, transaction ke andar dirty checking se update hoti hai, aur page bina har child row par alag query chalaye load hota hai.
+Counter par khada translator socho. Tum Java objects bolte ho; database rows aur SQL bolta hai. JPA translator hai, aur Spring Data translator ki roz wali lines tumhare liye likh deta hai.
+
+Pichhle Library API mein cards ek in-memory list mein rehte the, jo process band hote hi gayab ho jaate the. Asli job mein ek aisi database table chahiye hoti hai jo data save kare aur dubara dhoondh kar laaye, bina har jagah raw SQL copy kiye. Interviewer aapse entity, id, repository, derived query, relationship, aur pagination ke baare mein poochta hai. Asli job mein Meera ki fee `40` ek row mein save hoti hai, aur agla request wahi row database se padhta hai. Yeh sample H2 in-memory database use karta hai taaki process band hote hi data reset ho jaaye, aur yahi same JPA API agle chapter mein Postgres URL se judegi (yahan SQL text print nahi hota kyunki woh library version ke saath badal sakta hai).
 
 ## Definition
 
-JPA ko ek translator samjho jo Java objects ko database tables se jodta hai, aur Spring Data JPA ko ek assistant jo interface ke method naam padh kar khud lookup queries likh deta hai.
+JPA ek Java class ko database table se map karta hai, aur Spring Data repository interface ke method naam ko database query se jodta hai. Aapko khud SQL likhne ki zaroorat nahi hoti—aap interface par sirf method ka naam likhte ho aur Spring Boot usse query bana deta hai.
 
-Formally, JPA `@Entity` classes ko tables se map karta hai, jabki Spring Data JPA auto-configuration (`@EnableJpaRepositories`) startup par `JpaRepository` interfaces ke liye proxy beans banata hai. Har table row ek Java object banti hai jisme `name` aur `fee` jaise fields columns hote hain.
+Har table row ek Java object ban jaati hai, aur `name` ya `fee` jaise fields uske alag-alag columns hote hain.
 
-Chhota example: `save` Meera ki row likhta hai, aur `findByName("Meera")` uski fee `40` deta hai.
+Chhota example: `save` Meera ka data likhta hai, aur `findByName("Meera")` uski fee `40` wapas deta hai.
 
-## How it works
-
-### Boot 4.2.0 setup aur repository discovery
-
-`spring-boot-starter-parent` `4.2.0` mein (`jakarta.persistence.*` use hota hai, aur Boot 3 ke `spring-boot-starter-web` ki jagah Boot 4.2.0 mein `spring-boot-starter-webmvc` ke saath `spring-boot-starter-data-jpa` aata hai), JPA starter aur H2 jodein:
+Pom ko data-jpa starter chahiye (Hibernate aur Spring Data usi ke saath aate hain) aur ek database driver. Versions Boot 4.2.0 parent manage karta hai, isliye `<version>` lines nahi; wahi artifacts Boot 3.x interview baseline par bhi chalte hain:
 
 ```xml
-<parent>
-  <groupId>org.springframework.boot</groupId>
-  <artifactId>spring-boot-starter-parent</artifactId>
-  <version>4.2.0</version>
-</parent>
-<dependencies>
-  <dependency>
+<dependency>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-data-jpa</artifactId>
-  </dependency>
-  <dependency>
+</dependency>
+<dependency>
     <groupId>com.h2database</groupId>
     <artifactId>h2</artifactId>
     <scope>runtime</scope>
-  </dependency>
-</dependencies>
+</dependency>
 ```
 
-`@ComponentScan` sirf concrete classes (`@Service`, `@RestController`, `@Component`) scan karta hai; woh interfaces ko bean nahi banata. Asal mein `@SpringBootApplication` Spring Data JPA auto-configuration (`@EnableJpaRepositories`) chalata hai, jo root package mein `JpaRepository` interfaces dhoondh kar runtime par proxy beans banata hai. Agar repositories kisi aur package mein hon toh `@EnableJpaRepositories(basePackages = "...")` (aur `@EntityScan`) lagayein.
+## How it works
 
-`SaveRow` par `@Entity` laga hai aur khali constructor chahiye taaki Hibernate object bana sake. `@Id` aur `GenerationType.IDENTITY` database se id banwate hain. `findByName(String name)` jaisa method naam startup par parse hota hai, isliye `findByTitle` jaisi galti turant startup fail karti hai.
+### Row aur id
 
-### Relationships, LAZY default, aur N+1 problem
+`SaveRow` par `@Entity` laga hai, jisse Hibernate is class se ek table banata hai. Isme ek khali constructor hona zaroori hai kyunki Hibernate pehle object banata hai aur baad mein uske fields bharta hai. `id` par `@Id` aur `@GeneratedValue(strategy = GenerationType.IDENTITY)` laga hai taaki database khud number assign kare aur aapko id set na karni pade, jabki `name` aur `fee` table ke columns bante hain. `JpaSave` ek row save karta hai aur `findByName` se padh kar `Meera` aur `40` print karta hai—yahan id print nahi hoti kyunki is program ka contract sirf naam aur fee dikhana hai.
 
-JPA mein `@OneToMany` default `FetchType.LAZY` hai, **lekin `@ManyToOne` (aur `@OneToOne`) default `FetchType.EAGER` hota hai**. Agar `@ManyToOne` par `LAZY` na lagayein toh har child query mein parent apne aap load hota hai. Hamesha `@ManyToOne(fetch = FetchType.LAZY)` likhein aur relationship dono taraf set karein (`seat.setDesk(desk)` aur `desk.getSeats().add(seat)`).
+`SaveRepo` `JpaRepository<SaveRow, Long>` ko extend karta hai, aur Spring Data runtime par `save`, `findByName`, aur baaki methods khud implement kar deta hai taaki aapko class na likhni pade. `findByName(String name)` ek strict rule follow karta hai: `findBy` ke saath exact field naam `name`. Agar aap `findByTitle` jaisa galat naam likhoge, toh woh khali list dene ke bajay startup par hi fail ho jaayega.
 
-Sirf `LAZY` rakhne se **N+1 problem** nahi rukti: agar aap `findAll()` se `N` desks laate ho (1 query) aur transaction ke andar loop mein `desk.getSeats()` padhte ho, toh Hibernate har desk ke liye 1 alag `SELECT` chalata hai (`1 + N` queries—3 desks ke liye 4 queries, 100 ke liye 101). Ise rokne ke liye `JOIN FETCH` ya `@EntityGraph` se 1 hi query mein load karein:
+Repository ko kaun dhoondhta hai? Component scan nahi: interface koi component nahi hota. Spring Data ki auto-configuration (`JpaRepositoriesAutoConfiguration`, data-jpa starter se chalu) `@SpringBootApplication` package se shuru karke repository interfaces dhoondhti hai aur har ek ke liye proxy bean banati hai. Isi liye `SaveRepo` ko `@Repository` annotation nahi chahiye, aur application package ke bahar rakha interface tab tak miss hota hai jab tak `@EnableJpaRepositories(basePackages = ...)` se scope na badhao (ahead of teaching: interview ke liye sirf mechanism ka naam chahiye). Component scan ab bhi tumhari `@Service` aur `@RestController` classes dhoondhta hai; repositories aur entities apni auto-configuration se uthte hain.
+
+### Do tables
+
+`DeskRow` ek desk hai jiska naam `mess` hai, aur `SeatRow` ek seat hai jisme holder aur fee hote hain. `@ManyToOne` seat se desk ki taraf point karta hai, aur `@OneToMany(mappedBy = "desk")` desk se seats ki taraf—`mappedBy` batata hai ki foreign key ka owner `SeatRow` ka `desk` field hai. Relationship dono taraf set karo (`seat.setDesk(desk)` aur `desk.getSeats().add(seat)`), warna ek taraf chhod dene par save ke baad list khali dikh sakti hai. `cascade = CascadeType.ALL` ka matlab hai ki desk save karne par uski seats bhi apne aap save ho jaati hain, isliye `JpaPage` desk save karke `findWithSeatsByName("mess")` se use padhta hai aur pehli seat ki fee `40` print karta hai.
+
+Fetch defaults interview mein matter karte hain: `@ManyToOne` aur `@OneToOne` default se `EAGER` hain, `@OneToMany` aur `@ManyToMany` default se `LAZY`. Yeh code dono taraf `fetch = FetchType.LAZY` saaf likhta hai, taaki text aur code ek baat kahein aur koi default par bharosa na kare. LAZY ka matlab seats tabhi load hongi jab session khula ho aur tum `getSeats()` chhuo. Yahan `open-in-view` `false` hai, isliye repository call ke baad seats chhuna `LazyInitializationException` dega. `JpaPage` ka fix `@Query` mein `join fetch` hai, jo desk aur seats ek query mein laata hai; repository method par `@EntityGraph(attributePaths = "seats")` wahi kaam declaratively karta hai. Har jagah EAGER woh shortcut hai jo sirf desk ka naam chahiye ho tab bhi seats kheench laata hai.
+
+### Page
+
+`seats.save(new SeatRow("Asha", 30))` table mein doosri seat jodta hai. `PageRequest.of(0, 1, Sort.by("id"))` id ke hisaab se sort karke page zero aur size ek maangta hai, jisme `getTotalElements()` `2` deta hai aur `getContent().get(0).getHolder()` `Meera` deta hai kyunki Meera pehle save hui thi aur uski id chhoti hai. Bina `Sort` ke pehli row ka order fixed nahi hota. `findAll()` ek `List` ke roop mein saari rows ek saath memory mein le aata hai, jabki `Page` sirf ek slice laata hai aur total count alag rakhta hai—jab cards ek screen se zyada hon toh `Page` use karo, aur jab sirf ek naam dhoondhna ho toh `findByName`.
+
+### N+1: query count sach bolta hai
+
+`findAll()` se 3 desks load karo, phir transaction ke andar har desk ki LAZY seats chhuo (chapter 21 `@Transactional` samjhata hai; yahan woh sirf session khula rakhta hai). Hibernate desks ke liye 1 query aur har desk ki seats ke liye 1-1 query chalata hai: 3 desks par 4 queries. Yahi N+1 problem hai: 1 + N. 100 desks par 101 queries. Neeche `JpaNPlusOne` Hibernate statistics se asli prepared statements gin kar `4` print karta hai, phir `join fetch` version par `1`. Fix `@Query` mein `JOIN FETCH` ya `@EntityGraph` hai, taaki related rows pehli query mein aa jaayein. Andaza mat lagao: screen slow lage to queries gino.
+
+### Persistence context aur dirty checking
+
+Ek transaction ke andar Hibernate persistence context rakhta hai: managed entities ka first-level cache. Ek hi id do baar load karne par wahi Java object milta hai, aur Hibernate har entity ki original state yaad rakhta hai. Managed entity ka field badlo to dirty checking flush time par notice karke UPDATE khud likh deta hai; `save` call nahi chahiye (transaction ki detail chapter 21 hai):
 
 ```java
-// 1 + N ki jagah sirf 1 query
-@Query("SELECT DISTINCT d FROM DeskRow d JOIN FETCH d.seats")
-List<DeskRow> findAllWithSeats();
-
-@EntityGraph(attributePaths = "seats")
-DeskRow findByName(String name);
+@Transactional // chapter 21
+public void raiseFee(Long id) {
+    SaveRow row = repo.findById(id).orElseThrow();
+    row.setFee(50); // dirty checking flushes this UPDATE at commit
+}
 ```
 
-### Persistence context, dirty checking, aur @Query
+Transaction ke bahar entity detached hai: uske fields badalne se kuch nahi likhta jab tak use `save` (merge) karke wapas na do. Zyada tar "mera update save nahi hua" bugs detached entity ya missing transaction hote hain.
 
-Khule transaction (**persistence context**) ke andar Hibernate managed entities ko first-level cache mein track karta hai. Agar aap `SaveRow` load karke `@Transactional` method mein `row.setFee(50)` karein, toh Hibernate ki **dirty checking** badlav pakad kar flush/commit par khud `UPDATE` chala deti hai—alag se `repo.save(row)` ki zaroorat nahi hoti.
+### @Query, equals/hashCode, @Version, auditing
 
-Jab derived method names lambe ho jaayein toh `@Query` mein JPQL (entity/field names) ya native SQL (table/column names) likhein:
+Derived naam simple cases sambhalte hain. Joins, aggregates, ya updates ke liye `@Query` mein JPQL (object language, table SQL nahi) named parameters ke saath likho: `@Query("select s from SeatRow s where s.fee > :min") List<SeatRow> findCostly(@Param("min") int min);`. Native SQL `nativeQuery = true` se mumkin hai, par woh tumhe ek database dialect se baandh deta hai.
 
-```java
-@Query("SELECT s FROM SaveRow s WHERE s.fee >= :minFee")
-List<SaveRow> findHighFees(@Param("minFee") int minFee);
+Entity `equals`/`hashCode`: unhe kabhi sirf generated id par mat banao, kyunki pehle save se pehle id null hoti hai aur baad mein badal jaati hai, jo `HashSet` membership tod deta hai. Stable business key (jaise unique email) ho to woh use karo, ya constant `hashCode` rakho aur id-based `equals` sirf persist ke baad. LAZY collections kabhi shamil mat karo; `hashCode` ke andar unhe chhuna queries chala sakta hai ya throw kar sakta hai.
 
-@Query(value = "SELECT * FROM save_row WHERE fee >= :minFee", nativeQuery = true)
-List<SaveRow> findHighFeesNative(@Param("minFee") int minFee);
-```
+`@Version` optimistic locking jodta hai: ek version column jo Hibernate har update par check karta hai. Do transactions ek hi row edit karein to doosra commit pehle ko chup chaap overwrite karne ke bajay `OptimisticLockException` se fail hota hai. Jin entities ko users saath-saath edit karte hain un par `@Version private Long version;` lagao.
 
-### Entity equals/hashCode, @Version, aur auditing
-
-`@Entity` par kabhi Lombok `@Data` ya `@EqualsAndHashCode` mat lagayein: yeh saare fields par `equals`/`hashCode` banata hai, jo lazy collections trigger kar sakta hai, `save()` par `id` `null` se `1` badalne par `HashSet` tod sakta hai, aur Hibernate proxy classes par fail hota hai. `Hibernate.getClass(this) == Hibernate.getClass(o)` aur `id != null && id.equals(other.id)` check karein, aur `hashCode()` mein constant `getClass().hashCode()` dein.
-
-Concurrent updates se bachne ke liye `@Version private Long version;` lagayein taaki do requests ek row badlein toh Hibernate `OptimisticLockingFailureException` throw kare. Auditing ke liye `@EnableJpaAuditing`, `@EntityListeners(AuditingEntityListener.class)`, aur `@CreatedDate private Instant createdAt;` use karein.
-
-### Pagination
-
-`PageRequest.of(0, 1, Sort.by("id"))` ek slice aur total count laata hai—`getTotalElements()` `2` aur pehli holder `Meera` deta hai. Bina `Sort` ke row order pakka nahi hota.
+Auditing who/when columns tumhare liye bharta hai: config class par `@EnableJpaAuditing` lagao (ahead of teaching: config classes chapter 4 mein thi), phir entity par `@EntityListeners(AuditingEntityListener.class)` ke saath `@CreatedDate private LocalDateTime createdAt;` aur `@LastModifiedDate`. Save par Spring Data inhe set karta hai; tum haath se kabhi assign nahi karte.
 
 | | List | Page |
 | --- | --- | --- |
 | Kya hai | Saari rows ek list | Ek slice aur total |
 | Syntax | `findAll()` | `findAll(PageRequest.of(0, 1, Sort.by("id")))` |
-| Kab use karo | Chhoti lookup tables | Paginated UI screens |
-| Memory asar | Saari rows ek saath | Ek page memory mein, total count |
-| Common pitfall | Badi table par OOM | Bina `Sort` unstable order |
+| Kab use karo | Table chhoti ho | Ek screen se zyada cards hon |
+| Speed ya memory | Har row list mein | Ek page memory mein, total alag count |
+| Common pitfall | Badi table sab load karti hai | Bina Sort pehli row hilti hai |
+
+Kaun sa chunoon? Ek record ke liye `findByName`, paginated screen ke liye `Sort.by("id")` ke saath `Page`, aur `List` sirf tab jab aapko pata ho ki rows bahut kam hain.
+
+`ddl-auto=create-drop` process shuru hone par tables banata hai aur band hone par delete kar deta hai, isliye ise shared database par kabhi mat lagana. `web-application-type=none` isliye set hai kyunki is chapter mein koi HTTP endpoint nahi hai, aur `jdbc:h2:mem:cards` database ko memory mein rakhta hai. Agle chapter mein isi jagah Postgres ka URL dikhega jabki sample phir bhi H2 par chalega, aur hum raw SQL print nahi karte kyunki Hibernate ka SQL text versions ke saath badal sakta hai. Yahan ka contract sirf `Meera`, `40`, total `2`, aur pehla holder `Meera` hai.
 
 ## Example
 
-Pehle naam se ek row, phir `FetchType.LAZY` aur `@EntityGraph` se ek hi query mein desk aur seat, aur sorted `Page`. Guess: `Meera`, `40`, `40`, `2`, `Meera`.
+Pehle ek row naam se. Phir desk, seat, aur page. Print se pehle guess karo: naam, fee, phir fee, total, holder.
 
 ```java JpaSave.java run
 package dev.learn.library;
@@ -163,7 +163,6 @@ Meera
 ```java JpaPage.java run
 package dev.learn.library;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -171,6 +170,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.CascadeType;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.boot.SpringApplication;
@@ -178,8 +178,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 @Entity
 class DeskRow {
@@ -187,7 +188,7 @@ class DeskRow {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    @OneToMany(mappedBy = "desk", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "desk", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<SeatRow> seats = new ArrayList<>();
     public DeskRow() {}
     public DeskRow(String name) { this.name = name; }
@@ -212,8 +213,8 @@ class SeatRow {
 }
 
 interface DeskRepo extends JpaRepository<DeskRow, Long> {
-    @EntityGraph(attributePaths = "seats")
-    DeskRow findByName(String name);
+    @Query("select d from DeskRow d join fetch d.seats where d.name = :name")
+    DeskRow findWithSeatsByName(@Param("name") String name);
 }
 
 interface SeatRepo extends JpaRepository<SeatRow, Long> {}
@@ -221,7 +222,7 @@ interface SeatRepo extends JpaRepository<SeatRow, Long> {}
 @SpringBootApplication
 public class JpaPage {
     public static void main(String[] args) {
-        // Keep @ManyToOne LAZY and fetch seats in one query with @EntityGraph
+        // Page one is the first seat when the rows are sorted by id
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("logging.level.root", "OFF");
         System.setProperty("spring.main.log-startup-info", "false");
@@ -239,7 +240,7 @@ public class JpaPage {
             seat.setDesk(desk);
             desk.getSeats().add(seat);
             desks.save(desk);
-            DeskRow loaded = desks.findByName("mess");
+            DeskRow loaded = desks.findWithSeatsByName("mess");
             System.out.println(loaded.getSeats().get(0).getFee());
             seats.save(new SeatRow("Asha", 30));
             Page<SeatRow> page = seats.findAll(PageRequest.of(0, 1, Sort.by("id")));
@@ -258,72 +259,200 @@ public class JpaPage {
 Meera
 ```
 
-Khud try karo. `open-in-view` `false` aur `seats` `LAZY` hone ke baad bhi `loaded.getSeats().get(0).getFee()` `40` kyun print karta hai?
+`JpaSave` method ke naam se Meera dhoondhta hai. Fee column `40` hai. `JpaPage` desk `mess` save karta hai aur seat Meera usi save mein jaati hai, kyunki cascade on hai. Loaded desk ki pehli seat ka fee `40` hai. Asha doosri row hai, isliye total `2` hai. Sort id pe hai, isliye page ki pehli holder Meera hai, Asha nahi.
+
+Teesra program queries ginta hai. Teen desks, har ek ki ek seat: LAZY loop `4` print karta hai (desks ke liye 1, seats ke liye 3), aur `join fetch` version `1` print karta hai. Yahi farq N+1 hai, naapa hua, andaza nahi.
+```java JpaNPlusOne.java run
+package dev.learn.library;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import java.util.ArrayList;
+import java.util.List;
+import org.hibernate.SessionFactory;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Entity
+class DeskRow {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    @OneToMany(mappedBy = "desk", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<SeatRow> seats = new ArrayList<>();
+    public DeskRow() {}
+    public DeskRow(String name) { this.name = name; }
+    public List<SeatRow> getSeats() { return seats; }
+}
+
+@Entity
+class SeatRow {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String holder;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private DeskRow desk;
+    public SeatRow() {}
+    public SeatRow(String holder) { this.holder = holder; }
+    public void setDesk(DeskRow desk) { this.desk = desk; }
+}
+
+interface DeskRepo extends JpaRepository<DeskRow, Long> {
+    @Query("select distinct d from DeskRow d join fetch d.seats")
+    List<DeskRow> findAllWithSeats();
+}
+
+@Service
+class DeskReader {
+    private final DeskRepo desks;
+    private final SessionFactory sessions;
+
+    DeskReader(DeskRepo desks, EntityManagerFactory emf) {
+        this.desks = desks;
+        this.sessions = emf.unwrap(SessionFactory.class);
+    }
+
+    @Transactional(readOnly = true)
+    public long lazyCount() {
+        var stats = sessions.getStatistics();
+        stats.clear();
+        int seats = 0;
+        for (DeskRow desk : desks.findAll()) {
+            seats += desk.getSeats().size();
+        }
+        return stats.getPrepareStatementCount();
+    }
+
+    @Transactional(readOnly = true)
+    public long joinFetchCount() {
+        var stats = sessions.getStatistics();
+        stats.clear();
+        int seats = 0;
+        for (DeskRow desk : desks.findAllWithSeats()) {
+            seats += desk.getSeats().size();
+        }
+        return stats.getPrepareStatementCount();
+    }
+}
+
+@SpringBootApplication
+public class JpaNPlusOne {
+    public static void main(String[] args) {
+        // 3 desks, 1 seat each: lazy loading fires 1 + 3 queries, JOIN FETCH fires 1
+        System.setProperty("spring.main.banner-mode", "off");
+        System.setProperty("logging.level.root", "OFF");
+        System.setProperty("spring.main.log-startup-info", "false");
+        System.setProperty("spring.main.web-application-type", "none");
+        System.setProperty("spring.datasource.url", "jdbc:h2:mem:nplus;DB_CLOSE_DELAY=-1");
+        System.setProperty("spring.datasource.username", "sa");
+        System.setProperty("spring.datasource.password", "");
+        System.setProperty("spring.jpa.hibernate.ddl-auto", "create-drop");
+        System.setProperty("spring.jpa.open-in-view", "false");
+        System.setProperty("spring.jpa.properties.hibernate.generate_statistics", "true");
+        try (var ctx = SpringApplication.run(JpaNPlusOne.class, args)) {
+            DeskRepo desks = ctx.getBean(DeskRepo.class);
+            for (String name : List.of("mess", "hall", "lab")) {
+                DeskRow desk = new DeskRow(name);
+                SeatRow seat = new SeatRow("Meera");
+                seat.setDesk(desk);
+                desk.getSeats().add(seat);
+                desks.save(desk);
+            }
+            DeskReader reader = ctx.getBean(DeskReader.class);
+            System.out.println(reader.lazyCount());
+            System.out.println(reader.joinFetchCount());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+1
+```
+
+Khud try karo. `JpaPage` ka total kitna hai, aur page ki pehli holder kaun hai?
 
 :::answer
-DeskRepo.findByName par @EntityGraph(attributePaths = "seats") laga hai, jo desk ke saath ek hi query mein seats ko join karke load kar leta hai. Bina @EntityGraph ya JOIN FETCH ke transaction ke bahar LAZY collection padhne par LazyInitializationException aata hai.
+Total 2 hai. Pehli holder Meera hai. Meera desk ke saath pehle save hoti hai. Asha baad mein aati hai. Sort id pe hai, isliye chhoti id pehle aati hai. Size 1 hai, isliye content mein sirf ek seat hai.
 :::
 
 ## Common mistakes
 
-- Yeh samajhna ki `@ComponentScan` `JpaRepository` interfaces register karta hai; yeh kaam `@EnableJpaRepositories` auto-configuration karti hai.
-- `@ManyToOne` par `fetch = FetchType.LAZY` na lagana (default `EAGER` hota hai), jisse extra joins ya N+1 queries hoti hain.
-- `@Entity` par Lombok `@Data` lagana, jo lazy proxies aur `save()` ke baad `Set` lookup tod deta hai.
-- Transaction ke andar `findAll()` ke baad loop mein child collection padhna (`1 + N` queries) jab `JOIN FETCH` ya `@EntityGraph` chahiye.
-- Bina `Sort` ke `PageRequest` use karna, ya `@Entity` par no-arg constructor bhool jaana.
+- Relationship ki ek hi taraf set karna, phir khali list dekhna.
+- `findAll` ka order bina `Sort` ke lock karna, ya woh khali constructor chhod dena jo Hibernate ko chahiye.
+- Yeh kehna ki component scan repositories dhoondhta hai. Spring Data auto-configuration dhoondhti hai; interface ko `@Repository` nahi chahiye.
+- `@ManyToOne` ko uske EAGER default par chhod dena. Dono taraf LAZY saaf likho.
+- LAZY collections par bina `JOIN FETCH` ya `@EntityGraph` ke loop chalana. Yahi N+1 hai: queries gino.
+- Entity `equals`/`hashCode` generated id par banana. Save se pehle woh null hoti hai aur sets todti hai.
 
 ## Summary
 
-- **Repository discovery.** `@EnableJpaRepositories` (jo `@SpringBootApplication` chalu karta hai) `JpaRepository` ke proxy beans banata hai, `@ComponentScan` nahi.
-- **Lazy by rule.** `@ManyToOne` default `EAGER` hai; hamesha `FetchType.LAZY` rakho aur N+1 se bachne ke liye `JOIN FETCH` ya `@EntityGraph` use karo.
-- **Dirty checking.** Persistence context (`@Transactional`) mein managed entity badalne par flush par khud `UPDATE` chalta hai, `save()` zaroori nahi.
-- **Entity safety.** Proxy-safe `id`-based `equals`/`hashCode` rakho (`@Data` mat lagao), `@Version` optimistic locking ke liye, aur `@CreatedDate` auditing ke liye.
-- **Queries & pages.** Derived methods ya `@Query` (JPQL/native) use karo, aur paginated screens par `Sort` ke saath `PageRequest`.
+- **Entity aur memory.** `SaveRow` table hai, identity id database deti hai; H2 is process ke liye hai aur SQL print nahi hota.
+- **Repository, page, discovery.** `findByName` method ka naam hi query hai, result Meera aur 40 hai; page total 2 hai, sort id pe pehli holder Meera hai; aur Spring Data auto-configuration repository proxies banati hai, component scan nahi.
+- **Relationship.** Desk aur seat dono taraf jude hain. Cascade seat ko desk ke saath save karta hai.
+- **Fetch aur N+1.** `@ManyToOne` default EAGER, `@OneToMany` default LAZY; yeh code dono par LAZY likhta hai aur seats `join fetch` se laata hai. 3 desks lazily chhuo = 4 queries; `JOIN FETCH`/`@EntityGraph` = 1. Gino, andaza mat lagao.
+- **Context.** Managed entities dirty-check hokar flush hoti hain; detached badlav kuch nahi likhte. `@Version` concurrent edits bachata hai, `@CreatedDate` unhe audit karta hai.
 
-Agla chapter PostgreSQL ko Flyway migrations aur HikariCP ke saath setup karta hai, jabki local tests H2 par hi rehte hain.
+Agla chapter H2 ka URL aur Postgres ka URL alag karega, aur chalne wala database H2 hi rahega.
 
 ## Practice
 
-1. Maan lo database mein 5 `DeskRow` records hain aur `@Transactional` mein `desks.findAll()` ke baad har desk par `desk.getSeats().size()` call hota hai. Kitni SQL `SELECT` queries chalengi, aur unhe 1 kaise karein?
+1. `JpaSave` badal kar Ravi ko fee 55 ke saath save karta hai aur `findByName("Ravi")` call karta hai. Kya print hoga, aur jawab dene wala `SaveRepo` bean kisne banaya?
 
 :::answer
-6 queries chalengi (1 saari 5 desks ke liye + 5 har desk ki seats ke liye — N+1 problem). @Query("SELECT DISTINCT d FROM DeskRow d JOIN FETCH d.seats") ya @EntityGraph(attributePaths = "seats") lagane se sab 1 query mein load ho jaayega.
+`Ravi` aur phir `55`. Spring Data ki auto-configuration ne application package scan karke `SaveRepo` interface dhoondha aur proxy bean banaya; component scan ne nahi, aur interface par `@Repository` bhi nahi hai. Derived naam `findByName` query ban gaya.
 :::
 
-2. `JpaPage` mein agar `PageRequest.of(0, 1, Sort.by("id"))` ko `PageRequest.of(1, 1, Sort.by("id").descending())` kar dein, toh `getTotalElements()` aur `getContent().get(0).getHolder()` kya denge?
+2. Ek screen `findAll()` se 10 desks load karke transaction ke andar har desk ki seat count print karti hai. Kitni queries chalengi, aur kaunsa ek badlav use 1 par laayega?
 
 :::answer
-getTotalElements() ab bhi 2 hoga (table ki total rows). Descending id sort par page 0 par Asha (id 2) aur page 1 par Meera (id 1) aayegi, isliye page 1 ki holder Meera hogi.
+11 queries: desks ke liye 1 aur har desk ki LAZY seats ke liye 1-1. Yahi N+1 hai. `@Query` mein `join fetch d.seats` jodo (ya `@EntityGraph(attributePaths = "seats")`) aur seats pehli query mein aa jaayengi, count 1 ho jaayega.
 :::
 
 ## Interview Q&A
 
 :::qa
-Spring Boot JpaRepository interfaces ko kaise dhoondhta aur implement karta hai?
+Repository bean kaun banata hai: component scan ya auto-configuration?
 ---
-@SpringBootApplication Spring Data JPA auto-configuration (@EnableJpaRepositories) chalata hai, @ComponentScan nahi. Yeh base package mein JpaRepository interfaces scan karke startup par SimpleJpaRepository backed JDK dynamic proxy beans banata hai.
+Spring Data auto-configuration. Data-jpa starter `@SpringBootApplication` package se repository interfaces dhoondhta hai aur har ek ke liye proxy banata hai. Component scan `@Service` aur `@RestController` classes dhoondhta hai, repository interfaces nahi.
 :::
 
 :::qa
-N+1 problem kya hai aur ise kaise fix karte hain?
+Derived query kya hai, aur @Query par kab jaate ho?
 ---
-1 query se N parents laane ke baad loop mein LAZY child collection padhne par har parent ke liye 1 extra SELECT chalta hai (total 1 + N queries). Ise @Query mein JOIN FETCH ya @EntityGraph(attributePaths = "...") se 1 query mein load karke fix karte hain, aur @ManyToOne par hamesha FetchType.LAZY rakhte hain kyunki uska default EAGER hai.
+Method ka naam hi query hai: `findByName` `name` field ko follow karta hai, aur galat field naam startup par fail hota hai. Joins, aggregates, ya `join fetch` ke liye `@Query` JPQL par jao, named parameters ke liye `@Param` ke saath.
 :::
 
 :::qa
-Persistence context mein dirty checking kya hoti hai?
+Fetch defaults kya hain, aur tum kya likhte ho?
 ---
-@Transactional method ke andar Hibernate loaded entities ko persistence context (first-level cache) mein track karta hai. Agar aap managed entity ka field badalte ho, toh flush/commit par Hibernate snapshot compare karke khud UPDATE chala deta hai, bina save() call kiye.
+`@ManyToOne` aur `@OneToOne` default EAGER hain; `@OneToMany` aur `@ManyToMany` default LAZY. Main dono taraf `fetch = FetchType.LAZY` saaf likhta hoon, phir screen ko jo chahiye woh `JOIN FETCH` ya `@EntityGraph` se laata hoon.
 :::
 
 :::qa
-@Entity classes par Lombok @Data kyun nahi lagana chahiye?
+N+1 kya hai aur use saabit kaise karte ho?
 ---
-@Data saare fields par equals, hashCode, aur toString banata hai. Isse transaction ke bahar lazy collections trigger ho sakti hain, save() par id null se generated value badalne par HashSet toot sakta hai, aur Hibernate lazy proxies par equals fail hota hai.
+Ek query N parents laati hai, phir har LAZY collection chhuna N aur queries chalata hai: `JpaNPlusOne` mein 3 desks par 4 queries lagi. Hibernate statistics ne unhe gina, aur `join fetch` wahi screen 1 query par le aaya.
 :::
 
-### Interview me ye bolo:
-
-- "Spring Data JPA auto-configuration (`@EnableJpaRepositories`) repository proxies banata hai—`@ComponentScan` sirf concrete classes scan karta hai."
-- "`@ManyToOne` default `EAGER` hota hai, isliye main hamesha `FetchType.LAZY` rakhta hoon aur N+1 queries `JOIN FETCH` ya `@EntityGraph` se solve karta hoon."
-- "Persistence context mein dirty checking updates khud flush karti hai; main entities par `@Data` avoid karta hoon aur concurrent writes ke liye `@Version` use karta hoon."
+:::qa
+Dirty checking kya hai?
+---
+Transaction ke andar Hibernate ka persistence context managed entities aur unki original state track karta hai. Field badlo to dirty checking commit par bina `save` call ke UPDATE flush kar deta hai; detached entity ke badlav kuch nahi likhte.
+:::

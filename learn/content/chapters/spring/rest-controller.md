@@ -10,11 +10,13 @@ code: java
 
 ## Why it matters
 
+Socho library desk par ek ghanti hai: bahar wala ghanti bajata hai, desk wala jawab deta hai. Yahan ghanti HTTP request hai aur jawab body hai.
+
 Jo method sirf `main` ke andar chalti hai, woh kisi browser ya doosre program ka jawab nahi de sakti—library desk ko HTTP requests sunni padti hain. Interview mein `@RestController`, `@GetMapping`, aur status aur body ka farak poocha jaata hai. Asli job mein `/desk` par GET karne se status 200 ke saath `Meera` milta hai, aur `/hours` par GET karne se `open`—dono abhi plain text hain.
 
 ## Definition
 
-Ise restaurant ke takeout counter aur dine-in kitchen ki tarah samjho: dine-in `@Controller` waiter ko HTML page sajane ke liye template ka naam deta hai, jabki `@RestController` caller ko seedha food box HTTP response body mein thama deta hai. Seedhe shabdon mein, `@RestController = @Controller + @ResponseBody`—yeh ek controller stereotype hai jiski har method apni return value ko view template dhoondhne ke bajay seedhe response body mein likhti hai. HTTP woh request hai jo client server ko bhejta hai, GET `/desk` jaise path par read method hai, `@GetMapping` us GET path ko method se jodta hai, aur status default mein `200` rehta hai.
+HTTP woh request hai jo client server ko bhejta hai, aur GET uska read method hai jo `/desk` jaise path par jaata hai. Controller ek managed bean hai jiske methods HTTP ka jawab dete hain: `@RestController` class par lagta hai, aur `@GetMapping` us method par jo us path ke GET par chalti hai. Method ki return value response body (caller ko milne wala text) banti hai, aur aam return par status default mein `200` rehta hai (apna status chunna ch11 mein hai), jiska matlab method sahi tarah poori hui.
 
 Chhota example: GET `/desk` status 200 aur body `Meera` print karta hai.
 
@@ -34,12 +36,44 @@ Khamosh properties banner aur logs band rakhti hain par web server chalu rehne d
 
 Yahan body ek plain Java `String` hai. Agle chapters mein path variable (path ka hissa, jaise naam), request parameter (URL mein `?` ke baad ki value), aur apna status code aayenge. JSON—braces aur field names ke saath object ko text mein likhna—apna alag chapter hai; abhi record return karne par Boot JSON likh dega jis library ko aapne abhi padha nahi hai, isliye tab tak `String` hi return karein.
 
-Bina `@ResponseBody` wala plain `@Controller` page template dhoondhta hai, jabki `@RestController = @Controller + @ResponseBody` hai, isliye har method return value ko seedhe response body mein likhti hai. Server par HTML banana ek alag stack hai; yeh course seedhe values likhta hai.
+Bina `Rest` wala `@Controller` page template dhoondhta hai, jabki `@RestController` return value ko seedhe response mein likhta hai. Server par HTML banana ek alag stack hai; yeh course seedhe values likhta hai.
 
-`pom.xml` mein `@RestController`, `@GetMapping`, aur embedded server laane ke liye Spring Boot `4.2.0` `spring-boot-starter-webmvc` use karta hai (jabki Boot 3 mein `spring-boot-starter-web` tha):
+### Header padhna: @RequestHeader
+
+Request ke saath chhoti extra jaankari header mein aati hai, jaise kaun si bhasha chahiye. `@RequestHeader("X-Lang")` woh value method argument mein deta hai. Header gayab ho to `required = false` ya `defaultValue` rakho, warna Spring 400 deta hai.
+
+```java
+@GetMapping("/greet")
+String greet(@RequestHeader(value = "X-Lang", defaultValue = "hi") String lang) {
+    return "lang=" + lang;
+}
+```
+
+### File upload: MultipartFile
+
+Photo ya PDF upload form-data mein aata hai. `@RequestParam("file") MultipartFile file` se file milti hai; `file.getOriginalFilename()` aur `file.getSize()` padh sakte ho. Size limit property se lagti hai:
+
+```properties
+spring.servlet.multipart.max-file-size=2MB
+spring.servlet.multipart.max-request-size=5MB
+```
+
+```java
+@PostMapping("/upload")
+String upload(@RequestParam("file") MultipartFile file) {
+    return file.getOriginalFilename() + " " + file.getSize();
+}
+```
+
+Caution: user ke diye filename par bharosa mat karo aur file ko seedha usi naam se disk par mat likho — path traversal (`../`) aur badi file dono risk hain. Pehle size aur type check karo, apna generated naam rakho, aur storage ki poori suraksha later, after ch25 (security) mein aayegi.
+
+### CORS pointer
+
+Browser doosri website (doosre origin) se call roke to woh CORS hai. Yahan sirf naam yaad rakho: `@CrossOrigin` ya global config se allowed origin bataya jaata hai. Poora CORS setup later, after ch25 (security) mein hai, kyunki galat CORS security hole banta hai.
+
+Dependency yaad rakho: course Boot 4.2.0 par `spring-boot-starter-webmvc` use karta hai (Boot 3.x interview baseline mein wahi starter `spring-boot-starter-web` kehlata tha). Parent version manage karta hai, isliye starter par version nahi likhte.
 
 ```xml
-<!-- Spring Boot 4.2.0 (Boot 3 used spring-boot-starter-web) -->
 <dependency>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-webmvc</artifactId>
@@ -163,66 +197,59 @@ Khud try karo. `HelloDesk` pe GET `/desk`. Do lines kya hain?
 - `@RestController` bhoolna aur yeh sochna ki string body kyun nahi.
 - Do programs jo saath chalen unme port 8080 hardcoded karna. Port 0 usse bachata hai.
 - Method ke andar `System.out.println` ko HTTP body maan lena. Return value body hai.
-- Mapping jo client ke URL se na mile. `/desk` `/desk/` nahi hai.
+- Upload ki file user ke filename se seedha disk par likhna. Generated naam rakho, size limit lagao.
 
 ## Summary
 
-- **Controller.** `@RestController = @Controller + @ResponseBody`, isliye return value seedhe HTTP body banti hai.
-- **GET.** `@GetMapping("/desk")` GET `/desk` ka jawab Meera se deta hai.
-- **Status.** Aam return 200 par default hota hai. Sample status print karta hai, phir body.
-- **Hours.** `/hours` open return karta hai, wahi shape, doosra path.
-- **Text.** Body string hai. JSON baad ka chapter hai.
+- **Controller.** `@RestController` return value ko body likhta hai.
+- **GET/Hours.** `@GetMapping("/desk")` GET `/desk` ka jawab Meera se deta hai; `/hours` open return karta hai, wahi shape, doosra path.
+- **Status.** Aam return 200 hai. Sample status print karta hai, phir body.
+- **Text.** Body string hai. JSON baad ka chapter hai (ch12).
+- **Header/upload/CORS.** `@RequestHeader` header padhta hai; `MultipartFile` upload leta hai, size limit property se, filename par bharosa nahi; CORS doosre origin ki browser call hai, poora setup later, after ch25.
 
 Agla chapter Spring MVC hai. Woh view name aur body ka farak dikhata hai. Uske baad naam path mein baithta hai.
 
 ## Practice
 
-1. Aap `@RestController` par `@GetMapping("/status")` lagakar `"ready"` return karte ho. GET `/status` par kya status aur body milegi?
+1. Naya input: ek method `@GetMapping("/city")` string `"Pune"` return karti hai. GET `/city` par status aur body kya honge?
 
 :::answer
-Status 200 aur body ready. Kyunki @RestController = @Controller + @ResponseBody hai, string "ready" default status 200 ke saath seedhe response body mein likhi jaati hai.
+200, phir Pune. Aam return ka default status 200 hai aur return value hi body hai.
 :::
 
-2. Agar aap `@RestController` ko `@Controller` kar dein aur method bina `@ResponseBody` ke `"ready"` return kare, to kya hoga?
+2. Naya input: GET `/greet` bina `X-Lang` header ke aaya, aur upar wali method mein `defaultValue = "hi"` hai. Body kya hogi, aur default na hota to kya hota?
 
 :::answer
-Spring "ready" ko response body text ke bajay view name (template ka naam) maanega. Jab tak ready naam ka template na ho ya aap @ResponseBody na lagayein, woh plain body text ki tarah nahi jaayega.
+Body `lang=hi` hogi, kyunki defaultValue gayab header ki jagah leta hai. Default na hota aur header required hota to Spring 400 deta.
 :::
-
 ## Interview Q&A
 
 :::qa
-@RestController kiske barabar hai aur kya badalta hai?
+@RestController kya badalta hai?
 ---
-@RestController = @Controller + @ResponseBody. Yeh class ko web controller bean banata hai aur har handler method par @ResponseBody lagata hai, taaki return value seedhe HTTP response body mein jaaye. Bina @ResponseBody wala plain @Controller returned String ko view name maanta hai.
+`@RestController` return value ko seedha HTTP body mein likhta hai, view name nahi dhoondhta. Isiliye `/desk` par body `Meera` aur status 200 milta hai.
 :::
 
 :::qa
 Port 0 kyun hai?
 ---
-Port 0 operating system se khali port maangta hai. local.server.port woh number hai jab server start ho. Client use karta hai aur print nahi karta. Do samples 8080 pe ladhe bina chal sakte hain. Deployed service fixed port use karti hai, config se, 0 nahi. Sample 0 isliye use karta hai taaki output status aur body rahe.
+Port 0 operating system se koi khali port maangta hai, taaki samples 8080 par na laden. Asli service config se fixed port use karti hai.
 :::
 
 :::qa
 Status aur body mein farak kya hai?
 ---
-Status number hai, in programs mein 200. Body text hai, Meera ya open. Callers status pe branch karte hain aur value ke liye body padhte hain. Sirf body print karna 500 chhupa deta. Yeh programs dono print karti hain. Baad ka chapter ResponseEntity se 200 ke alawa status set karta hai. Tab tak aam return 200 par default hota hai.
+Status number hai (yahan 200) jispar caller branch karta hai, aur body woh text hai jo caller padhta hai. Apna status chunna ch11 mein `ResponseEntity` se aayega.
 :::
 
 :::qa
-Abhi card object kyun return na karo?
+@RequestHeader aur MultipartFile kya karte hain?
 ---
-Boot us object ko JSON bana deta. JSON braces wala text hai, aur uska chapter Jackson ke saath aata hai. Is chapter ka contract text hai: Meera aur open. Abhi JSON milana aisi library use karta jo aapne nahi dekhi, aur output braces hota, shabd nahi. Jackson wale chapter tak String pe raho.
+`@RequestHeader` request header ki value argument mein deta hai, `defaultValue` ke saath gayab header bhi chal jaata hai. `MultipartFile` upload ki file deta hai, aur size limit `spring.servlet.multipart.max-file-size` property se lagti hai.
 :::
 
 :::qa
-Kya logging band karna errors chhupata hai?
+CORS kya hai?
 ---
-Woh server ki log lines chhupata hai. Client jo status print karta hai use nahi. Tooti mapping sample output mein 500 ya 404 print karti hai, aur build fail hoti hai kyunki expected lines 200 aur body hain. Khamosh properties isliye hain taaki banner 200 ke upar na aaye. Woh fail hui request nigalne ka tareeka nahi hain.
+CORS browser ka rule hai jo doosre origin ki call rokta hai jab tak server allowed origin na bataye. Poora setup is course mein later, after ch25 (security) mein hai.
 :::
-
-### Interview me ye bolo:
-
-- "`@RestController` asal mein `@Controller + @ResponseBody` hai, jo har handler method ki return value ko seedhe HTTP response body mein likhta hai."
-- "`@GetMapping` HTTP GET requests ko path se jodta hai, aur `/desk` aur `/desk/` alag paths hote hain."
-- "Spring Boot 4.2.0 mein web MVC controllers aur embedded server `spring-boot-starter-webmvc` se aate hain (Boot 3 mein `spring-boot-starter-web` tha)."

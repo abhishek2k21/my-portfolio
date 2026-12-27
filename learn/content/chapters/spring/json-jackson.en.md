@@ -10,11 +10,13 @@ code: java
 
 ## Why it matters
 
+Picture a form where every box has a label: a name box, a fee box. JSON is that form travelling between two programs as text.
+
 A posted string like `Meera` carries no fee—the caller needs both the name and the fee, and it is not going to send raw Java objects over the wire. Interviewers expect you to know records, `Content-Type: application/json`, and the exact JSON text Jackson produces. Where you'll see this in a real job: GET `/card` returns `{"name":"Meera","fee":40}`, and POSTing that same JSON comes back unchanged.
 
 ## Definition
 
-Think of Jackson like a shipping packer at a warehouse: your Java `record` stays inside the app's memory, and when it needs to travel over HTTP, Jackson packs it into labeled JSON text—and unpacks incoming JSON text back into a Java `record` at the other end. JSON is a text format where an object sits in curly braces with quoted field names and values, while a list sits in square brackets. Jackson writes a record's fields in the exact order of its components without adding any timestamp unless you put one on the type.
+JSON is a text format for objects and lists: an object sits in curly braces with quoted field names and values, while a list sits in square brackets. Jackson is the library Boot uses to convert between Java objects and JSON text, writing a record's fields in the exact order of its components without adding any timestamp unless you put one on the type.
 
 Tiny example: returning `new Card("Meera", 40)` from a GET produces the body `{"name":"Meera","fee":40}`.
 
@@ -34,6 +36,36 @@ A `Map` can also serialize to JSON, but its key order is not guaranteed—so loc
 
 The status remains `200` because these methods return the record directly (`ResponseEntity` can wrap a record when you need `201`, which the capstone will do).
 
+### Renaming a field: @JsonProperty
+
+When the Java field name and the JSON name must differ, use `@JsonProperty`. Below the Java name is `holderName`, but the JSON says `holder_name`, in both directions:
+
+```java
+record Card(@JsonProperty("holder_name") String holderName, int fee) {}
+// JSON: {"holder_name":"Meera","fee":40}
+```
+
+### Date/time: JavaTimeModule and ISO format
+
+Jackson needs the `JavaTimeModule` for `LocalDate` / `LocalDateTime`. Spring Boot (course 4.2.0, interview baseline 3.x) registers that module itself with the web starter, so a date travels as ISO text, not as a list of numbers:
+
+```java
+record Card(String name, LocalDate issuedOn) {}
+// JSON: {"name":"Meera","issuedOn":"2026-12-28"}
+```
+
+If you build your own `ObjectMapper` (outside Boot), you must write `mapper.registerModule(new JavaTimeModule())` yourself. Always keep the ISO format (`2026-12-28`) instead of inventing a custom one, so the other program can parse it.
+
+### Unknown properties
+
+Boot's default is to ignore unknown JSON fields: `{"name":"Meera","fee":40,"note":"x"}` still becomes a `Card` and `note` disappears. To catch typos, turn on the strict setting:
+
+```properties
+spring.jackson.deserialization.fail-on-unknown-properties=true
+```
+
+Then an extra field fails the request with 400. Ignoring is fine for a small API; the strict setting is safer for a money API.
+
 | | record | Map | raw String |
 | --- | --- | --- | --- |
 | What it is | Named components Jackson writes in order | Keys and values | Text you already built |
@@ -43,34 +75,6 @@ The status remains `200` because these methods return the record directly (`Resp
 | Common pitfall | A timestamp field | Printing the map and expecting key order | Calling it JSON when it has no braces |
 
 Which one should you pick? Model a card as a record, send `Content-Type: application/json`, and read the body back into the same record—saving `Map` for unstructured bags and raw `String` for plain-text responses.
-
-### `@JsonProperty` and `LocalDate` / `Instant` serialization
-
-When an external API uses snake_case like `"card_holder"` while your Java record uses camelCase `cardHolder`, `@JsonProperty` maps between them. And when your record includes `java.time.LocalDate` or `java.time.Instant`, Spring Boot's Jackson configuration serializes them as clean ISO-8601 strings (`"2026-04-15"` and `"2026-04-15T10:30:00Z"`) instead of numeric arrays or timestamps (use `@JsonFormat(pattern = "dd-MM-yyyy")` if you need a custom date pattern):
-
-```java
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import java.time.Instant;
-import java.time.LocalDate;
-
-record MemberCard(
-    @JsonProperty("card_holder") String cardHolder,
-    @JsonFormat(pattern = "yyyy-MM-dd") LocalDate issuedOn,
-    Instant createdAt
-) {}
-// Serializes as: {"card_holder":"Meera","issuedOn":"2026-04-15","createdAt":"2026-04-15T10:30:00Z"}
-```
-
-In `pom.xml`, Spring Boot `4.2.0` brings Jackson JSON support through `spring-boot-starter-webmvc` (whereas Boot 3 used `spring-boot-starter-web`):
-
-```xml
-<!-- Spring Boot 4.2.0 (Boot 3 used spring-boot-starter-web) -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-```
 
 ## Example
 
@@ -184,66 +188,59 @@ Try it yourself. What is the body of GET `/card`?
 - Adding a timestamp field, then failing the sample tomorrow.
 - Spelling the JSON key `Name` and expecting it to fill `name`.
 - Returning the record from a chapter that has not reached Jackson. You are here now. Earlier chapters stayed with strings on purpose.
-- Pretty-printing. The sample is one line, no extra spaces.
+- Sending a date in a custom format. Keep ISO format (`2026-12-28`); Boot registers `JavaTimeModule` itself.
 
 ## Summary
 
-- **Record.** `Card(String name, int fee)` serializes to `{"name":"Meera","fee":40}` in declaration order.
-- **POST.** Sending JSON with `Content-Type: application/json` deserializes into `@RequestBody Card`.
-- **Renaming.** `@JsonProperty("card_holder")` maps JSON snake_case keys to Java camelCase fields.
-- **Dates.** `LocalDate` and `Instant` serialize as ISO-8601 strings by default (customizable with `@JsonFormat`).
-- **Stability.** Avoid `Map` for contracts and avoid dynamic timestamps in snapshot-tested responses.
+- **Record.** `Card(String name, int fee)` is the shape.
+- **GET/POST.** The GET body is `{"name":"Meera","fee":40}`; on POST the same text, with the JSON content type, comes back unchanged.
+- **Order.** Components write in declaration order. A map does not promise that.
+- **Name/date.** `@JsonProperty` renames the JSON field; `LocalDate` becomes ISO text (`2026-12-28`) through Boot's `JavaTimeModule`.
+- **Unknown field.** Boot ignores it by default; `fail-on-unknown-properties=true` makes it strict.
 
 The next chapter is XML, a body made of tags. After that, `@NotBlank` rejects an empty name.
 
 ## Practice
 
-1. You have `record MemberCard(@JsonProperty("full_name") String fullName, LocalDate joinedOn) {}` and return `new MemberCard("Kiran", LocalDate.of(2026, 5, 1))`. What JSON is produced?
+1. New input: `new Card("Rahul", 60)` is returned from record `Card(@JsonProperty("holder_name") String holderName, int fee)`. What is the JSON body?
 
 :::answer
-{"full_name":"Kiran","joinedOn":"2026-05-01"}. @JsonProperty renames fullName to "full_name", and Jackson serializes LocalDate as an ISO-8601 string "2026-05-01".
+`{"holder_name":"Rahul","fee":60}`. `@JsonProperty` keeps the JSON name `holder_name`, not the Java name `holderName`.
 :::
 
-2. A client POSTs `{"name":"Rahul","fee":75}` to `CardEcho` without setting `Content-Type: application/json`. What happens?
+2. New input: the POST body `{"name":"Rahul","fee":60,"note":"x"}` arrives and the strict setting is off. What happens, and what if it were on?
 
 :::answer
-Boot does not treat the incoming bytes as JSON for @RequestBody Card and rejects the request (typically 415 Unsupported Media Type) instead of deserializing the record.
+The Card is created and `note` is ignored, because Boot's default is to ignore unknown fields. With `fail-on-unknown-properties=true` on, the request would fail with 400.
 :::
-
 ## Interview Q&A
 
 :::qa
 What does Jackson do in a Boot controller?
 ---
-It converts a returned record into JSON and a JSON request body into a record. CardJson returns new Card("Meera", 40) and the body is {"name":"Meera","fee":40}. CardEcho reads that text back into a Card because the request says application/json, then returns the record, which becomes the same text.
+Jackson turns the returned record into JSON and the JSON request body back into a record. You never call it yourself; `@RestController` and the web starter do that work.
 :::
 
 :::qa
-How do you map snake_case JSON keys and Java time types in Jackson?
+When do you use @JsonProperty?
 ---
-Use @JsonProperty("card_holder") on the record component or field to map between JSON snake_case and Java camelCase. For java.time types like LocalDate and Instant, Boot's Jackson setup serializes them as ISO-8601 strings ("2026-04-15" and "2026-04-15T10:30:00Z") by default, and @JsonFormat can customize the pattern.
+When the JSON field name must differ from the Java name, such as Java `holderName` and JSON `holder_name`. It works in both directions, reading and writing.
 :::
 
 :::qa
-Why a record instead of a Map?
+How does a LocalDate travel in JSON?
 ---
-A record has a fixed order and fixed names. name then fee is the component list. A Map's JSON key order is not a contract, so a test that expects a particular spelling of the whole object flakes. A timestamp field would make the line change every run, so keep test DTOs deterministic.
-:::
-
-:::qa
-Why is the content type required on the POST?
----
-The bytes {"name":"Meera","fee":40} could be a raw string, which is what the previous chapter posted. Content-Type: application/json tells Boot to use Jackson to deserialize the body into Card.
+Boot registers the `JavaTimeModule` itself, so a `LocalDate` becomes ISO text such as `"2026-12-28"`. If you build your own `ObjectMapper`, you must register the module yourself.
 :::
 
 :::qa
 What happens to an unknown JSON field?
 ---
-Boot's default is to ignore unknown JSON properties. A note field beside name and fee still builds a Card, and the extra text disappears. Failing on unknown properties is a Jackson setting you can turn on later.
+Boot's default is to ignore it, so a Card is still created with an extra `note` field. With `spring.jackson.deserialization.fail-on-unknown-properties=true`, that same request fails with 400.
 :::
 
-### Say this in the interview:
-
-- "Jackson serializes Java `record` components in declaration order and requires `Content-Type: application/json` to deserialize `@RequestBody` payloads."
-- "Use `@JsonProperty` to map differing JSON key names (like `card_holder` to `cardHolder`), while `LocalDate` and `Instant` serialize as ISO-8601 strings by default."
-- "By default in Spring Boot, Jackson ignores unknown JSON properties—you can enable strict failure on unknown properties when needed."
+:::qa
+Why a record instead of a Map?
+---
+A record's field names and order are fixed, so the JSON is identical on every run. A `Map` makes no promise about key order.
+:::

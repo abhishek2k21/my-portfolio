@@ -10,11 +10,11 @@ code: java
 
 ## Why it matters
 
-Returning status 400 without a stable response body forces every caller to parse Spring Boot's default error document, which includes a changing timestamp. A missing card that throws an unhandled exception turns into a 500 Internal Server Error. Interviewers expect a single advice class that maps exceptions to a small, predictable JSON body. Where you'll see this in a real job: a blank name returns `{"error":"name"}` with status 400, and requesting missing card 2 returns `{"error":"missing"}` with status 404.
+Picture the help desk of a big office: every room's complaint goes to one desk, and that desk gives one consistent answer. Controller advice is that help desk for every controller's errors.
+
+Returning status 400 without a stable response body forces every caller to parse Spring Boot's default error document, which includes a changing timestamp. A missing card thrown with no handler becomes a 500, but a validation failure is still 400 even without advice — advice only changes the shape of the body. Interviewers expect a single advice class that maps exceptions to a small, predictable JSON body. Where you'll see this in a real job: a blank name returns `{"error":"name"}` with status 400, and requesting missing card 2 returns `{"error":"missing"}` with status 404.
 
 ## Definition
-
-Think of `@RestControllerAdvice` like a mall's central customer-service desk: if any shop runs into a problem, the customer goes to one desk and gets the same clear slip back, instead of every shop inventing its own form.
 
 Controller advice is a single class that handles errors across many controllers. You mark that bean with `@RestControllerAdvice`, and its `@ExceptionHandler` methods run whenever a controller throws an exception or validation fails. Each handler method returns the HTTP status and response body—here, an `Err` record with one `error` field and no timestamp.
 
@@ -34,39 +34,28 @@ Throwing an exception is safe here because controller advice catches it. The pre
 
 ### What advice does not do
 
-Controller advice does not perform validation itself (`@Valid` still handles that), and it does not serialize the response (Jackson still does that). It only runs afterward when an error occurs and you want to shape the response. Any exception without a matching handler still produces a 500, so while `MissingCard` has a handler, an unexpected `NullPointerException` does not and should never be used to represent a missing card.
+Controller advice does not perform validation itself (`@Valid` still handles that), and it does not serialize the response (Jackson still does that). It only runs afterward when an error occurs and you want to shape the response. A plain exception with neither a matching handler nor `@ResponseStatus` still produces a 500, so while `MissingCard` has a handler, an unexpected `NullPointerException` does not and should never be used to represent a missing card.
 
 Because the `Err` record has a single component, its JSON field order is fixed to that one `error` name, following the same rule from the Jackson chapter. Returning a plain string would also be stable, but using a record keeps the error response as a single-field JSON object. Callers that already parse JSON objects for cards can parse errors the exact same way by looking for `error` instead of a timestamp, path, or stack trace. Keep the handler simple: its only job is choosing the status (400 or 404) and the single word that names the problem.
 
-### ProblemDetail (RFC 9457) in Boot 3 and 4.2.0
+### ProblemDetail: the Boot 3+ standard error shape (RFC 9457)
 
-In real production services on Spring Boot 3+ and 4.2.0, you don't even have to invent a custom `Err` record—Spring ships `org.springframework.http.ProblemDetail` (RFC 9457) out of the box (`type`, `title`, `status`, `detail`, `instance`):
+Your own `Err` record is small and clear, but Boot 3+ (course 4.2.0, interview baseline 3.x) also has a standard shape: `ProblemDetail`, based on RFC 9457. When a handler returns it, the body carries fixed fields such as `type`, `title`, `status`, and `detail`, which other programs can parse without guessing:
 
 ```java
 @RestControllerAdvice
-class ProblemAdvice {
+class CardAdvice {
     @ExceptionHandler(MissingCard.class)
     ProblemDetail missing(MissingCard ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Card not found");
-        pd.setTitle("Missing Card");
-        return pd;
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND, "card not found");
+        problem.setTitle("Missing card");
+        return problem;
     }
 }
 ```
 
-You can also set `spring.mvc.problemdetails.enabled=true` so Boot's built-in Spring MVC exceptions (including validation) automatically serialize as RFC 9457 `ProblemDetail`. In `pom.xml`, Boot 4.2.0 uses `spring-boot-starter-webmvc` (Boot 3 uses `spring-boot-starter-web`) alongside `spring-boot-starter-validation`:
-
-```xml
-<!-- Spring Boot 4.2.0 (Boot 3 uses spring-boot-starter-web) -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-validation</artifactId>
-</dependency>
-```
+The status is 404 and the body looks like `{"type":"about:blank","title":"Missing card","status":404,"detail":"card not found"}`. `ProblemDetail` is a good default for a new API because the shape is standard; this chapter's samples keep the `Err` record so you can see the handler's job clearly. Pick one shape and keep it across the whole API.
 
 | | advice | ResponseEntity in the method | a raw throw |
 | --- | --- | --- | --- |
@@ -212,7 +201,7 @@ record Err(String error) {}
 {"error":"missing"}
 ```
 
-The blank name never reaches a stored card. Advice turns the validation exception into `400` and `{"error":"name"}`. The unknown id throws `MissingCard`. Advice turns that into `404` and `{"error":"missing"}`. Neither body has a time. Delete the advice class and `AdviceCard` still returns `400` (with Boot's default timestamped error body, just as the validation chapter proved), whereas `AdviceMiss` becomes `500` because `MissingCard` is an unhandled runtime exception. The handler is what turns `MissingCard` into `404` and replaces Boot's default `400` body with `{"error":"name"}`.
+The blank name never reaches a stored card. Advice turns the validation exception into 400 and `{"error":"name"}`. The unknown id throws `MissingCard`. Advice turns that into 404 and `{"error":"missing"}`. Neither body has a time. Delete the advice class and the two calls do not break the same way: the blank name is still 400 (validation returns 400 even without advice; only the body becomes Boot's default document), while the missing-card throw with no handler becomes 500. The handler decides the body's shape and the throw's status.
 
 Try it yourself. What body does the blank name produce?
 
@@ -227,65 +216,59 @@ Try it yourself. What body does the blank name produce?
 - Forgetting `@RestControllerAdvice`, so the handler is an ordinary unused method.
 - Handling `Exception` and hiding every bug as `{"error":"name"}`.
 - A stack trace in the JSON. The record has one field.
-- `@PathVariable` without `"id"` on the miss, which is 500 before your exception runs.
+- Assuming deleting the advice makes validation a 500 too. Without advice a blank name is still 400; only the body becomes Boot's default.
 
 ## Summary
 
-- **Blank.** Advice shapes `MethodArgumentNotValidException` into `400` and `{"error":"name"}` (without advice, validation still returns `400` with Boot's default body).
-- **Missing.** `MissingCard` becomes `404` and `{"error":"missing"}` instead of an unhandled `500`.
-- **Record & RFC 9457.** Use a small `Err` record or Spring Boot 3+ / 4.2.0's built-in `ProblemDetail` (RFC 9457) with no random timestamp.
-- **Fix.** `@ExceptionHandler` stops an unhandled throw from becoming `500` and standardizes `400` bodies.
+- **Blank/Missing.** Advice answers a blank name with 400 and `{"error":"name"}`; `MissingCard` becomes 404 and `{"error":"missing"}`.
+- **Record.** `Err` has one component. No clock.
+- **Fix.** The handler stops a throw from becoming 500 and gives the validation body its shape; without advice validation is still 400, not 500.
+- **ProblemDetail.** The Boot 3+ standard error shape (RFC 9457); a good default for a new API.
 - **Scope.** Advice is for failures many methods share. One-off statuses can stay in the method.
 
-Next, a small library API stores Meera in memory and reads her back.
+Next, in ch16, a small library API stores Meera in memory and reads her back.
 
 ## Practice
 
-1. `AdviceCard` receives `{"name":"   ","fee":50}`. What is printed, and what status would it return if `CardAdvice` were deleted?
+1. New input: a blank name `{"name":"","fee":60}` is posted and the advice class has been deleted. Is the status 400 or 500?
 
 :::answer
-`400`, then `{"error":"name"}`. `@Valid` and `@NotBlank` reject `"   "` and raise `MethodArgumentNotValidException`, which `CardAdvice` maps to `Err("name")`. If `CardAdvice` were deleted, Boot would still return `400` (not `500`), but with Boot's default timestamped error JSON instead of `{"error":"name"}`.
+400. Validation returns 400 even without advice; the advice only gave the body a shape like `{"error":"name"}`. Without it, the body is Boot's default error document.
 :::
 
-2. `AdviceMiss` receives `GET /card/9`. What is printed, and what status would it return if `MissAdvice` were deleted?
+2. New input: `GET /card/9` throws `MissingCard` and the handler returns a `ProblemDetail`. What are the status and the body shape?
 
 :::answer
-`404`, then `{"error":"missing"}`. The controller throws `MissingCard` because `9 != 1`, and `MissAdvice` maps it to `404` with `Err("missing")`. If `MissAdvice` were deleted, `MissingCard` would be unhandled and the status would become `500`.
+The status is 404 and the body is in RFC 9457 shape, such as `{"type":"about:blank","title":"Missing card","status":404,"detail":"card not found"}`. `ProblemDetail` is the Boot 3+ standard error shape.
 :::
-
 ## Interview Q&A
 
 :::qa
 What is @RestControllerAdvice?
 ---
-A bean that handles exceptions thrown from controllers, including the validation exception. AdviceCard turns a blank name into 400 and {"error":"name"}. AdviceMiss turns MissingCard into 404 and {"error":"missing"}. One class serves every controller in the application. You do not copy the same catch into each method. The body is a record you wrote, so it has no timestamp.
+It is one bean that handles exceptions from all controllers in one place, including the validation exception. Each handler decides the status and body, so the error shape stays the same across the API.
 :::
 
 :::qa
-Why not let Boot write the error?
+What happens to validation if you delete the advice?
 ---
-Boot's document includes a timestamp and a path. A test that expects the whole text fails on the next run. Callers also see a stack-shaped payload they should not parse. Err has one field, error. The status still says 400 or 404. The body says which problem, in a word you chose. That is the contract.
+A blank name is still 400, because validation returns 400 even without advice. Only the body changes: Boot's default error document replaces your `{"error":"name"}`.
+:::
+
+:::qa
+What is ProblemDetail?
+---
+`ProblemDetail` is the Boot 3+ standard error shape, based on RFC 9457, with `type`, `title`, `status`, and `detail` fields. It is a good default for a new API because other programs can parse it without guessing.
 :::
 
 :::qa
 When do you throw, and when do you return ResponseEntity?
 ---
-Throw a small type like MissingCard when many methods share the failure and advice already handles it. Return ResponseEntity when one method has a status that is local and obvious. The previous chapter returned 404 directly. This chapter throws so you can see the handler. Both are valid. An unhandled throw is not. It is 500.
+Throw a small exception when many methods share one failure and advice handles it. Return `ResponseEntity` when one method's status is local and obvious.
 :::
 
 :::qa
 Does advice replace @Valid?
 ---
-No. @Valid and @NotBlank still decide that a blank name is invalid. Advice only writes the MethodArgumentNotValidException as the body you chose. Remove @Valid and the handler does not run, because the exception is not raised. The method would see the blank name. Keep both. Validation checks the fields. Advice handles the error.
+No, `@Valid` and `@NotBlank` still decide that the name is invalid. Advice only writes the error answer afterwards; remove `@Valid` and the handler never runs.
 :::
-
-:::qa
-What belongs in the error record, and when should you use ProblemDetail?
----
-Keep custom error payloads minimal and deterministic (such as `Err("name")` or `Err("missing")`, with no timestamp or stack trace). In Spring Boot 3 and 4.2.0, prefer `ProblemDetail` (RFC 9457) or `spring.mvc.problemdetails.enabled=true` for a standard `title`, `status`, `detail`, and `instance` contract across services.
-:::
-
-### Say this in the interview:
-- "`@RestControllerAdvice` centralizes `@ExceptionHandler` methods so controllers don't duplicate try/catch blocks."
-- "Without advice, `@Valid` failures still return `400` (Boot's default error body), while an unhandled custom exception like `MissingCard` becomes `500`."
-- "In Spring Boot 3 and 4.2.0, `ProblemDetail` (RFC 9457) gives a standard error response format without inventing ad-hoc error fields."

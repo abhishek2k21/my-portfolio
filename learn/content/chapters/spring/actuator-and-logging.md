@@ -1,105 +1,192 @@
 ---
-title: Actuator and logging
+title: Actuator aur logging
 slug: actuator-and-logging
 section: spring
-description: Spring Boot Actuator health (Boot 4 vs Boot 3 body), graceful shutdown, structured logging, @Async, @Scheduled, aur application events.
-tags: [actuator, health, logging, async, scheduled]
+description: Actuator health aur metrics ke endpoints kholta hai, aur is chapter mein sirf health khula hai.
+tags: [actuator, health, logging]
 template: concept
 code: java
 ---
 
 ## Why it matters
 
-Ek external system—jaise load balancer ya Kubernetes probe—ko bina business endpoints call kiye pata hona chahiye ki aapki service healthy hai ya nahi. Saath hi production services ko deploy ke waqt graceful shutdown, clean logs, aur background tasks chahiye jo HTTP threads ko block na karein.
+Socho hospital ka monitor hai. Mareez ke andar kya ho raha hai, woh screen par dikhta hai — bina operation kiye. Actuator wahi monitor hai: service zinda hai ya nahi, kitni requests aayi, yeh bahar se dikhta hai. Par monitor ke saare button public kar doge toh koi bhi andar ki report padh lega.
 
-Interviewers aapse expect karte hain ki aap `health`, `info`, aur `metrics` mein farak samjhein, sensitive endpoints locked rakhein, graceful shutdown configure karein, aur `@Async`, `@Scheduled`, aur `ApplicationEventPublisher` / `@EventListener` wire kar sakein.
+Interviewer health, metrics, endpoint exposure, cache, async, aur graceful shutdown poochta hai. Yeh chapter monitor ko sahi se kholna aur band karna sikhata hai.
 
-Asli job mein: load balancer `/actuator/health` poll karta hai, `SIGTERM` rolling deploy par graceful shutdown trigger karta hai, aur background events HTTP thread se alag chalte hain. Yahan `HealthLock` `/actuator/health` par `200` (`UP`) aur `/actuator/info` tatha `/actuator/metrics` par `404` laata hai, jabki `DeskLog` `INFO` par `desk` log karta hai aur `1` hit ginta hai.
+Asli job mein load balancer sirf `/actuator/health` padhta hai. Yahan `HealthLock` health par `200` aur `UP` deta hai, `info` aur `metrics` par `404`, aur `DeskLog` ek request par `desk`, `Meera`, `1` deta hai.
 
 ## Definition
 
-Actuator ko gaadi ke dashboard ki tarah samjho: engine-check light (`health`) load balancer ko batati hai ki gaadi chal sakti hai ya nahi, odometer (`metrics`) counts ginta hai, aur black-box recorder (`logging`) execution events record karta hai.
+Spring Boot Actuator operational endpoints deta hai — `health` (service jawab de sakti hai ya nahi) aur `metrics` (request count jaise numbers). Log ek line hai jo kisi kaam ka record rakhti hai.
 
-Spring Boot Actuator HTTP par operational endpoints (`health`, `metrics`) deta hai, SLF4J/Logback execution logs likhta hai, aur Spring ke `@Async`, `@Scheduled`, tatha event listeners background kaam sambhalte hain.
+Chhota example: GET `/actuator/health` par `200` aur `"status":"UP"` aata hai. Is chapter mein `info` aur `metrics` `404` dete hain, kyunki sirf health khula hai.
 
 ## How it works
 
-### Dependency setup: Boot 4.2.0 vs Boot 3.x
+### Sirf health kholo
 
-```xml
-<!-- Spring Boot 4.2.0 (Boot 3.x mein webmvc ki jagah spring-boot-starter-web) -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-actuator</artifactId>
-</dependency>
-```
+`management.endpoints.web.exposure.include=health` ka matlab HTTP par sirf health khula hai. Classpath par hone se endpoint khul nahi jaata; include list mein na ho toh URL `404` deta hai. `show-details=never` andar ki details chhupata hai.
 
-### Health endpoint: Boot 4 vs Boot 3 response body
+Health body ka version farq yaad rakho. Course Boot 4.2.0 mein body hai `{"groups":["liveness","readiness"],"status":"UP"}` — details band hon tab bhi probe groups dikhte hain. Interview baseline Boot 3.x mein aam body sirf `{"status":"UP"}` hoti hai; groups tab aate hain jab probes enable hon. Isliye test mein poori string lock mat karo, `status` field assert karo — version badalte hi string badal jaayegi. `liveness` matlab process zinda hai, `readiness` matlab ab traffic le sakta hai.
 
-`management.endpoints.web.exposure.include=health` set karne se sirf `/actuator/health` HTTP par khulta hai, aur `info`, `metrics`, `env`, `heapdump` band (`404`) rehte hain. `management.endpoint.health.show-details=never` internal DB details chhupata hai, **lekin Boot 4.2 mein probe groups default mein aate hain**:
+Exposure ki chetaavni: `env` environment variables aur property values dikhata hai, `heapdump` poori memory ki file deta hai jisme secret aur password ho sakte hain, `beans` aur `threaddump` andar ki banawat batate hain. `include=*` kabhi public par mat lagao. Jo endpoint kholo, use authentication ya internal network ke peeche rakho; sirf health aam taur par khula rehta hai, woh bhi details band karke.
 
-- **Spring Boot 4.2:** `{"groups":["liveness","readiness"],"status":"UP"}`
-- **Spring Boot 3.x (bina probe groups enable kiye):** `{"status":"UP"}`
+### Metrics aur Micrometer
 
-`liveness` batata hai process zinda hai; `readiness` batata hai traffic lene ke liye taiyar hai.
+Micrometer woh library hai jo metrics ikattha karti hai; Actuator use `/actuator/metrics` par dikhata hai, jaise `http.server.requests` ka count aur time. Apna counter banana ho toh `MeterRegistry` se banao. (Aage ka topic: Prometheus/Grafana dashboard; yahan sirf counter ka shape dekho.) Tag mein student id jaisi har-request alag value mat daalo — har nayi value ek nayi series banati hai aur memory bhar jaati hai. Ise cardinality kehte hain.
 
-### Graceful shutdown aur logging levels
+```java DeskMetrics.java
+package dev.learn.library;
 
-Rolling deploys par Kubernetes `SIGTERM` bhejta hai. Bina graceful shutdown ke chal rahi HTTP requests beech mein kat jaati hain. Ise on karne par Spring Boot nayi requests lena band karke active requests ko timeout tak poora hone deta hai:
-
-```properties
-server.shutdown=graceful
-spring.lifecycle.timeout-per-shutdown-phase=30s
-```
-
-Production mein logging level `INFO` ya `WARN` rakhte hain (`DEBUG` har SQL aur header likhta hai jisse secrets leak ho sakte hain). `DeskLog` root ko `OFF`, `dev.learn.library` ko `INFO`, aur `%msg%n` set karta hai taaki stdout bina timestamp ke `desk` print kare.
-
-### `@Async`, `@Scheduled`, aur Application Events
-
-Slow side effects (jaise email ya audit log) ko HTTP request thread se alag karne ke liye `ApplicationEventPublisher`, `@EventListener`, `@Async`, aur `@Scheduled` use karo:
-
-```java
-record CardCreatedEvent(String name) {}
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.stereotype.Service;
 
 @Service
-class CardPublisher {
-    private final ApplicationEventPublisher events;
-    CardPublisher(ApplicationEventPublisher events) { this.events = events; }
-
-    void create(String name) {
-        events.publishEvent(new CardCreatedEvent(name));
+public class DeskMetrics {
+    private final Counter created;
+    DeskMetrics(MeterRegistry registry) {
+        this.created = Counter.builder("students.created")
+                .description("Students created")
+                .register(registry);
     }
-}
-
-@Component
-class CardSideEffects {
-    @Async
-    @EventListener
-    void onCardCreated(CardCreatedEvent event) {
-        // HTTP thread ke bajaye task executor thread par chalta hai
-    }
-
-    @Scheduled(fixedDelay = 60_000)
-    void sweepExpiredTokens() {
-        // Background mein periodically chalta hai (@EnableAsync + @EnableScheduling ke saath)
+    void studentCreated() {
+        // One increment per created student; no per-student tag (cardinality).
+        created.increment();
     }
 }
 ```
 
-| | `health` | `info` | `metrics` |
+### Log level
+
+`DeskLog` root level `OFF` rakhta hai taaki Boot ki startup lines na aayein, package `INFO` par hai, pattern `%msg%n` hai — timestamp nahi, isliye output har run wahi hai. Production mein pattern mein time hota hai aur level `INFO` ya `WARN`. `DEBUG` har SQL aur header likh sakta hai, jisme token aa sakta hai; bug pakadne ke liye thodi der chalao, phir wapas `INFO`. Password aur token kabhi log mat karo, kisi level par nahi.
+
+### Cache: @Cacheable
+
+Baar-baar wahi row padhna mehnga ho toh `@Cacheable` result yaad rakh leta hai: pehli call database, agli calls cache se. `@EnableCaching` aur cache starter chahiye. Do trap yaad rakho. Pehla, self-invocation: `this.one(id)` proxy ko bypass karta hai, cache kabhi lagta hi nahi — bilkul chapter 23 ke `this.both()` jaisa. Doosra, eviction: fee update karke cache na hataya toh purani fee milti rahegi. Isliye update par `@CacheEvict` lagao, ya TTL rakho taaki entry khud expire ho. Cache hamesha purana data de sakta hai — paisa aur permission jaise data par soch kar lagao.
+
+```java StudentCache.java
+package dev.learn.library;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Service;
+
+@Configuration
+@EnableCaching
+class CacheConfig {
+}
+
+@Service
+public class StudentCache {
+    private final StudentRepo repo;
+    StudentCache(StudentRepo repo) { this.repo = repo; }
+
+    @Cacheable(value = "students", key = "#id")
+    public StudentView one(Long id) {
+        return repo.findById(id).map(this::view).orElseThrow();
+    }
+
+    @CacheEvict(value = "students", key = "#id")
+    public StudentView updateFee(Long id, int fee) {
+        StudentRow row = repo.findById(id).orElseThrow();
+        row.setFee(fee);
+        return view(repo.save(row));
+    }
+
+    public StudentView oneViaSelf(Long id) {
+        return this.one(id); // trap: bypasses the cache proxy, always hits the DB
+    }
+
+    private StudentView view(StudentRow row) {
+        return new StudentView(row.getId(), row.getName(), row.getFee());
+    }
+}
+```
+
+### Async, scheduling, aur events
+
+`@Async` method doosre thread par chalti hai; request wait nahi karti, jaise welcome mail bhejna. `@EnableAsync` chahiye, aur yahan bhi self-invocation trap hai — `this.sendWelcome()` usi thread par chalegi. Async mein exception caller ko nahi milta, isliye log ya `CompletableFuture` se pakdo. Thread pool seemit rakho, warna har request naya thread bana degi.
+
+`@Scheduled(fixedRate = 60_000)` har 60 second chalti hai; `cron` expression bhi de sakte ho. Kaam chhota aur idempotent rakho — do baar chal jaaye toh nuksaan na ho. Kai instances hon toh scheduled kaam har instance par chalega; lock ya ek hi instance chahiye hoga.
+
+Application events mein ek hissa `publishEvent` karta hai, doosra `@EventListener` se sunta hai — dono ek-doosre ko seedha nahi jaante. `@TransactionalEventListener(AFTER_COMMIT)` tab chalti hai jab transaction commit ho jaaye, isliye mail us student ko nahi jaati jo rollback ho gaya.
+
+```java DeskJobs.java
+package dev.learn.library;
+
+import java.util.concurrent.CompletableFuture;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+record StudentCreated(Long id, String name) {}
+
+@org.springframework.context.annotation.Configuration
+@EnableAsync
+@EnableScheduling
+class JobsConfig {
+}
+
+@Service
+class WelcomeMailer {
+    @Async
+    CompletableFuture<String> sendWelcome(String name) {
+        // slow mail work runs on another thread; the request does not wait
+        return CompletableFuture.completedFuture("sent to " + name);
+    }
+}
+
+@Service
+public class DeskJobs {
+    private final ApplicationEventPublisher events;
+    private final WelcomeMailer mailer;
+    DeskJobs(ApplicationEventPublisher events, WelcomeMailer mailer) {
+        this.events = events; this.mailer = mailer;
+    }
+
+    void createStudent(Long id, String name) {
+        // save the row first, then publish; listeners react after commit
+        events.publishEvent(new StudentCreated(id, name));
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    void onCreated(StudentCreated event) {
+        mailer.sendWelcome(event.name());
+    }
+
+    @Scheduled(fixedRate = 60_000)
+    void heartbeat() {
+        // runs every 60 seconds; keep it short and idempotent
+    }
+}
+```
+
+### Graceful shutdown
+
+Deploy par process band hote waqt chalti requests kat jaayein toh user ko error milta hai. `server.shutdown=graceful` lagao: server nayi requests lena band kar deta hai, chalti requests ko poora hone deta hai, phir band hota hai. `spring.lifecycle.timeout-per-shutdown-phase=30s` woh zyada-se-zyada wait hai; uske baad process zabardasti band hota hai. Readiness pehle `DOWN` hoti hai taaki load balancer naya traffic bhejna band kar de.
+
+| | health | metrics | env/heapdump |
 | --- | --- | --- | --- |
-| Kya hai | Process traffic le sakta hai ya nahi | Build version ya commit metadata | Numeric counters aur timers |
-| Syntax | `/actuator/health` | `/actuator/info` | `/actuator/metrics` |
-| Kab use karo | Load balancers aur k8s probes | Internal deploy verification | Auth/internal net ke peeche dashboards |
-| Common pitfall | `show-details=always` public rakhna | Ise readiness check samajhna | `include=*` (`env`, `heapdump`) kholna |
+| Kya hai | Traffic le sakta hai ya nahi | Numbers, count aur time | Andar ki report aur memory |
+| Syntax | `/actuator/health` | `/actuator/metrics` | include list se bahar |
+| Kab kholo | Balancer ke liye, details band | Auth ya internal network peeche | Public par kabhi nahi |
+| Pitfall | Details always | Tag mein id, cardinality | Secret leak |
+
+Kaun sa chunoon? Health kholo, metrics band karke rakho jab tak suraksha na ho, baaki endpoints include list se bahar.
 
 ## Example
 
-Pehle health aur do closed paths (`200`, UP JSON, `404`, `404`). Phir ek logged request (`desk`, `Meera`, `1`).
+Pehle health aur do band paths, phir ek request ki log line. Guess: `200`, UP wala JSON, `404`, `404`, phir `desk`, `Meera`, `1`.
 
 ```java HealthLock.java run
 package dev.learn.library;
@@ -114,7 +201,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class HealthLock {
     public static void main(String[] args) throws Exception {
-        // Sirf health khula hai. info aur metrics band hain.
+        // Only health is exposed. info stays closed.
         System.setProperty("server.port", "0");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("logging.level.root", "OFF");
@@ -186,7 +273,7 @@ class LogDesk {
 @SpringBootApplication
 public class DeskLog {
     public static void main(String[] args) throws Exception {
-        // Log line mein timestamp nahi hai taaki stdout deterministic rahe.
+        // The log line has no clock. The counter is the same request.
         System.setProperty("server.port", "0");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("spring.main.log-startup-info", "false");
@@ -213,66 +300,75 @@ Meera
 1
 ```
 
-Khud try karo. Actuator classpath par hone ke bawajood `/actuator/metrics` `404` kyun deta hai?
+Line by line: `HealthLock` health ki body waisi print karta hai jaisi Boot 4.2 likhta hai, phir info aur metrics ke `404`. `DeskLog` mein pehle log line `desk`, phir body `Meera`, phir counter `1` — teeno ek hi GET se.
+
+Khud try karo. Metrics `404` kyun hai jab Actuator classpath par hai?
 
 :::answer
-management.endpoints.web.exposure.include sirf health par set hai. Classpath par Actuator hone se endpoints internally bante hain, lekin HTTP par sirf exposure list wale endpoints hi khulte hain.
+Include list sirf health hai. Classpath par hone se URL khul nahi jaata. HealthLock GET /actuator/metrics ka 404 print karta hai, info ka bhi 404. Balancer ko sirf health chahiye.
 :::
 
 ## Common mistakes
 
-- Production mein `management.endpoints.web.exposure.include=*` set karna, jisse `env`, `beans`, aur `heapdump` khul jaate hain.
-- `server.shutdown` ko `graceful` ki jagah `immediate` chhod dena, jisse `SIGTERM` par active requests toot jaati hain.
-- Production mein root logging `DEBUG` par chhodna, jisse logs bharte hain aur tokens/headers leak ho sakte hain.
-- `@Async` ya `@Scheduled` lagate waqt `@EnableAsync` ya `@EnableScheduling` bhool jaana.
-- Ek hi class ke andar `this.asyncMethod()` call karna—Spring proxy bypass hota hai aur method synchronously chalta hai.
+- `include=*` laga dena. `env` aur `heapdump` se secret leak hota hai.
+- Health body ki poori string test mein lock karna. Boot 3 aur Boot 4 ki body alag hai; `status` field assert karo.
+- Cache update par evict na karna. Purani fee milti rahegi.
+- `this.one(id)` ya `this.sendWelcome()` call karna. Proxy bypass, cache aur async dono nahi lagte.
+- Metric tag mein student id daalna. Cardinality se series aur memory phool jaati hai.
+- Graceful shutdown na lagana. Deploy par chalti requests kat jaati hain.
 
 ## Summary
 
-- **Health lock.** Publicly sirf `health` kholo (`200`, `UP`); Boot 4.2 `liveness`/`readiness` groups dikhata hai jabki Boot 3 default `{"status":"UP"}` deta hai.
-- **Closed endpoints.** `info`, `metrics`, `env`, aur `heapdump` ko band (`404`) ya internal auth ke peeche rakho.
-- **Graceful shutdown.** `server.shutdown=graceful` aur `timeout-per-shutdown-phase` set karo taaki rolling deploys active requests poori karein.
-- **Logging.** Production mein `INFO`/`WARN` rakho; `DeskLog` deterministic output ke liye `%msg%n` use karta hai.
-- **Background work.** Decoupled async aur periodic jobs ke liye `ApplicationEventPublisher` + `@EventListener`, `@Async`, aur `@Scheduled` use karo.
+- **Health.** `200`, status `UP`; Boot 4 mein groups bhi, Boot 3 mein aam taur par sirf status.
+- **Exposure.** Sirf health khula; `env`/`heapdump` public par kabhi nahi.
+- **Metrics/Log.** Micrometer counter, tag mein id nahi; production log `INFO`, token kabhi nahi.
+- **Cache/Async.** `@Cacheable` + `@CacheEvict`, `@Async` + `@Scheduled` + events; self-invocation trap dono jagah.
+- **Shutdown.** `server.shutdown=graceful` chalti requests poori hone deta hai.
 
-Agla chapter aapke JAR ko multi-stage Docker image mein pack karta hai aur Docker Compose se Postgres jodta hai.
+Agla chapter 27 Docker hai — wahi image jisme yeh service chalegi. Chapter 28 library service aur 29 microservices hain.
 
 ## Practice
 
-1. Ek pod ko `SIGTERM` milta hai jab ek `POST /orders` request ko poora hone mein 4 seconds aur lagenge. `server.shutdown=graceful` aur `spring.lifecycle.timeout-per-shutdown-phase=30s` ke saath kya hoga?
+1. Student `7` ki fee cache mein `40` hai. Fee `65` update hui par `@CacheEvict` nahi laga. Agli `one(7)` kya degi, aur sahi fix kya hai?
 
 :::answer
-Spring Boot nayi requests lena band karega, readiness ko OUT_OF_SERVICE mark karega, aur JVM band karne se pehle 30 seconds tak wait karega taaki 4-second wali in-flight request cleanly poori ho sake.
+Purani fee 40, kyunki cache entry abhi bhi wahi hai aur database nahi padha jaayega. Fix: update method par @CacheEvict(value = "students", key = "#id") lagao, ya chhota TTL rakho. Evict ke baad agli call database se 65 laayegi.
 :::
 
-2. Aap `OrderService` ke andar `sendReceipt()` par `@Async` lagate ho aur usi class ke `placeOrder()` se `this.sendReceipt()` call karte ho. Kya woh background thread par chalega?
+2. `@Scheduled(fixedRate = 60_000)` wala heartbeat teen instances par chal raha hai. Ek minute mein kitni baar chalega, aur kya dikkat hai?
 
 :::answer
-Nahi. Self-invocation Spring AOP proxy ko bypass kar deta hai, isliye sendReceipt() HTTP request thread par hi synchronously chalega. Ise alag bean mein rakho ya ApplicationEventPublisher + @Async @EventListener se trigger karo.
+Teen baar, har instance par ek baar, kyunki scheduling har process ke andar hoti hai. Dikkat: ek hi kaam teen baar hoga, jaise teen mail. Fix: kaam idempotent rakho, ya distributed lock lagao, ya sirf ek instance ko scheduled kaam do.
 :::
 
 ## Interview Q&A
 
 :::qa
-show-details=never hone par Boot 4 aur Boot 3 ke /actuator/health body mein kya farak hai?
+Health, metrics, aur env mein farq kya hai?
 ---
-Spring Boot 3 mein (bina probe groups enable kiye) /actuator/health {"status":"UP"} return karta hai. Spring Boot 4.2 mein show-details=never par bhi liveness aur readiness probe groups default mein aate hain, isliye body {"groups":["liveness","readiness"],"status":"UP"} hoti hai.
+Health batata hai service traffic le sakti hai ya nahi, isliye balancer use padhta hai. Metrics numbers hain, jaise request count, jo Micrometer ikattha karta hai. Env property values dikhata hai, isliye use public par kabhi nahi kholte.
 :::
 
 :::qa
-Production mein management.endpoints.web.exposure.include=* khatarnak kyun hai?
+Boot 3 aur Boot 4 ki health body mein kya farq hai?
 ---
-Isse /actuator/env, /actuator/beans, aur /actuator/heapdump jaise sensitive endpoints HTTP par khul jaate hain, jo config properties, internal class names, ya memory dump leak kar sakte hain. Publicly sirf health kholo aur metrics/info ko auth ya internal network ke peeche rakho.
+Boot 4 mein details band hon tab bhi groups liveness aur readiness body mein dikhte hain. Boot 3 mein aam body sirf status UP hoti hai, groups probes enable karne par aate hain. Isliye test mein poori string nahi, status field assert karte hain.
 :::
 
 :::qa
-Graceful shutdown, @Async, aur ApplicationEventPublisher production mein saath kaise kaam karte hain?
+@Cacheable ke do trap kya hain?
 ---
-server.shutdown=graceful SIGTERM par naya traffic rok kar in-flight requests ko poora hone deta hai. ApplicationEventPublisher side effects ko main transaction se decouple karta hai, aur @Async @EventListener unhe HTTP thread block kiye bina background executor par chalata hai.
+Pehla self-invocation: this.one(id) proxy bypass karta hai aur cache lagta hi nahi. Doosra eviction bhoolna: update ke baad purana data milta rehta hai. Isliye update par CacheEvict ya TTL rakho.
 :::
 
-### Interview me ye bolo:
+:::qa
+@Async aur @Scheduled kab use karte ho?
+---
+Async tab jab request ko wait na karna pade, jaise welcome mail doosre thread par. Scheduled tab jab kaam samay par khud chale, jaise har minute heartbeat. Dono mein kaam chhota rakho aur self-invocation se bacho.
+:::
 
-- "Hum publicly sirf `/actuator/health` (`show-details=never`) kholte hain aur `env` tatha `heapdump` band rakhte hain; Boot 4.2 mein health JSON mein `liveness`/`readiness` groups default aate hain."
-- "`server.shutdown=graceful` set karne se rolling deploy ke `SIGTERM` par Spring Boot active requests ko beech mein kaatne ke bajaye drain karke exit karta hai."
-- "Side effects ko decouple karne ke liye `ApplicationEventPublisher` ke saath `@Async` `@EventListener` aur periodic jobs ke liye `@Scheduled` use karte hain."
+:::qa
+Graceful shutdown kya karta hai?
+---
+Server nayi requests lena band kar deta hai par chalti requests ko poora hone deta hai, phir band hota hai. Readiness pehle DOWN hoti hai taaki balancer naya traffic na bheje. Timeout ke baad process zabardasti band hota hai.
+:::

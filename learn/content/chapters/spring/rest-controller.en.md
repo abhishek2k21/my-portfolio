@@ -10,11 +10,13 @@ code: java
 
 ## Why it matters
 
+Picture a bell on a library desk: a visitor rings it, and the desk answers. Here the bell is the HTTP request and the answer is the body.
+
 A method that runs only inside `main` cannot answer a browser or another program—the library desk has to listen for requests over HTTP. Interviewers ask about `@RestController`, `@GetMapping`, and the difference between the status code and the response body. Where you'll see this in a real job: a GET to `/desk` returns the name Meera with status 200, and a GET to `/hours` returns `open`, both as plain text.
 
 ## Definition
 
-Think of a restaurant takeout counter versus a dine-in kitchen: a dine-in `@Controller` hands a waiter a template name to plate up an HTML page, whereas `@RestController` hands the caller the food box directly in the HTTP response body. Formally, `@RestController = @Controller + @ResponseBody`—it is a controller stereotype whose methods write their return values straight into the response body instead of looking up a view template. HTTP is the request a client sends to a server, GET is the method used to read from a path such as `/desk`, `@GetMapping` binds that GET path to a method, and the status defaults to `200`, meaning the method finished normally.
+HTTP is the request a client sends to a server, and GET is the method used to read from a path such as `/desk`. A controller is a managed bean whose methods answer HTTP requests: `@RestController` marks the class, and `@GetMapping` marks the method that runs for a GET on that path. The method's return value becomes the response body (the text the caller reads), while a plain return defaults to status `200` (choosing your own status is ch11), meaning the method finished normally.
 
 Tiny example: GET `/desk` prints status 200 and body `Meera`.
 
@@ -34,12 +36,44 @@ The quiet properties turn off the banner and logs while leaving the web server e
 
 Here, the body is a plain Java `String`. The next chapters add path variables (pieces of the path such as a name), request parameters (values after `?` in the URL), and custom status codes. JSON—text representing an object with braces and field names—gets its own chapter; returning a record here would make Boot serialize JSON using a library you have not studied yet, so stick to `String` until then.
 
-A plain `@Controller` without `@ResponseBody` looks up a page template, whereas `@RestController = @Controller + @ResponseBody`, so every method writes its return value directly into the HTTP response body. Server-rendered HTML is a different stack; this course writes values directly.
+A plain `@Controller` without `Rest` looks up a page template, whereas `@RestController` writes the return value directly into the response. Server-rendered HTML is a different stack; this course writes values directly.
 
-To get `@RestController`, `@GetMapping`, and the embedded server in `pom.xml`, Spring Boot `4.2.0` uses `spring-boot-starter-webmvc` (whereas Boot 3 used `spring-boot-starter-web`):
+### Reading a header: @RequestHeader
+
+Small extra facts travel in request headers, such as the wanted language. `@RequestHeader("X-Lang")` puts that value into a method argument. If the header may be absent, use `required = false` or `defaultValue`, or Spring answers 400.
+
+```java
+@GetMapping("/greet")
+String greet(@RequestHeader(value = "X-Lang", defaultValue = "hi") String lang) {
+    return "lang=" + lang;
+}
+```
+
+### File upload: MultipartFile
+
+A photo or PDF upload arrives as form-data. `@RequestParam("file") MultipartFile file` gives you the file; you can read `file.getOriginalFilename()` and `file.getSize()`. Size limits come from properties:
+
+```properties
+spring.servlet.multipart.max-file-size=2MB
+spring.servlet.multipart.max-request-size=5MB
+```
+
+```java
+@PostMapping("/upload")
+String upload(@RequestParam("file") MultipartFile file) {
+    return file.getOriginalFilename() + " " + file.getSize();
+}
+```
+
+Caution: never trust the user's filename and never write the file to disk under that name — path traversal (`../`) and huge files are both risks. Check size and type first, use your own generated name, and see the full storage safety later, after ch25 (security).
+
+### CORS pointer
+
+When a browser blocks a call from another website (another origin), that is CORS. For now just remember the name: `@CrossOrigin` or a global config declares the allowed origins. The full CORS setup is later, after ch25 (security), because wrong CORS is a security hole.
+
+Dependency reminder: this course uses `spring-boot-starter-webmvc` on Boot 4.2.0 (on the Boot 3.x interview baseline the same starter was called `spring-boot-starter-web`). The parent manages versions, so the starter carries no version.
 
 ```xml
-<!-- Spring Boot 4.2.0 (Boot 3 used spring-boot-starter-web) -->
 <dependency>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-webmvc</artifactId>
@@ -163,66 +197,59 @@ Try it yourself. GET `/desk` on `HelloDesk`. What are the two lines?
 - Forgetting `@RestController` and wondering why the string is missing from the body.
 - Hardcoding port 8080 in two programs that run together. Port 0 avoids that.
 - Treating `System.out.println` inside the method as the HTTP body. The return value is the body.
-- A mapping that does not match the URL the client calls. `/desk` is separate from `/desk/`.
+- Writing an uploaded file to disk under the user's filename. Use a generated name and set a size limit.
 
 ## Summary
 
-- **Controller.** `@RestController = @Controller + @ResponseBody`, so return values write straight to the HTTP body.
-- **GET.** `@GetMapping("/desk")` answers GET `/desk` with Meera.
-- **Status.** A normal return defaults to 200. The sample prints the status, then the body.
-- **Hours.** `/hours` returns open, the same shape, a second path.
-- **Text.** The body is a string. JSON is a later chapter.
+- **Controller.** `@RestController` writes the return value as the body.
+- **GET/Hours.** `@GetMapping("/desk")` answers GET `/desk` with Meera; `/hours` returns open, the same shape, a second path.
+- **Status.** A normal return is 200. The sample prints the status, then the body.
+- **Text.** The body is a string. JSON is a later chapter (ch12).
+- **Header/upload/CORS.** `@RequestHeader` reads a header; `MultipartFile` takes an upload, with a size-limit property and no trust in the filename; CORS is a browser call from another origin, with the full setup later, after ch25.
 
 The next chapter is Spring MVC. It shows a view name beside a body. After that, the name can sit in the path.
 
 ## Practice
 
-1. You add `@GetMapping("/status")` returning `"ready"` on a `@RestController`. What status and body does GET `/status` return?
+1. New input: a method `@GetMapping("/city")` returns the string `"Pune"`. What are the status and body for GET `/city`?
 
 :::answer
-Status 200 and body ready. Because @RestController = @Controller + @ResponseBody, the string "ready" is written directly into the response body with the default status 200.
+200, then Pune. A plain return defaults to status 200, and the return value is the body.
 :::
 
-2. If you change `@RestController` to `@Controller` on a class whose method returns `"ready"` without `@ResponseBody`, what happens?
+2. New input: GET `/greet` arrives with no `X-Lang` header, and the method above has `defaultValue = "hi"`. What is the body, and what happens without the default?
 
 :::answer
-Spring treats "ready" as a view name (a template name) rather than response body text. Unless a template named ready exists or you add @ResponseBody, it will not send "ready" as plain body text.
+The body is `lang=hi`, because `defaultValue` stands in for the missing header. Without it, a required header that is absent makes Spring answer 400.
 :::
-
 ## Interview Q&A
 
 :::qa
-What does @RestController equal and what does it change?
+What does @RestController change?
 ---
-@RestController = @Controller + @ResponseBody. It marks the class as a web controller bean and applies @ResponseBody to every handler method, so return values go straight into the HTTP response body. A plain @Controller without @ResponseBody treats a returned String as a view name instead.
+`@RestController` writes the return value straight into the HTTP body instead of looking up a view name. That is why `/desk` gives body `Meera` with status 200.
 :::
 
 :::qa
 Why is the port 0?
 ---
-Port 0 asks the operating system for a free port. local.server.port is that number after the server starts. The client uses it and does not print it. Two samples can run without fighting over 8080. A deployed service uses a fixed port from config, in place of 0. The sample uses 0 so the output stays the status and the body.
+Port 0 asks the operating system for any free port, so samples never fight over 8080. A real service uses a fixed port from config.
 :::
 
 :::qa
 What is the difference between the status and the body?
 ---
-The status is the number, 200 in these programs. The body is the text, Meera or open. Callers branch on the status and read the body for the value. Printing only the body would hide a 500. These programs print both. A later chapter sets a status other than 200 with ResponseEntity. Until then, a normal return defaults to 200.
+The status is the number (200 here) that callers branch on, and the body is the text the caller reads. Choosing your own status comes in ch11 with `ResponseEntity`.
 :::
 
 :::qa
-Why return text in place of a card object?
+What do @RequestHeader and MultipartFile do?
 ---
-Boot would turn that object into JSON. JSON is text with braces, and its chapter arrives with Jackson. This chapter's contract is text: Meera and open. Mixing JSON in now would use a library you have not seen, and the output would be braces in place of the word. Stay with String until the chapter that names Jackson.
+`@RequestHeader` puts a request header value into an argument, and `defaultValue` covers a missing header. `MultipartFile` gives you an uploaded file, and `spring.servlet.multipart.max-file-size` sets the size limit.
 :::
 
 :::qa
-Does logging off hide errors?
+What is CORS?
 ---
-It hides the server's log lines. It leaves the status the client prints visible. A broken mapping prints 500 or 404 in the sample output, and the build fails because the expected lines are 200 and the body. The quiet properties exist so a banner does not appear above 200. They are separate from a way to swallow a failed request.
+CORS is the browser rule that blocks calls from another origin until the server declares allowed origins. The full setup in this course is later, after ch25 (security).
 :::
-
-### Say this in the interview:
-
-- "`@RestController` is a convenience stereotype equal to `@Controller + @ResponseBody`, writing every handler's return value straight to the HTTP response body."
-- "Use `@GetMapping` to bind HTTP GET requests to a path, and remember `/desk` and `/desk/` are distinct paths unless configured otherwise."
-- "In Spring Boot 4.2.0, web MVC controllers and the embedded server come from `spring-boot-starter-webmvc` (Boot 3 used `spring-boot-starter-web`)."

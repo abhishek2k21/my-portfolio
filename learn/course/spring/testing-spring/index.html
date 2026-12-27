@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Testing — Spring Boot" data-title-en="Testing — Spring Boot" data-desc-hi="Spring Boot 4.2.0 vs 3.x mein real service behavior, jsonPath aur @WithMockUser ke saath @WebMvcTest, @DataJpaTest, aur Testcontainers test karna." data-desc-en="Test real service behavior, MockMvc slices with jsonPath and @WithMockUser, @DataJpaTest, and Testcontainers in Spring Boot 4.2.0 vs 3.x." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Testing — Spring Boot" data-title-en="Testing — Spring Boot" data-desc-hi="Test ek chhota program hai jo ek result lock karta hai, taaki agla badlav us result ko chup ke na tod de." data-desc-en="A test is a small program that locks one result so the next edit cannot break it quietly." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Testing — Spring Boot</title>
-  <meta name="description" content="Spring Boot 4.2.0 vs 3.x mein real service behavior, jsonPath aur @WithMockUser ke saath @WebMvcTest, @DataJpaTest, aur Testcontainers test karna.">
+  <meta name="description" content="Test ek chhota program hai jo ek result lock karta hai, taaki agla badlav us result ko chup ke na tod de.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/spring/testing-spring/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Testing — Spring Boot">
-  <meta property="og:description" content="Spring Boot 4.2.0 vs 3.x mein real service behavior, jsonPath aur @WithMockUser ke saath @WebMvcTest, @DataJpaTest, aur Testcontainers test karna.">
+  <meta property="og:description" content="Test ek chhota program hai jo ek result lock karta hai, taaki agla badlav us result ko chup ke na tod de.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/spring/testing-spring/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Testing — Spring Boot">
-  <meta name="twitter:description" content="Spring Boot 4.2.0 vs 3.x mein real service behavior, jsonPath aur @WithMockUser ke saath @WebMvcTest, @DataJpaTest, aur Testcontainers test karna.">
+  <meta name="twitter:description" content="Test ek chhota program hai jo ek result lock karta hai, taaki agla badlav us result ko chup ke na tod de.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Testing — Spring Boot","description":"Spring Boot 4.2.0 vs 3.x mein real service behavior, jsonPath aur @WithMockUser ke saath @WebMvcTest, @DataJpaTest, aur Testcontainers test karna.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/spring/testing-spring/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Testing — Spring Boot","description":"Test ek chhota program hai jo ek result lock karta hai, taaki agla badlav us result ko chup ke na tod de.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/spring/testing-spring/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -97,7 +97,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-mvc/" data-chapter-link="spring/spring-mvc"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Spring MVC</span><span class="lang-en">Spring MVC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">11</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">12</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/xml-api/" data-chapter-link="spring/xml-api"><span class="num">13</span><span class="nav-title"><span class="lang-hi">XML API</span><span class="lang-en">XML API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-docs/" data-chapter-link="spring/api-docs"><span class="num">17</span><span class="nav-title"><span class="lang-hi">OpenAPI</span><span class="lang-en">OpenAPI</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-versioning/" data-chapter-link="spring/api-versioning"><span class="num">18</span><span class="nav-title"><span class="lang-hi">API versioning</span><span class="lang-en">API versioning</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-data-jpa/" data-chapter-link="spring/spring-data-jpa"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/h2-and-postgres/" data-chapter-link="spring/h2-and-postgres"><span class="num">20</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/transactions/" data-chapter-link="spring/transactions"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/dto-mapping/" data-chapter-link="spring/dto-mapping"><span class="num">22</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-crud-api/" data-chapter-link="spring/project-crud-api"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/testing-spring/" aria-current="page" data-chapter-link="spring/testing-spring"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/security-jwt/" data-chapter-link="spring/security-jwt"><span class="num">25</span><span class="nav-title"><span class="lang-hi">Security and JWT</span><span class="lang-en">Security and JWT</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/actuator-and-logging/" data-chapter-link="spring/actuator-and-logging"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Actuator and logging</span><span class="lang-en">Actuator and logging</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/docker-deploy/" data-chapter-link="spring/docker-deploy"><span class="num">27</span><span class="nav-title"><span class="lang-hi">Docker and deploy</span><span class="lang-en">Docker and deploy</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-service/" data-chapter-link="spring/project-library-service"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/microservices/" data-chapter-link="spring/microservices"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Microservices</span><span class="lang-en">Microservices</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-mvc/" data-chapter-link="spring/spring-mvc"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Spring MVC</span><span class="lang-en">Spring MVC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">11</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">12</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/xml-api/" data-chapter-link="spring/xml-api"><span class="num">13</span><span class="nav-title"><span class="lang-hi">XML API</span><span class="lang-en">XML API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-docs/" data-chapter-link="spring/api-docs"><span class="num">17</span><span class="nav-title"><span class="lang-hi">OpenAPI</span><span class="lang-en">OpenAPI</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-versioning/" data-chapter-link="spring/api-versioning"><span class="num">18</span><span class="nav-title"><span class="lang-hi">API versioning</span><span class="lang-en">API versioning</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-data-jpa/" data-chapter-link="spring/spring-data-jpa"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/h2-and-postgres/" data-chapter-link="spring/h2-and-postgres"><span class="num">20</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/transactions/" data-chapter-link="spring/transactions"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/dto-mapping/" data-chapter-link="spring/dto-mapping"><span class="num">22</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-crud-api/" data-chapter-link="spring/project-crud-api"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/testing-spring/" aria-current="page" data-chapter-link="spring/testing-spring"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/security-jwt/" data-chapter-link="spring/security-jwt"><span class="num">25</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/actuator-and-logging/" data-chapter-link="spring/actuator-and-logging"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/docker-deploy/" data-chapter-link="spring/docker-deploy"><span class="num">27</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-service/" data-chapter-link="spring/project-library-service"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/microservices/" data-chapter-link="spring/microservices"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Microservices</span><span class="lang-en">Microservices</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
       <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
@@ -115,58 +115,27 @@
       <h1><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Spring Boot</a> · Chapter 24 of 29</p>
-      <p class="lede">Spring Boot 4.2.0 vs 3.x mein real service behavior, jsonPath aur @WithMockUser ke saath @WebMvcTest, @DataJpaTest, aur Testcontainers test karna.</p>
+      <p class="lede">Test ek chhota program hai jo ek result lock karta hai, taaki agla badlav us result ko chup ke na tod de.</p>
       <ul class="meta">
         <li>7 min read</li>
-        <li><a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=mockito">mockito</a> <a class="tag" href="../../../search/?tag=webmvctest">webmvctest</a> <a class="tag" href="../../../search/?tag=testcontainers">testcontainers</a></li>
+        <li><a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=mockito">mockito</a> <a class="tag" href="../../../search/?tag=webmvctest">webmvctest</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-dependency-setup-boot-420-vs-boot-3x">Dependency setup: Boot 4.2.0 vs Boot 3.x</a></li><li><a href="#hi-unit-tests-mock-aur-injectmocks-ke-saath-real-behavior">Unit tests: <code>@Mock</code> aur <code>@InjectMocks</code> ke saath real behavior</a></li><li><a href="#hi-web-slice-webmvctest-jsonpath-aur-withmockuser">Web slice: <code>@WebMvcTest</code>, <code>jsonPath</code>, aur <code>@WithMockUser</code></a></li><li><a href="#hi-data-slice-datajpatest-aur-testcontainers-postgres">Data slice (<code>@DataJpaTest</code>) aur Testcontainers Postgres</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-asli-behaviour-tautology-nahi">Asli behaviour, tautology nahi</a></li><li><a href="#hi-web-slice-aur-jsonpath">Web slice aur jsonPath</a></li><li><a href="#hi-repository-slice-aur-testcontainers">Repository slice aur Testcontainers</a></li><li><a href="#hi-security-test">Security test</a></li><li><a href="#hi-dependencies">Dependencies</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
-<p>Maan lijiye aapka CRUD API laptop par ek baar chal gaya, par agle hi code change mein woh <code>201</code> response ya fee discount chupchaap toot sakta hai aur aapko pata bhi nahi chalega. Bina automated test ke aapka bharosa sirf us ek manual run tak seemit rehta hai, agle build par nahi.</p>
-<p>Interviewer aapse JUnit 5, Mockito (<code>@Mock</code> vs <code>@InjectMocks</code>), <code>@WebMvcTest</code> (security aur <code>jsonPath</code> ke saath), <code>@DataJpaTest</code>, aur Testcontainers ke saath <code>@SpringBootTest</code> ke baare mein poochta hai.</p>
-<p>Asli job mein: student discount ke baad fee <code>40</code> aani chahiye—yeh check har CI build par chalne wala assertion ban jaata hai. Yahan <code>StubFee</code> mocked discount lookup ke saath real calculation logic test karta hai (<code>40</code>), <code>BootFee</code> poora Spring context khol kar <code>200</code> aur <code>40</code> deta hai, aur test snippets unit, web slice, JPA slice, aur real Postgres integration tests dikhate hain.</p>
+<p>Socho stage show se pehle ki rehearsal. Show ke din galti mehngi padti hai, rehearsal mein wahi galti sasti padti hai. Test wahi rehearsal hai: code badalne par purana behaviour tootta hai toh build wahin ruk jaata hai, production mein nahi.</p>
+<p>Interviewer JUnit, Mockito, <code>@WebMvcTest</code>, <code>@DataJpaTest</code>, aur <code>@SpringBootTest</code> ka farq poochta hai. Sabse bada sawal: test asli behaviour check karta hai ya sirf apni hi stub ko dohraata hai?</p>
+<p>Asli job mein chapter 23 ke routes test mein band hote hain: fee par late charge, route ka status aur body, repository ki query, aur chapter 25 ke baad security ke <code>401</code>/<code>403</code>. Yahan <code>LateFee</code> <code>45</code> print karta hai aur <code>BootFee</code> poora context khol kar <code>200</code> aur <code>40</code> deta hai.</p>
 <h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
-<p>Testing ko gaadi ki alag-alag stages par jaanch samjho: pehle sirf brake caliper ko bench par test karna (unit test), phir bina engine ke dashboard wiring check karna (web slice), phir fuel pump ko rig par test karna (JPA slice), aur aakhir mein poori gaadi ko test track par chalana (full-context integration test).</p>
-<p>Test ek chhota program hai jo kisi ek expected behavior ko lock karta hai taaki koi naya badlav use chupchaap na tod sake. Aap expected value likhte ho, real code under test chalta hai, aur mismatch hone par build fail ho jaata hai.</p>
+<p>Test ek chhota program hai jo ek expected behaviour lock karta hai, taaki naya badlav use chupchaap na tod sake. Expected value aap likhte ho, code actual deta hai, alag hon toh test fail hota hai.</p>
+<p>Chhota example: stored fee <code>40</code> aur late charge <code>5</code> par service <code>45</code> deti hai. Agar kal koi addition hata de, test wahin fail hoga.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
-<h3 id="hi-dependency-setup-boot-420-vs-boot-3x"><a href="#hi-dependency-setup-boot-420-vs-boot-3x" tabindex="-1">Dependency setup: Boot 4.2.0 vs Boot 3.x</a></h3>
-<p>Spring Boot 4.2.0 mein test auto-configuration modular starters mein banti hai, jabki Boot 3.x mein sab kuch <code>spring-boot-starter-test</code> ke andar aata hai.</p>
-<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;!-- Spring Boot 4.2.0 --&gt;
-&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-webmvc-test&lt;/artifactId&gt;
-    &lt;scope&gt;test&lt;/scope&gt;
-&lt;/dependency&gt;
-&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-data-jpa-test&lt;/artifactId&gt;
-    &lt;scope&gt;test&lt;/scope&gt;
-&lt;/dependency&gt;
-&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-security-test&lt;/artifactId&gt;
-    &lt;scope&gt;test&lt;/scope&gt;
-&lt;/dependency&gt;
-&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-testcontainers&lt;/artifactId&gt;
-    &lt;scope&gt;test&lt;/scope&gt;
-&lt;/dependency&gt;
-&lt;dependency&gt;
-    &lt;groupId&gt;org.testcontainers&lt;/groupId&gt;
-    &lt;artifactId&gt;testcontainers-postgresql&lt;/artifactId&gt;
-    &lt;scope&gt;test&lt;/scope&gt;
-&lt;/dependency&gt;
-
-&lt;!-- Spring Boot 3.x equivalent:
-     spring-boot-starter-test + spring-security-test
-     + spring-boot-testcontainers + org.testcontainers:postgresql --&gt;</code></pre></figure>
-<h3 id="hi-unit-tests-mock-aur-injectmocks-ke-saath-real-behavior"><a href="#hi-unit-tests-mock-aur-injectmocks-ke-saath-real-behavior" tabindex="-1">Unit tests: <code>@Mock</code> aur <code>@InjectMocks</code> ke saath real behavior</a></h3>
-<p>Kabhi aisa tautological test mat likho jo <code>repo.findByName(&quot;Meera&quot;)</code> ko stub kare aur turant <code>repo.findByName(&quot;Meera&quot;)</code> par hi assert kare—usse sirf Mockito test hota hai, aapka code nahi. Asli business logic kisi service ke andar test karo:</p>
-<ul><li><strong><code>@Mock</code></strong> ek nakli collaborator (<code>CardRepo</code>) banata hai jiska return value aap <code>when(...).thenReturn(...)</code> se tay karte ho.</li><li><strong><code>@InjectMocks</code></strong> asli class under test (<code>FeeService</code>) banata hai aur uske constructor mein <code>@Mock</code> fields inject karta hai.</li></ul>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+<h3 id="hi-asli-behaviour-tautology-nahi"><a href="#hi-asli-behaviour-tautology-nahi" tabindex="-1">Asli behaviour, tautology nahi</a></h3>
+<p>Galat test woh hai jo mock ko <code>40</code> return karne ko kehta hai aur phir mock se hi <code>40</code> assert karta hai — woh sirf apni stub dohraata hai, koi logic check nahi hoti. Sahi test mein mock sirf data deta hai aur assert asli code ke result par hota hai. Neeche <code>FeeService</code> fee mein late charge jodta hai aur gayab student par exception phekta hai; dono behaviour test hote hain.</p>
+<p><code>@Mock</code> nakli collaborator banata hai, <code>@InjectMocks</code> asli service banakar usme mock ghusa deta hai. <code>@ExtendWith(MockitoExtension.class)</code> in annotations ko chalata hai. Bina Spring ke yeh test milliseconds mein chalta hai.</p>
+<figure class="code"><figcaption><span>FeeServiceTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
 
 <span class="tok-k">import</span> java.util.Optional;
+
 <span class="tok-k">import</span> org.junit.jupiter.api.Test;
 <span class="tok-k">import</span> org.junit.jupiter.api.extension.ExtendWith;
 <span class="tok-k">import</span> org.mockito.InjectMocks;
@@ -174,35 +143,57 @@
 <span class="tok-k">import</span> org.mockito.junit.jupiter.MockitoExtension;
 
 <span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertThrows;
 <span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.<span class="tok-k">when</span>;
+
+<span class="tok-k">interface</span> FeeRepo {
+    Optional&lt;CardRow&gt; findByName(String name);
+}
+
+<span class="tok-k">class</span> FeeService {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> FeeRepo repo;
+    FeeService(FeeRepo repo) { <span class="tok-k">this</span>.repo = repo; }
+    <span class="tok-k">int</span> feeWithLateCharge(String name, <span class="tok-k">int</span> lateCharge) {
+        CardRow row = repo.findByName(name)
+                .orElseThrow(() -&gt; <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;missing: &quot;</span> + name));
+        <span class="tok-k">return</span> row.getFee() + lateCharge;
+    }
+}
 
 <span class="tok-a">@ExtendWith</span>(MockitoExtension.<span class="tok-k">class</span>)
 <span class="tok-k">public</span> <span class="tok-k">class</span> FeeServiceTest {
+    <span class="tok-c">// The mock only supplies data; assertions check the real service logic.</span>
 
     <span class="tok-a">@Mock</span>
-    CardRepo cards;
+    FeeRepo repo;
 
     <span class="tok-a">@InjectMocks</span>
     FeeService service;
 
     <span class="tok-a">@Test</span>
-    <span class="tok-k">void</span> studentDiscountHalvesBaseFee() {
-        <span class="tok-k">when</span>(cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>)).thenReturn(Optional.of(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">80</span>)));
-        <span class="tok-c">// FeeService ki real discount math test hoti hai, sirf mock return nahi</span>
-        <span class="tok-k">int</span> payable = service.payableFee(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-l">true</span>);
-        assertEquals(<span class="tok-n">40</span>, payable);
+    <span class="tok-k">void</span> lateChargeIsAddedToStoredFee() {
+        <span class="tok-k">when</span>(repo.findByName(<span class="tok-s">&quot;Meera&quot;</span>)).thenReturn(Optional.of(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>)));
+        assertEquals(<span class="tok-n">45</span>, service.feeWithLateCharge(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">5</span>));
+    }
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> missingStudentIsRejected() {
+        <span class="tok-k">when</span>(repo.findByName(<span class="tok-s">&quot;Ghost&quot;</span>)).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.<span class="tok-k">class</span>,
+                () -&gt; service.feeWithLateCharge(<span class="tok-s">&quot;Ghost&quot;</span>, <span class="tok-n">5</span>));
     }
 }</code></pre></figure>
-<h3 id="hi-web-slice-webmvctest-jsonpath-aur-withmockuser"><a href="#hi-web-slice-webmvctest-jsonpath-aur-withmockuser" tabindex="-1">Web slice: <code>@WebMvcTest</code>, <code>jsonPath</code>, aur <code>@WithMockUser</code></a></h3>
-<p><code>@WebMvcTest(FeeDesk.class)</code> sirf web layer (controllers, Jackson JSON serialization, <code>@ControllerAdvice</code>, aur security filters) load karta hai—JPA repositories ya database nahi. <strong>Boot 4.2.0</strong> mein <code>org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest</code> import hota hai, jabki <strong>Boot 3.x</strong> mein <code>org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest</code> (aur Boot 3.0–3.3 mein <code>@MockBean</code>, Boot 3.4+ aur 4.x mein <code>@MockitoBean</code>).</p>
-<p>Dhyan rakho: agar classpath par <code>spring-boot-starter-security</code> hai, toh <code>@WebMvcTest</code> mein Spring Security filters <strong>boot hote hain</strong>. Authorization test karne ke liye <code>@WithMockUser</code> use karo, ya sirf routing test karte waqt filters ko explicitly disable karo.</p>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+<h3 id="hi-web-slice-aur-jsonpath"><a href="#hi-web-slice-aur-jsonpath" tabindex="-1">Web slice aur jsonPath</a></h3>
+<p><code>@WebMvcTest(FeeDesk.class)</code> sirf web layer load karta hai: controller, advice, aur filters. Database aur JPA nahi jaagte, repository <code>@MockitoBean</code> se stub hoti hai. Lekin dhyaan do — security band nahi hoti: classpath par Spring Security ho toh security filters slice mein aate hain, isliye bina user ke <code>401</code> aa sakta hai. <code>@WithMockUser</code> neeche isiliye hai.</p>
+<p>Import ka farq yaad rakho. Course Boot 4.2.0 mein import hai <code>org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest</code>. Interview baseline Boot 3.x mein wahi annotation <code>org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest</code> hai. Kaam ek, package alag.</p>
+<p><code>MockMvc</code> bina server ke request bhejta hai. <code>jsonPath(&quot;$&quot;).value(40)</code> body ka JSON number check karta hai. Student wale JSON par <code>jsonPath(&quot;$.name&quot;).value(&quot;Meera&quot;)</code> aur <code>jsonPath(&quot;$.fee&quot;).value(40)</code> field-by-field check hote hain — poori string compare karne se behtar, kyunki field order badalne par test nahi tootta.</p>
+<figure class="code"><figcaption><span>FeeDeskTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
 
 <span class="tok-k">import</span> java.util.Optional;
+
 <span class="tok-k">import</span> org.junit.jupiter.api.Test;
 <span class="tok-k">import</span> org.springframework.beans.factory.annotation.Autowired;
 <span class="tok-k">import</span> org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-<span class="tok-k">import</span> org.springframework.security.test.context.support.WithMockUser;
 <span class="tok-k">import</span> org.springframework.test.context.bean.override.mockito.MockitoBean;
 <span class="tok-k">import</span> org.springframework.test.web.servlet.MockMvc;
 
@@ -213,6 +204,7 @@
 
 <span class="tok-a">@WebMvcTest</span>(FeeDesk.<span class="tok-k">class</span>)
 <span class="tok-k">public</span> <span class="tok-k">class</span> FeeDeskTest {
+    <span class="tok-c">// Web slice only: stub the repository, assert status and JSON body.</span>
 
     <span class="tok-a">@Autowired</span>
     MockMvc mvc;
@@ -221,335 +213,170 @@
     CardRepo cards;
 
     <span class="tok-a">@Test</span>
-    <span class="tok-a">@WithMockUser</span>(username = <span class="tok-s">&quot;meera&quot;</span>, roles = <span class="tok-s">&quot;USER&quot;</span>)
-    <span class="tok-k">void</span> authenticatedUserGetsJsonFee() <span class="tok-k">throws</span> Exception {
+    <span class="tok-k">void</span> feeIsForty() <span class="tok-k">throws</span> Exception {
         <span class="tok-k">when</span>(cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>)).thenReturn(Optional.of(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>)));
-        mvc.perform(get(<span class="tok-s">&quot;/cards/Meera&quot;</span>))
-           .andExpect(status().isOk())
-           .andExpect(jsonPath(<span class="tok-s">&quot;$.name&quot;</span>).value(<span class="tok-s">&quot;Meera&quot;</span>))
-           .andExpect(jsonPath(<span class="tok-s">&quot;$.fee&quot;</span>).value(<span class="tok-n">40</span>));
-    }
-
-    <span class="tok-a">@Test</span>
-    <span class="tok-k">void</span> unauthenticatedRequestReturns401() <span class="tok-k">throws</span> Exception {
-        mvc.perform(get(<span class="tok-s">&quot;/cards/Meera&quot;</span>)).andExpect(status().isUnauthorized());
+        mvc.perform(get(<span class="tok-s">&quot;/fee&quot;</span>))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(<span class="tok-s">&quot;$&quot;</span>).value(<span class="tok-n">40</span>));
     }
 }</code></pre></figure>
-<h3 id="hi-data-slice-datajpatest-aur-testcontainers-postgres"><a href="#hi-data-slice-datajpatest-aur-testcontainers-postgres" tabindex="-1">Data slice (<code>@DataJpaTest</code>) aur Testcontainers Postgres</a></h3>
-<p><code>@DataJpaTest</code> sirf JPA entities, repositories, aur embedded database start karta hai taaki custom queries jaldi verify ho sakein. Asli PostgreSQL behavior (SQL dialect, migrations, unique constraints) bina mocking ke test karne ke liye <code>@SpringBootTest</code> ke saath Testcontainers aur <code>@ServiceConnection</code> (Spring Boot 3.1+ aur 4.x) use karo:</p>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@DataJpaTest</span>
-<span class="tok-k">class</span> CardRepoTest {
-    <span class="tok-a">@Autowired</span> CardRepo cards;
+<h3 id="hi-repository-slice-aur-testcontainers"><a href="#hi-repository-slice-aur-testcontainers" tabindex="-1">Repository slice aur Testcontainers</a></h3>
+<p><code>@DataJpaTest</code> sirf JPA layer kholta hai: entities, repositories, aur ek test database. Har test transaction mein chalta hai aur aakhir mein roll back ho jaata hai, isliye tests ek-doosre ka data nahi dekhte. <code>EntityManager</code> se row daalo, <code>clear()</code> karo taaki cache se nahi, database se padha jaaye, phir repository query assert karo. Boot 4 mein import <code>org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest</code> hai; Boot 3.x mein <code>org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest</code>.</p>
+<figure class="code"><figcaption><span>CardRepoTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="tok-k">import</span> org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+<span class="tok-k">import</span> jakarta.persistence.EntityManager;
+<span class="tok-k">import</span> jakarta.persistence.PersistenceContext;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-a">@DataJpaTest</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> CardRepoTest {
+    <span class="tok-c">// JPA slice: clear() forces a database read, not a cache hit.</span>
+
+    <span class="tok-a">@Autowired</span>
+    CardRepo cards;
+
+    <span class="tok-a">@PersistenceContext</span>
+    EntityManager em;
 
     <span class="tok-a">@Test</span>
-    <span class="tok-k">void</span> findsSavedCardByName() {
-        cards.save(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+    <span class="tok-k">void</span> savedCardIsFoundByName() {
+        em.persist(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+        em.flush();
+        em.clear();
         assertEquals(<span class="tok-n">40</span>, cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow().getFee());
     }
 }</code></pre></figure>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@SpringBootTest</span>
+<p>H2 par pass hone wali query Postgres par fail ho sakti hai — dialect, types, aur constraints alag hain. Testcontainers asli Postgres Docker container mein chalata hai. (Aage ka topic: Docker chapter 27 mein hai; yahan sirf test ka shape dekho.) <code>@ServiceConnection</code> container ka URL, username, password Spring ko khud de deta hai. Yeh test slow hai, isliye har query par nahi, khaas queries aur migrations par chalao.</p>
+<figure class="code"><figcaption><span>CardRepoPostgresTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="tok-k">import</span> org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+<span class="tok-k">import</span> org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+<span class="tok-k">import</span> org.testcontainers.containers.PostgreSQLContainer;
+<span class="tok-k">import</span> org.testcontainers.junit.jupiter.Container;
+<span class="tok-k">import</span> org.testcontainers.junit.jupiter.Testcontainers;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-a">@DataJpaTest</span>
 <span class="tok-a">@Testcontainers</span>
-<span class="tok-k">class</span> PostgresLibraryIT {
+<span class="tok-k">public</span> <span class="tok-k">class</span> CardRepoPostgresTest {
+    <span class="tok-c">// Real Postgres via Testcontainers, not an H2 substitute.</span>
+
     <span class="tok-a">@Container</span>
     <span class="tok-a">@ServiceConnection</span>
-    <span class="tok-k">static</span> PostgreSQLContainer&lt;?&gt; postgres = <span class="tok-k">new</span> PostgreSQLContainer&lt;&gt;(<span class="tok-s">&quot;postgres:16-alpine&quot;</span>);
+    <span class="tok-k">static</span> PostgreSQLContainer&lt;?&gt; postgres = <span class="tok-k">new</span> PostgreSQLContainer&lt;&gt;(<span class="tok-s">&quot;postgres:16&quot;</span>);
 
-    <span class="tok-a">@Autowired</span> CardRepo cards;
+    <span class="tok-a">@Autowired</span>
+    CardRepo cards;
 
     <span class="tok-a">@Test</span>
-    <span class="tok-k">void</span> persistsAndQueriesRealPostgres() {
+    <span class="tok-k">void</span> feeRoundTripsThroughPostgres() {
         cards.save(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
         assertEquals(<span class="tok-n">40</span>, cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow().getFee());
     }
 }</code></pre></figure>
-<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Unit (<code>Mockito</code>)</th><th scope="col">Web slice (<code>@WebMvcTest</code>)</th><th scope="col">JPA slice (<code>@DataJpaTest</code>)</th><th scope="col">Full (<code>@SpringBootTest</code> + Testcontainers)</th></tr></thead><tbody><tr><th scope="row">Kya boot hota hai</th><td>Sirf ek class under test</td><td>Controller, Jackson, Security</td><td>Entities aur repositories</td><td>Saare beans aur asli Postgres</td></tr><tr><th scope="row">Collaborators</th><td><code>@Mock</code> + <code>@InjectMocks</code></td><td><code>@MockitoBean</code> services/repos</td><td>Embedded DB ya Testcontainers</td><td>Asli wired beans</td></tr><tr><th scope="row">Kab use karo</th><td>Business rules aur math</td><td>Routes, JSON, <code>401</code>/<code>403</code>, validation</td><td>JPQL/SQL queries aur constraints</td><td>End-to-end wiring aur DB dialect</td></tr><tr><th scope="row">Speed</th><td>Milliseconds</td><td>Tez (hundreds of ms)</td><td>Tez</td><td>Dheema (container + full context)</td></tr><tr><th scope="row">Common pitfall</th><td>Logic ki jagah stub test karna</td><td>Security off samajh lena</td><td>Asli Postgres dialect skip karna</td><td>Har chhote check par chalana</td></tr></tbody></table></div>
+<h3 id="hi-security-test"><a href="#hi-security-test" tabindex="-1">Security test</a></h3>
+<p>Chapter 25 ka <code>/admin</code> sirf <code>ROLE_ADMIN</code> ko khulta hai. <code>@WithMockUser(roles = &quot;ADMIN&quot;)</code> bina login ke woh user bana deta hai. Teen cases lock karo: bina user <code>401</code>, <code>USER</code> role par <code>403</code>, <code>ADMIN</code> par <code>200</code>. (Aage ka topic: security chapter 25 mein hai; yeh test usi app par chalega.)</p>
+<figure class="code"><figcaption><span>AdminDeskTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="tok-k">import</span> org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+<span class="tok-k">import</span> org.springframework.security.test.context.support.WithMockUser;
+<span class="tok-k">import</span> org.springframework.test.web.servlet.MockMvc;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+<span class="tok-a">@WebMvcTest</span>(DeskAuth.<span class="tok-k">class</span>)
+<span class="tok-k">public</span> <span class="tok-k">class</span> AdminDeskTest {
+    <span class="tok-c">// Three cases: no user 401, USER 403, ADMIN 200.</span>
+
+    <span class="tok-a">@Autowired</span>
+    MockMvc mvc;
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> noUserIs401() <span class="tok-k">throws</span> Exception {
+        mvc.perform(get(<span class="tok-s">&quot;/admin&quot;</span>)).andExpect(status().isUnauthorized());
+    }
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-a">@WithMockUser</span>(roles = <span class="tok-s">&quot;USER&quot;</span>)
+    <span class="tok-k">void</span> plainUserIs403() <span class="tok-k">throws</span> Exception {
+        mvc.perform(get(<span class="tok-s">&quot;/admin&quot;</span>)).andExpect(status().isForbidden());
+    }
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-a">@WithMockUser</span>(roles = <span class="tok-s">&quot;ADMIN&quot;</span>)
+    <span class="tok-k">void</span> adminIs200() <span class="tok-k">throws</span> Exception {
+        mvc.perform(get(<span class="tok-s">&quot;/admin&quot;</span>)).andExpect(status().isOk());
+    }
+}</code></pre></figure>
+<h3 id="hi-dependencies"><a href="#hi-dependencies" tabindex="-1">Dependencies</a></h3>
+<p>Test jars <code>test</code> scope mein rehte hain, production jar mein nahi jaate. Boot 4 mein test starters alag-alag hain; Boot 3.x mein ek <code>spring-boot-starter-test</code> aur <code>spring-security-test</code> aata tha. Versions parent pom (Boot 4.2.0) deta hai, isliye snippet mein version nahi hai.</p>
+<figure class="code"><figcaption><span>pom.xml</span><span class="code__lang">XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;dependencies&gt;
+    &lt;!-- Course: Spring Boot 4.2.0. Boot 3.x uses spring-boot-starter-test instead
+         of the split test starters below. --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-webmvc-test&lt;/artifactId&gt;
+        &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-data-jpa-test&lt;/artifactId&gt;
+        &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-security-test&lt;/artifactId&gt;
+        &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.testcontainers&lt;/groupId&gt;
+        &lt;artifactId&gt;postgresql&lt;/artifactId&gt;
+        &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.testcontainers&lt;/groupId&gt;
+        &lt;artifactId&gt;junit-jupiter&lt;/artifactId&gt;
+        &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre></figure>
+<p><code>@SpringBootTest</code> poora context kholta hai — saari beans, database, sab. Wiring aur poori flow ke liye rakho, har route ke liye nahi; <code>BootFee</code> neeche wahi poora rasta <code>main</code> se dikhata hai.</p>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Unit</th><th scope="col">Web slice</th><th scope="col">JPA slice</th><th scope="col">Full context</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Ek class, mock saathi</td><td>Controller + filters</td><td>Repository + DB</td><td>Saari beans</td></tr><tr><th scope="row">Syntax</th><td><code>@Mock</code>, <code>@InjectMocks</code></td><td><code>@WebMvcTest</code></td><td><code>@DataJpaTest</code></td><td><code>@SpringBootTest</code></td></tr><tr><th scope="row">Kab use karo</th><td>Logic</td><td>Route, status, JSON</td><td>Query</td><td>Wiring, poora flow</td></tr><tr><th scope="row">Speed</th><td>Sabse tez</td><td>Beech</td><td>Beech</td><td>Sabse slow</td></tr><tr><th scope="row">Pitfall</th><td>Stub ko hi assert karna</td><td>Security bhoolna</td><td>H2 ko Postgres samajhna</td><td>Har test par poora context</td></tr></tbody></table></div>
+<p>Kaun sa chunoon? Logic unit mein, route slice mein, query JPA slice mein, aur poora context kam se kam.</p>
 <h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
-<p>Pehle ek runnable unit-level demo jahan <code>FeeCalculator</code> mocked discount rate use karke net fee nikalta hai (<code>50 - 10 = 40</code>). Doosre mein <code>BootFee</code> poora Spring context khol kar row save karta hai aur HTTP par <code>GET /fee</code> se <code>200</code> aur <code>40</code> laata hai.</p>
-<figure class="code"><figcaption><span>StubFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+<p>Pehle asli logic mock data par, phir poora context. Guess: <code>45</code>, phir <code>200</code> aur <code>40</code>.</p>
+<figure class="code"><figcaption><span>LateFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
 
+<span class="tok-k">import</span> java.util.Optional;
 <span class="tok-k">import</span> org.mockito.Mockito;
 
-<span class="tok-k">public</span> <span class="tok-k">class</span> StubFee {
-    <span class="tok-k">interface</span> DiscountRepo { <span class="tok-k">int</span> discountFor(String tier); }
-
-    <span class="tok-k">static</span> <span class="tok-k">class</span> FeeCalculator {
-        <span class="tok-k">private</span> <span class="tok-k">final</span> DiscountRepo repo;
-        FeeCalculator(DiscountRepo repo) { <span class="tok-k">this</span>.repo = repo; }
-        <span class="tok-k">int</span> netFee(<span class="tok-k">int</span> baseFee, String tier) {
-            <span class="tok-k">return</span> Math.max(<span class="tok-n">0</span>, baseFee - repo.discountFor(tier));
+<span class="tok-k">public</span> <span class="tok-k">class</span> LateFee {
+    <span class="tok-k">interface</span> Repo { Optional&lt;Integer&gt; feeOf(String name); }
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Service {
+        <span class="tok-k">private</span> <span class="tok-k">final</span> Repo repo;
+        Service(Repo repo) { <span class="tok-k">this</span>.repo = repo; }
+        <span class="tok-k">int</span> feeWithLateCharge(String name, <span class="tok-k">int</span> lateCharge) {
+            <span class="tok-k">return</span> repo.feeOf(name).orElseThrow() + lateCharge;
         }
     }
-
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Sirf lookup mock hai; FeeCalculator ki real subtraction test ho rahi hai</span>
-        DiscountRepo repo = Mockito.mock(DiscountRepo.<span class="tok-k">class</span>);
-        Mockito.<span class="tok-k">when</span>(repo.discountFor(<span class="tok-s">&quot;STUDENT&quot;</span>)).thenReturn(<span class="tok-n">10</span>);
-        FeeCalculator calc = <span class="tok-k">new</span> FeeCalculator(repo);
-        System.out.println(calc.netFee(<span class="tok-n">50</span>, <span class="tok-s">&quot;STUDENT&quot;</span>));
+        <span class="tok-c">// The mock only supplies data; the addition is real service logic.</span>
+        Repo repo = Mockito.mock(Repo.<span class="tok-k">class</span>);
+        Mockito.<span class="tok-k">when</span>(repo.feeOf(<span class="tok-s">&quot;Meera&quot;</span>)).thenReturn(Optional.of(<span class="tok-n">40</span>));
+        System.out.println(<span class="tok-k">new</span> Service(repo).feeWithLateCharge(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">5</span>));
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>40</code></pre></figure>
-<figure class="code"><figcaption><span>BootFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
-
-<span class="tok-k">import</span> jakarta.persistence.Entity;
-<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
-<span class="tok-k">import</span> jakarta.persistence.GenerationType;
-<span class="tok-k">import</span> jakarta.persistence.Id;
-<span class="tok-k">import</span> java.net.URI;
-<span class="tok-k">import</span> java.net.http.HttpClient;
-<span class="tok-k">import</span> java.net.http.HttpRequest;
-<span class="tok-k">import</span> java.net.http.HttpResponse;
-<span class="tok-k">import</span> java.util.Optional;
-<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
-<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
-<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
-<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
-<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
-
-<span class="tok-a">@Entity</span>
-<span class="tok-k">class</span> BootRow {
-    <span class="tok-a">@Id</span> <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY) <span class="tok-k">private</span> Long id;
-    <span class="tok-k">private</span> String name; <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
-    <span class="tok-k">public</span> BootRow() {}
-    <span class="tok-k">public</span> BootRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
-    <span class="tok-k">public</span> <span class="tok-k">int</span> getFee() { <span class="tok-k">return</span> fee; }
-}
-<span class="tok-k">interface</span> BootRepo <span class="tok-k">extends</span> JpaRepository&lt;BootRow, Long&gt; {
-    Optional&lt;BootRow&gt; findByName(String name);
-}
-<span class="tok-a">@RestController</span>
-<span class="tok-k">class</span> BootDesk {
-    <span class="tok-k">private</span> <span class="tok-k">final</span> BootRepo repo;
-    <span class="tok-k">public</span> BootDesk(BootRepo repo) { <span class="tok-k">this</span>.repo = repo; }
-    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/fee&quot;</span>) <span class="tok-k">public</span> <span class="tok-k">int</span> fee() { <span class="tok-k">return</span> repo.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow().getFee(); }
-}
-<span class="tok-a">@SpringBootApplication</span>
-<span class="tok-k">public</span> <span class="tok-k">class</span> BootFee {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// Full context Meera ko save karta hai aur desk uski fee lautata hai</span>
-        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:bootfee;DB_CLOSE_DELAY=-1&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
-        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(BootFee.<span class="tok-k">class</span>, args)) {
-            ctx.getBean(BootRepo.<span class="tok-k">class</span>).save(<span class="tok-k">new</span> BootRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
-            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
-            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/fee&quot;</span>)).build(),
-                HttpResponse.BodyHandlers.ofString());
-            System.out.println(res.statusCode());
-            System.out.println(res.body());
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
-40</code></pre></figure>
-<p>Khud try karo. Agar classpath par <code>spring-boot-starter-security</code> ho aur aap <code>@WithMockUser</code> hata do, toh <code>FeeDeskTest</code> <code>401</code> kyun dega?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Jab spring-boot-starter-security classpath par hoti hai, toh @WebMvcTest mein Spring Security ka filter chain load hota hai. Bina @WithMockUser (ya filters ko explicitly disable kiye), unauthenticated MockMvc request 401 Unauthorized se reject ho jaati hai.</p></div></details>
-<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Aisa tautological test likhna jo <code>repo.find(...)</code> ko stub kare aur <code>repo.find(...)</code> par hi assert kare—hamesha <code>@InjectMocks</code> se real service logic test karo.</li><li>Yeh maan lena ki <code>@WebMvcTest</code> Spring Security ko disable kar deta hai—jab <code>spring-boot-starter-security</code> classpath par ho toh filters load hote hain, isliye <code>@WithMockUser</code> use karo ya filters explicitly off karo.</li><li>Boot 4.2.0 project mein Boot 3 ka package (<code>org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest</code>) use karna, jabki Boot 4 mein <code>org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest</code> hota hai.</li><li>Har chhoti unit logic par Testcontainers ke saath <code>@SpringBootTest</code> chalana, jabki fast Mockito ya slice tests kaafi hote hain.</li><li>Production mein PostgreSQL hone ke bawajood tests sirf H2 par chhod dena—Postgres-specific SQL aur constraints Testcontainers se check hone chahiye.</li></ul>
-<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Unit (<code>@Mock</code> + <code>@InjectMocks</code>).</strong> Real service behavior jaise discount math test karo (<code>StubFee</code> <code>40</code> print karta hai), sirf stub ka return value nahi.</li><li><strong>Web slice (<code>@WebMvcTest</code>).</strong> HTTP status, <code>jsonPath</code> fields, aur security (<code>@WithMockUser</code>) verify karo; Boot 4.2.0 vs Boot 3.x package difference dhyan rakho.</li><li><strong>Data slice (<code>@DataJpaTest</code>).</strong> Bina controllers boot kiye custom repository queries aur JPA mappings test karo.</li><li><strong>Integration (<code>@SpringBootTest</code> + Testcontainers).</strong> Critical flows par full wiring aur asli PostgreSQL behavior (<code>@ServiceConnection</code>) verify karo.</li><li><strong>Speed pyramid.</strong> Zyada tests unit aur slice level par rakho taaki CI tez aur reliable rahe.</li></ul>
-<p>Agla chapter batata hai ki aap kaun ho, <code>BCrypt</code> aur JWT <code>exp</code> claims kaise kaam karte hain, aur missing ya expired token <code>401</code> kyun deta hai.</p>
-<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
-<ol><li>Maan lo <code>DiscountRepo</code> <code>&quot;ALUMNI&quot;</code> ke liye <code>15</code> return karta hai aur <code>FeeCalculator.netFee(60, &quot;ALUMNI&quot;)</code> chalta hai. Output kya hoga, aur yeh tautological test kyun nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Output 45 hoga (60 - 15). Yeh tautological nahi hai kyunki yeh FeeCalculator ki real subtraction aur Math.max(0, ...) logic check karta hai, na ki seedhe repo.discountFor(&quot;ALUMNI&quot;) par assert karta hai.</p></div></details>
-<ol start="2"><li>Ek controller endpoint <code>POST /books</code> ko <code>ROLE_ADMIN</code> chahiye. Agar aap <code>@WebMvcTest</code> mein <code>@WithMockUser(username = &quot;ravi&quot;, roles = &quot;USER&quot;)</code> laga kar <code>post(&quot;/books&quot;)</code> bhejo, toh kaun sa status code milega aur kyun?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>403 Forbidden (agar test config mein CSRF handled/disabled ho). @WithMockUser Ravi ko ROLE_USER ke saath authenticate kar deta hai (isliye 401 nahi), lekin authorization reject kar deti hai kyunki ROLE_ADMIN chahiye.</p></div></details>
-<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>@Mock aur @InjectMocks mein kya farak hai?</summary><div class="qa__a prose"><p>@Mock kisi dependency (jaise CardRepo) ka nakli object banata hai jiska jawab aap when(...).thenReturn(...) se set karte ho. @InjectMocks asli class under test (jaise FeeService) banata hai aur usmein @Mock fields inject karta hai taaki service ki asli business logic test ho sake.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>@WebMvcTest, @DataJpaTest, aur @SpringBootTest mein kya farak hai?</summary><div class="qa__a prose"><p>@WebMvcTest sirf web layer (controllers, JSON serialization, aur classpath par security hone par security filters) load karta hai aur services/repos ko @MockitoBean se replace karta hai. @DataJpaTest sirf JPA entities aur repositories ko test database par chalata hai. @SpringBootTest poora application context boot karta hai aur end-to-end checks ke liye Testcontainers Postgres ke saath best rehta hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Spring Boot 4.2.0 mein @WebMvcTest Boot 3.x se kaise alag hai?</summary><div class="qa__a prose"><p>Spring Boot 4.2.0 test starters ko modular banata hai (jaise spring-boot-starter-webmvc-test aur spring-boot-starter-data-jpa-test) aur @WebMvcTest ka package org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest hai, jabki Boot 3.x mein spring-boot-starter-test aur org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest use hota hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Sirf H2 ki jagah PostgreSQL ke saath Testcontainers kyun use karein?</summary><div class="qa__a prose"><p>H2 in-memory apne SQL dialect par chalta hai aur Postgres-specific bugs jaise native queries, unique constraints, ya Flyway/Liquibase migration errors chhupa sakta hai. Testcontainers asli PostgreSQL container chalata hai aur @ServiceConnection se clean wire hota hai.</p></div></details>
-<h3 id="hi-interview-me-ye-bolo"><a href="#hi-interview-me-ye-bolo" tabindex="-1">Interview me ye bolo:</a></h3>
-<ul><li>&quot;<code>@Mock</code> fake dependency banata hai, jabki <code>@InjectMocks</code> asli service object bana kar usmein mocks inject karta hai taaki hum stub nahi balki real logic test karein.&quot;</li><li>&quot;<code>@WebMvcTest</code> sirf web layer load karta hai—aur agar Spring Security classpath par hai toh filters boot hote hain, isliye hum <code>@WithMockUser</code> se auth aur <code>jsonPath</code> se JSON body check karte hain.&quot;</li><li>&quot;Repository queries ke liye <code>@DataJpaTest</code> aur asli Postgres dialect ya migrations verify karne ke liye Testcontainers (<code>@ServiceConnection</code>) ke saath <code>@SpringBootTest</code> use karte hain.&quot;</li></ul></div>
-      <div class="read-end" data-read-end aria-hidden="true"></div>
-      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-crud-api/"><span>Pichla</span><strong>Project: CRUD API</strong></a><a class="pager__next" href="../security-jwt/"><span>Agla</span><strong>Security and JWT</strong></a></nav>
-    </div>
-      <div class="lang-en">
-      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 24 of 29</p>
-      <p class="lede">Test real service behavior, MockMvc slices with jsonPath and @WithMockUser, @DataJpaTest, and Testcontainers in Spring Boot 4.2.0 vs 3.x.</p>
-      <ul class="meta">
-        <li>6 min read</li>
-        <li><a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=mockito">mockito</a> <a class="tag" href="../../../search/?tag=webmvctest">webmvctest</a> <a class="tag" href="../../../search/?tag=testcontainers">testcontainers</a></li>
-      </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-dependency-setup-boot-420-vs-boot-3x">Dependency setup: Boot 4.2.0 vs Boot 3.x</a></li><li><a href="#en-unit-tests-real-behavior-with-mock-and-injectmocks">Unit tests: real behavior with <code>@Mock</code> and <code>@InjectMocks</code></a></li><li><a href="#en-web-slice-webmvctest-jsonpath-and-withmockuser">Web slice: <code>@WebMvcTest</code>, <code>jsonPath</code>, and <code>@WithMockUser</code></a></li><li><a href="#en-data-slice-datajpatest-and-testcontainers-postgres">Data slice (<code>@DataJpaTest</code>) and Testcontainers Postgres</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-say-this-in-the-interview">Say this in the interview:</a></li></ol></li></ol></nav>
-      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
-<p>Even if your CRUD API worked once on your laptop, the very next edit can quietly break that <code>201</code> response or fee discount without you noticing. Without automated tests, your confidence only applies to that one manual run, not to future builds.</p>
-<p>Interviewers expect you to know JUnit 5, Mockito (<code>@Mock</code> vs <code>@InjectMocks</code>), <code>@WebMvcTest</code> (including security and <code>jsonPath</code>), <code>@DataJpaTest</code>, and <code>@SpringBootTest</code> with Testcontainers.</p>
-<p>Where you'll see this in a real job: checking that a student discount returns <code>40</code> becomes an automated assertion on every CI build. Here, <code>StubFee</code> tests real calculation logic with a mocked discount lookup (<code>40</code>), <code>BootFee</code> boots the full Spring context to return <code>200</code> and <code>40</code>, and the test snippets cover unit, web slice, JPA slice, and real Postgres integration tests.</p>
-<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
-<p>Think of testing like inspecting a car at different stages: you bench-test the brake caliper alone (unit test), test the dashboard wiring without an engine (web slice), test the fuel pump on a rig (JPA slice), and finally drive the assembled car on a test track (full-context integration test).</p>
-<p>A test is a small program that locks in one expected behavior so a regression fails loudly. You specify the expected value, run the real code under test, and fail the build whenever the actual behavior differs.</p>
-<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
-<h3 id="en-dependency-setup-boot-420-vs-boot-3x"><a href="#en-dependency-setup-boot-420-vs-boot-3x" tabindex="-1">Dependency setup: Boot 4.2.0 vs Boot 3.x</a></h3>
-<p>Spring Boot 4.2.0 splits test auto-configuration into modular starters, whereas Boot 3.x bundles everything into <code>spring-boot-starter-test</code>.</p>
-<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;!-- Spring Boot 4.2.0 --&gt;
-&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-webmvc-test&lt;/artifactId&gt;
-    &lt;scope&gt;test&lt;/scope&gt;
-&lt;/dependency&gt;
-&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-data-jpa-test&lt;/artifactId&gt;
-    &lt;scope&gt;test&lt;/scope&gt;
-&lt;/dependency&gt;
-&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-security-test&lt;/artifactId&gt;
-    &lt;scope&gt;test&lt;/scope&gt;
-&lt;/dependency&gt;
-&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-testcontainers&lt;/artifactId&gt;
-    &lt;scope&gt;test&lt;/scope&gt;
-&lt;/dependency&gt;
-&lt;dependency&gt;
-    &lt;groupId&gt;org.testcontainers&lt;/groupId&gt;
-    &lt;artifactId&gt;testcontainers-postgresql&lt;/artifactId&gt;
-    &lt;scope&gt;test&lt;/scope&gt;
-&lt;/dependency&gt;
-
-&lt;!-- Spring Boot 3.x equivalent:
-     spring-boot-starter-test + spring-security-test
-     + spring-boot-testcontainers + org.testcontainers:postgresql --&gt;</code></pre></figure>
-<h3 id="en-unit-tests-real-behavior-with-mock-and-injectmocks"><a href="#en-unit-tests-real-behavior-with-mock-and-injectmocks" tabindex="-1">Unit tests: real behavior with <code>@Mock</code> and <code>@InjectMocks</code></a></h3>
-<p>Never write a tautological test that mocks <code>repo.findByName(&quot;Meera&quot;)</code> and immediately asserts <code>repo.findByName(&quot;Meera&quot;)</code> returns that same object—that only tests Mockito itself. Instead, test real business logic inside a service:</p>
-<ul><li><strong><code>@Mock</code></strong> creates a fake collaborator (<code>CardRepo</code>) whose return values you control with <code>when(...).thenReturn(...)</code>.</li><li><strong><code>@InjectMocks</code></strong> creates the real class under test (<code>FeeService</code>) and injects those <code>@Mock</code> fields into its constructor.</li></ul>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
-
-<span class="tok-k">import</span> java.util.Optional;
-<span class="tok-k">import</span> org.junit.jupiter.api.Test;
-<span class="tok-k">import</span> org.junit.jupiter.api.extension.ExtendWith;
-<span class="tok-k">import</span> org.mockito.InjectMocks;
-<span class="tok-k">import</span> org.mockito.Mock;
-<span class="tok-k">import</span> org.mockito.junit.jupiter.MockitoExtension;
-
-<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
-<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.<span class="tok-k">when</span>;
-
-<span class="tok-a">@ExtendWith</span>(MockitoExtension.<span class="tok-k">class</span>)
-<span class="tok-k">public</span> <span class="tok-k">class</span> FeeServiceTest {
-
-    <span class="tok-a">@Mock</span>
-    CardRepo cards;
-
-    <span class="tok-a">@InjectMocks</span>
-    FeeService service;
-
-    <span class="tok-a">@Test</span>
-    <span class="tok-k">void</span> studentDiscountHalvesBaseFee() {
-        <span class="tok-k">when</span>(cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>)).thenReturn(Optional.of(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">80</span>)));
-        <span class="tok-c">// Tests real discount math inside FeeService, not just the mock return value</span>
-        <span class="tok-k">int</span> payable = service.payableFee(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-l">true</span>);
-        assertEquals(<span class="tok-n">40</span>, payable);
-    }
-}</code></pre></figure>
-<h3 id="en-web-slice-webmvctest-jsonpath-and-withmockuser"><a href="#en-web-slice-webmvctest-jsonpath-and-withmockuser" tabindex="-1">Web slice: <code>@WebMvcTest</code>, <code>jsonPath</code>, and <code>@WithMockUser</code></a></h3>
-<p><code>@WebMvcTest(FeeDesk.class)</code> loads only the web layer (controllers, Jackson JSON serialization, <code>@ControllerAdvice</code>, and security filters)—not JPA repositories or databases. In <strong>Boot 4.2.0</strong>, import <code>org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest</code>; in <strong>Boot 3.x</strong>, import <code>org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest</code> (and <code>@MockBean</code> in Boot 3.0–3.3 vs <code>@MockitoBean</code> in Boot 3.4+ and 4.x).</p>
-<p>Important: if <code>spring-boot-starter-security</code> is on the classpath, Spring Security <strong>does</strong> boot in <code>@WebMvcTest</code>. Either supply a simulated user with <code>@WithMockUser</code> to test authorization, or explicitly disable filters when testing pure routing.</p>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
-
-<span class="tok-k">import</span> java.util.Optional;
-<span class="tok-k">import</span> org.junit.jupiter.api.Test;
-<span class="tok-k">import</span> org.springframework.beans.factory.annotation.Autowired;
-<span class="tok-k">import</span> org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-<span class="tok-k">import</span> org.springframework.security.test.context.support.WithMockUser;
-<span class="tok-k">import</span> org.springframework.test.context.bean.override.mockito.MockitoBean;
-<span class="tok-k">import</span> org.springframework.test.web.servlet.MockMvc;
-
-<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.<span class="tok-k">when</span>;
-<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
-<span class="tok-a">@WebMvcTest</span>(FeeDesk.<span class="tok-k">class</span>)
-<span class="tok-k">public</span> <span class="tok-k">class</span> FeeDeskTest {
-
-    <span class="tok-a">@Autowired</span>
-    MockMvc mvc;
-
-    <span class="tok-a">@MockitoBean</span>
-    CardRepo cards;
-
-    <span class="tok-a">@Test</span>
-    <span class="tok-a">@WithMockUser</span>(username = <span class="tok-s">&quot;meera&quot;</span>, roles = <span class="tok-s">&quot;USER&quot;</span>)
-    <span class="tok-k">void</span> authenticatedUserGetsJsonFee() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">when</span>(cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>)).thenReturn(Optional.of(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>)));
-        mvc.perform(get(<span class="tok-s">&quot;/cards/Meera&quot;</span>))
-           .andExpect(status().isOk())
-           .andExpect(jsonPath(<span class="tok-s">&quot;$.name&quot;</span>).value(<span class="tok-s">&quot;Meera&quot;</span>))
-           .andExpect(jsonPath(<span class="tok-s">&quot;$.fee&quot;</span>).value(<span class="tok-n">40</span>));
-    }
-
-    <span class="tok-a">@Test</span>
-    <span class="tok-k">void</span> unauthenticatedRequestReturns401() <span class="tok-k">throws</span> Exception {
-        mvc.perform(get(<span class="tok-s">&quot;/cards/Meera&quot;</span>)).andExpect(status().isUnauthorized());
-    }
-}</code></pre></figure>
-<h3 id="en-data-slice-datajpatest-and-testcontainers-postgres"><a href="#en-data-slice-datajpatest-and-testcontainers-postgres" tabindex="-1">Data slice (<code>@DataJpaTest</code>) and Testcontainers Postgres</a></h3>
-<p><code>@DataJpaTest</code> boots only JPA entities, repositories, and an embedded database so you can verify custom queries and constraints fast. To verify real PostgreSQL behavior (SQL dialect, migrations, unique constraints) without mocking, use <code>@SpringBootTest</code> with Testcontainers and <code>@ServiceConnection</code> (Spring Boot 3.1+ and 4.x):</p>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@DataJpaTest</span>
-<span class="tok-k">class</span> CardRepoTest {
-    <span class="tok-a">@Autowired</span> CardRepo cards;
-
-    <span class="tok-a">@Test</span>
-    <span class="tok-k">void</span> findsSavedCardByName() {
-        cards.save(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
-        assertEquals(<span class="tok-n">40</span>, cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow().getFee());
-    }
-}</code></pre></figure>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@SpringBootTest</span>
-<span class="tok-a">@Testcontainers</span>
-<span class="tok-k">class</span> PostgresLibraryIT {
-    <span class="tok-a">@Container</span>
-    <span class="tok-a">@ServiceConnection</span>
-    <span class="tok-k">static</span> PostgreSQLContainer&lt;?&gt; postgres = <span class="tok-k">new</span> PostgreSQLContainer&lt;&gt;(<span class="tok-s">&quot;postgres:16-alpine&quot;</span>);
-
-    <span class="tok-a">@Autowired</span> CardRepo cards;
-
-    <span class="tok-a">@Test</span>
-    <span class="tok-k">void</span> persistsAndQueriesRealPostgres() {
-        cards.save(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
-        assertEquals(<span class="tok-n">40</span>, cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow().getFee());
-    }
-}</code></pre></figure>
-<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Unit (<code>Mockito</code>)</th><th scope="col">Web slice (<code>@WebMvcTest</code>)</th><th scope="col">JPA slice (<code>@DataJpaTest</code>)</th><th scope="col">Full (<code>@SpringBootTest</code> + Testcontainers)</th></tr></thead><tbody><tr><th scope="row">What boots</th><td>Single class under test</td><td>Controller, Jackson, Security</td><td>Entities and repositories</td><td>All beans and real Postgres</td></tr><tr><th scope="row">Collaborators</th><td><code>@Mock</code> + <code>@InjectMocks</code></td><td><code>@MockitoBean</code> for services/repos</td><td>Embedded DB or Testcontainers</td><td>Real wired beans</td></tr><tr><th scope="row">When to use</th><td>Business rules and math</td><td>Routes, JSON, <code>401</code>/<code>403</code>, validation</td><td>JPQL/SQL queries and constraints</td><td>End-to-end wiring and DB dialect</td></tr><tr><th scope="row">Speed</th><td>Milliseconds</td><td>Fast (hundreds of ms)</td><td>Fast</td><td>Slower (container + full context)</td></tr><tr><th scope="row">Common pitfall</th><td>Testing the stub instead of logic</td><td>Assuming security is off</td><td>Skipping real Postgres dialect checks</td><td>Running it on every trivial check</td></tr></tbody></table></div>
-<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
-<p>First, a runnable unit-level demo where <code>FeeCalculator</code> applies a mocked discount rate to compute the net fee (<code>50 - 10 = 40</code>). Second, <code>BootFee</code> boots a full Spring context, saves a row, and hits <code>GET /fee</code> over HTTP (<code>200</code> and <code>40</code>).</p>
-<figure class="code"><figcaption><span>StubFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
-
-<span class="tok-k">import</span> org.mockito.Mockito;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> StubFee {
-    <span class="tok-k">interface</span> DiscountRepo { <span class="tok-k">int</span> discountFor(String tier); }
-
-    <span class="tok-k">static</span> <span class="tok-k">class</span> FeeCalculator {
-        <span class="tok-k">private</span> <span class="tok-k">final</span> DiscountRepo repo;
-        FeeCalculator(DiscountRepo repo) { <span class="tok-k">this</span>.repo = repo; }
-        <span class="tok-k">int</span> netFee(<span class="tok-k">int</span> baseFee, String tier) {
-            <span class="tok-k">return</span> Math.max(<span class="tok-n">0</span>, baseFee - repo.discountFor(tier));
-        }
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Mock only the lookup; test the real subtraction in FeeCalculator</span>
-        DiscountRepo repo = Mockito.mock(DiscountRepo.<span class="tok-k">class</span>);
-        Mockito.<span class="tok-k">when</span>(repo.discountFor(<span class="tok-s">&quot;STUDENT&quot;</span>)).thenReturn(<span class="tok-n">10</span>);
-        FeeCalculator calc = <span class="tok-k">new</span> FeeCalculator(repo);
-        System.out.println(calc.netFee(<span class="tok-n">50</span>, <span class="tok-s">&quot;STUDENT&quot;</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>40</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>45</code></pre></figure>
 <figure class="code"><figcaption><span>BootFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
 
 <span class="tok-k">import</span> jakarta.persistence.Entity;
@@ -611,25 +438,372 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
 40</code></pre></figure>
-<p>Try it yourself. Why would <code>FeeDeskTest</code> return <code>401</code> if you removed <code>@WithMockUser</code> when <code>spring-boot-starter-security</code> is present?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>When spring-boot-starter-security is on the classpath, @WebMvcTest still loads Spring Security's filter chain. Without @WithMockUser (or explicitly disabling security filters for a routing-only test), the unauthenticated MockMvc request is rejected with 401 Unauthorized.</p></div></details>
+<p><code>LateFee</code> mein mock sirf fee <code>40</code> deta hai; <code>45</code> service ke addition se aata hai. Addition hata do toh output <code>40</code> hoga aur test fail hoga — yahi asli behaviour test hai. <code>BootFee</code> row save karke GET <code>/fee</code> se <code>200</code> aur <code>40</code> deta hai. Mockito ki agent warning stderr par ja sakti hai; stdout sirf number hai.</p>
+<p>Khud try karo. <code>FeeServiceTest</code> mein late charge <code>5</code> ki jagah <code>0</code> kar dein toh kya hoga?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Service 40 + 0 = 40 degi, par assertEquals 45 maangta hai, isliye test fail hoga. Yahi sahi hai: test ne behaviour lock kiya hai, stub nahi. Stub wahi 40 deti rehti hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
+<ul><li>Mock ko stub karke mock ko hi assert karna. Koi logic check nahi hoti; hamesha asli code ka result assert karo.</li><li><code>@WebMvcTest</code> mein security band samajhna. Filters aate hain; bina user <code>401</code> aa sakta hai, <code>@WithMockUser</code> lagao.</li><li>Har test par <code>@SpringBootTest</code>. Route ke liye slice kaafi hai aur tez hai.</li><li>H2 test ko Postgres ka saboot samajhna. Khaas query Testcontainers par chalao.</li><li>Poori JSON string compare karna. <code>jsonPath</code> se field check karo, order se test nahi tootega.</li><li>Assert ke bina test. Woh hamesha pass dikhega.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
+<ul><li><strong>Unit.</strong> <code>@Mock</code> data deta hai, <code>@InjectMocks</code> asli service; assert <code>45</code> par hai.</li><li><strong>Slice.</strong> <code>@WebMvcTest</code> web layer + security filters, database nahi; <code>jsonPath</code> body check karta hai.</li><li><strong>JPA.</strong> <code>@DataJpaTest</code> repository aur rollback; Testcontainers asli Postgres deta hai.</li><li><strong>Security.</strong> <code>@WithMockUser</code> se <code>401</code>, <code>403</code>, <code>200</code> teeno lock hote hain.</li><li><strong>Full.</strong> <code>BootFee</code> <code>200</code> aur <code>40</code>; poora context kam baar chalao.</li></ul>
+<p>Agla chapter 25 security aur JWT laata hai — wahi <code>/admin</code> wahan banta hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
+<ol><li>Nayi student Sana ki stored fee <code>70</code> hai, late charge <code>8</code> hai. <code>feeWithLateCharge(&quot;Sana&quot;, 8)</code> kya dega, aur test mein stub aur assert kya honge?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="78"><li>Stub: when repo.findByName(&quot;Sana&quot;) par CardRow(&quot;Sana&quot;, 70) do. Assert service ke result 78 par hai, mock par nahi. Addition tootegi toh test fail hoga.</li></ol></div></details>
+<ol start="2"><li>Student JSON <code>{&quot;id&quot;:9,&quot;name&quot;:&quot;Sana&quot;,&quot;fee&quot;:70}</code> ke liye do <code>jsonPath</code> assertions likho. Poori string compare kyun nahi?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>jsonPath(&quot;$.name&quot;).value(&quot;Sana&quot;) aur jsonPath(&quot;$.fee&quot;).value(70). Poori string field order ya naye field se toot jaati hai, jabki behaviour wahi rehta hai. jsonPath sirf woh field lock karta hai jo matter karta hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Mockito test tautology kab ban jaata hai?</summary><div class="qa__a prose"><p>Jab aap mock ko 40 return karne ko kaho aur mock se hi 40 assert karo. Sahi test mein mock sirf data deta hai aur assert asli service ke result par hota hai, jaise 40 + 5 = 45. Logic tootegi toh test fail hoga.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>@WebMvcTest aur @SpringBootTest mein farq kya hai?</summary><div class="qa__a prose"><p>WebMvcTest sirf web layer load karta hai: controller, advice, filters, repository stub ke saath. SpringBootTest poora context kholta hai, database samet. Route ke liye slice, wiring ke liye poora context, aur woh bhi kam baar.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>@DataJpaTest kab, Testcontainers kab?</summary><div class="qa__a prose"><p>DataJpaTest tez hai aur query ka basic behaviour H2 par check karta hai, har test rollback ke saath. Testcontainers asli Postgres chalata hai, isliye dialect wali query wahan pakdi jaati hai. Slow hai, isliye khaas queries par chalao.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>@Mock aur @InjectMocks mein farq kya hai?</summary><div class="qa__a prose"><p>Mock nakli collaborator hai jiska jawab aap stub karte ho. InjectMocks asli class banata hai aur usme mocks ghusa deta hai. Isse logic asli chalti hai aur database jaise saathi nakli rehte hain.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Security test mein 401 aur 403 kaise lock karte ho?</summary><div class="qa__a prose"><p>Bina user request par 401 assert karo. WithMockUser roles USER par 403 aur roles ADMIN par 200 assert karo. WebMvcTest mein security filters aate hain, isliye yeh teeno slice mein hi check ho jaate hain.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-crud-api/"><span>Pichla</span><strong>Project: CRUD API</strong></a><a class="pager__next" href="../security-jwt/"><span>Agla</span><strong>Security aur JWT</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 24 of 29</p>
+      <p class="lede">A test is a small program that locks one result so the next edit cannot break it quietly.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=mockito">mockito</a> <a class="tag" href="../../../search/?tag=webmvctest">webmvctest</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-real-behaviour-not-a-tautology">Real behaviour, not a tautology</a></li><li><a href="#en-web-slice-and-jsonpath">Web slice and jsonPath</a></li><li><a href="#en-repository-slice-and-testcontainers">Repository slice and Testcontainers</a></li><li><a href="#en-security-test">Security test</a></li><li><a href="#en-dependencies">Dependencies</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
+<p>Think of a rehearsal before a stage show. A mistake on show day is costly; the same mistake in rehearsal is cheap. A test is that rehearsal: when a code change breaks old behaviour, the build stops there, not in production.</p>
+<p>Interviewers ask the difference between JUnit, Mockito, <code>@WebMvcTest</code>, <code>@DataJpaTest</code>, and <code>@SpringBootTest</code>. The biggest question: does the test check real behaviour, or only repeat its own stub?</p>
+<p>In a real job, chapter 23's routes get locked in tests: the late charge on a fee, a route's status and body, a repository query, and after chapter 25, security's <code>401</code>/<code>403</code>. Here <code>LateFee</code> prints <code>45</code> and <code>BootFee</code> opens the full context and returns <code>200</code> and <code>40</code>.</p>
+<h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
+<p>A test is a small program that locks one expected behaviour so a new change cannot break it silently. You write the expected value, the code gives the actual, and if they differ the test fails.</p>
+<p>Small example: with a stored fee of <code>40</code> and a late charge of <code>5</code>, the service returns <code>45</code>. If someone removes the addition tomorrow, the test fails on the spot.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
+<h3 id="en-real-behaviour-not-a-tautology"><a href="#en-real-behaviour-not-a-tautology" tabindex="-1">Real behaviour, not a tautology</a></h3>
+<p>The wrong test tells a mock to return <code>40</code> and then asserts <code>40</code> from the mock itself — it only repeats its stub and checks no logic. In the right test the mock only supplies data and the assertion is on the real code's result. Below, <code>FeeService</code> adds a late charge to the fee and throws for a missing student; both behaviours are tested.</p>
+<p><code>@Mock</code> creates the fake collaborator, <code>@InjectMocks</code> builds the real service and injects the mocks into it. <code>@ExtendWith(MockitoExtension.class)</code> runs these annotations. Without Spring, this test runs in milliseconds.</p>
+<figure class="code"><figcaption><span>FeeServiceTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.util.Optional;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.junit.jupiter.api.extension.ExtendWith;
+<span class="tok-k">import</span> org.mockito.InjectMocks;
+<span class="tok-k">import</span> org.mockito.Mock;
+<span class="tok-k">import</span> org.mockito.junit.jupiter.MockitoExtension;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertThrows;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.<span class="tok-k">when</span>;
+
+<span class="tok-k">interface</span> FeeRepo {
+    Optional&lt;CardRow&gt; findByName(String name);
+}
+
+<span class="tok-k">class</span> FeeService {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> FeeRepo repo;
+    FeeService(FeeRepo repo) { <span class="tok-k">this</span>.repo = repo; }
+    <span class="tok-k">int</span> feeWithLateCharge(String name, <span class="tok-k">int</span> lateCharge) {
+        CardRow row = repo.findByName(name)
+                .orElseThrow(() -&gt; <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;missing: &quot;</span> + name));
+        <span class="tok-k">return</span> row.getFee() + lateCharge;
+    }
+}
+
+<span class="tok-a">@ExtendWith</span>(MockitoExtension.<span class="tok-k">class</span>)
+<span class="tok-k">public</span> <span class="tok-k">class</span> FeeServiceTest {
+    <span class="tok-c">// The mock only supplies data; assertions check the real service logic.</span>
+
+    <span class="tok-a">@Mock</span>
+    FeeRepo repo;
+
+    <span class="tok-a">@InjectMocks</span>
+    FeeService service;
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> lateChargeIsAddedToStoredFee() {
+        <span class="tok-k">when</span>(repo.findByName(<span class="tok-s">&quot;Meera&quot;</span>)).thenReturn(Optional.of(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>)));
+        assertEquals(<span class="tok-n">45</span>, service.feeWithLateCharge(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">5</span>));
+    }
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> missingStudentIsRejected() {
+        <span class="tok-k">when</span>(repo.findByName(<span class="tok-s">&quot;Ghost&quot;</span>)).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.<span class="tok-k">class</span>,
+                () -&gt; service.feeWithLateCharge(<span class="tok-s">&quot;Ghost&quot;</span>, <span class="tok-n">5</span>));
+    }
+}</code></pre></figure>
+<h3 id="en-web-slice-and-jsonpath"><a href="#en-web-slice-and-jsonpath" tabindex="-1">Web slice and jsonPath</a></h3>
+<p><code>@WebMvcTest(FeeDesk.class)</code> loads only the web layer: controller, advice, and filters. The database and JPA do not start; the repository is stubbed with <code>@MockitoBean</code>. But note — security is not switched off: if Spring Security is on the classpath, its filters join the slice, so a request without a user can return <code>401</code>. That is why <code>@WithMockUser</code> appears below.</p>
+<p>Remember the import difference. In this course's Boot 4.2.0 the import is <code>org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest</code>. In the Boot 3.x interview baseline the same annotation is <code>org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest</code>. Same job, different package.</p>
+<p><code>MockMvc</code> sends requests without a server. <code>jsonPath(&quot;$&quot;).value(40)</code> checks the JSON number in the body. On student JSON, <code>jsonPath(&quot;$.name&quot;).value(&quot;Meera&quot;)</code> and <code>jsonPath(&quot;$.fee&quot;).value(40)</code> check field by field — better than comparing the whole string, because a field-order change does not break the test.</p>
+<figure class="code"><figcaption><span>FeeDeskTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.util.Optional;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="tok-k">import</span> org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+<span class="tok-k">import</span> org.springframework.test.context.bean.override.mockito.MockitoBean;
+<span class="tok-k">import</span> org.springframework.test.web.servlet.MockMvc;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.<span class="tok-k">when</span>;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+<span class="tok-a">@WebMvcTest</span>(FeeDesk.<span class="tok-k">class</span>)
+<span class="tok-k">public</span> <span class="tok-k">class</span> FeeDeskTest {
+    <span class="tok-c">// Web slice only: stub the repository, assert status and JSON body.</span>
+
+    <span class="tok-a">@Autowired</span>
+    MockMvc mvc;
+
+    <span class="tok-a">@MockitoBean</span>
+    CardRepo cards;
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> feeIsForty() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">when</span>(cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>)).thenReturn(Optional.of(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>)));
+        mvc.perform(get(<span class="tok-s">&quot;/fee&quot;</span>))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(<span class="tok-s">&quot;$&quot;</span>).value(<span class="tok-n">40</span>));
+    }
+}</code></pre></figure>
+<h3 id="en-repository-slice-and-testcontainers"><a href="#en-repository-slice-and-testcontainers" tabindex="-1">Repository slice and Testcontainers</a></h3>
+<p><code>@DataJpaTest</code> opens only the JPA layer: entities, repositories, and a test database. Each test runs in a transaction that rolls back at the end, so tests never see each other's data. Insert with <code>EntityManager</code>, call <code>clear()</code> so the read comes from the database and not the cache, then assert the repository query. In Boot 4 the import is <code>org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest</code>; in Boot 3.x it is <code>org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest</code>.</p>
+<figure class="code"><figcaption><span>CardRepoTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="tok-k">import</span> org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+<span class="tok-k">import</span> jakarta.persistence.EntityManager;
+<span class="tok-k">import</span> jakarta.persistence.PersistenceContext;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-a">@DataJpaTest</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> CardRepoTest {
+    <span class="tok-c">// JPA slice: clear() forces a database read, not a cache hit.</span>
+
+    <span class="tok-a">@Autowired</span>
+    CardRepo cards;
+
+    <span class="tok-a">@PersistenceContext</span>
+    EntityManager em;
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> savedCardIsFoundByName() {
+        em.persist(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+        em.flush();
+        em.clear();
+        assertEquals(<span class="tok-n">40</span>, cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow().getFee());
+    }
+}</code></pre></figure>
+<p>A query that passes on H2 can fail on Postgres — dialect, types, and constraints differ. Testcontainers runs a real Postgres in a Docker container. (Ahead of teaching: Docker is chapter 27; here, just see the test's shape.) <code>@ServiceConnection</code> hands the container's URL, username, and password to Spring automatically. This test is slow, so run it on special queries and migrations, not every query.</p>
+<figure class="code"><figcaption><span>CardRepoPostgresTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="tok-k">import</span> org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+<span class="tok-k">import</span> org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+<span class="tok-k">import</span> org.testcontainers.containers.PostgreSQLContainer;
+<span class="tok-k">import</span> org.testcontainers.junit.jupiter.Container;
+<span class="tok-k">import</span> org.testcontainers.junit.jupiter.Testcontainers;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-a">@DataJpaTest</span>
+<span class="tok-a">@Testcontainers</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> CardRepoPostgresTest {
+    <span class="tok-c">// Real Postgres via Testcontainers, not an H2 substitute.</span>
+
+    <span class="tok-a">@Container</span>
+    <span class="tok-a">@ServiceConnection</span>
+    <span class="tok-k">static</span> PostgreSQLContainer&lt;?&gt; postgres = <span class="tok-k">new</span> PostgreSQLContainer&lt;&gt;(<span class="tok-s">&quot;postgres:16&quot;</span>);
+
+    <span class="tok-a">@Autowired</span>
+    CardRepo cards;
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> feeRoundTripsThroughPostgres() {
+        cards.save(<span class="tok-k">new</span> CardRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+        assertEquals(<span class="tok-n">40</span>, cards.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow().getFee());
+    }
+}</code></pre></figure>
+<h3 id="en-security-test"><a href="#en-security-test" tabindex="-1">Security test</a></h3>
+<p>Chapter 25's <code>/admin</code> opens only for <code>ROLE_ADMIN</code>. <code>@WithMockUser(roles = &quot;ADMIN&quot;)</code> creates that user without a login. Lock three cases: no user <code>401</code>, <code>USER</code> role <code>403</code>, <code>ADMIN</code> <code>200</code>. (Ahead of teaching: security is chapter 25; this test runs against that app.)</p>
+<figure class="code"><figcaption><span>AdminDeskTest.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> org.junit.jupiter.api.Test;
+<span class="tok-k">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="tok-k">import</span> org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+<span class="tok-k">import</span> org.springframework.security.test.context.support.WithMockUser;
+<span class="tok-k">import</span> org.springframework.test.web.servlet.MockMvc;
+
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+<span class="tok-a">@WebMvcTest</span>(DeskAuth.<span class="tok-k">class</span>)
+<span class="tok-k">public</span> <span class="tok-k">class</span> AdminDeskTest {
+    <span class="tok-c">// Three cases: no user 401, USER 403, ADMIN 200.</span>
+
+    <span class="tok-a">@Autowired</span>
+    MockMvc mvc;
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-k">void</span> noUserIs401() <span class="tok-k">throws</span> Exception {
+        mvc.perform(get(<span class="tok-s">&quot;/admin&quot;</span>)).andExpect(status().isUnauthorized());
+    }
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-a">@WithMockUser</span>(roles = <span class="tok-s">&quot;USER&quot;</span>)
+    <span class="tok-k">void</span> plainUserIs403() <span class="tok-k">throws</span> Exception {
+        mvc.perform(get(<span class="tok-s">&quot;/admin&quot;</span>)).andExpect(status().isForbidden());
+    }
+
+    <span class="tok-a">@Test</span>
+    <span class="tok-a">@WithMockUser</span>(roles = <span class="tok-s">&quot;ADMIN&quot;</span>)
+    <span class="tok-k">void</span> adminIs200() <span class="tok-k">throws</span> Exception {
+        mvc.perform(get(<span class="tok-s">&quot;/admin&quot;</span>)).andExpect(status().isOk());
+    }
+}</code></pre></figure>
+<h3 id="en-dependencies"><a href="#en-dependencies" tabindex="-1">Dependencies</a></h3>
+<p>Test jars stay in <code>test</code> scope and never enter the production jar. Boot 4 splits the test starters; Boot 3.x had one <code>spring-boot-starter-test</code> plus <code>spring-security-test</code>. The parent pom (Boot 4.2.0) supplies versions, so the snippet has none.</p>
+<figure class="code"><figcaption><span>pom.xml</span><span class="code__lang">XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;dependencies&gt;
+    &lt;!-- Course: Spring Boot 4.2.0. Boot 3.x uses spring-boot-starter-test instead
+         of the split test starters below. --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-webmvc-test&lt;/artifactId&gt;
+        &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-data-jpa-test&lt;/artifactId&gt;
+        &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-security-test&lt;/artifactId&gt;
+        &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.testcontainers&lt;/groupId&gt;
+        &lt;artifactId&gt;postgresql&lt;/artifactId&gt;
+        &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.testcontainers&lt;/groupId&gt;
+        &lt;artifactId&gt;junit-jupiter&lt;/artifactId&gt;
+        &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre></figure>
+<p><code>@SpringBootTest</code> opens the full context — every bean, the database, everything. Keep it for wiring and whole flows, not every route; <code>BootFee</code> below shows that full path from a <code>main</code> method.</p>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Unit</th><th scope="col">Web slice</th><th scope="col">JPA slice</th><th scope="col">Full context</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>One class, mock partners</td><td>Controller + filters</td><td>Repository + DB</td><td>Every bean</td></tr><tr><th scope="row">Syntax</th><td><code>@Mock</code>, <code>@InjectMocks</code></td><td><code>@WebMvcTest</code></td><td><code>@DataJpaTest</code></td><td><code>@SpringBootTest</code></td></tr><tr><th scope="row">When to use</th><td>Logic</td><td>Route, status, JSON</td><td>Query</td><td>Wiring, whole flow</td></tr><tr><th scope="row">Speed</th><td>Fastest</td><td>Middle</td><td>Middle</td><td>Slowest</td></tr><tr><th scope="row">Pitfall</th><td>Asserting the stub itself</td><td>Forgetting security</td><td>Treating H2 as Postgres</td><td>Full context per test</td></tr></tbody></table></div>
+<p>Which do I pick? Logic in a unit test, routes in a slice, queries in a JPA slice, and the full context as rarely as possible.</p>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
+<p>First real logic on mock data, then the full context. Guess: <code>45</code>, then <code>200</code> and <code>40</code>.</p>
+<figure class="code"><figcaption><span>LateFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.util.Optional;
+<span class="tok-k">import</span> org.mockito.Mockito;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LateFee {
+    <span class="tok-k">interface</span> Repo { Optional&lt;Integer&gt; feeOf(String name); }
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Service {
+        <span class="tok-k">private</span> <span class="tok-k">final</span> Repo repo;
+        Service(Repo repo) { <span class="tok-k">this</span>.repo = repo; }
+        <span class="tok-k">int</span> feeWithLateCharge(String name, <span class="tok-k">int</span> lateCharge) {
+            <span class="tok-k">return</span> repo.feeOf(name).orElseThrow() + lateCharge;
+        }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// The mock only supplies data; the addition is real service logic.</span>
+        Repo repo = Mockito.mock(Repo.<span class="tok-k">class</span>);
+        Mockito.<span class="tok-k">when</span>(repo.feeOf(<span class="tok-s">&quot;Meera&quot;</span>)).thenReturn(Optional.of(<span class="tok-n">40</span>));
+        System.out.println(<span class="tok-k">new</span> Service(repo).feeWithLateCharge(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">5</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>45</code></pre></figure>
+<figure class="code"><figcaption><span>BootFee.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> java.util.Optional;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> BootRow {
+    <span class="tok-a">@Id</span> <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY) <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name; <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-k">public</span> BootRow() {}
+    <span class="tok-k">public</span> BootRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
+    <span class="tok-k">public</span> <span class="tok-k">int</span> getFee() { <span class="tok-k">return</span> fee; }
+}
+<span class="tok-k">interface</span> BootRepo <span class="tok-k">extends</span> JpaRepository&lt;BootRow, Long&gt; {
+    Optional&lt;BootRow&gt; findByName(String name);
+}
+<span class="tok-a">@RestController</span>
+<span class="tok-k">class</span> BootDesk {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> BootRepo repo;
+    <span class="tok-k">public</span> BootDesk(BootRepo repo) { <span class="tok-k">this</span>.repo = repo; }
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/fee&quot;</span>) <span class="tok-k">public</span> <span class="tok-k">int</span> fee() { <span class="tok-k">return</span> repo.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow().getFee(); }
+}
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> BootFee {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// The full context saves Meera and the desk returns her fee</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:bootfee;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(BootFee.<span class="tok-k">class</span>, args)) {
+            ctx.getBean(BootRepo.<span class="tok-k">class</span>).save(<span class="tok-k">new</span> BootRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(
+                HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/fee&quot;</span>)).build(),
+                HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
+40</code></pre></figure>
+<p>In <code>LateFee</code> the mock only supplies fee <code>40</code>; <code>45</code> comes from the service's addition. Remove the addition and the output becomes <code>40</code> and the test fails — that is a real behaviour test. <code>BootFee</code> saves a row and GET <code>/fee</code> returns <code>200</code> and <code>40</code>. Mockito's agent warning may go to stderr; stdout is only the number.</p>
+<p>Try it yourself. In <code>FeeServiceTest</code>, what if the late charge becomes <code>0</code> instead of <code>5</code>?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The service returns 40 + 0 = 40, but assertEquals demands 45, so the test fails. That is correct: the test locked behaviour, not the stub. The stub still returns the same 40.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Writing a tautological test that stubs <code>repo.find(...)</code> and asserts <code>repo.find(...)</code> returns that stub—always test real service logic with <code>@InjectMocks</code>.</li><li>Assuming <code>@WebMvcTest</code> disables Spring Security—security filters boot whenever <code>spring-boot-starter-security</code> is on the classpath, so use <code>@WithMockUser</code> or disable filters explicitly.</li><li>Using the Boot 3 <code>@WebMvcTest</code> package (<code>org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest</code>) in a Boot 4.2.0 project instead of <code>org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest</code>.</li><li>Running <code>@SpringBootTest</code> with Testcontainers on every small unit rule instead of fast Mockito or slice tests.</li><li>Relying only on H2 in tests when production runs PostgreSQL—Postgres-specific SQL and constraints must be tested with Testcontainers.</li></ul>
+<ul><li>Stubbing a mock and asserting the mock itself. No logic is checked; always assert the real code's result.</li><li>Assuming security is off in <code>@WebMvcTest</code>. The filters join; without a user you can get <code>401</code>, so add <code>@WithMockUser</code>.</li><li><code>@SpringBootTest</code> on every test. A slice is enough for a route, and faster.</li><li>Treating an H2 test as proof for Postgres. Run special queries on Testcontainers.</li><li>Comparing the whole JSON string. Check fields with <code>jsonPath</code> so order changes do not break the test.</li><li>A test with no assertion. It always looks green.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Unit (<code>@Mock</code> + <code>@InjectMocks</code>).</strong> Test real service behavior like discount math (<code>StubFee</code> prints <code>40</code>), never just the stub's return value.</li><li><strong>Web slice (<code>@WebMvcTest</code>).</strong> Verify HTTP status, <code>jsonPath</code> fields, and security (<code>@WithMockUser</code>); note Boot 4.2.0 vs Boot 3.x package differences.</li><li><strong>Data slice (<code>@DataJpaTest</code>).</strong> Test custom repository queries and JPA mappings without booting controllers.</li><li><strong>Integration (<code>@SpringBootTest</code> + Testcontainers).</strong> Verify full wiring and real PostgreSQL behavior (<code>@ServiceConnection</code>) on critical flows.</li><li><strong>Speed pyramid.</strong> Keep most tests at the unit and slice layers so CI stays fast and reliable.</li></ul>
-<p>The next chapter explains who you are, how <code>BCrypt</code> and JWT <code>exp</code> claims work, and why a missing or expired token returns <code>401</code>.</p>
+<ul><li><strong>Unit.</strong> <code>@Mock</code> supplies data, <code>@InjectMocks</code> the real service; the assert is on <code>45</code>.</li><li><strong>Slice.</strong> <code>@WebMvcTest</code> is web layer plus security filters, no database; <code>jsonPath</code> checks the body.</li><li><strong>JPA.</strong> <code>@DataJpaTest</code> covers repository and rollback; Testcontainers gives real Postgres.</li><li><strong>Security.</strong> <code>@WithMockUser</code> locks <code>401</code>, <code>403</code>, and <code>200</code>.</li><li><strong>Full.</strong> <code>BootFee</code> returns <code>200</code> and <code>40</code>; run the full context rarely.</li></ul>
+<p>Next, chapter 25 adds security and JWT — that is where <code>/admin</code> is built.</p>
 <h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
-<ol><li>Suppose <code>DiscountRepo</code> returns <code>15</code> for <code>&quot;ALUMNI&quot;</code> and <code>FeeCalculator.netFee(60, &quot;ALUMNI&quot;)</code> runs. What does it print, and why is this not a tautological test?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It prints 45 (60 - 15). It is not tautological because it exercises FeeCalculator's real subtraction and Math.max(0, ...) logic, rather than asserting directly on repo.discountFor(&quot;ALUMNI&quot;).</p></div></details>
-<ol start="2"><li>A controller endpoint <code>POST /books</code> requires <code>ROLE_ADMIN</code>. If you write a <code>@WebMvcTest</code> with <code>@WithMockUser(username = &quot;ravi&quot;, roles = &quot;USER&quot;)</code> and perform <code>post(&quot;/books&quot;)</code>, what status code do you expect and why?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>403 Forbidden (assuming CSRF is handled or disabled in test config). @WithMockUser authenticates Ravi with ROLE_USER, so he passes authentication (not 401), but authorization rejects the request because ROLE_ADMIN is required.</p></div></details>
+<ol><li>New student Sana has a stored fee of <code>70</code> and a late charge of <code>8</code>. What does <code>feeWithLateCharge(&quot;Sana&quot;, 8)</code> return, and what are the stub and the assert in the test?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="78"><li>Stub: when repo.findByName(&quot;Sana&quot;) is called, return CardRow(&quot;Sana&quot;, 70). The assert is on the service result 78, not on the mock. If the addition breaks, the test fails.</li></ol></div></details>
+<ol start="2"><li>Write two <code>jsonPath</code> assertions for student JSON <code>{&quot;id&quot;:9,&quot;name&quot;:&quot;Sana&quot;,&quot;fee&quot;:70}</code>. Why not compare the whole string?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>jsonPath(&quot;$.name&quot;).value(&quot;Sana&quot;) and jsonPath(&quot;$.fee&quot;).value(70). The whole string breaks on field order or a new field while behaviour stays the same. jsonPath locks only the field that matters.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is the difference between @Mock and @InjectMocks?</summary><div class="qa__a prose"><p>@Mock creates a mock instance of a dependency (such as CardRepo) whose behavior you stub with when(...).thenReturn(...). @InjectMocks creates a real instance of the class under test (such as FeeService) and injects those @Mock objects into it so you can test the service's actual business logic.</p></div></details>
-<details class="note qa" id="en-q2"><summary>How does @WebMvcTest differ from @DataJpaTest and @SpringBootTest?</summary><div class="qa__a prose"><p>@WebMvcTest loads only the web layer (controllers, JSON serialization, and security filters when Security is on the classpath) and mocks services/repos with @MockitoBean. @DataJpaTest loads only JPA entities and repositories against a test database. @SpringBootTest boots the entire application context and is best paired with Testcontainers Postgres for end-to-end integration checks.</p></div></details>
-<details class="note qa" id="en-q3"><summary>What changed for @WebMvcTest in Spring Boot 4.2.0 compared to Boot 3.x?</summary><div class="qa__a prose"><p>Spring Boot 4.2.0 modularizes test starters (such as spring-boot-starter-webmvc-test and spring-boot-starter-data-jpa-test) and moves @WebMvcTest to org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest, whereas Boot 3.x uses spring-boot-starter-test and org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why use Testcontainers with PostgreSQL instead of only H2?</summary><div class="qa__a prose"><p>H2 runs in memory with its own SQL dialect and can hide Postgres-specific issues such as native queries, index/constraint behavior, or Flyway/Liquibase migration errors. Testcontainers spins up a real PostgreSQL container and wires it cleanly with @ServiceConnection.</p></div></details>
-<h3 id="en-say-this-in-the-interview"><a href="#en-say-this-in-the-interview" tabindex="-1">Say this in the interview:</a></h3>
-<ul><li>&quot;<code>@Mock</code> creates the fake dependency, while <code>@InjectMocks</code> builds the real service under test and injects those mocks so we test actual logic rather than stubs.&quot;</li><li>&quot;<code>@WebMvcTest</code> loads only the web layer—and Spring Security filters still boot if security is on the classpath, so we test auth rules with <code>@WithMockUser</code> and JSON bodies with <code>jsonPath</code>.&quot;</li><li>&quot;We use <code>@DataJpaTest</code> for repository queries and <code>@SpringBootTest</code> with Testcontainers Postgres (<code>@ServiceConnection</code>) for real database dialect and migration checks.&quot;</li></ul></div>
+<details class="note qa" id="en-q1"><summary>When does a Mockito test become a tautology?</summary><div class="qa__a prose"><p>When you tell the mock to return 40 and assert 40 from the mock itself. In a right test the mock only supplies data and the assert is on the real service result, like 40 + 5 = 45. If the logic breaks, the test fails.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is the difference between @WebMvcTest and @SpringBootTest?</summary><div class="qa__a prose"><p>WebMvcTest loads only the web layer: controller, advice, filters, with the repository stubbed. SpringBootTest opens the full context, database included. Use a slice for routes and the full context for wiring, and that rarely.</p></div></details>
+<details class="note qa" id="en-q3"><summary>When @DataJpaTest, and when Testcontainers?</summary><div class="qa__a prose"><p>DataJpaTest is fast and checks basic query behaviour on H2, with rollback per test. Testcontainers runs real Postgres, so dialect-specific queries get caught there. It is slow, so run it on special queries.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is the difference between @Mock and @InjectMocks?</summary><div class="qa__a prose"><p>Mock is the fake collaborator whose answers you stub. InjectMocks builds the real class and injects the mocks into it. The logic runs for real while partners like the database stay fake.</p></div></details>
+<details class="note qa" id="en-q5"><summary>How do you lock 401 and 403 in a security test?</summary><div class="qa__a prose"><p>Assert 401 for a request with no user. Assert 403 with WithMockUser roles USER and 200 with roles ADMIN. Security filters join WebMvcTest, so all three check inside the slice.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-crud-api/"><span>Previous</span><strong>Project: CRUD API</strong></a><a class="pager__next" href="../security-jwt/"><span>Next</span><strong>Security and JWT</strong></a></nav>
     </div>

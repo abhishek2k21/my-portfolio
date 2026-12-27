@@ -10,11 +10,11 @@ template: concept
 
 ## Why it matters
 
-An older mobile app was built when a card only returned its `fee`, whereas the newer app also reads `tax`. If you add `tax` directly to the same response body, the older app may crash or treat `fee` as the entire total. Versioning keeps the old response shape working for existing clients while newer clients adopt the updated shape. Interviewers commonly ask about path, header, and query versioning. Where you'll see this in a real job: `/v1/cards/{id}` returns only `fee`, `/v2/cards/{id}` returns both `fee` and `tax`, and `/v9/cards/{id}` has no mapped method at all.
+Think of two editions of the same textbook. Students with the old edition keep reading the old pages; new students buy the new edition. You do not tear pages out of the old book.
+
+An older mobile app was built when a card only returned its `fee`, whereas the newer app also reads `tax`. If you add `tax` directly to the same response body, the older app may crash or treat `fee` as the entire total. Versioning keeps the old response shape working for existing clients while newer clients adopt the updated shape. Interviewers commonly ask about URI (path), header, and media-type versioning. Where you'll see this in a real job: `/v1/cards/{id}` returns only `fee`, `/v2/cards/{id}` returns both `fee` and `tax`, and `/v9/cards/{id}` has no mapped method at all.
 
 ## Definition
-
-Think of API versioning like keeping both a classic 2-pin wall socket and a newer 3-pin socket on the same power strip: older appliances keep plugging into the 2-pin outlet safely while newer appliances use the 3-pin outlet with the extra ground wire.
 
 An API version is a label that locks the shape of a request and response so older clients keep reading the old structure while newer clients read new fields. Here, `v1` is the shape containing only `fee`, and `v2` is the shape containing both `fee` and `tax`. Both mappings can live side by side because their URL paths are different.
 
@@ -36,33 +36,27 @@ Because there is no `@GetMapping` for `/v9/cards/c1`, Spring finds no handler me
 
 You can remove `v1` once no clients call it anymore, but until then both methods remain active. Whenever you need to add a breaking or structural change, add a new mapping instead of altering the old one. Keeping `v1` untouched ensures `FeeOnly` never accidentally picks up `v2`'s `tax` field.
 
-### Path, header, and query
+Deprecation must be honest and announced, not silent. Mark v1 as deprecated in the OpenAPI document (chapter 17), add `Deprecation` and `Sunset` response headers that name the removal date, and watch the logs to see who still calls v1. Until the sunset date, v1 keeps returning the exact old shape. After removal, calls to `/v1/cards/{id}` get 404 because nothing is mapped, or a deliberate 410 Gone if you keep a tombstone method that says the version is retired. What you must never do is keep the v1 URL and quietly change its shape.
+
+### URI, header, and media type
 
 Path versioning puts the version right in the URL, such as `/v1/cards/{id}`, which makes it immediately visible in logs, bookmarks, and `@GetMapping` annotations. Any developer can read it at a glance, and an unmapped version like `v9` naturally returns `404` with no hidden default.
 
 Header versioning keeps the URL unchanged at `/cards/{id}` while the client sends a header like `Api-Version: 1` on every request. If a caller forgets the header, the server has to fall back to a hidden default version, and caches can accidentally serve an old response to a new client if they omit the header from their cache key. It works well when URLs cannot change, though it is rarely the first choice for a beginner-friendly API.
 
-Query versioning appends `?version=1` after the path. Query parameters are easily dropped when links are shared or stripped by caches, and a missing query parameter again forces a hidden default. While easy to spot in tests, query versions are often lost in production links.
+Media-type versioning keeps the URL at `/cards/{id}` and puts the version in the `Accept` header: `Accept: application/vnd.library.v2+json`. In Spring this is the `produces` attribute on `@GetMapping`. It is the most REST-pure option, but it is hard to test by typing a URL in a browser, and an `Accept` value that matches no method gives 406 Not Acceptable, not a silent default. Query versioning (`?version=1`) also exists; query values are easily dropped from shared links, so it is rarely the first choice.
 
-| | Path | Header | Query |
+Pick one strategy per API. The code below shows header and media-type classes as alternatives; if you stack path, header, and media-type mappings on the same path, one request can match two methods and Spring fails with an ambiguous mapping.
+
+| | URI (path) | Header | Media type |
 | --- | --- | --- | --- |
-| What it is | The version in the URL path | The version in a header | The version in the query |
-| Syntax | `/v1/cards/{id}` | `Api-Version: 1` | `/cards/{id}?version=1` |
-| When to use | A fresher API, visible in the URL | When the path must stay the same | When the old path must not change |
-| Speed or memory | A direct mapping | The header is read on every call | The query string is parsed |
-| Common pitfall | Deleting the old path too early | A forgotten header and a hidden default | The query is stripped and the shape changes |
+| What it is | The version in the URL path | The version in a custom header | The version in the `Accept` media type |
+| Syntax | `/v1/cards/{id}` | `Api-Version: 1` | `Accept: application/vnd.library.v1+json` |
+| When to use | A fresher API, visible in the URL | When the path must stay the same | When one URL must serve many shapes |
+| Speed or memory | A direct mapping | The header is read on every call | Content negotiation picks the method |
+| Common pitfall | Deleting the old path too early | A forgotten header and a hidden default | No match gives 406; hard to test in a browser |
 
 Choose path versioning for a fresher API, because the version is obvious in the URL and `@GetMapping` maps directly to it.
-
-In `pom.xml`, Boot 4.2.0 uses `spring-boot-starter-webmvc` (Boot 3 uses `spring-boot-starter-web`). Path versioning (`/v1/...`, `/v2/...`) works identically in both Boot 3 and Boot 4.2.0 (Boot 4 also adds native `version` attribute support on `@RequestMapping`, though explicit `/v1/` and `/v2/` paths remain the clearest starter pattern):
-
-```xml
-<!-- Spring Boot 4.2.0 (Boot 3 uses spring-boot-starter-web) -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-```
 
 This page does not start a server.
 
@@ -87,6 +81,34 @@ class CardVersions {
     }
 
     @GetMapping("/v2/cards/{id}")
+    FeeTax v2(@PathVariable String id) {
+        return new FeeTax(40, 4);
+    }
+}
+
+// Alternatives below: pick ONE strategy per API. Do not stack all three
+// on the same path, or one request can match two methods at once.
+@RestController
+class CardHeaderVersions {
+    @GetMapping(value = "/cards/{id}", headers = "Api-Version=1")
+    FeeOnly v1(@PathVariable String id) {
+        return new FeeOnly(40);
+    }
+
+    @GetMapping(value = "/cards/{id}", headers = "Api-Version=2")
+    FeeTax v2(@PathVariable String id) {
+        return new FeeTax(40, 4);
+    }
+}
+
+@RestController
+class CardMediaVersions {
+    @GetMapping(value = "/cards/{id}", produces = "application/vnd.library.v1+json")
+    FeeOnly v1(@PathVariable String id) {
+        return new FeeOnly(40);
+    }
+
+    @GetMapping(value = "/cards/{id}", produces = "application/vnd.library.v2+json")
     FeeTax v2(@PathVariable String id) {
         return new FeeTax(40, 4);
     }
@@ -121,31 +143,32 @@ The old client can ignore the unknown field and show a total without the tax, or
 - Adding tax to the v1 body. The old client can break or show the wrong total.
 - Writing a method for `v9` that returns `404`. An unknown version is not mapped at all.
 - Hiding a default for a missing header or query and handing the old shape to a new client.
-- Removing v1 while some client still calls it.
+- Removing v1 while some client still calls it, or deprecating silently with no document note and no `Sunset` date.
 - Switching a path version to a header version just so the URL looks the same, when a fresher can read the path directly.
+- Stacking path, header, and media-type versioning on one path. Pick one strategy, or mappings turn ambiguous.
 
 ## Summary
 
-- **v1.** `/v1/cards/{id}` returns `FeeOnly`, and the JSON holds only fee `40`.
-- **v2.** `/v2/cards/{id}` returns `FeeTax`, with fee `40` and tax `4`.
+- **v1 and v2.** `/v1/cards/{id}` returns `FeeOnly`, and the JSON holds only fee `40`; `/v2/cards/{id}` returns `FeeTax`, with fee `40` and tax `4`.
 - **404.** No method is mapped on `/v9/cards/{id}`, so the sample status is `404`.
-- **Path.** A fresher API keeps the version in the URL, so the mapping is visible.
-- **Old client.** v1 stays until no client calls that shape.
+- **Path and old client.** A fresher API keeps the version in the URL, so the mapping is visible, and v1 stays until no client calls that shape.
+- **Strategies.** URI, header, and media type (`Accept` + `produces`) all work; pick one per API. No media-type match is 406.
+- **Deprecation.** Announce it in the document with a `Sunset` date, keep the old shape until then, then remove it (404, or a deliberate 410).
 
 The next chapter is Spring Data JPA, where a repository method finds a row from its name.
 
 ## Practice
 
-1. Which fields are in the body of `/v1/cards/c7` and of `/v2/cards/c7`?
+1. A card has fee 55 and tax 6. What are the bodies of `/v1/cards/c3` and `/v2/cards/c3`, and what does `/v3/cards/c3` return?
 
 :::answer
-`v1` holds only `fee`, value `40`. `FeeOnly` does not hold `tax`, so `tax` does not appear in the JSON. `v2` holds `fee` `40` and `tax` `4`. The `{id}` (`c7`) on both paths names the card and is not a body field. The old client reads `v1`; the new client reads `v2`.
+v1 returns `{"fee":55}` only, because `FeeOnly` has no tax field. v2 returns `{"fee":55,"tax":6}`. `/v3/cards/c3` has no mapped method, so it returns 404; nobody wrote a v3 method that returns that number.
 :::
 
-2. Why is the status of `/v3/cards/c7` `404`, when no method returns that number?
+2. Your API uses media-type versioning. A client sends `GET /cards/c3` with `Accept: application/vnd.library.v9+json`. What status comes back, and why is it not the v1 shape?
 
 :::answer
-There is no `@GetMapping` on `/v3/cards/{id}`. The request never reaches a controller method, so `404` is the status of the missing mapping—not the return value of a `v3` method. `v1` and `v2` are mapped, so they return their JSON bodies. Do not give an unknown version a fake method.
+406 Not Acceptable. No method produces the v9 media type, so content negotiation fails honestly. Falling back to the v1 shape silently would hand the client a contract it never asked for; that hidden default is the bug this chapter warns about.
 :::
 
 ## Interview Q&A
@@ -153,28 +176,29 @@ There is no `@GetMapping` on `/v3/cards/{id}`. The request never reaches a contr
 :::qa
 Why are v1 and v2 separate?
 ---
-v1 locks only the fee, so the old client keeps reading that shape. v2 locks the fee and the tax, so the new client can read tax `4`. Put tax into v1 and the old app can ignore or reject the unknown field. A separate `@GetMapping` returns a separate record. Both stay together while the old client still calls.
+v1 locks only the fee, so the old client keeps reading that shape. v2 locks fee and tax for the new client, and adding tax to v1 could break or mislead the old app.
+:::
+
+:::qa
+URI, header, or media-type versioning: which do you pick?
+---
+URI versioning first: `/v1/cards/{id}` is visible in the URL, the logs, and `@GetMapping`. Header (`Api-Version: 1`) and media type (`Accept: application/vnd.library.v1+json` with `produces`) keep one URL, but a forgotten header needs a default and an unmatched media type returns 406.
 :::
 
 :::qa
 Why is an unknown version a 404?
 ---
-No method is mapped on `/v9/cards/{id}`. The framework does not pick a method for that path. The sample status is `404`. That is not a method's `return`. If you add a v9 method that returns `404`, the version looks mapped. The honest signal is that the path does not exist.
+No method is mapped on `/v9/cards/{id}`, so Spring finds no handler and answers 404. That is the honest signal; a fake v9 method returning 404 would pretend the version exists.
 :::
 
 :::qa
-For a fresher API, do you choose path, header, or query?
+How do you deprecate v1 honestly?
 ---
-Choose the path. `/v1/cards/{id}` shows up in the URL, in the log, and on `@GetMapping`. The header `Api-Version` is required on every call, and a miss becomes a hidden default. The query `?version=1` can fall off a link. A fresher can read the path directly. Choose a header when the path must not change.
+Mark it deprecated in the OpenAPI document, send `Deprecation` and `Sunset` headers with the removal date, and watch the logs for remaining callers. Keep the old shape working until the sunset date, then remove it so calls get 404, or a deliberate 410 Gone.
 :::
 
 :::qa
-When do you remove v1?
+Can you use two versioning strategies together?
 ---
-When no client calls `/v1/cards/{id}`. Until then the old mapping stays, because v2 with tax is not the old app's contract. A new field arrives on a new mapping. Do not add tax to the old `FeeOnly`. Check the log to see whether v1 calls are still arriving.
+No, pick one per API. Stacking path, header, and media-type mappings on the same path lets one request match two methods, and Spring fails with an ambiguous mapping.
 :::
-
-### Say this in the interview:
-- "Version an API whenever a response shape changes in a way that could break existing clients—keep `v1` intact while rolling out `v2`."
-- "Path versioning (`/v1/cards/{id}`) is the most transparent option for debugging, logs, and caching; unmapped versions naturally return `404`."
-- "Works identically in Spring Boot 3 (`spring-boot-starter-web`) and Boot 4.2.0 (`spring-boot-starter-webmvc`)."

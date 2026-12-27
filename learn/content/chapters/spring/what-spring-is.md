@@ -10,11 +10,15 @@ code: java
 
 ## Why it matters
 
+Hostel mess socho. Cook sabzi khud nahi ugaata. Manager har subah sabzi la deta hai, cook bas khana banata hai. Spring objects ke liye wahi manager hai: har class ko woh helper la deta hai jo use chahiye.
+
+**Version baseline.** Yeh course Spring Boot 4.2.0 pe chalta hai. Interview mein zyada tar Boot 3.x poochha jaata hai, isliye Boot 3.x aapka interview baseline hai. Jahan dono alag hain, chapter dono naam dega. `jakarta.*` packages dono mein wahi rehte hain.
+
 Agar `Gate` ke andar `new Fee()` likha ho, to asli price us class tak pahunchti hi nahi. Test ke liye doosri price chahiye ho to aapko `Gate` kholni padti hai, aur har naya rule usi file mein aata jaata hai. Interviewer yahi problem poochta hai, kyunki Spring isi jhanjhat ko class se bahar nikalne ke liye bana hai. Asli job mein ek hi desk class 40 bhi charge kar sakti hai aur 0 bhi, kyunki price us class ke bahar se aati hai.
 
 ## Definition
 
-Ek restaurant kitchen socho jahan chef sirf khana banata hai aur prep station use kati hui sabziyan hand-over karta hai, na ki chef khud order ke beech khet mein jaakar sabzi ugaaye. Spring ek framework hai—matlab ek aisi library jo aapke program ka ek fixed kaam khud sambhalti hai, aur yahan woh kaam objects banana hai. Aap class likhte ho, aur Spring uska object banakar use woh helper de deta hai jo use chahiye. Is tarah helper bahar se dene ko dependency injection kehte hain: class apna helper bahar se paati hai, khud `new` se nahi banati.
+Spring ek framework hai—matlab ek aisi library jo aapke program ka ek fixed kaam khud sambhalti hai, aur yahan woh kaam objects banana hai. Aap class likhte ho, aur Spring uska object banakar use woh helper de deta hai jo use chahiye. Is tarah helper bahar se dene ko dependency injection kehte hain: class apna helper bahar se paati hai, khud `new` se nahi banati.
 
 Spring Boot us framework ko start karne wala launcher hai jo pehle se kuch sensible choices lekar aata hai. Web starter maango to Boot saath mein server bhi start kar deta hai—server woh program hai jo request ka intezaar karta hai aur jawab bhejta hai.
 
@@ -38,17 +42,50 @@ Haath se wiring karna tab tak aasaan rehta hai jab tak classes kam hon. Jab libr
 
 Is ulte control ko inversion of control kehte hain: aap objects khud construct nahi karte, balki framework unhe banakar aapko de deta hai. Classes aap hi likhte ho, bas har `main` mein haath se wiring ki list likhna band kar dete ho.
 
-Spring wahi container hai, aur Spring Boot uske upar ek launcher hai (Boot koi alag language nahi hai). Boot application ki ek `main` method container start karti hai, ek `pom.xml` build file starters ki list rakhti hai, aur aapki classes aur settings apne-apne folders mein rehti hain. Starter jars ka ek curated bundle hai—web starter embedded Tomcat server le aata hai taaki aapko server socket khud na likhna pade. Andar se `@SpringBootApplication` teen annotations ko jodta hai: `@SpringBootConfiguration`, `@EnableAutoConfiguration`, aur `@ComponentScan`, aur jab default aapke kaam ka na ho to aap use badal sakte ho.
+Spring wahi container hai, aur Spring Boot uske upar ek launcher hai (Boot koi alag language nahi hai). Boot application ki ek `main` method container start karti hai, ek build file starters ki list rakhti hai, aur aapki classes aur settings apne-apne folders mein rehti hain. Starter jars ka ek bundle hai—web starter server le aata hai taaki aapko server socket khud na likhna pade. Boot ki choice default hoti hai, aur jab default aapke kaam ka na ho to aap use badal dete ho.
 
-### Version baseline: Spring Boot 4.2.0 vs Spring Boot 3.x
+Yahan ke runnable programs plain Java hain, taaki wiring pehle dikhe. Boot start karne wali annotation neeche hai, aur chapter 4 use chalaayega.
 
-Is course ka `spring-library` project **Spring Boot 4.2.0** (Java 21) par chalta hai, jabki zyada tar job interviews mein **Spring Boot 3.x** ko baseline maana jaata hai. Dono `jakarta.*` package namespace use karte hain, isliye aapke core Spring concepts seedhe apply hote hain. Boot 3.x aur Boot 4.2.0 ke beech teen main farak yaad rakho:
+### Auto-configuration: Boot table pehle se laga deta hai
 
-- **Web starter:** Boot 3.x mein `spring-boot-starter-web` hota hai, jabki Boot 4.2.0 mein `spring-boot-starter-webmvc` hai.
-- **MVC test annotation:** `@WebMvcTest` Boot 3.x mein `org.springframework.boot.test.autoconfigure.web.servlet` mein tha, aur Boot 4.2.0 mein `org.springframework.boot.webmvc.test.autoconfigure` mein hai.
-- **Actuator health body:** `/actuator/health` details enable karne par (`management.endpoint.health.show-details`) `status` aur `components` dikhata hai.
+Hotel ka room socho. Bed, towel, aur kettle pehle se rakhe hain. Aap bas apna bag laate ho. Auto-configuration wahi room hai: Boot classpath dekhkar sensible beans pehle se bana deta hai.
 
-Yeh chapter `@Component` aur `@SpringBootApplication` nahi dikhata, kyunki woh agle chapters mein project folders ke baad aate hain. Yahan ke programs plain Java hain—wahi Java jo aapne Java Core mein padhi—kyunki annotations baad mein isi wiring ka naam hongi, aur unka matlab tabhi samajh aata hai jab aap haath ki wiring dekh chuke hon.
+`@SpringBootApplication` ek mein teen annotations hain. `@SpringBootConfiguration` main config class ko mark karti hai. `@EnableAutoConfiguration` auto-configuration on karti hai. `@ComponentScan` is package aur uske subpackages mein aapke beans dhoondhti hai (chapter 4).
+
+```java
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+// @SpringBootApplication = @SpringBootConfiguration
+//     + @EnableAutoConfiguration + @ComponentScan
+@SpringBootApplication
+class LibraryApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(LibraryApplication.class, args);
+    }
+}
+```
+
+Starter woh hai jisse aap room ki type maangte ho. Web starter add karo (chapter 2), to Boot ko classpath pe web classes dikhti hain. Phir woh server aur web beans bana deta hai. Starter nahi, to server nahi.
+
+Auto-configuration ke beans conditional hote hain. `@ConditionalOnClass` ka matlab: yeh bean tabhi banao jab woh class classpath pe ho. `@ConditionalOnMissingBean` ka matlab: tabhi banao jab aapne apna bean na banaya ho. Aapka bean hamesha jeet-ta hai, Boot peeche hat jaata hai.
+
+```java
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+class FeeConfig {
+    @Bean
+    @ConditionalOnMissingBean
+    Fee fee() {
+        return new Fee(40); // sirf tab, jab aapne apna Fee bean na banaya ho
+    }
+}
+```
+
+Samajh na aaye ki bean kyun bana? App ko `--debug` ke saath start karo. Boot conditions report print karta hai: positive matches (kaun se beans bane, aur kyun) aur negative matches (kaun se skip hue, aur kyun). Guess karne se pehle woh report padho.
 
 | | class ke andar `new` | constructor injection | container, baad mein |
 | --- | --- | --- | --- |
@@ -150,30 +187,30 @@ Khud try karo. `HandWire` mein fee 40 se banti hai. `charge()` kya print karta h
 - Compile hone wale program ko sahi maan lena. `HiddenNew` compile hota hai aur 50 print karta hai.
 - Annotation ka intezaar karna jab constructor mein helper dena Java Core mein pehle se hai.
 - Ek fee share karne ke liye number 40 ko do classes mein copy karna. Wahi object pass karo.
-- Boot ka saal yaad karke wiring ki problem chhod dena. Interview wiring ke baare mein hai.
+- Versions mix karna: is Boot 4.2.0 course mein Boot 3 ke starter naam likhna, ya Boot 3.x interview jawab mein ulta karna.
 
 ## Summary
 
 - **Andar ka new.** Gate ke andar `new` fee ko chhupata hai. Print 50 hai, aur 40 andar aa nahi sakti.
 - **Injection.** `main` `Fee(40)` banati hai aur use deti hai. Print 40 hai.
-- **Control.** Baad mein container woh graph banata hai, taaki `main` lambi na hoti rahe.
-- **Boot.** Boot container ko defaults (`@SpringBootApplication`) ke saath start karta hai. Web starter pe server bhi aata hai.
-- **Versions.** Yeh course Spring Boot `4.2.0` (`spring-boot-starter-webmvc`, `jakarta.*`) par chalta hai, jabki interviews aksar `3.x` (`spring-boot-starter-web`) ko baseline maante hain.
+- **Auto-configuration.** `@SpringBootApplication` matlab config, auto-configuration, aur component scan. Aap apna bean banao to conditional bean peeche hat jaata hai; `--debug` conditions report dikhata hai.
+- **Starters.** Starter jars ko classpath pe rakhta hai. Phir Boot matching beans banata hai, jaise web starter pe server.
+- **Versions.** Yeh course Boot 4.2.0 hai. Interview baseline Boot 3.x hai, aur jahan farak hai wahan dono naam milenge.
 
-Aage Boot project ke folders ka fixed set hota hai, aur ek file jo starters ki list rakhti hai. Woh file Maven ki build file hai.
+Aage Boot project ke folders ka fixed set hota hai, aur ek file jo starters ki list rakhti hai. Woh file Maven ki build file hai (chapter 2).
 
 ## Practice
 
-1. Maan lo aap `HandWire` badalte ho taaki `main` `new Fee(75)` banakar `new Gate(fee)` ko de. `gate.charge()` kya print karega, aur bina argument ke `new Gate()` call karne par kya hoga?
+1. Ek canteen counter apna helper chhupata hai: `charge()` `new Meal().price()` return karta hai, aur `Meal.price()` 80 return karti hai. Aaj ki asli price 65 hai. Kya print hoga, aur kaun si ek change `main` ko 65 dene degi?
 
 :::answer
-75 print hoga, kyunki Gate constructor mein mili Fee(75) ko padhti hai. Bina argument ke new Gate() call karna compile fail karega—javac use reject kar dega kyunki Gate ke paas sirf Gate(Fee) constructor hai. Yahi compile-time check missing dependency ko rokta hai.
+80 print hoga, kyunki counter apna Meal khud banata hai. Counter ko ek constructor do jo Meal le, aur main ko new Meal(65) dene do. Phir charge() 65 print karega, aur price badalne pe counter class nahi badlegi.
 :::
 
-2. Aapke teammate ka interview project Spring Boot 3.x par `spring-boot-starter-web` use karta hai, jabki is course ki `pom.xml` Boot 4.2.0 par `spring-boot-starter-webmvc` use karti hai. Dono servlet aur validation APIs ke liye kaun sa package namespace use karte hain?
+2. Aap apna `Fee` bean banate ho, price 55. Boot ki auto-configuration ke paas bhi ek `Fee` bean hai, `@ConditionalOnMissingBean` ke saath, price 40. Kaun si price use hogi, aur kyun, yeh kaise check karoge?
 
 :::answer
-Spring Boot 3.x aur Spring Boot 4.2.0 dono jakarta.* namespace use karte hain. Boot 4.2.0 mein web starter ka naam spring-boot-starter-web se spring-boot-starter-webmvc hua hai, aur @WebMvcTest org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest mein move hua hai.
+55 use hogi. @ConditionalOnMissingBean ka matlab hai Boot apna bean tabhi banata hai jab aapne koi na banaya ho, isliye woh peeche hat jaata hai. --debug ke saath start karo aur conditions report padho: aapka bean positive match hai, Boot ka bean negative match hai.
 :::
 
 ## Interview Q&A
@@ -181,35 +218,29 @@ Spring Boot 3.x aur Spring Boot 4.2.0 dono jakarta.* namespace use karte hain. B
 :::qa
 Spring kaun si problem hal karta hai?
 ---
-Jo class khud apna helper banati hai, woh helper ko chhupa deti hai. HiddenNew 50 print karta hai kyunki gate aisi fee banati hai jo 50 return karti hai, aur main 40 pass nahi kar sakta. Spring woh framework hai jo objects banata hai aur har class ko woh helper deta hai jo usne constructor mein manga. Aapki classes plain Java rehti hain. Wiring ek jagah chali jaati hai. Spring Boot us container ko defaults ke saath start karta hai, isliye pehli request se pehle aap server aur jars khud nahi jodte.
+Bolo: "Jo class apna helper khud banati hai, woh use chhupa leti hai, isliye test aur caller use badal nahi sakte. Spring objects banata hai aur har class ko woh helper deta hai jo usne maanga."
 :::
 
 :::qa
-Spring aur Spring Boot mein farak kya hai?
+Spring aur Spring Boot mein kya farak hai?
 ---
-Spring container hai, aur uske ird-gird ka programming model. Spring Boot launcher hai. Uske paas ek main method hoti hai, starters jo jars laate hain, aur defaults jaise ek server jo process ke andar chalta hai. Boot aapki Gate class ki jagah nahi leta. Gate phir bhi gate hai. Boot yeh hai ki process kaise start hoti hai aur classpath pe kaun si libraries hain. Yeh chapter Boot start nahi karta. Yeh woh wiring dikhata hai jise Boot baad mein sambhalega.
+Bolo: "Spring woh container hai jo beans banata aur wire karta hai. Spring Boot use starters, defaults, aur auto-configuration ke saath start karta hai, isliye setup kam likhna padta hai."
 :::
 
 :::qa
-Kya dependency injection Spring ki feature hai?
+@SpringBootApplication mein kya-kya hota hai?
 ---
-Nahi. Constructor mein helper dena Java hai. HandWire yeh bina Spring jar ke karta hai, aur print 40 hai. Spring ka hissa bade graph ke liye woh wiring karna hai, lambi main se nahi, class ki declaration se. Agar aap HandWire samjha nahi sakte, baad ke chapters ki annotations sirf labels lagenge. Pehle yeh seekho ki helper bahar se aata hai.
+Bolo: "Yeh ek mein teen annotations hain: @SpringBootConfiguration, @EnableAutoConfiguration, aur @ComponentScan. Scan main class ke package aur uske subpackages ko dekhti hai."
 :::
 
 :::qa
-Jo program compile ho woh yahan phir bhi galat kyun hai?
+Auto-configuration kaise decide karti hai ki kya banana hai?
 ---
-HiddenNew compile hota hai, chalta hai, aur 50 print karta hai. Bug type ki galti nahi hai. Bug yeh hai ki helper galat jagah banta hai, isliye asli price di nahi ja sakti. Interviewer yeh isliye poochte hain kyunki production mein aisi galti compiler se guzar jaati hai. Fix constructor parameter hai. Us change ke baad fee bhoolna compile error hai. Wahi error aap chahte ho, chup chaap galat number nahi.
+Bolo: "Woh conditions check karti hai, jaise classpath pe @ConditionalOnClass aur @ConditionalOnMissingBean. Main apna bean banaoon to Boot peeche hat jaata hai, aur --debug conditions report print karta hai."
 :::
 
 :::qa
-Container woh kya karega jo main aaj karti hai?
+Aap kaun sa Spring Boot version use karte ho?
 ---
-main decide karti hai ki ek Fee 40 ki hai aur ek Gate hai jise woh milti hai. Container wahi faisla classes se padhta hai. Pehle fee banata hai, kyunki gate ke constructor ko fee chahiye. Phir objects agli caller ke liye rok kar rakhta hai. Woh start aap application context wale chapter mein dekhenge, jab project ke paas folder layout aur build file ho. Tab tak helpers haath se pass karte raho.
+Bolo: "Yeh course Boot 4.2.0 pe hai, aur mera interview baseline Boot 3.x hai. Jahan naam alag hain, jaise web starter, main dono bata sakta hoon."
 :::
-
-### Interview me ye bolo:
-
-- "Dependency injection ka matlab hai class apne collaborators khud `new` karne ke bajay bahar se leti hai, jisse testing aur ek instance share karna aasaan hota hai."
-- "Spring IoC container hai jo beans banata aur wire karta hai, aur Spring Boot launcher hai jo `@SpringBootApplication` ke zariye starters aur auto-configuration laata hai."
-- "Yeh course Spring Boot 4.2.0 (`spring-boot-starter-webmvc`, `jakarta.*`) par chalta hai, aur concepts Spring Boot 3.x (`spring-boot-starter-web`) ke saath bilkul match karte hain."

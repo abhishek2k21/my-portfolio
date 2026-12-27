@@ -1,543 +1,428 @@
 ---
-title: "Project: Library service"
+title: Project: Library service
 slug: project-library-service
 section: spring
-description: BCrypt + JWT exp, Location 201, Pageable list, @PreAuthorize 403, 404 handling, aur Actuator health ke saath poora Spring Boot 4.2.0 CRUD service.
-tags: [capstone, crud, jwt, pageable, actuator]
+description: Capstone service: poora CRUD pagination ke saath, exp wala JWT, roles, BCrypt aur ProblemDetail errors.
+tags: [capstone, jwt, crud, pagination]
 template: concept
 code: java
 ---
 
 ## Why it matters
 
-Testing, security, validation, JPA, aur Actuator pichle chapters mein alag-alag the. Ek asli service in sabko saath laati hai: reads open rehte hain, writes ko valid short-lived JWT chahiye (missing/expired par `401`), delete ko `ROLE_ADMIN` chahiye (`ROLE_USER` par `403`), create `201` ke saath `Location` header deta hai, aur health load balancer ke liye khula rehta hai.
+Analogy pehle: library ka desk. Koi bhi aakar shelf par rakhi kitaabein dekh sakta hai, iske liye ID card nahi chahiye. Par nayi card banana ya card phaadna desk wale ka kaam hai, aur card phaadna sirf senior desk wala kar sakta hai. Is service mein wahi rule hai: padhna khula, likhna token ke saath, delete sirf ADMIN.
 
-Interviewers is capstone pattern se check karte hain ki aapke status codes (`200`, `201`, `204`, `400`, `401`, `403`, `404`) aapke asli Spring Security aur `@RestControllerAdvice` code se match karte hain ya nahi.
+Ab tak ke chapters alag-alag the: chapter 23 mein CRUD, 25 mein JWT, 26 mein health, 27 mein Docker. Capstone un sab ko ek service mein jodta hai. Interviewer yahi poora flow maangta hai: login, token, create par `201` aur `Location`, list par pagination, galat role par `403`, gayab id par `404`.
 
-Asli job mein: `Pageable` listing, `BCrypt` login, aur Actuator probes ke saath ek full CRUD REST service. Yahan `LibraryGate` `401`, `200` login, `201` + `Location` header, `200` `PUT` update, `200` `Pageable` list, aur `ROLE_USER` par `DELETE` `403` dikhata hai; `LibraryCheck` `UP` health, `400` validation, aur missing `GET`/`DELETE` par `404` dikhata hai.
+Ek baat chapter 25 se aage badhi hai aur wahi sahi model hai: token hamesha ke liye nahi hota. Har token mein `exp` claim hai, 15 minute mein woh mar jaata hai. Password plain text mein compare nahi hota, BCrypt hash se match hota hai. Signing secret code mein nahi, environment se aata hai.
 
 ## Definition
 
-Library front desk ki tarah socho: koi bhi catalog dekh sakta hai (`GET /cards`), card issue ya update karne ke liye valid unexpired badge (`JWT` + `BCrypt` + `exp`) chahiye (`POST`/`PUT`), aur record delete sirf head librarian (`ROLE_ADMIN`) kar sakta hai (`DELETE`).
+Yeh capstone ek card API hai: create, list with pagination, read one, update aur delete. Read aur health bina token ke hain, create aur update ke liye valid JWT chahiye, delete ke liye ADMIN role chahiye. Har error ek hi shape mein aata hai, `ProblemDetail`, taaki client ko har jagah alag JSON na parse karna pade.
 
-Yeh capstone service `GateRow` par ek full CRUD REST API hai jismein DTOs (`GateForm`, `GateView`), `BCryptPasswordEncoder` + `UserDetailsService`, `${JWT_SECRET}` se signed short-lived JWTs (`iat`/`exp`), `@PreAuthorize` role check, `Pageable` pagination, aur `/actuator/health` shaamil hain.
+Chhota example: bina token `POST /cards` par `401`, Meera ke token se wahi POST `201` aur `Location: /cards/1`, aur Ravi ke MEMBER token se `DELETE` par `403`.
 
 ## How it works
 
-### Dependency setup: Boot 4.2.0 vs Boot 3.x
+### Dependencies
+
+Course Boot 4.2.0 par hai, interview baseline 3.x hai. 3.x mein web starter ka naam `spring-boot-starter-web` hai, baaki naam wahi hain. Security ke do starter hain: ek filter chain ke liye, ek JWT decode karne ke liye.
 
 ```xml
-<!-- Spring Boot 4.2.0 (Boot 3.x mein webmvc ki jagah spring-boot-starter-web) -->
-<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>
-<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
-<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId></dependency>
-<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
-<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-oauth2-resource-server</artifactId></dependency>
-<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
+<parent>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-parent</artifactId>
+  <version>4.2.0</version>   <!-- course version; interview baseline 3.x -->
+</parent>
+<dependencies>
+  <dependency><groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId></dependency>
+  <!-- Boot 3.x name for the same starter: spring-boot-starter-web -->
+  <dependency><groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
+  <dependency><groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-validation</artifactId></dependency>
+  <dependency><groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-security</artifactId></dependency>
+  <dependency><groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId></dependency>
+  <dependency><groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-actuator</artifactId></dependency>
+  <dependency><groupId>org.postgresql</groupId>
+    <artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
+</dependencies>
 ```
 
-### Full CRUD, `Location` header, aur `Pageable`
+### Entity, DTO aur repository
 
-- **Create (`POST /cards`):** `@Valid GateForm` validate karke `GateRow` save karta hai aur `ResponseEntity.created(URI.create("/cards/" + view.id())).body(view)` (`201 Created` + `Location` header) lautata hai.
-- **Read & List (`GET /cards/{id}`, `GET /cards`):** `GET /cards` `Pageable` leta hai aur `Page<GateView>` (`page`, `size`, `sort`) lautata hai. `GET /cards/{id}` `200` deta hai ya `MissingGate` throw karke `404` deta hai.
-- **Update (`PUT /cards/{id}`):** Existing row ka `name` aur `fee` update karta hai (`200`), ya `MissingGate` (`404`) throw karta hai.
-- **Delete (`DELETE /cards/{id}`):** `@PreAuthorize("hasRole('ADMIN')")` se protected—`ROLE_USER` token ko `403 Forbidden` milta hai, jabki `ROLE_ADMIN` ko `204 No Content` (ya missing id par `404`).
+Entity table ki row hai, DTO API ke paar jaane wala chhota object hai, chapter 22 ki tarah. `jakarta.*` hi use hota hai, purana `javax.*` nahi. `CardForm` par validation hai: naam blank nahi, fee negative nahi.
 
-### Auth, `exp`, aur Actuator health
-
-`GateAuth` `UserDetailsService` se user load karta hai, `BCryptPasswordEncoder.matches()` se password check karta hai, aur config/env ke `${JWT_SECRET}` se 15-minute ka JWT (`issuedAt` + `expiresAt` + `roles` claim) sign karta hai. `SecurityFilterChain` `/login`, `/actuator/health`, aur `GET /cards/**` ko `permitAll` rakhta hai, aur writes par missing/invalid/expired JWT ke liye `401` deta hai.
-
-| Operation | Auth required | Success | Error codes |
-| --- | --- | --- | --- |
-| `POST /cards` | Valid JWT (missing/expired par `401`) | `201` + `Location: /cards/{id}` | `400` (`@Valid`), `401` |
-| `GET /cards` (`Pageable`) | `permitAll` | `200` `Page<GateView>` | — |
-| `PUT /cards/{id}` | Valid JWT | `200` `GateView` | `400`, `401`, `404` |
-| `DELETE /cards/{id}` | `ROLE_ADMIN` (`@PreAuthorize`) | `204 No Content` | `401`, `403` (`ROLE_USER`), `404` |
-| `GET /actuator/health` | `permitAll` | `200` `{"groups":["liveness","readiness"],"status":"UP"}` | — |
-
-## Example
-
-Pehle `LibraryGate` unauthenticated `401`, `BCrypt` login (`200`), `POST /cards` (`201` + `Location: /cards/1`), `PUT /cards/1` (`200`), `GET /cards?page=0&size=5` (`200`), aur `ROLE_USER` se `DELETE /cards/1` (`403`) test karta hai. Doosre mein `LibraryCheck` health (`200`), blank name (`400`), aur missing `GET`/`DELETE` (`404`) dikhata hai.
-
-```java LibraryGate.java run
-package dev.learn.library;
-
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
+```java
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.util.List;
-import java.util.Map;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Bean;
+import jakarta.validation.constraints.PositiveOrZero;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+@Entity
+class Card {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    private int fee;
+    protected Card() {}
+    Card(String name, int fee) { this.name = name; this.fee = fee; }
+    void update(String name, int fee) { this.name = name; this.fee = fee; }
+    Long getId() { return id; }
+    String getName() { return name; }
+    int getFee() { return fee; }
+}
+
+interface CardRepo extends JpaRepository<Card, Long> {}
+
+record CardForm(@NotBlank String name, @PositiveOrZero int fee) {}
+record CardView(Long id, String name, int fee) {
+    static CardView of(Card c) { return new CardView(c.getId(), c.getName(), c.getFee()); }
+}
+record PageView(java.util.List<CardView> content, int page, int size,
+                long totalElements, int totalPages) {}
+class CardMissing extends RuntimeException {
+    CardMissing(Long id) { super("card " + id + " not found"); }
+}
+```
+
+### Service: poora CRUD
+
+List mein `Pageable` aata hai, jisme page number, size aur sort hota hai. Jawab mein sirf list nahi, total count bhi jaata hai, warna client ko pata nahi chalega ki agla page hai ya nahi. Update mein `@Transactional` hai aur entity badalte hi dirty checking database mein likh deti hai, chapter 21 ki tarah alag `save` nahi chahiye.
+
+```java
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.http.HttpMethod;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+class CardService {
+    private final CardRepo repo;
+    CardService(CardRepo repo) { this.repo = repo; }
+
+    CardView create(CardForm form) {
+        return CardView.of(repo.save(new Card(form.name(), form.fee())));
+    }
+    PageView list(Pageable pageable) {
+        Page<Card> page = repo.findAll(pageable);
+        return new PageView(page.getContent().stream().map(CardView::of).toList(),
+            page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
+    }
+    CardView one(Long id) {
+        return CardView.of(repo.findById(id).orElseThrow(() -> new CardMissing(id)));
+    }
+    @Transactional
+    CardView update(Long id, CardForm form) {
+        Card card = repo.findById(id).orElseThrow(() -> new CardMissing(id));
+        card.update(form.name(), form.fee());   // dirty checking writes it
+        return CardView.of(card);
+    }
+    void delete(Long id) {
+        if (!repo.existsById(id)) throw new CardMissing(id);
+        repo.deleteById(id);
+    }
+}
+```
+
+### Controller: status aur Location
+
+Create par `201` ke saath `Location` header jaata hai, jo nayi row ka URL hai. Yeh chapter 11 ka rule hai: `201` matlab bana, aur kahan bana woh `Location` batata hai. Delete par `204` hai, matlab kaam ho gaya aur body khali hai.
+
+```java
+import jakarta.validation.Valid;
+import java.net.URI;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
-import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
-import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.stereotype.Service;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-record GateLogin(String name, String password) {}
-record GateForm(@NotBlank String name, int fee) {}
-record GateView(Long id, String name, int fee) {}
-record GateErr(String error) {}
-class MissingGate extends RuntimeException {}
-
-@Entity
-class GateRow {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
-    private String name;
-    private int fee;
-    public GateRow() {}
-    public GateRow(String name, int fee) { this.name = name; this.fee = fee; }
-    public Long getId() { return id; }
-    public String getName() { return name; }
-    public int getFee() { return fee; }
-    public void update(String name, int fee) { this.name = name; this.fee = fee; }
-}
-
-interface GateRepo extends JpaRepository<GateRow, Long> {}
-
-@Service
-class GateService {
-    private final GateRepo repo;
-    public GateService(GateRepo repo) { this.repo = repo; }
-    public GateView create(GateForm form) {
-        GateRow row = repo.save(new GateRow(form.name(), form.fee()));
-        return new GateView(row.getId(), row.getName(), row.getFee());
-    }
-    public Page<GateView> list(Pageable pageable) {
-        return repo.findAll(pageable).map(r -> new GateView(r.getId(), r.getName(), r.getFee()));
-    }
-    public GateView one(Long id) {
-        GateRow row = repo.findById(id).orElseThrow(MissingGate::new);
-        return new GateView(row.getId(), row.getName(), row.getFee());
-    }
-    public GateView update(Long id, GateForm form) {
-        GateRow row = repo.findById(id).orElseThrow(MissingGate::new);
-        row.update(form.name(), form.fee());
-        GateRow saved = repo.save(row);
-        return new GateView(saved.getId(), saved.getName(), saved.getFee());
-    }
-    public void delete(Long id) {
-        if (!repo.existsById(id)) throw new MissingGate();
-        repo.deleteById(id);
-    }
-}
 
 @RestController
-class GateAuth {
-    private final UserDetailsService users;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtEncoder encoder;
-    public GateAuth(UserDetailsService users, PasswordEncoder passwordEncoder, JwtEncoder encoder) {
-        this.users = users; this.passwordEncoder = passwordEncoder; this.encoder = encoder;
-    }
-    @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody GateLogin body) {
-        var user = users.loadUserByUsername(body.name());
-        if (!passwordEncoder.matches(body.password(), user.getPassword())) return ResponseEntity.status(401).build();
-        Instant now = Instant.now();
-        List<String> roles = user.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-            .subject(user.getUsername()).issuedAt(now).expiresAt(now.plusSeconds(900)).claim("roles", roles).build();
-        return ResponseEntity.ok(encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue());
-    }
-}
+@RequestMapping("/cards")
+class CardApi {
+    private final CardService service;
+    CardApi(CardService service) { this.service = service; }
 
-@RestController
-class GateDesk {
-    private final GateService service;
-    public GateDesk(GateService service) { this.service = service; }
-    @PostMapping("/cards")
-    public ResponseEntity<GateView> create(@Valid @RequestBody GateForm form) {
-        GateView view = service.create(form);
-        return ResponseEntity.created(URI.create("/cards/" + view.id())).body(view);
+    @PostMapping
+    ResponseEntity<CardView> create(@Valid @RequestBody CardForm form) {
+        CardView made = service.create(form);
+        return ResponseEntity.created(URI.create("/cards/" + made.id())).body(made);
     }
-    @GetMapping("/cards")
-    public Page<GateView> list(Pageable pageable) { return service.list(pageable); }
-    @GetMapping("/cards/{id}")
-    public GateView one(@PathVariable("id") Long id) { return service.one(id); }
-    @PutMapping("/cards/{id}")
-    public GateView update(@PathVariable("id") Long id, @Valid @RequestBody GateForm form) { return service.update(id, form); }
-    @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/cards/{id}")
-    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
+    @GetMapping
+    PageView list(Pageable pageable) { return service.list(pageable); }
+
+    @GetMapping("/{id}")
+    CardView one(@PathVariable Long id) { return service.one(id); }
+
+    @PutMapping("/{id}")
+    CardView update(@PathVariable Long id, @Valid @RequestBody CardForm form) {
+        return service.update(id, form);
+    }
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")          // MEMBER gets 403 here
+    ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-}
-
-@RestControllerAdvice
-class GateAdvice {
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<GateErr> bad(MethodArgumentNotValidException ex) {
-        return ResponseEntity.status(400).body(new GateErr(ex.getBindingResult().getFieldErrors().get(0).getField()));
-    }
-    @ExceptionHandler(MissingGate.class)
-    public ResponseEntity<GateErr> missing() { return ResponseEntity.status(404).body(new GateErr("missing")); }
-}
-
-@SpringBootApplication
-@EnableMethodSecurity
-public class LibraryGate {
-    @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
-    @Bean UserDetailsService users(PasswordEncoder enc) {
-        var store = Map.of(
-            "Meera", User.withUsername("Meera").password(enc.encode("desk-40")).roles("USER").build(),
-            "Admin", User.withUsername("Admin").password(enc.encode("admin-99")).roles("ADMIN").build());
-        return name -> {
-            var u = store.get(name);
-            if (u == null) throw new UsernameNotFoundException(name);
-            return User.withUserDetails(u).build();
-        };
-    }
-    @Bean SecretKey jwtKey(@Value("${jwt.secret}") String secret) {
-        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-    }
-    @Bean JwtEncoder jwtEncoder(SecretKey key) { return new NimbusJwtEncoder(new ImmutableSecret<>(key)); }
-    @Bean JwtDecoder jwtDecoder(SecretKey key) { return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build(); }
-    @Bean JwtAuthenticationConverter jwtAuthConverter() {
-        var g = new JwtGrantedAuthoritiesConverter();
-        g.setAuthoritiesClaimName("roles");
-        g.setAuthorityPrefix("");
-        var c = new JwtAuthenticationConverter();
-        c.setJwtGrantedAuthoritiesConverter(g);
-        return c;
-    }
-    @Bean SecurityFilterChain chain(HttpSecurity http) throws Exception {
-        return http.csrf(AbstractHttpConfigurer::disable)
-            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(a -> a
-                .requestMatchers("/login", "/actuator/health").permitAll()
-                .requestMatchers(HttpMethod.GET, "/cards/**").permitAll()
-                .anyRequest().authenticated())
-            .oauth2ResourceServer(o -> o.jwt(j -> {}))
-            .build();
-    }
-
-    public static void main(String[] args) throws Exception {
-        boot(args, (http, port) -> {
-            System.out.println(send(http, port, "POST", "/cards", "{\"name\":\"Meera\",\"fee\":40}", null).statusCode());
-            HttpResponse<String> login = send(http, port, "POST", "/login", "{\"name\":\"Meera\",\"password\":\"desk-40\"}", null);
-            System.out.println(login.statusCode());
-            HttpResponse<String> made = send(http, port, "POST", "/cards", "{\"name\":\"Meera\",\"fee\":40}", login.body());
-            System.out.println(made.statusCode());
-            System.out.println(made.headers().firstValue("Location").orElse(""));
-            System.out.println(made.body());
-            HttpResponse<String> updated = send(http, port, "PUT", "/cards/1", "{\"name\":\"Meera\",\"fee\":60}", login.body());
-            System.out.println(updated.statusCode());
-            System.out.println(updated.body());
-            System.out.println(send(http, port, "GET", "/cards?page=0&size=5", null, null).statusCode());
-            System.out.println(send(http, port, "DELETE", "/cards/1", null, login.body()).statusCode());
-        });
-    }
-
-    interface Run { void go(HttpClient http, String port) throws Exception; }
-    static void boot(String[] args, Run run) throws Exception {
-        System.setProperty("server.port", "0");
-        System.setProperty("spring.main.banner-mode", "off");
-        System.setProperty("logging.level.root", "OFF");
-        System.setProperty("spring.main.log-startup-info", "false");
-        System.setProperty("jwt.secret", System.getenv().getOrDefault("JWT_SECRET", "library-desk-sample-key-32bytes!"));
-        System.setProperty("management.endpoints.web.exposure.include", "health");
-        System.setProperty("management.endpoint.health.show-details", "never");
-        System.setProperty("spring.datasource.url", "jdbc:h2:mem:gate;DB_CLOSE_DELAY=-1");
-        System.setProperty("spring.datasource.username", "sa");
-        System.setProperty("spring.datasource.password", "");
-        System.setProperty("spring.jpa.hibernate.ddl-auto", "create-drop");
-        System.setProperty("spring.jpa.open-in-view", "false");
-        try (var ctx = SpringApplication.run(LibraryGate.class, args)) {
-            run.go(HttpClient.newHttpClient(), ctx.getEnvironment().getProperty("local.server.port"));
-        }
-    }
-    static HttpResponse<String> send(HttpClient http, String port, String method, String path, String json, String token) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path));
-        if (token != null) b.header("Authorization", "Bearer " + token);
-        if (json == null) b.method(method, HttpRequest.BodyPublishers.noBody());
-        else b.header("Content-Type", "application/json").method(method, HttpRequest.BodyPublishers.ofString(json));
-        return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+        return ResponseEntity.noContent().build();   // 204
     }
 }
 ```
 
-**Expected output**
+### Security: exp, roles, BCrypt, secret env se
 
-```output
-401
-200
-201
-/cards/1
-{"id":1,"name":"Meera","fee":40}
-200
-{"id":1,"name":"Meera","fee":60}
-200
-403
+Yeh hissa sabse zaroori hai. Chaar rule hain. Ek, signing secret `library.jwt-secret` property se aata hai, jo chapter 27 ke Compose mein `LIBRARY_JWT_SECRET` environment variable se bharta hai. Code mein koi secret string nahi hai, aur 32 byte se chhota secret app ko start hi nahi hone deta. Do, password BCrypt hash mein rakha hai: login par `passwords.matches` hash se compare karta hai, plain password kahin store nahi hota. Teen, token mein `issuedAt` aur `expiresAt` dono hain, 15 minute baad decoder use reject kar deta hai aur `401` aata hai. Chaar, token ke `roles` claim se `ROLE_ADMIN` ya `ROLE_MEMBER` authority banti hai, aur `@PreAuthorize` delete ko sirf ADMIN tak rakhta hai.
+
+```yaml
+# application.yml - values come from chapter 27 Compose environment
+library:
+  jwt-secret: ${LIBRARY_JWT_SECRET}
+  meera-password: ${MEERA_PASSWORD}
+  ravi-password: ${RAVI_PASSWORD}
 ```
 
-```java LibraryCheck.java run
-package dev.learn.library;
-
+```java
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.stereotype.Service;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.http.ResponseEntity;
 
-record GateLogin(String name, String password) {}
-record GateForm(@NotBlank String name, int fee) {}
-record GateView(Long id, String name, int fee) {}
-record GateErr(String error) {}
-class MissingGate extends RuntimeException {}
+record LoginForm(String name, String password) {}
+record AppUser(String name, String passwordHash, List<String> roles) {}
 
-@Entity
-class GateRow {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
-    private String name;
-    private int fee;
-    public GateRow() {}
-    public GateRow(String name, int fee) { this.name = name; this.fee = fee; }
-    public Long getId() { return id; }
-    public String getName() { return name; }
-    public int getFee() { return fee; }
-}
-
-interface GateRepo extends JpaRepository<GateRow, Long> {}
-
-@Service
-class GateService {
-    private final GateRepo repo;
-    public GateService(GateRepo repo) { this.repo = repo; }
-    public GateView create(GateForm form) {
-        GateRow row = repo.save(new GateRow(form.name(), form.fee()));
-        return new GateView(row.getId(), row.getName(), row.getFee());
-    }
-    public GateView one(Long id) {
-        GateRow row = repo.findById(id).orElseThrow(MissingGate::new);
-        return new GateView(row.getId(), row.getName(), row.getFee());
-    }
-    public void delete(Long id) {
-        if (!repo.existsById(id)) throw new MissingGate();
-        repo.deleteById(id);
-    }
-}
-
-@RestController
-class GateAuth {
-    private final UserDetailsService users;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtEncoder encoder;
-    public GateAuth(UserDetailsService users, PasswordEncoder passwordEncoder, JwtEncoder encoder) {
-        this.users = users; this.passwordEncoder = passwordEncoder; this.encoder = encoder;
-    }
-    @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody GateLogin body) {
-        var user = users.loadUserByUsername(body.name());
-        if (!passwordEncoder.matches(body.password(), user.getPassword())) return ResponseEntity.status(401).build();
-        Instant now = Instant.now();
-        List<String> roles = user.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-            .subject(user.getUsername()).issuedAt(now).expiresAt(now.plusSeconds(900)).claim("roles", roles).build();
-        return ResponseEntity.ok(encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue());
-    }
-}
-
-@RestController
-class GateDesk {
-    private final GateService service;
-    public GateDesk(GateService service) { this.service = service; }
-    @PostMapping("/cards")
-    public ResponseEntity<GateView> create(@Valid @RequestBody GateForm form) {
-        GateView view = service.create(form);
-        return ResponseEntity.created(URI.create("/cards/" + view.id())).body(view);
-    }
-    @GetMapping("/cards/{id}")
-    public GateView one(@PathVariable("id") Long id) { return service.one(id); }
-    @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/cards/{id}")
-    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
-        service.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-}
-
-@RestControllerAdvice
-class GateAdvice {
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<GateErr> bad(MethodArgumentNotValidException ex) {
-        return ResponseEntity.status(400).body(new GateErr(ex.getBindingResult().getFieldErrors().get(0).getField()));
-    }
-    @ExceptionHandler(MissingGate.class)
-    public ResponseEntity<GateErr> missing() { return ResponseEntity.status(404).body(new GateErr("missing")); }
-}
-
-@SpringBootApplication
-@EnableMethodSecurity
-public class LibraryCheck {
+@Configuration
+@EnableMethodSecurity          // switches on @PreAuthorize
+class SecurityConfig {
     @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
-    @Bean UserDetailsService users(PasswordEncoder enc) {
-        var store = Map.of("Admin", User.withUsername("Admin").password(enc.encode("admin-99")).roles("ADMIN").build());
-        return name -> {
-            var u = store.get(name);
-            if (u == null) throw new UsernameNotFoundException(name);
-            return User.withUserDetails(u).build();
-        };
+
+    @Bean SecretKey jwtKey(@Value("${library.jwt-secret}") String secret) {
+        byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < 32) throw new IllegalStateException("jwt secret too short");
+        return new SecretKeySpec(bytes, "HmacSHA256");
     }
-    @Bean SecretKey jwtKey(@Value("${jwt.secret}") String secret) {
-        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+    @Bean JwtEncoder jwtEncoder(SecretKey key) {
+        return new NimbusJwtEncoder(new ImmutableSecret<>(key));
     }
-    @Bean JwtEncoder jwtEncoder(SecretKey key) { return new NimbusJwtEncoder(new ImmutableSecret<>(key)); }
-    @Bean JwtDecoder jwtDecoder(SecretKey key) { return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build(); }
-    @Bean JwtAuthenticationConverter jwtAuthConverter() {
-        var g = new JwtGrantedAuthoritiesConverter();
-        g.setAuthoritiesClaimName("roles");
-        g.setAuthorityPrefix("");
-        var c = new JwtAuthenticationConverter();
-        c.setJwtGrantedAuthoritiesConverter(g);
-        return c;
+    @Bean JwtDecoder jwtDecoder(SecretKey key) {
+        return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
     }
-    @Bean SecurityFilterChain chain(HttpSecurity http) throws Exception {
-        return http.csrf(AbstractHttpConfigurer::disable)
+    @Bean JwtAuthenticationConverter jwtConverter() {
+        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
+        roles.setAuthoritiesClaimName("roles");   // read our roles claim
+        roles.setAuthorityPrefix("ROLE_");        // ADMIN -> ROLE_ADMIN
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(roles);
+        return converter;
+    }
+    @Bean SecurityFilterChain chain(HttpSecurity http, JwtAuthenticationConverter converter)
+            throws Exception {
+        return http
+            .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(a -> a
+            .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/actuator/health").permitAll()
                 .requestMatchers(HttpMethod.GET, "/cards/**").permitAll()
                 .anyRequest().authenticated())
-            .oauth2ResourceServer(o -> o.jwt(j -> {}))
+            .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
             .build();
     }
+}
 
-    public static void main(String[] args) throws Exception {
-        System.setProperty("server.port", "0");
-        System.setProperty("spring.main.banner-mode", "off");
-        System.setProperty("logging.level.root", "OFF");
-        System.setProperty("spring.main.log-startup-info", "false");
-        System.setProperty("jwt.secret", System.getenv().getOrDefault("JWT_SECRET", "library-desk-sample-key-32bytes!"));
-        System.setProperty("management.endpoints.web.exposure.include", "health");
-        System.setProperty("management.endpoint.health.show-details", "never");
-        System.setProperty("spring.datasource.url", "jdbc:h2:mem:check;DB_CLOSE_DELAY=-1");
-        System.setProperty("spring.datasource.username", "sa");
-        System.setProperty("spring.datasource.password", "");
-        System.setProperty("spring.jpa.hibernate.ddl-auto", "create-drop");
-        System.setProperty("spring.jpa.open-in-view", "false");
-        try (var ctx = SpringApplication.run(LibraryCheck.class, args)) {
-            String port = ctx.getEnvironment().getProperty("local.server.port");
-            HttpClient http = HttpClient.newHttpClient();
-            HttpResponse<String> health = send(http, port, "GET", "/actuator/health", null, null);
-            System.out.println(health.statusCode());
-            System.out.println(health.body());
-            HttpResponse<String> login = send(http, port, "POST", "/login", "{\"name\":\"Admin\",\"password\":\"admin-99\"}", null);
-            HttpResponse<String> blank = send(http, port, "POST", "/cards", "{\"name\":\"\",\"fee\":40}", login.body());
-            System.out.println(blank.statusCode());
-            System.out.println(blank.body());
-            HttpResponse<String> miss = send(http, port, "GET", "/cards/9", null, null);
-            System.out.println(miss.statusCode());
-            System.out.println(miss.body());
-            System.out.println(send(http, port, "DELETE", "/cards/9", null, login.body()).statusCode());
-        }
+@RestController
+class AuthApi {
+    private final JwtEncoder encoder;
+    private final PasswordEncoder passwords;
+    private final Map<String, AppUser> users;
+
+    AuthApi(JwtEncoder encoder, PasswordEncoder passwords,
+            @Value("${library.meera-password}") String meeraPassword,
+            @Value("${library.ravi-password}") String raviPassword) {
+        this.encoder = encoder;
+        this.passwords = passwords;
+        // Passwords arrive from the environment and are stored only as
+        // BCrypt hashes. A real app keeps users in a database table.
+        this.users = Map.of(
+            "meera", new AppUser("meera", passwords.encode(meeraPassword), List.of("ADMIN")),
+            "ravi",  new AppUser("ravi",  passwords.encode(raviPassword),  List.of("MEMBER")));
     }
-    static HttpResponse<String> send(HttpClient http, String port, String method, String path, String json, String token) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path));
-        if (token != null) b.header("Authorization", "Bearer " + token);
-        if (json == null) b.method(method, HttpRequest.BodyPublishers.noBody());
-        else b.header("Content-Type", "application/json").method(method, HttpRequest.BodyPublishers.ofString(json));
-        return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+
+    @PostMapping("/login")
+    ResponseEntity<String> login(@RequestBody LoginForm form) {
+        AppUser user = users.get(form.name());
+        if (user == null || !passwords.matches(form.password(), user.passwordHash())) {
+            return ResponseEntity.status(401).build();
+        }
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+            .subject(user.name())
+            .issuedAt(now)
+            .expiresAt(now.plus(15, ChronoUnit.MINUTES))  // exp claim: token dies
+            .claim("roles", user.roles())
+            .build();
+        String token = encoder.encode(JwtEncoderParameters.from(
+            JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
+        return ResponseEntity.ok(token);
+    }
+}
+```
+
+`401` aur `403` ka farq yahin dikhta hai. Token hi nahi hai ya expire ho gaya hai to `401`: pehchaan nahi bani. Token sahi hai par role chhota hai to `403`: pehchaan bani, par ijaazat nahi. Ravi ka delete `403` hai, isiliye.
+
+Users yahan do hain aur unke password environment se aate hain. Asli app mein users database table mein hote hain, hash wahan rakha hota hai. Refresh token is chapter mein nahi hai: token expire ho to dobara login, yahi scope hai.
+
+### Errors: ProblemDetail
+
+Har error ek shape mein: `type`, `title`, `status`, `detail`. Validation error mein `fields` bhi jaata hai, taaki client bata sake ki kaun sa field galat hai. Content type `application/problem+json` hai.
+
+```java
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+class ApiErrors {
+    @ExceptionHandler(CardMissing.class)
+    ResponseEntity<ProblemDetail> missing(CardMissing ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Card not found");
+        return ResponseEntity.status(404)
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON).body(problem);
+    }
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<ProblemDetail> invalid(MethodArgumentNotValidException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.BAD_REQUEST, "request body is invalid");
+        problem.setTitle("Validation failed");
+        Map<String, String> fields = new java.util.HashMap<>();
+        ex.getBindingResult().getFieldErrors()
+            .forEach(e -> fields.put(e.getField(), e.getDefaultMessage()));
+        problem.setProperty("fields", fields);
+        return ResponseEntity.status(400)
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON).body(problem);
+    }
+}
+```
+
+| Call | Token | Role | Jawab |
+| --- | --- | --- | --- |
+| `GET /cards`, `GET /cards/1` | nahi chahiye | koi bhi | `200`, page ya ek card |
+| `POST /cards`, `PUT /cards/1` | chahiye | MEMBER ya ADMIN | `201` plus `Location`, ya `200` |
+| `DELETE /cards/1` | chahiye | sirf ADMIN | `204`, MEMBER ko `403` |
+| Koi bhi write bina token | nahi hai | - | `401` |
+| Blank naam, gayab id | sahi token | koi bhi | `400` ya `404`, ProblemDetail |
+
+Kaun sa chunoon? Read khula rakhna is sample ka faisla hai, universal rule nahi. Asli library mein read bhi private ho to `GET` ko `authenticated` kar do, baaki kuch nahi badlega.
+
+## Example
+
+App chapter 27 ke Compose se chal raha hai. Password tumhare `.env` wale hain, isliye demo mein woh variable se aate hain, yahan likhe nahi hain. Token bhi print nahi hota, variable mein rehta hai.
+
+```bash
+# app running from chapter 27 Compose; passwords come from your .env
+$ curl -s -o /dev/null -w "%{http_code}\n" -X POST localhost:8080/cards \
+    -H 'Content-Type: application/json' -d '{"name":"Meera","fee":40}'
+401
+
+$ TOKEN=$(curl -s -X POST localhost:8080/login \
+    -H 'Content-Type: application/json' \
+    -d "{\"name\":\"meera\",\"password\":\"$MEERA_PASSWORD\"}")
+
+$ curl -si -X POST localhost:8080/cards -H "Authorization: Bearer $TOKEN" \
+    -H 'Content-Type: application/json' -d '{"name":"Meera","fee":40}' | head -4
+HTTP/1.1 201
+Location: /cards/1
+Content-Type: application/json
+{"id":1,"name":"Meera","fee":40}
+
+$ curl -s "localhost:8080/cards?page=0&size=2&sort=id,asc"
+{"content":[{"id":1,"name":"Meera","fee":40}],"page":0,"size":2,"totalElements":1,"totalPages":1}
+
+$ curl -s -X PUT localhost:8080/cards/1 -H "Authorization: Bearer $TOKEN" \
+    -H 'Content-Type: application/json' -d '{"name":"Meera","fee":55}'
+{"id":1,"name":"Meera","fee":55}
+
+$ RAVI=$(curl -s -X POST localhost:8080/login -H 'Content-Type: application/json' \
+    -d "{\"name\":\"ravi\",\"password\":\"$RAVI_PASSWORD\"}")
+$ curl -s -o /dev/null -w "%{http_code}\n" -X DELETE localhost:8080/cards/1 \
+    -H "Authorization: Bearer $RAVI"
+403
+
+$ curl -s -o /dev/null -w "%{http_code}\n" -X DELETE localhost:8080/cards/1 \
+    -H "Authorization: Bearer $TOKEN"
+204
+$ curl -s localhost:8080/cards/1
+{"type":"about:blank","title":"Card not found","status":404,"detail":"card 1 not found"}
+
+$ curl -s -X POST localhost:8080/cards -H "Authorization: Bearer $TOKEN" \
+    -H 'Content-Type: application/json' -d '{"name":"","fee":40}'
+{"type":"about:blank","title":"Validation failed","status":400,"detail":"request body is invalid","fields":{"name":"must not be blank"}}
+```
+
+Line by line: pehli POST bina token `401` hai, controller tak gayi hi nahi. Login ke baad create `201` hai aur `Location: /cards/1` nayi row ka pata hai. List mein page ki jaankari saath hai. PUT fee 40 se 55 karta hai. Ravi login to kar sakta hai, par delete par `403` hai kyunki woh MEMBER hai. Meera ADMIN hai, uska delete `204` hai. Uske baad wahi id GET karne par `404` ProblemDetail hai, aur blank naam par `400` ProblemDetail jisme `fields` mein `name` hai.
+
+Do chhote plain-Java program isi service ke do hisaab model karte hain: 15 minute wala token expiry, aur pagination ka page hisaab. Yeh Spring ya JWT library nahi chalate; asli proof upar wala curl flow hai. Guess: `true` phir `false`, phir `3` aur `5`.
+
+```java TokenExpiry.java run
+package dev.learn.library;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
+public class TokenExpiry {
+    public static void main(String[] args) {
+        // Fixed clock so output never changes: a real decoder compares the
+        // exp claim with the current time and rejects the token after it.
+        Instant issuedAt = Instant.parse("2026-01-01T10:00:00Z");
+        Instant expiresAt = issuedAt.plus(15, ChronoUnit.MINUTES);
+        System.out.println(issuedAt.plus(10, ChronoUnit.MINUTES).isBefore(expiresAt));
+        System.out.println(issuedAt.plus(16, ChronoUnit.MINUTES).isBefore(expiresAt));
     }
 }
 ```
@@ -545,75 +430,95 @@ public class LibraryCheck {
 **Expected output**
 
 ```output
-200
-{"groups":["liveness","readiness"],"status":"UP"}
-400
-{"error":"name"}
-404
-{"error":"missing"}
-404
+true
+false
 ```
 
-Khud try karo. `LibraryGate` mein `DELETE /cards/1` `403` kyun deta hai jabki `LibraryCheck` mein `DELETE /cards/9` `404` deta hai?
+```java PaginationMath.java run
+package dev.learn.library;
+
+public class PaginationMath {
+    public static void main(String[] args) {
+        // Page numbers start at 0, so page 2 is the third page of 10.
+        int totalElements = 25;
+        int size = 10;
+        int page = 2;
+        int totalPages = (totalElements + size - 1) / size;
+        int itemsOnPage = Math.min(size, totalElements - page * size);
+        System.out.println(totalPages);
+        System.out.println(itemsOnPage);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+5
+```
+
+Khud try karo. Token banne ke 16 minute baad wahi token POST mein bhejo to kya hoga?
 
 :::answer
-LibraryGate mein Meera ke paas ROLE_USER hai, isliye @PreAuthorize("hasRole('ADMIN')") controller method chalne se pehle hi 403 Forbidden de deta hai. LibraryCheck mein Admin ke paas ROLE_ADMIN hai, isliye authorization pass hoti hai aur service.delete(9L) MissingGate throw karta hai jise GateAdvice 404 banata hai.
+`401` aayega. Token mein `exp` claim hai jo 15 minute par set hai, aur decoder expire hue token ko reject kar deta hai, chahe signature sahi ho. Dobara login karke naya token lena padega. Yahi wajah hai ki token chori ho bhi jaaye to woh hamesha kaam nahi karta.
 :::
 
 ## Common mistakes
 
-- `POST /cards` par `201` return karte waqt `Location` header (`/cards/{id}`) bhool jaana.
-- `GET /cards` se `Pageable` ke bina poori `List<GateRow>` return karna, jisse bade table par memory bhar sakti hai.
-- Passwords ko plaintext `.equals()` se compare karna ya JWT par `exp` claim na lagana.
-- Authenticated `ROLE_USER` ke `@PreAuthorize("hasRole('ADMIN')")` endpoint call karne par `403` ki jagah `401` expect karna.
-- JWT signing key ko `${JWT_SECRET}` se load karne ke bajaye source mein hardcode karna.
+- Token bina `exp` ke banana. Bina expiry wala token chori ho jaaye to hamesha chalta rehta hai.
+- Password plain text mein rakhna ya `equals` se compare karna. BCrypt hash rakho, `matches` se check karo.
+- Signing secret code mein likh dena. Woh environment se aana chahiye, aur chhota secret app ko rokna chahiye.
+- Create par sirf `200` dena, `Location` bhool jaana. Sahi jawab `201` plus nayi row ka URL hai.
+- List mein poori table bina pagination ke bhej dena. `Pageable` do, total count saath bhejo.
+- `401` aur `403` ko ek samajhna. Pehchaan nahi bani to `401`, ijaazat nahi hai to `403`.
 
 ## Summary
 
-- **Full CRUD.** `POST` (`201` + `Location`), `GET` (`200` + `Pageable`), `PUT` (`200`), aur `DELETE` (`204` ya `404`).
-- **Authentication (`401`).** `/login` par `BCryptPasswordEncoder` + `UserDetailsService`, aur `${JWT_SECRET}` se signed 15-minute `exp` JWTs.
-- **Authorization (`403`).** `@PreAuthorize("hasRole('ADMIN')")` `DELETE /cards/{id}` ko `ROLE_USER` se bachata hai.
-- **Validation & errors.** `@Valid` `400` deta hai, aur missing IDs `@RestControllerAdvice` se `404` dete hain.
-- **Health.** `/actuator/health` load balancers ke liye `show-details=never` ke saath `permitAll` rehta hai.
+- **CRUD.** Create `201` plus `Location`, list pagination ke saath, update PUT, delete `204`.
+- **Token.** `exp` claim ke saath 15 minute ka JWT, secret environment se, 32 byte se chhota secret reject.
+- **Password.** BCrypt hash, `matches` se check, plain password kahin store nahi.
+- **Roles.** `roles` claim se authority, `@PreAuthorize` se delete sirf ADMIN, MEMBER ko `403`.
+- **Errors.** Har error `ProblemDetail` shape mein, validation mein `fields` ke saath.
 
-Agla chapter is monolith ko independent microservices mein todta hai—`RestClient`, idempotency keys, exponential backoff retries, circuit breakers, aur Kafka outbox events ke saath.
+Agla aur aakhri chapter 29 microservices hai: jab ek service kai services ban jaati hai to call, retry aur data ka kya hota hai.
 
 ## Practice
 
-1. `Admin` `POST /cards` par `{"name":"Asha","fee":75}` bhejta hai aur `201` paata hai. `Location` header kya hoga, aur `GET /cards?page=0&size=2` kya lautayega?
+1. Naya input: teesra user `sana` MEMBER role ke saath jodo, password environment se. Uska token `PUT /cards/2` aur `DELETE /cards/2` par kya dega?
 
 :::answer
-Location /cards/{id} (jaise /cards/1) hoga. GET /cards?page=0&size=2 200 OK ke saath paginated Page<GateView> JSON dega jismein content mein max 2 items aur totalElements/totalPages metadata hoga.
+PUT chalega aur `200` dega, kyunki update ke liye sirf authenticated hona chahiye. DELETE par `403` aayega, kyunki `@PreAuthorize` sirf ADMIN ko ijaazat deta hai. Sana ko users map mein BCrypt hash ke saath jodna hoga, password env variable se aayega.
 :::
 
-2. Ek client `PUT /cards/1` par ek **expired** JWT (`exp` past mein) bhejta hai. API kaun sa status code lautayegi aur kyun?
+2. Naya input: list mein 25 cards hain aur client `GET /cards?page=2&size=10` maangta hai. `content` mein kitne card honge aur `totalPages` kya hoga?
 
 :::answer
-401 Unauthorized. JwtDecoder controller chalne se pehle hi authentication ke dauran expired exp claim ko reject kar deta hai.
+Page ginati 0 se shuru hoti hai, to page 2 teesra page hai. Pehle do page mein 20 card gaye, is page mein bache 5 card honge. `totalElements` 25 aur `totalPages` 3 hoga.
 :::
 
 ## Interview Q&A
 
 :::qa
-POST /cards par 201 Created ke saath Location header kyun return karte hain?
+JWT mein exp claim kyun zaroori hai?
 ---
-201 Created client ko batata hai ki naya resource persist ho gaya hai, aur Location header (/cards/{id}) REST/HTTP standards ke mutabik naye bane resource ka canonical URI deta hai.
+Bina `exp` wala token bina expiry ke hota hai, aur chori ho jaaye to hamesha chalta rehta hai. Hamare token mein `expiresAt` 15 minute par hai, uske baad decoder use reject karke `401` deta hai. Chhoti umar ka token hi surakshit token hai.
 :::
 
 :::qa
-GET /cards par raw List ki jagah Pageable kyun use karte hain?
+Password kaise store karte ho?
 ---
-Unbounded List lakhon rows memory mein laa sakti hai aur network saturate kar sakti hai. Pageable database query level par LIMIT/OFFSET (page, size, sort) lagata hai aur bounded Page<GateView> return karta hai.
+Password kabhi plain text mein nahi rakhta, BCrypt hash rakhta hoon. Login par `passwords.matches` diye gaye password ko hash se compare karta hai. Database leak ho bhi jaaye to asli password nahi milta.
 :::
 
 :::qa
-Is Library service mein 401, 403, aur 404 mein kya farak hai?
+401 aur 403 mein farq kya hai?
 ---
-401 ka matlab authentication fail hua (missing, invalid, ya expired JWT, ya galat BCrypt password). 403 ka matlab caller authenticated hai (jaise ROLE_USER) par permission nahi hai (@PreAuthorize("hasRole('ADMIN')")). 404 ka matlab caller authorized hai par requested card ID exist nahi karti.
+`401` matlab pehchaan nahi bani: token nahi hai, galat hai ya expire ho gaya hai. `403` matlab pehchaan bani par ijaazat nahi hai, jaise MEMBER ka delete. Hamari service mein bina token POST `401` hai aur Ravi ka delete `403` hai.
 :::
 
-### Interview me ye bolo:
-
-- "Hamara CRUD controller `POST` par `201` + `Location` header, `GET` par `Pageable` ke saath `Page<GateView>`, `PUT` par `200`, aur `DELETE` par `204` return karta hai."
-- "Authentication `BCryptPasswordEncoder` aur 15-minute `exp` JWTs (`401` on failure) se hoti hai, jabki `@PreAuthorize("hasRole('ADMIN')")` admin-only deletes par `403` enforce karta hai."
-- "Sirf `/login`, `/actuator/health`, aur read routes `permitAll` hain; saare writes stateless hain aur `@Valid` (`400`) tatha `@RestControllerAdvice` (`404`) se validated hain."
+:::qa
+Create par 201 ke saath Location kyun bhejte ho?
+---
+`201` batata hai ki nayi row ban gayi, aur `Location` header us row ka URL deta hai, jaise `/cards/1`. Client ko id body se khodna nahi padta, woh seedha us URL ko GET kar sakta hai. Yeh REST ka standard contract hai.
+:::

@@ -1,170 +1,242 @@
 ---
-title: Docker and deploy
+title: Docker aur deploy
 slug: docker-deploy
 section: spring
-description: Multi-stage Dockerfile, Postgres healthcheck ke saath compose.yaml, docker compose up/run output, aur environment-driven Spring Boot config.
-tags: [docker, compose, postgres, deploy]
+description: Multi-stage Dockerfile aur Compose se app aur Postgres chala kar actuator health se verify karo.
+tags: [docker, compose, deploy, healthcheck]
 template: concept
 code: java
 ---
 
 ## Why it matters
 
-Laptop par `java -jar` chalana deployment nahi hai. Doosri machine par bhi Java 21, sahi environment variables, aur matching PostgreSQL database chahiye—inhe saath pack kiye bina "mere laptop par chalta hai" production mein toot jaata hai.
+Analogy pehle: ghar ka tiffin doosre sheher bhejna hai. Sirf khana bhejo to wahan bartan, gas, sab alag milega aur taste badal sakta hai. Tiffin box mein khana band karke bhejo to jo yahan bana, wahi wahan khulega. Docker image wahi tiffin box hai: app ka JAR aur Java runtime ek package mein band.
 
-Interviewers JAR aur Docker image mein farak poochte hain, yeh poochte hain ki multi-stage Dockerfile build ke liye JDK aur run ke liye JRE kyun use karta hai, aur `compose.yaml` Postgres ko healthcheck ke saath kaise wire karta hai.
+Chapter 26 mein health endpoint bana. Ab app ko apne laptop se bahar chalana hai: doosri machine par wahi Java version, wahi port, wahi database connection. Is chapter mein hum sirf image nahi banate, poora app Postgres ke saath chala kar health `UP` dekh kar verify karte hain.
 
-Asli job mein: CI multi-stage `Dockerfile` se ek slim JRE image banata hai, aur `compose.yaml` Postgres aur Spring Boot app ko saath start karta hai. Yahan `PortFromEnv` `9090` bind karta hai, `ImagePort` `8080` bind karke `library ready` print karta hai, aur `Dockerfile` + `compose.yaml` poora container setup dikhate hain.
+Interviewer poochta hai: JAR aur image mein farq, secret kahan rakho, container root se kyun na chale. Asli job mein deploy ka matlab hai: build, run, health check, aur band karte time request aadhi na mare.
 
 ## Definition
 
-Docker ko ek sealed tiffin box ki tarah samjho: agle kitchen se yeh poochne ke bajaye ki unke paas sahi bartan aur masale hain ya nahi, aap pakka hua khana aur zaroori saman saath pack karte ho taaki har jagah bilkul wahi result mile.
+Docker app ko ek image mein pack karta hai jisme JAR aur Java runtime dono hote hain. Container us image ka chalta hua process hai. Docker Compose ek file se kai containers, jaise app aur Postgres, ek saath chalata hai, unke environment variables, ports aur healthchecks ke saath.
 
-Docker aapke application JAR ko uske Java 21 runtime ke saath ek immutable **image** mein pack karta hai, aur **container** us image ka running instance hota hai jo environment variables se configure hota hai.
+Chhota example: `docker compose up --build -d` ke baad `curl http://localhost:8080/actuator/health` par `{"status":"UP"}` aata hai. Yahi is chapter ka final proof hai.
 
 ## How it works
 
-### Dependency setup: Boot 4.2.0 vs Boot 3.x
+### Pehle pom aur config
+
+Course Spring Boot 4.2.0 par hai. Interview mein aksar Boot 3.x ka naam aata hai: wahan web starter ka naam `spring-boot-starter-web` hai, kaam wahi hai. Baaki starter naam dono mein ek jaise hain.
 
 ```xml
-<!-- Spring Boot 4.2.0 (Boot 3.x mein webmvc ki jagah spring-boot-starter-web) -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-<dependency>
-    <groupId>org.postgresql</groupId>
-    <artifactId>postgresql</artifactId>
-    <scope>runtime</scope>
-</dependency>
+<parent>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-parent</artifactId>
+  <version>4.2.0</version>   <!-- course version; interview baseline 3.x -->
+</parent>
+<dependencies>
+  <dependency><groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId></dependency>
+  <!-- Boot 3.x name for the same starter: spring-boot-starter-web -->
+  <dependency><groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
+  <dependency><groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-actuator</artifactId></dependency>
+  <dependency><groupId>org.postgresql</groupId>
+    <artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
+</dependencies>
 ```
 
-### Multi-stage `Dockerfile`
-
-Single-stage JDK image mein compiler aur Maven cache (~450 MB+) bhi aa jaate hain. **Multi-stage** `Dockerfile` `eclipse-temurin:21-jdk` mein compile karta hai, aur phir sirf fat JAR ko slim `eclipse-temurin:21-jre` runtime stage mein ek non-root user ke saath copy karta hai:
-
-```dockerfile
-# Stage 1: JDK 21 se fat JAR build karo
-FROM eclipse-temurin:21-jdk AS build
-WORKDIR /workspace
-COPY mvnw pom.xml ./
-COPY .mvn .mvn
-RUN ./mvnw -q -DskipTests dependency:go-offline
-COPY src src
-RUN ./mvnw -q -DskipTests package
-
-# Stage 2: Slim JRE 21 par chalao (bina compiler, non-root user)
-FROM eclipse-temurin:21-jre
-RUN addgroup --system app && adduser --system --ingroup app app
-USER app:app
-WORKDIR /app
-COPY --from=build /workspace/target/*.jar app.jar
-ENV SERVER_PORT=8080
-EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
-```
-
-`EXPOSE 8080` sirf metadata hai; port publish `-p 8080:8080` ya Compose ke `ports:` se hota hai.
-
-### Postgres `healthcheck` ke saath `compose.yaml`
-
-App ko PostgreSQL ke saath chalane aur Postgres ready hone tak wait karne ke liye `compose.yaml` use karo:
+Config mein koi secret hardcode nahi hai. Har value environment variable se aati hai, kuch ke paas local default hai, password ke paas nahi. `server.shutdown: graceful` ka matlab hai: band hone ka signal mile to pehle chalti requests poori karo, phir band ho.
 
 ```yaml
+# application.yml - every value can come from the environment
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful            # finish running requests on SIGTERM
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://db:5432/library}
+    username: ${SPRING_DATASOURCE_USERNAME:library}
+    password: ${SPRING_DATASOURCE_PASSWORD}   # no default: must be set
+  jpa:
+    hibernate:
+      ddl-auto: update          # demo only; real apps use migrations
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health          # only health, from chapter 26
+  endpoint:
+    health:
+      show-details: never
+```
+
+### Multi-stage Dockerfile
+
+Ek stage mein compile karo, doosri chhoti stage mein sirf chalao. Build stage mein Maven aur JDK hain, run stage mein sirf JRE aur JAR. Isse image chhoti rehti hai aur source code ya compiler production image mein nahi jaata.
+
+```dockerfile
+# ---- stage 1: build (JDK + Maven live only here) ----
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -q dependency:go-offline   # cached layer: pom rarely changes
+COPY src ./src
+RUN mvn -q -DskipTests package     # tests run in CI, not in image build
+
+# ---- stage 2: run (small JRE image, no compiler, no source) ----
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd -r app && useradd -r -g app app
+COPY --from=build /app/target/*.jar app.jar
+USER app                            # never run as root
+ENV SERVER_PORT=8080
+EXPOSE 8080
+HEALTHCHECK --interval=10s --timeout=3s --retries=5 \
+  CMD curl -f http://localhost:8080/actuator/health || exit 1
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]   # exec form: SIGTERM reaches Java
+```
+
+Teen baatein note karo. Ek, `USER app`: container root se nahi chalta, taaki app mein ghusne wala poori machine ka malik na bane. Do, `EXPOSE 8080` sirf note hai, port publish `ports:` karta hai. Teen, `ENTRYPOINT` exec form mein hai, isliye Docker ka stop signal seedha Java ko milta hai aur graceful shutdown kaam karta hai. Shell form mein signal shell par atak jaata hai.
+
+`.dockerignore` build context ko chhota rakhta hai. `target/` aur `.env` image mein kabhi nahi jaane chahiye: `.env` gaya to secret image ke saath har jagah ghumega.
+
+```text
+# .dockerignore - keep the build context small and secret-free
+target/
+.git/
+.env
+*.md
+.idea/
+```
+
+### Compose: app plus Postgres
+
+App akela nahi chalta, use database chahiye. Compose mein `db` service Postgres hai, `app` service hamari image. App database ko host naam `db` se bulata hai, kyunki Compose har service ko uske naam se DNS deta hai. `localhost` yahan galat hoga: container ke andar localhost khud container hai.
+
+```yaml
+# compose.yaml
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:16
     environment:
       POSTGRES_DB: library
       POSTGRES_USER: library
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-localpass}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U library -d library"]
       interval: 5s
       timeout: 3s
-      retries: 5
+      retries: 10
   app:
     build: .
     ports:
-      - "8080:8080"
+      - "8080:8080"               # host port : container port
     environment:
-      SERVER_PORT: 8080
+      SERVER_PORT: "8080"
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/library
       SPRING_DATASOURCE_USERNAME: library
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-localpass}
-      JWT_SECRET: ${JWT_SECRET}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      LIBRARY_JWT_SECRET: ${LIBRARY_JWT_SECRET:?set a 32+ byte secret in .env}
+      MEERA_PASSWORD: ${MEERA_PASSWORD:?set MEERA_PASSWORD in .env}
+      RAVI_PASSWORD: ${RAVI_PASSWORD:?set RAVI_PASSWORD in .env}
     depends_on:
       db:
-        condition: service_healthy
+        condition: service_healthy  # wait for Postgres, not just its start
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    stop_grace_period: 30s        # time for graceful shutdown to finish
+    restart: unless-stopped
+volumes:
+  pgdata:
 ```
 
-`docker compose up --build` (ya `docker run -p 8080:8080 -e SERVER_PORT=8080 learn-library:chapter`) chalane par aisa realistic startup output milta hai:
+`depends_on` ke saath `condition: service_healthy` zaroori hai. Bina iske app tab start ho jaata hai jab Postgres ka container start hua ho, par database abhi connection lene ko taiyaar nahi hota, aur app crash ho jaata hai. Healthcheck `pg_isready` se poochta hai ki database sach mein taiyaar hai ya nahi.
 
-```text
-$ docker compose up --build
-[+] Running 2/2
- ✔ Container library-db-1   Healthy
- ✔ Container library-app-1  Started
-library-app-1  | Tomcat initialized with port 8080 (http)
-library-app-1  | Started LibraryApplication in 1.842 seconds
-```
+Secret `.env` file mein rehte hain, jo git mein nahi jaati. `${DB_PASSWORD:?...}` ka matlab hai: variable set nahi hai to Compose wahin ruk jaaye, khali password se aage na badhe.
 
-| | Plain JAR | Multi-stage Docker image |
-| --- | --- | --- |
-| Kya hai | Compiled classes aur libraries | Fat JAR + JRE 21 + OS layer |
-| Run command | `java -jar app.jar` | `docker run -p 8080:8080` ya `docker compose up` |
-| Host requirement | Matching JDK/JRE installed | Sirf Docker Engine |
-| Pitfall | Galat local Java version | Secrets ko `ENV` mein daalna ya `-p` bhoolna |
+| | JAR | Image | Compose |
+| --- | --- | --- | --- |
+| Kya hai | Classes aur libraries, ek file | JAR plus Java runtime | Kai containers ki ek file |
+| Syntax | `java -jar app.jar` | `docker build` phir `docker run` | `docker compose up --build` |
+| Kab use karo | Local test, JDK maujood ho | Ek app doosri machine par | App ke saath database bhi |
+| Pitfall | Galat Java version | Secret image mein band kar dena | `depends_on` bina health condition ke |
+
+Kaun sa chunoon? Local par JAR kaafi hai. Deploy ke liye image, aur database saath ho to Compose. Kubernetes iske aage ka topic hai, is chapter mein nahi hai.
 
 ## Example
 
-Yeh do standalone Java programs wahi `server.port` binding verify karte hain jo container ke andar `SERVER_PORT` set karta hai: pehle `9090`, phir `8080` aur `library ready`.
+Ab sach mein chalao. Pehle `.env` banao jisme `DB_PASSWORD` aur 32 byte se lamba `LIBRARY_JWT_SECRET` ho. Phir up karo. Output ke time aur container naam tumhare machine par thode alag honge, status wahi hona chahiye.
 
-```java PortFromEnv.java run
-package dev.learn.ports;
+```bash
+$ docker compose up --build -d
+[+] Building 38.2s (14/14) FINISHED
+[+] Running 3/3
+ ✔ Volume "library_pgdata"  Created
+ ✔ Container library-db-1   Healthy
+ ✔ Container library-app-1  Started
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+$ docker compose ps
+NAME             IMAGE         STATUS                    PORTS
+library-app-1    library-app   Up 20 seconds (healthy)   0.0.0.0:8080->8080/tcp
+library-db-1     postgres:16   Up 25 seconds (healthy)   5432/tcp
 
-@SpringBootApplication
-public class PortFromEnv {
-    public static void main(String[] args) {
-        // Container ke andar SERVER_PORT isi server.port se bind hota hai
-        System.setProperty("server.port", "9090");
-        System.setProperty("spring.main.banner-mode", "off");
-        System.setProperty("logging.level.root", "OFF");
-        System.setProperty("spring.main.log-startup-info", "false");
-        try (var ctx = SpringApplication.run(PortFromEnv.class, args)) {
-            System.out.println(ctx.getEnvironment().getProperty("local.server.port"));
-        }
-    }
-}
+$ docker compose exec app id
+uid=999(app) gid=999(app) groups=999(app)
+
+$ curl -s http://localhost:8080/actuator/health
+{"status":"UP"}
+
+$ curl -s http://localhost:8080/cards?page=0\&size=2
+{"content":[],"page":0,"size":2,"totalElements":0,"totalPages":0}
 ```
 
-**Expected output**
+Line by line: `up --build -d` image banata hai aur dono container background mein chalata hai. `ps` mein dono `(healthy)` hain, matlab healthcheck pass hai, sirf process zinda nahi hai. `id` dikhata hai ki app `app` user se chal raha hai, root se nahi. Phir health `UP` aur cards ki khali list: app bhi chal raha hai aur Postgres se jud bhi gaya hai, warna list wala call fail hota.
 
-```output
-9090
+Band karna bhi deploy ka hissa hai. `stop` pehle SIGTERM bhejta hai, app chalti requests poori karke band hota hai, `stop_grace_period` use utna time deta hai.
+
+```bash
+$ docker compose stop app
+[+] Stopping 1/1
+ ✔ Container library-app-1  Stopped
+$ docker compose logs app | tail -2
+library-app-1  | Commencing graceful shutdown. Waiting for active requests to complete
+library-app-1  | Graceful shutdown complete
+$ docker compose down          # containers stop; pgdata volume keeps the data
 ```
 
-```java ImagePort.java run
-package dev.learn.image;
+`docker compose down` container hatata hai par `pgdata` volume rakhta hai, isliye data agle `up` par wapas milta hai. `down -v` volume bhi uda deta hai: woh sirf tab jab data sach mein khatam karna ho.
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+Do chhote plain-Java program isi chapter ke do faisle model karte hain: environment variable na mile to default value, aur health `UP` sirf tab jab app aur database dono jawab dein. Yeh Docker ya Actuator nahi chalate; asli proof upar wala Compose run hai. Guess: `8080` aur `db`, phir `UP` aur `DOWN` wala JSON.
 
-@SpringBootApplication
-public class ImagePort {
+```java EnvConfig.java run
+package dev.learn.library;
+
+import java.util.Map;
+
+public class EnvConfig {
     public static void main(String[] args) {
-        // 8080 Dockerfile aur compose.yaml ke SERVER_PORT=8080 se match karta hai
-        System.setProperty("server.port", "8080");
-        System.setProperty("spring.main.banner-mode", "off");
-        System.setProperty("logging.level.root", "OFF");
-        System.setProperty("spring.main.log-startup-info", "false");
-        try (var ctx = SpringApplication.run(ImagePort.class, args)) {
-            System.out.println(ctx.getEnvironment().getProperty("local.server.port"));
-            System.out.println("library ready");
-        }
+        // Plain-Java model of ${VAR:default}: in the container this map is
+        // System.getenv(); a fixed map keeps the output the same every run.
+        Map<String, String> env = Map.of(
+                "SPRING_DATASOURCE_URL", "jdbc:postgresql://db:5432/library");
+        String port = env.getOrDefault("SERVER_PORT", "8080");
+        String url = env.getOrDefault("SPRING_DATASOURCE_URL",
+                "jdbc:postgresql://localhost:5432/library");
+        String host = url.substring(url.indexOf("//") + 2, url.indexOf(':', url.indexOf("//")));
+        System.out.println(port);
+        System.out.println(host);
     }
 }
 ```
@@ -173,69 +245,94 @@ public class ImagePort {
 
 ```output
 8080
-library ready
+db
 ```
 
-Khud try karo. `compose.yaml` mein sirf `depends_on: [db]` ki jagah `condition: service_healthy` kyun lagate hain?
+```java HealthStatus.java run
+package dev.learn.library;
+
+public class HealthStatus {
+    static String status(boolean appUp, boolean dbUp) {
+        // Plain-Java model of the health decision, not Actuator itself:
+        // UP only when the app and its database both answer.
+        return (appUp && dbUp) ? "{\"status\":\"UP\"}" : "{\"status\":\"DOWN\"}";
+    }
+
+    public static void main(String[] args) {
+        System.out.println(status(true, true));
+        System.out.println(status(true, false));
+    }
+}
+```
+
+**Expected output**
+
+```output
+{"status":"UP"}
+{"status":"DOWN"}
+```
+
+Khud try karo. App ka `SPRING_DATASOURCE_URL` mein `db` ki jagah `localhost` likh do to kya hoga?
 
 :::answer
-Simple depends_on sirf Postgres container ke start hone ka wait karta hai, is baat ka nahi ki PostgreSQL initialize hokar TCP connections lene ke liye ready hai. pg_isready healthcheck aur condition: service_healthy lagane se Spring Boot tabhi start hota hai jab Postgres ready ho.
+App start hote hi fail hoga. Container ke andar localhost khud app container hai, wahan Postgres nahi hai. Compose network mein database ka naam uski service ka naam hai, isliye sahi host `db` hai. Health bhi `UP` nahi aayega kyunki app hi nahi chalega.
 :::
 
 ## Common mistakes
 
-- Production mein single-stage `jdk` image use karna, jisse compiler aur build cache container mein aa jaate hain.
-- `JWT_SECRET` ya DB password ko `Dockerfile` ke `ENV` mein hardcode karna, jabki unhe runtime par pass karna chahiye.
-- `EXPOSE 8080` ko port publish samajh lena—host par kholne ke liye `docker run -p 8080:8080` ya `compose.yaml` mein `ports:` zaroori hai.
-- App container ke andar Postgres ke liye `localhost:5432` likhna—Compose network mein service name (`db:5432`) use hota hai.
-- Container ko `root` user par chalana, jabki non-root `USER` banana chahiye.
+- Secret Dockerfile ke `ENV` mein likh dena. Woh image ki har copy ke saath ghumta hai. Secret `.env` ya secret manager se do.
+- Container root se chalana. `USER app` ek line hai, use hamesha rakho.
+- `depends_on` bina `condition: service_healthy` ke. Container start hona aur database taiyaar hona alag baatein hain.
+- `EXPOSE` ko port publish samajhna. Publish Compose ke `ports:` ya `docker run -p` se hota hai.
+- Ek hi stage mein JDK wali badi image deploy karna. Multi-stage se run image chhoti aur saaf rehti hai.
+- `docker compose down -v` aadat se chalana. Woh database ka volume bhi delete kar deta hai.
 
 ## Summary
 
-- **Multi-stage build.** `eclipse-temurin:21-jdk` mein compile karo aur sirf JAR ko non-root `eclipse-temurin:21-jre` mein copy karo.
-- **Compose + Postgres.** `pg_isready` `healthcheck` aur `condition: service_healthy` ke saath `app` ko `db:5432` se jodo.
-- **Runtime config.** `SERVER_PORT`, `SPRING_DATASOURCE_URL`, aur `JWT_SECRET` environment variables se do, image mein bake mat karo.
-- **Port binding.** `PortFromEnv` (`9090`) aur `ImagePort` (`8080`, `library ready`) Spring Boot ki `server.port` binding verify karte hain.
-- **Run commands.** `docker compose up --build` dono services chalata hai; `docker run -p 8080:8080` container port publish karta hai.
+- **Image.** Multi-stage build: compile alag stage mein, run sirf JRE wali stage mein, non-root user ke saath.
+- **Compose.** App aur Postgres ek file se, env vars se config, `service_healthy` par wait.
+- **Healthcheck.** Database ke liye `pg_isready`, app ke liye actuator health par `curl -f`.
+- **Verify.** `ps` mein dono healthy, `curl` par `{"status":"UP"}`, cards list chalti hui.
+- **Shutdown.** Exec-form entrypoint aur graceful shutdown se request aadhi nahi marti.
 
-Agla chapter testing, security, actuator, aur Docker ko ek full CRUD Library Service project mein ek saath laata hai.
+Agla chapter 28 capstone hai: yahi app, poora CRUD aur JWT ke saath, isi Compose par chalega.
 
 ## Practice
 
-1. Aap bina `-p 8080:8080` ke `docker run -e SERVER_PORT=8080 learn-library:chapter` chalate ho. Kya host browser `http://localhost:8080` par pahunch payega? Kyun?
+1. Naya input: host par port 8080 pehle se busy hai. Compose mein kya badloge taaki app host ke 9090 par mile, container ke andar kuch na badle?
 
 :::answer
-Nahi. SERVER_PORT=8080 Spring Boot ko container ke andar 8080 par listen karata hai, aur EXPOSE 8080 sirf documentation hai. Bina -p 8080:8080 ke Docker host par port publish nahi karta.
+Sirf `ports:` badlo: `"9090:8080"`. Pehla number host ka hai, doosra container ka. `SERVER_PORT` aur `EXPOSE` 8080 hi rahenge. Phir health `curl http://localhost:9090/actuator/health` par milega.
 :::
 
-2. `compose.yaml` mein `db` healthy hone ke bawajood `app` startup par `Connection refused: localhost:5432` deta hai. Kya galti hai?
+2. Naya input: `.env` mein `DB_PASSWORD` likhna bhool gaye aur `docker compose up` chalaya. Kya hoga aur kyun yeh achha hai?
 
 :::answer
-App container service name ki jagah localhost use kar raha hai. Compose network mein localhost app container khud hota hai; SPRING_DATASOURCE_URL mein jdbc:postgresql://db:5432/library hona chahiye.
+Compose `${DB_PASSWORD:?set DB_PASSWORD in .env}` par wahin ruk jaayega aur error dega. Yeh achha hai kyunki app khali ya default password se chupchaap start nahi hota. Galti deploy ke time dikhti hai, baad mein security hole bankar nahi.
 :::
 
 ## Interview Q&A
 
 :::qa
-Single JDK image ki jagah multi-stage Dockerfile kyun use karte hain?
+JAR aur Docker image mein farq kya hai?
 ---
-Multi-stage Dockerfile build stage mein JDK image se code compile aur package karta hai, phir sirf final JAR ko slim JRE image (eclipse-temurin:21-jre) mein copy karta hai. Isse image size kaafi kam hota hai aur production container mein compiler ya build tools nahi rehte.
+JAR mein sirf app ki classes aur libraries hoti hain, use chalane ke liye host par sahi Java chahiye. Image mein JAR ke saath Java runtime bhi band hota hai, isliye host par sirf Docker kaafi hai. Isi liye deploy ke liye image chunte hain.
 :::
 
 :::qa
-compose.yaml kaise ensure karta hai ki Postgres boot hote waqt Spring Boot crash na ho?
+Multi-stage build kyun karte hain?
 ---
-db service par pg_isready -U library -d library ke saath healthcheck lagao, aur app service par depends_on: db: condition: service_healthy set karo. Compose tab tak Spring Boot start nahi karta jab tak healthcheck pass na ho.
+Build stage mein Maven aur JDK hote hain, run stage mein sirf JRE aur JAR copy hota hai. Isse final image chhoti rehti hai aur source code ya compiler production mein nahi jaata. Hamari Dockerfile mein yahi do stage hain.
 :::
 
 :::qa
-EXPOSE 8080, SERVER_PORT=8080, aur -p 8080:8080 mein kya farak hai?
+Secret container ko kaise dete ho?
 ---
-SERVER_PORT=8080 Spring Boot (server.port) ko container ke andar 8080 par bind karta hai. EXPOSE 8080 sirf port document karne ka metadata hai. -p 8080:8080 (ya compose.yaml mein ports:) asal mein container port 8080 ko host ke 8080 par publish karta hai.
+Secret image mein kabhi nahi likhte, kyunki image ki har copy ke saath woh ghumega. Compose mein secret `.env` file se environment variable bankar aata hai, aur variable na ho to `${DB_PASSWORD:?...}` deploy wahin rok deta hai. `.env` git mein nahi jaati aur `.dockerignore` mein bhi hai.
 :::
 
-### Interview me ye bolo:
-
-- "Hum multi-stage `Dockerfile` use karte hain—`eclipse-temurin:21-jdk` mein build karke sirf fat JAR ko non-root `eclipse-temurin:21-jre` runtime image mein copy karte hain."
-- "`compose.yaml` mein app ko `postgres:16-alpine` se `pg_isready` `healthcheck` aur `depends_on: condition: service_healthy` ke saath wire karte hain."
-- "`JWT_SECRET` aur DB passwords jaise secrets runtime par environment variables se aate hain—`Dockerfile` ke `ENV` mein kabhi bake nahi hote."
+:::qa
+Deploy verify kaise karoge ki app sach mein chal raha hai?
+---
+Pehle `docker compose ps` mein app aur db dono healthy dikhne chahiye, sirf Up nahi. Phir `curl http://localhost:8080/actuator/health` par `{"status":"UP"}` aur ek asli API call, jaise cards list, dono pass hone chahiye. Health `UP` aur data call dono milein tab deploy sahi hai.
+:::

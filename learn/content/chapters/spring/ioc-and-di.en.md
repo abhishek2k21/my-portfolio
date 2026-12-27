@@ -10,11 +10,13 @@ code: java
 
 ## Why it matters
 
+Think of a manager who keeps one price list. Every desk asks the manager, so every desk charges the same. Nobody makes a private copy of the list.
+
 Passing a fee into a gate is dependency injection, and you can already do that by hand. The missing piece is who holds onto the fee: when every desk calls `new`, you end up with two separate objects, whereas when one box stores the fee and hands out the same object, both desks charge 40. Interviewers expect you to keep those two terms—injection and inversion—separate. Where you'll see this in a real job: two desks share a single fee rule, so changing the price to 40 happens in one place.
 
 ## Definition
 
-Think of plugging a lamp into a wall socket instead of building your own power generator inside the lamp: the power arrives from outside, and the building manages the grid. Dependency injection means a class receives the object it needs instead of building it itself. Inversion of control means that instead of you constructing objects, the framework creates them, stores them in a box, and hands them over—and your class does not decide when it runs, because something outside calls it with the helpers it was given.
+Dependency injection means a class receives the object it needs instead of building it itself. Inversion of control means that instead of you constructing objects, the framework creates them, stores them in a box, and hands them over—and your class does not decide when it runs, because something outside calls it with the helpers it was given.
 
 Tiny example: one `Fee(40)` placed into a box and read back prints 40, and a second read returns the exact same object so `==` is true.
 
@@ -22,11 +24,7 @@ Tiny example: one `Fee(40)` placed into a box and read back prints 40, and a sec
 
 ### Injection is the parameter
 
-`Gate` in the first chapter took a `Fee` in its constructor, which is injection. The dependency is `Fee`—the object the gate needs in order to work—and the injection point is the constructor, where that object enters. Spring supports constructor, setter, and field injection (`@Autowired` on a field), and **constructor injection is the recommended default** for four reasons: fields can be `final` (immutable), missing dependencies fail fast at compile/startup time, unit tests can call `new Gate(new Fee(40))` with zero Spring setup, and every collaborator is visible in the signature. With a single constructor, `@Autowired` is optional—Spring uses it automatically (you only need `@Autowired` to pick one when a class has multiple constructors). By contrast, field injection hides dependencies behind reflection and cannot use `final`, while setters leave a window where `charge()` can be called before `setFee()`.
-
-### Circular dependencies
-
-What if `DeskA` requires `DeskB` in its constructor, and `DeskB` requires `DeskA`? Neither can be constructed first, so Spring fails fast at startup with `BeanCurrentlyInCreationException` (Spring Boot disables circular references by default). Setter or field injection can sometimes break a cycle if explicitly enabled, because objects are instantiated before fields are set, but that masks a design flaw. The real fix is to redesign: extract the shared logic into a third class `C` that both `A` and `B` depend on (or use an event/interface), keeping `@Lazy` only as a temporary last resort.
+`Gate` in the first chapter took a `Fee` in its constructor, which is injection. The dependency is `Fee`—the object the gate needs in order to work—and the injection point is the constructor, where that object enters. While a setter can also inject a helper, a setter can easily be forgotten, allowing someone to call `charge()` before `setFee()` when the gate has nothing to read. A constructor cannot be skipped because the object does not exist until the fee exists, so put required helpers in the constructor and save setters for helpers that genuinely change later (a fee for one term does not change mid-request).
 
 `TwoDesks` builds one fee and passes it to two gates, so both print 40. There is only one `new Fee` call and no second copy. That is the sharing you want: copying the number 40 into two separate classes creates a second copy, and the next edit will miss one of them and leave the two desks showing different prices.
 
@@ -49,6 +47,107 @@ Inversion describes the direction of the call: your code does not reach out and 
 Which one should you pick? Required helpers go in the constructor, and a box (and later the container) is how those constructors get called from one central place. A setter is the wrong place to hide a required fee, because the first call crashes on an empty field when the fee has not arrived yet.
 
 Spring's container is this box combined with the ability to read and call constructors itself. While `TinyBox` still needs `main` to `put` the fee, the next chapter's context builds the fee automatically because a marker on the class asks it to. That marker belongs to the next chapter; here, focus on the direction of control.
+
+### Field, constructor, and @Autowired
+
+Think of a waiter. Constructor injection is the order slip: everything the kitchen needs is written before cooking starts. Field injection is a note stuck on the fridge later: easy to miss, and the cook may start without it.
+
+```java
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+class DeskService {
+    private final Fee fee; // final: set once, never null after construction
+
+    DeskService(Fee fee) { // one constructor: Spring injects, no @Autowired needed
+        this.fee = fee;
+    }
+}
+
+@Service
+class LazyDesk {
+    @Autowired
+    private Fee fee; // field injection: not final, hidden, hard to test by hand
+}
+```
+
+Use constructor injection. The field can be `final`, a missing helper fails at startup, and a test can call `new DeskService(new Fee(40))` with no Spring. Field injection hides the dependency and needs reflection or a context in tests. `@Autowired` marks the injection point Spring must fill; with one constructor, Spring already knows, so you can leave it off. With many constructors, put `@Autowired` on the one Spring should use.
+
+### Two beans of one type: @Primary and @Qualifier
+
+If two `Fee` beans exist, Spring cannot guess. `@Primary` marks the default winner. `@Qualifier` names the exact bean at one injection point, and it beats `@Primary`.
+
+```java
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
+
+@Configuration
+class FeeConfig {
+    @Bean
+    @Primary
+    Fee messFee() { return new Fee(40); }
+
+    @Bean
+    Fee labFee() { return new Fee(50); }
+}
+
+@Service
+class LabDesk {
+    private final Fee fee;
+
+    LabDesk(@Qualifier("labFee") Fee fee) { this.fee = fee; } // gets 50, not 40
+}
+```
+
+A desk with no qualifier gets the `@Primary` mess fee, 40. `LabDesk` asks by name, so it gets 50.
+
+### Circular dependencies
+
+If `A` needs `B` in its constructor and `B` needs `A`, neither can be built first. Spring fails at startup with a circular dependency error. That failure is good: it shows a design problem early. Setter injection between singletons can sometimes start, because Spring can hand out a half-built bean, but the circle is still a smell. The real fix is redesign: move the shared work into a third class that both can use, or let one side call the other through an event.
+
+### Bean lifecycle callbacks
+
+A bean has a life: Spring creates it, injects helpers, then your callback runs. `@PostConstruct` runs after injection, so it is the place for startup checks. `@PreDestroy` runs before the context closes, for cleanup. `InitializingBean.afterPropertiesSet()` is the older interface form of the same idea; prefer the annotation. A `BeanPostProcessor` is a hook that can wrap every bean before use, and that wrapping is how proxies are added.
+
+```java
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import org.springframework.stereotype.Service;
+
+@Service
+class DeskService2 {
+    @PostConstruct
+    void ready() { System.out.println("desk ready"); }
+
+    @PreDestroy
+    void close() { System.out.println("desk closed"); }
+}
+```
+
+### AOP and proxies: the self-invocation trap
+
+Think of a security guard at a door. Every visitor passes the guard, who can check a card before the room. A proxy is that guard: Spring wraps your bean, and calls go through the wrapper first. This is AOP: extra work, like a transaction or a cache check, runs around your method (transactions come later, after chapter 21).
+
+If the bean implements an interface, Spring can use a JDK dynamic proxy, which implements the same interface. If there is no interface, Spring uses CGLIB, which makes a subclass of your class. Boot uses CGLIB by default.
+
+The trap is self-invocation: a method calling another method of the same class with `this.` skips the guard, because the call never leaves the object. So `@Transactional` or `@Cacheable` on the inner method does not run. Fix it by moving that method to another bean, or by calling through an injected reference to your own bean.
+
+```java
+import org.springframework.stereotype.Service;
+
+@Service
+class ReportService {
+    void outer() {
+        this.inner(); // self-call: proxy is skipped, no transaction starts
+    }
+
+    // @Transactional  // later, after chapter 21
+    void inner() { }
+}
+```
 
 ## Example
 
@@ -157,31 +256,31 @@ Try it yourself. `SameBean` puts one fee and gets it twice. What are the two lin
 - A setter that leaves the fee empty until someone calls `setFee`.
 - Copying the number 40 into two classes and calling that one rule.
 - Printing an identity hash to prove sharing. Compare the references with `==`.
-- Expecting `TinyBox` to call constructors for you. You still `put`.
-- A cast to the wrong type. The name `"fee"` must be the name you stored.
+- Field injection with `@Autowired` on a private field. Use a constructor, so the field is `final` and tests need no Spring.
+- Calling `this.inner()` and expecting `@Transactional` to run. The proxy is skipped; move the method to another bean.
 
 ## Summary
 
 - **Injection.** `TwoDesks` passes one fee into two gates. Both lines are 40.
-- **Constructor.** The gate cannot exist without the fee. A setter can be skipped.
-- **Box.** `put` then `get` stores the helper by name.
-- **Same object.** The second get is `==` to the first, so the line is true.
-- **Plain Java still.** The container that builds the fee for you is the next chapter.
+- **Constructor first.** Constructor injection keeps the field `final` and fails fast. Field injection hides the helper; one constructor needs no `@Autowired`.
+- **Choosing a bean.** `@Primary` is the default winner. `@Qualifier("labFee")` names the exact bean and wins over `@Primary`.
+- **Circles and life.** Constructor circles fail at startup; redesign with a third class. `@PostConstruct` runs after injection, `@PreDestroy` before close.
+- **Proxies.** JDK proxies need an interface, CGLIB makes a subclass, and `this.` self-calls skip the proxy.
 
-Next, `ApplicationContext` is that box, and Boot starts it from a main method.
+Next, `ApplicationContext` is that box, and Boot starts it from a main method (chapter 4).
 
 ## Practice
 
-1. Suppose you create one `Fee(65)` and pass it to three gates (`mess`, `lab`, and `library`). What do all three print, and how many `Fee` objects exist in memory?
+1. Two `Payment` beans exist: `upiPayment` marked `@Primary`, and `cardPayment`. `Checkout` takes `Payment` with no qualifier. `RefundDesk` takes `@Qualifier("cardPayment") Payment`. Which bean does each get?
 
 :::answer
-65, 65, and 65. Only one Fee object exists in memory, because new Fee(65) ran once and all three gates hold a reference to that same instance. Changing to a setter or field injection would not be needed here—constructor injection keeps the fee final and guaranteed.
+Checkout gets upiPayment, because @Primary is the default winner. RefundDesk gets cardPayment, because @Qualifier names the exact bean and beats @Primary.
 :::
 
-2. Service `A` takes `B` in its constructor, and `B` takes `A` in its constructor. What happens when Spring Boot starts, and what is the cleanest fix?
+2. `OrderService` needs `BillingService` in its constructor, and `BillingService` needs `OrderService` in its constructor. What happens at startup, and what is the clean fix?
 
 :::answer
-Startup fails immediately with BeanCurrentlyInCreationException because neither A nor B can be constructed first (circular references are disabled by default in Spring Boot). The cleanest fix is to redesign: extract the shared work into a third bean C that both A and B inject, breaking the cycle.
+Startup fails with a circular dependency, because neither bean can be built first. Move the shared work into a third class both can use, or let one side call the other through an event. Setter injection may start, but the circle is still bad design.
 :::
 
 ## Interview Q&A
@@ -189,35 +288,29 @@ Startup fails immediately with BeanCurrentlyInCreationException because neither 
 :::qa
 What is the difference between dependency injection and inversion of control?
 ---
-Dependency injection means a class receives the object it needs, usually as a constructor argument. TwoDesks passes one Fee into two gates. Inversion of control means this: instead of you constructing objects, the framework creates them and hands them over. Your class also does not decide when it is called. A box, and later Spring, stores the objects. Injection is the parameter. Inversion is the box and the outside caller. Keep the two names apart.
+Say: "Dependency injection means a class receives its helper, usually in the constructor. Inversion of control means the framework creates the objects and hands them over, instead of me calling new."
 :::
 
 :::qa
-Why does the constructor fit a required helper?
+Constructor injection or field injection?
 ---
-A constructor runs before the object is usable. Forget the fee and the program does not compile. A setter can be skipped, and the first charge then fails or reads a default you did not mean. A fee for a term does not change halfway through a request. Put it in the constructor. Use a setter when the collaborator is optional or replaced later. Even then, the field is empty until setFee runs.
+Say: "Constructor injection. The field stays final, a missing bean fails at startup, and tests can pass a fake by hand. Field injection hides the dependency."
 :::
 
 :::qa
-What does SameBean prove?
+@Primary or @Qualifier?
 ---
-It proves the box returns the stored reference. first == second is true, and the price is 40. The box did not call the fee constructor on get. That is the default sharing a container gives you. The cast is visible because this box stores Object. Spring's getBean is the typed version of that get. You will call it in the next chapter. Leave identity hashes out of the print. == is enough here.
+Say: "@Primary marks the default bean when two of one type exist. @Qualifier names the exact bean at one injection point, and it wins over @Primary."
 :::
 
 :::qa
-Is TinyBox Spring?
+What happens with a circular dependency?
 ---
-TinyBox is a HashMap with put and get, written so the idea fits on one page. Spring's ApplicationContext also stores objects and returns them, and it can construct them by reading your classes. TinyBox cannot. main still builds the fee and puts it. The point of this chapter is the direction of control. The annotation comes later. The box idea has to be clear first.
+Say: "With constructors, startup fails because neither bean can be built first. I fix the design by moving shared work into a third class."
 :::
 
 :::qa
-Why is copying the number 40 a second rule?
+Why does @Transactional not work on a self-call?
 ---
-Two fields both set to 40 drift apart the day one of them becomes 45. TwoDesks has one Fee object. Change that object's price, if it were not final, and both desks would see it. The final field is set once, in one constructor call. One new, two users. That is the sharing one fee rule needs. A container's job is to be the place where that one new happens.
+Say: "Spring wraps the bean in a proxy, and the transaction starts in that proxy. A this. call stays inside the object and skips the proxy, so I move the method to another bean."
 :::
-
-### Say this in the interview:
-
-- "Constructor injection is the recommended default because dependencies can be `final`, missing beans fail fast, and unit tests can instantiate the class with `new` without Spring."
-- "On a single constructor, `@Autowired` is optional; field injection (`@Autowired` on a field) hides dependencies and prevents immutability."
-- "If `A` and `B` form a circular dependency, Spring Boot fails fast with `BeanCurrentlyInCreationException`; the real fix is extracting a third shared bean rather than enabling circular references."

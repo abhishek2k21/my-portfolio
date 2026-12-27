@@ -2,7 +2,7 @@
 title: H2 and PostgreSQL
 slug: h2-and-postgres
 section: spring
-description: Hibernate 6 maps String to varchar(255) on both H2 and Postgres, production uses Flyway with ddl-auto=validate, and HikariCP manages connections.
+description: H2 runs in memory with first id 1. A real postgres profile with env placeholders, Docker Compose, Flyway, and Hikari connects to Postgres.
 tags: [h2, postgres, datasource]
 template: concept
 code: java
@@ -10,97 +10,57 @@ code: java
 
 ## Why it matters
 
-Running everything on in-memory H2 hides how a real database is configured, pooled, and migrated. Interviewers ask how Hibernate 6 maps `String` and `IDENTITY` across H2 and Postgres, why `ddl-auto=update` is unsafe in production, how Flyway handles schema migrations, and how HikariCP tunes connections. Where you'll see this in a real job: local tests run on H2, while staging and production run on PostgreSQL using environment-variable placeholders, HikariCP pool limits, Docker Compose for local Postgres, and Flyway + `ddl-auto=validate`.
+Think of a notebook versus a bank locker. The notebook (H2 in memory) is fast and private, but it burns with the process. The locker (Postgres) survives, costs effort to open, and needs a key you never print.
+
+The previous chapter ran on H2 without explaining what the datasource URL actually means. A local test database on your laptop and a shared Postgres server are very different environments. Interviewers often ask about H2 in-memory properties, the Postgres JDBC URL, and the column types that differ between them—specifically identity columns and what a Java `String` really becomes. Where you'll see this in a real job: local runs use an in-memory database, while shared environments run on a dedicated Postgres server. Here, the runnable program prints the H2 URL it actually opens, saves Meera, and prints id `1`. The Postgres part is a real, complete setup (profile file, Docker Compose service, Flyway migration, run command) that actually connects when you run it on your machine; this build has no Postgres server, so that part is shown as setup files, not faked as a print statement.
 
 ## Definition
 
-Think of H2 as a scratchpad that disappears when you close the notebook, and PostgreSQL as a shared filing cabinet on its own server that keeps every record safe after restarts.
+H2 is an in-memory database used for fast local lessons, meaning the data lives inside the Java process and disappears as soon as the process stops. Postgres is a production database that runs on its own server, so your data stays intact after the application stops. The datasource URL tells Spring Boot which database to connect to.
 
-Formally, H2 is an embedded in-memory database for fast tests, while PostgreSQL is a client-server relational database for production. Spring Boot connects to either one via a JDBC `DataSource` URL, pools connections with **HikariCP**, and evolves schemas safely with **Flyway**.
-
-A tiny example: `H2Url` opens `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` and gets id `1`, while `PgUrl` configures real HikariCP pool settings (`10` max connections, `30000` ms timeout).
+A tiny example: the URL that actually runs here is `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1`, and the first generated id is `1`.
 
 ## How it works
 
-### Boot 4.2.0 pom.xml, Flyway, and Postgres
+### H2 inside the process
 
-With `spring-boot-starter-parent` `4.2.0` (using `jakarta.persistence.*`), Boot 4 introduces `spring-boot-starter-flyway` (unlike Boot 3 where you added `org.flywaydb:flyway-core` directly):
+`H2Url` sets `spring.datasource.url` to `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1`. The `mem` part means the database lives inside the JVM, and the fixed name `cards` keeps the URL identical on every run. Adding `DB_CLOSE_DELAY=-1` keeps the in-memory database alive for as long as the JVM is running, even after the last connection closes; without it, the database can vanish between two connections. The username `sa` and empty password are just H2 defaults for this sample—never treat them as production credentials. Because the H2 jar is on the classpath, Spring Boot infers the driver directly from the URL, so you only need to specify a driver class name when the URL does not identify it.
 
-```xml
-<dependencies>
-  <dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-data-jpa</artifactId>
-  </dependency>
-  <dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-flyway</artifactId>
-  </dependency>
-  <dependency>
-    <groupId>org.flywaydb</groupId>
-    <artifactId>flyway-database-postgresql</artifactId>
-  </dependency>
-  <dependency>
-    <groupId>org.postgresql</groupId>
-    <artifactId>postgresql</artifactId>
-    <scope>runtime</scope>
-  </dependency>
-  <dependency>
-    <groupId>com.h2database</groupId>
-    <artifactId>h2</artifactId>
-    <scope>runtime</scope>
-  </dependency>
-</dependencies>
-```
+`ddl-auto=create-drop` creates tables when the process starts and drops them on shutdown, which is great for tests but dangerous on a shared server where it would wipe data. `web-application-type=none` disables the web server since there are no HTTP endpoints here, and `open-in-view=false` prevents any view layer from holding a database session open.
 
-### Column mapping in Hibernate 6 (`String` and `IDENTITY`)
+After saving, the program prints three lines: the URL, id `1`, and the name `Meera`. The id is `1` because this is the first insert under the `IDENTITY` strategy (a second insert would be `2`, though this program only writes one row). Never manually set the id to a number like `7`—the generator owns that column.
 
-`@GeneratedValue(strategy = GenerationType.IDENTITY)` creates an identity column on H2 and an identity/sequence-backed column on Postgres, so your Java entity stays identical.
+### Identity and String columns
 
-In **Hibernate 6** (used by Spring Boot 3 and 4.2.0), a plain Java `String` maps to **`varchar(255)` on both H2 and Postgres**—not `text`. If a field needs unlimited length (such as a bio or JSON payload), explicitly annotate `@Column(columnDefinition = "text")` or `@Lob`.
+`@GeneratedValue(strategy = GenerationType.IDENTITY)` creates an identity column on H2, and on Postgres the exact same Java annotation asks the database for an auto-generated number using an identity or `bigserial`-style column. Your Java entity stays the same while the underlying server type changes. This sample prints only the number `1` rather than the generated SQL, since exact DDL text can vary by Hibernate version.
 
-### Flyway vs `ddl-auto`
+A Java `String` maps to `varchar(255)` under Hibernate 6 on both H2 and Postgres. It does not become Postgres `text` by magic. A name longer than 255 characters fails on both databases until you say otherwise: `@Column(length = 500)` for a longer varchar, or `@Column(columnDefinition = "text")` when you truly want Postgres `text` (that definition then ties the entity to Postgres). `"Meera"` fits either way, so the printed output never shows this; the schema does.
 
-Never use `ddl-auto=create-drop` or `ddl-auto=update` in production. `create-drop` wipes data on shutdown, and `update` cannot safely drop columns, rename columns, or backfill data. Use `update` only for quick local dev experiments; in production, run **Flyway** SQL migrations (`src/main/resources/db/migration/V1__create_cards.sql`) and set `spring.jpa.hibernate.ddl-auto=validate` so Hibernate verifies the schema without modifying it.
+### The real Postgres profile
 
-| | H2 (`create-drop`) | Local dev (`update`) | Production (Flyway + `validate`) |
-| --- | --- | --- | --- |
-| Where used | Unit / integration tests | Solo local experiments | Staging and production Postgres |
-| Schema owner | Hibernate | Hibernate (best-effort) | Versioned Flyway SQL scripts |
-| Data survival | Gone when JVM exits | Kept locally, risky drift | Safe, repeatable, audited |
-| Common pitfall | Assuming data persists | Promoting `update` to prod | Editing an already-applied `V1__` file |
+`application-postgres.properties` is a profile file (profiles were chapter 7): it loads only when `SPRING_PROFILES_ACTIVE=postgres`. Secrets come from environment placeholders: `${DB_URL:...}` uses the `DB_URL` environment variable and falls back to the local default after the colon, while `${DB_PASSWORD}` has no default on purpose, so the app refuses to start without it instead of guessing a password. With the Postgres driver on the classpath (pom snippet in the Example), Spring Boot opens a real connection to that URL at startup; a wrong password or a stopped server fails the boot loudly, which is honest behaviour.
 
-### Real `application-postgres.properties`, HikariCP, and Docker Compose
+Schema changes in production belong to Flyway migrations: versioned SQL files like `V1__create_pg_row.sql` under `db/migration`, applied once, in order, and recorded in a history table. Hibernate then runs with `ddl-auto=validate`: it only checks that tables match the entities and changes nothing. `ddl-auto=update` is a local-dev convenience only; in production it can silently alter or drop things and leaves no reviewed history, so it never belongs on a shared database. On Boot 4.2 the pom needs `spring-boot-starter-flyway` plus `flyway-database-postgresql`; interview baseline Boot 3.x uses `flyway-core` plus `flyway-database-postgresql` instead, with versions managed by the parent in both cases.
 
-Keep secrets out of Git using environment placeholders (`${DB_URL}`, `${DB_USER}`, `${DB_PASSWORD}`), and tune **HikariCP** (Spring Boot's default connection pool):
+### Hikari pool basics
 
-```properties
-spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/library}
-spring.datasource.username=${DB_USER}
-spring.datasource.password=${DB_PASSWORD}
-spring.jpa.hibernate.ddl-auto=validate
-spring.jpa.open-in-view=false
-spring.datasource.hikari.maximum-pool-size=10
-spring.datasource.hikari.connection-timeout=30000
-```
+Boot's default connection pool is HikariCP. Opening a database connection is expensive, so the pool keeps a few ready and lends them to threads. `spring.datasource.hikari.maximum-pool-size=10` is the default cap: at most 10 connections at once, and the 11th thread waits up to `connection-timeout` (30 seconds by default) before failing. Bigger is not better: each connection costs memory on the database server, and a common starting rule is pool size near (CPU cores x 2) for the database, tuned from real load. If requests queue on the pool, fix slow queries (remember N+1, chapter 19) before raising the cap.
 
-`maximum-pool-size=10` caps open database connections per app instance so Postgres is not overwhelmed, and `connection-timeout=30000` fails fast after 30 seconds if all connections are busy. Run Postgres locally with `compose.yaml`:
+| | H2 memory | Postgres |
+| --- | --- | --- |
+| What it is | A database inside this process | A database on its own server |
+| Syntax | `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` | `jdbc:postgresql://localhost:5432/library` |
+| When to use | A laptop test, this chapter | The shared library, when the server is up |
+| Speed or memory | The data dies with the process | The data stays after the process |
+| Common pitfall | Treating it as the shared data | Pointing create-drop at that server |
 
-```yaml
-services:
-  postgres:
-    image: postgres:17
-    environment:
-      POSTGRES_DB: library
-      POSTGRES_USER: library_user
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-    ports:
-      - "5432:5432"
-```
+Which one should you pick? Use H2 for fast local samples, and the `postgres` profile with Flyway and `validate` for anything shared. Never point `create-drop` or `update` at a shared database. In this build only `H2Url` runs; the Postgres files below are the real setup you run on your machine with Docker Compose (Docker itself is chapter 27).
+
+The next chapter puts two saves inside a single transaction so that a failed payment rolls back both rows, while keeping the URL on H2.
 
 ## Example
 
-`H2Url` opens H2 in memory with `DB_CLOSE_DELAY=-1` and prints the URL, id `1`, and `Meera`. `PgUrl` applies HikariCP pool properties (`maximum-pool-size=10`, `connection-timeout=30000`) against the live H2 fallback (since no Postgres server runs in this build) and reads them from `HikariDataSource`. Guess: the H2 URL, `1`, `Meera`, then `10`, `30000`, `1`.
+First the H2 program that runs here. Guess: the URL, `1`, `Meera`. Then the real Postgres setup files.
 
 ```java H2Url.java run
 package dev.learn.library;
@@ -160,54 +120,82 @@ jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1
 Meera
 ```
 
-```java PgUrl.java run
-package dev.learn.library;
+```properties
+# src/main/resources/application-postgres.properties
+spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/library}
+spring.datasource.username=${DB_USER:library}
+spring.datasource.password=${DB_PASSWORD}
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.open-in-view=false
+spring.datasource.hikari.maximum-pool-size=10
+spring.datasource.hikari.connection-timeout=30000
+```
 
-import com.zaxxer.hikari.HikariDataSource;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.data.jpa.repository.JpaRepository;
+```yaml
+# compose.yaml - a real Postgres for local work (Docker chapter 27 explains Docker)
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_USER: library
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
+```
 
-@Entity
-class PgRow {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String name;
-    private int fee;
-    public PgRow() {}
-    public PgRow(String name, int fee) { this.name = name; this.fee = fee; }
-    public Long getId() { return id; }
-}
+```xml
+<!-- pom.xml additions: Postgres driver + Flyway (versions managed by the Boot parent) -->
+<dependency>
+    <groupId>org.postgresql</groupId>
+    <artifactId>postgresql</artifactId>
+    <scope>runtime</scope>
+</dependency>
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-flyway</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.flywaydb</groupId>
+    <artifactId>flyway-database-postgresql</artifactId>
+</dependency>
+```
 
-interface PgRepo extends JpaRepository<PgRow, Long> {}
+```sql illustrative
+-- src/main/resources/db/migration/V1__create_pg_row.sql
+create table pg_row (
+    id bigint generated by default as identity primary key,
+    name varchar(255) not null,
+    fee integer not null
+);
+```
 
-@SpringBootApplication
-public class PgUrl {
+```bash
+docker compose up -d
+DB_PASSWORD=secret SPRING_PROFILES_ACTIVE=postgres ./mvnw spring-boot:run
+```
+
+Two small plain-Java programs work through those two rules without connecting to any database: the placeholder default and the password with no default, and the pool-size math.
+
+```java EnvPlaceholder.java run
+import java.util.Map;
+
+public class EnvPlaceholder {
     public static void main(String[] args) {
-        // Configure real HikariCP pool settings (using H2 fallback when no Postgres server is running)
-        System.setProperty("spring.main.banner-mode", "off");
-        System.setProperty("logging.level.root", "OFF");
-        System.setProperty("spring.main.log-startup-info", "false");
-        System.setProperty("spring.main.web-application-type", "none");
-        System.setProperty("spring.datasource.url", "jdbc:h2:mem:pool;DB_CLOSE_DELAY=-1");
-        System.setProperty("spring.datasource.username", "sa");
-        System.setProperty("spring.datasource.password", "");
-        System.setProperty("spring.datasource.hikari.maximum-pool-size", "10");
-        System.setProperty("spring.datasource.hikari.connection-timeout", "30000");
-        System.setProperty("spring.jpa.hibernate.ddl-auto", "create-drop");
-        System.setProperty("spring.jpa.open-in-view", "false");
-        try (var ctx = SpringApplication.run(PgUrl.class, args)) {
-            HikariDataSource ds = ctx.getBean(HikariDataSource.class);
-            System.out.println(ds.getMaximumPoolSize());
-            System.out.println(ds.getConnectionTimeout());
-            PgRow row = ctx.getBean(PgRepo.class).save(new PgRow("Meera", 40));
-            System.out.println(row.getId());
-        }
+        // Simulate ${DB_URL:default}, ${DB_USER:library}, and ${DB_PASSWORD} with no default
+        Map<String, String> env = Map.of("DB_USER", "library");
+        String url = env.getOrDefault("DB_URL", "jdbc:postgresql://localhost:5432/library");
+        String user = env.getOrDefault("DB_USER", "library");
+        String password = env.get("DB_PASSWORD");
+        System.out.println("url=" + url);
+        System.out.println("user=" + user);
+        System.out.println(password == null
+                ? "password=MISSING - app refuses to start"
+                : "password=set");
     }
 }
 ```
@@ -215,77 +203,105 @@ public class PgUrl {
 **Expected output**
 
 ```output
-10
-30000
-1
+url=jdbc:postgresql://localhost:5432/library
+user=library
+password=MISSING - app refuses to start
 ```
 
-Try it yourself. Why do we configure `DB_CLOSE_DELAY=-1` on H2 and `maximum-pool-size` on `HikariDataSource`?
+```java PoolSizeMath.java run
+public class PoolSizeMath {
+    public static void main(String[] args) {
+        // Starting rule: pool near CPU cores x 2; Hikari default cap is 10, wait is 30 seconds
+        int cores = 4;
+        int suggestedPool = cores * 2;
+        int defaultCap = 10;
+        int threads = 11;
+        System.out.println("cores=" + cores);
+        System.out.println("suggested pool=" + suggestedPool);
+        System.out.println("default cap=" + defaultCap);
+        System.out.println("thread " + threads + " waits up to 30 seconds");
+    }
+}
+```
+
+**Expected output**
+
+```output
+cores=4
+suggested pool=8
+default cap=10
+thread 11 waits up to 30 seconds
+```
+
+`H2Url` reads the URL back from the environment, the same value it set. The id `1` is the first IDENTITY insert. The name is `Meera`. The Postgres files are not a program: `application-postgres.properties` reads `DB_URL`, `DB_USER`, and `DB_PASSWORD` from the environment, Compose starts a real Postgres 17 with a named volume so data survives restarts, Flyway runs `V1__create_pg_row.sql` once, and Hibernate validates instead of creating. Run the two bash lines on your machine and the same entity code connects to Postgres for real; the first saved row there also gets id `1` from the identity column.
+
+Try it yourself. The app starts with the `postgres` profile but `DB_PASSWORD` is not set. What happens, and why is that good?
 
 :::answer
-DB_CLOSE_DELAY=-1 keeps the in-memory H2 database alive while the JVM is running even if all connections close. maximum-pool-size=10 caps the HikariCP pool at 10 concurrent connections so the app does not exhaust Postgres connection limits.
+`${DB_PASSWORD}` has no default, so placeholder resolution fails and the app does not start. That is good: a missing secret should stop the boot loudly, not fall back to a guessed or printed password. Set `DB_PASSWORD` in the environment and the same profile connects.
 :::
 
 ## Common mistakes
 
-- Setting `ddl-auto=update` or `create-drop` in production instead of using Flyway migrations with `ddl-auto=validate`.
-- Assuming Hibernate 6 maps `String` to `text` on Postgres; it maps to `varchar(255)` on both H2 and Postgres unless you set `@Column(columnDefinition = "text")`.
-- Hardcoding database passwords in `application-postgres.properties` instead of using `${DB_USER}` / `${DB_PASSWORD}` environment placeholders.
-- Leaving `DB_CLOSE_DELAY=-1` off an H2 memory URL and losing tables between connections.
-- Leaving HikariCP unconfigured or setting `maximum-pool-size` too high across many pods, exhausting Postgres `max_connections`.
+- Hardcoding the Postgres password in properties. Use `${DB_PASSWORD}` from the environment, with no default.
+- Putting `create-drop` or `update` on a shared Postgres. Production is Flyway migrations plus `ddl-auto=validate`; `update` is local-dev only.
+- Assuming `String` becomes Postgres `text`. Hibernate 6 makes `varchar(255)` on H2 and Postgres; say `@Column(length = ...)` or `columnDefinition = "text"` when you mean it.
+- Removing `DB_CLOSE_DELAY`, then losing the memory database on the next connection.
+- Raising the Hikari pool to 100 to hide slow queries. Fix the queries first; the pool cap protects the database.
+- Setting the identity id yourself, then fighting the generator.
 
 ## Summary
 
-- **H2 vs Postgres.** H2 `mem` lives inside the JVM for fast tests (`DB_CLOSE_DELAY=-1`); Postgres runs on its own server (e.g., via Docker Compose `postgres:17`).
-- **Hibernate 6 `String`.** A plain `String` maps to `varchar(255)` on both H2 and Postgres; use `@Column(columnDefinition = "text")` when you need unbounded `text`.
-- **Flyway + `validate`.** Never use `ddl-auto=update` in production; run versioned Flyway migrations (`spring-boot-starter-flyway`) and set `ddl-auto=validate` (`update` is local-dev only).
-- **Secrets & profiles.** Keep `application-postgres.properties` safe with `${DB_URL}`, `${DB_USER}`, and `${DB_PASSWORD}` placeholders.
-- **HikariCP.** Tune `maximum-pool-size` and `connection-timeout` on Spring Boot's default `HikariDataSource` to protect Postgres connections.
+- **H2 URL and first id.** `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` is the URL the process opens; IDENTITY gives the first insert `1`, and the name is Meera.
+- **Postgres profile.** `application-postgres.properties` with `${DB_URL}`/`${DB_PASSWORD}` placeholders, Compose service, and Flyway actually connect when you run them.
+- **Types.** Identity on both; `String` is `varchar(255)` on both under Hibernate 6, never automatic `text`.
+- **create-drop.** Only for this process. Production schema is Flyway plus `validate`; `update` is local-dev only.
+- **Hikari.** Default pool cap 10, 30-second wait. Bigger pools protect nothing; fix slow queries first.
 
-The next chapter puts multiple writes inside a single `@Transactional` unit so failures roll back cleanly.
+The next chapter keeps two saves in one transaction. A throw leaves a count of `0`.
 
 ## Practice
 
-1. You add a `bio` field to `PgRow` (`@Column(length = 255) private String bio;`) and deploy to production with `ddl-auto=validate` before adding a Flyway `V2__add_bio.sql` migration. What happens at startup?
+1. A card name is 300 characters long. The entity has a plain `String name` with no `@Column`. What happens on H2 and on Postgres, and what are two fixes?
 
 :::answer
-Startup fails with a Hibernate SchemaManagementException because ddl-auto=validate checks the live Postgres table against the entity and sees that the bio column is missing. You must add V2__add_bio.sql so Flyway runs the ALTER TABLE before Hibernate validates.
+The insert fails on both. Hibernate 6 maps `String` to `varchar(255)` on H2 and on Postgres; it never becomes `text` automatically. Fix with `@Column(length = 500)` for a longer varchar on both, or `@Column(columnDefinition = "text")` if you accept tying the entity to Postgres, plus a Flyway migration that alters the column.
 :::
 
-2. In `PgUrl`, if you change `spring.datasource.hikari.maximum-pool-size` to `5` and `connection-timeout` to `15000`, what are the first two lines printed?
+2. Your team deploys to a shared Postgres. A teammate sets `spring.jpa.hibernate.ddl-auto=update` "so tables stay in sync". What do you change it to, and what creates the tables instead?
 
 :::answer
-5 and then 15000, because HikariDataSource reads those two Spring Boot properties directly at startup.
+`ddl-auto=validate`, so Hibernate only checks the schema and changes nothing. Flyway migrations (`V1__...sql`, `V2__...sql` under `db/migration`) create and alter tables once, in order, with a history table. `update` stays a local-dev convenience; on shared data it can silently change schema with no reviewed history.
 :::
 
 ## Interview Q&A
 
 :::qa
-How does Hibernate 6 map String on H2 and Postgres?
+What is the difference between H2 memory and Postgres?
 ---
-In Hibernate 6 (Spring Boot 3 and 4.2.0), a plain String maps to varchar(255) on both H2 and Postgres—not text. If you need unbounded text on Postgres, annotate the field with @Column(columnDefinition = "text") or @Lob.
+H2 mem lives inside the JVM and dies with the process, which makes it perfect for fast local samples. Postgres runs on its own server, keeps data across restarts, and is reached through a profile with environment placeholders for the URL and password.
 :::
 
 :::qa
-Why should you never use ddl-auto=update in production?
+What does a Java String become in the database?
 ---
-Hibernate's update mode only makes best-effort additive changes; it will not safely drop or rename columns, add non-null constraints with backfills, or roll back failed schema changes. Production should use Flyway (spring-boot-starter-flyway) for versioned SQL migrations paired with ddl-auto=validate.
+`varchar(255)`, on H2 and on Postgres, under Hibernate 6. It never becomes Postgres `text` automatically; use `@Column(length = 500)` or `columnDefinition = "text"` when you really mean longer.
 :::
 
 :::qa
-How do you configure Postgres and HikariCP safely in Spring Boot?
+How do schema changes reach production?
 ---
-Use a dedicated application-postgres.properties profile with environment placeholders (${DB_URL}, ${DB_USER}, ${DB_PASSWORD}), set open-in-view=false and ddl-auto=validate, and tune HikariCP properties such as spring.datasource.hikari.maximum-pool-size and connection-timeout.
+Flyway migrations: versioned SQL files applied once, in order, recorded in a history table. Hibernate runs with `ddl-auto=validate` and only checks; `update` and `create-drop` stay local.
 :::
 
 :::qa
-Why is DB_CLOSE_DELAY=-1 needed for in-memory H2?
+How do secrets reach the datasource?
 ---
-Without DB_CLOSE_DELAY=-1, H2 drops the in-memory database as soon as the last connection closes. Setting -1 keeps the schema and rows alive for the lifetime of the JVM.
+Through environment placeholders like `${DB_PASSWORD}` with no default, so a missing secret fails the boot loudly. The properties file in Git holds placeholders, never the real password.
 :::
 
-### Say this in the interview:
-
-- "In Hibernate 6, `String` maps to `varchar(255)` on both H2 and Postgres—if I need `text`, I add `@Column(columnDefinition = \"text\")`."
-- "We never run `ddl-auto=update` in production; Flyway owns schema migrations and Hibernate runs with `ddl-auto=validate`."
-- "Production Postgres credentials live in env placeholders (`${DB_URL}`, `${DB_USER}`, `${DB_PASSWORD}`), and we size HikariCP (`maximum-pool-size`, `connection-timeout`) to protect the database."
+:::qa
+What is the Hikari pool and what is its default size?
+---
+HikariCP is Boot's default connection pool; it keeps connections ready and lends them to threads. The default cap is 10 with a 30-second wait, and raising it to hide slow queries only overloads the database.
+:::

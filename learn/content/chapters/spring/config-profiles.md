@@ -10,11 +10,13 @@ code: java
 
 ## Why it matters
 
-40 hardcoded fee us din galat ho jaati hai jis din lab 50 charge karne lagta hai, aur ek number badalne ke liye dubara compile karna chhoti library se galat price ship karwa deta hai. Interview mein profiles, `@ConfigurationProperties`, aur Boot ki config precedence poochhi jaati hai—aapko pata hona chahiye ki command-line args, system properties, aur OS environment variables config files ko override karte hain. Asli job mein wahi ek desk class `mess` profile par 40 aur `lab` profile par 50 leti hai, bina class ki doosri copy banaye.
+Notice board pe chipki parchiyan socho. Board pe ek price likhi hai. Upar chipki parchi pe doosri hai. Aap pehle upar wali parchi padhte ho. Config precedence bhi waisi hai: upar wala source jeet-ta hai.
+
+40 hardcoded fee us din galat ho jaati hai jis din lab 50 charge karne lagta hai, aur ek number badalne ke liye dubara compile karna chhoti library se galat price ship karwa deta hai. Interview mein profiles aur woh exact order poochha jaata hai jisme config sources ek doosre ko override karte hain. Asli job mein wahi ek desk class `mess` profile par 40 aur `lab` profile par 50 leti hai, bina class ki doosri copy banaye.
 
 ## Definition
 
-Profile ko phone ke sound mode ki tarah samjho: hardware wahi rehta hai, par "silent" se "outdoor" par switch karne se ringtone aur volume settings badal jaati hain. Spring Boot mein profile beans ya settings ka ek naam wala set hai jise `spring.profiles.active` chunta hai, aur `@Profile("mess")` us bean par lagta hai jo sirf tab banti hai jab `mess` active ho. External config ek pakka precedence order follow karta hai—`command-line args > system properties > OS environment variables > profile-specific config > application.properties/yml > @PropertySource > defaults`—taaki upar ki layer neeche wali file ko override kar sake.
+Profile beans ya settings ka ek naam wala set hai jise `spring.profiles.active` chunta hai, aur `@Profile("mess")` us bean par lagta hai jo sirf tab banti hai jab `mess` active ho. Properties file woh values rakhti hai jo Boot startup par padhta hai. Wahi key kai jagah set ho to upar wala source jeet-ta hai: pehle command-line arguments, phir system properties, phir environment variables, phir files.
 
 Chhota example: `mess` active ho to price bean 40 deti hai, aur `lab` active ho to 50.
 
@@ -26,17 +28,68 @@ Chhota example: `mess` active ho to price bean 40 deti hai, aur `lab` active ho 
 
 `MessFee` `run` se pehle `spring.profiles.active` ko `mess` set karta hai aur `getBean(Price.class).rupees()` 40 print karta hai, jabki `LabFee` profile `lab` set karke 50 print karta hai. Khamosh properties context chapter jaisi hi hain taaki banner number ke saath na mile, aur `web-application-type` `none` hai kyunki yeh chapter port par nahi sunta.
 
-Profile ek setting hai, isliye aap `spring.profiles.active=mess` ko `application.properties` mein bhi rakh sakte ho. Spring Boot config ko ek pakke precedence order mein resolve karta hai (sabse upar se sabse neeche):
+Profile ek setting hai, isliye aap `spring.profiles.active=mess` ko `application.properties` mein bhi rakh sakte ho. Wahi key kai jagah set ho to precedence decide karti hai: upar wala source jeet-ta hai. Yeh order yaad karo, sabse upar pehle:
 
-`command-line args > system properties > OS environment variables > profile-specific config > application.properties/yml > @PropertySource > defaults`
+1. Command-line arguments, jaise `--fee.rupees=60`
+2. System properties, jaise `-Dfee.rupees=55` ya `System.setProperty`
+3. OS environment variables, jaise `FEE_RUPEES=50`
+4. Profile-specific config, jaise `application-mess.properties`
+5. `application.properties` ya `application.yml`
+6. `@PropertySource` files
+7. Code mein default values
 
-Matlab OS environment variable (`SPRING_PROFILES_ACTIVE=lab`) `application-lab.properties` aur `application.properties` dono ko override karta hai, Java system property (`-Dspring.profiles.active=lab` ya `System.setProperty`) OS environment variable ko override karti hai, aur command-line argument (`--spring.profiles.active=lab`) sab par jeet jaata hai. Config ka yahi point hai: jar wahi rehta hai, aur runtime decide karta hai ki `mess` chalega ya `lab`. Asli passwords jaise database password ko committed file se bahar environment mein rakho (yahan ke sample prices sirf padhane ke numbers hain).
+Isliye command-line argument system property ko harata hai, aur system property environment variable ko harati hai. Jar wahi rehta hai, aur machine decide karti hai ki `mess` chalega ya `lab`. Asli passwords jaise database password ko committed file se bahar environment mein rakho (yahan ke sample prices sirf padhane ke numbers hain).
+
+Relaxed binding ka matlab wahi key ka environment-friendly naam bhi chalta hai: dots aur dashes underscore ban jaate hain, aur letters capital ho jaate hain. `fee.rupees` `FEE_RUPEES` banta hai, `my.app.port` `MY_APP_PORT` banta hai, aur `spring.profiles.active` `SPRING_PROFILES_ACTIVE` banta hai.
 
 ### Properties aur YAML
 
 `application.properties` `key=value` lines aur dots use karti hai, jabki `application.yml` wahi map indentation (line ki shuruaat ke spaces) se likhti hai—jaise properties ka `fee.rupees=40` YAML mein `fee:` ke neeche `rupees: 40` hota hai. Boot dono formats ko program ki settings se bind kar deta hai. Is course ki project file sirf banner aur logs band rakhti hai, aur prices `@Bean` methods mein rakhe gaye hain taaki profile ka farak Java mein saaf dikhe. Baad ki service 40 ko `application-mess.properties` mein `fee.rupees=40` rakhkar `@Value("${fee.rupees}")` se padh sakti hai—jo bahar se value aane ka wahi idea hai.
 
 `@Configuration` class par `@Profile` lagane se profile na milne par poori class band ho jaati hai, jabki ek `@Bean` method par `@Profile` sirf usi method ko skip karta hai. Yahan method form use ki gayi hai taaki dono prices ek hi class mein saath dikh sakein. Dono profiles ek saath active karne par dono beans banengi aur `getBean(Price.class)` fail ho jaayega, isliye yeh programs ek hi profile active karti hain.
+
+
+### Config ko object ki tarah padhna: @ConfigurationProperties
+
+`@Value` ek baar mein ek key padhta hai. Keys ke group ke liye unhe `@ConfigurationProperties` se ek record mein bind karo. `@Validated` aur validation starter (chapter 2) ke saath galat values startup pe fail hoti hain, baad mein galat price charge karne ki jagah.
+
+```java
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.validation.annotation.Validated;
+
+@ConfigurationProperties(prefix = "fee")
+@Validated
+record FeeProperties(@Positive int rupees, @NotBlank String desk) { }
+
+@Configuration
+@EnableConfigurationProperties(FeeProperties.class)
+class FeePropsConfig { }
+```
+
+Properties mein `fee.rupees=40` aur `fee.desk=mess` hon to Spring `FeeProperties(40, "mess")` banata hai. `fee.rupees=-5` ho to `@Positive` ki wajah se validation startup pe fail hoti hai.
+
+Bean property ki value pe bhi nirbhar ho sakti hai. `@ConditionalOnProperty` bean tabhi banata hai jab property match kare:
+
+```java
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+class DiscountConfig {
+    @Bean
+    @ConditionalOnProperty(name = "fee.discount.enabled", havingValue = "true")
+    Discount discount() {
+        return new Discount(10); // sirf tab, jab fee.discount.enabled=true ho
+    }
+}
+
+record Discount(int percent) { }
+```
 
 | | application.properties | application.yml | profile |
 | --- | --- | --- | --- |
@@ -46,48 +99,7 @@ Matlab OS environment variable (`SPRING_PROFILES_ACTIVE=lab`) `application-lab.p
 | Speed ya memory | Startup pe ek baar padhi | Startup pe ek baar padhi | Jo beans na milen woh banti nahi |
 | Common pitfall | File mein commit kiya secret | Jahan space chahiye wahan tab | Ek type ke do beans dono active |
 
-Kaun sa chunoon? Settings ko properties ya YAML mein rakho (jo bhi team pehle se padhti ho), aur `@Profile` tab use karo jab poori bean sirf kisi ek environment mein honi chahiye. Secrets ko file ke upar environment mein rakho, aur alag class compile karne ki jagah ek hi `Price` class ke saath active profile badlo.
-
-### Typed config: `@ConfigurationProperties`, `@ConditionalOnProperty`, aur relaxed binding
-
-Asli services mein har jagah `@Value("${...}")` bikhairne ke bajay, `@ConfigurationProperties` se poore prefix ko ek type-safe Java `record` mein bind karo aur `@Validated` se startup par hi check kar lo:
-
-```java
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.validation.annotation.Validated;
-
-@Validated
-@ConfigurationProperties(prefix = "my.app")
-public record AppProps(@Min(1024) int port, @NotBlank String name) {}
-```
-
-Bina alag profile banaye kisi ek bean ko property se on/off karne ke liye `@ConditionalOnProperty` use hota hai:
-
-```java
-@Bean
-@ConditionalOnProperty(name = "my.app.feature-enabled", havingValue = "true")
-Price auditPrice() {
-    return new Price(60);
-}
-```
-
-Spring Boot ki **relaxed binding** OS environment variables ko apne aap property keys se jod deti hai: OS environment mein `MY_APP_PORT=9090` `AppProps` ke `my.app.port` par bind hota hai (aur `application.properties` ke `my.app.port=8080` ko override karta hai), aur `MY_APP_FEATURE_ENABLED=true` `my.app.feature-enabled` par bind hota hai.
-
-`pom.xml` mein web aur validation starters ke liye Spring Boot `4.2.0` `spring-boot-starter-webmvc` use karta hai (jabki Boot 3 mein `spring-boot-starter-web` tha):
-
-```xml
-<!-- Spring Boot 4.2.0 (Boot 3 used spring-boot-starter-web) -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-validation</artifactId>
-</dependency>
-```
+Kaun sa chunoon? Settings ko properties ya YAML mein rakho (jo bhi team pehle se padhti ho), aur `@Profile` tab use karo jab poori bean sirf kisi ek environment mein honi chahiye. Secrets environment mein rakho, yaad rakho command-line aur system properties unke upar hain, aur alag class compile karne ki jagah ek hi `Price` class ke saath active profile badlo.
 
 ## Example
 
@@ -222,32 +234,32 @@ Khud try karo. `LabFee` profile lab set karti hai. Kya print hota hai?
 - `Price` ko khud `@Component` mark karna aur us type ki `@Bean` methods bhi declare karna.
 - Mess aur lab dono ek saath activate karke `getBean(Price.class)` call karna.
 - `application.properties` mein database password commit karna.
-- Yeh maan lena ki `application.properties` OS environment variable ya command-line arg ko override karega.
-- YAML mein tab. YAML spaces chahti hai.
-- Yeh ummeed ki inactive bean ya band `@ConditionalOnProperty` bean maujood hai. Woh bani hi nahi.
+- 40 ko 50 karne ke liye class edit karna, profile switch karne ki jagah.
+- Yeh sochna ki environment variable system property ko harata hai. Nahi harata: command-line, phir system properties, phir environment.
+- Yeh ummeed ki inactive bean maujood hai aur default degi. Woh bani hi nahi.
 
 ## Summary
 
-- **Profile.** `spring.profiles.active` `@Profile("mess")` (`Price(40)`) ya `@Profile("lab")` (`Price(50)`) chunta hai.
-- **Precedence.** `command-line args > system properties > OS environment variables > profile-specific config > application.properties/yml > @PropertySource > defaults`.
-- **Typed binding.** `@ConfigurationProperties(prefix = "my.app")` startup par validated `record` bind karta hai, aur `@ConditionalOnProperty` property value se bean toggle karta hai.
-- **Relaxed binding.** OS env var `MY_APP_PORT` apne aap `my.app.port` par map hota hai aur file settings ko override karta hai.
-- **Files aur secrets.** Properties aur YAML ek hi map hain; passwords committed file se bahar rakho.
+- **Profile.** `spring.profiles.active` mess ya lab hai. Ek on hai. `@Profile("mess")` `Price(40)` banati hai; lab `Price(50)` banati hai.
+- **Precedence.** Command-line arguments, phir system properties, phir OS environment variables, phir profile config, phir `application.properties`, phir `@PropertySource`, phir defaults.
+- **Relaxed binding.** `fee.rupees` environment variable mein `FEE_RUPEES` hai, aur `my.app.port` `MY_APP_PORT` hai.
+- **Typed config.** `@ConfigurationProperties` keys ke group ko record mein bind karta hai; `@Validated` galat values pe startup fail karta hai.
+- **Conditional bean.** `@ConditionalOnProperty` bean tabhi banata hai jab property match kare. Secrets committed files se bahar rehte hain.
 
-Aage controller method HTTP GET ka jawab text Meera se deti hai.
+Aage REST controllers hain (chapter 8): ek controller method HTTP GET ka jawab Meera text se deti hai.
 
 ## Practice
 
-1. `application.properties` mein `my.app.port=8080` hai, OS environment mein `MY_APP_PORT=9090` hai, aur app `--my.app.port=7070` ke saath start hota hai. `AppProps.port()` ko kaun si value milegi?
+1. `fee.rupees` paanch jagah set hai: `application.properties` 40 kehti hai, `application-mess.properties` 45, environment variable `FEE_RUPEES` 50, system property 55, aur command line `--fee.rupees=60` kehti hai. Kaun si value jeetegi?
 
 :::answer
-7070. Command-line arguments ki precedence sabse zyada hoti hai, isliye woh OS environment variable MY_APP_PORT (jo my.app.port par relaxed-bind hota hai) aur application.properties dono ko override kar deta hai.
+60 jeetegi. Command-line arguments ki precedence sabse upar hai, system properties, environment variables, profile config, aur application.properties ke upar.
 :::
 
-2. Agar kisi `@Bean` method par `@ConditionalOnProperty(name = "my.app.feature-enabled", havingValue = "true")` laga ho aur `my.app.feature-enabled` gayab ho to kya hoga?
+2. Wahi setup, par aap command-line argument aur system property hata dete ho. Ab kaun si value jeetegi, aur `my.app.port` ka environment variable naam kya hai?
 
 :::answer
-Woh bean nahi banegi. Kyunki matchIfMissing default mein false hota hai, property gayab hone ya "true" ke alawa koi aur value hone par Boot us method ko skip kar deta hai.
+50 jeetegi, FEE_RUPEES se. Environment variable profile config (45) aur application.properties (40) ko harata hai. Relaxed binding se my.app.port MY_APP_PORT banta hai.
 :::
 
 ## Interview Q&A
@@ -255,35 +267,29 @@ Woh bean nahi banegi. Kyunki matchIfMissing default mein false hota hai, propert
 :::qa
 Spring profile kya hai?
 ---
-Beans ya settings ka naam wala set jo sirf tab hai jab woh naam active ho. MessFee spring.profiles.active ko mess set karti hai aur 40 print karti hai. LabFee lab set karti hai aur 50. Bean method pe @Profile use include ya skip karta hai. Price class wahi rehti hai. Profiles isliye hain taaki ek jar dono jagah chale, doosre codebase ke bina.
+Bolo: "Profile beans aur settings ka naam wala set hai jo sirf active hone par hota hai. Wahi jar mess pe 40 aur lab pe 50 charge karta hai."
 :::
 
 :::qa
-Spring Boot ka external config precedence order kya hai?
+Config precedence ka order kya hai?
 ---
-Sabse upar se neeche: command-line args > system properties > OS environment variables > profile-specific config > application.properties/yml > @PropertySource > defaults. Jaise --spring.profiles.active=lab System.setProperty se jeetta hai, jo SPRING_PROFILES_ACTIVE se jeetta hai, jo application-lab.properties aur application.properties se jeetta hai.
+Bolo: "Pehle command-line arguments, phir system properties, phir OS environment variables, phir profile-specific config, phir application.properties, phir @PropertySource, phir defaults."
 :::
 
 :::qa
-@ConfigurationProperties aur relaxed binding kaise kaam karte hain?
+Relaxed binding environment variable ka naam kaise banati hai?
 ---
-@ConfigurationProperties(prefix = "my.app") properties ke ek group ko typed class ya Java record mein bind karta hai, aur @Validated lagane se startup par hi @Min ya @NotBlank jaise checks chal jaate hain. Relaxed binding MY_APP_PORT jaise OS environment variables ko apne aap my.app.port par map kar deti hai.
+Bolo: "Dots underscore ban jaate hain aur letters capital ho jaate hain. fee.rupees FEE_RUPEES banta hai, aur my.app.port MY_APP_PORT banta hai."
 :::
 
 :::qa
-@Profile ki jagah @ConditionalOnProperty kab use karte hain?
+@Value ya @ConfigurationProperties?
 ---
-Dev, mess, ya prod jaise poore environment switch ke liye @Profile use karo. Jab kisi ek feature flag ya property ke basis par kisi bean ko on ya off karna ho bina naya profile banaye, tab @ConditionalOnProperty(name = "my.app.feature-enabled", havingValue = "true") use karo.
+Bolo: "@Value ek key padhta hai. @ConfigurationProperties keys ke group ko typed record mein bind karta hai, aur @Validated ke saath galat values startup pe fail hoti hain."
 :::
 
 :::qa
-Price ko component kyun na mark karo jab bean methods bhi hon?
+@ConditionalOnProperty kya karta hai?
 ---
-@Component scan se Price banwata, aur @Bean methods aur banati. getBean(Price.class) phir ek se zyada dekhta hai aur fail hota hai. Bina-arg component ban bhi nahi sakta, kyunki Price ka constructor int maangta hai. Price ko plain class rakho aur PriceConfig ko use banane do.
+Bolo: "Woh bean tabhi banata hai jab property ki value expected ho. Jaise discount bean sirf tab hota hai jab fee.discount.enabled true ho."
 :::
-
-### Interview me ye bolo:
-
-- "Spring Boot config precedence hai: `command-line args > system properties > OS environment variables > profile-specific config > application.properties/yml > @PropertySource > defaults`."
-- "`@ConfigurationProperties` ko `@Validated` Java `record` par lagane se startup par typed settings bind aur validate hoti hain, aur relaxed binding `MY_APP_PORT` ko seedhe `my.app.port` par map karti hai."
-- "Environment-wide bean sets ke liye `@Profile` aur ek single property se bean toggle karne ke liye `@ConditionalOnProperty` use karo."

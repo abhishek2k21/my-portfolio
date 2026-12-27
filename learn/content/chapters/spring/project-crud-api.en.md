@@ -2,7 +2,7 @@
 title: Project: CRUD API
 slug: project-crud-api
 section: spring
-description: Build a complete Spring Boot 4.2.0 CRUD API with Location headers, Pageable sorting, PUT vs PATCH, validation, @Cacheable, MultipartFile upload, and @Transactional rollback.
+description: CRUD creates, reads, updates, and deletes one resource, and a bad input comes back in one error shape.
 tags: [crud, h2, validation, advice]
 template: concept
 code: java
@@ -10,81 +10,54 @@ code: java
 
 ## Why it matters
 
-Until now each idea lived in its own isolated program. Real backend interviews ask you to combine Spring Data JPA, DTOs, `@Valid`, `@RestControllerAdvice`, pagination (`Pageable`), `201` `Location` headers, `PUT` vs `PATCH`, `@Cacheable` caching, `MultipartFile` uploads, and `@Transactional` rollback into one cohesive API.
+Think of a library register. Adding a card, showing only a few names per page, changing one name, and removing an old card — that is CRUD. Without these routes every client would talk to the database directly, which is not safe.
 
-Where you'll see this in a real job: student Meera is created (`201` with `Location: /students/1`), listed via a sorted `Page`, updated with `PUT` and `PATCH`, cached on reads, deleted (`204`), and missing or blank inputs return one consistent error JSON.
+Interviewers ask for this exact stack: Spring Data, DTOs, validation, advice, pagination, and correct status codes. A DTO is the small object that crosses the API, not the entity. Three details come up often: a `Location` header with `201`, `Pageable` on the list, and PUT versus PATCH.
+
+In a real job Meera, Asha, and Ravi are created, the list comes back sorted by fee, Meera's fee changes, then her row is deleted. Security arrives in chapter 25, not here.
 
 ## Definition
 
-Think of a CRUD API like a library front desk: you register a new member and hand them a card number (`POST` + `Location`), browse the directory page by page (`GET` with `Pageable`), replace or tweak a record (`PUT` vs `PATCH`), or close the membership (`DELETE`), while invalid forms get a polite, standard rejection slip (`@RestControllerAdvice`).
+CRUD is create, read, update, and delete — four operations on one resource. Here the resource is a student row. Bad input returns in one error shape, so the caller does not learn a new JSON for every mistake.
 
-Formally, **CRUD** (Create, Read, Update, Delete) maps HTTP verbs to resource operations backed by DTOs, validation, transactions, and caching. A tiny example: `POST /students` returns `201`, `Location: /students/1`, and `{"id":1,"name":"Meera","fee":40}`.
+Small example: POST Meera returns `201`, body `{"id":1,"name":"Meera","fee":40}`, and a `Location: /students/1` header giving the new row's address.
 
 ## How it works
 
-### Boot 4.2.0 pom.xml and `-parameters`
+### Routes, Location, and the list
 
-Under `spring-boot-starter-parent` `4.2.0` (`spring-boot-starter-webmvc` replaces Boot 3's `spring-boot-starter-web`, using `jakarta.*`):
+`StudentForm` is the request, with `@NotBlank` on the name. `StudentView` is the response. The entity `StudentRow` stays in the table; the controller never returns it, so an extra table column never reaches JSON until the view changes.
 
-```xml
-<dependencies>
-  <dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId>
-  </dependency>
-  <dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-data-jpa</artifactId>
-  </dependency>
-  <dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-validation</artifactId>
-  </dependency>
-  <dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-cache</artifactId>
-  </dependency>
-</dependencies>
-```
+POST `/students` uses `ResponseEntity.created(location)`, giving `201` and `Location: /students/1`. `201` means the resource was created; `Location` says where to read it. A bare `201` without `Location` is half an answer.
 
-Notice `@PathVariable Long id`: `spring-boot-starter-parent` compiles Maven projects with the `-parameters` flag, so Spring reads parameter names directly from bytecode without needing `@PathVariable("id")`. You only write `@PathVariable("id")` if compiling with raw `javac` without `-parameters` or when the Java parameter name differs from the URL template variable.
+The list is GET `/students?page=0&size=2&sort=fee,desc`. The controller takes a `Pageable` — page number, size, and sort together. The service calls `repo.findAll(pageable)` and gets a `Page<StudentView>`. The controller converts it to a `PageView`: `content` (this page's rows), `page`, `size`, `totalElements`, `totalPages`. With three students, size `2`, fee descending, the first page is Ravi `60`, then Meera `40`; `totalElements` is `3` and `totalPages` is `2`. Without pagination a list sends thousands of rows at once — slow and costly. The sort field is the entity field name, like `fee,desc` or `name,asc`.
 
-### `Location` header, `Pageable`, and `PUT` vs `PATCH`
+`@PathVariable("id")` writes the name in quotes. You may omit the name only when the code is compiled with the `-parameters` flag (Spring Boot's parent pom sets it), so parameter names stay in the bytecode. Without the name and without `-parameters`, Spring cannot know the name and the request fails with `500`. Writing the name is safest — it does not depend on a compiler setting.
 
-- **`POST /students` (`201` + `Location`):** Return `ResponseEntity.created(URI.create("/students/" + view.id())).body(view)` so clients receive both `201 Created` and the `Location: /students/1` header.
-- **`GET /students` (`Pageable` + `Page<StudentView>`):** Never return an unbounded `List` on list endpoints. Accept `Pageable` (e.g., `?page=0&size=2&sort=id,asc`) and return `repo.findAll(pageable).map(this::view)`.
-- **`PUT` vs `PATCH`:** `PUT /students/{id}` is an idempotent **full replacement** (`@Valid StudentForm` requires all fields). `PATCH /students/{id}` is a **partial update** (`StudentPatch(String name, Integer fee)` updates only non-null fields).
+### PUT versus PATCH
 
-### `@Cacheable` caching and `MultipartFile` upload
+PUT is full replacement: the body carries the whole `StudentForm`, and both name and fee are set. Forget the fee in a PUT and `int fee` becomes `0` — silent data loss. PATCH is a partial update: only the fields sent in `StudentPatch` change. Sending `{"fee":55}` keeps the name Meera and sets fee `55`, because `name` is null and the code skips nulls. That is why patch fields are `Integer` and `String`, not `int` — null means "do not change".
 
-Enable caching with `@EnableCaching`. Put `@Cacheable("students")` on `one(Long id)` and `@CacheEvict(value = "students", key = "#id")` on `replace`, `patch`, and `remove`. Watch for two traps:
-1. **Self-invocation trap:** Calling `this.one(id)` inside `StudentService` bypasses the proxy, so `@Cacheable` never runs.
-2. **Missing eviction trap:** Updating or deleting without `@CacheEvict` serves stale cached data.
+DELETE returns `204` with no body. After that GET `/students/1` is `404`. A blank name stops at `@Valid`; the method never runs. `StudentAdvice` returns the first field error name, `name`, with status `400`. A missing id gives `404` and `{"error":"missing"}`. Boot's timestamped default error JSON never appears, because the advice writes both exceptions itself.
 
-For file uploads (e.g., student ID photos), accept `MultipartFile` and cap size in `application.properties` (`spring.servlet.multipart.max-file-size=5MB`):
+### Transaction
 
-```java
-@PostMapping(value = "/students/{id}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-public ResponseEntity<String> uploadPhoto(@PathVariable Long id,
-                                          @RequestParam("file") MultipartFile file) {
-    if (file.isEmpty()) throw new IllegalArgumentException("empty");
-    return ResponseEntity.ok(file.getOriginalFilename() + ":" + file.getSize());
-}
-```
+`FeeRoll` is a separate process. `FeeBook.both` saves Meera and Asha, then throws. The call comes through `getBean`, so the proxy runs `@Transactional` and both rows roll back; the count is `0`. Calling `this.both()` would bypass the proxy — the self-invocation trap, which returns in chapter 26 for cache and async.
 
-### Validation, advice, and transactions
+`server.port=0`, H2 is in memory, and `create-drop` builds tables only for this process. The first insert gets id `1`.
 
-`@Valid` checks `@NotBlank` before the controller runs; `StudentAdvice` catches `MethodArgumentNotValidException` (`400`) and `MissingStudent` (`404`) into `ErrBody`. `FeeRoll` runs `FeeBook.both()` through the Spring proxy so `IllegalStateException` rolls both saves back to `0`.
+| | Create | List | PUT | PATCH |
+| --- | --- | --- | --- | --- |
+| What it is | New row | One page of rows | Full replacement | Partial update |
+| Syntax | POST + `Location` | `Pageable`, `sort=fee,desc` | Whole form | Only changed field |
+| When to use | New student | Large list | All fields new | One field changes |
+| Pitfall | Forgetting `Location` | All rows, no page | Forgotten fee becomes `0` | `int` field, no null |
 
-| | `PUT` (replace) | `PATCH` (partial) | `GET` list (`Pageable`) |
-| --- | --- | --- | --- |
-| Semantics | Full resource replacement | Update non-null fields only | Paginated + sorted slice |
-| Cache rule | `@CacheEvict(key = "#id")` | `@CacheEvict(key = "#id")` | Avoid caching fast-changing pages |
-| Status | `200` (with view) | `200` (with view) | `200` (`Page<StudentView>`) |
+Which do I pick? `201` + `Location` on create. Lists always paginated and sorted. PUT for a whole form, PATCH for one field.
 
 ## Example
 
-First `CrudApi` (`POST` with `Location`, `GET` paged list, `PUT`, `PATCH`, `DELETE`, `404`, `400`), then `FeeRoll` (`0`).
+First the whole API, then the rollback. Guess: three `201`s, one sorted page, PUT `50`, PATCH `55`, `204`, `404`, `400`, then `0`.
 
 ```java CrudApi.java run
 package dev.learn.library;
@@ -96,14 +69,15 @@ import jakarta.persistence.Id;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.net.URI;
+import java.util.List;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -119,9 +93,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 record StudentForm(@NotBlank String name, int fee) {}
-record StudentPatch(String name, Integer fee) {}
 record StudentView(Long id, String name, int fee) {}
 record ErrBody(String error) {}
+record StudentPatch(String name, Integer fee) {}
+record PageView(List<StudentView> content, int page, int size, long totalElements, int totalPages) {}
 
 class MissingStudent extends RuntimeException {}
 
@@ -165,7 +140,7 @@ class StudentService {
     }
     public StudentView patch(Long id, StudentPatch patch) {
         StudentRow row = repo.findById(id).orElseThrow(MissingStudent::new);
-        if (patch.name() != null) row.setName(patch.name());
+        if (patch.name() != null && !patch.name().isBlank()) row.setName(patch.name());
         if (patch.fee() != null) row.setFee(patch.fee());
         return view(repo.save(row));
     }
@@ -185,11 +160,14 @@ class StudentDesk {
     @PostMapping("/students")
     public ResponseEntity<StudentView> create(@Valid @RequestBody StudentForm form) {
         StudentView created = service.create(form);
-        return ResponseEntity.created(URI.create("/students/" + created.id())).body(created);
+        URI location = URI.create("/students/" + created.id());
+        return ResponseEntity.created(location).body(created);
     }
     @GetMapping("/students")
-    public Page<StudentView> list(Pageable pageable) {
-        return service.list(pageable);
+    public PageView list(Pageable pageable) {
+        Page<StudentView> page = service.list(pageable);
+        return new PageView(page.getContent(), page.getNumber(), page.getSize(),
+                page.getTotalElements(), page.getTotalPages());
     }
     @GetMapping("/students/{id}")
     public StudentView one(@PathVariable("id") Long id) { return service.one(id); }
@@ -224,7 +202,7 @@ class StudentAdvice {
 @SpringBootApplication
 public class CrudApi {
     public static void main(String[] args) throws Exception {
-        // CRUD on H2: create with Location, list page, PUT, PATCH, delete, and errors
+        // CRUD on H2: create, read, replace, delete, then the two errors
         System.setProperty("server.port", "0");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("logging.level.root", "OFF");
@@ -238,15 +216,18 @@ public class CrudApi {
             String port = ctx.getEnvironment().getProperty("local.server.port");
             HttpClient http = HttpClient.newHttpClient();
             HttpResponse<String> created = send(http, port, "POST", "/students", "{\"name\":\"Meera\",\"fee\":40}");
-            show(created);
-            System.out.println(created.headers().firstValue("Location").orElse(""));
-            HttpResponse<String> page = send(http, port, "GET", "/students?page=0&size=2&sort=id,asc", null);
-            System.out.println(page.statusCode() + " " + page.body().contains("\"totalElements\":1"));
-            show(send(http, port, "PUT", "/students/1", "{\"name\":\"Meera\",\"fee\":50}"));
-            show(send(http, port, "PATCH", "/students/1", "{\"fee\":60}"));
-            System.out.println(send(http, port, "DELETE", "/students/1", null).statusCode());
-            show(send(http, port, "GET", "/students/1", null));
-            show(send(http, port, "POST", "/students", "{\"name\":\"\",\"fee\":40}"));
+            show(http, created);
+            System.out.println("Location: " + created.headers().firstValue("Location").orElse("none"));
+            show(http, send(http, port, "POST", "/students", "{\"name\":\"Asha\",\"fee\":30}"));
+            show(http, send(http, port, "POST", "/students", "{\"name\":\"Ravi\",\"fee\":60}"));
+            show(http, send(http, port, "GET", "/students?page=0&size=2&sort=fee,desc", null));
+            show(http, send(http, port, "GET", "/students/1", null));
+            show(http, send(http, port, "PUT", "/students/1", "{\"name\":\"Meera\",\"fee\":50}"));
+            show(http, send(http, port, "PATCH", "/students/1", "{\"fee\":55}"));
+            HttpResponse<String> deleted = send(http, port, "DELETE", "/students/1", null);
+            System.out.println(deleted.statusCode());
+            show(http, send(http, port, "GET", "/students/1", null));
+            show(http, send(http, port, "POST", "/students", "{\"name\":\"\",\"fee\":40}"));
         }
     }
     static HttpResponse<String> send(HttpClient http, String port, String method, String path, String json) throws Exception {
@@ -255,7 +236,7 @@ public class CrudApi {
         else b.header("Content-Type", "application/json").method(method, HttpRequest.BodyPublishers.ofString(json));
         return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
     }
-    static void show(HttpResponse<String> res) {
+    static void show(HttpClient http, HttpResponse<String> res) {
         System.out.println(res.statusCode());
         System.out.println(res.body());
     }
@@ -267,12 +248,19 @@ public class CrudApi {
 ```output
 201
 {"id":1,"name":"Meera","fee":40}
-/students/1
-200 true
+Location: /students/1
+201
+{"id":2,"name":"Asha","fee":30}
+201
+{"id":3,"name":"Ravi","fee":60}
+200
+{"content":[{"id":3,"name":"Ravi","fee":60},{"id":1,"name":"Meera","fee":40}],"page":0,"size":2,"totalElements":3,"totalPages":2}
+200
+{"id":1,"name":"Meera","fee":40}
 200
 {"id":1,"name":"Meera","fee":50}
 200
-{"id":1,"name":"Meera","fee":60}
+{"id":1,"name":"Meera","fee":55}
 204
 404
 {"error":"missing"}
@@ -349,72 +337,69 @@ public class FeeRoll {
 0
 ```
 
-Try it yourself. Why does `PATCH /students/1` with `{"fee":60}` keep `name` as `"Meera"` while `PUT` would reject a missing `name`?
+Line by line: three POSTs create ids `1`, `2`, `3`. The list, page `0`, size `2`, fee descending, gives Ravi and Meera; Asha is on page two. PUT sets fee `50`, PATCH sets only fee `55`, the name stays. After DELETE, GET is `404`; a blank name is `400`. `FeeRoll` saves twice, throws, and counts `0`.
+
+Try it yourself. Who is on page `1`?
 
 :::answer
-PATCH uses StudentPatch(String name, Integer fee) without @NotBlank and only updates non-null fields, so name stays "Meera" and fee becomes 60. PUT uses @Valid StudentForm(@NotBlank String name, int fee) for full replacement, so omitting name triggers 400.
+Asha, fee 30. Sorting by fee descending gives Ravi 60, Meera 40, Asha 30. Size is 2, so page 0 holds the first two and page 1 holds Asha alone. totalElements 3 and totalPages 2 stay the same.
 :::
 
 ## Common mistakes
 
-- Returning `List<StudentView>` on `GET /students` instead of `Page<StudentView>` with `Pageable` and `Sort`.
-- Returning `201` without a `Location` header pointing to the newly created resource (`/students/{id}`).
-- Using `@Cacheable` without `@CacheEvict` on `PUT`/`PATCH`/`DELETE`, or calling `this.one(id)` (self-invocation) so the cache proxy never runs.
-- Accepting `MultipartFile` without checking `file.isEmpty()` or configuring `spring.servlet.multipart.max-file-size`.
-- Assuming `@PathVariable` always requires `"id"` in Boot Maven builds—`spring-boot-starter-parent` compiles with `-parameters` automatically (only raw `javac` without `-parameters` needs it).
+- `201` without a `Location` header. The caller never learns the new row's address.
+- A list without pagination. Thousands of rows go out in one response.
+- Forgetting a field in PUT. `int fee` silently becomes `0`; use PATCH for one field.
+- `@PathVariable` with no name and no `-parameters` compile flag. The request fails with `500`.
+- Returning the entity as the response. Extra table columns leak out.
+- Calling the transaction with `this.both()`. The proxy never runs, so no rollback.
 
 ## Summary
 
-- **Create + `Location`.** `POST /students` returns `201`, `Location: /students/1`, and `StudentView`.
-- **Pagination.** `GET /students` takes `Pageable` (`?page=0&size=2&sort=id,asc`) and returns `Page<StudentView>`.
-- **`PUT` vs `PATCH`.** `PUT` replaces the full resource; `PATCH` updates only non-null fields (`fee` -> `60`).
-- **Caching & upload.** `@Cacheable` requires `@CacheEvict` on writes and external proxy calls; `MultipartFile` handles multipart uploads safely.
-- **Validation & rollback.** `@RestControllerAdvice` standardizes `400`/`404` errors, and `@Transactional` rolls `FeeRoll` back to `0`.
+- **Create.** POST returns `201`, the body, and `Location: /students/1`.
+- **List.** `Pageable` takes page, size, sort; the reply carries `content` and totals.
+- **PUT/PATCH.** PUT replaces the whole form; PATCH changes only the sent field.
+- **Errors.** Blank name `400` `name`, missing id `404` `missing`, delete `204`.
+- **Rollback.** `FeeRoll` counts `0`.
 
-The next chapter verifies these routes with JUnit, Mockito, and a web slice test.
+Next, chapter 24 locks these routes in tests. Chapter 25 adds security.
 
 ## Practice
 
-1. Suppose you add `@Cacheable("students")` to `StudentService.one(Long id)` and forget `@CacheEvict(value = "students", key = "#id")` on `StudentService.patch(...)`. After `GET /students/1` (`fee: 40`) and `PATCH /students/1` (`{"fee": 60}`), what does the next `GET /students/1` return?
+1. New students: Sana fee `70`, Kabir fee `20`, Isha fee `50`. What does GET `/students?page=0&size=1&sort=fee,asc` return?
 
 :::answer
-{"id":1,"name":"Meera","fee":40} (stale data). Without @CacheEvict (or @CachePut), the cache still holds the old StudentView even though the database row was updated to 60.
+Content holds only Kabir, fee 20, because sorting is fee ascending and size is 1. page 0, size 1, totalElements 3, totalPages 3. Sana is on the last page.
 :::
 
-2. If you send `GET /students?page=0&size=1&sort=fee,desc` when two students exist (`Meera` fee `40`, `Asha` fee `30`), what is `totalElements` and which student appears in `content`?
+2. You PATCH Kabir's row with `{"name":"Kabir Shah"}`. What happens to fee `20`, and what is the risk of doing this with PUT?
 
 :::answer
-totalElements is 2, and content has 1 item: Meera (fee 40), because sort=fee,desc puts the highest fee first.
+In PATCH the fee is null, so fee 20 stays and only the name changes. PUT needs the whole form; forget the fee and int fee becomes 0, wiping the old fee.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between PUT and PATCH in a REST API?
+Why a Location header with 201?
 ---
-PUT is an idempotent full replacement of the resource—the client sends all required fields (validated with @Valid StudentForm). PATCH is a partial update—the client sends only the fields to change (e.g., {"fee": 60} via StudentPatch), and null fields are left untouched.
+201 says the resource was created, Location says where it is. Here POST returns the /students/1 address so the caller can GET it directly. Without Location the caller must dig the id out of the body.
 :::
 
 :::qa
-Why should POST return 201 with a Location header, and GET list use Pageable?
+How does pagination work with Pageable?
 ---
-201 Created with Location: /students/1 tells the client the exact URI of the new resource. Using Pageable on GET /students prevents loading an entire growing table into memory by returning a bounded Page<StudentView> slice with sort order and totalElements.
+The controller takes a Pageable holding page, size, and sort from the query. The repository returns a Page with content plus totalElements and totalPages. A large list then travels in small pages, not as the whole table at once.
 :::
 
 :::qa
-What are the two biggest traps with @Cacheable in Spring Boot?
+What is the difference between PUT and PATCH?
 ---
-(1) Self-invocation: calling this.cachedMethod() inside the same service bypasses the Spring AOP proxy, so caching never activates. (2) Missing @CacheEvict or @CachePut on update/delete methods, which leaves stale values in the cache.
+PUT is full replacement, so every field must be sent. PATCH is a partial update, so only the sent field changes. Here PATCH sets fee 55 and the name stays Meera, while forgetting the fee in PUT would make it 0.
 :::
 
 :::qa
-When do you need @PathVariable("id") vs @PathVariable Long id?
+When is the name in @PathVariable required?
 ---
-spring-boot-starter-parent (Boot 3.2+ and 4.2.0) compiles with the -parameters flag, so @PathVariable Long id works without repeating the name. You only need @PathVariable("id") when compiling with raw javac without -parameters or when the Java parameter name differs from the URL variable.
+You can omit the name only when the code is compiled with -parameters, which Boot's parent sets. Without that flag Spring does not know the parameter name and the request fails. Writing the name is always safe.
 :::
-
-### Say this in the interview:
-
-- "`POST` returns `201 Created` with a `Location` header, `GET` list endpoints take `Pageable` and return `Page<DTO>`, and `PUT` replaces while `PATCH` partially updates."
-- "With `@Cacheable`, I always pair writes with `@CacheEvict` to prevent stale reads and avoid `this.` self-invocation that bypasses the proxy."
-- "In Spring Boot 4.2.0 Maven builds, `spring-boot-starter-parent` enables `-parameters`, so `@PathVariable Long id` binds cleanly without repeating the name."

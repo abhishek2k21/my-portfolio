@@ -10,11 +10,13 @@ code: java
 
 ## Why it matters
 
+Ek manager socho jiske paas ek hi price list hai. Har desk manager se poochhti hai, isliye har desk wahi charge karti hai. Koi apni private copy nahi banata.
+
 Gate mein fee pass karna dependency injection hai, aur yeh aap pehle se kar sakte ho. Jo hissa abhi missing hai woh yeh hai ki fee ko store kaun karta hai: agar har desk `new` kare to do alag objects bante hain, jabki ek box fee store karke wahi object baante to dono desks 40 charge karti hain. Interviewer yeh dono naam—injection aur inversion—alag rakhwana chahta hai. Asli job mein do desks ek hi fee rule share karti hain, isliye 40 ka change ek hi jagah hota hai.
 
 ## Definition
 
-Ek lamp ko wall socket mein lagana socho, bajay iske ki lamp ke andar apna generator banaya jaaye: bijli bahar se aati hai aur building grid sambhalti hai. Dependency injection ka matlab yeh hai ki class apna zaroori object bahar se paati hai, khud nahi banati. Inversion of control ka matlab yeh hai ki aap objects khud construct nahi karte—framework unhe banata hai, ek box mein store karta hai, aur maangne par aapko de deta hai, aur aapki class yeh bhi decide nahi karti ki woh kab chalegi.
+Dependency injection ka matlab yeh hai ki class apna zaroori object bahar se paati hai, khud nahi banati. Inversion of control ka matlab yeh hai ki aap objects khud construct nahi karte—framework unhe banata hai, ek box mein store karta hai, aur maangne par aapko de deta hai, aur aapki class yeh bhi decide nahi karti ki woh kab chalegi.
 
 Chhota example: ek `Fee(40)` box mein rakhkar wapas padho to price 40 print hoti hai, aur doosri baar padhne par bhi wahi object milta hai isliye `==` true hota hai.
 
@@ -22,11 +24,7 @@ Chhota example: ek `Fee(40)` box mein rakhkar wapas padho to price 40 print hoti
 
 ### Injection parameter hai
 
-Pehle chapter ki `Gate` constructor mein `Fee` leti thi—yahi injection hai. Yahan `Fee` dependency hai, matlab woh object jiske bina gate kaam nahi kar sakti, aur constructor injection point hai jahan object andar aata hai. Spring constructor, setter, aur field injection (`@Autowired` field par) support karta hai, par **constructor injection recommended default hai** chaar wajahon se: fields `final` (immutable) reh sakte hain, missing dependency compile ya startup par turant pakdi jaati hai, unit tests bina Spring ke `new Gate(new Fee(40))` chala sakte hain, aur saari dependencies signature mein saaf dikhti hain. Ek hi constructor hone par `@Autowired` optional hota hai—Spring khud use kar leta hai (`@Autowired` sirf tab chahiye jab multiple constructors hon). Field injection dependencies ko reflection ke peeche chhupata hai, aur setter mein `setFee()` se pehle `charge()` call hone ka risk rehta hai.
-
-### Circular dependencies
-
-Kya ho agar `DeskA` apne constructor mein `DeskB` maange aur `DeskB` apne constructor mein `DeskA`? Dono mein se koi pehle nahi ban sakta, isliye Spring startup par turant `BeanCurrentlyInCreationException` dekar fail ho jaata hai (Spring Boot mein circular references default se band hote hain). Setter ya field injection agar enable ho to cycle chhupa sakta hai kyunki objects pehle bante hain aur fields baad mein set hote hain, par woh design bug hai. Asli fix redesign hai: common logic ko ek teesri class `C` mein nikaalo jise `A` aur `B` dono inject karein (ya event/interface use karo), aur `@Lazy` sirf aakhri upaay ke roop mein rakho.
+Pehle chapter ki `Gate` constructor mein `Fee` leti thi—yahi injection hai. Yahan `Fee` dependency hai, matlab woh object jiske bina gate kaam nahi kar sakti, aur constructor injection point hai jahan object andar aata hai. Setter se bhi inject kiya ja sakta hai, par setter bhoolna aasaan hai: aap `setFee` se pehle `charge` call kar sakte ho aur gate ke paas padhne ko kuch nahi hoga. Constructor skip nahi ho sakta kyunki fee ke bina object banta hi nahi, isliye zaroori helpers constructor mein rakho aur setter tabhi use karo jab helper baad mein sach mein badle (ek term ki fee request ke beech mein nahi badalti).
 
 `TwoDesks` ek fee banata hai aur use do gates ko deta hai, isliye dono 40 print karti hain—`new Fee` ek hi baar hua hai. Yahi sharing aap chahte ho: number 40 ko do classes mein copy karna sharing nahi hai, kyunki agli edit mein ek copy chhoot jaayegi aur dono desks alag price dikhayengi.
 
@@ -49,6 +47,107 @@ Inversion call ki disha batata hai: aapka code bahar haath daalkar duniya nahi b
 Kaun sa chunoon? Zaroori helpers hamesha constructor mein jaane chahiye, aur box (baad mein container) woh jagah hai jahan se woh constructors ek saath call hote hain. Setter mein zaroori fee mat chhupao, kyunki fee aane se pehle ki pehli call khali field par crash kar jaayegi.
 
 Spring ka container yahi box hai, saath mein constructors ko khud padhkar call karne ki taakat ke saath. `TinyBox` ko ab bhi `main` se fee `put` karni padti hai, jabki agle chapter ka context class par lage ek nishaan ko dekhkar fee khud bana dega. Woh nishaan agle chapter ka hai; yahan aap control ki disha dekh rahe ho.
+
+### Field, constructor, aur @Autowired
+
+Waiter socho. Constructor injection order slip hai: kitchen ko jo chahiye woh khana shuru hone se pehle likha hai. Field injection fridge pe chipki parchi hai: miss ho sakti hai, aur cook uske bina shuru kar sakta hai.
+
+```java
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+class DeskService {
+    private final Fee fee; // final: ek baar set, construction ke baad null nahi
+
+    DeskService(Fee fee) { // ek constructor: Spring inject karta hai, @Autowired nahi chahiye
+        this.fee = fee;
+    }
+}
+
+@Service
+class LazyDesk {
+    @Autowired
+    private Fee fee; // field injection: final nahi, chhupa hua, haath se test mushkil
+}
+```
+
+Constructor injection use karo. Field `final` ho sakti hai, helper gayab ho to startup pe fail hota hai, aur test bina Spring ke `new DeskService(new Fee(40))` call kar sakta hai. Field injection dependency chhupati hai aur test mein reflection ya context maangti hai. `@Autowired` woh injection point mark karta hai jo Spring ko bharna hai; ek constructor ho to Spring pehle se jaanta hai, annotation chhod sakte ho. Kai constructors hon to `@Autowired` us par lagao jo Spring use kare.
+
+### Ek type ke do beans: @Primary aur @Qualifier
+
+Do `Fee` beans hon to Spring andaza nahi lagata. `@Primary` default winner mark karta hai. `@Qualifier` ek injection point pe exact bean ka naam deta hai, aur woh `@Primary` ko hara deta hai.
+
+```java
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
+
+@Configuration
+class FeeConfig {
+    @Bean
+    @Primary
+    Fee messFee() { return new Fee(40); }
+
+    @Bean
+    Fee labFee() { return new Fee(50); }
+}
+
+@Service
+class LabDesk {
+    private final Fee fee;
+
+    LabDesk(@Qualifier("labFee") Fee fee) { this.fee = fee; } // 50 milta hai, 40 nahi
+}
+```
+
+Bina qualifier wali desk ko `@Primary` mess fee milti hai, 40. `LabDesk` naam se maangti hai, isliye use 50 milta hai.
+
+### Circular dependencies
+
+`A` ko constructor mein `B` chahiye aur `B` ko `A`, to koi pehle ban hi nahi sakta. Spring startup pe circular dependency error ke saath fail hota hai. Yeh fail achha hai: design ki problem jaldi dikhti hai. Singletons ke beech setter injection kabhi-kabhi start ho jaata hai, kyunki Spring aadha bana bean de sakta hai, par circle phir bhi galat design hai. Asli fix redesign hai: shared kaam ek teesri class mein rakho jise dono use karein, ya ek side doosri ko event se bulaye.
+
+### Bean lifecycle callbacks
+
+Bean ki ek life hoti hai: Spring use banata hai, helpers inject karta hai, phir aapka callback chalta hai. `@PostConstruct` injection ke baad chalta hai, isliye startup checks ki jagah yahi hai. `@PreDestroy` context band hone se pehle chalta hai, cleanup ke liye. `InitializingBean.afterPropertiesSet()` isi idea ka purana interface roop hai; annotation prefer karo. `BeanPostProcessor` ek hook hai jo har bean ko use se pehle wrap kar sakta hai, aur yahi wrapping proxies jodti hai.
+
+```java
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import org.springframework.stereotype.Service;
+
+@Service
+class DeskService2 {
+    @PostConstruct
+    void ready() { System.out.println("desk ready"); }
+
+    @PreDestroy
+    void close() { System.out.println("desk closed"); }
+}
+```
+
+### AOP aur proxies: self-invocation ka jaal
+
+Darwaze pe security guard socho. Har visitor guard ke paas se guzarta hai, jo room se pehle card check kar sakta hai. Proxy wahi guard hai: Spring aapke bean ko wrap karta hai, aur calls pehle wrapper se guzarti hain. Yahi AOP hai: extra kaam, jaise transaction ya cache check, aapki method ke aas-paas chalta hai (transactions baad mein, chapter 21 ke baad).
+
+Bean koi interface implement kare to Spring JDK dynamic proxy use kar sakta hai, jo wahi interface implement karta hai. Interface na ho to Spring CGLIB use karta hai, jo aapki class ki subclass banata hai. Boot default mein CGLIB use karta hai.
+
+Jaal self-invocation hai: ek method `this.` se usi class ki doosri method bulaye to guard skip ho jaata hai, kyunki call object se bahar hi nahi jaati. Isliye inner method pe laga `@Transactional` ya `@Cacheable` nahi chalta. Fix: woh method doosre bean mein rakho, ya apne bean ke injected reference se call karo.
+
+```java
+import org.springframework.stereotype.Service;
+
+@Service
+class ReportService {
+    void outer() {
+        this.inner(); // self-call: proxy skip, transaction shuru nahi hota
+    }
+
+    // @Transactional  // baad mein, chapter 21 ke baad
+    void inner() { }
+}
+```
 
 ## Example
 
@@ -157,67 +256,61 @@ Khud try karo. `SameBean` ek fee put karta hai aur do baar get karta hai. Do lin
 - Setter jo fee ko khali chhod de jab tak koi `setFee` yaad na kare.
 - Number 40 ko do classes mein copy karke use ek rule kehna.
 - Sharing saabit karne ke liye identity hash print karna. References ko `==` se compare karo.
-- Yeh ummeed ki `TinyBox` aapke liye constructors call kare. Aap phir bhi `put` karte ho.
-- Galat type pe cast. Naam `"fee"` wahi hona chahiye jo aapne store kiya.
+- Private field pe `@Autowired` wali field injection. Constructor use karo, taaki field `final` rahe aur test ko Spring na chahiye.
+- `this.inner()` call karke `@Transactional` chalne ki ummeed. Proxy skip ho jaata hai; method doosre bean mein rakho.
 
 ## Summary
 
 - **Injection.** `TwoDesks` ek fee do gates ko deta hai. Dono lines 40 hain.
-- **Constructor.** Gate fee ke bina nahi ban sakti. Setter skip ho sakta hai.
-- **Box.** `put` phir `get` helper ko naam se store karta hai.
-- **Wahi object.** Doosri get pehli ke `==` hai, isliye line true hai.
-- **Abhi Spring nahi.** Jo container aapke liye fee banaye woh agla chapter hai.
+- **Constructor pehle.** Constructor injection field ko `final` rakhta hai aur jaldi fail karta hai. Field injection helper chhupata hai; ek constructor ko `@Autowired` nahi chahiye.
+- **Bean chunna.** `@Primary` default winner hai. `@Qualifier("labFee")` exact bean ka naam deta hai aur `@Primary` ko harata hai.
+- **Circle aur life.** Constructor circle startup pe fail hota hai; teesri class se redesign karo. `@PostConstruct` injection ke baad, `@PreDestroy` band hone se pehle chalta hai.
+- **Proxies.** JDK proxy ko interface chahiye, CGLIB subclass banata hai, aur `this.` self-call proxy skip kar deti hai.
 
-Aage `ApplicationContext` woh box hai, aur Boot use ek main method se start karta hai.
+Aage `ApplicationContext` wahi box hai, aur Boot use main method se start karta hai (chapter 4).
 
 ## Practice
 
-1. Maan lo aap ek `Fee(65)` banakar teen gates (`mess`, `lab`, aur `library`) ko dete ho. Teeno kya print karengi, aur memory mein kitne `Fee` objects hain?
+1. Do `Payment` beans hain: `upiPayment` pe `@Primary` hai, aur `cardPayment` hai. `Checkout` bina qualifier ke `Payment` leta hai. `RefundDesk` `@Qualifier("cardPayment") Payment` leta hai. Har ek ko kaun sa bean milega?
 
 :::answer
-65, 65, aur 65. Memory mein sirf ek hi Fee object hai, kyunki new Fee(65) ek baar chala aur teeno gates usi instance ka reference rakhti hain. Constructor injection se fee final aur guaranteed rehti hai.
+Checkout ko upiPayment milega, kyunki @Primary default winner hai. RefundDesk ko cardPayment milega, kyunki @Qualifier exact bean ka naam deta hai aur @Primary ko harata hai.
 :::
 
-2. Service `A` constructor mein `B` leti hai, aur `B` constructor mein `A` leti hai. Spring Boot start hone par kya hoga, aur sabse saaf fix kya hai?
+2. `OrderService` ko constructor mein `BillingService` chahiye, aur `BillingService` ko constructor mein `OrderService` chahiye. Startup pe kya hoga, aur saaf fix kya hai?
 
 :::answer
-Startup turant BeanCurrentlyInCreationException ke saath fail hoga kyunki A aur B mein se koi pehle nahi ban sakta (Spring Boot mein circular references default se disabled hain). Sabse saaf fix redesign hai: shared kaam ko ek teesri bean C mein nikaalo jise A aur B dono inject karein.
+Startup circular dependency ke saath fail hoga, kyunki koi bean pehle ban hi nahi sakta. Shared kaam ek teesri class mein rakho jise dono use karein, ya ek side doosri ko event se bulaye. Setter injection start ho sakta hai, par circle phir bhi galat design hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Dependency injection aur inversion of control mein farak kya hai?
+Dependency injection aur inversion of control mein kya farak hai?
 ---
-Dependency injection ka matlab class woh object paati hai jo use chahiye, aam taur pe constructor argument ke roop mein. TwoDesks ek Fee ko do gates mein deta hai. Inversion of control ka matlab yeh hai ki aap objects construct nahi karte. Framework unhe banata hai aur de deta hai. Aapki class yeh bhi decide nahi karti ki use kab call kiya jaaye. Box, aur baad mein Spring, objects store karta hai. Injection parameter hai. Inversion box aur bahar ka caller hai. Dono naam alag rakho.
+Bolo: "Dependency injection ka matlab class apna helper bahar se paati hai, aam taur pe constructor mein. Inversion of control ka matlab framework objects banakar deta hai, mere new call karne ki jagah."
 :::
 
 :::qa
-Constructor required helper ke liye kyun fit hai?
+Constructor injection ya field injection?
 ---
-Constructor object usable hone se pehle chalta hai. Fee bhool jao to program compile nahi hota. Setter skip ho sakta hai, aur pehli charge phir fail hoti hai ya aisa default padhti hai jo aapne nahi chaha. Ek term ki fee request ke beech nahi badalti. Use constructor mein rakho. Setter tab use karo jab collaborator optional ho ya baad mein badla jaaye. Tab bhi yaad rakho ki setFee se pehle field khali hai.
+Bolo: "Constructor injection. Field final rehti hai, bean gayab ho to startup fail hota hai, aur test haath se fake de sakta hai. Field injection dependency chhupati hai."
 :::
 
 :::qa
-SameBean kya saabit karta hai?
+@Primary ya @Qualifier?
 ---
-Woh saabit karta hai ki box stored reference return karta hai. first == second true hai, aur price 40 hai. Box ne get pe fee constructor call nahi kiya. Yahi default sharing hai jo container deta hai. Cast dikhta hai kyunki yeh box Object store karta hai. Spring ka getBean us get ka typed roop hai. Aap use agle chapter mein call karoge. Aap identity hashes nahi print karoge. Yahan == kaafi hai.
+Bolo: "@Primary default bean mark karta hai jab ek type ke do beans hon. @Qualifier ek injection point pe exact bean ka naam deta hai, aur woh @Primary ko harata hai."
 :::
 
 :::qa
-Kya TinyBox Spring hai?
+Circular dependency pe kya hota hai?
 ---
-Nahi. Woh HashMap hai put aur get ke saath, isliye likha gaya taaki idea ek page pe aaye. Spring ka ApplicationContext bhi objects store karta hai aur unhe return karta hai, aur woh aapki classes padh kar unhe construct kar sakta hai. TinyBox yeh nahi karta. main phir bhi fee banati hai aur put karti hai. Is chapter ka point control ki disha hai. Annotation baad mein aayegi. Box ka idea pehle clear hona chahiye.
+Bolo: "Constructors ke saath startup fail hota hai, kyunki koi bean pehle ban nahi sakta. Main shared kaam teesri class mein rakhkar design fix karta hoon."
 :::
 
 :::qa
-Number 40 copy karna sharing kyun nahi hai?
+Self-call pe @Transactional kyun nahi chalta?
 ---
-Do fields jo dono 40 hon us din alag ho jaate hain jis din unme se ek 45 ban jaaye. TwoDesks ke paas ek Fee object hai. Us object ki price badlo, agar woh final na hoti, to dono desks use dekhti. Final field ek baar set hoti hai, ek constructor call mein. Ek new, do users. Yahi sharing hai jo ek fee rule chahti hai. Container ka kaam woh jagah hona hai jahan woh ek new hota hai.
+Bolo: "Spring bean ko proxy mein wrap karta hai, aur transaction usi proxy mein shuru hota hai. this. call object ke andar rehti hai aur proxy skip kar deti hai, isliye main method doosre bean mein rakhta hoon."
 :::
-
-### Interview me ye bolo:
-
-- "Constructor injection recommended default hai kyunki fields `final` reh sakte hain, missing bean startup par fail-fast hota hai, aur unit test bina Spring ke `new` se chal jaata hai."
-- "Ek hi constructor par `@Autowired` optional hota hai; field injection dependencies chhupata hai aur `final` nahi hone deta."
-- "Agar `A` aur `B` circular dependency banayein to Spring Boot `BeanCurrentlyInCreationException` deta hai; asli fix teesri shared bean nikaalna hai."

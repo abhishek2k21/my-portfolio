@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="H2 aur PostgreSQL — Spring Boot" data-title-en="H2 and PostgreSQL — Spring Boot" data-desc-hi="Hibernate 6 mein String H2 aur Postgres dono par varchar(255) banta hai, production mein Flyway aur ddl-auto=validate chalta hai, aur HikariCP connections manage karta hai." data-desc-en="Hibernate 6 maps String to varchar(255) on both H2 and Postgres, production uses Flyway with ddl-auto=validate, and HikariCP manages connections." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="H2 aur PostgreSQL — Spring Boot" data-title-en="H2 and PostgreSQL — Spring Boot" data-desc-hi="H2 memory mein chalta hai, pehli id 1. Asli postgres profile env placeholders, Docker Compose, Flyway, aur Hikari ke saath Postgres se connect karta hai." data-desc-en="H2 runs in memory with first id 1. A real postgres profile with env placeholders, Docker Compose, Flyway, and Hikari connects to Postgres." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>H2 aur PostgreSQL — Spring Boot</title>
-  <meta name="description" content="Hibernate 6 mein String H2 aur Postgres dono par varchar(255) banta hai, production mein Flyway aur ddl-auto=validate chalta hai, aur HikariCP connections manage karta hai.">
+  <meta name="description" content="H2 memory mein chalta hai, pehli id 1. Asli postgres profile env placeholders, Docker Compose, Flyway, aur Hikari ke saath Postgres se connect karta hai.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/spring/h2-and-postgres/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="H2 aur PostgreSQL — Spring Boot">
-  <meta property="og:description" content="Hibernate 6 mein String H2 aur Postgres dono par varchar(255) banta hai, production mein Flyway aur ddl-auto=validate chalta hai, aur HikariCP connections manage karta hai.">
+  <meta property="og:description" content="H2 memory mein chalta hai, pehli id 1. Asli postgres profile env placeholders, Docker Compose, Flyway, aur Hikari ke saath Postgres se connect karta hai.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/spring/h2-and-postgres/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="H2 aur PostgreSQL — Spring Boot">
-  <meta name="twitter:description" content="Hibernate 6 mein String H2 aur Postgres dono par varchar(255) banta hai, production mein Flyway aur ddl-auto=validate chalta hai, aur HikariCP connections manage karta hai.">
+  <meta name="twitter:description" content="H2 memory mein chalta hai, pehli id 1. Asli postgres profile env placeholders, Docker Compose, Flyway, aur Hikari ke saath Postgres se connect karta hai.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"H2 aur PostgreSQL — Spring Boot","description":"Hibernate 6 mein String H2 aur Postgres dono par varchar(255) banta hai, production mein Flyway aur ddl-auto=validate chalta hai, aur HikariCP connections manage karta hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/spring/h2-and-postgres/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"H2 aur PostgreSQL — Spring Boot","description":"H2 memory mein chalta hai, pehli id 1. Asli postgres profile env placeholders, Docker Compose, Flyway, aur Hikari ke saath Postgres se connect karta hai.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/spring/h2-and-postgres/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -97,7 +97,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-mvc/" data-chapter-link="spring/spring-mvc"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Spring MVC</span><span class="lang-en">Spring MVC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">11</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">12</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/xml-api/" data-chapter-link="spring/xml-api"><span class="num">13</span><span class="nav-title"><span class="lang-hi">XML API</span><span class="lang-en">XML API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-docs/" data-chapter-link="spring/api-docs"><span class="num">17</span><span class="nav-title"><span class="lang-hi">OpenAPI</span><span class="lang-en">OpenAPI</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-versioning/" data-chapter-link="spring/api-versioning"><span class="num">18</span><span class="nav-title"><span class="lang-hi">API versioning</span><span class="lang-en">API versioning</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-data-jpa/" data-chapter-link="spring/spring-data-jpa"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/h2-and-postgres/" aria-current="page" data-chapter-link="spring/h2-and-postgres"><span class="num">20</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/transactions/" data-chapter-link="spring/transactions"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/dto-mapping/" data-chapter-link="spring/dto-mapping"><span class="num">22</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-crud-api/" data-chapter-link="spring/project-crud-api"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/testing-spring/" data-chapter-link="spring/testing-spring"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/security-jwt/" data-chapter-link="spring/security-jwt"><span class="num">25</span><span class="nav-title"><span class="lang-hi">Security and JWT</span><span class="lang-en">Security and JWT</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/actuator-and-logging/" data-chapter-link="spring/actuator-and-logging"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Actuator and logging</span><span class="lang-en">Actuator and logging</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/docker-deploy/" data-chapter-link="spring/docker-deploy"><span class="num">27</span><span class="nav-title"><span class="lang-hi">Docker and deploy</span><span class="lang-en">Docker and deploy</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-service/" data-chapter-link="spring/project-library-service"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/microservices/" data-chapter-link="spring/microservices"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Microservices</span><span class="lang-en">Microservices</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-mvc/" data-chapter-link="spring/spring-mvc"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Spring MVC</span><span class="lang-en">Spring MVC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">11</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">12</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/xml-api/" data-chapter-link="spring/xml-api"><span class="num">13</span><span class="nav-title"><span class="lang-hi">XML API</span><span class="lang-en">XML API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-docs/" data-chapter-link="spring/api-docs"><span class="num">17</span><span class="nav-title"><span class="lang-hi">OpenAPI</span><span class="lang-en">OpenAPI</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-versioning/" data-chapter-link="spring/api-versioning"><span class="num">18</span><span class="nav-title"><span class="lang-hi">API versioning</span><span class="lang-en">API versioning</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-data-jpa/" data-chapter-link="spring/spring-data-jpa"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/h2-and-postgres/" aria-current="page" data-chapter-link="spring/h2-and-postgres"><span class="num">20</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/transactions/" data-chapter-link="spring/transactions"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/dto-mapping/" data-chapter-link="spring/dto-mapping"><span class="num">22</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-crud-api/" data-chapter-link="spring/project-crud-api"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/testing-spring/" data-chapter-link="spring/testing-spring"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/security-jwt/" data-chapter-link="spring/security-jwt"><span class="num">25</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/actuator-and-logging/" data-chapter-link="spring/actuator-and-logging"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/docker-deploy/" data-chapter-link="spring/docker-deploy"><span class="num">27</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-service/" data-chapter-link="spring/project-library-service"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/microservices/" data-chapter-link="spring/microservices"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Microservices</span><span class="lang-en">Microservices</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
       <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
@@ -115,72 +115,36 @@
       <h1><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Spring Boot</a> · Chapter 20 of 29</p>
-      <p class="lede">Hibernate 6 mein String H2 aur Postgres dono par varchar(255) banta hai, production mein Flyway aur ddl-auto=validate chalta hai, aur HikariCP connections manage karta hai.</p>
+      <p class="lede">H2 memory mein chalta hai, pehli id 1. Asli postgres profile env placeholders, Docker Compose, Flyway, aur Hikari ke saath Postgres se connect karta hai.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=h2">h2</a> <a class="tag" href="../../../search/?tag=postgres">postgres</a> <a class="tag" href="../../../search/?tag=datasource">datasource</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-boot-420-pomxml-flyway-aur-postgres">Boot 4.2.0 pom.xml, Flyway, aur Postgres</a></li><li><a href="#hi-hibernate-6-mein-column-mapping-string-aur-identity">Hibernate 6 mein column mapping (<code>String</code> aur <code>IDENTITY</code>)</a></li><li><a href="#hi-flyway-vs-ddl-auto">Flyway vs <code>ddl-auto</code></a></li><li><a href="#hi-asli-application-postgresproperties-hikaricp-aur-docker-compose">Asli <code>application-postgres.properties</code>, HikariCP, aur Docker Compose</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-h2-is-process-mein">H2 is process mein</a></li><li><a href="#hi-identity-aur-string-columns">Identity aur String columns</a></li><li><a href="#hi-asli-postgres-profile">Asli Postgres profile</a></li><li><a href="#hi-hikari-pool-basics">Hikari pool basics</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
-<p>Sab kuch in-memory H2 par chalane se yeh chhup jaata hai ki asli database kaise configure, pool, aur migrate hota hai. Interviewer poochta hai ki Hibernate 6 <code>String</code> aur <code>IDENTITY</code> ko H2 aur Postgres par kaise map karta hai, <code>ddl-auto=update</code> production mein unsafe kyun hai, Flyway migrations kaise chalata hai, aur HikariCP connections kaise control karta hai. Asli job mein local tests H2 par chalte hain, jabki staging aur production PostgreSQL par env placeholders, HikariCP pool limits, local Postgres ke liye Docker Compose, aur Flyway + <code>ddl-auto=validate</code> ke saath chalte hain.</p>
+<p>Notebook aur bank locker socho. Notebook (memory mein H2) tez aur private hai, par process ke saath jal jaati hai. Locker (Postgres) bacha rehta hai, kholne mein mehnat lagti hai, aur chaabi kabhi print nahi hoti.</p>
+<p>Pichhla chapter H2 par chala tha, bina yeh bataye ki datasource URL ka matlab kya hota hai. Laptop par chalne wala test database aur shared Postgres server dono bilkul alag cheezein hain. Interviewer aapse H2 in-memory properties, Postgres URL, aur un column types ke baare mein poochta hai jo dono mein alag hote hain—khaaskar identity aur Java <code>String</code> sach mein kya banta hai. Asli job mein local run in-memory database use karta hai, jabki shared environment apne alag Postgres server par chalta hai. Yahan chalne wala program woh H2 URL print karta hai jo sach mein khulta hai, Meera ko save karta hai, aur id <code>1</code> dikhata hai. Postgres wala hissa asli, poora setup hai (profile file, Docker Compose service, Flyway migration, run command) jo tumhari machine par chalane se sach mein connect karta hai; is build mein Postgres server nahi hai, isliye woh hissa setup files ki tarah dikhaya gaya hai, print statement ka natak nahi.</p>
 <h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
-<p>H2 ko ek rough notebook samjho jo band karte hi gayab ho jaati hai, aur PostgreSQL ko ek shared office locker jo apne server par rehta hai aur restart ke baad bhi data safe rakhta hai.</p>
-<p>Formally, H2 fast tests ke liye ek embedded in-memory database hai, jabki PostgreSQL production ke liye ek client-server relational database hai. Spring Boot JDBC <code>DataSource</code> URL se dono se judta hai, <strong>HikariCP</strong> se connections pool karta hai, aur <strong>Flyway</strong> se schema safely evolve karta hai.</p>
-<p>Chhota example: <code>H2Url</code> <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code> kholta hai aur id <code>1</code> deta hai, jabki <code>PgUrl</code> asli HikariCP pool settings (<code>10</code> max connections, <code>30000</code> ms timeout) configure karta hai.</p>
+<p>H2 is lesson ke liye ek in-memory database hai, jiska data isi Java process ke andar rehta hai aur process band hote hi gayab ho jaata hai. Postgres ek asli database hai jo apne alag server par chalta hai, isliye application band hone ke baad bhi data wahan surakshit rehta hai. Datasource URL Spring Boot ko batata hai ki use kaun sa database kholna hai.</p>
+<p>Chhota example: yahan chalne wala URL <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code> hai, aur pehli generated id <code>1</code> hai.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
-<h3 id="hi-boot-420-pomxml-flyway-aur-postgres"><a href="#hi-boot-420-pomxml-flyway-aur-postgres" tabindex="-1">Boot 4.2.0 pom.xml, Flyway, aur Postgres</a></h3>
-<p><code>spring-boot-starter-parent</code> <code>4.2.0</code> mein (<code>jakarta.persistence.*</code> use hota hai), Boot 4 <code>spring-boot-starter-flyway</code> deta hai (Boot 3 mein <code>org.flywaydb:flyway-core</code> seedha add karna padta tha):</p>
-<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;dependencies&gt;
-  &lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
-  &lt;/dependency&gt;
-  &lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-flyway&lt;/artifactId&gt;
-  &lt;/dependency&gt;
-  &lt;dependency&gt;
-    &lt;groupId&gt;org.flywaydb&lt;/groupId&gt;
-    &lt;artifactId&gt;flyway-database-postgresql&lt;/artifactId&gt;
-  &lt;/dependency&gt;
-  &lt;dependency&gt;
-    &lt;groupId&gt;org.postgresql&lt;/groupId&gt;
-    &lt;artifactId&gt;postgresql&lt;/artifactId&gt;
-    &lt;scope&gt;runtime&lt;/scope&gt;
-  &lt;/dependency&gt;
-  &lt;dependency&gt;
-    &lt;groupId&gt;com.h2database&lt;/groupId&gt;
-    &lt;artifactId&gt;h2&lt;/artifactId&gt;
-    &lt;scope&gt;runtime&lt;/scope&gt;
-  &lt;/dependency&gt;
-&lt;/dependencies&gt;</code></pre></figure>
-<h3 id="hi-hibernate-6-mein-column-mapping-string-aur-identity"><a href="#hi-hibernate-6-mein-column-mapping-string-aur-identity" tabindex="-1">Hibernate 6 mein column mapping (<code>String</code> aur <code>IDENTITY</code>)</a></h3>
-<p><code>@GeneratedValue(strategy = GenerationType.IDENTITY)</code> H2 par identity column aur Postgres par identity/sequence-backed column banata hai, isliye Java entity same rehti hai.</p>
-<p><strong>Hibernate 6</strong> (jo Spring Boot 3 aur 4.2.0 mein hai) mein plain Java <code>String</code> <strong>H2 aur Postgres dono par <code>varchar(255)</code></strong> mein map hota hai—<code>text</code> mein nahi. Agar aapko unlimited length chahiye (jaise bio ya JSON), toh explicitly <code>@Column(columnDefinition = &quot;text&quot;)</code> ya <code>@Lob</code> lagayein.</p>
-<h3 id="hi-flyway-vs-ddl-auto"><a href="#hi-flyway-vs-ddl-auto" tabindex="-1">Flyway vs <code>ddl-auto</code></a></h3>
-<p>Production mein kabhi <code>ddl-auto=create-drop</code> ya <code>ddl-auto=update</code> mat rakhein. <code>create-drop</code> shutdown par data uda deta hai, aur <code>update</code> columns safely drop, rename, ya backfill nahi kar sakta. <code>update</code> sirf local dev ke chhote experiments ke liye rakhein; production mein <strong>Flyway</strong> SQL migrations (<code>src/main/resources/db/migration/V1__create_cards.sql</code>) chalayein aur <code>spring.jpa.hibernate.ddl-auto=validate</code> rakhein taaki Hibernate bina table badle schema verify kare.</p>
-<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">H2 (<code>create-drop</code>)</th><th scope="col">Local dev (<code>update</code>)</th><th scope="col">Production (Flyway + <code>validate</code>)</th></tr></thead><tbody><tr><th scope="row">Kahan use ho</th><td>Unit / integration tests</td><td>Solo local experiments</td><td>Staging aur production Postgres</td></tr><tr><th scope="row">Schema owner</th><td>Hibernate</td><td>Hibernate (best-effort)</td><td>Versioned Flyway SQL scripts</td></tr><tr><th scope="row">Data survival</th><td>JVM band hote hi gayab</td><td>Locally rehta hai, drift risk</td><td>Safe, repeatable, audited</td></tr><tr><th scope="row">Common pitfall</th><td>Data permanent samajhna</td><td><code>update</code> ko prod mein le jaana</td><td>Purani <code>V1__</code> file edit karna</td></tr></tbody></table></div>
-<h3 id="hi-asli-application-postgresproperties-hikaricp-aur-docker-compose"><a href="#hi-asli-application-postgresproperties-hikaricp-aur-docker-compose" tabindex="-1">Asli <code>application-postgres.properties</code>, HikariCP, aur Docker Compose</a></h3>
-<p>Passwords Git mein mat rakhein; environment placeholders (<code>${DB_URL}</code>, <code>${DB_USER}</code>, <code>${DB_PASSWORD}</code>) use karein aur <strong>HikariCP</strong> (Spring Boot ka default pool) tune karein:</p>
-<figure class="code"><figcaption><span>properties</span><button type="button" data-copy>Copy</button></figcaption><pre><code>spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/library}
-spring.datasource.username=${DB_USER}
-spring.datasource.password=${DB_PASSWORD}
-spring.jpa.hibernate.ddl-auto=validate
-spring.jpa.open-in-view=false
-spring.datasource.hikari.maximum-pool-size=10
-spring.datasource.hikari.connection-timeout=30000</code></pre></figure>
-<p><code>maximum-pool-size=10</code> har app instance ke open connections ko cap karta hai taaki Postgres overload na ho, aur <code>connection-timeout=30000</code> 30 seconds mein fail-fast karta hai. Local Postgres chalane ke liye <code>compose.yaml</code> use karein:</p>
-<figure class="code"><figcaption><span>YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>services:
-  postgres:
-    image: postgres:17
-    environment:
-      POSTGRES_DB: library
-      POSTGRES_USER: library_user
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-    ports:
-      - &quot;5432:5432&quot;</code></pre></figure>
+<h3 id="hi-h2-is-process-mein"><a href="#hi-h2-is-process-mein" tabindex="-1">H2 is process mein</a></h3>
+<p><code>H2Url</code> <code>spring.datasource.url</code> ko <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code> set karta hai. <code>mem</code> ka matlab hai ki data JVM ke andar hai, aur <code>cards</code> naam fixed hone se har run mein URL wahi rehta hai. <code>DB_CLOSE_DELAY=-1</code> database ko tab tak zinda rakhta hai jab tak JVM chal rahi hai, chahe aakhiri connection band bhi ho jaaye—bina iske in-memory database do connections ke beech gayab ho sakta hai. Username <code>sa</code> aur khali password is sample ke liye sirf H2 ke defaults hain, inhe production secret mat samajhna. Kyunki H2 jar classpath mein hai, Spring Boot URL se hi driver samajh leta hai; aapko driver class ka naam sirf tab likhna padta hai jab URL se uska pata na chale.</p>
+<p><code>ddl-auto=create-drop</code> process shuru hone par tables banata hai aur band hone par delete kar deta hai, jo test ke liye theek hai par shared server par saara data mita dega. <code>web-application-type=none</code> isliye set hai kyunki yahan koi HTTP endpoint nahi hai, aur <code>open-in-view=false</code> kisi view ko database session pakde rakhne se rokta hai.</p>
+<p>Save karne ke baad program teen lines print karta hai: URL, id <code>1</code>, aur naam <code>Meera</code>. Id <code>1</code> isliye hai kyunki <code>IDENTITY</code> strategy ke saath yeh pehli insert hai (doosri insert <code>2</code> hoti, par yeh program ek hi row likhta hai). Id ko kabhi apne haath se <code>7</code> jaisa kuch set mat karo—generator us column ka maalik hota hai.</p>
+<h3 id="hi-identity-aur-string-columns"><a href="#hi-identity-aur-string-columns" tabindex="-1">Identity aur String columns</a></h3>
+<p><code>@GeneratedValue(strategy = GenerationType.IDENTITY)</code> H2 par ek identity column banata hai, aur Postgres par yahi same Java annotation identity ya <code>bigserial</code> jaise column se auto-generated number maangta hai. Aapka Java code nahi badalta, sirf database server ka column type badalta hai. Yeh sample sirf number <code>1</code> print karta hai, column ka SQL nahi, kyunki Hibernate ka SQL text version ke saath badal sakta hai.</p>
+<p>Java ka <code>String</code> Hibernate 6 mein H2 aur Postgres dono par <code>varchar(255)</code> banta hai. Woh jaadu se Postgres <code>text</code> nahi banta. 255 characters se lamba naam dono databases par fail hoga jab tak tum khud na kaho: lambe varchar ke liye <code>@Column(length = 500)</code>, ya jab sach mein Postgres <code>text</code> chahiye to <code>@Column(columnDefinition = &quot;text&quot;)</code> (woh definition entity ko Postgres se baandh deti hai). <code>&quot;Meera&quot;</code> dono mein fit hai, isliye print mein yeh kabhi dikhta nahi; schema mein dikhta hai.</p>
+<h3 id="hi-asli-postgres-profile"><a href="#hi-asli-postgres-profile" tabindex="-1">Asli Postgres profile</a></h3>
+<p><code>application-postgres.properties</code> ek profile file hai (profiles chapter 7 mein thi): woh tabhi load hoti hai jab <code>SPRING_PROFILES_ACTIVE=postgres</code> ho. Secrets environment placeholders se aate hain: <code>${DB_URL:...}</code> <code>DB_URL</code> environment variable use karta hai aur na mile to colon ke baad wala local default, jabki <code>${DB_PASSWORD}</code> ka jaan boojh kar koi default nahi, taaki app password guess karne ke bajay start hone se mana kar de. Postgres driver classpath par ho (Example mein pom snippet hai) to Spring Boot startup par us URL se asli connection kholta hai; galat password ya band server boot ko zor se fail karta hai, yahi imaandaar behaviour hai.</p>
+<p>Production mein schema badlav Flyway migrations ka kaam hai: <code>db/migration</code> ke andar <code>V1__create_pg_row.sql</code> jaisi versioned SQL files, ek baar, order mein, history table mein record hokar. Hibernate phir <code>ddl-auto=validate</code> par chalta hai: woh sirf check karta hai ki tables entities se match karti hain, badalta kuch nahi. <code>ddl-auto=update</code> sirf local-dev ki suvidha hai; production mein woh chup chaap cheezein badal ya gira sakta hai aur koi reviewed history nahi chhodta, isliye shared database par woh kabhi nahi. Boot 4.2 par pom ko <code>spring-boot-starter-flyway</code> aur <code>flyway-database-postgresql</code> chahiye; interview baseline Boot 3.x par <code>flyway-core</code> aur <code>flyway-database-postgresql</code>, versions dono mein parent manage karta hai.</p>
+<h3 id="hi-hikari-pool-basics"><a href="#hi-hikari-pool-basics" tabindex="-1">Hikari pool basics</a></h3>
+<p>Boot ka default connection pool HikariCP hai. Database connection kholna mehenga hai, isliye pool kuch connections taiyaar rakhta hai aur threads ko udhaar deta hai. <code>spring.datasource.hikari.maximum-pool-size=10</code> default cap hai: ek saath zyada se zyada 10 connections, aur 11th thread <code>connection-timeout</code> (default 30 seconds) tak ruk kar fail hota hai. Bada pool behtar nahi: har connection database server par memory khata hai, aur aam shuruaati rule database ke (CPU cores x 2) ke aas paas pool rakhna hai, asli load se tune karke. Requests pool par line lagayein to cap badhane se pehle slow queries theek karo (N+1 yaad hai, chapter 19).</p>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">H2 memory</th><th scope="col">Postgres</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Database is process ke andar</td><td>Apne alag server par chalne wala database</td></tr><tr><th scope="row">Syntax</th><td><code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code></td><td><code>jdbc:postgresql://localhost:5432/library</code></td></tr><tr><th scope="row">Kab use karo</th><td>Laptop test, yeh chapter</td><td>Shared library, jab server chalu ho</td></tr><tr><th scope="row">Speed ya memory</th><td>Process ke saath data chala jaata hai</td><td>Process ke baad bhi data rehta hai</td></tr><tr><th scope="row">Common pitfall</th><td>Ise shared data samajhna</td><td><code>create-drop</code> se us server ka data mitana</td></tr></tbody></table></div>
+<p>Kaun sa chunoon? Tez local samples ke liye H2, aur jo bhi shared ho uske liye Flyway aur <code>validate</code> ke saath <code>postgres</code> profile. Shared database par <code>create-drop</code> ya <code>update</code> kabhi mat lagao. Is build mein sirf <code>H2Url</code> chalta hai; neeche wali Postgres files woh asli setup hain jo tum apni machine par Docker Compose se chalate ho (Docker khud chapter 27 hai).</p>
+<p>Agla chapter do saves ko ek transaction mein rakhega, jahan kam paise hone par dono rows rollback ho jaayengi, aur URL phir bhi H2 hi rahega.</p>
 <h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
-<p><code>H2Url</code> memory mein H2 (<code>DB_CLOSE_DELAY=-1</code>) kholta hai aur URL, id <code>1</code>, aur <code>Meera</code> print karta hai. <code>PgUrl</code> asli HikariCP pool properties (<code>maximum-pool-size=10</code>, <code>connection-timeout=30000</code>) H2 fallback par lagata hai (kyunki is build mein Postgres server nahi chal raha) aur <code>HikariDataSource</code> se padhta hai. Guess: H2 URL, <code>1</code>, <code>Meera</code>, phir <code>10</code>, <code>30000</code>, <code>1</code>.</p>
+<p>Pehle yahan chalne wala H2 program. Guess: URL, <code>1</code>, <code>Meera</code>. Phir asli Postgres setup files.</p>
 <figure class="code"><figcaption><span>H2Url.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
 
 <span class="tok-k">import</span> jakarta.persistence.Entity;
@@ -232,149 +196,143 @@ spring.datasource.hikari.connection-timeout=30000</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1
 1
 Meera</code></pre></figure>
-<figure class="code"><figcaption><span>PgUrl.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+<figure class="code"><figcaption><span>properties</span><button type="button" data-copy>Copy</button></figcaption><pre><code># src/main/resources/application-postgres.properties
+spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/library}
+spring.datasource.username=${DB_USER:library}
+spring.datasource.password=${DB_PASSWORD}
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.open-in-view=false
+spring.datasource.hikari.maximum-pool-size=10
+spring.datasource.hikari.connection-timeout=30000</code></pre></figure>
+<figure class="code"><figcaption><span>YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code># compose.yaml - a real Postgres for local work (Docker chapter 27 explains Docker)
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_USER: library
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - &quot;5432:5432&quot;
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:</code></pre></figure>
+<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;!-- pom.xml additions: Postgres driver + Flyway (versions managed by the Boot parent) --&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;org.postgresql&lt;/groupId&gt;
+    &lt;artifactId&gt;postgresql&lt;/artifactId&gt;
+    &lt;scope&gt;runtime&lt;/scope&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-flyway&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;org.flywaydb&lt;/groupId&gt;
+    &lt;artifactId&gt;flyway-database-postgresql&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre></figure>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- src/main/resources/db/migration/V1__create_pg_row.sql
+create table pg_row (
+    id bigint generated by default as identity primary key,
+    name varchar(255) not null,
+    fee integer not null
+);</code></pre></figure>
+<figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker compose up -d
+DB_PASSWORD=secret SPRING_PROFILES_ACTIVE=postgres ./mvnw spring-boot:run</code></pre></figure>
+<p>Do chhote plain-Java program wahi do rules gin kar dikhate hain, bina kisi database se connect kiye: placeholder ka default aur bina-default wala password, aur pool size ka hisaab.</p>
+<figure class="code"><figcaption><span>EnvPlaceholder.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Map;
 
-<span class="tok-k">import</span> com.zaxxer.hikari.HikariDataSource;
-<span class="tok-k">import</span> jakarta.persistence.Entity;
-<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
-<span class="tok-k">import</span> jakarta.persistence.GenerationType;
-<span class="tok-k">import</span> jakarta.persistence.Id;
-<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
-<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
-<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
-
-<span class="tok-a">@Entity</span>
-<span class="tok-k">class</span> PgRow {
-    <span class="tok-a">@Id</span>
-    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
-    <span class="tok-k">private</span> Long id;
-    <span class="tok-k">private</span> String name;
-    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
-    <span class="tok-k">public</span> PgRow() {}
-    <span class="tok-k">public</span> PgRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
-    <span class="tok-k">public</span> Long getId() { <span class="tok-k">return</span> id; }
-}
-
-<span class="tok-k">interface</span> PgRepo <span class="tok-k">extends</span> JpaRepository&lt;PgRow, Long&gt; {}
-
-<span class="tok-a">@SpringBootApplication</span>
-<span class="tok-k">public</span> <span class="tok-k">class</span> PgUrl {
+<span class="tok-k">public</span> <span class="tok-k">class</span> EnvPlaceholder {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Configure real HikariCP pool settings (using H2 fallback when no Postgres server is running)</span>
-        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:pool;DB_CLOSE_DELAY=-1&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.datasource.hikari.maximum-pool-size&quot;</span>, <span class="tok-s">&quot;10&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.datasource.hikari.connection-timeout&quot;</span>, <span class="tok-s">&quot;30000&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
-        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(PgUrl.<span class="tok-k">class</span>, args)) {
-            HikariDataSource ds = ctx.getBean(HikariDataSource.<span class="tok-k">class</span>);
-            System.out.println(ds.getMaximumPoolSize());
-            System.out.println(ds.getConnectionTimeout());
-            PgRow row = ctx.getBean(PgRepo.<span class="tok-k">class</span>).save(<span class="tok-k">new</span> PgRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
-            System.out.println(row.getId());
-        }
+        <span class="tok-c">// Simulate ${DB_URL:default}, ${DB_USER:library}, and ${DB_PASSWORD} with no default</span>
+        Map&lt;String, String&gt; env = Map.of(<span class="tok-s">&quot;DB_USER&quot;</span>, <span class="tok-s">&quot;library&quot;</span>);
+        String url = env.getOrDefault(<span class="tok-s">&quot;DB_URL&quot;</span>, <span class="tok-s">&quot;jdbc:postgresql://localhost:5432/library&quot;</span>);
+        String user = env.getOrDefault(<span class="tok-s">&quot;DB_USER&quot;</span>, <span class="tok-s">&quot;library&quot;</span>);
+        String password = env.get(<span class="tok-s">&quot;DB_PASSWORD&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;url=&quot;</span> + url);
+        System.out.println(<span class="tok-s">&quot;user=&quot;</span> + user);
+        System.out.println(password == <span class="tok-l">null</span>
+                ? <span class="tok-s">&quot;password=MISSING - app refuses to start&quot;</span>
+                : <span class="tok-s">&quot;password=set&quot;</span>);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
-30000
-1</code></pre></figure>
-<p>Khud try karo. H2 par <code>DB_CLOSE_DELAY=-1</code> aur <code>HikariDataSource</code> par <code>maximum-pool-size</code> kyun lagate hain?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>DB_CLOSE_DELAY=-1 in-memory H2 database ko tab tak zinda rakhta hai jab tak JVM chal rahi hai, chahe saare connections band ho jaayein. maximum-pool-size=10 HikariCP pool ko 10 concurrent connections par cap karta hai taaki Postgres ki connection limit khatam na ho.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>url=jdbc:postgresql://localhost:5432/library
+user=library
+password=MISSING - app refuses to start</code></pre></figure>
+<figure class="code"><figcaption><span>PoolSizeMath.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PoolSizeMath {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Starting rule: pool near CPU cores x 2; Hikari default cap is 10, wait is 30 seconds</span>
+        <span class="tok-k">int</span> cores = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> suggestedPool = cores * <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> defaultCap = <span class="tok-n">10</span>;
+        <span class="tok-k">int</span> threads = <span class="tok-n">11</span>;
+        System.out.println(<span class="tok-s">&quot;cores=&quot;</span> + cores);
+        System.out.println(<span class="tok-s">&quot;suggested pool=&quot;</span> + suggestedPool);
+        System.out.println(<span class="tok-s">&quot;default cap=&quot;</span> + defaultCap);
+        System.out.println(<span class="tok-s">&quot;thread &quot;</span> + threads + <span class="tok-s">&quot; waits up to 30 seconds&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cores=4
+suggested pool=8
+default cap=10
+thread 11 waits up to 30 seconds</code></pre></figure>
+<p><code>H2Url</code> environment se wahi URL padhta hai jo usne set kiya. Id <code>1</code> pehli IDENTITY insert hai. Naam <code>Meera</code> hai. Postgres files koi program nahi hain: <code>application-postgres.properties</code> environment se <code>DB_URL</code>, <code>DB_USER</code>, aur <code>DB_PASSWORD</code> padhti hai, Compose named volume ke saath asli Postgres 17 chalata hai taaki data restarts ke paar bache, Flyway <code>V1__create_pg_row.sql</code> ek baar chalata hai, aur Hibernate create karne ke bajay validate karta hai. Apni machine par do bash lines chalao aur wahi entity code sach mein Postgres se connect karega; wahan pehli saved row ko bhi identity column se id <code>1</code> milegi.</p>
+<p>Khud try karo. App <code>postgres</code> profile se start hoti hai par <code>DB_PASSWORD</code> set nahi hai. Kya hoga, aur woh achha kyun hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>${DB_PASSWORD}</code> ka koi default nahi, isliye placeholder resolution fail hoti hai aur app start nahi hoti. Yeh achha hai: missing secret boot ko zor se rokna chahiye, guessed ya printed password par girna nahi. Environment mein <code>DB_PASSWORD</code> set karo aur wahi profile connect karegi.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Production mein Flyway migrations + <code>ddl-auto=validate</code> ki jagah <code>ddl-auto=update</code> ya <code>create-drop</code> lagana.</li><li>Yeh maan lena ki Hibernate 6 Postgres par <code>String</code> ko <code>text</code> banata hai; woh H2 aur Postgres dono par <code>varchar(255)</code> banata hai jab tak <code>@Column(columnDefinition = &quot;text&quot;)</code> na lagayein.</li><li><code>application-postgres.properties</code> mein <code>${DB_USER}</code> / <code>${DB_PASSWORD}</code> env placeholders ki jagah passwords hardcode karna.</li><li>H2 memory URL se <code>DB_CLOSE_DELAY=-1</code> hata dena aur do connections ke beech tables kho dena.</li><li>HikariCP <code>maximum-pool-size</code> bina soche bahut bada rakhna aur Kai pods ke saath Postgres <code>max_connections</code> bhar dena.</li></ul>
+<ul><li>Postgres password properties mein hardcode karna. Environment se <code>${DB_PASSWORD}</code> use karo, bina default ke.</li><li>Shared Postgres par <code>create-drop</code> ya <code>update</code> lagana. Production Flyway migrations aur <code>ddl-auto=validate</code> hai; <code>update</code> sirf local-dev hai.</li><li>Yeh maan lena ki <code>String</code> Postgres <code>text</code> ban jaata hai. Hibernate 6 H2 aur Postgres dono par <code>varchar(255)</code> banata hai; matlab ho to <code>@Column(length = ...)</code> ya <code>columnDefinition = &quot;text&quot;</code> kaho.</li><li><code>DB_CLOSE_DELAY</code> hata dena, phir doosri connection pe memory database gayab.</li><li>Slow queries chhupane ke liye Hikari pool 100 kar dena. Pehle queries theek karo; pool cap database ko bachata hai.</li><li>Identity id khud set karna, phir generator se ladna.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>H2 vs Postgres.</strong> H2 <code>mem</code> JVM ke andar fast tests ke liye hai (<code>DB_CLOSE_DELAY=-1</code>); Postgres apne server par chalta hai (jaise Docker Compose <code>postgres:17</code>).</li><li><strong>Hibernate 6 <code>String</code>.</strong> Plain <code>String</code> H2 aur Postgres dono par <code>varchar(255)</code> banta hai; unlimited <code>text</code> ke liye <code>@Column(columnDefinition = &quot;text&quot;)</code> lagayein.</li><li><strong>Flyway + <code>validate</code>.</strong> Production mein <code>ddl-auto=update</code> kabhi na chalayein; Flyway migrations (<code>spring-boot-starter-flyway</code>) aur <code>ddl-auto=validate</code> use karein (<code>update</code> sirf local dev ke liye hai).</li><li><strong>Secrets &amp; profiles.</strong> <code>application-postgres.properties</code> mein <code>${DB_URL}</code>, <code>${DB_USER}</code>, aur <code>${DB_PASSWORD}</code> placeholders rakhein.</li><li><strong>HikariCP.</strong> Postgres connections bachane ke liye <code>maximum-pool-size</code> aur <code>connection-timeout</code> tune karein.</li></ul>
-<p>Agla chapter kai writes ko ek <code>@Transactional</code> unit mein rakhta hai taaki failure par sab rollback ho jaaye.</p>
+<ul><li><strong>H2 URL aur pehli id.</strong> <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code> wahi hai jo process kholta hai; IDENTITY pehli insert ko <code>1</code> deti hai, naam Meera hai.</li><li><strong>Postgres profile.</strong> <code>${DB_URL}</code>/<code>${DB_PASSWORD}</code> placeholders wali <code>application-postgres.properties</code>, Compose service, aur Flyway chalane par sach mein connect karte hain.</li><li><strong>Types.</strong> Dono par identity; <code>String</code> Hibernate 6 mein dono par <code>varchar(255)</code> hai, kabhi automatic <code>text</code> nahi.</li><li><strong>create-drop.</strong> Sirf is process ke liye. Production schema Flyway aur <code>validate</code> hai; <code>update</code> sirf local-dev.</li><li><strong>Hikari.</strong> Default pool cap 10, 30-second wait. Bade pool kuch nahi bachate; pehle slow queries theek karo.</li></ul>
+<p>Agla chapter do saves ek transaction mein rakhta hai. Throw pe count <code>0</code> hota hai.</p>
 <h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
-<ol><li>Aap <code>PgRow</code> mein ek <code>bio</code> field (<code>@Column(length = 255) private String bio;</code>) jodte ho aur Flyway <code>V2__add_bio.sql</code> likhe bina <code>ddl-auto=validate</code> ke saath production mein deploy karte ho. Startup par kya hoga?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Startup Hibernate SchemaManagementException se fail hoga kyunki ddl-auto=validate live Postgres table ko entity se match karta hai aur bio column missing paata hai. Pehle V2__add_bio.sql add karni hogi taaki Flyway ALTER TABLE chalaye aur phir Hibernate validate kare.</p></div></details>
-<ol start="2"><li><code>PgUrl</code> mein agar <code>spring.datasource.hikari.maximum-pool-size</code> ko <code>5</code> aur <code>connection-timeout</code> ko <code>15000</code> kar dein, toh pehli do lines kya print hongi?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>5 aur phir 15000, kyunki HikariDataSource startup par seedha in do Spring Boot properties ko padhta hai.</p></div></details>
+<ol><li>Ek card ka naam 300 characters lamba hai. Entity mein plain <code>String name</code> hai, koi <code>@Column</code> nahi. H2 aur Postgres par kya hoga, aur do fix kya hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Insert dono par fail hoga. Hibernate 6 <code>String</code> ko H2 aur Postgres dono par <code>varchar(255)</code> banata hai; woh automatic <code>text</code> kabhi nahi banta. Fix: dono ke liye lambe varchar ke saath <code>@Column(length = 500)</code>, ya entity ko Postgres se baandhna manzoor ho to <code>@Column(columnDefinition = &quot;text&quot;)</code>, saath mein column badalne wali Flyway migration.</p></div></details>
+<ol start="2"><li>Tumhari team shared Postgres par deploy karti hai. Ek saathi <code>spring.jpa.hibernate.ddl-auto=update</code> set karta hai &quot;taaki tables sync rahein&quot;. Tum use kya banaoge, aur tables kaun banayega?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>ddl-auto=validate</code>, taaki Hibernate sirf schema check kare aur kuch badle nahi. Flyway migrations (<code>db/migration</code> ke andar <code>V1__...sql</code>, <code>V2__...sql</code>) tables ek baar, order mein, history table ke saath banati aur badalti hain. <code>update</code> local-dev ki suvidha rehta hai; shared data par woh bina reviewed history ke chup chaap schema badal sakta hai.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Hibernate 6 H2 aur Postgres par String ko kaise map karta hai?</summary><div class="qa__a prose"><p>Hibernate 6 (Spring Boot 3 aur 4.2.0) mein plain String H2 aur Postgres dono par varchar(255) mein map hota hai, text mein nahi. Postgres par unlimited text chahiye toh @Column(columnDefinition = &quot;text&quot;) ya @Lob lagana padta hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Production mein ddl-auto=update kyun nahi chalana chahiye?</summary><div class="qa__a prose"><p>Hibernate ka update mode sirf best-effort additive changes karta hai; woh columns ko safely drop, rename, ya backfill nahi kar sakta aur failed schema change ko rollback nahi karta. Production mein Flyway (spring-boot-starter-flyway) se versioned SQL migrations aur ddl-auto=validate chalana chahiye.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Spring Boot mein Postgres aur HikariCP safely kaise configure karte hain?</summary><div class="qa__a prose"><p>Alag application-postgres.properties profile mein env placeholders (${DB_URL}, ${DB_USER}, ${DB_PASSWORD}) rakho, open-in-view=false aur ddl-auto=validate set karo, aur spring.datasource.hikari.maximum-pool-size tatha connection-timeout tune karo.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>In-memory H2 ke liye DB_CLOSE_DELAY=-1 kyun zaroori hai?</summary><div class="qa__a prose"><p>Bina DB_CLOSE_DELAY=-1 ke, aakhiri connection band hote hi H2 memory database drop kar deta hai. -1 lagane se tables aur rows JVM ke zinda rehne tak bachi rehti hain.</p></div></details>
-<h3 id="hi-interview-me-ye-bolo"><a href="#hi-interview-me-ye-bolo" tabindex="-1">Interview me ye bolo:</a></h3>
-<ul><li>&quot;Hibernate 6 mein <code>String</code> H2 aur Postgres dono par <code>varchar(255)</code> banta hai—agar <code>text</code> chahiye toh <code>@Column(columnDefinition = \&quot;text\&quot;)</code> lagata hoon.&quot;</li><li>&quot;Production mein <code>ddl-auto=update</code> kabhi use nahi karte; Flyway schema migrations chalata hai aur Hibernate <code>ddl-auto=validate</code> se verify karta hai.&quot;</li><li>&quot;Postgres credentials env placeholders (<code>${DB_URL}</code>, <code>${DB_USER}</code>, <code>${DB_PASSWORD}</code>) mein rehte hain aur HikariCP (<code>maximum-pool-size</code>, <code>connection-timeout</code>) connections ko cap karta hai.&quot;</li></ul></div>
+<details class="note qa" id="hi-q1"><summary>H2 memory aur Postgres mein kya farq hai?</summary><div class="qa__a prose"><p>H2 mem JVM ke andar rehta hai aur process ke saath mar jaata hai, isliye tez local samples ke liye perfect hai. Postgres apne server par chalta hai, restarts ke paar data rakhta hai, aur URL/password ke environment placeholders wale profile se milta hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Java String database mein kya banta hai?</summary><div class="qa__a prose"><p><code>varchar(255)</code>, H2 aur Postgres dono par, Hibernate 6 mein. Woh automatic Postgres <code>text</code> kabhi nahi banta; sach mein lamba chahiye to <code>@Column(length = 500)</code> ya <code>columnDefinition = &quot;text&quot;</code> use karo.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Schema badlav production tak kaise pahunchte hain?</summary><div class="qa__a prose"><p>Flyway migrations se: versioned SQL files ek baar, order mein, history table mein record hokar. Hibernate <code>ddl-auto=validate</code> par sirf check karta hai; <code>update</code> aur <code>create-drop</code> local rehte hain.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Secrets datasource tak kaise pahunchte hain?</summary><div class="qa__a prose"><p><code>${DB_PASSWORD}</code> jaise environment placeholders se, bina default ke, taaki missing secret boot ko zor se fail kare. Git wali properties file mein placeholders rehte hain, asli password kabhi nahi.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Hikari pool kya hai aur uska default size kya hai?</summary><div class="qa__a prose"><p>HikariCP Boot ka default connection pool hai; woh connections taiyaar rakhta hai aur threads ko udhaar deta hai. Default cap 10 hai 30-second wait ke saath, aur slow queries chhupane ke liye use badhana sirf database ko overload karta hai.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../spring-data-jpa/"><span>Pichla</span><strong>Spring Data JPA</strong></a><a class="pager__next" href="../transactions/"><span>Agla</span><strong>Transactions</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Spring Boot</a> · Chapter 20 of 29</p>
-      <p class="lede">Hibernate 6 maps String to varchar(255) on both H2 and Postgres, production uses Flyway with ddl-auto=validate, and HikariCP manages connections.</p>
+      <p class="lede">H2 runs in memory with first id 1. A real postgres profile with env placeholders, Docker Compose, Flyway, and Hikari connects to Postgres.</p>
       <ul class="meta">
-        <li>5 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=h2">h2</a> <a class="tag" href="../../../search/?tag=postgres">postgres</a> <a class="tag" href="../../../search/?tag=datasource">datasource</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-boot-420-pomxml-flyway-and-postgres">Boot 4.2.0 pom.xml, Flyway, and Postgres</a></li><li><a href="#en-column-mapping-in-hibernate-6-string-and-identity">Column mapping in Hibernate 6 (<code>String</code> and <code>IDENTITY</code>)</a></li><li><a href="#en-flyway-vs-ddl-auto">Flyway vs <code>ddl-auto</code></a></li><li><a href="#en-real-application-postgresproperties-hikaricp-and-docker-compose">Real <code>application-postgres.properties</code>, HikariCP, and Docker Compose</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-say-this-in-the-interview">Say this in the interview:</a></li></ol></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-h2-inside-the-process">H2 inside the process</a></li><li><a href="#en-identity-and-string-columns">Identity and String columns</a></li><li><a href="#en-the-real-postgres-profile">The real Postgres profile</a></li><li><a href="#en-hikari-pool-basics">Hikari pool basics</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
-<p>Running everything on in-memory H2 hides how a real database is configured, pooled, and migrated. Interviewers ask how Hibernate 6 maps <code>String</code> and <code>IDENTITY</code> across H2 and Postgres, why <code>ddl-auto=update</code> is unsafe in production, how Flyway handles schema migrations, and how HikariCP tunes connections. Where you'll see this in a real job: local tests run on H2, while staging and production run on PostgreSQL using environment-variable placeholders, HikariCP pool limits, Docker Compose for local Postgres, and Flyway + <code>ddl-auto=validate</code>.</p>
+<p>Think of a notebook versus a bank locker. The notebook (H2 in memory) is fast and private, but it burns with the process. The locker (Postgres) survives, costs effort to open, and needs a key you never print.</p>
+<p>The previous chapter ran on H2 without explaining what the datasource URL actually means. A local test database on your laptop and a shared Postgres server are very different environments. Interviewers often ask about H2 in-memory properties, the Postgres JDBC URL, and the column types that differ between them—specifically identity columns and what a Java <code>String</code> really becomes. Where you'll see this in a real job: local runs use an in-memory database, while shared environments run on a dedicated Postgres server. Here, the runnable program prints the H2 URL it actually opens, saves Meera, and prints id <code>1</code>. The Postgres part is a real, complete setup (profile file, Docker Compose service, Flyway migration, run command) that actually connects when you run it on your machine; this build has no Postgres server, so that part is shown as setup files, not faked as a print statement.</p>
 <h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
-<p>Think of H2 as a scratchpad that disappears when you close the notebook, and PostgreSQL as a shared filing cabinet on its own server that keeps every record safe after restarts.</p>
-<p>Formally, H2 is an embedded in-memory database for fast tests, while PostgreSQL is a client-server relational database for production. Spring Boot connects to either one via a JDBC <code>DataSource</code> URL, pools connections with <strong>HikariCP</strong>, and evolves schemas safely with <strong>Flyway</strong>.</p>
-<p>A tiny example: <code>H2Url</code> opens <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code> and gets id <code>1</code>, while <code>PgUrl</code> configures real HikariCP pool settings (<code>10</code> max connections, <code>30000</code> ms timeout).</p>
+<p>H2 is an in-memory database used for fast local lessons, meaning the data lives inside the Java process and disappears as soon as the process stops. Postgres is a production database that runs on its own server, so your data stays intact after the application stops. The datasource URL tells Spring Boot which database to connect to.</p>
+<p>A tiny example: the URL that actually runs here is <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code>, and the first generated id is <code>1</code>.</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
-<h3 id="en-boot-420-pomxml-flyway-and-postgres"><a href="#en-boot-420-pomxml-flyway-and-postgres" tabindex="-1">Boot 4.2.0 pom.xml, Flyway, and Postgres</a></h3>
-<p>With <code>spring-boot-starter-parent</code> <code>4.2.0</code> (using <code>jakarta.persistence.*</code>), Boot 4 introduces <code>spring-boot-starter-flyway</code> (unlike Boot 3 where you added <code>org.flywaydb:flyway-core</code> directly):</p>
-<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;dependencies&gt;
-  &lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
-  &lt;/dependency&gt;
-  &lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-flyway&lt;/artifactId&gt;
-  &lt;/dependency&gt;
-  &lt;dependency&gt;
-    &lt;groupId&gt;org.flywaydb&lt;/groupId&gt;
-    &lt;artifactId&gt;flyway-database-postgresql&lt;/artifactId&gt;
-  &lt;/dependency&gt;
-  &lt;dependency&gt;
-    &lt;groupId&gt;org.postgresql&lt;/groupId&gt;
-    &lt;artifactId&gt;postgresql&lt;/artifactId&gt;
-    &lt;scope&gt;runtime&lt;/scope&gt;
-  &lt;/dependency&gt;
-  &lt;dependency&gt;
-    &lt;groupId&gt;com.h2database&lt;/groupId&gt;
-    &lt;artifactId&gt;h2&lt;/artifactId&gt;
-    &lt;scope&gt;runtime&lt;/scope&gt;
-  &lt;/dependency&gt;
-&lt;/dependencies&gt;</code></pre></figure>
-<h3 id="en-column-mapping-in-hibernate-6-string-and-identity"><a href="#en-column-mapping-in-hibernate-6-string-and-identity" tabindex="-1">Column mapping in Hibernate 6 (<code>String</code> and <code>IDENTITY</code>)</a></h3>
-<p><code>@GeneratedValue(strategy = GenerationType.IDENTITY)</code> creates an identity column on H2 and an identity/sequence-backed column on Postgres, so your Java entity stays identical.</p>
-<p>In <strong>Hibernate 6</strong> (used by Spring Boot 3 and 4.2.0), a plain Java <code>String</code> maps to <strong><code>varchar(255)</code> on both H2 and Postgres</strong>—not <code>text</code>. If a field needs unlimited length (such as a bio or JSON payload), explicitly annotate <code>@Column(columnDefinition = &quot;text&quot;)</code> or <code>@Lob</code>.</p>
-<h3 id="en-flyway-vs-ddl-auto"><a href="#en-flyway-vs-ddl-auto" tabindex="-1">Flyway vs <code>ddl-auto</code></a></h3>
-<p>Never use <code>ddl-auto=create-drop</code> or <code>ddl-auto=update</code> in production. <code>create-drop</code> wipes data on shutdown, and <code>update</code> cannot safely drop columns, rename columns, or backfill data. Use <code>update</code> only for quick local dev experiments; in production, run <strong>Flyway</strong> SQL migrations (<code>src/main/resources/db/migration/V1__create_cards.sql</code>) and set <code>spring.jpa.hibernate.ddl-auto=validate</code> so Hibernate verifies the schema without modifying it.</p>
-<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">H2 (<code>create-drop</code>)</th><th scope="col">Local dev (<code>update</code>)</th><th scope="col">Production (Flyway + <code>validate</code>)</th></tr></thead><tbody><tr><th scope="row">Where used</th><td>Unit / integration tests</td><td>Solo local experiments</td><td>Staging and production Postgres</td></tr><tr><th scope="row">Schema owner</th><td>Hibernate</td><td>Hibernate (best-effort)</td><td>Versioned Flyway SQL scripts</td></tr><tr><th scope="row">Data survival</th><td>Gone when JVM exits</td><td>Kept locally, risky drift</td><td>Safe, repeatable, audited</td></tr><tr><th scope="row">Common pitfall</th><td>Assuming data persists</td><td>Promoting <code>update</code> to prod</td><td>Editing an already-applied <code>V1__</code> file</td></tr></tbody></table></div>
-<h3 id="en-real-application-postgresproperties-hikaricp-and-docker-compose"><a href="#en-real-application-postgresproperties-hikaricp-and-docker-compose" tabindex="-1">Real <code>application-postgres.properties</code>, HikariCP, and Docker Compose</a></h3>
-<p>Keep secrets out of Git using environment placeholders (<code>${DB_URL}</code>, <code>${DB_USER}</code>, <code>${DB_PASSWORD}</code>), and tune <strong>HikariCP</strong> (Spring Boot's default connection pool):</p>
-<figure class="code"><figcaption><span>properties</span><button type="button" data-copy>Copy</button></figcaption><pre><code>spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/library}
-spring.datasource.username=${DB_USER}
-spring.datasource.password=${DB_PASSWORD}
-spring.jpa.hibernate.ddl-auto=validate
-spring.jpa.open-in-view=false
-spring.datasource.hikari.maximum-pool-size=10
-spring.datasource.hikari.connection-timeout=30000</code></pre></figure>
-<p><code>maximum-pool-size=10</code> caps open database connections per app instance so Postgres is not overwhelmed, and <code>connection-timeout=30000</code> fails fast after 30 seconds if all connections are busy. Run Postgres locally with <code>compose.yaml</code>:</p>
-<figure class="code"><figcaption><span>YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>services:
-  postgres:
-    image: postgres:17
-    environment:
-      POSTGRES_DB: library
-      POSTGRES_USER: library_user
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-    ports:
-      - &quot;5432:5432&quot;</code></pre></figure>
+<h3 id="en-h2-inside-the-process"><a href="#en-h2-inside-the-process" tabindex="-1">H2 inside the process</a></h3>
+<p><code>H2Url</code> sets <code>spring.datasource.url</code> to <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code>. The <code>mem</code> part means the database lives inside the JVM, and the fixed name <code>cards</code> keeps the URL identical on every run. Adding <code>DB_CLOSE_DELAY=-1</code> keeps the in-memory database alive for as long as the JVM is running, even after the last connection closes; without it, the database can vanish between two connections. The username <code>sa</code> and empty password are just H2 defaults for this sample—never treat them as production credentials. Because the H2 jar is on the classpath, Spring Boot infers the driver directly from the URL, so you only need to specify a driver class name when the URL does not identify it.</p>
+<p><code>ddl-auto=create-drop</code> creates tables when the process starts and drops them on shutdown, which is great for tests but dangerous on a shared server where it would wipe data. <code>web-application-type=none</code> disables the web server since there are no HTTP endpoints here, and <code>open-in-view=false</code> prevents any view layer from holding a database session open.</p>
+<p>After saving, the program prints three lines: the URL, id <code>1</code>, and the name <code>Meera</code>. The id is <code>1</code> because this is the first insert under the <code>IDENTITY</code> strategy (a second insert would be <code>2</code>, though this program only writes one row). Never manually set the id to a number like <code>7</code>—the generator owns that column.</p>
+<h3 id="en-identity-and-string-columns"><a href="#en-identity-and-string-columns" tabindex="-1">Identity and String columns</a></h3>
+<p><code>@GeneratedValue(strategy = GenerationType.IDENTITY)</code> creates an identity column on H2, and on Postgres the exact same Java annotation asks the database for an auto-generated number using an identity or <code>bigserial</code>-style column. Your Java entity stays the same while the underlying server type changes. This sample prints only the number <code>1</code> rather than the generated SQL, since exact DDL text can vary by Hibernate version.</p>
+<p>A Java <code>String</code> maps to <code>varchar(255)</code> under Hibernate 6 on both H2 and Postgres. It does not become Postgres <code>text</code> by magic. A name longer than 255 characters fails on both databases until you say otherwise: <code>@Column(length = 500)</code> for a longer varchar, or <code>@Column(columnDefinition = &quot;text&quot;)</code> when you truly want Postgres <code>text</code> (that definition then ties the entity to Postgres). <code>&quot;Meera&quot;</code> fits either way, so the printed output never shows this; the schema does.</p>
+<h3 id="en-the-real-postgres-profile"><a href="#en-the-real-postgres-profile" tabindex="-1">The real Postgres profile</a></h3>
+<p><code>application-postgres.properties</code> is a profile file (profiles were chapter 7): it loads only when <code>SPRING_PROFILES_ACTIVE=postgres</code>. Secrets come from environment placeholders: <code>${DB_URL:...}</code> uses the <code>DB_URL</code> environment variable and falls back to the local default after the colon, while <code>${DB_PASSWORD}</code> has no default on purpose, so the app refuses to start without it instead of guessing a password. With the Postgres driver on the classpath (pom snippet in the Example), Spring Boot opens a real connection to that URL at startup; a wrong password or a stopped server fails the boot loudly, which is honest behaviour.</p>
+<p>Schema changes in production belong to Flyway migrations: versioned SQL files like <code>V1__create_pg_row.sql</code> under <code>db/migration</code>, applied once, in order, and recorded in a history table. Hibernate then runs with <code>ddl-auto=validate</code>: it only checks that tables match the entities and changes nothing. <code>ddl-auto=update</code> is a local-dev convenience only; in production it can silently alter or drop things and leaves no reviewed history, so it never belongs on a shared database. On Boot 4.2 the pom needs <code>spring-boot-starter-flyway</code> plus <code>flyway-database-postgresql</code>; interview baseline Boot 3.x uses <code>flyway-core</code> plus <code>flyway-database-postgresql</code> instead, with versions managed by the parent in both cases.</p>
+<h3 id="en-hikari-pool-basics"><a href="#en-hikari-pool-basics" tabindex="-1">Hikari pool basics</a></h3>
+<p>Boot's default connection pool is HikariCP. Opening a database connection is expensive, so the pool keeps a few ready and lends them to threads. <code>spring.datasource.hikari.maximum-pool-size=10</code> is the default cap: at most 10 connections at once, and the 11th thread waits up to <code>connection-timeout</code> (30 seconds by default) before failing. Bigger is not better: each connection costs memory on the database server, and a common starting rule is pool size near (CPU cores x 2) for the database, tuned from real load. If requests queue on the pool, fix slow queries (remember N+1, chapter 19) before raising the cap.</p>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">H2 memory</th><th scope="col">Postgres</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>A database inside this process</td><td>A database on its own server</td></tr><tr><th scope="row">Syntax</th><td><code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code></td><td><code>jdbc:postgresql://localhost:5432/library</code></td></tr><tr><th scope="row">When to use</th><td>A laptop test, this chapter</td><td>The shared library, when the server is up</td></tr><tr><th scope="row">Speed or memory</th><td>The data dies with the process</td><td>The data stays after the process</td></tr><tr><th scope="row">Common pitfall</th><td>Treating it as the shared data</td><td>Pointing create-drop at that server</td></tr></tbody></table></div>
+<p>Which one should you pick? Use H2 for fast local samples, and the <code>postgres</code> profile with Flyway and <code>validate</code> for anything shared. Never point <code>create-drop</code> or <code>update</code> at a shared database. In this build only <code>H2Url</code> runs; the Postgres files below are the real setup you run on your machine with Docker Compose (Docker itself is chapter 27).</p>
+<p>The next chapter puts two saves inside a single transaction so that a failed payment rolls back both rows, while keeping the URL on H2.</p>
 <h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
-<p><code>H2Url</code> opens H2 in memory with <code>DB_CLOSE_DELAY=-1</code> and prints the URL, id <code>1</code>, and <code>Meera</code>. <code>PgUrl</code> applies HikariCP pool properties (<code>maximum-pool-size=10</code>, <code>connection-timeout=30000</code>) against the live H2 fallback (since no Postgres server runs in this build) and reads them from <code>HikariDataSource</code>. Guess: the H2 URL, <code>1</code>, <code>Meera</code>, then <code>10</code>, <code>30000</code>, <code>1</code>.</p>
+<p>First the H2 program that runs here. Guess: the URL, <code>1</code>, <code>Meera</code>. Then the real Postgres setup files.</p>
 <figure class="code"><figcaption><span>H2Url.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
 
 <span class="tok-k">import</span> jakarta.persistence.Entity;
@@ -426,78 +384,108 @@ spring.datasource.hikari.connection-timeout=30000</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1
 1
 Meera</code></pre></figure>
-<figure class="code"><figcaption><span>PgUrl.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+<figure class="code"><figcaption><span>properties</span><button type="button" data-copy>Copy</button></figcaption><pre><code># src/main/resources/application-postgres.properties
+spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/library}
+spring.datasource.username=${DB_USER:library}
+spring.datasource.password=${DB_PASSWORD}
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.open-in-view=false
+spring.datasource.hikari.maximum-pool-size=10
+spring.datasource.hikari.connection-timeout=30000</code></pre></figure>
+<figure class="code"><figcaption><span>YAML</span><button type="button" data-copy>Copy</button></figcaption><pre><code># compose.yaml - a real Postgres for local work (Docker chapter 27 explains Docker)
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_USER: library
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - &quot;5432:5432&quot;
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:</code></pre></figure>
+<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;!-- pom.xml additions: Postgres driver + Flyway (versions managed by the Boot parent) --&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;org.postgresql&lt;/groupId&gt;
+    &lt;artifactId&gt;postgresql&lt;/artifactId&gt;
+    &lt;scope&gt;runtime&lt;/scope&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-flyway&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;org.flywaydb&lt;/groupId&gt;
+    &lt;artifactId&gt;flyway-database-postgresql&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre></figure>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- src/main/resources/db/migration/V1__create_pg_row.sql
+create table pg_row (
+    id bigint generated by default as identity primary key,
+    name varchar(255) not null,
+    fee integer not null
+);</code></pre></figure>
+<figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>docker compose up -d
+DB_PASSWORD=secret SPRING_PROFILES_ACTIVE=postgres ./mvnw spring-boot:run</code></pre></figure>
+<p>Two small plain-Java programs work through those two rules without connecting to any database: the placeholder default and the password with no default, and the pool-size math.</p>
+<figure class="code"><figcaption><span>EnvPlaceholder.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Map;
 
-<span class="tok-k">import</span> com.zaxxer.hikari.HikariDataSource;
-<span class="tok-k">import</span> jakarta.persistence.Entity;
-<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
-<span class="tok-k">import</span> jakarta.persistence.GenerationType;
-<span class="tok-k">import</span> jakarta.persistence.Id;
-<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
-<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
-<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
-
-<span class="tok-a">@Entity</span>
-<span class="tok-k">class</span> PgRow {
-    <span class="tok-a">@Id</span>
-    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
-    <span class="tok-k">private</span> Long id;
-    <span class="tok-k">private</span> String name;
-    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
-    <span class="tok-k">public</span> PgRow() {}
-    <span class="tok-k">public</span> PgRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
-    <span class="tok-k">public</span> Long getId() { <span class="tok-k">return</span> id; }
-}
-
-<span class="tok-k">interface</span> PgRepo <span class="tok-k">extends</span> JpaRepository&lt;PgRow, Long&gt; {}
-
-<span class="tok-a">@SpringBootApplication</span>
-<span class="tok-k">public</span> <span class="tok-k">class</span> PgUrl {
+<span class="tok-k">public</span> <span class="tok-k">class</span> EnvPlaceholder {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Configure real HikariCP pool settings (using H2 fallback when no Postgres server is running)</span>
-        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:pool;DB_CLOSE_DELAY=-1&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.datasource.hikari.maximum-pool-size&quot;</span>, <span class="tok-s">&quot;10&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.datasource.hikari.connection-timeout&quot;</span>, <span class="tok-s">&quot;30000&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
-        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
-        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(PgUrl.<span class="tok-k">class</span>, args)) {
-            HikariDataSource ds = ctx.getBean(HikariDataSource.<span class="tok-k">class</span>);
-            System.out.println(ds.getMaximumPoolSize());
-            System.out.println(ds.getConnectionTimeout());
-            PgRow row = ctx.getBean(PgRepo.<span class="tok-k">class</span>).save(<span class="tok-k">new</span> PgRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
-            System.out.println(row.getId());
-        }
+        <span class="tok-c">// Simulate ${DB_URL:default}, ${DB_USER:library}, and ${DB_PASSWORD} with no default</span>
+        Map&lt;String, String&gt; env = Map.of(<span class="tok-s">&quot;DB_USER&quot;</span>, <span class="tok-s">&quot;library&quot;</span>);
+        String url = env.getOrDefault(<span class="tok-s">&quot;DB_URL&quot;</span>, <span class="tok-s">&quot;jdbc:postgresql://localhost:5432/library&quot;</span>);
+        String user = env.getOrDefault(<span class="tok-s">&quot;DB_USER&quot;</span>, <span class="tok-s">&quot;library&quot;</span>);
+        String password = env.get(<span class="tok-s">&quot;DB_PASSWORD&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;url=&quot;</span> + url);
+        System.out.println(<span class="tok-s">&quot;user=&quot;</span> + user);
+        System.out.println(password == <span class="tok-l">null</span>
+                ? <span class="tok-s">&quot;password=MISSING - app refuses to start&quot;</span>
+                : <span class="tok-s">&quot;password=set&quot;</span>);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
-30000
-1</code></pre></figure>
-<p>Try it yourself. Why do we configure <code>DB_CLOSE_DELAY=-1</code> on H2 and <code>maximum-pool-size</code> on <code>HikariDataSource</code>?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>DB_CLOSE_DELAY=-1 keeps the in-memory H2 database alive while the JVM is running even if all connections close. maximum-pool-size=10 caps the HikariCP pool at 10 concurrent connections so the app does not exhaust Postgres connection limits.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>url=jdbc:postgresql://localhost:5432/library
+user=library
+password=MISSING - app refuses to start</code></pre></figure>
+<figure class="code"><figcaption><span>PoolSizeMath.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PoolSizeMath {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Starting rule: pool near CPU cores x 2; Hikari default cap is 10, wait is 30 seconds</span>
+        <span class="tok-k">int</span> cores = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> suggestedPool = cores * <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> defaultCap = <span class="tok-n">10</span>;
+        <span class="tok-k">int</span> threads = <span class="tok-n">11</span>;
+        System.out.println(<span class="tok-s">&quot;cores=&quot;</span> + cores);
+        System.out.println(<span class="tok-s">&quot;suggested pool=&quot;</span> + suggestedPool);
+        System.out.println(<span class="tok-s">&quot;default cap=&quot;</span> + defaultCap);
+        System.out.println(<span class="tok-s">&quot;thread &quot;</span> + threads + <span class="tok-s">&quot; waits up to 30 seconds&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cores=4
+suggested pool=8
+default cap=10
+thread 11 waits up to 30 seconds</code></pre></figure>
+<p><code>H2Url</code> reads the URL back from the environment, the same value it set. The id <code>1</code> is the first IDENTITY insert. The name is <code>Meera</code>. The Postgres files are not a program: <code>application-postgres.properties</code> reads <code>DB_URL</code>, <code>DB_USER</code>, and <code>DB_PASSWORD</code> from the environment, Compose starts a real Postgres 17 with a named volume so data survives restarts, Flyway runs <code>V1__create_pg_row.sql</code> once, and Hibernate validates instead of creating. Run the two bash lines on your machine and the same entity code connects to Postgres for real; the first saved row there also gets id <code>1</code> from the identity column.</p>
+<p>Try it yourself. The app starts with the <code>postgres</code> profile but <code>DB_PASSWORD</code> is not set. What happens, and why is that good?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>${DB_PASSWORD}</code> has no default, so placeholder resolution fails and the app does not start. That is good: a missing secret should stop the boot loudly, not fall back to a guessed or printed password. Set <code>DB_PASSWORD</code> in the environment and the same profile connects.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Setting <code>ddl-auto=update</code> or <code>create-drop</code> in production instead of using Flyway migrations with <code>ddl-auto=validate</code>.</li><li>Assuming Hibernate 6 maps <code>String</code> to <code>text</code> on Postgres; it maps to <code>varchar(255)</code> on both H2 and Postgres unless you set <code>@Column(columnDefinition = &quot;text&quot;)</code>.</li><li>Hardcoding database passwords in <code>application-postgres.properties</code> instead of using <code>${DB_USER}</code> / <code>${DB_PASSWORD}</code> environment placeholders.</li><li>Leaving <code>DB_CLOSE_DELAY=-1</code> off an H2 memory URL and losing tables between connections.</li><li>Leaving HikariCP unconfigured or setting <code>maximum-pool-size</code> too high across many pods, exhausting Postgres <code>max_connections</code>.</li></ul>
+<ul><li>Hardcoding the Postgres password in properties. Use <code>${DB_PASSWORD}</code> from the environment, with no default.</li><li>Putting <code>create-drop</code> or <code>update</code> on a shared Postgres. Production is Flyway migrations plus <code>ddl-auto=validate</code>; <code>update</code> is local-dev only.</li><li>Assuming <code>String</code> becomes Postgres <code>text</code>. Hibernate 6 makes <code>varchar(255)</code> on H2 and Postgres; say <code>@Column(length = ...)</code> or <code>columnDefinition = &quot;text&quot;</code> when you mean it.</li><li>Removing <code>DB_CLOSE_DELAY</code>, then losing the memory database on the next connection.</li><li>Raising the Hikari pool to 100 to hide slow queries. Fix the queries first; the pool cap protects the database.</li><li>Setting the identity id yourself, then fighting the generator.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>H2 vs Postgres.</strong> H2 <code>mem</code> lives inside the JVM for fast tests (<code>DB_CLOSE_DELAY=-1</code>); Postgres runs on its own server (e.g., via Docker Compose <code>postgres:17</code>).</li><li><strong>Hibernate 6 <code>String</code>.</strong> A plain <code>String</code> maps to <code>varchar(255)</code> on both H2 and Postgres; use <code>@Column(columnDefinition = &quot;text&quot;)</code> when you need unbounded <code>text</code>.</li><li><strong>Flyway + <code>validate</code>.</strong> Never use <code>ddl-auto=update</code> in production; run versioned Flyway migrations (<code>spring-boot-starter-flyway</code>) and set <code>ddl-auto=validate</code> (<code>update</code> is local-dev only).</li><li><strong>Secrets &amp; profiles.</strong> Keep <code>application-postgres.properties</code> safe with <code>${DB_URL}</code>, <code>${DB_USER}</code>, and <code>${DB_PASSWORD}</code> placeholders.</li><li><strong>HikariCP.</strong> Tune <code>maximum-pool-size</code> and <code>connection-timeout</code> on Spring Boot's default <code>HikariDataSource</code> to protect Postgres connections.</li></ul>
-<p>The next chapter puts multiple writes inside a single <code>@Transactional</code> unit so failures roll back cleanly.</p>
+<ul><li><strong>H2 URL and first id.</strong> <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code> is the URL the process opens; IDENTITY gives the first insert <code>1</code>, and the name is Meera.</li><li><strong>Postgres profile.</strong> <code>application-postgres.properties</code> with <code>${DB_URL}</code>/<code>${DB_PASSWORD}</code> placeholders, Compose service, and Flyway actually connect when you run them.</li><li><strong>Types.</strong> Identity on both; <code>String</code> is <code>varchar(255)</code> on both under Hibernate 6, never automatic <code>text</code>.</li><li><strong>create-drop.</strong> Only for this process. Production schema is Flyway plus <code>validate</code>; <code>update</code> is local-dev only.</li><li><strong>Hikari.</strong> Default pool cap 10, 30-second wait. Bigger pools protect nothing; fix slow queries first.</li></ul>
+<p>The next chapter keeps two saves in one transaction. A throw leaves a count of <code>0</code>.</p>
 <h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
-<ol><li>You add a <code>bio</code> field to <code>PgRow</code> (<code>@Column(length = 255) private String bio;</code>) and deploy to production with <code>ddl-auto=validate</code> before adding a Flyway <code>V2__add_bio.sql</code> migration. What happens at startup?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Startup fails with a Hibernate SchemaManagementException because ddl-auto=validate checks the live Postgres table against the entity and sees that the bio column is missing. You must add V2__add_bio.sql so Flyway runs the ALTER TABLE before Hibernate validates.</p></div></details>
-<ol start="2"><li>In <code>PgUrl</code>, if you change <code>spring.datasource.hikari.maximum-pool-size</code> to <code>5</code> and <code>connection-timeout</code> to <code>15000</code>, what are the first two lines printed?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>5 and then 15000, because HikariDataSource reads those two Spring Boot properties directly at startup.</p></div></details>
+<ol><li>A card name is 300 characters long. The entity has a plain <code>String name</code> with no <code>@Column</code>. What happens on H2 and on Postgres, and what are two fixes?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The insert fails on both. Hibernate 6 maps <code>String</code> to <code>varchar(255)</code> on H2 and on Postgres; it never becomes <code>text</code> automatically. Fix with <code>@Column(length = 500)</code> for a longer varchar on both, or <code>@Column(columnDefinition = &quot;text&quot;)</code> if you accept tying the entity to Postgres, plus a Flyway migration that alters the column.</p></div></details>
+<ol start="2"><li>Your team deploys to a shared Postgres. A teammate sets <code>spring.jpa.hibernate.ddl-auto=update</code> &quot;so tables stay in sync&quot;. What do you change it to, and what creates the tables instead?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>ddl-auto=validate</code>, so Hibernate only checks the schema and changes nothing. Flyway migrations (<code>V1__...sql</code>, <code>V2__...sql</code> under <code>db/migration</code>) create and alter tables once, in order, with a history table. <code>update</code> stays a local-dev convenience; on shared data it can silently change schema with no reviewed history.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>How does Hibernate 6 map String on H2 and Postgres?</summary><div class="qa__a prose"><p>In Hibernate 6 (Spring Boot 3 and 4.2.0), a plain String maps to varchar(255) on both H2 and Postgres—not text. If you need unbounded text on Postgres, annotate the field with @Column(columnDefinition = &quot;text&quot;) or @Lob.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why should you never use ddl-auto=update in production?</summary><div class="qa__a prose"><p>Hibernate's update mode only makes best-effort additive changes; it will not safely drop or rename columns, add non-null constraints with backfills, or roll back failed schema changes. Production should use Flyway (spring-boot-starter-flyway) for versioned SQL migrations paired with ddl-auto=validate.</p></div></details>
-<details class="note qa" id="en-q3"><summary>How do you configure Postgres and HikariCP safely in Spring Boot?</summary><div class="qa__a prose"><p>Use a dedicated application-postgres.properties profile with environment placeholders (${DB_URL}, ${DB_USER}, ${DB_PASSWORD}), set open-in-view=false and ddl-auto=validate, and tune HikariCP properties such as spring.datasource.hikari.maximum-pool-size and connection-timeout.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is DB_CLOSE_DELAY=-1 needed for in-memory H2?</summary><div class="qa__a prose"><p>Without DB_CLOSE_DELAY=-1, H2 drops the in-memory database as soon as the last connection closes. Setting -1 keeps the schema and rows alive for the lifetime of the JVM.</p></div></details>
-<h3 id="en-say-this-in-the-interview"><a href="#en-say-this-in-the-interview" tabindex="-1">Say this in the interview:</a></h3>
-<ul><li>&quot;In Hibernate 6, <code>String</code> maps to <code>varchar(255)</code> on both H2 and Postgres—if I need <code>text</code>, I add <code>@Column(columnDefinition = \&quot;text\&quot;)</code>.&quot;</li><li>&quot;We never run <code>ddl-auto=update</code> in production; Flyway owns schema migrations and Hibernate runs with <code>ddl-auto=validate</code>.&quot;</li><li>&quot;Production Postgres credentials live in env placeholders (<code>${DB_URL}</code>, <code>${DB_USER}</code>, <code>${DB_PASSWORD}</code>), and we size HikariCP (<code>maximum-pool-size</code>, <code>connection-timeout</code>) to protect the database.&quot;</li></ul></div>
+<details class="note qa" id="en-q1"><summary>What is the difference between H2 memory and Postgres?</summary><div class="qa__a prose"><p>H2 mem lives inside the JVM and dies with the process, which makes it perfect for fast local samples. Postgres runs on its own server, keeps data across restarts, and is reached through a profile with environment placeholders for the URL and password.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What does a Java String become in the database?</summary><div class="qa__a prose"><p><code>varchar(255)</code>, on H2 and on Postgres, under Hibernate 6. It never becomes Postgres <code>text</code> automatically; use <code>@Column(length = 500)</code> or <code>columnDefinition = &quot;text&quot;</code> when you really mean longer.</p></div></details>
+<details class="note qa" id="en-q3"><summary>How do schema changes reach production?</summary><div class="qa__a prose"><p>Flyway migrations: versioned SQL files applied once, in order, recorded in a history table. Hibernate runs with <code>ddl-auto=validate</code> and only checks; <code>update</code> and <code>create-drop</code> stay local.</p></div></details>
+<details class="note qa" id="en-q4"><summary>How do secrets reach the datasource?</summary><div class="qa__a prose"><p>Through environment placeholders like <code>${DB_PASSWORD}</code> with no default, so a missing secret fails the boot loudly. The properties file in Git holds placeholders, never the real password.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What is the Hikari pool and what is its default size?</summary><div class="qa__a prose"><p>HikariCP is Boot's default connection pool; it keeps connections ready and lends them to threads. The default cap is 10 with a 30-second wait, and raising it to hide slow queries only overloads the database.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../spring-data-jpa/"><span>Previous</span><strong>Spring Data JPA</strong></a><a class="pager__next" href="../transactions/"><span>Next</span><strong>Transactions</strong></a></nav>
     </div>

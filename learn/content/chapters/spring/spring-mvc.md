@@ -10,13 +10,15 @@ template: concept
 
 ## Why it matters
 
+Socho ek bade daftar ka reception desk: har visitor pehle wahi jaata hai, reception sahi kamre ki taraf bhejta hai. Yahan reception ek front object hai aur kamre tumhari methods hain.
+
 Ek request kabhi HTML page maangti hai aur kabhi card object. Agar aap view name ko body samajh lein to caller ko page ki jagah plain text `home` milta hai, aur agar card object ko view name samajh lein to Spring us object ko page ka naam nahi bana sakta. Interview mein view name aur response body ka farak poocha jaata hai. Asli job mein `/home` view name `home` return karta hai aur `Model` par `Meera` rakhta hai, jabki `/cards/{id}` card object ko seedhe body mein likhta hai.
 
 ## Definition
 
-`DispatcherServlet` ko hotel ke front desk receptionist ki tarah samjho: har incoming request pehle wahan aati hai, aur receptionist use ya to room-prep team (`@Controller`, jo template se page banati hai) ko bhejta hai ya express parcel counter (`@RestController`, jo seedha data deta hai) ko. Seedhe shabdon mein, `@RestController = @Controller + @ResponseBody`. `@Controller` par method view name return karti hai jab tak aap `@ResponseBody` na lagayein; `@RestController` mein `@ResponseBody` pehle se shamil hai, isliye har method apni return value ko seedhe HTTP response body mein likhti hai.
+Spring MVC har request ko sahi handler method tak le jaata hai. Jo front object har request sabse pehle lekar matching method chunta hai, uska naam `DispatcherServlet` hai. Controller annotation ke hisaab se method ya to view name (woh string jisse page template dhoondha jaata hai) return karti hai, ya body (woh object ya text jise caller seedhe padhta hai): `@Controller` view name deta hai, aur `@RestController` = `@Controller` + `@ResponseBody` hai, isliye woh return value ko body mein likhta hai.
 
-Chhota example: `/home` view name `home` return karta hai aur `Model` par `name` `"Meera"` rakhta hai, jabki `/cards/c1` card object return karta hai.
+Chhota example: `/home` string `home` return karta hai aur `Model` par `name` `"Meera"` rakhta hai, jabki `/cards/c1` card object return karta hai.
 
 ## How it works
 
@@ -30,7 +32,7 @@ Agar aap return value ko seedhe response mein likh dein, to caller ko page ki ja
 
 ### Body card object hai
 
-`@RestController` class apni return value ko seedhe response body mein likhti hai. `@GetMapping("/cards/{id}")` GET ko us path se jodta hai, aur method path se `id`, holder `Meera`, aur fee `40` ke saath ek `Card` return karti hai. Woh object seedhe body ban jaata hai, isliye caller ko JSON `{"id":"c1","holder":"Meera","fee":40}` milta hai aur koi view name nahi dhoondha jaata.
+`@RestController` matlab `@Controller` + `@ResponseBody`: `@ResponseBody` wala hissa return value ko seedhe response body mein likhta hai, view name nahi dhoondhta. Wahi kaam `@Controller` class par method par `@ResponseBody` lagakar bhi hota hai. `@GetMapping("/cards/{id}")` GET ko us path se jodta hai, aur method path se `id`, holder `Meera`, aur fee `40` ke saath ek `Card` return karti hai. Woh object seedhe body ban jaata hai, isliye caller ko JSON `{"id":"c1","holder":"Meera","fee":40}` milta hai aur koi view name nahi dhoondha jaata.
 
 Agar yahi method `@Controller` par hoti aur `Card` return karti, to Spring ek object ko view name nahi bana sakta kyunki page lookup ek string maangta hai. Isliye card API `@RestController` use karti hai aur page requests `@Controller`—dono kaam ek hi annotation par mat milao.
 
@@ -38,27 +40,19 @@ Agar yahi method `@Controller` par hoti aur `Card` return karti, to Spring ek ob
 
 ### Ek front object method chunta hai
 
-Har request `DispatcherServlet` se guzarti hai, jo path aur HTTP method (jaise GET `/home` ya GET `/cards/c1`) padhkar matching mapping wali method chunta hai. Aapko har path ke liye alag servlet nahi banana padta; ek hi front object dispatch karta hai, jabki business rule chuni hui method ke andar rehta hai.
+Flow aisa hai: request pehle `DispatcherServlet` (front controller) par aati hai, woh handler mapping se path aur HTTP method (jaise GET `/home` ya GET `/cards/c1`) ke hisaab se matching method chunta hai, method chalti hai, aur phir ya to view render hota hai (`@Controller`) ya return value body mein likhi jaati hai (`@RestController` = `@Controller` + `@ResponseBody`). Aapko har path ke liye alag servlet nahi banana padta; ek hi front object dispatch karta hai, jabki business rule chuni hui method ke andar rehta hai.
 
 `/home` par `home` method chalti hai (view name `home` aur `Model` par `Meera` ke saath), aur `/cards/c1` par `card` method chalti hai (card object body ke saath). `/missing` par koi mapping nahi hai (woh alag topic hai); yahan view name aur body ka farak hi kaafi hai.
 
 | | @Controller | @RestController |
 | --- | --- | --- |
-| Kya hai | View name return karta hai | Object ya text body banta hai |
+| Kya hai | View name return karta hai | `@Controller` + `@ResponseBody`: object ya text body banta hai |
 | Syntax | `return "home"` aur `Model` | `return new Card(...)` |
 | Kab use karo | Page, data Model par | Card ka JSON caller ko |
 | Speed ya memory | Page banti hai | Object seedha likha jaata hai |
 | Common pitfall | Card object ko view name maan lena | String `home` ko page maan lena |
 
-Page chahiye to `@Controller` chuno, aur card ka object seedhe response body mein chahiye to `@RestController` (`@Controller + @ResponseBody`) chuno. `pom.xml` mein Spring Boot `4.2.0` `DispatcherServlet`, `@Controller`, aur `@RestController` ko `spring-boot-starter-webmvc` ke zariye laata hai (Boot 3 mein `spring-boot-starter-web` tha):
-
-```xml
-<!-- Spring Boot 4.2.0 (Boot 3 used spring-boot-starter-web) -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-```
+Page chahiye to `@Controller` chuno, aur card ka object seedha chahiye to `@RestController` chuno, kyunki pehla view name deta hai aur doosra body likhta hai.
 
 Yeh page server start nahi karti.
 
@@ -126,60 +120,53 @@ Khud try karo. `CardController` ko `@Controller` kar do aur method `"home"` retu
 - `@Controller` se `Card` return karke JSON ki ummeed rakhna. View name ek string hoti hai.
 - `Meera` ko return string mein jod dena. Woh Model ke attribute `name` par rehti hai.
 - Har path ke liye naya servlet bana dena. Ek front object method chunta hai.
-- View name aur body ko ek hi annotation par mila dena. Page aur card alag class maangte hain.
+- Yeh bhoolna ki `@RestController` = `@Controller` + `@ResponseBody` hai; ulta rule (Rest = view, Controller = body) galat hai.
 
 ## Summary
 
-- **View name.** `@Controller` `/home` par string `home` return karta hai, aur woh page template ka naam hai.
-- **Model.** `addAttribute` name `Meera` `Model` par rakhta hai, return string ke andar nahi.
-- **Body.** `@RestController = @Controller + @ResponseBody`, jo `Card` ko JSON body (`id` `c1`, `holder` `Meera`, `fee` `40`) banata hai.
-- **Annotation.** Wahi string `@Controller` par view name hai (jab tak `@ResponseBody` na lage) aur `@RestController` par response body text hai.
-- **Chunav.** `DispatcherServlet` path aur HTTP method se handler method chunta hai.
+- **View name.** `@Controller` `/home` par string `home` return karta hai, aur woh page ka naam hai.
+- **Model.** `addAttribute` name `Meera` rakhta hai, return string ke andar nahi.
+- **Body.** `@RestController` `Card` ko JSON body banata hai, id `c1`, holder `Meera`, fee `40`.
+- **Annotation.** `@RestController` = `@Controller` + `@ResponseBody`; wahi string `@Controller` par naam hai aur `@RestController` par text body hai.
+- **Chunav.** `DispatcherServlet` path aur HTTP method se method chunta hai, phir view ya body banta hai.
 
 Agla chapter Path aur request params hai, jahan URL ka tukda aur query alag alag aate hain.
 
 ## Practice
 
-1. Ek `@Controller` method `/about` par mapped hai, `model.addAttribute("city", "Pune")` call karti hai aur `"about"` return karti hai. View name kya hai, aur `"Pune"` kahan rehta hai?
+1. Naya input: `@Controller` class ki method `"profile"` return karti hai aur `Model` par `name` = `"Rahul"` rakhti hai. Caller ko text `profile` milega ya page?
 
 :::answer
-View name "about" hai, jisse Spring page template dhoondhta hai. "Pune" Model ke "city" attribute par rehta hai; woh return string mein nahi juda hota.
+Page milega. `@Controller` par `"profile"` view name hai, body ka text nahi, aur `Rahul` Model se page par dikhega.
 :::
 
-2. Ek `@RestController` method `/books/{id}` par GET `/books/b7` ke liye `new Book(id, "Clean Code")` return karti hai. Caller ko kya milta hai, aur view lookup kyun nahi hota?
+2. Naya input: `@RestController` class ki method `new Card("c9", "Rahul", 60)` return karti hai. Caller kya padhega?
 
 :::answer
-Caller ko JSON body {"id":"b7","title":"Clean Code"} milta hai. Kyunki @RestController = @Controller + @ResponseBody hai, Spring returned Book object ko view name maanne ke bajay seedhe HTTP response body mein likh deta hai.
+JSON body `{"id":"c9","holder":"Rahul","fee":60}`. `@RestController` = `@Controller` + `@ResponseBody`, isliye object body banta hai, view name nahi.
 :::
-
 ## Interview Q&A
 
 :::qa
 @Controller aur @RestController mein farak kya hai?
 ---
-@RestController = @Controller + @ResponseBody. @Controller view name return karta hai (jaise "home" aur Model par data), jab tak aap method par @ResponseBody na lagayein. @RestController har method par @ResponseBody lagata hai taaki return value (jaise Card JSON ya plain text) seedhe HTTP response body mein jaaye.
+`@Controller` view name return karta hai aur data `Model` par rakhta hai. `@RestController` = `@Controller` + `@ResponseBody` hai, isliye return value seedha body banti hai.
 :::
 
 :::qa
 Meera return value mein kyun nahi hai?
 ---
-`home` view ka naam hai. `Meera` page ka data hai. `model.addAttribute("name", "Meera")` use Model par rakhta hai. Return string mein naam aur data ko jod doge to page ka naam `home Meera` ban jaayega, jo koi template nahi hai. Naam alag rehta hai. Data attribute par rehta hai.
+`home` view ka naam hai aur `Meera` page ka data hai, jo `model.addAttribute("name", "Meera")` se Model par rehta hai. Dono ko jod doge to page ka naam hi bigad jaayega.
 :::
 
 :::qa
 Card object view name kyun nahi ban sakta?
 ---
-View name ek string hoti hai, jaise `home`. `Card` ek object hai, id, holder, aur fee ke saath. `@Controller` us object ko page ke naam ki tarah nahi dhoondh sakta. `@RestController` (`@Controller + @ResponseBody`) use body bana deta hai. Isliye page wali class aur card wali class alag annotations rakhti hain.
+View name ek string hoti hai, jabki `Card` ek object hai. `@ResponseBody` wala `@RestController` use body bana deta hai, isliye card API wahi use karti hai.
 :::
 
 :::qa
 Request method tak kaise pahunchti hai?
 ---
-`DispatcherServlet` har request pehle leta hai, path aur HTTP method padhta hai (jaise GET `/home` ya GET `/cards/c1`), aur matching handler method chunta hai. Aap har path ka alag servlet nahi banate.
+Har request pehle `DispatcherServlet` par aati hai, jo path aur HTTP method se matching handler method chunta hai. Method ke baad ya view render hota hai ya return value body mein likhi jaati hai.
 :::
-
-### Interview me ye bolo:
-
-- "`@RestController` asal mein `@Controller + @ResponseBody` hai—har method ki return value seedhe HTTP response body mein serialize hoti hai."
-- "`DispatcherServlet` Spring MVC ka front controller hai jo har incoming HTTP request ko matching handler method tak route karta hai."
-- "`@Controller` par returned `String` view template name hota hai aur data `Model` par jaata hai; seedhe body likhne ke liye `@ResponseBody` lagao ya `@RestController` use karo."

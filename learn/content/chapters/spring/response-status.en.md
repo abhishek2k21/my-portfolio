@@ -10,11 +10,15 @@ code: java
 
 ## Why it matters
 
-A method that relies on the default `200` status for every outcome cannot tell a caller whether a card was created or the ID never existed, forcing the caller to guess from the body text. Interviewers ask about `ResponseEntity`, `@ResponseStatus`, and standard HTTP status codes. Where you'll see this in a real job: posting the name `Meera` answers `201`, and requesting card `2` answers `404` with the word `missing`.
+Picture the stamp on a post-office receipt: the stamp says delivered, created, or wrong address. The HTTP status is that stamp and the body is the writing on the receipt.
+
+A method that always returns `200` cannot tell a caller whether a card was created or the ID never existed, forcing the caller to guess from the body text. Interviewers ask about `ResponseEntity` and the standard HTTP status codes. Where you'll see this in a real job: posting the name `Meera` answers `201`, and requesting card `2` answers `404` with the word `missing`.
 
 ## Definition
 
-Think of `ResponseEntity` like a courier parcel with a tracking stamp on the outside: `201` on the stamp means "new parcel created," `404` means "address not found," and the body is the note inside the box. `ResponseEntity` pairs an HTTP status code and a response body in one return value. A plain return value defaults to `200` unless `@ResponseStatus` or `ResponseEntity` changes it, and `@RequestBody` reads the posted text into a `String` (still plain text rather than JSON).
+`ResponseEntity` pairs an HTTP status code and a response body in a single return value: `status(201)` means the card was created, while `status(404)` means the ID was not found. `@RequestBody` reads the posted text into a `String`, so the bodies in these answers are still plain text rather than JSON.
+
+The status number says what happened while the body carries the text the caller reads, so returning `200` for a missing card is wrong because `200` means found.
 
 Tiny example: POSTing the text `Meera` prints `201` and `Meera`.
 
@@ -22,33 +26,46 @@ Tiny example: POSTing the text `Meera` prints `201` and `Meera`.
 
 ### You choose the status
 
-A plain return value **defaults to `200`** when it succeeds—though `@ResponseStatus(HttpStatus.CREATED)` on a method overrides that default statically, and `ResponseEntity` lets you choose the status dynamically per request. `MakeCard` returns `ResponseEntity.status(201).body(name)`, so the client prints `201` and then `Meera`. The posted text arrives in the request body (the bytes after the headers), which `@RequestBody String name` reads—it is neither a path variable nor a query parameter. The client sends it with `POST` and `BodyPublishers.ofString("Meera")`, and no `Content-Type` header is required for a raw string (JSON requires one in the next chapter).
+A plain return value sends `200` by default, but that is not an always-rule: a `@ResponseStatus` annotation, a `ResponseEntity`, or an exception handler can change the status. `MakeCard` instead returns `ResponseEntity.status(201).body(name)`, so the client prints `201` and then `Meera`. The posted text arrives in the request body (the bytes after the headers), which `@RequestBody String name` reads—it is neither a path variable nor a query parameter. The client sends it with `POST` and `BodyPublishers.ofString("Meera")`, and no `Content-Type` header is required for a raw string (JSON requires one in the next chapter).
 
-`MissCard` looks up an ID where `1` would return `200` and `Meera`, while the client asks for `2`. Because `2` is not `1`, the method returns `ResponseEntity.status(404).body("missing")` and prints `404` then `missing`. Notice that the method returns a `ResponseEntity` instead of throwing an unhandled exception—an **unhandled** exception defaults to `500` with Boot's error JSON containing a timestamp, **unless** `@ResponseStatus` on the exception or an `@ExceptionHandler` / `@RestControllerAdvice` maps it to another status such as `404` or `400` (covered in Ch15). Returning `ResponseEntity` here keeps the response explicit without needing an exception handler yet.
+`MissCard` looks up an ID where `1` would return `200` and `Meera`, while the client asks for `2`. Because `2` is not `1`, the method returns `ResponseEntity.status(404).body("missing")` and prints `404` then `missing`. Notice that the method returns an answer instead of throwing an exception. An uncaught plain exception becomes a `500` with Boot's timestamped error JSON, but throwing is not always 500: an exception carrying `@ResponseStatus`, or an exception handler (ch15), can turn it into a status such as 404.
 
 ### Codes you will actually use
 
-`200` means a GET found the resource, `201` means a POST created it, and `204` means success with no body (unused in this chapter). `400` means the caller sent a bad request, `404` means the ID is not there, and `500` means an unhandled server error occurred—here you choose `201` and `404` explicitly.
+`200` means a GET found the resource, `201` means a POST created it, and `204` means success with no body (unused in this chapter). `400` means the caller sent a bad request, `404` means the ID is not there, and `500` means the server broke—here you choose `201` and `404`, never `500` on purpose. A `500` usually means an unhandled exception, but not every throw is 500 — a handler or `@ResponseStatus` can give it another status (ch15).
 
 `@PostMapping("/card")` is the POST counterpart to `@GetMapping`. A POST and a GET can share the same path string on different methods in one controller; here the two programs run in separate processes, and a later class combines both.
 
-In `pom.xml`, Spring Boot `4.2.0` provides `ResponseEntity`, `@ResponseStatus`, and `@RequestBody` through `spring-boot-starter-webmvc` (Boot 3 used `spring-boot-starter-web`):
+A `String` `@RequestBody` holds the entire posted text—you cannot ask it for a field like `fee` until Jackson arrives in the next chapter, so stick with raw text for now.
 
-```xml
-<!-- Spring Boot 4.2.0 (Boot 3 used spring-boot-starter-web) -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
+### @ResponseStatus: status by annotation
+
+You can also set the status with an annotation on the method. It overrides the plain return's default 200:
+
+```java
+@ResponseStatus(HttpStatus.CREATED) // 201
+@PostMapping("/card2")
+String make(@RequestBody String name) {
+    return name;
+}
 ```
+
+The same annotation on an exception class sets the throw's status too, not 500:
+
+```java
+@ResponseStatus(HttpStatus.NOT_FOUND) // 404
+class MissingCard extends RuntimeException {}
+```
+
+So remember three routes: a plain return defaults to 200 (an annotation can change it), `ResponseEntity` carries status plus body together, and a throw's status is decided by a handler or `@ResponseStatus` (with neither, a plain exception is 500).
 
 | | 200 | 201 | 404 |
 | --- | --- | --- | --- |
-| What it is | Found, or default plain success | Created | Not there |
+| What it is | Found, or a plain success | Created | Not there |
 | Syntax | a normal return, or `ResponseEntity.ok` | `ResponseEntity.status(201).body(name)` | `ResponseEntity.status(404).body("missing")` |
 | When to use | GET `/card/1` | POST that stores a name | GET `/card/2` when 2 was never stored |
 | Performance or memory | The body you return | The body you return | A short word, not a stack trace |
-| Common pitfall | Using default 200 for a brand new card | Using 201 for a read | Throwing an unhandled exception without `@ResponseStatus` or `@ExceptionHandler`, which defaults to 500 |
+| Common pitfall | Using 200 for a brand new card | Using 201 for a read | Throwing with no handler, which usually becomes 500 |
 
 Which one should you pick? A POST that accepts a new name should return `201` with the name, and a GET that cannot find the ID should return `404` with `missing` rather than throwing an exception.
 
@@ -154,7 +171,7 @@ public class MissCard {
 missing
 ```
 
-`MakeCard` reads the posted string and sends it back with 201. There is no list yet. The status is the lesson. `MissCard` treats only id 1 as present. The client asks for 2. The body is the word missing. The status is 404. The path name is written as `"id"`. Throwing an unhandled exception without `@ResponseStatus` or `@ExceptionHandler` defaults to `500` and Boot's error JSON, whereas `ResponseEntity` returns `404` and `"missing"` directly.
+`MakeCard` reads the posted string and sends it back with 201. There is no list yet. The status is the lesson. `MissCard` treats only id 1 as present. The client asks for 2. The body is the word missing. The status is 404. The path name is written as `"id"`. Throwing with no handler instead of `status(404)` would usually be a 500 with a timestamp; with `@ResponseStatus` or a ch15 handler, a throw could also become 404. Here the method answers directly.
 
 Try it yourself. POST the text Meera to `/card`. What are the two lines?
 
@@ -164,70 +181,64 @@ Try it yourself. POST the text Meera to `/card`. What are the two lines?
 
 ## Common mistakes
 
-- Returning the default 200 for a create instead of `201` via `ResponseEntity` or `@ResponseStatus`.
-- Throwing an unhandled exception for a missing id without `@ResponseStatus` or `@ExceptionHandler` / `@RestControllerAdvice`—it defaults to `500` with Boot's error JSON.
-- Printing that error JSON in a test expecting a deterministic string—it contains a timestamp.
+- Returning 200 for a create. The caller cannot tell a read from a write.
+- Throwing for a missing id with no handler and no `@ResponseStatus`. That usually becomes 500, and the body is Boot's error JSON.
+- Printing that error JSON. It contains a timestamp.
 - Forgetting `@RequestBody`, so the posted text never arrives.
-- Using `201` for a GET read. Created is for a write.
+- Assuming a plain return is always 200 and a throw is always 500. `@ResponseStatus`, `ResponseEntity`, and handlers can change both.
+- Using 201 for a GET. Created is for the write.
 
 ## Summary
 
-- **Create.** POST Meera returns `201` and `Meera` via `ResponseEntity.status(201)`.
+- **Create.** POST Meera returns 201 and Meera.
 - **Body.** `@RequestBody String` is the posted text, not JSON.
-- **Missing.** GET `/card/2` returns `404` and `missing` via `ResponseEntity.status(404)`.
-- **Defaults and overrides.** A plain return defaults to `200` (overridable by `@ResponseStatus` or `ResponseEntity`), and an unhandled exception defaults to `500` (overridable by `@ResponseStatus` or `@ExceptionHandler` / `@RestControllerAdvice`).
-- **Codes.** `200` found, `201` created, `404` not found, `400` bad request, `500` unhandled server error.
+- **Missing.** GET `/card/2` returns 404 and missing.
+- **Answer.** The method returns a `ResponseEntity`. It does not throw.
+- **Codes.** 200 found, 201 created, 404 not there. A plain return defaults to 200 and a throw with no handler is usually 500, but `@ResponseStatus`/`ResponseEntity`/a handler can change both.
 
 Next, Jackson turns a record into JSON with a name and a fee.
 
 ## Practice
 
-1. `MakeCard` receives a POST with body `"Asha"`. What status and body are printed, and what annotation could set `201` statically on a plain `String` method?
+1. New input: the text `Rahul` is posted to `/card` on the same `MakeCard` method. What are the status and body?
 
 :::answer
-201, then Asha. ResponseEntity.status(201).body(name) sets the status dynamically. On a plain String method, @ResponseStatus(HttpStatus.CREATED) overrides the default 200 statically to 201.
+201, then Rahul. `ResponseEntity.status(201)` sets the status and the body is the posted text.
 :::
 
-2. `MissCard` receives GET `/card/9`. What is printed, and why does it return `404` instead of `500`?
+2. New input: an exception class carries `@ResponseStatus(HttpStatus.NOT_FOUND)` and a method throws it, with no handler. Is the status 500 or 404?
 
 :::answer
-404, then missing. The method checks id != 1 and returns ResponseEntity.status(404).body("missing"). It does not throw an unhandled exception; an unhandled exception defaults to 500 unless mapped by @ResponseStatus or @ExceptionHandler / @RestControllerAdvice.
+404. Throwing is not always 500; `@ResponseStatus` decides the exception's status. Only a plain exception with no annotation and no handler becomes 500.
 :::
-
 ## Interview Q&A
 
 :::qa
 What does ResponseEntity add?
 ---
-It pairs an HTTP status code, headers, and a body in one return value. MakeCard returns 201 and Meera, while MissCard returns 404 and missing. A plain return defaults to 200 unless overridden with @ResponseStatus or ResponseEntity. Using ResponseEntity lets one method return 200 when found and 404 when missing.
+`ResponseEntity` pairs a status with a body in one answer, such as 201 with a name or 404 with `missing`. A plain return defaults to 200, but `@ResponseStatus` can change that.
 :::
 
 :::qa
 What is @RequestBody String?
 ---
-It is the raw text of the POST, after the headers. MakeCard sends Meera with BodyPublishers.ofString and reads it back as the argument name. It is not a path segment and not a query pair. It has no fields. A JSON object with name and fee is the next chapter.
+It is the raw text of the POST, arriving after the headers. It has no fields; a JSON object with name and fee arrives in ch12 with Jackson.
 :::
 
 :::qa
 Which status codes matter here?
 ---
-200 is a successful read (MissCard for id 1), 201 is created (MakeCard), 404 is not found (id 2), 400 is a bad request, 204 is success with no body, and 500 is the default for an unhandled server exception.
+200 is a successful read, 201 is a create, 400 is a bad request, 404 is not found, and 204 is success with no body. 500 is an unhandled server error, never returned on purpose.
 :::
 
 :::qa
-Does throwing an exception always return 500?
+Is throwing always a 500?
 ---
-No. An unhandled exception defaults to 500 with Boot's error JSON, unless the exception is annotated with @ResponseStatus or caught by an @ExceptionHandler / @RestControllerAdvice (covered in the exception-handling chapter). MissCard returns ResponseEntity.status(404).body("missing") directly so it does not rely on an exception handler.
+No. A plain exception with no handler becomes 500, but an exception carrying `@ResponseStatus`, or an exception handler in ch15, can turn it into a status such as 404.
 :::
 
 :::qa
-Can one class hold POST and GET?
+Can one class hold both POST and GET?
 ---
-Yes. These samples are separate so each output is one story. A controller can map POST /card and GET /card/{id} together. POST of text returns 201 and the text; GET of an unknown id returns 404 and missing; GET of a known id returns 200 and the name.
+Yes, one controller can map both `POST /card` and `GET /card/{id}`. These samples stay separate so each output tells one story.
 :::
-
-### Say this in the interview:
-
-- "A plain controller return defaults to `200`, which you can override statically with `@ResponseStatus` or dynamically per request with `ResponseEntity`."
-- "An unhandled exception defaults to `500`, unless `@ResponseStatus` on the exception or `@ExceptionHandler` / `@RestControllerAdvice` maps it to another status like `404` or `400`."
-- "Use `201` for resource creation, `200` for a found read, `404` when an ID is absent, and `204` for a successful action with no response body."

@@ -10,11 +10,11 @@ code: java
 
 ## Why it matters
 
+Library counter socho. Ek aadmi khidki par request leta hai, doosra rules check karta hai, teesra shelf par register rakhta hai. Koi ek teeno kaam nahi karta.
+
 Ek class jo JSON parse kare, naam check kare, aur list rakhe, teen kaam ek jagah karti hai. Ab woh HTTP pe hai. Library ko controller, service, aur store chahiye. Interviewer woh teen chahta hai, un tools ke saath jo aapke paas pehle se hain: abhi database nahi. Asli job mein: Meera ka card 40 pe POST karo, phir index 0 se GET karke wapas lo, aur khali list pe GET 404 hai.
 
 ## Definition
-
-Layered API ko restaurant ki tarah samjho: waiter (`@RestController`) order leta aur plate laata hai, kitchen manager (`@Service`) kaam coordinate karta hai, aur pantry (`@Repository`) saman rakhti aur nikalti hai. Waiter dining room mein khana nahi pakata.
 
 Controller HTTP bolta hai. Service woh rule hai jise controller call karta hai. Store list rakhta hai. Card woh record hai jise aap pehle se JSON banate ho. Is project mein id list ka index hai, 0 se.
 
@@ -30,21 +30,7 @@ Chhota example: Meera POST karo, phir GET `/cards/0`. Lines 201, JSON, 200, aur 
 
 `LibraryApi` `{"name":"Meera","fee":40}` JSON content type ke saath post karta hai, status aur body print karta hai, phir `/cards/0` GET karta hai aur unhe bhi print karta hai. Chaar lines 201, JSON, 200, aur phir JSON hain. List ek process ke andar rehti hai. Doosri request card dekhti hai kyunki wahi server hai, doosra program nahi.
 
-`LibraryMiss` naya server start karta hai aur bina kuch store kiye `/cards/0` GET karta hai, aur isme bhi poori `Cards` (`@RestController`) -> `CardService` (`@Service`) -> `CardStore` (`@Repository`) chain wired rehti hai. `find` null lautata hai. Status 404 hai. Body khali hai kyunki `ResponseEntity.status(404).build()` JSON nahi bhejta. Sample sirf status print karta hai, isliye timestamp nahi. Advice us 404 ko bol sakti thi. Yeh project controller mein jawab deta hai, jo aap pehle se jaante ho. List bas khali hai.
-
-`pom.xml` mein Boot 4.2.0 `spring-boot-starter-webmvc` use karta hai (Boot 3 `spring-boot-starter-web` use karta hai) aur `spring-boot-starter-validation` saath mein:
-
-```xml
-<!-- Spring Boot 4.2.0 (Boot 3 mein spring-boot-starter-web) -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-validation</artifactId>
-</dependency>
-```
+`LibraryMiss` wahi teen layers ke saath naya server start karta hai aur bina kuch store kiye `/cards/0` GET karta hai. Request poora rasta chalti hai: controller `Cards.one` service `CardService.find` ko call karta hai, service store `CardStore.find` ko. List khali hai isliye store null return karta hai, service null wapas deti hai, aur controller null ko 404 banata hai. Miss par koi layer gayab nahi hoti; sirf jawab badalta hai. Body khali hai kyunki `ResponseEntity.status(404).build()` JSON nahi bhejta. Sample sirf status print karta hai, isliye timestamp nahi. Advice us 404 ko bol sakti thi. Yeh project controller mein jawab deta hai, jo aap pehle se jaante ho. List bas khali hai.
 
 ### Yahan kya nahi hai
 
@@ -190,6 +176,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import java.util.ArrayList;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -198,12 +186,14 @@ import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 @SpringBootApplication
 public class LibraryMiss {
     public static void main(String[] args) throws Exception {
-        // nothing was stored, so index 0 is missing through controller -> service -> repository
+        // nothing was stored, so index 0 is missing
         System.setProperty("server.port", "0");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("logging.level.root", "OFF");
@@ -226,6 +216,12 @@ class Cards {
         this.cards = cards;
     }
 
+    @PostMapping("/cards")
+    ResponseEntity<Card> add(@Valid @RequestBody Card card) {
+        cards.add(card);
+        return ResponseEntity.status(201).body(card);
+    }
+
     @GetMapping("/cards/{id}")
     ResponseEntity<Card> one(@PathVariable("id") int id) {
         Card card = cards.find(id);
@@ -244,6 +240,10 @@ class CardService {
         this.store = store;
     }
 
+    void add(Card card) {
+        store.add(card);
+    }
+
     Card find(int id) {
         return store.find(id);
     }
@@ -253,6 +253,10 @@ class CardService {
 class CardStore {
     private final ArrayList<Card> cards = new ArrayList<Card>();
 
+    void add(Card card) {
+        cards.add(card);
+    }
+
     Card find(int id) {
         if (id < 0 || id >= cards.size()) {
             return null;
@@ -261,7 +265,7 @@ class CardStore {
     }
 }
 
-record Card(String name, int fee) {}
+record Card(@NotBlank String name, int fee) {}
 ```
 
 **Expected output**
@@ -280,7 +284,7 @@ Status 200 aur {"name":"Meera","fee":40}. Store ka pehla index 0 hai. Controller
 
 ## Common mistakes
 
-- List controller ke andar rakhna aur use layer kehna. `LibraryApi` aisa nahi karta.
+- List controller ke andar rakhna aur use layer kehna. Na `LibraryApi` aisa karta hai na `LibraryMiss`; miss bhi controller, service, store se jaata hai.
 - Yeh ummeed ki card nayi process mein bache. Doosra program khali start hota hai.
 - JSON mein timestamp. Card naam aur fee hai.
 - Index ko permanent database id maan lena. Woh list ki position hai.
@@ -299,16 +303,16 @@ Agla chapter OpenAPI hai, is API ka likha hua contract. Uske baad version aata h
 
 ## Practice
 
-1. `LibraryApi` `{"name":"Rohan","fee":75}` post karta hai aur phir `/cards/0` GET karta hai. Chaar lines kya hain?
+1. Fresh server par POST `{"name":"Ravi","fee":55}` aata hai, phir GET `/cards/0`, phir GET `/cards/5`. Teen status codes order mein kya hain?
 
 :::answer
-`201`, phir `{"name":"Rohan","fee":75}`, phir `200`, phir wahi JSON. POST card ko `Cards -> CardService -> CardStore` ke zariye jodta hai aur `201` lautata hai. Id `0` hai kyunki woh pehla element hai. GET usi server mein us index ko use karta hai. Jackson `name` phir `fee` likhta hai.
+201, phir 200, phir 404. POST Ravi ko controller, service, store se index 0 par jodta hai, isliye GET `/cards/0` use dhoondh leta hai. Index 5 ek-item list se bahar hai, store null return karta hai aur controller khali body ke saath 404 deta hai.
 :::
 
-2. `LibraryMiss` khali store par `/cards/5` GET karta hai. Kaun se layers chalte hain, aur kya print hota hai?
+2. Fresh server par bina POST ke client GET `/cards/3` karta hai. Call ko layer by layer trace karo. Client sirf status print kare to kya print hoga?
 
 :::answer
-Teeno layers chalte hain (`Cards.one` -> `CardService.find` -> `CardStore.find`), `CardStore.find(5)` `null` lautata hai, `Cards.one` `ResponseEntity.status(404).build()` deta hai, aur bina body ke `404` print hota hai.
+Status 404. `Cards.one` `CardService.find(3)` ko call karta hai, woh `CardStore.find(3)` ko. List khali hai, store null return karta hai, aur controller `ResponseEntity.status(404).build()` return karta hai. Teenon layers chali; card bas hai hi nahi.
 :::
 
 ## Interview Q&A
@@ -316,34 +320,29 @@ Teeno layers chalte hain (`Cards.one` -> `CardService.find` -> `CardStore.find`)
 :::qa
 Ek controller ki jagah teen types kyun?
 ---
-Controller HTTP jaanta hai: paths, status, JSON. Service woh method hai jo controller call karta hai. Store ArrayList ka malik hai. LibraryApi unhe constructor se jodta hai, aur context unhe banata hai. Jo controller list bhi rakhe woh teen kaam ek class mein karta hai, web pe. Unhe todna ka matlab baad ka database store CardStore ki jagah le sake, status codes dobara likhe bina.
+Controller HTTP jaanta hai, service rule rakhti hai, store list ka malik hai. Inhe alag rakhne se baad mein database store `CardStore` ki jagah le sakta hai, status codes dobara likhe bina.
 :::
 
 :::qa
-Id kya hai?
+Is project mein id kya hai?
 ---
-List ka index, 0 se. Pehla POST index 0 hai. GET /cards/0 woh card 200 ke saath return karta hai. Woh database key nahi aur restart ke paar stable nahi. LibraryMiss nayi process start karta hai, list khali hai, aur wahi path 404 hai. Jab H2 aayega, id database se aayegi. Tab tak yeh mat samjho ki index bacha rehta hai.
+Woh list ka index hai, 0 se, isliye pehla POST index 0 hai aur GET `/cards/0` use 200 ke saath return karta hai. Woh database key nahi hai aur restart ke paar nahi bachta, isliye fresh server usi path par 404 deta hai.
 :::
 
 :::qa
-Yeh project kaun se pehle chapters use karta hai?
+Miss par layer by layer kya hota hai?
 ---
-Constructor injection aur teen stereotypes. JSON records aur Content-Type application/json. @NotBlank aur @Valid. ResponseEntity 201 aur 404. Woh profile, database, security, ya advice use nahi karta. 404 controller se return hota hai. Advice available rehti hai. Project usi ke andar rehta hai jo aap chala chuke ho.
+Controller service ko call karta hai, service store ko, aur store list se bahar wale index par null return karta hai. Controller us null ko asli 404 banata hai, khali body ke saath. Hit aur miss par layers wahi rehti hain; sirf jawab badalta hai.
 :::
 
 :::qa
-LibraryMiss mein 404 ki body khali kyun hai?
+404 ki body khali kyun hai?
 ---
-ResponseEntity.status(404).build() koi body nahi bhejta. Sample status print karta hai, 404, aur ruk jata hai. Khali body mein timestamp nahi ho sakta. Pichhle chapter ka AdviceMiss {"error":"missing"} bhejta tha. Dono imaan daar hain. Yeh project status dikhata hai. Woh doosri error shape nahi ghadta.
+`ResponseEntity.status(404).build()` koi body nahi bhejta, isliye na JSON hai na timestamp. Advice (chapter 15) error ko shabdon mein bol sakti thi, par yeh project controller mein imaan dari se jawab deta hai.
 :::
 
 :::qa
-Naam khali ho to kya tootta hai?
+Naam blank ho to kya tootega?
 ---
-@Valid aur @NotBlank POST ko add se pehle reject karte hain. Status 400 hai, jo validation chapter pehle se print kar chuka hai. LibraryApi Meera bhejta hai, isliye jo raasta aap dekhte ho woh 201 phir 200 hai. Khali naam index 0 pe store nahi hota. List ko khali card nahi milta jise GET baad mein return kare.
+`@Valid` aur `@NotBlank` POST ko `add` chalne se pehle 400 se rok dete hain, isliye khali card store nahi hota. Sahi naam, jaise Meera, normal rasta leta hai: POST par 201, phir GET par 200.
 :::
-
-### Interview me ye bolo:
-- "HTTP status codes aur `@Valid` `@RestController` mein rakho, business rules `@Service` mein, aur data access `@Repository` mein—`404` miss path par bhi controller service aur repository ke zariye hi jaata hai."
-- "Teeno layers mein constructor injection use karo taaki dependencies saaf rahein aur baad mein `CardStore` ko JPA repository se badalna aasan ho."
-- "In-memory `ArrayList` ke indexes process restart hote hi khatam ho jaate hain; permanent IDs agle JPA chapters mein database se aayengi."
