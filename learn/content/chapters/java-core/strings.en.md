@@ -15,7 +15,7 @@ Both of those surprises happen because of two core design choices in Java: `Stri
 
 ## Definition
 
-A **`String`** is an **immutable** object in Java that stores a sequence of characters. Because it is immutable, once a `String` object is created in memory, its characters can never change—methods like `trim()`, `toUpperCase()`, `replace()`, and `substring()` always leave the original `String` intact and return a brand-new `String` object.
+A **`String`** is an **immutable** object that stores characters. Once created, its characters never change. Methods like `trim()`, `toUpperCase()`, `replace()`, and `substring()` leave the original intact and return a new `String` (or `this` when nothing changed).
 
 Also remember: `length()` on a `String` is a **method** (so it needs parentheses, unlike `arr.length` on an array), and character positions are 0-indexed.
 
@@ -33,7 +33,7 @@ Why not let `String` mutate in place? Java's designers made `String` immutable f
 
 When you write a string literal like `String a = "UPI";`, the JVM checks a special area in the heap called the **String pool**. If `"UPI"` is already there, Java reuses the exact same reference; if not, it puts `"UPI"` in the pool. That is why `a == b` is `true` for two literals—both variables hold the same memory address.
 
-The moment you write `new String("UPI")` or build a string at runtime with `left + "I"`, Java allocates a **brand-new object** on the regular heap outside the pool. Its characters are identical, so `a.equals(c)` is `true`, but its memory address is different, so `a == c` is `false`. Calling `c.intern()` asks the JVM to hand back the pooled reference instead.
+Write `new String("UPI")` or join strings at runtime (`left + "I"`), and Java creates a **new object** on the regular heap. The text matches, so `a.equals(c)` is `true`. The addresses differ, so `a == c` is `false`. Calling `c.intern()` returns the pooled reference instead.
 
 | | `==` | `equals()` |
 | --- | --- | --- |

@@ -150,6 +150,42 @@ north
 
 - Every method in `Gate` has a body, yet `new Gate("north")` fails to compile because `Gate` is marked `abstract`. You must instantiate `NorthGate`.
 
+Finally, see a **multi-level abstract hierarchy**: an intermediate abstract class implements one step and leaves the final step to its concrete child.
+
+```java MultiLevelAbstract.java run
+public class MultiLevelAbstract {
+    public static void main(String[] args) {
+        // concrete child finishes the remaining abstract step
+        ExpressPass pass = new ExpressPass("Aman");
+        System.out.println(pass.summary());
+    }
+}
+
+abstract class BasePass {
+    String owner;
+    BasePass(String owner) { this.owner = owner; }
+    abstract String tier();
+    abstract int fee();
+    String summary() { return owner + " | " + tier() + " | " + fee(); }
+}
+
+abstract class FastPass extends BasePass {
+    FastPass(String owner) { super(owner); }
+    String tier() { return "fast"; }
+}
+
+class ExpressPass extends FastPass {
+    ExpressPass(String owner) { super(owner); }
+    int fee() { return 60; }
+}
+```
+
+**Expected output**
+
+```output
+Aman | fast | 60
+```
+
 ### Try it yourself
 
 If you add `class WalkTicket extends Ticket` without implementing `fare()`, what does the compiler do, and what is the smallest fix if a walk ticket's fare is intentionally `0`?

@@ -124,6 +124,43 @@ Rahul 3
 
 `"Meera"` pass karne par `Student(String)` chalta hai aur `"Rahul", 3` par `Student(String, int)`—yeh decision compile time par hi ho jaata hai.
 
+Ab **copy constructor** dekho—ek object ke fields se naya independent object banane ka clean tareeka, taaki copy badalne par original na badle.
+
+```java CopyStudent.java run
+public class CopyStudent {
+    public static void main(String[] args) {
+        // copy constructor creates an independent object with the same initial state
+        Member original = new Member("Meera", 2);
+        Member copy = new Member(original);
+        copy.year = 3;
+        System.out.println(original.name + " " + original.year);
+        System.out.println(copy.name + " " + copy.year);
+    }
+}
+
+class Member {
+    String name;
+    int year;
+
+    Member(String studentName, int studentYear) {
+        name = studentName;
+        year = studentYear;
+    }
+
+    Member(Member other) {
+        name = other.name;
+        year = other.year;
+    }
+}
+```
+
+**Expected output**
+
+```output
+Meera 2
+Meera 3
+```
+
 ### Khud try karo
 
 Aap `Student(String studentName, int studentMarks)` add karte ho aur phir `new Student()` likhte ho. Kya hoga, aur kaise fix karoge?

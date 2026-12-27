@@ -41,6 +41,12 @@ Har tool apni jagah bilkul fit baithta hai: `record` immutable data rakhta hai, 
 
 ## Example
 
+### Sab mila kar ek service flow kaise banta hai
+
+Neeche ke dono programs ek hi chhoti backend service ke do layers hain:
+1. **Data + storage (`ServiceNotes`):** immutable `record` mein note banata hai aur `Files.writeString` / `Files.readString` se disk par save aur read karta hai.
+2. **Concurrency guard (counter):** shared request count ko `synchronized` method mein protect karta hai taaki do worker threads ke writes kabhi ek-doosre ko overwrite na karein.
+
 Pehle file aur record, phir counter. Output dekhne se pehle khud trace karo.
 
 ```java ServiceNotes.java run

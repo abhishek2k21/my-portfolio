@@ -50,6 +50,12 @@ Print the receipt from the sorted list, and answer single-ID lookups from the ma
 
 ## Example
 
+### How both programs fit together
+
+Think of this chapter as one mini order desk with two jobs:
+1. **`OrderBook` (the ledger):** stores every `Order` in an `ArrayList`, sorts them by `id` using `Comparable`, and totals the rupees once in a single pass.
+2. **The lookup index (`HashMap`):** takes those exact same orders and maps `id -> rupees` so answering *"what did order Z cost?"* takes `O(1)` time with `getOrDefault("Z", 0)` instead of scanning the list.
+
 First, add `B`, `A`, and `C`, sort by `id`, and total the rupees in one pass. Trace the output before running.
 
 ```java OrderBook.java run

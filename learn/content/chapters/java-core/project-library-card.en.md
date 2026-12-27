@@ -53,6 +53,14 @@ Finally, `sameId(LibraryCard other)` uses `id.equals(other.id)` instead of `==`.
 
 ## Example
 
+### How all the pieces connect into one build
+
+Read the four programs below as one story of a single `LibraryCard` object growing step by step:
+1. **`IssueCard`** creates a valid card with constructor checks and prints its initial empty slip.
+2. **`BorrowSlip`** uses that exact same card, calls `borrow(...)` across the 3-book cap, and builds the final receipt with `StringBuilder`.
+3. **`SameReader`** checks whether two card objects belong to the same member by comparing IDs with `.equals()` (never `==`).
+4. **`InvalidCardInput`** feeds bad inputs (`""`, `null`) into the same class to prove the guardrails reject corrupt state before it enters.
+
 First, trace a freshly issued card with zero books borrowed.
 
 ```java IssueCard.java run

@@ -121,6 +121,37 @@ public class MarkStats {
 [40, 90, 71]
 ```
 
+Next, see `Collections.unmodifiableList` in action—it creates a **read-only view**, not a copy, so edits to the backing list still show through.
+
+```java ReadOnlyView.java run
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class ReadOnlyView {
+    public static void main(String[] args) {
+        // unmodifiableList blocks add() on the view but reflects backing changes
+        List<String> backing = new ArrayList<>();
+        backing.add("Java");
+        List<String> view = Collections.unmodifiableList(backing);
+        try {
+            view.add("SQL");
+        } catch (UnsupportedOperationException e) {
+            System.out.println("Blocked write on view");
+        }
+        backing.add("DSA");
+        System.out.println(view);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Blocked write on view
+[Java, DSA]
+```
+
 ### Try it yourself
 
 Given the sorted list `[Aman, Meera, Rahul]`, you call `Collections.binarySearch(names, "Zara")`. Can you pass the return value to `names.get(...)`?

@@ -152,6 +152,42 @@ north
 
 - `Gate` ke har method ki body likhi hai, phir bhi `new Gate("north")` compile nahi hota kyunki `Gate` `abstract` hai. Aapko `NorthGate` instantiate karna hi padega.
 
+Aakhir mein **multi-level abstract hierarchy** dekho: beech wali abstract class ek step poora karti hai aur bacha hua step concrete child ke liye chhod deti hai.
+
+```java MultiLevelAbstract.java run
+public class MultiLevelAbstract {
+    public static void main(String[] args) {
+        // concrete child finishes the remaining abstract step
+        ExpressPass pass = new ExpressPass("Aman");
+        System.out.println(pass.summary());
+    }
+}
+
+abstract class BasePass {
+    String owner;
+    BasePass(String owner) { this.owner = owner; }
+    abstract String tier();
+    abstract int fee();
+    String summary() { return owner + " | " + tier() + " | " + fee(); }
+}
+
+abstract class FastPass extends BasePass {
+    FastPass(String owner) { super(owner); }
+    String tier() { return "fast"; }
+}
+
+class ExpressPass extends FastPass {
+    ExpressPass(String owner) { super(owner); }
+    int fee() { return 60; }
+}
+```
+
+**Expected output**
+
+```output
+Aman | fast | 60
+```
+
 ### Khud try karo
 
 Agar aap `class WalkTicket extends Ticket` bina `fare()` implement kiye add karo, to compiler kya kahega, aur agar walk ticket ka fare jaan-boojh kar `0` hai to sabse chhota fix kya hoga?

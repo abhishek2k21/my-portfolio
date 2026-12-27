@@ -183,6 +183,29 @@ Rahul</code></pre></figure>
 40
 1
 [40, 90, 71]</code></pre></figure>
+<p>Ab <code>Collections.unmodifiableList</code> dekho—yeh copy <strong>nahi</strong> banata, balki ek <strong>read-only view</strong> deta hai, isliye original backing list ke changes view mein bhi dikhte hain.</p>
+<figure class="code"><figcaption><span>ReadOnlyView.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.Collections;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ReadOnlyView {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// unmodifiableList blocks add() on the view but reflects backing changes</span>
+        List&lt;String&gt; backing = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        backing.add(<span class="tok-s">&quot;Java&quot;</span>);
+        List&lt;String&gt; view = Collections.unmodifiableList(backing);
+        <span class="tok-k">try</span> {
+            view.add(<span class="tok-s">&quot;SQL&quot;</span>);
+        } <span class="tok-k">catch</span> (UnsupportedOperationException e) {
+            System.out.println(<span class="tok-s">&quot;Blocked write on view&quot;</span>);
+        }
+        backing.add(<span class="tok-s">&quot;DSA&quot;</span>);
+        System.out.println(view);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Blocked write on view
+[Java, DSA]</code></pre></figure>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p>Sorted list <code>[Aman, Meera, Rahul]</code> par aap <code>Collections.binarySearch(names, &quot;Zara&quot;)</code> chalate hain. Kya return value ko <code>names.get(...)</code> mein pass kar sakte hain?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Nahi. <code>&quot;Zara&quot;</code> list mein nahi hai, isliye <code>binarySearch</code> negative number (<code>-(insertionPoint) - 1</code>) return karta hai. Sirf non-negative return values ko hi valid index maanein.</p></div></details>
@@ -286,6 +309,29 @@ Rahul</code></pre></figure>
 40
 1
 [40, 90, 71]</code></pre></figure>
+<p>Next, see <code>Collections.unmodifiableList</code> in action—it creates a <strong>read-only view</strong>, not a copy, so edits to the backing list still show through.</p>
+<figure class="code"><figcaption><span>ReadOnlyView.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.Collections;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ReadOnlyView {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// unmodifiableList blocks add() on the view but reflects backing changes</span>
+        List&lt;String&gt; backing = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        backing.add(<span class="tok-s">&quot;Java&quot;</span>);
+        List&lt;String&gt; view = Collections.unmodifiableList(backing);
+        <span class="tok-k">try</span> {
+            view.add(<span class="tok-s">&quot;SQL&quot;</span>);
+        } <span class="tok-k">catch</span> (UnsupportedOperationException e) {
+            System.out.println(<span class="tok-s">&quot;Blocked write on view&quot;</span>);
+        }
+        backing.add(<span class="tok-s">&quot;DSA&quot;</span>);
+        System.out.println(view);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Blocked write on view
+[Java, DSA]</code></pre></figure>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p>Given the sorted list <code>[Aman, Meera, Rahul]</code>, you call <code>Collections.binarySearch(names, &quot;Zara&quot;)</code>. Can you pass the return value to <code>names.get(...)</code>?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>No. <code>&quot;Zara&quot;</code> is absent, so <code>binarySearch</code> returns a negative number (<code>-(insertionPoint) - 1</code>). Only treat non-negative return values as valid indexes.</p></div></details>

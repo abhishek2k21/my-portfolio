@@ -15,9 +15,9 @@ That single distinction explains how real teams ship Java: CI/CD build pipelines
 
 ## Definition
 
-Java executes your code in two distinct stages: first, **`javac`** compiles your human-readable `.java` source into **bytecode** (`.class`), a portable intermediate format; second, the **JVM (Java Virtual Machine)** reads that `.class` bytecode and runs `main` on your operating system.
+Java runs your code in two stages. First, **`javac`** compiles your `.java` source into portable **bytecode** (`.class`). Second, the **JVM (Java Virtual Machine)** reads that bytecode and runs `main` on your OS.
 
-Around that engine sit two packages: the **JRE** bundles the JVM plus the standard libraries needed to *run* programs, while the **JDK** wraps the runtime together with developer tools like `javac` and debuggers so you can *build* programs.
+Two packages wrap that engine. The **JRE** adds the standard libraries needed to *run* programs. The **JDK** adds developer tools like `javac` and debuggers so you can *build* programs.
 
 ## How it works
 
@@ -49,7 +49,7 @@ At compile time, `javac` turns `.java` into `.class` bytecode. At runtime, insid
 | Memory/Size | Largest; includes compiler | Smaller; no compiler | Uses heap and stack at runtime |
 | Common pitfall | Multiple JDKs breaking `PATH` | Expecting `javac` in a runtime image | Calling the JVM "the language" |
 
-In practice, keep **JDK 21** on your laptop and CI runners because you need `javac` to build, and ship a **runtime-only** image to production servers so you aren't carrying compiler tools you don't need. (One handy shortcut on a JDK: since **Java 11**, `java HelloCampus.java` is legal for a single-file program—the launcher compiles the `.java` file into bytecode in memory without writing `.class` to disk and passes that bytecode to the JVM.)
+In practice, keep **JDK 21** on your laptop and CI runners because you need `javac` to build. Ship a **runtime-only** image to production so you skip compiler bloat. On a JDK, since **Java 11**, `java HelloCampus.java` also works for a single file—it compiles in memory and passes the bytecode straight to the JVM.
 
 ## Example
 

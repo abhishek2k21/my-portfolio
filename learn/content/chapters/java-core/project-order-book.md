@@ -50,6 +50,12 @@ Receipt ke liye sorted list use karo, aur single-ID lookup ke liye map.
 
 ## Example
 
+### Sab mila kar order book kaise banta hai
+
+Is chapter ko ek chhoti order desk ke do kaam samjho:
+1. **`OrderBook` (receipt ledger):** har `Order` ko `ArrayList` mein rakhta hai, `Comparable` se `id` order mein sort karta hai, aur ek pass mein total nikalta hai.
+2. **Lookup index (`HashMap`):** unhi orders ko `id -> rupees` map mein daalta hai taaki *"order Z kitne ka tha?"* `getOrDefault("Z", 0)` se seedha `O(1)` mein mile bina list scan kiye.
+
 Pehle `B`, `A`, aur `C` add karo, `id` se sort karo, aur ek hi pass mein total nikalo. Run karne se pehle output guess karo.
 
 ```java OrderBook.java run

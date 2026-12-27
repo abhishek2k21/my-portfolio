@@ -212,6 +212,34 @@ Rahul 40</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>north</code></pre></figure>
 <ul><li><code>Gate</code> ke har method ki body likhi hai, phir bhi <code>new Gate(&quot;north&quot;)</code> compile nahi hota kyunki <code>Gate</code> <code>abstract</code> hai. Aapko <code>NorthGate</code> instantiate karna hi padega.</li></ul>
+<p>Aakhir mein <strong>multi-level abstract hierarchy</strong> dekho: beech wali abstract class ek step poora karti hai aur bacha hua step concrete child ke liye chhod deti hai.</p>
+<figure class="code"><figcaption><span>MultiLevelAbstract.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MultiLevelAbstract {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concrete child finishes the remaining abstract step</span>
+        ExpressPass pass = <span class="tok-k">new</span> ExpressPass(<span class="tok-s">&quot;Aman&quot;</span>);
+        System.out.println(pass.summary());
+    }
+}
+
+<span class="tok-k">abstract</span> <span class="tok-k">class</span> BasePass {
+    String owner;
+    BasePass(String owner) { <span class="tok-k">this</span>.owner = owner; }
+    <span class="tok-k">abstract</span> String tier();
+    <span class="tok-k">abstract</span> <span class="tok-k">int</span> fee();
+    String summary() { <span class="tok-k">return</span> owner + <span class="tok-s">&quot; | &quot;</span> + tier() + <span class="tok-s">&quot; | &quot;</span> + fee(); }
+}
+
+<span class="tok-k">abstract</span> <span class="tok-k">class</span> FastPass <span class="tok-k">extends</span> BasePass {
+    FastPass(String owner) { <span class="tok-k">super</span>(owner); }
+    String tier() { <span class="tok-k">return</span> <span class="tok-s">&quot;fast&quot;</span>; }
+}
+
+<span class="tok-k">class</span> ExpressPass <span class="tok-k">extends</span> FastPass {
+    ExpressPass(String owner) { <span class="tok-k">super</span>(owner); }
+    <span class="tok-k">int</span> fee() { <span class="tok-k">return</span> <span class="tok-n">60</span>; }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Aman | fast | 60</code></pre></figure>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p>Agar aap <code>class WalkTicket extends Ticket</code> bina <code>fare()</code> implement kiye add karo, to compiler kya kahega, aur agar walk ticket ka fare jaan-boojh kar <code>0</code> hai to sabse chhota fix kya hoga?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Compiler <code>WalkTicket</code> ko reject karega kyunki concrete subclass ko har inherited <code>abstract</code> method implement karna padta hai. <code>super(name)</code> call karne wala constructor aur <code>int fare() { return 0; }</code> add karo (ya agar instantiate nahi karna to <code>WalkTicket</code> ko <code>abstract</code> mark karo).</p></div></details>
@@ -343,6 +371,34 @@ Rahul 40</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>north</code></pre></figure>
 <ul><li>Every method in <code>Gate</code> has a body, yet <code>new Gate(&quot;north&quot;)</code> fails to compile because <code>Gate</code> is marked <code>abstract</code>. You must instantiate <code>NorthGate</code>.</li></ul>
+<p>Finally, see a <strong>multi-level abstract hierarchy</strong>: an intermediate abstract class implements one step and leaves the final step to its concrete child.</p>
+<figure class="code"><figcaption><span>MultiLevelAbstract.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MultiLevelAbstract {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// concrete child finishes the remaining abstract step</span>
+        ExpressPass pass = <span class="tok-k">new</span> ExpressPass(<span class="tok-s">&quot;Aman&quot;</span>);
+        System.out.println(pass.summary());
+    }
+}
+
+<span class="tok-k">abstract</span> <span class="tok-k">class</span> BasePass {
+    String owner;
+    BasePass(String owner) { <span class="tok-k">this</span>.owner = owner; }
+    <span class="tok-k">abstract</span> String tier();
+    <span class="tok-k">abstract</span> <span class="tok-k">int</span> fee();
+    String summary() { <span class="tok-k">return</span> owner + <span class="tok-s">&quot; | &quot;</span> + tier() + <span class="tok-s">&quot; | &quot;</span> + fee(); }
+}
+
+<span class="tok-k">abstract</span> <span class="tok-k">class</span> FastPass <span class="tok-k">extends</span> BasePass {
+    FastPass(String owner) { <span class="tok-k">super</span>(owner); }
+    String tier() { <span class="tok-k">return</span> <span class="tok-s">&quot;fast&quot;</span>; }
+}
+
+<span class="tok-k">class</span> ExpressPass <span class="tok-k">extends</span> FastPass {
+    ExpressPass(String owner) { <span class="tok-k">super</span>(owner); }
+    <span class="tok-k">int</span> fee() { <span class="tok-k">return</span> <span class="tok-n">60</span>; }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Aman | fast | 60</code></pre></figure>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p>If you add <code>class WalkTicket extends Ticket</code> without implementing <code>fare()</code>, what does the compiler do, and what is the smallest fix if a walk ticket's fare is intentionally <code>0</code>?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The compiler rejects <code>WalkTicket</code> because a concrete subclass must implement every inherited <code>abstract</code> method. Add a constructor calling <code>super(name)</code> and implement <code>int fare() { return 0; }</code> (or mark <code>WalkTicket</code> <code>abstract</code> if it shouldn't be instantiated).</p></div></details>

@@ -41,6 +41,12 @@ Notice how each tool matches the job: `record` holds the immutable value, `Files
 
 ## Example
 
+### How the pieces form one service flow
+
+Read the programs below as two layers of the same tiny backend service:
+1. **Storage + data model (`ServiceNotes`):** models one note as an immutable `record` and writes/reads it on disk with `Files.writeString` and `Files.readString`.
+2. **Concurrency guard (the counter):** wraps the shared request count in a `synchronized` method so two worker threads updating the same counter never lose a write.
+
 The file and the record, then the counter. Trace each line before checking the output.
 
 ```java ServiceNotes.java run

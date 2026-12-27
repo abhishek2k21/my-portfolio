@@ -188,6 +188,35 @@ Meera 86</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera 1
 Rahul 3</code></pre></figure>
 <p><code>&quot;Meera&quot;</code> pass karne par <code>Student(String)</code> chalta hai aur <code>&quot;Rahul&quot;, 3</code> par <code>Student(String, int)</code>—yeh decision compile time par hi ho jaata hai.</p>
+<p>Ab <strong>copy constructor</strong> dekho—ek object ke fields se naya independent object banane ka clean tareeka, taaki copy badalne par original na badle.</p>
+<figure class="code"><figcaption><span>CopyStudent.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CopyStudent {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// copy constructor creates an independent object with the same initial state</span>
+        Member original = <span class="tok-k">new</span> Member(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">2</span>);
+        Member copy = <span class="tok-k">new</span> Member(original);
+        copy.year = <span class="tok-n">3</span>;
+        System.out.println(original.name + <span class="tok-s">&quot; &quot;</span> + original.year);
+        System.out.println(copy.name + <span class="tok-s">&quot; &quot;</span> + copy.year);
+    }
+}
+
+<span class="tok-k">class</span> Member {
+    String name;
+    <span class="tok-k">int</span> year;
+
+    Member(String studentName, <span class="tok-k">int</span> studentYear) {
+        name = studentName;
+        year = studentYear;
+    }
+
+    Member(Member other) {
+        name = other.name;
+        year = other.year;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera 2
+Meera 3</code></pre></figure>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p>Aap <code>Student(String studentName, int studentMarks)</code> add karte ho aur phir <code>new Student()</code> likhte ho. Kya hoga, aur kaise fix karoge?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>new Student()</code> compile nahi hoga kyunki apna constructor likhne se compiler ka automatic zero-arg constructor hat gaya. Ya to required arguments pass karo (<code>new Student(&quot;Meera&quot;, 0)</code>) ya khud ek <code>Student()</code> constructor add karo.</p></div></details>
@@ -294,6 +323,35 @@ Meera 86</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera 1
 Rahul 3</code></pre></figure>
 <p>Passing <code>&quot;Meera&quot;</code> routes to <code>Student(String)</code>, whereas passing <code>&quot;Rahul&quot;, 3</code> routes to <code>Student(String, int)</code>—resolved at compile time.</p>
+<p>Next, see a <strong>copy constructor</strong>—a clean way to clone an object's fields into a brand-new independent instance so mutating the copy never mutates the original.</p>
+<figure class="code"><figcaption><span>CopyStudent.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CopyStudent {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// copy constructor creates an independent object with the same initial state</span>
+        Member original = <span class="tok-k">new</span> Member(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">2</span>);
+        Member copy = <span class="tok-k">new</span> Member(original);
+        copy.year = <span class="tok-n">3</span>;
+        System.out.println(original.name + <span class="tok-s">&quot; &quot;</span> + original.year);
+        System.out.println(copy.name + <span class="tok-s">&quot; &quot;</span> + copy.year);
+    }
+}
+
+<span class="tok-k">class</span> Member {
+    String name;
+    <span class="tok-k">int</span> year;
+
+    Member(String studentName, <span class="tok-k">int</span> studentYear) {
+        name = studentName;
+        year = studentYear;
+    }
+
+    Member(Member other) {
+        name = other.name;
+        year = other.year;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera 2
+Meera 3</code></pre></figure>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p>You add <code>Student(String studentName, int studentMarks)</code> and then write <code>new Student()</code>. What happens, and how do you fix it?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>new Student()</code> fails to compile because adding your own constructor removed the compiler's automatic zero-arg constructor. Either pass the required arguments (<code>new Student(&quot;Meera&quot;, 0)</code>) or explicitly add a <code>Student()</code> constructor.</p></div></details>

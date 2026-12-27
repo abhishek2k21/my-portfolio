@@ -9,9 +9,9 @@ template: concept
 
 ## Why it matters
 
-Suppose you are building a comma-separated list of 1,000 names inside a `for` loop using `plus = plus + name`. Because `String` is immutable, Java cannot tack `name` onto the end of `plus`—on every single iteration, it allocates a brand-new `String` object, copies every character accumulated so far, appends the new characters, and abandons the old object for the garbage collector.
+Suppose you join 1,000 names inside a `for` loop with `plus = plus + name`. Because `String` is immutable, Java cannot append in place. On every pass it allocates a new `String`, copies all old characters, adds the new name, and drops the old object for GC.
 
-That turns what looks like a simple loop into `1 + 2 + 3 + ... + N` character copies, which is O(n²) work and creates mountains of temporary garbage. `StringBuilder` exists to solve that exact problem by giving you a single resizable buffer you can edit in place.
+That turns a tiny loop into `1 + 2 + ... + N` copies—O(n²) work and lots of garbage. `StringBuilder` fixes this with one resizable buffer you edit in place.
 
 ## Definition
 
@@ -40,7 +40,7 @@ By default, `new StringBuilder()` allocates `16` slots. If you pass an initial s
 | Overhead | New object per concatenation | Fast in-place edits | Lock overhead on every call |
 | Common pitfall | Using `+` inside a loop | Forgetting `.toString()` | Using it on one thread out of habit |
 
-In practice, reach for `String` whenever text is fixed, use `StringBuilder` by default whenever you assemble text in loops or across multiple steps, and reserve `StringBuffer` strictly for legacy or rare cases where multiple threads mutate the exact same buffer concurrently.
+Use `String` for fixed text. Default to `StringBuilder` whenever you build text in loops or multiple steps. Save `StringBuffer` for rare cases where two threads share one buffer.
 
 ## Example
 

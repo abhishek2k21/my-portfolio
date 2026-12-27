@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-If you have five subject marks, storing them in `mark1`, `mark2`, `mark3`, `mark4`, `mark5` means you cannot sum them with a loop—now imagine 500 records. Arrays solve that, yet two things catch almost everyone off guard at first: `marks[marks.length]` compiles without a complaint and then blows up at runtime with `ArrayIndexOutOfBoundsException`, and `System.out.println(marks)` prints gibberish like `[I@4617c264` instead of your numbers.
+Storing five marks in `mark1` through `mark5` makes looping impossible. Now imagine 500 students. Arrays fix that, yet two surprises hit beginners right away. First, `marks[marks.length]` compiles fine and then crashes at runtime with `ArrayIndexOutOfBoundsException`. Second, `System.out.println(marks)` prints gibberish like `[I@4617c264` instead of your numbers.
 
 Once you picture how Java lays an array out in memory and why indexes start at `0`, both of those surprises make complete sense.
 
@@ -39,7 +39,11 @@ lane: "[0] 72" | "[1] 81" | "[2] 69" | "[3] 90" | "[4] 77"
 
 An array variable in Java holds a **reference** (a pointer) to the array object in heap memory, not the numbers themselves. So printing `marks` directly prints its internal type signature (`[I` for `int[]`) plus a hash code.
 
-To actually see the elements, use `Arrays.toString(marks)` (or `Arrays.deepToString(grid)` for 2D arrays). The `java.util.Arrays` class also gives you `Arrays.sort(arr)` to sort in place, `Arrays.binarySearch(arr, key)` to search a **sorted** array, `Arrays.fill(arr, val)` to fill every slot, and `Arrays.copyOf(arr, newLen)` to build a resized copy padded with `0` or `null`.
+To print the values, use `Arrays.toString(marks)` (or `Arrays.deepToString(grid)` for 2D arrays). The `java.util.Arrays` class also gives you four everyday helpers:
+- `Arrays.sort(arr)` sorts in place.
+- `Arrays.binarySearch(arr, key)` searches a **sorted** array.
+- `Arrays.fill(arr, val)` fills every slot.
+- `Arrays.copyOf(arr, newLen)` creates a resized copy padded with `0` or `null`.
 
 | | `==` | `Arrays.equals(a, b)` |
 | --- | --- | --- |

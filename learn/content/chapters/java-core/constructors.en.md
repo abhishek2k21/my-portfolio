@@ -124,6 +124,43 @@ Rahul 3
 
 Passing `"Meera"` routes to `Student(String)`, whereas passing `"Rahul", 3` routes to `Student(String, int)`—resolved at compile time.
 
+Next, see a **copy constructor**—a clean way to clone an object's fields into a brand-new independent instance so mutating the copy never mutates the original.
+
+```java CopyStudent.java run
+public class CopyStudent {
+    public static void main(String[] args) {
+        // copy constructor creates an independent object with the same initial state
+        Member original = new Member("Meera", 2);
+        Member copy = new Member(original);
+        copy.year = 3;
+        System.out.println(original.name + " " + original.year);
+        System.out.println(copy.name + " " + copy.year);
+    }
+}
+
+class Member {
+    String name;
+    int year;
+
+    Member(String studentName, int studentYear) {
+        name = studentName;
+        year = studentYear;
+    }
+
+    Member(Member other) {
+        name = other.name;
+        year = other.year;
+    }
+}
+```
+
+**Expected output**
+
+```output
+Meera 2
+Meera 3
+```
+
 ### Try it yourself
 
 You add `Student(String studentName, int studentMarks)` and then write `new Student()`. What happens, and how do you fix it?
