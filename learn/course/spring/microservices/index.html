@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Microservices — Spring Boot" data-title-en="Microservices — Spring Boot" data-desc-hi="Order app apna data rakhti hai aur pay ko RestClient se call karti hai. Timeout aur bounded retry us call ko rokte hain." data-desc-en="The order app owns its data and calls pay with RestClient. A timeout and a bounded retry limit that call." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Microservices — Spring Boot" data-title-en="Microservices — Spring Boot" data-desc-hi="RestClient timeouts, retry se pehle Idempotency-Key, exponential backoff + jitter, circuit breakers, Sagas, aur Kafka outbox ke saath Microservices." data-desc-en="Microservices with RestClient timeouts, Idempotency-Key before retry, exponential backoff + jitter, circuit breakers, Sagas, and Kafka outbox." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Microservices — Spring Boot</title>
-  <meta name="description" content="Order app apna data rakhti hai aur pay ko RestClient se call karti hai. Timeout aur bounded retry us call ko rokte hain.">
+  <meta name="description" content="RestClient timeouts, retry se pehle Idempotency-Key, exponential backoff + jitter, circuit breakers, Sagas, aur Kafka outbox ke saath Microservices.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/spring/microservices/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Microservices — Spring Boot">
-  <meta property="og:description" content="Order app apna data rakhti hai aur pay ko RestClient se call karti hai. Timeout aur bounded retry us call ko rokte hain.">
+  <meta property="og:description" content="RestClient timeouts, retry se pehle Idempotency-Key, exponential backoff + jitter, circuit breakers, Sagas, aur Kafka outbox ke saath Microservices.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/spring/microservices/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Microservices — Spring Boot">
-  <meta name="twitter:description" content="Order app apna data rakhti hai aur pay ko RestClient se call karti hai. Timeout aur bounded retry us call ko rokte hain.">
+  <meta name="twitter:description" content="RestClient timeouts, retry se pehle Idempotency-Key, exponential backoff + jitter, circuit breakers, Sagas, aur Kafka outbox ke saath Microservices.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Microservices — Spring Boot","description":"Order app apna data rakhti hai aur pay ko RestClient se call karti hai. Timeout aur bounded retry us call ko rokte hain.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/spring/microservices/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Microservices — Spring Boot","description":"RestClient timeouts, retry se pehle Idempotency-Key, exponential backoff + jitter, circuit breakers, Sagas, aur Kafka outbox ke saath Microservices.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/spring/microservices/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -97,7 +97,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-mvc/" data-chapter-link="spring/spring-mvc"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Spring MVC</span><span class="lang-en">Spring MVC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">11</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">12</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/xml-api/" data-chapter-link="spring/xml-api"><span class="num">13</span><span class="nav-title"><span class="lang-hi">XML API</span><span class="lang-en">XML API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-docs/" data-chapter-link="spring/api-docs"><span class="num">17</span><span class="nav-title"><span class="lang-hi">OpenAPI</span><span class="lang-en">OpenAPI</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-versioning/" data-chapter-link="spring/api-versioning"><span class="num">18</span><span class="nav-title"><span class="lang-hi">API versioning</span><span class="lang-en">API versioning</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-data-jpa/" data-chapter-link="spring/spring-data-jpa"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/h2-and-postgres/" data-chapter-link="spring/h2-and-postgres"><span class="num">20</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/transactions/" data-chapter-link="spring/transactions"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/dto-mapping/" data-chapter-link="spring/dto-mapping"><span class="num">22</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-crud-api/" data-chapter-link="spring/project-crud-api"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/testing-spring/" data-chapter-link="spring/testing-spring"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/security-jwt/" data-chapter-link="spring/security-jwt"><span class="num">25</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/actuator-and-logging/" data-chapter-link="spring/actuator-and-logging"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/docker-deploy/" data-chapter-link="spring/docker-deploy"><span class="num">27</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-service/" data-chapter-link="spring/project-library-service"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/microservices/" aria-current="page" data-chapter-link="spring/microservices"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Microservices</span><span class="lang-en">Microservices</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-mvc/" data-chapter-link="spring/spring-mvc"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Spring MVC</span><span class="lang-en">Spring MVC</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">11</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">12</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/xml-api/" data-chapter-link="spring/xml-api"><span class="num">13</span><span class="nav-title"><span class="lang-hi">XML API</span><span class="lang-en">XML API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-docs/" data-chapter-link="spring/api-docs"><span class="num">17</span><span class="nav-title"><span class="lang-hi">OpenAPI</span><span class="lang-en">OpenAPI</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/api-versioning/" data-chapter-link="spring/api-versioning"><span class="num">18</span><span class="nav-title"><span class="lang-hi">API versioning</span><span class="lang-en">API versioning</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-data-jpa/" data-chapter-link="spring/spring-data-jpa"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/h2-and-postgres/" data-chapter-link="spring/h2-and-postgres"><span class="num">20</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/transactions/" data-chapter-link="spring/transactions"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/dto-mapping/" data-chapter-link="spring/dto-mapping"><span class="num">22</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-crud-api/" data-chapter-link="spring/project-crud-api"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/testing-spring/" data-chapter-link="spring/testing-spring"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/security-jwt/" data-chapter-link="spring/security-jwt"><span class="num">25</span><span class="nav-title"><span class="lang-hi">Security and JWT</span><span class="lang-en">Security and JWT</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/actuator-and-logging/" data-chapter-link="spring/actuator-and-logging"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Actuator and logging</span><span class="lang-en">Actuator and logging</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/docker-deploy/" data-chapter-link="spring/docker-deploy"><span class="num">27</span><span class="nav-title"><span class="lang-hi">Docker and deploy</span><span class="lang-en">Docker and deploy</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-service/" data-chapter-link="spring/project-library-service"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/microservices/" aria-current="page" data-chapter-link="spring/microservices"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Microservices</span><span class="lang-en">Microservices</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li><li><a href="../../../course/sde-projects/">SDE Projects</a></li></ol>
     </aside>
     <main id="main">
       <noscript><p class="note">JavaScript off hai — Hinglish notes poori tarah padhe ja sakte hain; search, quiz aur language toggle ke liye JS chalu karein.</p></noscript>
@@ -115,197 +115,417 @@
       <h1><span class="lang-hi">Microservices</span><span class="lang-en">Microservices</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Spring Boot</a> · Chapter 29 of 29</p>
-      <p class="lede">Order app apna data rakhti hai aur pay ko RestClient se call karti hai. Timeout aur bounded retry us call ko rokte hain.</p>
+      <p class="lede">RestClient timeouts, retry se pehle Idempotency-Key, exponential backoff + jitter, circuit breakers, Sagas, aur Kafka outbox ke saath Microservices.</p>
       <ul class="meta">
-        <li>8 min read</li>
-        <li><a class="tag" href="../../../search/?tag=microservices">microservices</a> <a class="tag" href="../../../search/?tag=restclient">restclient</a> <a class="tag" href="../../../search/?tag=retry">retry</a></li>
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=microservices">microservices</a> <a class="tag" href="../../../search/?tag=restclient">restclient</a> <a class="tag" href="../../../search/?tag=idempotency">idempotency</a> <a class="tag" href="../../../search/?tag=resilience4j">resilience4j</a> <a class="tag" href="../../../search/?tag=kafka">kafka</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-har-service-apna-data-rakhti-hai">Har service apna data rakhti hai</a></li><li><a href="#hi-connect-timeout-aur-read-timeout-alag-hain">Connect timeout aur read timeout alag hain</a></li><li><a href="#hi-andha-while-outage-ko-aur-bura-banata-hai">Andha while outage ko aur bura banata hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-dependency-setup-boot-420-vs-boot-3x">Dependency setup: Boot 4.2.0 vs Boot 3.x</a></li><li><a href="#hi-real-call-chain-timeouts-aur-retry-se-pehle-idempotency-key">Real call chain, timeouts, aur retry se pehle <code>Idempotency-Key</code></a></li><li><a href="#hi-exponential-backoff-jitter-aur-circuit-breaker">Exponential backoff + jitter aur Circuit Breaker</a></li><li><a href="#hi-saga-no-2pc-aur-kafka-transactional-outbox">Saga (no 2PC) aur Kafka Transactional Outbox</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
-<p>Agar order aur pay ek hi process mein hon, toh pay ke atakne par order bhi ruk sakta hai. Alag app apna data khud rakhta hai aur doosri app se HTTP ke zariye baat karta hai, par bina timeout ke woh call der tak latki reh sakti hai. Interviewer aapse private database, API gateway, aur bounded retry ke beech ka farq poochta hai. Asli job mein: order endpoint JSON <code>placed</code> lautata hai, pay endpoint JSON <code>paid</code> lautata hai, aur failure par retry teen attempts ke baad ruk jaata hai.</p>
+<p>Jab order aur payment ek hi process aur ek hi database share karte hain, toh payment slow hone par order creation bhi atak jaata hai. Unhe alag services mein baantne se har service apna data own karti hai, lekin network failures, timeouts, aur retries par duplicate-charge ka risk aata hai.</p>
+<p>Interviewers aapse database-per-service, <code>RestClient</code> connect/read timeouts, <strong>retry se pehle <code>POST /charges</code> par <code>Idempotency-Key</code> kyun zaroori hai</strong>, exponential backoff with jitter, circuit breakers, Sagas (no 2PC), aur Kafka transactional outbox poochte hain.</p>
+<p>Asli job mein: <code>OrderController</code> <code>OrderService</code> ko call karta hai, jo apni DB mein order save karke <code>PayClient</code> (<code>POST /charges</code>) ko <code>Idempotency-Key</code> header, bounded timeouts, aur circuit breaker ke saath call karta hai—ya eventual consistency ke liye Kafka outbox event publish karta hai.</p>
 <h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
-<p>Microservice ek aisi independent application hai jo sirf ek kaam karti hai, us kaam ka data khud rakhti hai, aur doosri apps se network par baat karti hai. Iske ulta monolith ek hi app hota hai jisme order aur pay dono ek hi process ke andar chalte hain. Yahan services ke beech ki boundary HTTP call hai—order kabhi pay ki database table par seedha SQL nahi chalata.</p>
-<p>Chhota example: order endpoint <code>{&quot;orderId&quot;:&quot;order-12&quot;,&quot;status&quot;:&quot;placed&quot;}</code> lautata hai, jabki pay endpoint <code>{&quot;orderId&quot;:&quot;order-12&quot;,&quot;status&quot;:&quot;paid&quot;}</code> lautata hai.</p>
+<p>Food court ki tarah socho: billing counter aur dosa stall alag-alag counters hain jinke apne registers hain. Agar dosa stall slow ho jaaye toh billing counter freeze nahi hota—dono numbered order slips (<code>Idempotency-Key</code>) se baat karte hain taaki ek hi slip dobara aane par do dosa na ban jaayein.</p>
+<p>Microservice ek independently deployable application hai jo ek business capability aur apna private database own karti hai, aur doosri services se HTTP (<code>RestClient</code>) ya async events (Kafka) se baat karti hai.</p>
 <h2 id="hi-how-it-works"><a href="#hi-how-it-works" tabindex="-1">How it works</a></h2>
-<h3 id="hi-har-service-apna-data-rakhti-hai"><a href="#hi-har-service-apna-data-rakhti-hai" tabindex="-1">Har service apna data rakhti hai</a></h3>
-<p>Monolith mein order aur pay ek hi process ke methods hote hain aur aksar ek hi database share karte hain, isliye pay atakne par order bhi ruk sakta hai. Microservice architecture mein order app sirf orders apni database mein rakhta hai aur pay app sirf charges apni database mein rakhta hai—koi bhi doosre ki table par <code>INSERT</code> nahi chalata.</p>
-<p>Shared database rakhna isliye kharab hai kyunki agar pay mein ek column badla toh order ki query chupchaap toot sakti hai. Network call ko hi saajhi boundary rakhne se order apni row <code>placed</code> ke saath likhta hai aur pay apni row <code>paid</code> ke saath, aur dono ke beech sirf ek chhota JSON payload jaata hai.</p>
-<p>API gateway ek main darwaze (front door) ki tarah kaam karta hai taaki client ko paanch alag-alag hosts yaad na rakhne padein. Client sirf gateway ko call karta hai aur gateway request ko order ya pay tak route kar deta hai; gateway khud kisi data ka maalik nahi hota, data hamesha usi service ke paas rehta hai jo use likhti hai.</p>
-<h3 id="hi-connect-timeout-aur-read-timeout-alag-hain"><a href="#hi-connect-timeout-aur-read-timeout-alag-hain" tabindex="-1">Connect timeout aur read timeout alag hain</a></h3>
-<p><code>SimpleClientHttpRequestFactory</code> dono wait limits alag-alag rakhta hai. <code>setConnectTimeout(Duration.ofMillis(200))</code> socket khulne ka wait limit karta hai—agar pay ka host connection accept na kare toh call latakne ke bajay 200 ms mein fail ho jaati hai. <code>setReadTimeout(Duration.ofMillis(500))</code> connection banne ke baad response bytes aane ka wait limit karta hai—agar pay socket accept kar le par koi body na bheje toh call 500 ms mein fail ho jaati hai. Dono ko ek number mat banao, kyunki connect failure batata hai ki peer mila hi nahi, jabki read failure batata hai ki peer mila par jawab poora nahi aaya.</p>
-<p><code>RestClient.builder()</code> base URL <code>http://pay.internal</code> set karta hai aur <code>requestFactory(factory)</code> se yeh timeouts lagata hai. Order <code>post().uri(&quot;/charges&quot;)</code> se charge bhejta hai aur <code>retrieve().body(String.class)</code> se pay ka JSON text padhta hai. Spring Boot 3 apne web stack mein yeh <code>RestClient</code> deta hai; <code>FeignClient</code> se bhi wahi HTTP call ho sakti hai, par is chapter mein <code>RestClient</code> use hua hai kyunki timeout seedha factory par dikhta hai.</p>
-<h3 id="hi-andha-while-outage-ko-aur-bura-banata-hai"><a href="#hi-andha-while-outage-ko-aur-bura-banata-hai" tabindex="-1">Andha while outage ko aur bura banata hai</a></h3>
-<p>Agar pay pehle se fail ho raha ho aur order ek bina limit wale <code>while</code> loop se turant dubara call karne lage, toh har failure usi pareshaan service par aur load daalta hai, jisse chhoti dikkat ek bade outage mein badal jaati hai.</p>
-<p>Iska sahi tarika exponential backoff ke saath bounded retry hai. <code>RetryConfig.custom().maxAttempts(3)</code> teen tries ke baad ruk jaata hai (pehli call bhi attempt 1 ginti hai), aur <code>intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))</code> wait ko 200 ms se shuru karke har retry par dugna karta hai. Isme jitter jodne se har caller ka wait thoda aage-peeche ho jaata hai taaki sabki retries ek hi pal par pay par na girein.</p>
-<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Monolith</th><th scope="col">Microservice</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Order aur pay ek process</td><td>Har app apna kaam aur apna data</td></tr><tr><th scope="row">Syntax</th><td>Ek method doosre method ko call kare</td><td><code>RestClient</code> se <code>POST /charges</code></td></tr><tr><th scope="row">Kab use karo</th><td>Ek chhoti app, ek database</td><td>Alag release, alag fail</td></tr><tr><th scope="row">Speed ya memory</th><td>Call process ke andar</td><td>Network, timeout 200 aur 500 ms</td></tr><tr><th scope="row">Common pitfall</th><td>Pay ruke to order bhi ruke</td><td>Andha <code>while</code> pay par aur load daale</td></tr></tbody></table></div>
-<p>Alag release chahiye ho toh microservice chuno, kyunki har app apna data khud rakhta hai aur outbound calls timeout tatha teen retry attempts par rukti hain.</p>
-<p>Yeh page server start nahi karta.</p>
-<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
-<p>Order endpoint kaun sa JSON lautayega, <code>placed</code> ya <code>paid</code>, yeh pehle guess karo.</p>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> org.springframework.web.bind.annotation.PostMapping;
-<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+<h3 id="hi-dependency-setup-boot-420-vs-boot-3x"><a href="#hi-dependency-setup-boot-420-vs-boot-3x" tabindex="-1">Dependency setup: Boot 4.2.0 vs Boot 3.x</a></h3>
+<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;!-- Spring Boot 4.2.0 (Boot 3.x mein webmvc ki jagah spring-boot-starter-web) --&gt;
+&lt;dependency&gt;&lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;&lt;artifactId&gt;spring-boot-starter-webmvc&lt;/artifactId&gt;&lt;/dependency&gt;
+&lt;dependency&gt;&lt;groupId&gt;io.github.resilience4j&lt;/groupId&gt;&lt;artifactId&gt;resilience4j-spring-boot3&lt;/artifactId&gt;&lt;/dependency&gt;
+&lt;dependency&gt;&lt;groupId&gt;org.springframework.kafka&lt;/groupId&gt;&lt;artifactId&gt;spring-kafka&lt;/artifactId&gt;&lt;/dependency&gt;</code></pre></figure>
+<h3 id="hi-real-call-chain-timeouts-aur-retry-se-pehle-idempotency-key"><a href="#hi-real-call-chain-timeouts-aur-retry-se-pehle-idempotency-key" tabindex="-1">Real call chain, timeouts, aur retry se pehle <code>Idempotency-Key</code></a></h3>
+<p>Bina collaborator ko call kiye fake <code>&quot;placed&quot;</code> response hardcode mat karo. Real call chain mein <code>OrderController</code> <code>OrderService.placeOrder(cmd)</code> ko call karta hai, jo apni DB mein <code>PENDING</code> order save karke <code>PayClient.charge(...)</code> (<code>SimpleClientHttpRequestFactory</code> par alag <code>200ms</code> connect aur <code>500ms</code> read timeout ke saath) call karta hai, aur order ko <code>PAID</code> ya <code>FAILED</code> mark karta hai.</p>
+<p><strong>Critical rule:</strong> <code>POST /charges</code> naturally idempotent <strong>nahi</strong> hai. Agar <code>Pay</code> card charge kar de aur response <code>500ms</code> par timeout ho jaaye, toh blind retry customer ko do baar charge kar dega! Hamesha <code>Idempotency-Key</code> header (<code>idem-ord-501</code>) bhejo aur server-side dedupe store mein processed keys rakho taaki same key dobara aane par purana result hi return ho.</p>
+<h3 id="hi-exponential-backoff-jitter-aur-circuit-breaker"><a href="#hi-exponential-backoff-jitter-aur-circuit-breaker" tabindex="-1">Exponential backoff + jitter aur Circuit Breaker</a></h3>
+<ul><li><strong>Retry with backoff + jitter:</strong> Idempotent calls par Resilience4j <code>Retry</code> (<code>maxAttempts(3)</code>, <code>IntervalFunction.ofExponentialRandomBackoff(200, 2)</code>) lagao. Jitter delays ko thoda aage-peeche karke synchronized thundering-herd spike rokta hai.</li><li><strong>Circuit Breaker:</strong> Sliding window mein failures ginta hai. <strong>CLOSED</strong> mein calls jaate hain; failure threshold (jaise 50%) paar hote hi yeh <strong>OPEN</strong> hokar <code>Pay</code> ko call kiye bina fast fail karta hai; wait duration ke baad <strong>HALF-OPEN</strong> kuch probe requests bhej kar check karta hai ki service recover hui ya nahi.</li></ul>
+<h3 id="hi-saga-no-2pc-aur-kafka-transactional-outbox"><a href="#hi-saga-no-2pc-aur-kafka-transactional-outbox" tabindex="-1">Saga (no 2PC) aur Kafka Transactional Outbox</a></h3>
+<p>Microservices mein Two-Phase Commit (2PC) databases lock karta hai aur availability girata hai. Iske bajaye <strong>eventual consistency</strong> ke liye <strong>Saga</strong> use karo: har service local commit karti hai aur agla step trigger karti hai (ya failure par <code>refundCharge</code> jaisa compensating action chalati hai). Dual-write bug (DB commit pass, Kafka send fail) se bachne ke liye <strong>ek hi <code>@Transactional</code> DB commit</strong> mein order aur <code>outbox_events</code> row save karo, phir Kafka par publish karo:</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@Service</span>
+<span class="tok-k">class</span> OrderOutboxService {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> OrderRepo orders;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> OutboxRepo outbox;
+    OrderOutboxService(OrderRepo orders, OutboxRepo outbox) { <span class="tok-k">this</span>.orders = orders; <span class="tok-k">this</span>.outbox = outbox; }
 
-<span class="tok-k">record</span> OrderView(String orderId, String status) {}
+    <span class="tok-a">@Transactional</span>
+    OrderView place(String orderId, <span class="tok-k">int</span> amount) {
+        orders.save(<span class="tok-k">new</span> OrderRow(orderId, <span class="tok-s">&quot;PENDING&quot;</span>));
+        outbox.save(<span class="tok-k">new</span> OutboxEvent(<span class="tok-s">&quot;orders.placed&quot;</span>, orderId, amount));
+        <span class="tok-k">return</span> <span class="tok-k">new</span> OrderView(orderId, <span class="tok-s">&quot;PENDING&quot;</span>);
+    }
+}
 
-<span class="tok-a">@RestController</span>
-<span class="tok-k">class</span> OrderApi {
-    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/orders&quot;</span>)
-    OrderView place() {
-        <span class="tok-k">return</span> <span class="tok-k">new</span> OrderView(<span class="tok-s">&quot;order-12&quot;</span>, <span class="tok-s">&quot;placed&quot;</span>);
+<span class="tok-a">@Component</span>
+<span class="tok-k">class</span> OrderKafkaBridge {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> KafkaTemplate&lt;String, String&gt; kafka;
+    OrderKafkaBridge(KafkaTemplate&lt;String, String&gt; kafka) { <span class="tok-k">this</span>.kafka = kafka; }
+
+    <span class="tok-k">void</span> publish(String orderId, String payload) {
+        kafka.send(<span class="tok-s">&quot;orders.placed&quot;</span>, orderId, payload);
+    }
+
+    <span class="tok-a">@KafkaListener</span>(topics = <span class="tok-s">&quot;orders.placed&quot;</span>, groupId = <span class="tok-s">&quot;pay-group&quot;</span>)
+    <span class="tok-k">void</span> onOrderPlaced(String payload) {
+        <span class="tok-c">// Charge karne se pehle orderId / Idempotency-Key se dedupe karo</span>
     }
 }</code></pre></figure>
-<p>Neeche ka JSON sample hai, endpoint ki body ka.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{&quot;orderId&quot;:&quot;order-12&quot;,&quot;status&quot;:&quot;placed&quot;}</code></pre></figure>
-<p><code>place</code> order ki row ka view lautata hai. Status <code>placed</code> hai, kyunki pay abhi charge likhega. Yeh <code>println</code> ka fixed shabd nahi hai. Yeh woh text hai jo <code>POST /orders</code> ki body mein jaata hai. Order apni row ka maalik hai.</p>
-<p>Ab order pay ko call karta hai. Connect 200 ms hai aur read 500 ms hai. Pay kaun sa JSON lautayega, yeh pehle guess karo.</p>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.time.Duration;
-<span class="tok-k">import</span> org.springframework.http.client.SimpleClientHttpRequestFactory;
-<span class="tok-k">import</span> org.springframework.web.client.RestClient;
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Monolith</th><th scope="col">Microservices (Sync <code>RestClient</code> + Saga/Kafka)</th></tr></thead><tbody><tr><th scope="row">Data ownership</th><td>Shared database</td><td>Database per service (cross-service SQL nahi)</td></tr><tr><th scope="row">Failure isolation</th><td>Ek stall poora process rok sakta hai</td><td>Timeouts, Circuit Breaker, exponential backoff + jitter</td></tr><tr><th scope="row">Consistency</th><td>Single ACID transaction</td><td>Saga + Transactional Outbox (eventual consistency, no 2PC)</td></tr><tr><th scope="row">Safe retries</th><td>In-process method call</td><td>Retry se pehle <code>Idempotency-Key</code> + dedupe store</td></tr></tbody></table></div>
+<h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
+<p>Pehle <code>RestClient</code> timeouts aur <code>Idempotency-Key</code> ke saath real <code>OrderController -&gt; OrderService -&gt; PayClient</code> call chain:</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@RestController</span>
+<span class="tok-k">class</span> OrderController {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> OrderService orders;
+    OrderController(OrderService orders) { <span class="tok-k">this</span>.orders = orders; }
 
-<span class="tok-k">record</span> Charge(String orderId, <span class="tok-k">int</span> amount) {}
+    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/orders&quot;</span>)
+    OrderView place(<span class="tok-a">@RequestBody</span> OrderCmd cmd) {
+        <span class="tok-k">return</span> orders.place(cmd.orderId(), cmd.amount());
+    }
+}
 
-<span class="tok-k">class</span> PayCall {
-    String charge() {
-        SimpleClientHttpRequestFactory factory = <span class="tok-k">new</span> SimpleClientHttpRequestFactory();
+<span class="tok-k">class</span> PayClient {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> RestClient rest;
+    PayClient() {
+        <span class="tok-k">var</span> factory = <span class="tok-k">new</span> SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofMillis(<span class="tok-n">200</span>));
         factory.setReadTimeout(Duration.ofMillis(<span class="tok-n">500</span>));
-        RestClient pay = RestClient.builder()
-            .baseUrl(<span class="tok-s">&quot;http://pay.internal&quot;</span>)
-            .requestFactory(factory)
-            .build();
-        <span class="tok-k">return</span> pay.post()
-            .uri(<span class="tok-s">&quot;/charges&quot;</span>)
-            .body(<span class="tok-k">new</span> Charge(<span class="tok-s">&quot;order-12&quot;</span>, <span class="tok-n">100</span>))
-            .retrieve()
-            .body(String.<span class="tok-k">class</span>);
+        <span class="tok-k">this</span>.rest = RestClient.builder().baseUrl(<span class="tok-s">&quot;http://pay.internal&quot;</span>).requestFactory(factory).build();
+    }
+
+    String charge(String idempotencyKey, String orderId, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> rest.post().uri(<span class="tok-s">&quot;/charges&quot;</span>)
+            .header(<span class="tok-s">&quot;Idempotency-Key&quot;</span>, idempotencyKey)
+            .body(<span class="tok-k">new</span> ChargeReq(orderId, amount))
+            .retrieve().body(String.<span class="tok-k">class</span>);
     }
 }</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{&quot;orderId&quot;:&quot;order-12&quot;,&quot;status&quot;:&quot;paid&quot;}</code></pre></figure>
-<p>Factory connect aur read alag set karti hai. <code>RestClient</code> <code>http://pay.internal/charges</code> par <code>Charge</code> bhejta hai. Pay apni row likh kar <code>paid</code> lautata hai. Order us table ko khud nahi likhta. Socket 200 ms mein na khule, ya body 500 ms mein na aaye, to call fail ho jaati hai.</p>
-<p>Retry ka config teen attempts aur backoff dikhata hai.</p>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> io.github.resilience4j.core.IntervalFunction;
-<span class="tok-k">import</span> io.github.resilience4j.retry.RetryConfig;
+<p>Ab <code>RetryChargeDemo</code> ek runnable JDK 21 program hai jo <code>Idempotency-Key</code> dedupe store wale flaky <code>PayService</code> par real exponential backoff + jitter chalata hai:</p>
+<figure class="code"><figcaption><span>RetryChargeDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">import</span> java.util.concurrent.ConcurrentHashMap;
+<span class="tok-k">import</span> java.util.concurrent.ThreadLocalRandom;
 
-RetryConfig config = RetryConfig.custom()
-    .maxAttempts(<span class="tok-n">3</span>)
-    .intervalFunction(IntervalFunction.ofExponentialBackoff(<span class="tok-n">200</span>, <span class="tok-n">2</span>))
-    .build();</code></pre></figure>
-<p><code>maxAttempts(3)</code> teen tries ke baad rukta hai. Backoff 200 milliseconds se shuru hota hai aur multiplier 2 se badhta hai. Jitter un waits ko faila deta hai taaki retries ek saath na giren. Andha <code>while</code> yeh rukawat nahi rakhta, isliye pay par load badhta rehta hai.</p>
-<p>Khud try karo. Pay ki table par order seedha <code>INSERT</code> kare to boundary kahan tut jaati hai?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Boundary tab tut jaati hai jab order pay ke data ka maalik ban jaaye. Column badalne par order ki query toot sakti hai. Sahi boundary HTTP hai. Order <code>RestClient</code> se <code>/charges</code> call karta hai aur pay apni row khud likhta hai. Gateway sirf front door hai. Woh rows ka maalik nahi hai.</p></div></details>
+<span class="tok-k">public</span> <span class="tok-k">class</span> RetryChargeDemo {
+    <span class="tok-c">// Idempotency-Key dedupe store ke saath simulated Pay service</span>
+    <span class="tok-k">static</span> <span class="tok-k">class</span> PayService {
+        <span class="tok-k">private</span> <span class="tok-k">final</span> Map&lt;String, String&gt; dedupeStore = <span class="tok-k">new</span> ConcurrentHashMap&lt;&gt;();
+        <span class="tok-k">private</span> <span class="tok-k">int</span> calls = <span class="tok-n">0</span>;
+
+        String charge(String idempotencyKey, String orderId, <span class="tok-k">int</span> amount) {
+            calls++;
+            <span class="tok-c">// Pehle do network attempts par transient 503 simulate karo</span>
+            <span class="tok-k">if</span> (calls &lt;= <span class="tok-n">2</span>) {
+                <span class="tok-k">throw</span> <span class="tok-k">new</span> RuntimeException(<span class="tok-s">&quot;503 Service Unavailable&quot;</span>);
+            }
+            <span class="tok-c">// Dedupe store guarantee deta hai ki same Idempotency-Key double-charge na kare</span>
+            <span class="tok-k">return</span> dedupeStore.computeIfAbsent(idempotencyKey,
+                k -&gt; <span class="tok-s">&quot;{\&quot;orderId\&quot;:\&quot;&quot;</span> + orderId + <span class="tok-s">&quot;\&quot;,\&quot;amount\&quot;:&quot;</span> + amount + <span class="tok-s">&quot;,\&quot;status\&quot;:\&quot;paid\&quot;}&quot;</span>);
+        }
+    }
+
+    <span class="tok-k">static</span> String callWithBackoffAndJitter(PayService pay, String key, String orderId, <span class="tok-k">int</span> amount)
+            <span class="tok-k">throws</span> InterruptedException {
+        <span class="tok-k">int</span> maxAttempts = <span class="tok-n">3</span>;
+        <span class="tok-k">long</span> baseMs = <span class="tok-n">40</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> attempt = <span class="tok-n">1</span>; attempt &lt;= maxAttempts; attempt++) {
+            <span class="tok-k">try</span> {
+                <span class="tok-k">return</span> pay.charge(key, orderId, amount);
+            } <span class="tok-k">catch</span> (RuntimeException ex) {
+                <span class="tok-k">if</span> (attempt == maxAttempts) <span class="tok-k">throw</span> ex;
+                <span class="tok-k">long</span> expDelay = baseMs * (<span class="tok-n">1</span>L &lt;&lt; (attempt - <span class="tok-n">1</span>));
+                <span class="tok-k">long</span> jitter = ThreadLocalRandom.current().nextLong(<span class="tok-n">5</span>, <span class="tok-n">20</span>);
+                System.out.println(<span class="tok-s">&quot;attempt &quot;</span> + attempt + <span class="tok-s">&quot; failed: &quot;</span> + ex.getMessage() + <span class="tok-s">&quot; (backoff+jitter)&quot;</span>);
+                Thread.sleep(expDelay + jitter);
+            }
+        }
+        <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalStateException(<span class="tok-s">&quot;unreachable&quot;</span>);
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        PayService pay = <span class="tok-k">new</span> PayService();
+        String key = <span class="tok-s">&quot;idem-ord-501&quot;</span>;
+        String first = callWithBackoffAndJitter(pay, key, <span class="tok-s">&quot;ord-501&quot;</span>, <span class="tok-n">250</span>);
+        System.out.println(first);
+        <span class="tok-c">// Same Idempotency-Key replay karne par bina dobara charge kiye stored result milta hai</span>
+        String replay = pay.charge(key, <span class="tok-s">&quot;ord-501&quot;</span>, <span class="tok-n">250</span>);
+        System.out.println(<span class="tok-s">&quot;same-key-replay=&quot;</span> + replay.equals(first));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>attempt 1 failed: 503 Service Unavailable (backoff+jitter)
+attempt 2 failed: 503 Service Unavailable (backoff+jitter)
+{&quot;orderId&quot;:&quot;ord-501&quot;,&quot;amount&quot;:250,&quot;status&quot;:&quot;paid&quot;}
+same-key-replay=true</code></pre></figure>
+<p>Ab <code>CircuitBreakerDemo</code> dikhata hai ki circuit breaker lagatar failures ke baad kaise <code>OPEN</code> hokar fast-fail karta hai, aur <code>HALF-OPEN</code> se recover hota hai:</p>
+<figure class="code"><figcaption><span>CircuitBreakerDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CircuitBreakerDemo {
+    <span class="tok-k">enum</span> State { CLOSED, OPEN, HALF_OPEN }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Breaker {
+        State state = State.CLOSED;
+        <span class="tok-k">int</span> failures = <span class="tok-n">0</span>;
+        <span class="tok-k">final</span> <span class="tok-k">int</span> threshold = <span class="tok-n">2</span>;
+
+        String call(<span class="tok-k">boolean</span> downstreamHealthy) {
+            <span class="tok-k">if</span> (state == State.OPEN) {
+                <span class="tok-k">return</span> <span class="tok-s">&quot;fast-fail (OPEN)&quot;</span>;
+            }
+            <span class="tok-k">if</span> (!downstreamHealthy) {
+                failures++;
+                <span class="tok-k">if</span> (state == State.HALF_OPEN || failures &gt;= threshold) {
+                    state = State.OPEN;
+                }
+                <span class="tok-k">return</span> <span class="tok-s">&quot;503 -&gt; state=&quot;</span> + state;
+            }
+            failures = <span class="tok-n">0</span>;
+            state = State.CLOSED;
+            <span class="tok-k">return</span> <span class="tok-s">&quot;200 OK -&gt; state=&quot;</span> + state;
+        }
+
+        <span class="tok-k">void</span> halfOpenProbe() {
+            <span class="tok-k">if</span> (state == State.OPEN) state = State.HALF_OPEN;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// CLOSED -&gt; OPEN -&gt; HALF_OPEN -&gt; CLOSED transitions dikhata hai</span>
+        Breaker cb = <span class="tok-k">new</span> Breaker();
+        System.out.println(cb.call(<span class="tok-l">false</span>));
+        System.out.println(cb.call(<span class="tok-l">false</span>));
+        System.out.println(cb.call(<span class="tok-l">true</span>)); <span class="tok-c">// OPEN state mein blocked</span>
+        cb.halfOpenProbe();
+        System.out.println(cb.call(<span class="tok-l">true</span>)); <span class="tok-c">// probe pass -&gt; CLOSED</span>
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>503 -&gt; state=CLOSED
+503 -&gt; state=OPEN
+fast-fail (OPEN)
+200 OK -&gt; state=CLOSED</code></pre></figure>
+<p>Khud try karo. <code>PayService</code> ko card charge karne se <em>pehle</em> <code>Idempotency-Key</code> se <code>dedupeStore</code> kyun check karna chahiye?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Agar pehla POST /charges server par successful ho gaya lekin HTTP response timeout ho gaya, toh client ka retry wahi Idempotency-Key bhejega. dedupeStore check karne se customer ko dobara charge kiye bina stored &quot;paid&quot; JSON wapas mil jaata hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Order aur pay ko ek hi database par rakhna, phir column badalne par doosri app ki query tod dena.</li><li>Connect timeout aur read timeout ko ek hi number samajh lena. Pehla socket hai, doosra body hai.</li><li>Fail par turant <code>while</code> chalana. Woh load pay par aur daalta hai aur outage ko aur bura banata hai.</li><li>Retry ko bina max attempts ke chhod dena. Teen tries ke baad call rukni chahiye.</li><li>Gateway ko data ka maalik bana dena. Woh ek front door hai, rows service ke paas rehti hain.</li></ul>
+<ul><li>Bina <code>Idempotency-Key</code> aur server-side dedupe store ke <code>POST /charges</code> retry karna, jisse read timeout par duplicate charges hote hain.</li><li>Bina max attempts, exponential backoff, aur jitter ke tight <code>while</code> loop mein retry karna, jisse outage aur badhta hai.</li><li>Circuit breaker na lagana, jisse slow downstream calls caller ke saare threads block kar dete hain.</li><li>Microservices ke beech Sagas aur eventual consistency ki jagah 2PC distributed transactions maan lena.</li><li>Transactional outbox ke bina DB aur Kafka mein dual-write karna, jisse DB commit aur <code>kafka.send()</code> ke beech crash hone par events kho jaate hain.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Apna data.</strong> Order orders likhta hai aur pay charges likhta hai, kisi doosri table par SQL nahi.</li><li><strong>RestClient.</strong> Order <code>POST /charges</code> karta hai, connect 200 ms aur read 500 ms ke saath.</li><li><strong>JSON.</strong> Order <code>placed</code> lautata hai aur pay <code>paid</code> lautata hai, dono endpoint ki body hain.</li><li><strong>Retry.</strong> <code>maxAttempts(3)</code> aur exponential backoff andhe <code>while</code> ki jagah rehte hain.</li><li><strong>Gateway.</strong> Ek front door client ko route dikhata hai, aur rows ki maalki service ke paas rehti hai.</li></ul>
-<p>Agla course Low Level Design hai, jahan chhoti classes aur unke rules likhe jaate hain.</p>
+<ul><li><strong>Database per service.</strong> Order aur Pay alag schemas own karte hain; shared SQL ke bajaye <code>RestClient</code> ya Kafka se baat karte hain.</li><li><strong>Idempotency first.</strong> <code>POST /charges</code> retry karne se pehle hamesha <code>Idempotency-Key</code> bhejo aur dedupe store check karo.</li><li><strong>Resilience.</strong> Alag connect/read timeouts ke saath bounded exponential backoff + jitter (<code>RetryChargeDemo</code>) aur Circuit Breaker (<code>CLOSED -&gt; OPEN -&gt; HALF-OPEN</code>) lagao.</li><li><strong>Sagas over 2PC.</strong> Multi-service workflows ko compensating actions aur eventual consistency wale Sagas se chalao.</li><li><strong>Kafka Outbox.</strong> Kafka par publish karne se pehle ek hi <code>@Transactional</code> commit mein domain rows + outbox events likho.</li></ul>
+<p>Agla course Low Level Design hai, jahan hum clean classes, interfaces, aur design patterns model karte hain.</p>
 <h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
-<ol><li>Pay ka host socket accept na kare to kaun sa timeout call ko fail karta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Connect timeout fail karta hai, <code>Duration.ofMillis(200)</code>. Socket khula hi nahi, isliye read timeout ki baari aati hi nahi. Read timeout tab kaam karta hai jab connection ban chuka ho aur body 500 milliseconds mein na aaye. Dono waits <code>SimpleClientHttpRequestFactory</code> par alag set hote hain.</p></div></details>
-<ol start="2"><li>Pay pehle se fail ho aur order turant <code>while</code> chalaye to outage par kya asar padta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Har fail par aur requests usi pay par jaati hain. Pay pehle se sanbhal nahi pa raha, isliye extra load outage ko aur bura bana deta hai. <code>RetryConfig</code> <code>maxAttempts(3)</code> par rukta hai. <code>ofExponentialBackoff(200, 2)</code> wait ko badhata hai, aur jitter retries ko ek hi pal par girne se bachata hai.</p></div></details>
+<ol><li><code>OrderService</code> <code>Idempotency-Key: idem-ord-777</code> ke saath <code>POST /charges</code> bhejta hai, <code>Pay</code> card charge karta hai, aur response <code>500ms</code> par timeout ho jaata hai. Retry wahi key bhejta hai. <code>Pay</code> ko kya karna chahiye?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Pay apne dedupe store mein idem-ord-777 check karega, pehle se completed charge record payega, aur customer ko dobara charge kiye bina original 200 JSON response return karega.</p></div></details>
+<ol start="2"><li>Baar-baar <code>503</code> errors par Circuit Breaker <code>OPEN</code> state mein kyun jaata hai, aur <code>HALF-OPEN</code> mein kya hota hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>OPEN state struggle kar rahi downstream service ko hit kiye bina locally fast fail karti hai, jisse threads bachte hain aur Pay ko recover hone ka time milta hai. Wait duration ke baad HALF-OPEN kuch probe requests bhejta hai; agar woh pass hon toh CLOSED hota hai, warna wapas OPEN ho jaata hai.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Microservice aur monolith mein farak kya hai?</summary><div class="qa__a prose"><p>Monolith mein order aur pay ek process ke methods hain, aksar ek database ke saath. Pay ruke to order bhi ruk sakta hai. Microservice mein har app apna data rakhti hai. Order orders likhta hai aur pay charges likhta hai. Beech mein HTTP call hai, saajhi table nahi. Gateway us call ka front door ho sakta hai, data ka maalik nahi.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Connect timeout aur read timeout alag kyun hain?</summary><div class="qa__a prose"><p>Connect timeout socket khulne ka wait hai. Pay accept na kare to call 200 milliseconds par fail hoti hai. Read timeout uske baad body ka wait hai. Pay connection rakh kar bytes na bheje to call 500 milliseconds par fail hoti hai. Dono <code>SimpleClientHttpRequestFactory</code> par set hote hain aur <code>RestClient.builder().requestFactory</code> unhe use karta hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Andha while retry bura kyun hai?</summary><div class="qa__a prose"><p>Pay pehle se fail ho raha ho to turant ka <code>while</code> us par aur load daalta hai. Woh extra load outage ko aur bura bana deta hai, kyunki loop rukta nahi. Bounded retry <code>maxAttempts(3)</code> par rukta hai. <code>IntervalFunction.ofExponentialBackoff(200, 2)</code> wait ko 200 milliseconds se badhata hai. Jitter un retries ko failata hai taaki woh ek hi pal par na giren.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>API gateway data ka maalik kyun nahi hai?</summary><div class="qa__a prose"><p>Gateway ek front door hai. Client use call karta hai, aur woh request ko order ya pay tak bhejta hai. Order ki rows order ke database mein rehti hain. Pay ki rows pay ke database mein rehti hain. Gateway un tables par likhe to do apps phir ek hi data share karne lagti hain. Route gateway ka kaam hai. Maalki service ka kaam hai.</p></div></details></div>
+<details class="note qa" id="hi-q1"><summary>POST /charges retry karne se pehle Idempotency-Key kyun zaroori hai?</summary><div class="qa__a prose"><p>POST /charges idempotent nahi hota. Agar Pay charge process kar de lekin 200 response Order tak pahunchne se pehle network drop ho jaaye, toh bina Idempotency-Key ke retry doosra charge bana dega. Dedupe store mein key ke saath response save karne se retries safely purana result lautate hain.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Exponential backoff, jitter, aur circuit breaker ek saath kaise kaam karte hain?</summary><div class="qa__a prose"><p>Exponential backoff bounded retries ke beech wait double karta hai (jaise 200ms, 400ms), aur jitter randomness jodta hai taaki multiple callers ek hi millisecond par retry na karein. Agar failures threshold paar karein, toh circuit breaker OPEN hokar fast fail karta hai jab tak HALF-OPEN probes pass na hon.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Microservices mein 2PC se kyun bachte hain, aur Saga + Kafka Outbox ise kaise solve karte hain?</summary><div class="qa__a prose"><p>Two-phase commit (2PC) network ke paar locks hold karta hai aur availability girata hai. Saga local ACID transactions aur compensating actions se eventual consistency deta hai. Domain entity ke saath hi @Transactional commit mein outbox table likhne se Kafka publish se pehle koi event miss nahi hota.</p></div></details>
+<h3 id="hi-interview-me-ye-bolo"><a href="#hi-interview-me-ye-bolo" tabindex="-1">Interview me ye bolo:</a></h3>
+<ul><li>&quot;Kisi bhi non-idempotent <code>POST /charges</code> ko retry karne se pehle hum dedupe store ke saath <code>Idempotency-Key</code> header lagate hain taaki timeout retries double-charge na karein.&quot;</li><li>&quot;Hum <code>RestClient</code> par alag connect/read timeouts, exponential backoff + jitter, aur fast-fail ke liye Circuit Breaker (<code>CLOSED -&gt; OPEN -&gt; HALF-OPEN</code>) wire karte hain.&quot;</li><li>&quot;Hum services ke beech 2PC avoid karke compensating actions wale Sagas aur eventual consistency ke liye Kafka transactional outbox use karte hain.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-library-service/"><span>Pichla</span><strong>Project: Library service</strong></a><span></span></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Spring Boot</a> · Chapter 29 of 29</p>
-      <p class="lede">The order app owns its data and calls pay with RestClient. A timeout and a bounded retry limit that call.</p>
+      <p class="lede">Microservices with RestClient timeouts, Idempotency-Key before retry, exponential backoff + jitter, circuit breakers, Sagas, and Kafka outbox.</p>
       <ul class="meta">
-        <li>8 min read</li>
-        <li><a class="tag" href="../../../search/?tag=microservices">microservices</a> <a class="tag" href="../../../search/?tag=restclient">restclient</a> <a class="tag" href="../../../search/?tag=retry">retry</a></li>
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=microservices">microservices</a> <a class="tag" href="../../../search/?tag=restclient">restclient</a> <a class="tag" href="../../../search/?tag=idempotency">idempotency</a> <a class="tag" href="../../../search/?tag=resilience4j">resilience4j</a> <a class="tag" href="../../../search/?tag=kafka">kafka</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-each-service-owns-its-data">Each service owns its data</a></li><li><a href="#en-connect-timeout-and-read-timeout-are-different">Connect timeout and read timeout are different</a></li><li><a href="#en-a-blind-while-makes-the-outage-worse">A blind while makes the outage worse</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-dependency-setup-boot-420-vs-boot-3x">Dependency setup: Boot 4.2.0 vs Boot 3.x</a></li><li><a href="#en-real-call-chain-timeouts-and-idempotency-key-before-retry">Real call chain, timeouts, and <code>Idempotency-Key</code> before retry</a></li><li><a href="#en-exponential-backoff-jitter-and-circuit-breaker">Exponential backoff + jitter and Circuit Breaker</a></li><li><a href="#en-saga-no-2pc-and-kafka-transactional-outbox">Saga (no 2PC) and Kafka Transactional Outbox</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-say-this-in-the-interview">Say this in the interview:</a></li></ol></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
-<p>When the order and pay services share a single process, a slow or stuck payment can stall order creation as well. Splitting them into separate apps lets each own its own data and communicate over HTTP, though without a timeout that HTTP call can hang indefinitely. Interviewers ask how a private database, an API gateway, and a bounded retry work together. Where you'll see this in a real job: the order service returns JSON <code>placed</code>, the pay service returns JSON <code>paid</code>, and a failing call stops retrying after three attempts.</p>
+<p>When order and payment share one process and one database, a slow payment stall freezes order creation too. Splitting them into independent services lets each own its own data, but introduces network failures, timeouts, and duplicate-charge risks on retries.</p>
+<p>Interviewers expect you to explain database-per-service, <code>RestClient</code> connect/read timeouts, <strong>why <code>Idempotency-Key</code> must come before retrying <code>POST /charges</code></strong>, exponential backoff with jitter, circuit breakers, Sagas (no 2PC), and the transactional outbox pattern with Kafka.</p>
+<p>Where you'll see this in a real job: <code>OrderController</code> delegates to <code>OrderService</code>, which persists the order and calls <code>PayClient</code> (<code>POST /charges</code>) with an <code>Idempotency-Key</code> header, bounded timeouts, and a circuit breaker—or publishes an outbox event to Kafka for eventual consistency.</p>
 <h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
-<p>A microservice is an independent application that handles one focused job, owns that job's data, and communicates with other services over the network. By contrast, a monolith is a single application where order and pay logic run in the same process. Here, the boundary between services is the HTTP call—the order service never runs SQL directly against the pay service's table.</p>
-<p>A small example: the order endpoint returns <code>{&quot;orderId&quot;:&quot;order-12&quot;,&quot;status&quot;:&quot;placed&quot;}</code>, while the pay endpoint returns <code>{&quot;orderId&quot;:&quot;order-12&quot;,&quot;status&quot;:&quot;paid&quot;}</code>.</p>
+<p>Think of a food court: the billing counter and the dosa stall are separate counters with their own registers. If the dosa stall slows down, the billing counter does not freeze—they communicate through numbered order slips (<code>Idempotency-Key</code>) so a repeated slip never cooks two dosas.</p>
+<p>A microservice is an independently deployable application that owns one business capability and its private database, communicating with other services over HTTP (<code>RestClient</code>) or asynchronous events (Kafka).</p>
 <h2 id="en-how-it-works"><a href="#en-how-it-works" tabindex="-1">How it works</a></h2>
-<h3 id="en-each-service-owns-its-data"><a href="#en-each-service-owns-its-data" tabindex="-1">Each service owns its data</a></h3>
-<p>In a monolith, order and pay are methods inside one process and usually share a single database, so if pay stalls, the whole process can stall order too. In a microservice architecture, the order app stores only orders in its own database and the pay app stores only charges in its own database—neither ever runs <code>INSERT</code> on the other's tables.</p>
-<p>Sharing one database across services creates tight coupling because a column change in pay can silently break a query in order. Keeping the network call as the only shared boundary lets order write <code>placed</code> to its own row and pay write <code>paid</code> to its own row, passing a small JSON payload between them.</p>
-<p>An API gateway acts as a single front door so clients do not have to track five different hostnames. The client calls the gateway, which routes the request to order or pay; the gateway never owns the data itself, leaving each service responsible for its own rows.</p>
-<h3 id="en-connect-timeout-and-read-timeout-are-different"><a href="#en-connect-timeout-and-read-timeout-are-different" tabindex="-1">Connect timeout and read timeout are different</a></h3>
-<p><code>SimpleClientHttpRequestFactory</code> configures both wait limits separately. <code>setConnectTimeout(Duration.ofMillis(200))</code> caps how long the client waits for the TCP socket to open—if pay's host does not accept connections, the call fails at 200 ms instead of hanging. <code>setReadTimeout(Duration.ofMillis(500))</code> caps how long the client waits for response bytes after connecting—if pay accepts the socket but never sends a body, the call fails at 500 ms. Keeping them separate tells you whether the peer was unreachable (connect failure) or reached but too slow to respond (read failure).</p>
-<p><code>RestClient.builder()</code> sets the base URL <code>http://pay.internal</code> and applies <code>requestFactory(factory)</code>. Order sends the charge with <code>post().uri(&quot;/charges&quot;)</code> and reads pay's JSON text with <code>retrieve().body(String.class)</code>. Spring Boot 3 includes <code>RestClient</code> in its web stack; while <code>FeignClient</code> can make the same HTTP call, this chapter uses <code>RestClient</code> because the timeout configuration sits directly on the factory.</p>
-<h3 id="en-a-blind-while-makes-the-outage-worse"><a href="#en-a-blind-while-makes-the-outage-worse" tabindex="-1">A blind while makes the outage worse</a></h3>
-<p>If pay is already failing and order immediately retries inside an unbounded <code>while</code> loop, every failure piles even more load onto the struggling service, turning a small hiccup into a full outage as more callers pile up.</p>
-<p>The standard solution is a bounded retry with exponential backoff. <code>RetryConfig.custom().maxAttempts(3)</code> stops after three tries (counting the initial call as attempt one), and <code>intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))</code> starts the delay at 200 ms and doubles it on each retry. Adding jitter shifts each wait slightly earlier or later so retries from many callers spread out instead of hitting pay in another synchronized spike.</p>
-<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Monolith</th><th scope="col">Microservice</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>Order and pay in one process</td><td>Each app has its job and its data</td></tr><tr><th scope="row">Syntax</th><td>One method calls another method</td><td><code>RestClient</code> does <code>POST /charges</code></td></tr><tr><th scope="row">When to use</th><td>One small app, one database</td><td>Separate releases, separate failures</td></tr><tr><th scope="row">Speed or memory</th><td>A call inside the process</td><td>Network, timeouts of 200 and 500 ms</td></tr><tr><th scope="row">Common pitfall</th><td>A stuck pay stalls order too</td><td>A blind <code>while</code> adds load on pay</td></tr></tbody></table></div>
-<p>Choose a microservice when you need independent releases, because each app owns its data and outbound calls are bounded by timeouts and three retry attempts.</p>
-<p>This page does not start a server.</p>
-<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
-<p>Guess whether the order endpoint returns <code>placed</code> or <code>paid</code>, before you read the JSON.</p>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> org.springframework.web.bind.annotation.PostMapping;
-<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+<h3 id="en-dependency-setup-boot-420-vs-boot-3x"><a href="#en-dependency-setup-boot-420-vs-boot-3x" tabindex="-1">Dependency setup: Boot 4.2.0 vs Boot 3.x</a></h3>
+<figure class="code"><figcaption><span>XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;!-- Spring Boot 4.2.0 (Boot 3.x uses spring-boot-starter-web instead of webmvc) --&gt;
+&lt;dependency&gt;&lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;&lt;artifactId&gt;spring-boot-starter-webmvc&lt;/artifactId&gt;&lt;/dependency&gt;
+&lt;dependency&gt;&lt;groupId&gt;io.github.resilience4j&lt;/groupId&gt;&lt;artifactId&gt;resilience4j-spring-boot3&lt;/artifactId&gt;&lt;/dependency&gt;
+&lt;dependency&gt;&lt;groupId&gt;org.springframework.kafka&lt;/groupId&gt;&lt;artifactId&gt;spring-kafka&lt;/artifactId&gt;&lt;/dependency&gt;</code></pre></figure>
+<h3 id="en-real-call-chain-timeouts-and-idempotency-key-before-retry"><a href="#en-real-call-chain-timeouts-and-idempotency-key-before-retry" tabindex="-1">Real call chain, timeouts, and <code>Idempotency-Key</code> before retry</a></h3>
+<p>Never hardcode a fake <code>&quot;placed&quot;</code> response without calling the collaborator. In a real call chain, <code>OrderController</code> calls <code>OrderService.placeOrder(cmd)</code>, which saves the <code>PENDING</code> order in its own DB, calls <code>PayClient.charge(...)</code> over <code>RestClient</code> (with separate connect <code>200ms</code> and read <code>500ms</code> timeouts on <code>SimpleClientHttpRequestFactory</code>), and marks the order <code>PAID</code> or <code>FAILED</code>.</p>
+<p><strong>Critical rule:</strong> <code>POST /charges</code> is <strong>not</strong> naturally idempotent. If <code>Pay</code> charges the card and the response times out at <code>500ms</code>, a blind retry would charge the customer twice! Always send an <code>Idempotency-Key</code> header (e.g., <code>idem-ord-501</code>) and store processed keys in a server-side dedupe store so replaying the same key returns the original stored result.</p>
+<h3 id="en-exponential-backoff-jitter-and-circuit-breaker"><a href="#en-exponential-backoff-jitter-and-circuit-breaker" tabindex="-1">Exponential backoff + jitter and Circuit Breaker</a></h3>
+<ul><li><strong>Retry with backoff + jitter:</strong> Wire Resilience4j <code>Retry</code> (<code>maxAttempts(3)</code>, <code>IntervalFunction.ofExponentialRandomBackoff(200, 2)</code>) around idempotent calls. Jitter spreads retry bursts so recovering services are not hit in a synchronized thundering herd.</li><li><strong>Circuit Breaker:</strong> Tracks recent failures in a sliding window. In <strong>CLOSED</strong>, calls flow normally; once failures cross a threshold (e.g., 50%), it trips <strong>OPEN</strong> and fails fast without calling <code>Pay</code>; after a wait duration, <strong>HALF-OPEN</strong> sends a few probe requests to decide whether to close again.</li></ul>
+<h3 id="en-saga-no-2pc-and-kafka-transactional-outbox"><a href="#en-saga-no-2pc-and-kafka-transactional-outbox" tabindex="-1">Saga (no 2PC) and Kafka Transactional Outbox</a></h3>
+<p>Two-phase commit (2PC) across microservices locks databases and destroys availability. Instead, use a <strong>Saga</strong> for <strong>eventual consistency</strong>: each service commits locally and triggers the next step (or runs a compensating action like <code>refundCharge</code> on failure). To avoid dual-write bugs (DB commit succeeds, Kafka send fails), write the order and an <code>outbox_events</code> row in the <strong>same <code>@Transactional</code> DB commit</strong>, then publish to Kafka:</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@Service</span>
+<span class="tok-k">class</span> OrderOutboxService {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> OrderRepo orders;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> OutboxRepo outbox;
+    OrderOutboxService(OrderRepo orders, OutboxRepo outbox) { <span class="tok-k">this</span>.orders = orders; <span class="tok-k">this</span>.outbox = outbox; }
 
-<span class="tok-k">record</span> OrderView(String orderId, String status) {}
+    <span class="tok-a">@Transactional</span>
+    OrderView place(String orderId, <span class="tok-k">int</span> amount) {
+        orders.save(<span class="tok-k">new</span> OrderRow(orderId, <span class="tok-s">&quot;PENDING&quot;</span>));
+        outbox.save(<span class="tok-k">new</span> OutboxEvent(<span class="tok-s">&quot;orders.placed&quot;</span>, orderId, amount));
+        <span class="tok-k">return</span> <span class="tok-k">new</span> OrderView(orderId, <span class="tok-s">&quot;PENDING&quot;</span>);
+    }
+}
 
-<span class="tok-a">@RestController</span>
-<span class="tok-k">class</span> OrderApi {
-    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/orders&quot;</span>)
-    OrderView place() {
-        <span class="tok-k">return</span> <span class="tok-k">new</span> OrderView(<span class="tok-s">&quot;order-12&quot;</span>, <span class="tok-s">&quot;placed&quot;</span>);
+<span class="tok-a">@Component</span>
+<span class="tok-k">class</span> OrderKafkaBridge {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> KafkaTemplate&lt;String, String&gt; kafka;
+    OrderKafkaBridge(KafkaTemplate&lt;String, String&gt; kafka) { <span class="tok-k">this</span>.kafka = kafka; }
+
+    <span class="tok-k">void</span> publish(String orderId, String payload) {
+        kafka.send(<span class="tok-s">&quot;orders.placed&quot;</span>, orderId, payload);
+    }
+
+    <span class="tok-a">@KafkaListener</span>(topics = <span class="tok-s">&quot;orders.placed&quot;</span>, groupId = <span class="tok-s">&quot;pay-group&quot;</span>)
+    <span class="tok-k">void</span> onOrderPlaced(String payload) {
+        <span class="tok-c">// Dedupe by orderId / Idempotency-Key before charging</span>
     }
 }</code></pre></figure>
-<p>The JSON below is a sample of the endpoint body.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{&quot;orderId&quot;:&quot;order-12&quot;,&quot;status&quot;:&quot;placed&quot;}</code></pre></figure>
-<p><code>place</code> returns the view of the order row. The status is <code>placed</code>, because pay still has to write the charge. This is not a fixed word from <code>println</code>. It is the text that goes in the body of <code>POST /orders</code>. Order owns its row.</p>
-<p>Now order calls pay. Connect is 200 ms and read is 500 ms. Guess which JSON pay returns, before you read the next result.</p>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.time.Duration;
-<span class="tok-k">import</span> org.springframework.http.client.SimpleClientHttpRequestFactory;
-<span class="tok-k">import</span> org.springframework.web.client.RestClient;
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Monolith</th><th scope="col">Microservices (Sync <code>RestClient</code> + Saga/Kafka)</th></tr></thead><tbody><tr><th scope="row">Data ownership</th><td>Shared database</td><td>Database per service (no cross-service SQL)</td></tr><tr><th scope="row">Failure isolation</th><td>One stall can freeze the process</td><td>Timeouts, Circuit Breaker, exponential backoff + jitter</td></tr><tr><th scope="row">Consistency</th><td>Single ACID transaction</td><td>Saga + Transactional Outbox (eventual consistency, no 2PC)</td></tr><tr><th scope="row">Safe retries</th><td>In-process method call</td><td><code>Idempotency-Key</code> + dedupe store before retry</td></tr></tbody></table></div>
+<h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
+<p>First, the real <code>OrderController -&gt; OrderService -&gt; PayClient</code> call chain with <code>RestClient</code> timeouts and <code>Idempotency-Key</code>:</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-a">@RestController</span>
+<span class="tok-k">class</span> OrderController {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> OrderService orders;
+    OrderController(OrderService orders) { <span class="tok-k">this</span>.orders = orders; }
 
-<span class="tok-k">record</span> Charge(String orderId, <span class="tok-k">int</span> amount) {}
+    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/orders&quot;</span>)
+    OrderView place(<span class="tok-a">@RequestBody</span> OrderCmd cmd) {
+        <span class="tok-k">return</span> orders.place(cmd.orderId(), cmd.amount());
+    }
+}
 
-<span class="tok-k">class</span> PayCall {
-    String charge() {
-        SimpleClientHttpRequestFactory factory = <span class="tok-k">new</span> SimpleClientHttpRequestFactory();
+<span class="tok-k">class</span> PayClient {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> RestClient rest;
+    PayClient() {
+        <span class="tok-k">var</span> factory = <span class="tok-k">new</span> SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofMillis(<span class="tok-n">200</span>));
         factory.setReadTimeout(Duration.ofMillis(<span class="tok-n">500</span>));
-        RestClient pay = RestClient.builder()
-            .baseUrl(<span class="tok-s">&quot;http://pay.internal&quot;</span>)
-            .requestFactory(factory)
-            .build();
-        <span class="tok-k">return</span> pay.post()
-            .uri(<span class="tok-s">&quot;/charges&quot;</span>)
-            .body(<span class="tok-k">new</span> Charge(<span class="tok-s">&quot;order-12&quot;</span>, <span class="tok-n">100</span>))
-            .retrieve()
-            .body(String.<span class="tok-k">class</span>);
+        <span class="tok-k">this</span>.rest = RestClient.builder().baseUrl(<span class="tok-s">&quot;http://pay.internal&quot;</span>).requestFactory(factory).build();
+    }
+
+    String charge(String idempotencyKey, String orderId, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">return</span> rest.post().uri(<span class="tok-s">&quot;/charges&quot;</span>)
+            .header(<span class="tok-s">&quot;Idempotency-Key&quot;</span>, idempotencyKey)
+            .body(<span class="tok-k">new</span> ChargeReq(orderId, amount))
+            .retrieve().body(String.<span class="tok-k">class</span>);
     }
 }</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{&quot;orderId&quot;:&quot;order-12&quot;,&quot;status&quot;:&quot;paid&quot;}</code></pre></figure>
-<p>The factory sets connect and read apart. <code>RestClient</code> sends <code>Charge</code> to <code>http://pay.internal/charges</code>. Pay writes its own row and returns <code>paid</code>. Order does not write that table itself. If the socket does not open in 200 ms, or the body does not arrive in 500 ms, the call fails.</p>
-<p>The retry config shows three attempts and backoff.</p>
-<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> io.github.resilience4j.core.IntervalFunction;
-<span class="tok-k">import</span> io.github.resilience4j.retry.RetryConfig;
+<p>Next, <code>RetryChargeDemo</code> is a runnable JDK 21 program that wires real exponential backoff + jitter around a flaky <code>PayService</code> with an <code>Idempotency-Key</code> dedupe store:</p>
+<figure class="code"><figcaption><span>RetryChargeDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">import</span> java.util.concurrent.ConcurrentHashMap;
+<span class="tok-k">import</span> java.util.concurrent.ThreadLocalRandom;
 
-RetryConfig config = RetryConfig.custom()
-    .maxAttempts(<span class="tok-n">3</span>)
-    .intervalFunction(IntervalFunction.ofExponentialBackoff(<span class="tok-n">200</span>, <span class="tok-n">2</span>))
-    .build();</code></pre></figure>
-<p><code>maxAttempts(3)</code> stops after three tries. Backoff starts at 200 milliseconds and grows with multiplier 2. Jitter spreads those waits so the retries do not land together. A blind <code>while</code> has no such pause, so the load on pay keeps growing.</p>
-<p>Try it yourself. If order runs <code>INSERT</code> straight on pay's table, where does the boundary break?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The boundary breaks when order becomes the owner of pay's data. A column change can then break order's query. The right boundary is HTTP. Order calls <code>/charges</code> with <code>RestClient</code>, and pay writes its own row. The gateway is only the front door. It does not own the rows.</p></div></details>
+<span class="tok-k">public</span> <span class="tok-k">class</span> RetryChargeDemo {
+    <span class="tok-c">// Simulated Pay service with Idempotency-Key dedupe store</span>
+    <span class="tok-k">static</span> <span class="tok-k">class</span> PayService {
+        <span class="tok-k">private</span> <span class="tok-k">final</span> Map&lt;String, String&gt; dedupeStore = <span class="tok-k">new</span> ConcurrentHashMap&lt;&gt;();
+        <span class="tok-k">private</span> <span class="tok-k">int</span> calls = <span class="tok-n">0</span>;
+
+        String charge(String idempotencyKey, String orderId, <span class="tok-k">int</span> amount) {
+            calls++;
+            <span class="tok-c">// Simulate transient 503 on first two network attempts</span>
+            <span class="tok-k">if</span> (calls &lt;= <span class="tok-n">2</span>) {
+                <span class="tok-k">throw</span> <span class="tok-k">new</span> RuntimeException(<span class="tok-s">&quot;503 Service Unavailable&quot;</span>);
+            }
+            <span class="tok-c">// Dedupe store guarantees same Idempotency-Key never double-charges</span>
+            <span class="tok-k">return</span> dedupeStore.computeIfAbsent(idempotencyKey,
+                k -&gt; <span class="tok-s">&quot;{\&quot;orderId\&quot;:\&quot;&quot;</span> + orderId + <span class="tok-s">&quot;\&quot;,\&quot;amount\&quot;:&quot;</span> + amount + <span class="tok-s">&quot;,\&quot;status\&quot;:\&quot;paid\&quot;}&quot;</span>);
+        }
+    }
+
+    <span class="tok-k">static</span> String callWithBackoffAndJitter(PayService pay, String key, String orderId, <span class="tok-k">int</span> amount)
+            <span class="tok-k">throws</span> InterruptedException {
+        <span class="tok-k">int</span> maxAttempts = <span class="tok-n">3</span>;
+        <span class="tok-k">long</span> baseMs = <span class="tok-n">40</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> attempt = <span class="tok-n">1</span>; attempt &lt;= maxAttempts; attempt++) {
+            <span class="tok-k">try</span> {
+                <span class="tok-k">return</span> pay.charge(key, orderId, amount);
+            } <span class="tok-k">catch</span> (RuntimeException ex) {
+                <span class="tok-k">if</span> (attempt == maxAttempts) <span class="tok-k">throw</span> ex;
+                <span class="tok-k">long</span> expDelay = baseMs * (<span class="tok-n">1</span>L &lt;&lt; (attempt - <span class="tok-n">1</span>));
+                <span class="tok-k">long</span> jitter = ThreadLocalRandom.current().nextLong(<span class="tok-n">5</span>, <span class="tok-n">20</span>);
+                System.out.println(<span class="tok-s">&quot;attempt &quot;</span> + attempt + <span class="tok-s">&quot; failed: &quot;</span> + ex.getMessage() + <span class="tok-s">&quot; (backoff+jitter)&quot;</span>);
+                Thread.sleep(expDelay + jitter);
+            }
+        }
+        <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalStateException(<span class="tok-s">&quot;unreachable&quot;</span>);
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        PayService pay = <span class="tok-k">new</span> PayService();
+        String key = <span class="tok-s">&quot;idem-ord-501&quot;</span>;
+        String first = callWithBackoffAndJitter(pay, key, <span class="tok-s">&quot;ord-501&quot;</span>, <span class="tok-n">250</span>);
+        System.out.println(first);
+        <span class="tok-c">// Replaying the same Idempotency-Key returns the stored result without charging again</span>
+        String replay = pay.charge(key, <span class="tok-s">&quot;ord-501&quot;</span>, <span class="tok-n">250</span>);
+        System.out.println(<span class="tok-s">&quot;same-key-replay=&quot;</span> + replay.equals(first));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>attempt 1 failed: 503 Service Unavailable (backoff+jitter)
+attempt 2 failed: 503 Service Unavailable (backoff+jitter)
+{&quot;orderId&quot;:&quot;ord-501&quot;,&quot;amount&quot;:250,&quot;status&quot;:&quot;paid&quot;}
+same-key-replay=true</code></pre></figure>
+<p>Next, <code>CircuitBreakerDemo</code> shows how a circuit breaker trips <code>OPEN</code> after consecutive failures, fast-fails, and recovers via <code>HALF-OPEN</code>:</p>
+<figure class="code"><figcaption><span>CircuitBreakerDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CircuitBreakerDemo {
+    <span class="tok-k">enum</span> State { CLOSED, OPEN, HALF_OPEN }
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Breaker {
+        State state = State.CLOSED;
+        <span class="tok-k">int</span> failures = <span class="tok-n">0</span>;
+        <span class="tok-k">final</span> <span class="tok-k">int</span> threshold = <span class="tok-n">2</span>;
+
+        String call(<span class="tok-k">boolean</span> downstreamHealthy) {
+            <span class="tok-k">if</span> (state == State.OPEN) {
+                <span class="tok-k">return</span> <span class="tok-s">&quot;fast-fail (OPEN)&quot;</span>;
+            }
+            <span class="tok-k">if</span> (!downstreamHealthy) {
+                failures++;
+                <span class="tok-k">if</span> (state == State.HALF_OPEN || failures &gt;= threshold) {
+                    state = State.OPEN;
+                }
+                <span class="tok-k">return</span> <span class="tok-s">&quot;503 -&gt; state=&quot;</span> + state;
+            }
+            failures = <span class="tok-n">0</span>;
+            state = State.CLOSED;
+            <span class="tok-k">return</span> <span class="tok-s">&quot;200 OK -&gt; state=&quot;</span> + state;
+        }
+
+        <span class="tok-k">void</span> halfOpenProbe() {
+            <span class="tok-k">if</span> (state == State.OPEN) state = State.HALF_OPEN;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Demonstrates CLOSED -&gt; OPEN -&gt; HALF_OPEN -&gt; CLOSED transitions</span>
+        Breaker cb = <span class="tok-k">new</span> Breaker();
+        System.out.println(cb.call(<span class="tok-l">false</span>));
+        System.out.println(cb.call(<span class="tok-l">false</span>));
+        System.out.println(cb.call(<span class="tok-l">true</span>)); <span class="tok-c">// blocked while OPEN</span>
+        cb.halfOpenProbe();
+        System.out.println(cb.call(<span class="tok-l">true</span>)); <span class="tok-c">// probe succeeds -&gt; CLOSED</span>
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>503 -&gt; state=CLOSED
+503 -&gt; state=OPEN
+fast-fail (OPEN)
+200 OK -&gt; state=CLOSED</code></pre></figure>
+<p>Try it yourself. Why must <code>PayService</code> check <code>dedupeStore</code> by <code>Idempotency-Key</code> <em>before</em> charging the card?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>If the first POST /charges succeeded on the server but the HTTP response was lost or timed out, the client's retry sends the same Idempotency-Key. Checking dedupeStore returns the stored &quot;paid&quot; JSON instead of charging the customer a second time.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Keeping order and pay on one database, then breaking the other app's query when a column changes.</li><li>Treating the connect timeout and the read timeout as one number. The first is the socket, and the second is the body.</li><li>Running an immediate <code>while</code> on failure. It adds load on pay and makes the outage worse.</li><li>Leaving a retry without a maximum number of attempts. The call should stop after three tries.</li><li>Making the gateway the owner of the data. It is one front door, and the rows stay with the service.</li></ul>
+<ul><li>Retrying <code>POST /charges</code> without an <code>Idempotency-Key</code> and server-side dedupe store—causing duplicate charges on read timeouts.</li><li>Retrying in a tight <code>while</code> loop with no max attempts, exponential backoff, or jitter—amplifying outages.</li><li>Omitting a circuit breaker, letting slow downstream calls exhaust all caller threads.</li><li>Assuming 2PC distributed transactions work cleanly across microservices instead of Sagas and eventual consistency.</li><li>Dual-writing to DB and Kafka without a transactional outbox, losing events if the app crashes between DB commit and <code>kafka.send()</code>.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Own data.</strong> Order writes orders and pay writes charges, with no SQL on the other table.</li><li><strong>RestClient.</strong> Order does <code>POST /charges</code>, with a connect of 200 ms and a read of 500 ms.</li><li><strong>JSON.</strong> Order returns <code>placed</code> and pay returns <code>paid</code>, and both are endpoint bodies.</li><li><strong>Retry.</strong> <code>maxAttempts(3)</code> and exponential backoff replace a blind <code>while</code>.</li><li><strong>Gateway.</strong> One front door shows the client a route, and ownership of the rows stays with the service.</li></ul>
-<p>The next course is Low Level Design, where small classes and their rules are written down.</p>
+<ul><li><strong>Database per service.</strong> Order and Pay own separate schemas; communicate over <code>RestClient</code> or Kafka, never shared SQL tables.</li><li><strong>Idempotency first.</strong> Always send <code>Idempotency-Key</code> and check a dedupe store before retrying <code>POST /charges</code>.</li><li><strong>Resilience.</strong> Pair separate connect/read timeouts with bounded exponential backoff + jitter (<code>RetryChargeDemo</code>) and a Circuit Breaker (<code>CLOSED -&gt; OPEN -&gt; HALF-OPEN</code>).</li><li><strong>Sagas over 2PC.</strong> Coordinate multi-service workflows via Sagas with compensating actions and eventual consistency.</li><li><strong>Kafka Outbox.</strong> Write domain rows + outbox events in one <code>@Transactional</code> commit before publishing to Kafka.</li></ul>
+<p>The next course is Low Level Design, where we model clean classes, interfaces, and design patterns.</p>
 <h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
-<ol><li>If pay's host does not accept the socket, which timeout fails the call?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The connect timeout fails it, <code>Duration.ofMillis(200)</code>. The socket never opened, so the read timeout does not get a turn. The read timeout matters after the connection exists and the body does not arrive within 500 milliseconds. Both waits are set separately on <code>SimpleClientHttpRequestFactory</code>.</p></div></details>
-<ol start="2"><li>Pay is already failing and order runs an immediate <code>while</code>. What happens to the outage?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Every failure sends more requests to that same pay. Pay already cannot keep up, so the extra load makes the outage worse. <code>RetryConfig</code> stops at <code>maxAttempts(3)</code>. <code>ofExponentialBackoff(200, 2)</code> grows the wait, and jitter keeps the retries from landing on the same instant.</p></div></details>
+<ol><li><code>OrderService</code> sends <code>POST /charges</code> with <code>Idempotency-Key: idem-ord-777</code>, <code>Pay</code> charges the card, and the response times out at <code>500ms</code>. The retry sends the same key. What should <code>Pay</code> do?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Pay looks up idem-ord-777 in its dedupe store, finds the already-completed charge record, and returns the original 200 JSON response without charging the customer again.</p></div></details>
+<ol start="2"><li>Why does a Circuit Breaker transition to <code>OPEN</code> after repeated <code>503</code> errors, and what happens in <code>HALF-OPEN</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>OPEN fails fast locally without hitting the struggling downstream service, protecting threads and giving Pay time to recover. After the wait duration, HALF-OPEN allows a small number of probe requests; if they succeed, it returns to CLOSED, otherwise it trips back to OPEN.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is the difference between a microservice and a monolith?</summary><div class="qa__a prose"><p>In a monolith, order and pay are methods of one process, often with one database. If pay stalls, order can stall too. In a microservice each app owns its data. Order writes orders and pay writes charges. Between them is an HTTP call, not a shared table. A gateway can be the front door for that call, not the owner of the data.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why are the connect timeout and the read timeout different?</summary><div class="qa__a prose"><p>The connect timeout is the wait for the socket to open. If pay does not accept, the call fails at 200 milliseconds. The read timeout is the wait for the body after that. If pay holds the connection and sends no bytes, the call fails at 500 milliseconds. Both are set on <code>SimpleClientHttpRequestFactory</code>, and <code>RestClient.builder().requestFactory</code> uses them.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why is a blind while retry a bad idea?</summary><div class="qa__a prose"><p>If pay is already failing, an immediate <code>while</code> drops more load on it. That extra load makes the outage worse, because the loop does not stop. A bounded retry stops at <code>maxAttempts(3)</code>. <code>IntervalFunction.ofExponentialBackoff(200, 2)</code> grows the wait from 200 milliseconds. Jitter spreads those retries so they do not land on the same instant.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is the API gateway not the owner of the data?</summary><div class="qa__a prose"><p>The gateway is one front door. The client calls it, and it forwards the request to order or to pay. Order rows stay in the order database. Pay rows stay in the pay database. If the gateway writes those tables, the two apps share one pile of data again. Routing is the gateway's job. Ownership is the service's job.</p></div></details></div>
+<details class="note qa" id="en-q1"><summary>Why must Idempotency-Key come before retrying POST /charges?</summary><div class="qa__a prose"><p>POST /charges is not idempotent. If Pay processes the charge but the network drops before the 200 response reaches Order, a retry without an Idempotency-Key creates a second charge. Storing the key with the response in a dedupe store ensures retries return the original result safely.</p></div></details>
+<details class="note qa" id="en-q2"><summary>How do exponential backoff, jitter, and a circuit breaker work together?</summary><div class="qa__a prose"><p>Exponential backoff doubles the wait between bounded retries (e.g., 200ms, 400ms), and jitter adds randomness so multiple callers do not retry at the exact same millisecond. If failures persist past a threshold, the circuit breaker trips OPEN to fail fast and protect caller threads until HALF-OPEN probes succeed.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why avoid 2PC across microservices, and how do Saga + Kafka Outbox solve it?</summary><div class="qa__a prose"><p>Two-phase commit (2PC) holds locks across network boundaries and hurts availability. A Saga uses local ACID transactions plus compensating actions for eventual consistency. Writing to an outbox table in the same @Transactional commit as the domain entity guarantees no events are lost before Kafka publishing.</p></div></details>
+<h3 id="en-say-this-in-the-interview"><a href="#en-say-this-in-the-interview" tabindex="-1">Say this in the interview:</a></h3>
+<ul><li>&quot;Before retrying any non-idempotent <code>POST /charges</code>, we require an <code>Idempotency-Key</code> header backed by a dedupe store so timeout retries never double-charge.&quot;</li><li>&quot;We bound <code>RestClient</code> with separate connect/read timeouts, wire exponential backoff with jitter, and use a Circuit Breaker (<code>CLOSED -&gt; OPEN -&gt; HALF-OPEN</code>) to fail fast.&quot;</li><li>&quot;We avoid 2PC across services and instead use Sagas with compensating actions and a Kafka transactional outbox for eventual consistency.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-library-service/"><span>Previous</span><strong>Project: Library service</strong></a><span></span></nav>
     </div>

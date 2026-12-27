@@ -14,6 +14,8 @@ A single class that parses JSON, checks the name, and keeps the list does three 
 
 ## Definition
 
+Think of a layered API like a restaurant: the waiter (`@RestController`) takes the order and brings back the plate, the kitchen manager (`@Service`) coordinates the request, and the pantry (`@Repository`) stores and fetches the ingredients. The waiter never cooks in the dining room.
+
 The controller speaks HTTP. The service is the rule the controller calls. The store holds the list. A card is the record you already turn into JSON. The id in this project is the list index, starting at 0.
 
 You do not keep the store inside the controller. The controller calls the service. The service calls the store. Each request does not build a new store.
@@ -28,7 +30,21 @@ Tiny example: POST Meera, then GET `/cards/0`. The lines are 201, the JSON, 200,
 
 `LibraryApi` posts `{"name":"Meera","fee":40}` with the JSON content type, prints the status and the body, then GETs `/cards/0` and prints those too. The four lines are 201, the JSON, 200, and the JSON again. The list lives inside one process. The second request sees the card because it is the same server, not a second program.
 
-`LibraryMiss` starts a fresh server and GETs `/cards/0` with nothing stored. `find` returns null. The status is 404. The body is empty because `ResponseEntity.status(404).build()` sends no JSON. The sample prints only the status, so there is no timestamp. Advice could phrase that 404. This project answers in the controller, which you already know how to do. The list is simply empty.
+`LibraryMiss` starts a fresh server and GETs `/cards/0` with nothing stored, still wiring the full `Cards` (`@RestController`) -> `CardService` (`@Service`) -> `CardStore` (`@Repository`) chain. `find` returns null. The status is 404. The body is empty because `ResponseEntity.status(404).build()` sends no JSON. The sample prints only the status, so there is no timestamp. Advice could phrase that 404. This project answers in the controller, which you already know how to do. The list is simply empty.
+
+In `pom.xml`, Boot 4.2.0 uses `spring-boot-starter-webmvc` (Boot 3 uses `spring-boot-starter-web`) alongside `spring-boot-starter-validation`:
+
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3 uses spring-boot-starter-web) -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-validation</artifactId>
+</dependency>
+```
 
 ### What is not here
 
@@ -178,6 +194,8 @@ import java.util.ArrayList;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
@@ -185,7 +203,7 @@ import org.springframework.web.bind.annotation.RestController;
 @SpringBootApplication
 public class LibraryMiss {
     public static void main(String[] args) throws Exception {
-        // nothing was stored, so index 0 is missing
+        // nothing was stored, so index 0 is missing through controller -> service -> repository
         System.setProperty("server.port", "0");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("logging.level.root", "OFF");
@@ -202,14 +220,44 @@ public class LibraryMiss {
 
 @RestController
 class Cards {
-    private final ArrayList<Card> cards = new ArrayList<Card>();
+    private final CardService cards;
+
+    Cards(CardService cards) {
+        this.cards = cards;
+    }
 
     @GetMapping("/cards/{id}")
     ResponseEntity<Card> one(@PathVariable("id") int id) {
-        if (id < 0 || id >= cards.size()) {
+        Card card = cards.find(id);
+        if (card == null) {
             return ResponseEntity.status(404).build();
         }
-        return ResponseEntity.ok(cards.get(id));
+        return ResponseEntity.ok(card);
+    }
+}
+
+@Service
+class CardService {
+    private final CardStore store;
+
+    CardService(CardStore store) {
+        this.store = store;
+    }
+
+    Card find(int id) {
+        return store.find(id);
+    }
+}
+
+@Repository
+class CardStore {
+    private final ArrayList<Card> cards = new ArrayList<Card>();
+
+    Card find(int id) {
+        if (id < 0 || id >= cards.size()) {
+            return null;
+        }
+        return cards.get(id);
     }
 }
 
@@ -251,16 +299,16 @@ The next chapter is OpenAPI, the written contract for this API. A version chapte
 
 ## Practice
 
-1. `LibraryApi` posts Meera and then GETs `/cards/0`. What are the four lines?
+1. `LibraryApi` posts `{"name":"Rohan","fee":75}` and then GETs `/cards/0`. What are the four lines?
 
 :::answer
-201, then {"name":"Meera","fee":40}, then 200, then the same JSON. The POST appends the card and returns 201. The id is 0 because it is the first element. The GET uses that index in the same server. Jackson writes name then fee.
+`201`, then `{"name":"Rohan","fee":75}`, then `200`, then the same JSON. The POST appends the card through `Cards -> CardService -> CardStore` and returns `201`. The id is `0` because it is the first element. The GET uses that index in the same server. Jackson writes `name` then `fee`.
 :::
 
-2. `LibraryMiss` GETs `/cards/0` with an empty list. What is printed?
+2. `LibraryMiss` GETs `/cards/5` on an empty store. Which layers run, and what is printed?
 
 :::answer
-404. find-style check sees the index is outside the list and returns status 404 with no body. The sample prints the status only, so there is no timestamp. A POST in that process would have made index 0 exist. This program does not post.
+All three layers run (`Cards.one` -> `CardService.find` -> `CardStore.find`), `CardStore.find(5)` returns `null`, `Cards.one` returns `ResponseEntity.status(404).build()`, and `404` is printed with no body.
 :::
 
 ## Interview Q&A
@@ -294,3 +342,8 @@ What breaks if the name is blank?
 ---
 @Valid and @NotBlank reject the POST before add runs. The status is 400, which the validation chapter already printed. LibraryApi sends Meera, so the path you see is 201 and then 200. A blank name is not stored at index 0. The list does not gain an empty card that GET would later return.
 :::
+
+### Say this in the interview:
+- "Keep HTTP status codes and `@Valid` in `@RestController`, business rules in `@Service`, and data access in `@Repository`—even on `404` miss paths, the controller should still delegate through the service and repository."
+- "Use constructor injection across all three layers so dependencies are explicit and easy to swap (e.g., replacing `CardStore` with a JPA repository later)."
+- "In-memory `ArrayList` indexes reset when the process restarts; persistent IDs come from the database in the JPA chapters."

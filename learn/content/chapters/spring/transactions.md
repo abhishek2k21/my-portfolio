@@ -2,7 +2,7 @@
 title: Transactions
 slug: transactions
 section: spring
-description: Transaction database writes ka woh group hai jo saath commit hota hai ya saath roll back hota hai.
+description: Transaction Spring AOP proxy se writes ko saath commit ya roll back karta hai, propagation, isolation, aur rollback rules ke saath.
 tags: [transaction, rollback, proxy]
 template: concept
 code: java
@@ -10,57 +10,48 @@ code: java
 
 ## Why it matters
 
-Bina transaction ke agar ek `save` chal jaaye aur agla `save` fail ho jaaye, toh pehli row database mein hi reh jaati hai. Aap chahte ho ki ya toh dono writes saath save hon, ya phir dono hat jaayein.
+Bina transaction ke agar pehla `save` chal jaaye aur agla `save` fail ho jaaye, toh aadha-adhoora data database mein reh jaata hai. Interviewer `@Transactional` par gehrai se poochta hai: AOP proxies (JDK dynamic proxy vs CGLIB), self-invocation, `private` methods, `try/catch` se rollback dab jaana, propagation (`REQUIRED`, `REQUIRES_NEW`, `NESTED`), isolation levels, aur checked vs unchecked rollback rules.
 
-Interviewer aapse `@Transactional`, rollback, aur self-invocation ke baare mein poochta hai—jahan rollback ka matlab likhi hui rows ko wapas hatana hai aur self-invocation ka matlab usi class ke andar `this` se method call karna hai.
-
-Asli job mein: payment ki row aur stock ki row ek hi group mein honi chahiye, kyunki agar ek save ho jaaye aur doosri na ho toh hisaab bigad jaata hai. Is chapter mein `TxRoll` do rows likhta hai, `IllegalStateException` throw karta hai, aur final count `0` aata hai; jabki `TxSelf` dikhata hai ki `this.both()` se count `2` reh jaata hai, aur bean ke through call karne par count phir se `0` ho jaata hai (H2 in-memory database par).
+Asli job mein payment row aur stock row ek hi atomic unit mein honi chahiye. `TxRoll` mein do saves aur `IllegalStateException` ke baad count `0` aata hai; `TxSelf` mein `this.both()` `2` rows chhodta hai jabki alag `@Service` bean (`TxWriter`) ko call karna proxy se guzar kar count `0` kar deta hai.
 
 ## Definition
 
-Transaction database writes ka ek aisa group hai jo ya toh saath commit hota hai ya saath roll back hota hai. Commit ka matlab hai writes database mein pakki tarah save ho jaati hain, jabki rollback un sabko hata deta hai jaise throw se pehle kuch likha hi na gaya ho.
+Transaction ko ek bank transfer envelope samjho: ya toh debit aur credit dono par stamp lag kar file honge, ya poora envelope phaad diya jaayega aur kuch nahi badlega.
 
-Chhota example: do `save` calls ke baad ek exception throw hone par count `0` rehta hai, basharte call Spring bean ke through aaye (`bean` woh object hai jo Spring banata hai aur aapko `getBean` se deta hai).
+Formally, transaction database writes ka ek atomic unit hai jo ya toh sab saath commit karta hai ya sab roll back karta hai. Spring Boot 4.2.0 mein (`jakarta.persistence.*` aur `spring-boot-starter-parent` `4.2.0` ke saath `spring-boot-starter-data-jpa`, jabki Boot 3 mein `spring-boot-starter-web` pair hota tha), `@Transactional` service method ko ek Spring AOP proxy mein wrap karta hai.
+
+Chhota example: proxy ke through call hone par do `save` ke baad `IllegalStateException` throw karne se count `0` rehta hai.
 
 ## How it works
 
-### Proxy
+### AOP proxies: JDK dynamic proxy vs CGLIB
 
-`@Transactional` controller par nahi, balki service method par lagta hai. Spring us service bean ke chaaron taraf ek proxy wrapper lagata hai, aur `@Transactional` tabhi chalta hai jab call us wrapper ke through aaye—seedha `this` par ki gayi call wrapper ko bypass kar deti hai, isliye annotation kaam nahi karta.
+Spring har `@Transactional` bean ke chaaron taraf ek proxy wrapper banata hai:
+- **JDK dynamic proxy** bean ke interfaces implement karta hai (jab interface ho aur `proxyTargetClass=false` ho).
+- **CGLIB proxy** runtime par target class ki subclass banata hai (Spring Boot mein **default** `spring.aop.proxy-target-class=true` ke saath), isliye bina interface wali `@Service` classes bhi proxy hoti hain—aur `final` class ya `final` method proxy nahi ho sakti.
 
-`TxRoll` `getBean(RollBook.class)` se bean leta hai aur `bean.both()` call karta hai, jo proxy ke through jaata hai. `both` Meera aur Asha ko save karta hai aur phir `IllegalStateException` throw karta hai. Kyunki `IllegalStateException` ek runtime (unchecked) exception hai—jise method par `throws` likh kar declare nahi karna padta—Spring default roop se poore group ko rollback kar deta hai. `main` mein `try/catch` sirf isliye hai taaki program count print kar sake; `catch` chalne se pehle hi rollback poora ho chuka hota hai aur `count()` `0` aata hai.
+### Self-invocation, `private` methods, aur `try/catch` traps
 
-Checked exceptions (jinhe signature par `throws` se likhna padta hai) default roop se rollback nahi kartin jab tak aap `rollbackFor` na lagao. Yeh samples `IllegalStateException` use karte hain, isliye default rollback rule seedha laagu hota hai.
+Kyunki proxy bean ke *bahar* baithti hai:
+1. **Self-invocation (`this.both()`):** `TxBook` ke andar `this.both()` call karne se proxy bypass ho jaati hai, `@Transactional` nahi chalta, aur har `save()` alag commit ho jaata hai (`count()` `2` rehta hai). Bean ko parameter mein pass karne ka anti-pattern mat apnayein—**ek alag `@Service` bean** (`TxSelf` mein `TxWriter`) banayein ya `ObjectProvider<TxBook>` inject karein taaki call proxy se aaye.
+2. **`private` methods:** `private` method par `@Transactional` kuch nahi karta kyunki proxies sirf `public` external calls intercept karti hain.
+3. **`try/catch` inside `@Transactional`:** Agar aap `@Transactional` method ke *andar* hi `RuntimeException` catch karke swallow kar lein (bina rethrow ya `TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()` ke), toh Spring normal return maan kar commit kar deta hai.
 
-Jab koi bada transaction khula na ho, toh repository ka har `save` apne aap mein ek chhota transaction hota hai. Lekin proxy ke through `both()` ek bada transaction khol deta hai, isliye andar ke dono saves usi group mein jud jaate hain aur exception un dono ko saath rollback kar deti hai.
+### Rollback rules, propagation, aur isolation
 
-### this.both()
+Default roop se `@Transactional` **unchecked exceptions** (`RuntimeException` aur `Error`) par rollback karta hai aur checked exceptions par **commit** karta hai jab tak `@Transactional(rollbackFor = Exception.class)` na lagayein.
 
-`TxSelf.self()` usi class ke andar se `this.both()` call karta hai. Kyunki `this` asli object hai na ki Spring proxy, `@Transactional` activate nahi hota aur har `save` exception throw hone se pehle hi apna chhota transaction commit kar deta hai. Exception catch karne ke baad `count()` `2` milta hai—Meera aur Asha dono database mein reh jaati hain. Yahi self-invocation ki galti hai: agar call usi class ke andar se aa rahi hai toh sirf method par annotation likhna kaafi nahi hota.
+| | `REQUIRED` (default) | `REQUIRES_NEW` | `NESTED` |
+| --- | --- | --- | --- |
+| Behavior | Outer tx join kare ya naya khole | Outer tx suspend karke naya tx | Outer tx ke andar savepoint |
+| Failure asar | Inner throw outer ko rollback-only kare | Inner commit outer rollback se bache | Sirf savepoint tak rollback |
+| Kab use ho | Aam service methods | Audit log jo hamesha save ho | Optional step partial undo ke saath |
 
-`through()` pehle `deleteAll()` se purana count saaf karta hai, aur phir `getBean` se mile proxy `bean.both()` ko call karta hai. Is baar proxy annotation ko chalata hai, exception dono writes ko rollback karti hai, aur `count()` `0` aata hai. Hamesha transactional kaam Spring bean ke through call karo, `this.method()` se rollback ki ummeed mat rakho.
-
-### readOnly
-
-`@Transactional(readOnly = true)` Hibernate (jo Java objects ko table rows se jodta hai) ko batata hai ki yeh method kuch likhega nahi. Isse Hibernate dirty checking (objects mein badlav check karna) aur pending writes ko database mein flush karna skip kar sakta hai. Ise sirf un methods par lagao jo sirf `find` se data padhte hain, likhne wale methods par nahi.
-
-Kyunki `TxRoll` aur `TxSelf` rows likhne ke baad throw karte hain, woh default `@Transactional` use karte hain, `readOnly` nahi. `readOnly` ke andar `save` karna galti hai aur iska asar database par depend karta hai, isliye yeh programs woh rasta nahi lete.
-
-| | default | readOnly |
-| --- | --- | --- |
-| Kya hai | Likhne ki unit, commit ya rollback | Padhne ki unit, flush nahi |
-| Syntax | `@Transactional` | `@Transactional(readOnly = true)` |
-| Kab use karo | Do saves jo saath hon | Sirf find |
-| Speed ya memory | Method ke end tak write transaction | Dirty check kam ho sakta hai |
-| Common pitfall | `this.method()` proxy chhod deta hai | readOnly ke andar save |
-
-Kaun sa chunoon? Jab kai writes ko saath commit ya rollback hona ho toh default `@Transactional` chuno, aur jab method sirf data padh raha ho toh `readOnly = true`. Yeh programs default use karte hain kyunki yeh likhte hain: `TxRoll` `0` print karta hai aur `TxSelf` pehle `2` aur phir `0`.
-
-`web-application-type=none` se koi HTTP server start nahi hota, aur H2 memory mein `create-drop` ke saath chalta hai taaki tables sirf is process ke dauran rahein. Transaction rollback hone ka saboot SQL text nahi balki final row count hai.
+**Isolation levels** concurrent transactions ki visibility control karti hain: `READ_COMMITTED` (PostgreSQL default, dirty reads rokta hai), `REPEATABLE_READ` (non-repeatable reads rokta hai), aur `SERIALIZABLE` (sabse strict, phantom reads rokta hai par contention badhata hai). Sirf read karne wale methods par `@Transactional(readOnly = true)` lagayein taaki Hibernate dirty checking skip kare.
 
 ## Example
 
-Pehle sirf proxy wali call. Phir self-invocation, aur uske baad fix. Guess: `0`, phir `2` aur `0`.
+Pehle proxy call (`0`), phir self-invocation (`2`) vs alag `@Service` bean `TxWriter` (`0`).
 
 ```java TxRoll.java run
 package dev.learn.library;
@@ -159,9 +150,25 @@ class TxRow {
 interface TxRepo extends JpaRepository<TxRow, Long> {}
 
 @Service
+class TxWriter {
+    private final TxRepo repo;
+    public TxWriter(TxRepo repo) { this.repo = repo; }
+    @Transactional
+    public void writeBoth() {
+        repo.save(new TxRow("Meera", 40));
+        repo.save(new TxRow("Asha", 30));
+        throw new IllegalStateException("short");
+    }
+}
+
+@Service
 class TxBook {
     private final TxRepo repo;
-    public TxBook(TxRepo repo) { this.repo = repo; }
+    private final TxWriter writer;
+    public TxBook(TxRepo repo, TxWriter writer) {
+        this.repo = repo;
+        this.writer = writer;
+    }
     public long self() {
         try {
             this.both();
@@ -170,12 +177,12 @@ class TxBook {
         }
         return repo.count();
     }
-    public long through(TxBook bean) {
+    public long throughWriter() {
         repo.deleteAll();
         try {
-            bean.both();
+            writer.writeBoth();
         } catch (IllegalStateException ex) {
-            // the bean proxy started the transaction and rolled it back
+            // calling a separate @Service bean enters its proxy and rolls back
         }
         return repo.count();
     }
@@ -202,7 +209,7 @@ public class TxSelf {
         try (var ctx = SpringApplication.run(TxSelf.class, args)) {
             TxBook bean = ctx.getBean(TxBook.class);
             System.out.println(bean.self());
-            System.out.println(bean.through(bean));
+            System.out.println(bean.throughWriter());
         }
     }
 }
@@ -215,77 +222,72 @@ public class TxSelf {
 0
 ```
 
-`TxRoll` proxy se `both` chalata hai. Do saves aur ek throw ek group hain. Count `0` hai. `TxSelf` pehle `this.both()` chalata hai. Annotation nahi chalta. Do saves apna chhota transaction commit kar chuki hoti hain. Count `2` hai. `deleteAll` uske baad table saaf karta hai. `bean.both()` proxy se jaata hai. Count `0` hai.
-
-Line by line, `TxRoll` pehle properties set karta hai, phir context start karta hai. `getBean` proxy deta hai. `both` Meera ki row likhta hai, phir Asha ki row, phir exception phekta hai. Proxy group ko rollback karta hai, catch se pehle. `count` `0` print karta hai. `TxSelf` mein `self` usi object pe call karta hai, isliye har save alag commit ho jaati hai aur pehli line `2` hai. `through` pehle rows mitaata hai, phir proxy wali call karta hai, isliye doosri line `0` hai. Main method mein comment nahi hai. Comment `self` aur `through` ke catch blocks mein hai, isliye file ka comment rule poora hai.
-
-Khud try karo. `this.both()` ke baad count kyun `2` hai?
+Khud try karo. `bean.throughWriter()` `0` aur `bean.self()` `2` kyun print karta hai?
 
 :::answer
-this proxy nahi hai. @Transactional nahi chalta. Har save apna transaction commit kar leta hai, throw se pehle. Meera aur Asha rehte hain. Count 2 hai. bean.both() proxy se jaata hai, isliye uske baad count 0 hai.
+self() usi TxBook object par this.both() call karta hai, jisse Spring ka CGLIB proxy bypass hota hai aur dono repo.save() exception se pehle commit ho jaate hain. throughWriter() injected @Service bean writer.writeBoth() call karta hai, jo TxWriter ke proxy se guzar kar dono saves ko 0 par rollback karta hai.
 :::
 
 ## Common mistakes
 
-- `this.both()` ko transactional samajhna. Count `2` rehta hai, kyunki call proxy tak nahi pahunchti.
-- Checked exception se rollback ki ummeed rakhna. Default sirf runtime exception pe rollback karta hai.
-- Annotation controller pe laga dena aur service method ko khula chhod dena.
-- `readOnly` method ke andar `save` karna. Woh method likhne ke liye nahi hai.
-- Rollback ka saboot SQL print se maangna. Count kaafi hai, kyunki woh rows ginata hai.
-- Catch ko rollback se pehle samajhna. Proxy pe rollback catch se pehle ho chuka hota hai.
+- Usi `@Service` mein `this.both()` call karke `@Transactional` chalne ki ummeed rakhna (alag service bean ya `ObjectProvider` use karein).
+- `private` ya `final` method par `@Transactional` lagana, jise AOP proxy intercept nahi kar sakti.
+- `@Transactional` method ke andar `RuntimeException` catch karke swallow karna, jisse Spring rollback ke bajay commit kar deta hai.
+- Bina `rollbackFor = Exception.class` ke checked exception par rollback ki ummeed rakhna.
+- `@Transactional(readOnly = true)` ke andar `repo.save()` chalana ya annotation service ki jagah controller par lagana.
 
 ## Summary
 
-- **Proxy.** `TxRoll` `bean.both()` se jaata hai. Do saves aur throw pe count `0` hai.
-- **Self.** `this.both()` annotation chhod deta hai. Count `2` reh jaata hai.
-- **Fix.** `bean.both()` proxy hai. `deleteAll` ke baad count `0` hai.
-- **Runtime.** `IllegalStateException` rollback karti hai. Checked exception default pe nahi karti.
-- **readOnly.** Sirf padhne ke liye. Yeh programs likhte hain, isliye default annotation hai.
+- **AOP proxies.** Spring Boot default CGLIB proxies (`proxyTargetClass=true`) use karta hai (JDK dynamic proxies ke bajay); call bean ke bahar se aani chahiye.
+- **Self-invocation fix.** `this.method()` proxy skip karta hai; alag `@Service` bean (`TxWriter`) ya `ObjectProvider` use karein.
+- **Silent traps.** `private` method par `@Transactional` kuch nahi karta, aur andar `try/catch` rollback nigal jaata hai jab tak rethrow na karein.
+- **Rollback & propagation.** Unchecked exceptions default rollback karti hain (checked ke liye `rollbackFor`); `REQUIRED` join karta hai, `REQUIRES_NEW` naya tx kholta hai, `NESTED` savepoint banata hai.
+- **Isolation & readOnly.** `READ_COMMITTED` / `REPEATABLE_READ` / `SERIALIZABLE` concurrency sambhalte hain; `readOnly = true` reads par dirty checking skip karta hai.
 
-Agla chapter database ki row ko response mein nahi bhejta. Response mein naam aur fee hote hain, id nahi.
+Agla chapter database entities ko service ke andar rakhta hai aur controller boundary par clean DTOs bhejta hai.
 
 ## Practice
 
-1. `TxRoll` kya print karta hai?
+1. Maan lo `RollBook.both()` dono `repo.save(...)` calls aur `throw new IllegalStateException("short")` ko andar hi `try { ... } catch (IllegalStateException ex) { }` mein pakad le aur rethrow na kare. `repo.count()` kya print karega?
 
 :::answer
-0. bean.both() proxy se chalta hai. Meera aur Asha save hote hain, phir IllegalStateException aati hai. Runtime exception rollback karti hai. count dono rows gayab dikhata hai.
+2. @Transactional method ke andar RuntimeException pakad lene se AOP proxy ko exception nahi milti, isliye Spring normal return maan kar Meera aur Asha dono ko commit kar deta hai.
 :::
 
-2. `TxSelf` ki do lines alag kyun hain?
+2. Agar `RollBook.both()` `new java.io.IOException("disk")` (`throws IOException` ke saath) throw kare aur `@Transactional` par koi attribute na ho, toh dono rows ka kya hoga?
 
 :::answer
-Pehli line 2 hai, kyunki this.both() proxy nahi hai aur dono saves commit ho jaati hain. Doosri line 0 hai, kyunki deleteAll ke baad bean.both() proxy se chalta hai aur throw rollback karta hai.
+Dono rows commit ho jaayengi (count 2), kyunki IOException ek checked exception hai aur @Transactional default roop se sirf unchecked exceptions rollback karta hai jab tak rollbackFor = IOException.class na lagayein.
 :::
 
 ## Interview Q&A
 
 :::qa
-@Transactional rollback kab karta hai?
+Spring AOP mein JDK dynamic proxy aur CGLIB proxy mein kya farak hai?
 ---
-Runtime exception pe, default. TxRoll IllegalStateException phekta hai, jo runtime hai. Do saves usi method mein hain aur call bean.both() se aati hai. Count 0 hai. Checked exception bina rollbackFor ke commit chhod sakti hai. Yeh samples checked use nahi karte. Catch count print karne ke liye hai. Rollback usse pehle ho chuka hota hai jab call proxy se aayi ho.
+JDK dynamic proxy target ke interfaces implement karta hai, jabki CGLIB runtime par target class ki subclass banata hai. Spring Boot default CGLIB (spring.aop.proxy-target-class=true) use karta hai taaki bina interface wali @Service classes proxy ho sakein, lekin final classes aur private/final methods proxy nahi ho saktin.
 :::
 
 :::qa
-Self-invocation kya todti hai?
+Self-invocation @Transactional ko kyun todta hai, aur iska sahi fix kya hai?
 ---
-this.both() usi object pe hai, proxy pe nahi. Annotation nahi chalta. Har repository save apna chhota transaction commit kar leta hai. TxSelf ki pehli line 2 hai, Meera aur Asha dono rehte hain. Annotation method pe likha hona kaafi nahi hai. Call proxy se aani chahiye. through bean.both() se woh call karta hai.
+this.method() seedha raw object par chalta hai aur bahar ke Spring proxy ko bypass karta hai, isliye transaction start hi nahi hota. Sahi fix yeh hai ki transactional method ko alag @Service bean mein rakhein (ya ObjectProvider<Self> inject karein), na ki bean ko parameter mein pass karein.
 :::
 
 :::qa
-Fix kya hai?
+@Transactional kab rollback nahi karta?
 ---
-Kaam us method mein rakho jise bahar se bean pe call karo. TxSelf.through getBean wala bean leta hai aur bean.both() call karta hai. deleteAll pehle purani rows hataata hai. Throw rollback karta hai. Doosri line 0 hai. Andar se this.method() mat bulao jab us method ka transaction chahiye.
+Chaar aam cases: (1) this.method() self-invocation, (2) private method par @Transactional, (3) transactional method ke andar RuntimeException catch karke swallow karna, aur (4) bina rollbackFor ke checked exception throw karna.
 :::
 
 :::qa
-readOnly kab lagta hai?
+REQUIRED, REQUIRES_NEW, aur NESTED propagation mein kya farak hai?
 ---
-Jab method sirf padhe. @Transactional(readOnly = true) Hibernate ko flush aur dirty check kam karne deta hai. Flush pending writes ko database tak bhejta hai. Dirty check dekhta hai ki object badla hai ya nahi. TxRoll aur TxSelf likhte hain, isliye default annotation hai. readOnly ke andar save ka result database pe depend karta hai. Sirf find wale method pe readOnly rakho.
+REQUIRED (default) chalte hue transaction ko join karta hai ya naya kholta hai. REQUIRES_NEW outer transaction ko suspend karke ek independent transaction chalata hai jo alag commit/rollback hota hai (audit logs ke liye best). NESTED outer transaction ke andar savepoint banata hai.
 :::
 
-:::qa
-Count SQL text se saaf saboot kyun hai?
----
-Hibernate ka SQL text version ke saath badal sakta hai. count() rows ginata hai. TxRoll 0 print karta hai, matlab dono saves mit gayi. TxSelf 2 phir 0 print karta hai. Wahi numbers test lock karta hai. URL H2 memory hai. Banner aur log band hain, taaki ginti ke alawa kuch print na ho.
-:::
+### Interview me ye bolo:
+
+- "Spring Boot `@Transactional` ke liye default CGLIB proxies use karta hai, isliye `private` methods aur `this.method()` self-invocation proxy bypass kar dete hain."
+- "Self-invocation main alag `@Service` bean ya `ObjectProvider` se fix karta hoon, aur transactional method ke andar `RuntimeException` kabhi swallow nahi karta."
+- "Unchecked exceptions default rollback hoti hain jabki checked exceptions `rollbackFor` maangti hain; `REQUIRES_NEW` audit logs jaise independent writes ke liye kaam aata hai."

@@ -10,13 +10,11 @@ code: java
 
 ## Why it matters
 
-Jo method hamesha `200` return kare, woh caller ko yeh nahi bata sakti ki card naya bana ya woh ID kabhi maujood hi nahi thi, jisse caller ko body text se andaza lagana padta hai. Interview mein `ResponseEntity` aur aam HTTP status codes poochhe jaate hain. Asli job mein naam `Meera` post karne par `201` milta hai, aur card `2` maangne par `404` ke saath shabd `missing` milta hai.
+Jo method har haal mein default `200` status par nirbhar rahe, woh caller ko yeh nahi bata sakti ki card naya bana ya woh ID kabhi maujood hi nahi thi, jisse caller ko body text se andaza lagana padta hai. Interview mein `ResponseEntity`, `@ResponseStatus`, aur aam HTTP status codes poochhe jaate hain. Asli job mein naam `Meera` post karne par `201` milta hai, aur card `2` maangne par `404` ke saath shabd `missing` milta hai.
 
 ## Definition
 
-`ResponseEntity` ek hi jawab mein HTTP status code aur response body dono rakhta hai: `status(201)` ka matlab hai card ban gaya, aur `status(404)` ka matlab hai ID nahi mili. `@RequestBody` post kiye gaye text ko `String` mein padhta hai, isliye in jawabon ki body abhi bhi plain text hai, JSON nahi.
-
-Status number batata hai ki kya hua aur body woh text hai jise caller padhta hai, isliye gayab card par `200` bhejna galat hai kyunki `200` ka matlab "mil gaya" hota hai.
+`ResponseEntity` ko courier parcel ke bahar lage tracking stamp ki tarah samjho: stamp par `201` ka matlab "naya parcel bana," `404` ka matlab "pata nahi mila," aur body box ke andar ka note hai. `ResponseEntity` ek hi return value mein HTTP status code aur response body dono rakhta hai. Plain return value `200` par default hoti hai jab tak `@ResponseStatus` ya `ResponseEntity` use badal na de, aur `@RequestBody` post kiye gaye text ko `String` mein padhta hai (abhi plain text, JSON nahi).
 
 Chhota example: text `Meera` POST karne par `201` aur `Meera` print hota hai.
 
@@ -24,25 +22,33 @@ Chhota example: text `Meera` POST karne par `201` aur `Meera` print hota hai.
 
 ### Aap status chunte ho
 
-Aam return value hamesha `200` bhejti hai, jaisa aapne pichhle chapter mein dekha. `MakeCard` iske bajay `ResponseEntity.status(201).body(name)` return karta hai, jisse client `201` aur phir `Meera` print karta hai. Post kiya gaya text request ki body (headers ke baad ke bytes) mein aata hai, jise `@RequestBody String name` padhta hai—yeh na path variable hai aur na query parameter. Client ise `POST` aur `BodyPublishers.ofString("Meera")` se bhejta hai, aur raw string ke liye `Content-Type` header zaroori nahi hota (JSON ko woh agle chapter mein chahiye hoga).
+Plain return value safal hone par **`200` par default hoti hai**—halanki `@ResponseStatus(HttpStatus.CREATED)` method par is default ko statically badal sakta hai, aur `ResponseEntity` aapko har request ke hisaab se dynamically status chunne deta hai. `MakeCard` `ResponseEntity.status(201).body(name)` return karta hai, jisse client `201` aur phir `Meera` print karta hai. Post kiya gaya text request ki body (headers ke baad ke bytes) mein aata hai, jise `@RequestBody String name` padhta hai—yeh na path variable hai aur na query parameter. Client ise `POST` aur `BodyPublishers.ofString("Meera")` se bhejta hai, aur raw string ke liye `Content-Type` header zaroori nahi hota (JSON ko woh agle chapter mein chahiye hoga).
 
-`MissCard` ek ID dhoondhta hai jahan `1` par `200` aur `Meera` milta, par client `2` maangta hai. Kyunki `2`, `1` nahi hai, method `ResponseEntity.status(404).body("missing")` return karti hai aur `404` phir `missing` print hota hai. Method exception throw karne ke bajay saaf jawab deti hai—exception throw karne par Boot `500` aur timestamp wali error JSON bhej deta hai, jabki `ResponseEntity` wahi shabd bhejta hai jo aapne likha.
+`MissCard` ek ID dhoondhta hai jahan `1` par `200` aur `Meera` milta, par client `2` maangta hai. Kyunki `2`, `1` nahi hai, method `ResponseEntity.status(404).body("missing")` return karti hai aur `404` phir `missing` print hota hai. Method **unhandled** exception throw karne ke bajay `ResponseEntity` return karti hai—unhandled exception `500` par default hota hai (Boot ki timestamp wali error JSON ke saath), **jab tak** exception class par `@ResponseStatus` na ho ya `@ExceptionHandler` / `@RestControllerAdvice` use `404` ya `400` jaise status mein map na kare (jo Ch15 mein aayega).
 
 ### Jo codes aap sach mein use karoge
 
-`200` ka matlab hai GET ko resource mil gaya, `201` ka matlab hai POST ne resource banaya, aur `204` ka matlab hai bina body ke safalta (yahan use nahi hua). `400` ka matlab caller ne galat request bheji, `404` ka matlab ID nahi mili, aur `500` ka matlab server toot gaya—yahan aap `201` aur `404` chunte ho, `500` kabhi nahi (agar `500` dikhe to samjho method ne exception throw ki hai).
+`200` ka matlab hai GET ko resource mil gaya, `201` ka matlab hai POST ne resource banaya, aur `204` ka matlab hai bina body ke safalta (yahan use nahi hua). `400` ka matlab caller ne galat request bheji, `404` ka matlab ID nahi mili, aur `500` ka matlab unhandled server error hua—yahan aap `201` aur `404` khud chunte ho.
 
 `@PostMapping("/card")` `@GetMapping` ka POST joda hai. Ek hi controller mein alag methods par GET aur POST same path rakh sakti hain; yahan dono programs alag processes mein hain aur baad ki class dono ko saath rakhegi.
 
-`String` `@RequestBody` poora post kiya gaya text hota hai—aap usse `fee` jaise field nahi maang sakte jab tak agle chapter mein Jackson na aa jaaye, isliye abhi raw text par raho.
+`pom.xml` mein Spring Boot `4.2.0` `ResponseEntity`, `@ResponseStatus`, aur `@RequestBody` ko `spring-boot-starter-webmvc` ke zariye deta hai (Boot 3 mein `spring-boot-starter-web` tha):
+
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3 used spring-boot-starter-web) -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+```
 
 | | 200 | 201 | 404 |
 | --- | --- | --- | --- |
-| Kya hai | Mila, ya sadi safalta | Bana | Wahan nahi |
+| Kya hai | Mila, ya default plain safalta | Bana | Wahan nahi |
 | Syntax | aam return, ya `ResponseEntity.ok` | `ResponseEntity.status(201).body(name)` | `ResponseEntity.status(404).body("missing")` |
 | Kab use karo | GET `/card/1` | POST jo naam store kare | GET `/card/2` jab 2 store hui hi na ho |
 | Speed ya memory | Woh body jo aap return karo | Woh body jo aap return karo | Chhota shabd, stack trace nahi |
-| Common pitfall | Naye card ke liye 200 | Read ke liye 201 | Throw karna, jo 500 banta hai |
+| Common pitfall | Naye card ke liye default 200 | Read ke liye 201 | Bina `@ResponseStatus` ya `@ExceptionHandler` ke exception throw karna, jo 500 par default hota hai |
 
 Kaun sa chunoon? Naya naam lene wala POST `201` aur naam return kare, aur ID na milne par GET exception throw karne ke bajay `404` aur `missing` return kare.
 
@@ -148,7 +154,7 @@ public class MissCard {
 missing
 ```
 
-`MakeCard` posted string padhta hai aur use 201 ke saath wapas bhejta hai. Abhi list nahi hai. Status hi lesson hai. `MissCard` sirf id 1 ko maujood maanta hai. Client 2 maangta hai. Body shabd missing hai. Status 404 hai. Path ka naam `"id"` likha hai. `status(404)` ki jagah throw 500 aur timestamp hota. Method jawab deti hai.
+`MakeCard` posted string padhta hai aur use 201 ke saath wapas bhejta hai. Abhi list nahi hai. Status hi lesson hai. `MissCard` sirf id 1 ko maujood maanta hai. Client 2 maangta hai. Body shabd missing hai. Status 404 hai. Path ka naam `"id"` likha hai. Bina `@ResponseStatus` ya `@ExceptionHandler` ke unhandled exception throw karna `500` aur error JSON par default hota hai, jabki `ResponseEntity` seedhe `404` aur `"missing"` return karta hai.
 
 Khud try karo. `/card` pe text Meera POST karo. Do lines kya hain?
 
@@ -158,35 +164,34 @@ Khud try karo. `/card` pe text Meera POST karo. Do lines kya hain?
 
 ## Common mistakes
 
-- Create ke liye 200 return karna. Caller read aur write ko alag nahi kar sakta.
-- Gayab id pe throw karna. Woh 500 banta hai, aur body Boot ki error JSON hai.
-- Woh error JSON print karna. Usme timestamp hai.
+- Create ke liye `ResponseEntity` ya `@ResponseStatus` ki jagah default `200` return karna.
+- Gayab id par bina `@ResponseStatus` ya `@ExceptionHandler` / `@RestControllerAdvice` ke unhandled exception throw karna—woh `500` aur Boot ki error JSON par default hota hai.
+- Test mein us error JSON ko exact string ke liye print karna—usme timestamp hota hai.
 - `@RequestBody` bhoolna, isliye posted text aata hi nahi.
-- `@PathVariable` bina `"id"` ke. Wahi 500 jo pichhle chapter mein tha.
-- GET ke liye 201. Created likhne ke liye hai.
+- GET ke liye `201` use karna. Created likhne ke liye hai.
 
 ## Summary
 
-- **Create.** POST Meera 201 aur Meera return karta hai.
+- **Create.** POST Meera `ResponseEntity.status(201)` se `201` aur `Meera` return karta hai.
 - **Body.** `@RequestBody String` posted text hai, JSON nahi.
-- **Gayab.** GET `/card/2` 404 aur missing return karta hai.
-- **Jawab.** Method `ResponseEntity` return karti hai. Woh throw nahi karti.
-- **Codes.** 200 mila, 201 bana, 404 wahan nahi. 500 ka matlab method tooti.
+- **Gayab.** GET `/card/2` `ResponseEntity.status(404)` se `404` aur `missing` return karta hai.
+- **Defaults aur overrides.** Plain return `200` par default hota hai (`@ResponseStatus` ya `ResponseEntity` se badla ja sakta hai), aur unhandled exception `500` par default hota hai (`@ResponseStatus` ya `@ExceptionHandler` / `@RestControllerAdvice` se badla ja sakta hai).
+- **Codes.** `200` mila, `201` bana, `404` wahan nahi, `400` buri request, `500` unhandled server error.
 
 Aage Jackson record ko JSON banata hai, naam aur fee ke saath.
 
 ## Practice
 
-1. `MakeCard` text Meera post karta hai. Kya print hota hai?
+1. `MakeCard` body `"Asha"` ke saath POST receive karta hai. Kya status aur body print hogi, aur kaun sa annotation plain `String` method par statically `201` set kar sakta hai?
 
 :::answer
-201, phir Meera. Status ResponseEntity.status(201) se aata hai. Body @RequestBody string hai. Aam return 200 hota. Yeh method 201 isliye chunti hai kyunki call create hai, bhale sample naam store abhi nahi karta.
+201, phir Asha. ResponseEntity.status(201).body(name) status ko dynamically set karta hai. Plain String method par @ResponseStatus(HttpStatus.CREATED) default 200 ko statically 201 mein badal deta hai.
 :::
 
-2. `MissCard` `/card/2` GET karta hai. Kya print hota hai, aur 500 kyun nahi?
+2. `MissCard` GET `/card/9` receive karta hai. Kya print hota hai, aur yeh `500` ki jagah `404` kyun return karta hai?
 
 :::answer
-404, phir missing. Method dekhti hai ki id 1 nahi hai aur status 404 body missing ke saath return karti hai. Woh throw nahi karti. Throw 500 hota aur error JSON jisme timestamp ho. ResponseEntity se jawab dena hi fix hai.
+404, phir missing. Method check karti hai ki id != 1 hai aur ResponseEntity.status(404).body("missing") return karti hai. Woh unhandled exception throw nahi karti; unhandled exception 500 par default hota hai jab tak @ResponseStatus ya @ExceptionHandler / @RestControllerAdvice use map na kare.
 :::
 
 ## Interview Q&A
@@ -194,29 +199,35 @@ Aage Jackson record ko JSON banata hai, naam aur fee ke saath.
 :::qa
 ResponseEntity kya jodta hai?
 ---
-Woh status ko body ke saath jodta hai. MakeCard 201 aur posted naam Meera return karta hai. MissCard 404 aur shabd missing return karta hai. Sadi String return method safal hone pe hamesha 200 hai. ResponseEntity se aap created ya not found kehte ho, throw kiye bina. Throw 500 banta hai, jiska matlab server fail hua, yeh nahi ki id gayab thi.
+Woh ek hi return value mein HTTP status code, headers, aur body jodta hai. MakeCard 201 aur Meera return karta hai, jabki MissCard 404 aur missing. Plain return 200 par default hota hai jab tak @ResponseStatus ya ResponseEntity use badle nahi. ResponseEntity ek hi method ko milne par 200 aur na milne par 404 dene deta hai.
 :::
 
 :::qa
 @RequestBody String kya hai?
 ---
-Woh POST ka raw text hai, headers ke baad. MakeCard Meera BodyPublishers.ofString se bhejta hai aur use argument name ki tarah wapas padhta hai. Woh path segment nahi aur query jodi nahi. Uske fields nahi. Name aur fee wala JSON object agla chapter hai. Tab tak body ek string hai, aur status wahi hai jo badla.
+Woh POST ka raw text hai, headers ke baad. MakeCard Meera BodyPublishers.ofString se bhejta hai aur use argument name ki tarah wapas padhta hai. Woh path segment nahi aur query jodi nahi. Uske fields nahi. Name aur fee wala JSON object agla chapter hai.
 :::
 
 :::qa
 Yahan kaun se status codes maayne rakhte hain?
 ---
-200 safal read hai, jo MissCard id 1 ke liye use karta. 201 create hai, jo MakeCard use karta hai. 404 not found hai, jo id 2 use karti hai. 400 buri request hai, jo validation ke saath aayegi. 204 bina body ki safalta hai, yahan use nahi. 500 bug hai. Aap 500 jaan boojh kar return nahi karte. Sample 500 print kare to method ne throw kiya.
+200 safal read hai (MissCard id 1 ke liye), 201 create hai (MakeCard), 404 not found hai (id 2), 400 buri request hai, 204 bina body ki safalta hai, aur 500 unhandled server exception ka default hai.
 :::
 
 :::qa
-MissCard throw kyun nahi karti?
+Kya exception throw karna hamesha 500 deta hai?
 ---
-Gayab card aam jawab hai. Caller ko 404 aur shabd missing dikhna chahiye, jispe woh branch kar sake. Exception Boot ki error body banti hai, aur us body mein timestamp hota hai, isliye test use lock nahi kar sakta. Method ResponseEntity.status(404).body("missing") return karti hai. Yahi poora fix hai. Path variable ka naam "id" hai taaki binding compiler ke -parameters flag ke bina chale.
+Nahi. Unhandled exception Boot ki error JSON ke saath 500 par default hota hai, jab tak exception par @ResponseStatus na laga ho ya @ExceptionHandler / @RestControllerAdvice use handle na kare (exception-handling chapter mein). MissCard seedhe ResponseEntity.status(404).body("missing") return karta hai.
 :::
 
 :::qa
 Kya ek class POST aur GET dono rakh sakti hai?
 ---
-Haan. Yeh samples alag hain taaki har output ek kahani ho. Controller POST /card aur GET /card/{id} saath map kar sakta hai. Capstone karega. Rules nahi badalte. Text ka POST 201 aur text hai. Anjaan id ka GET 404 aur missing hai. Jaani id ka GET 200 aur naam hai.
+Haan. Yeh samples alag hain taaki har output ek kahani ho. Controller POST /card aur GET /card/{id} saath map kar sakta hai. Text ka POST 201 aur text deta hai, anjaan id ka GET 404 aur missing, aur jaani id ka GET 200 aur naam.
 :::
+
+### Interview me ye bolo:
+
+- "Plain controller return `200` par default hota hai, jise `@ResponseStatus` se statically ya `ResponseEntity` se dynamically har request ke liye badal sakte hain."
+- "Unhandled exception `500` par default hota hai, jab tak exception par `@ResponseStatus` ya `@ExceptionHandler` / `@RestControllerAdvice` use `404` ya `400` jaise status mein map na kare."
+- "Resource creation par `201`, found read par `200`, gayab ID par `404`, aur bina body wali safal action par `204` use karo."

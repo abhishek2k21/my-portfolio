@@ -14,7 +14,7 @@ Putting `@Component` on every class hides which class holds the business rule, w
 
 ## Definition
 
-An annotation is a marker on a class or method that the framework reads. A stereotype is an annotation that tells the framework what role a class plays: `@Component`, `@Service`, and `@Repository` all ask the container to build and manage one bean, while giving the reader a clear layer name—`@Service` for business rules, `@Repository` for data storage, and `@Component` for general helpers when neither word fits. The context then fills constructor parameters with those other beans automatically.
+Think of color-coded badges on hospital staff—Doctor, Nurse, Pharmacist—all work for the same hospital, yet the badge tells everyone their job at a glance. An annotation is a marker on a class or method that the framework reads. A stereotype is an annotation that tells the framework what role a class plays: `@Component`, `@Service`, and `@Repository` all ask the container to build and manage one bean, while giving the reader a clear layer name—`@Service` for business rules, `@Repository` for data storage, and `@Component` for general helpers when neither word fits. The context then fills constructor parameters with those other beans automatically.
 
 Tiny example: a `@Service` whose constructor takes a fee bean prints 40—`main` does not pass the fee, because the context supplies it.
 
@@ -22,7 +22,28 @@ Tiny example: a `@Service` whose constructor takes a fee bean prints 40—`main`
 
 ### Three stickers, one scan
 
-The component scan started by `@SpringBootApplication` looks for all three annotations, so `@Service` and `@Repository` are simply `@Component` with clearer names (Spring later adds exception translation to `@Repository`, converting low-level database errors into Spring data exceptions, though this chapter has no database). Choosing the right word clarifies the layer—the part of the program responsible for a rule, a store, or a helper. A reader who sees `@Service` on `DeskService` knows the fee rule lives there, and someone who sees `@Repository` on `CardStore` knows the name Meera comes from storage, even though the store here is just a method returning a string before JPA tables arrive later.
+The component scan started by `@SpringBootApplication` looks across `dev.learn.library` **and all of its subpackages** for all three annotations, so `@Service` and `@Repository` are simply `@Component` with clearer names (Spring later adds exception translation to `@Repository`, converting low-level database errors into Spring data exceptions, though this chapter has no database). Choosing the right word clarifies the layer—the part of the program responsible for a rule, a store, or a helper. A reader who sees `@Service` on `DeskService` knows the fee rule lives there, and someone who sees `@Repository` on `CardStore` knows the name Meera comes from storage, even though the store here is just a method returning a string before JPA tables arrive later.
+
+### Resolving ambiguity with `@Primary` and `@Qualifier`
+
+When a service injects an interface like `FeeRule` and two `@Component` classes implement it (`RegularFee` and `GuestFee`), Spring throws `NoUniqueBeanDefinitionException` at the injection point because it refuses to guess. You resolve that ambiguity in two ways: mark one bean `@Primary` as the default choice, or pass `@Qualifier("guestFee")` on the constructor parameter to pick a specific bean by name (`@Qualifier` wins over `@Primary`). With a single constructor, `@Autowired` is optional:
+
+```java
+// concept-model
+interface FeeRule { int price(); }
+
+@Component @Primary
+class RegularFee implements FeeRule { public int price() { return 40; } }
+
+@Component("guestFee")
+class GuestFee implements FeeRule { public int price() { return 80; } }
+
+@Service
+class BillingService {
+    private final FeeRule rule;
+    BillingService(@Qualifier("guestFee") FeeRule rule) { this.rule = rule; }
+}
+```
 
 `LayerBoot` asks the context only for `DeskService` and never calls `getBean` on the fee. `DeskService` declares `FeeBean` in its constructor and saves it in a `final` field (set once). During `run`, the context sees that constructor, builds `FeeBean` first because of `@Component`, and then builds `DeskService` by passing the fee in—just like `TwoDesks`, except the container calls `new`, and `charge()` returns `fee.price()` (40).
 
@@ -161,16 +182,16 @@ Next, a singleton is built once, and a prototype is built every time you ask.
 
 ## Practice
 
-1. `LayerBoot` prints the desk's charge. What is the number, and which line in `main` mentions the fee?
+1. Suppose `RegularFee` (`@Primary`, returns 40) and `GuestFee` (`@Component("guestFee")`, returns 80) both implement `FeeRule`. If `BillingService` injects `FeeRule` with `@Qualifier("guestFee")`, what does it charge, and what happens if you remove both `@Primary` and `@Qualifier`?
 
 :::answer
-40. No line in main mentions the fee. getBean asks for DeskService only. The fee is a constructor parameter, and the context supplies the FeeBean it built from @Component. charge reads that fee.
+It charges 80 because @Qualifier("guestFee") explicitly selects GuestFee and overrides @Primary. If you remove both @Primary and @Qualifier, Spring throws NoUniqueBeanDefinitionException at startup because BillingService's constructor injection point has two matching FeeRule beans.
 :::
 
-2. What does `StoreBoot` print, and why is `@Repository` the same kind of lookup?
+2. Suppose you place `CardStore` (`@Repository`) in `dev.learn.library.store` (a subpackage of `dev.learn.library`). Does `@SpringBootApplication` on `dev.learn.library.StoreBoot` still find it?
 
 :::answer
-Meera. getBean(CardStore.class) is the same lookup as getBean(DeskService.class). @Repository asks for a bean and names the layer. It leaves getBean unchanged. A database behind the store is a later chapter. This store returns a fixed name.
+Yes. @ComponentScan scans the main class's package (dev.learn.library) and all of its subpackages, including dev.learn.library.store. A sibling package like dev.learn.billing would be missed unless you widen the scan.
 :::
 
 ## Interview Q&A
@@ -196,7 +217,7 @@ At the edge, in main, for these short programs. DeskService does not call getBea
 :::qa
 What does the scan actually find?
 ---
-Classes in dev.learn.library, the package of the @SpringBootApplication class, that carry one of the three annotations. FeeBean, DeskService, and CardStore qualify. A class in another package does not, unless you extend the scan, which this chapter does not. The two programs are separate processes, so the store is outside LayerBoot and the desk is outside StoreBoot.
+Classes in dev.learn.library and all of its subpackages (where the @SpringBootApplication class lives) that carry @Component, @Service, or @Repository. FeeBean, DeskService, and CardStore qualify. A class in a sibling package like dev.learn.other does not, unless you extend @ComponentScan.
 :::
 
 :::qa
@@ -204,3 +225,9 @@ Why not one annotation for everything?
 ---
 The container would still run. The reader would miss the layer. A library of fifty @Component classes hides the desk and the store. The three names are a map. Pick the plain accurate one. Leave a custom annotation unwritten for a single fee. @Component is already that leftover name, and FeeBean uses it.
 :::
+
+### Say this in the interview:
+
+- "`@Component`, `@Service`, and `@Repository` all register a Spring bean during component scanning of the main package and its subpackages, while `@Repository` also adds persistence exception translation."
+- "When multiple beans match the same type, Spring throws `NoUniqueBeanDefinitionException` at the lookup or injection point; resolve it with `@Primary` for the default or `@Qualifier` for a specific bean."
+- "Always prefer constructor injection over field injection (`@Autowired` is optional on a single constructor) so dependencies stay `final` and testable."

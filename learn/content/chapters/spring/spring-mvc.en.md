@@ -14,9 +14,9 @@ One request asks for an HTML page, while another asks for a card object. If you 
 
 ## Definition
 
-Spring MVC routes an incoming HTTP request to one handler method. The front object that receives every request first and picks the matching method is called `DispatcherServlet`. Depending on the controller annotation, the method returns either a view name (a string used to look up a page template) or a body (the object or text the caller reads directly): `@Controller` returns a view name, while `@RestController` writes the return value into the body.
+Think of `DispatcherServlet` as a hotel front desk receptionist: every incoming request stops there first, and the receptionist routes it either to the room-prep team (`@Controller`, which builds a page from a template) or to the express parcel counter (`@RestController`, which hands back data directly). Formally, `@RestController = @Controller + @ResponseBody`. On a `@Controller`, a method returns a view name unless you add `@ResponseBody`; on a `@RestController`, `@ResponseBody` is already included, so every method writes its return value straight into the HTTP response body.
 
-A small example: `/home` returns the string `home` and puts the name `Meera` on the `Model`, while `/cards/c1` returns the card object.
+A small example: `/home` returns the view name `home` and puts the name `Meera` on the `Model`, while `/cards/c1` returns the card object.
 
 ## How it works
 
@@ -50,7 +50,15 @@ On `/home`, `home` is selected with view name `home` and `Meera` on the `Model`.
 | Speed or memory | A page is built | The object is written directly |
 | Common pitfall | Treating a card object as a view name | Treating the string `home` as a page |
 
-Choose `@Controller` when you want a page, and choose `@RestController` when you want the card object directly, because the first gives a view name and the second writes the body.
+Choose `@Controller` when you want a page, and choose `@RestController` (`@Controller + @ResponseBody`) when you want the card object written directly as the response body. In `pom.xml`, Spring Boot `4.2.0` provides `DispatcherServlet`, `@Controller`, and `@RestController` via `spring-boot-starter-webmvc` (Boot 3 used `spring-boot-starter-web`):
+
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3 used spring-boot-starter-web) -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+```
 
 This page does not start a server.
 
@@ -122,26 +130,26 @@ Try it yourself. Change `CardController` to `@Controller` and have the method re
 
 ## Summary
 
-- **View name.** `@Controller` on `/home` returns the string `home`, and that is the name of the page.
-- **Model.** `addAttribute` puts the name `Meera` there, not inside the return string.
-- **Body.** `@RestController` turns `Card` into a JSON body, id `c1`, holder `Meera`, fee `40`.
-- **Annotation.** The same string is a name on `@Controller` and text for the body on `@RestController`.
-- **Picking.** One front object picks the method from the path and the HTTP method.
+- **View name.** `@Controller` on `/home` returns the string `home`, and that is the name of the page template.
+- **Model.** `addAttribute` puts the name `Meera` on the `Model`, not inside the return string.
+- **Body.** `@RestController = @Controller + @ResponseBody`, turning `Card` into a JSON body (`id` `c1`, `holder` `Meera`, `fee` `40`).
+- **Annotation.** The same string is a view name on `@Controller` (unless `@ResponseBody` is added) and response body text on `@RestController`.
+- **Picking.** `DispatcherServlet` picks the handler method from the path and the HTTP method.
 
 The next chapter is Path and request params, where a piece of the URL and the query arrive separately.
 
 ## Practice
 
-1. What does `HomeController.home` return, and where does `Meera` stay?
+1. A `@Controller` method mapped to `/about` calls `model.addAttribute("city", "Pune")` and returns `"about"`. What is the view name, and where does `"Pune"` live?
 
 :::answer
-The method returns the string `home`. `@Controller` treats it as a view name, not as the text of the body. `Meera` stays on the Model from `model.addAttribute("name", "Meera")`. It is not joined into the return value. The page is built from that name and reads the attribute `name`.
+The view name is "about", which Spring uses to locate the page template. "Pune" lives on the Model under the "city" attribute; it is not concatenated into the return string.
 :::
 
-2. What does the caller read when `CardController` returns a `Card` on `@RestController`?
+2. A `@RestController` method mapped to `/books/{id}` returns `new Book(id, "Clean Code")` for GET `/books/b7`. What does the caller receive, and why is no view lookup performed?
 
 :::answer
-The caller reads the JSON body, `{"id":"c1","holder":"Meera","fee":40}`. The object does not become a view name. The id comes from the path. The holder and the fee are set inside the method. On `@Controller` this same object cannot become the name of a page, so the card class is a `@RestController`.
+The caller receives the JSON body {"id":"b7","title":"Clean Code"}. Because @RestController = @Controller + @ResponseBody, Spring writes the returned Book object directly to the HTTP response body instead of treating it as a view name.
 :::
 
 ## Interview Q&A
@@ -149,7 +157,7 @@ The caller reads the JSON body, `{"id":"c1","holder":"Meera","fee":40}`. The obj
 :::qa
 What is the difference between @Controller and @RestController?
 ---
-`@Controller` returns a view name. `/home` gives the string `home` and puts `Meera` on the Model. `@RestController` writes the return value into the body. `Card` becomes JSON and reaches the caller. The same string `home` is text for the body on Rest and the name of the page on Controller. The annotation tells the meaning, not the string.
+@RestController = @Controller + @ResponseBody. @Controller returns a view name (such as "home" with data on Model) unless you add @ResponseBody on a method. @RestController applies @ResponseBody to every method so the return value (like Card JSON or plain text) goes straight into the HTTP response body.
 :::
 
 :::qa
@@ -161,11 +169,17 @@ Why is Meera not inside the return value?
 :::qa
 Why can a card object not become a view name?
 ---
-A view name is a string, such as `home`. `Card` is an object, with an id, a holder, and a fee. `@Controller` cannot look that object up as the name of a page. `@RestController` turns it into the body. That is why the page class and the card class keep different annotations. Both jobs do not fall out of one return type.
+A view name is a string, such as `home`. `Card` is an object, with an id, a holder, and a fee. `@Controller` cannot look that object up as the name of a page. `@RestController` (`@Controller + @ResponseBody`) turns it into the body. That is why the page class and the card class keep different annotations.
 :::
 
 :::qa
 How does a request reach a method?
 ---
-One front object takes every request. It reads the path and the HTTP method, such as GET `/home` or GET `/cards/c1`. Then it picks the method with the matching mapping. `/home` gives the view name. `/cards/c1` gives the card body. You do not build a separate servlet for every path. The rule is written inside the method.
+`DispatcherServlet` takes every request first, reads the path and HTTP method (such as GET `/home` or GET `/cards/c1`), and picks the matching handler method. You do not build a separate servlet for every path.
 :::
+
+### Say this in the interview:
+
+- "`@RestController` is literally `@Controller + @ResponseBody`—every method's return value is serialized directly to the HTTP response body."
+- "`DispatcherServlet` is the front controller in Spring MVC that routes every incoming HTTP request to the matching handler method."
+- "On `@Controller`, a returned `String` is resolved as a view template name while page data rides on `Model`; add `@ResponseBody` (or use `@RestController`) to write the body directly."

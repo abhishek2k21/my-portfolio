@@ -14,6 +14,8 @@ Sometimes a card payload arrives as XML tags whose order can change later. Split
 
 ## Definition
 
+Think of XML like labeled shipping boxes: each item sits inside a box with a start label (`<fee>`) and an end label (`</fee>`). Instead of counting "third box from the left," you ask for the box labeled `fee`.
+
 XML is a text format built from tags, where each element has a start tag, inner text, and an end tag. An XML parser turns that text into a tree so you can look up fields by tag name rather than by string-split position.
 
 `DocumentBuilder` is the standard JDK parser used in this chapter to read a card and extract the text of `name` or `fee`.
@@ -32,7 +34,17 @@ String-splitting on `>` breaks because it never looks up tag names—pieces like
 
 A `DOCTYPE` declaration at the top of an XML document can define external rules that point to a file outside the document; if the parser reads that file, its contents can leak into an element. That is why we call `setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)` on the factory *before* calling `newDocumentBuilder()`—setting it afterward has no effect on an already-created builder.
 
-Because the card XML in this chapter has no doctype, parsing reaches `name` and `fee` normally, whereas any payload starting with `<!DOCTYPE` is rejected immediately. In Spring MVC, XML request bodies can be mapped automatically via `Jaxb2RootElementHttpMessageConverter`; there is no HTTP server or Spring import here, so we run the JDK's `DocumentBuilder` directly.
+Because the card XML in this chapter has no doctype, parsing reaches `name` and `fee` normally, whereas any payload starting with `<!DOCTYPE` is rejected immediately. In Spring Boot 3 and Spring Boot 4.2.0, XML request and response bodies are handled automatically when you add `jackson-dataformat-xml` to `pom.xml` (Boot 4.2.0 manages Jackson 3's XML module while Boot 3 manages Jackson 2's, both via the same starter coordinate without a manual version):
+
+```xml
+<!-- Spring Boot 4.2.0 (also works in Boot 3; BOM manages the version) -->
+<dependency>
+    <groupId>com.fasterxml.jackson.dataformat</groupId>
+    <artifactId>jackson-dataformat-xml</artifactId>
+</dependency>
+```
+
+There is no HTTP server or Spring dependency in the runnable snippets below, so we run the JDK's `DocumentBuilder` directly.
 
 ### A missing tag does not throw
 
@@ -156,16 +168,16 @@ The next chapter is Validation.
 
 ## Practice
 
-1. What is printed for the fee of `<card><name>Meera</name></card>`, and why is there no exception?
+1. What is printed for the fee of `<card><name>Rohan</name></card>`, and why is there no exception?
 
 :::answer
-The print is `missing`. The fee element list is empty, so the length is 0, and the program writes `missing` and returns. `item(0)` is not called, so `getTextContent` is not thrown on null. The name stays in the tree and is not the print for this question.
+The print is `missing`. The fee element list is empty, so the length is 0, and the program writes `missing` and returns. `item(0)` is not called, so `getTextContent` is not thrown on null. The name `Rohan` stays in the tree and is not printed for this question.
 :::
 
-2. A split treated the third piece as the fee, then `<id>7</id>` was inserted in the middle. What does the parser read for fee?
+2. A split treated the third piece as the fee on `<card><name>Asha</name><fee>75</fee></card>`, then `<id>9</id>` was inserted in the middle. What does the parser read for fee?
 
 :::answer
-The split index can now read `7` or the id, because the order of pieces changed. `DocumentBuilder` still looks up the tag name `fee` and returns `40` when that element is present. The field name is the stable question, and the index is not. A new tag does not change what the parser is asked.
+The split index now reads `9` (the id), because the order of pieces changed. `DocumentBuilder` still looks up the tag name `fee` and returns `75`. The field name is the stable question, and the index is not. A new tag does not change what the parser is asked.
 :::
 
 ## Interview Q&A
@@ -191,5 +203,10 @@ getElementsByTagName returns an empty list and getLength is 0. item(0) on that l
 :::qa
 Which reader matches the body, XML or JSON?
 ---
-When the body has tags, use DocumentBuilder, because that is the tree of start and end tags. When the body has braces, use JSON, because the course already returns name and fee in that shape. Both parsers build a tree. The choice is the shape of the text that arrived, not a speed label. Spring MVC fills an XML argument with Jaxb2RootElementHttpMessageConverter. That converter does not run here.
+When the body has tags, use DocumentBuilder or Jackson XML (`jackson-dataformat-xml` in Spring Boot 3 and 4.2.0), because that reads the tree of start and end tags. When the body has braces, use JSON, because the course already returns name and fee in that shape. Both parsers build a tree. The choice is the shape of the text that arrived, not a speed label.
 :::
+
+### Say this in the interview:
+- "Never parse XML with `String.split` because inserting a new tag shifts array indexes; an XML parser looks up fields by tag name."
+- "Always set `disallow-doctype-decl` to `true` on `DocumentBuilderFactory` before calling `newDocumentBuilder()` to block XXE/DOCTYPE attacks."
+- "In Spring Boot 3 and 4.2.0, adding `jackson-dataformat-xml` lets Spring MVC bind XML request and response bodies automatically."

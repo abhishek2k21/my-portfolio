@@ -14,7 +14,7 @@ Jo method sirf `main` ke andar chalti hai, woh kisi browser ya doosre program ka
 
 ## Definition
 
-HTTP woh request hai jo client server ko bhejta hai, aur GET uska read method hai jo `/desk` jaise path par jaata hai. Controller ek managed bean hai jiske methods HTTP ka jawab dete hain: `@RestController` class par lagta hai, aur `@GetMapping` us method par jo us path ke GET par chalti hai. Method ki return value response body (caller ko milne wala text) banti hai, aur status default mein `200` rehta hai, jiska matlab method sahi tarah poori hui.
+Ise restaurant ke takeout counter aur dine-in kitchen ki tarah samjho: dine-in `@Controller` waiter ko HTML page sajane ke liye template ka naam deta hai, jabki `@RestController` caller ko seedha food box HTTP response body mein thama deta hai. Seedhe shabdon mein, `@RestController = @Controller + @ResponseBody`—yeh ek controller stereotype hai jiski har method apni return value ko view template dhoondhne ke bajay seedhe response body mein likhti hai. HTTP woh request hai jo client server ko bhejta hai, GET `/desk` jaise path par read method hai, `@GetMapping` us GET path ko method se jodta hai, aur status default mein `200` rehta hai.
 
 Chhota example: GET `/desk` status 200 aur body `Meera` print karta hai.
 
@@ -34,7 +34,17 @@ Khamosh properties banner aur logs band rakhti hain par web server chalu rehne d
 
 Yahan body ek plain Java `String` hai. Agle chapters mein path variable (path ka hissa, jaise naam), request parameter (URL mein `?` ke baad ki value), aur apna status code aayenge. JSON—braces aur field names ke saath object ko text mein likhna—apna alag chapter hai; abhi record return karne par Boot JSON likh dega jis library ko aapne abhi padha nahi hai, isliye tab tak `String` hi return karein.
 
-Bina `Rest` wala `@Controller` page template dhoondhta hai, jabki `@RestController` return value ko seedhe response mein likhta hai. Server par HTML banana ek alag stack hai; yeh course seedhe values likhta hai.
+Bina `@ResponseBody` wala plain `@Controller` page template dhoondhta hai, jabki `@RestController = @Controller + @ResponseBody` hai, isliye har method return value ko seedhe response body mein likhti hai. Server par HTML banana ek alag stack hai; yeh course seedhe values likhta hai.
+
+`pom.xml` mein `@RestController`, `@GetMapping`, aur embedded server laane ke liye Spring Boot `4.2.0` `spring-boot-starter-webmvc` use karta hai (jabki Boot 3 mein `spring-boot-starter-web` tha):
+
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3 used spring-boot-starter-web) -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+```
 
 | | @RestController | @Controller | main ka print |
 | --- | --- | --- | --- |
@@ -157,9 +167,9 @@ Khud try karo. `HelloDesk` pe GET `/desk`. Do lines kya hain?
 
 ## Summary
 
-- **Controller.** `@RestController` return value ko body likhta hai.
+- **Controller.** `@RestController = @Controller + @ResponseBody`, isliye return value seedhe HTTP body banti hai.
 - **GET.** `@GetMapping("/desk")` GET `/desk` ka jawab Meera se deta hai.
-- **Status.** Aam return 200 hai. Sample status print karta hai, phir body.
+- **Status.** Aam return 200 par default hota hai. Sample status print karta hai, phir body.
 - **Hours.** `/hours` open return karta hai, wahi shape, doosra path.
 - **Text.** Body string hai. JSON baad ka chapter hai.
 
@@ -167,24 +177,24 @@ Agla chapter Spring MVC hai. Woh view name aur body ka farak dikhata hai. Uske b
 
 ## Practice
 
-1. GET `/desk` pe `HelloDesk` kya print karta hai?
+1. Aap `@RestController` par `@GetMapping("/status")` lagakar `"ready"` return karte ho. GET `/status` par kya status aur body milegi?
 
 :::answer
-200, phir Meera. Status safal method ka default hai. Body woh string hai jo desk() return karti hai. Server port random hai aur print nahi hota.
+Status 200 aur body ready. Kyunki @RestController = @Controller + @ResponseBody hai, string "ready" default status 200 ke saath seedhe response body mein likhi jaati hai.
 :::
 
-2. `OpenDesk` `/hours` map karta hai. Kya print hota hai, aur woh Meera kyun nahi hai?
+2. Agar aap `@RestController` ko `@Controller` kar dein aur method bina `@ResponseBody` ke `"ready"` return kare, to kya hoga?
 
 :::answer
-200, phir open. Path /hours hours() call karta hai, jo open return karti hai. /desk doosre program ki doosri method hai. Status phir bhi 200 hai kyunki method aam taur pe return karti hai.
+Spring "ready" ko response body text ke bajay view name (template ka naam) maanega. Jab tak ready naam ka template na ho ya aap @ResponseBody na lagayein, woh plain body text ki tarah nahi jaayega.
 :::
 
 ## Interview Q&A
 
 :::qa
-@RestController kya badalta hai?
+@RestController kiske barabar hai aur kya badalta hai?
 ---
-Woh controller hai jiski return value HTTP body hai. HelloDesk Meera return karta hai aur client 200 phir Meera print karta hai. Plain @Controller view ka naam dhoondhta hai, string ko body mein nahi likhta. Yeh course RestController use karta hai kyunki caller ko text chahiye, HTML template nahi. Class bean bhi hai, usi scan se jo pehle components ki thi.
+@RestController = @Controller + @ResponseBody. Yeh class ko web controller bean banata hai aur har handler method par @ResponseBody lagata hai, taaki return value seedhe HTTP response body mein jaaye. Bina @ResponseBody wala plain @Controller returned String ko view name maanta hai.
 :::
 
 :::qa
@@ -196,7 +206,7 @@ Port 0 operating system se khali port maangta hai. local.server.port woh number 
 :::qa
 Status aur body mein farak kya hai?
 ---
-Status number hai, in programs mein 200. Body text hai, Meera ya open. Callers status pe branch karte hain aur value ke liye body padhte hain. Sirf body print karna 500 chhupa deta. Yeh programs dono print karti hain. Baad ka chapter ResponseEntity se 200 ke alawa status set karta hai. Tab tak aam return 200 hai.
+Status number hai, in programs mein 200. Body text hai, Meera ya open. Callers status pe branch karte hain aur value ke liye body padhte hain. Sirf body print karna 500 chhupa deta. Yeh programs dono print karti hain. Baad ka chapter ResponseEntity se 200 ke alawa status set karta hai. Tab tak aam return 200 par default hota hai.
 :::
 
 :::qa
@@ -210,3 +220,9 @@ Kya logging band karna errors chhupata hai?
 ---
 Woh server ki log lines chhupata hai. Client jo status print karta hai use nahi. Tooti mapping sample output mein 500 ya 404 print karti hai, aur build fail hoti hai kyunki expected lines 200 aur body hain. Khamosh properties isliye hain taaki banner 200 ke upar na aaye. Woh fail hui request nigalne ka tareeka nahi hain.
 :::
+
+### Interview me ye bolo:
+
+- "`@RestController` asal mein `@Controller + @ResponseBody` hai, jo har handler method ki return value ko seedhe HTTP response body mein likhta hai."
+- "`@GetMapping` HTTP GET requests ko path se jodta hai, aur `/desk` aur `/desk/` alag paths hote hain."
+- "Spring Boot 4.2.0 mein web MVC controllers aur embedded server `spring-boot-starter-webmvc` se aate hain (Boot 3 mein `spring-boot-starter-web` tha)."

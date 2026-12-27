@@ -14,7 +14,7 @@ code: java
 
 ## Definition
 
-An `ApplicationContext` is the container's box, and a bean is any object the framework manages—creating it, storing it, and returning it when asked. `@SpringBootApplication` marks the starting class whose package gets scanned, meaning the framework reads the classes in that package and builds the ones carrying a marker. `SpringApplication.run` builds the context, and `getBean` returns the stored object.
+Think of a school's central supply room where the staff creates, labels, and stores equipment at the start of the day, and hands out the right projector whenever a classroom asks. An `ApplicationContext` is the container's box, and a bean is any object the framework manages—creating it, storing it, and returning it when asked. `@SpringBootApplication` marks the starting class whose package and subpackages get scanned, meaning the framework reads the classes there and builds the ones carrying a marker. `SpringApplication.run` builds the context, and `getBean` returns the stored object.
 
 Tiny example: the context builds a `FeeBean` and `price()` prints 40—`main` never calls `new FeeBean()`, because the context does.
 
@@ -22,19 +22,48 @@ Tiny example: the context builds a `FeeBean` and `price()` prints 40—`main` ne
 
 ### The start
 
-`GateBoot` is a `public` class with `main` in the package `dev.learn.library`, matching the folder rule from the Maven chapter. `@SpringBootApplication` on the class does three jobs together: it marks this class as the entry point, turns on scanning for this package, and enables Boot's defaults. The scan finds `FeeBean` because that class sits in the same file and package and carries `@Component`, which tells the container to build one object of that class by calling its constructor without you writing `new`.
+`GateBoot` is a `public` class with `main` in the package `dev.learn.library`, matching the folder rule from the Maven chapter. `@SpringBootApplication` on the class is a shortcut combining three annotations: `@SpringBootConfiguration` (marks this class as a configuration source), `@EnableAutoConfiguration` (reads `AutoConfiguration.imports` from starters and registers default beans), and `@ComponentScan` (scans `dev.learn.library` **and all of its subpackages**, such as `dev.learn.library.fee`, for `@Component` classes). The scan finds `FeeBean` because it sits in `dev.learn.library` and carries `@Component`, telling the container to construct it without you writing `new`.
+
+Auto-configuration uses conditional annotations so Boot only creates defaults when appropriate—for example, `@ConditionalOnClass` checks if a library is on the classpath, and `@ConditionalOnMissingBean` backs off if you defined your own bean. If you ever wonder why a bean was or wasn't created, run with `--debug` to print the Conditions Evaluation Report:
+
+```java
+// concept-model
+@AutoConfiguration
+@ConditionalOnClass(FeeCalculator.class)
+class FeeAutoConfiguration {
+    @Bean
+    @ConditionalOnMissingBean
+    FeeCalculator defaultFee() {
+        return new FeeCalculator(40);
+    }
+}
+```
 
 The four `System.setProperty` lines keep the sample's output down to the price alone. Otherwise, the banner, startup line, and logs would sit next to `40`, and that extra output can change between Boot versions. A real service you run for students should log, whereas a lesson checking exact output turns the noise off. `spring.main.web-application-type` is set to `none` because this program does not listen on a port—the web starter is already on the classpath from the pom, so without this property Boot would start a server you are not using yet.
 
 `SpringApplication.run` returns the context, which is closed with try-with-resources (the same form you used for files in Java Core) so the process stops cleanly. Inside the block, `getBean(FeeBean.class)` asks by type; since one component of that type exists, the call returns it, and `price()` prints 40 because the method body returns 40 rather than `main` passing it.
 
-### One bean, one type
+### One bean, one type, and lifecycle callbacks
 
-`DeskBoot` uses the same startup with a different component: `DeskBean.name()` returns `mess`, so that word is printed. The context scan finds it the same way without you calling `new`. If two components shared the same type, `getBean` would have no way to choose and startup would fail, so this chapter keeps one class per type (naming beans and choosing among them comes later).
+`DeskBoot` uses the same startup with a different component: `DeskBean.name()` returns `mess`, so that word is printed. The context scan finds it the same way without you calling `new`. What if two components share the same type? Both can live in the context under distinct bean names, and Spring throws `NoUniqueBeanDefinitionException` **at the injection point** (during startup, if a bean injects that type without `@Primary` or `@Qualifier`) or **at lookup time** (when `ctx.getBean(FeeBean.class)` is called by type).
+
+Spring also manages bean lifecycle callbacks. After constructing the bean and injecting its dependencies, Spring runs `@PostConstruct` (from `jakarta.annotation.PostConstruct`), then `InitializingBean.afterPropertiesSet()`, and when the context closes, `@PreDestroy` (from `jakarta.annotation.PreDestroy`) and `DisposableBean.destroy()`. (For cross-cutting hooks around *every* bean's initialization, Spring uses `BeanPostProcessor`.)
+
+```java
+// concept-model
+@Component
+class CacheWarmup {
+    @PostConstruct
+    void init() { System.out.println("warmed"); }
+
+    @PreDestroy
+    void cleanup() { System.out.println("closed"); }
+}
+```
 
 `getBean` is the typed version of `get` from `TinyBox`: the cast is gone because you passed the class, while the storage idea is the same—the context holds the instance, so a second `getBean` in the same run returns that same instance. The scope chapter will show the case where each request builds a new object. Leave the object's identity out of the print and print the price or name instead, since those values stay stable across runs.
 
-The context also builds objects you did not write, such as Boot's own internal pieces brought in by the parent pom and web starter. Your job is writing the fee and desk in the scanned package; a class in another package stays invisible to this scan until you widen it, so keep sample classes next to the application class for now.
+The context also builds objects you did not write, such as Boot's own internal pieces brought in by the parent pom and web starter. Your job is writing the fee and desk in `dev.learn.library` or its subpackages; a class in a sibling package like `dev.learn.other` stays invisible to the default scan unless you widen `@ComponentScan`.
 
 | | TinyBox | ApplicationContext | `new` in main |
 | --- | --- | --- | --- |
@@ -151,16 +180,16 @@ Next, `@Service` and `@Repository` are names for the same kind of bean, chosen s
 
 ## Practice
 
-1. `GateBoot` asks the context for `FeeBean` and prints `price()`. What is the line, and where is the object constructed?
+1. Suppose you move `FeeBean` into `dev.learn.library.billing` (a subpackage of `dev.learn.library`) and add a `@PostConstruct` method that prints `"ready"`. Does `@SpringBootApplication` still find it, and when does `"ready"` print?
 
 :::answer
-40. The context constructs it while run is starting, because FeeBean is a @Component in the scanned package. main only calls getBean and price. There is no new FeeBean() in the file.
+Yes—@ComponentScan on @SpringBootApplication scans dev.learn.library and all of its subpackages, including dev.learn.library.billing. "ready" prints during SpringApplication.run(), right after FeeBean is constructed and dependencies are injected, before getBean is called. (By contrast, a sibling package like dev.learn.other would be missed.)
 :::
 
-2. What does `DeskBoot` print, and what would break the print?
+2. Suppose two `@Component` classes implement the same `FeeRule` interface, and nothing injects `FeeRule` at startup. When does `NoUniqueBeanDefinitionException` happen?
 
 :::answer
-mess. DeskBean.name returns that word. Removing @Component, or moving the class to another package, means the scan does not build it, and getBean throws. The quiet properties do not create the bean. They only stop the banner and the logs from joining the output.
+It happens at lookup time when ctx.getBean(FeeRule.class) is called—not before. If another bean instead injects FeeRule in its constructor without @Primary or @Qualifier, then it fails at startup (the injection point).
 :::
 
 ## Interview Q&A
@@ -174,7 +203,7 @@ It is the box of objects for one running process. A bean is one object the frame
 :::qa
 What does @SpringBootApplication do here?
 ---
-It marks the starting class and turns on a scan of its package, dev.learn.library, plus Boot's default setup. FeeBean and DeskBean are found because they share that package and are marked @Component. A class in a different package is missed by this scan. The annotation is separate from the fee's price. The price is the method body. The annotation is why the object exists with no new in main.
+It combines @SpringBootConfiguration, @EnableAutoConfiguration, and @ComponentScan. It marks the starting class, activates starter auto-configurations (guarded by @ConditionalOnClass and @ConditionalOnMissingBean), and scans dev.learn.library plus all of its subpackages. A class in a sibling package like dev.learn.other is missed unless you widen the scan.
 :::
 
 :::qa
@@ -192,5 +221,11 @@ main is the edge. It is the place that may ask the box once so you can see the o
 :::qa
 What happens when two beans have the same type?
 ---
-getBean(FeeBean.class) requires one match. A second component of that type makes the call fail at startup or at the lookup, because the context will not guess. This chapter has one FeeBean and, in the other program, one DeskBean. They are different types, and they are not in the same process. Keep one class per type until you have a reason to name two beans and ask for one by name.
+Two beans of the same type can exist in the context under distinct names, and Spring throws NoUniqueBeanDefinitionException at the point of ambiguity: at startup if another bean injects that type without @Primary or @Qualifier, or at lookup time when ctx.getBean(Type.class) is called.
 :::
+
+### Say this in the interview:
+
+- "`@SpringBootApplication` combines `@SpringBootConfiguration`, `@EnableAutoConfiguration`, and `@ComponentScan`, scanning the main class's package and all subpackages."
+- "Boot auto-configuration uses `@ConditionalOnClass` and `@ConditionalOnMissingBean` so defaults back off when you define your own bean; run with `--debug` to see the Conditions Evaluation Report."
+- "Bean lifecycle runs constructor injection, then `@PostConstruct` and `InitializingBean`, and on context shutdown `@PreDestroy` and `DisposableBean`."

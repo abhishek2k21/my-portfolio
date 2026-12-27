@@ -1,191 +1,302 @@
 ---
-title: "Microservices"
+title: Microservices
 slug: microservices
 section: spring
-description: "Order app apna data rakhti hai aur pay ko RestClient se call karti hai. Timeout aur bounded retry us call ko rokte hain."
-tags: ["microservices", "restclient", "retry"]
-code: none
+description: RestClient timeouts, retry se pehle Idempotency-Key, exponential backoff + jitter, circuit breakers, Sagas, aur Kafka outbox ke saath Microservices.
+tags: [microservices, restclient, idempotency, resilience4j, kafka]
+code: java
 template: concept
 ---
 
 ## Why it matters
 
-Agar order aur pay ek hi process mein hon, toh pay ke atakne par order bhi ruk sakta hai. Alag app apna data khud rakhta hai aur doosri app se HTTP ke zariye baat karta hai, par bina timeout ke woh call der tak latki reh sakti hai. Interviewer aapse private database, API gateway, aur bounded retry ke beech ka farq poochta hai. Asli job mein: order endpoint JSON `placed` lautata hai, pay endpoint JSON `paid` lautata hai, aur failure par retry teen attempts ke baad ruk jaata hai.
+Jab order aur payment ek hi process aur ek hi database share karte hain, toh payment slow hone par order creation bhi atak jaata hai. Unhe alag services mein baantne se har service apna data own karti hai, lekin network failures, timeouts, aur retries par duplicate-charge ka risk aata hai.
+
+Interviewers aapse database-per-service, `RestClient` connect/read timeouts, **retry se pehle `POST /charges` par `Idempotency-Key` kyun zaroori hai**, exponential backoff with jitter, circuit breakers, Sagas (no 2PC), aur Kafka transactional outbox poochte hain.
+
+Asli job mein: `OrderController` `OrderService` ko call karta hai, jo apni DB mein order save karke `PayClient` (`POST /charges`) ko `Idempotency-Key` header, bounded timeouts, aur circuit breaker ke saath call karta hai—ya eventual consistency ke liye Kafka outbox event publish karta hai.
 
 ## Definition
 
-Microservice ek aisi independent application hai jo sirf ek kaam karti hai, us kaam ka data khud rakhti hai, aur doosri apps se network par baat karti hai. Iske ulta monolith ek hi app hota hai jisme order aur pay dono ek hi process ke andar chalte hain. Yahan services ke beech ki boundary HTTP call hai—order kabhi pay ki database table par seedha SQL nahi chalata.
+Food court ki tarah socho: billing counter aur dosa stall alag-alag counters hain jinke apne registers hain. Agar dosa stall slow ho jaaye toh billing counter freeze nahi hota—dono numbered order slips (`Idempotency-Key`) se baat karte hain taaki ek hi slip dobara aane par do dosa na ban jaayein.
 
-Chhota example: order endpoint `{"orderId":"order-12","status":"placed"}` lautata hai, jabki pay endpoint `{"orderId":"order-12","status":"paid"}` lautata hai.
+Microservice ek independently deployable application hai jo ek business capability aur apna private database own karti hai, aur doosri services se HTTP (`RestClient`) ya async events (Kafka) se baat karti hai.
 
 ## How it works
 
-### Har service apna data rakhti hai
+### Dependency setup: Boot 4.2.0 vs Boot 3.x
 
-Monolith mein order aur pay ek hi process ke methods hote hain aur aksar ek hi database share karte hain, isliye pay atakne par order bhi ruk sakta hai. Microservice architecture mein order app sirf orders apni database mein rakhta hai aur pay app sirf charges apni database mein rakhta hai—koi bhi doosre ki table par `INSERT` nahi chalata.
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3.x mein webmvc ki jagah spring-boot-starter-web) -->
+<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>
+<dependency><groupId>io.github.resilience4j</groupId><artifactId>resilience4j-spring-boot3</artifactId></dependency>
+<dependency><groupId>org.springframework.kafka</groupId><artifactId>spring-kafka</artifactId></dependency>
+```
 
-Shared database rakhna isliye kharab hai kyunki agar pay mein ek column badla toh order ki query chupchaap toot sakti hai. Network call ko hi saajhi boundary rakhne se order apni row `placed` ke saath likhta hai aur pay apni row `paid` ke saath, aur dono ke beech sirf ek chhota JSON payload jaata hai.
+### Real call chain, timeouts, aur retry se pehle `Idempotency-Key`
 
-API gateway ek main darwaze (front door) ki tarah kaam karta hai taaki client ko paanch alag-alag hosts yaad na rakhne padein. Client sirf gateway ko call karta hai aur gateway request ko order ya pay tak route kar deta hai; gateway khud kisi data ka maalik nahi hota, data hamesha usi service ke paas rehta hai jo use likhti hai.
+Bina collaborator ko call kiye fake `"placed"` response hardcode mat karo. Real call chain mein `OrderController` `OrderService.placeOrder(cmd)` ko call karta hai, jo apni DB mein `PENDING` order save karke `PayClient.charge(...)` (`SimpleClientHttpRequestFactory` par alag `200ms` connect aur `500ms` read timeout ke saath) call karta hai, aur order ko `PAID` ya `FAILED` mark karta hai.
 
-### Connect timeout aur read timeout alag hain
+**Critical rule:** `POST /charges` naturally idempotent **nahi** hai. Agar `Pay` card charge kar de aur response `500ms` par timeout ho jaaye, toh blind retry customer ko do baar charge kar dega! Hamesha `Idempotency-Key` header (`idem-ord-501`) bhejo aur server-side dedupe store mein processed keys rakho taaki same key dobara aane par purana result hi return ho.
 
-`SimpleClientHttpRequestFactory` dono wait limits alag-alag rakhta hai. `setConnectTimeout(Duration.ofMillis(200))` socket khulne ka wait limit karta hai—agar pay ka host connection accept na kare toh call latakne ke bajay 200 ms mein fail ho jaati hai. `setReadTimeout(Duration.ofMillis(500))` connection banne ke baad response bytes aane ka wait limit karta hai—agar pay socket accept kar le par koi body na bheje toh call 500 ms mein fail ho jaati hai. Dono ko ek number mat banao, kyunki connect failure batata hai ki peer mila hi nahi, jabki read failure batata hai ki peer mila par jawab poora nahi aaya.
+### Exponential backoff + jitter aur Circuit Breaker
 
-`RestClient.builder()` base URL `http://pay.internal` set karta hai aur `requestFactory(factory)` se yeh timeouts lagata hai. Order `post().uri("/charges")` se charge bhejta hai aur `retrieve().body(String.class)` se pay ka JSON text padhta hai. Spring Boot 3 apne web stack mein yeh `RestClient` deta hai; `FeignClient` se bhi wahi HTTP call ho sakti hai, par is chapter mein `RestClient` use hua hai kyunki timeout seedha factory par dikhta hai.
+- **Retry with backoff + jitter:** Idempotent calls par Resilience4j `Retry` (`maxAttempts(3)`, `IntervalFunction.ofExponentialRandomBackoff(200, 2)`) lagao. Jitter delays ko thoda aage-peeche karke synchronized thundering-herd spike rokta hai.
+- **Circuit Breaker:** Sliding window mein failures ginta hai. **CLOSED** mein calls jaate hain; failure threshold (jaise 50%) paar hote hi yeh **OPEN** hokar `Pay` ko call kiye bina fast fail karta hai; wait duration ke baad **HALF-OPEN** kuch probe requests bhej kar check karta hai ki service recover hui ya nahi.
 
-### Andha while outage ko aur bura banata hai
+### Saga (no 2PC) aur Kafka Transactional Outbox
 
-Agar pay pehle se fail ho raha ho aur order ek bina limit wale `while` loop se turant dubara call karne lage, toh har failure usi pareshaan service par aur load daalta hai, jisse chhoti dikkat ek bade outage mein badal jaati hai.
+Microservices mein Two-Phase Commit (2PC) databases lock karta hai aur availability girata hai. Iske bajaye **eventual consistency** ke liye **Saga** use karo: har service local commit karti hai aur agla step trigger karti hai (ya failure par `refundCharge` jaisa compensating action chalati hai). Dual-write bug (DB commit pass, Kafka send fail) se bachne ke liye **ek hi `@Transactional` DB commit** mein order aur `outbox_events` row save karo, phir Kafka par publish karo:
 
-Iska sahi tarika exponential backoff ke saath bounded retry hai. `RetryConfig.custom().maxAttempts(3)` teen tries ke baad ruk jaata hai (pehli call bhi attempt 1 ginti hai), aur `intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))` wait ko 200 ms se shuru karke har retry par dugna karta hai. Isme jitter jodne se har caller ka wait thoda aage-peeche ho jaata hai taaki sabki retries ek hi pal par pay par na girein.
+```java
+@Service
+class OrderOutboxService {
+    private final OrderRepo orders;
+    private final OutboxRepo outbox;
+    OrderOutboxService(OrderRepo orders, OutboxRepo outbox) { this.orders = orders; this.outbox = outbox; }
 
-| | Monolith | Microservice |
+    @Transactional
+    OrderView place(String orderId, int amount) {
+        orders.save(new OrderRow(orderId, "PENDING"));
+        outbox.save(new OutboxEvent("orders.placed", orderId, amount));
+        return new OrderView(orderId, "PENDING");
+    }
+}
+
+@Component
+class OrderKafkaBridge {
+    private final KafkaTemplate<String, String> kafka;
+    OrderKafkaBridge(KafkaTemplate<String, String> kafka) { this.kafka = kafka; }
+
+    void publish(String orderId, String payload) {
+        kafka.send("orders.placed", orderId, payload);
+    }
+
+    @KafkaListener(topics = "orders.placed", groupId = "pay-group")
+    void onOrderPlaced(String payload) {
+        // Charge karne se pehle orderId / Idempotency-Key se dedupe karo
+    }
+}
+```
+
+| | Monolith | Microservices (Sync `RestClient` + Saga/Kafka) |
 | --- | --- | --- |
-| Kya hai | Order aur pay ek process | Har app apna kaam aur apna data |
-| Syntax | Ek method doosre method ko call kare | `RestClient` se `POST /charges` |
-| Kab use karo | Ek chhoti app, ek database | Alag release, alag fail |
-| Speed ya memory | Call process ke andar | Network, timeout 200 aur 500 ms |
-| Common pitfall | Pay ruke to order bhi ruke | Andha `while` pay par aur load daale |
-
-Alag release chahiye ho toh microservice chuno, kyunki har app apna data khud rakhta hai aur outbound calls timeout tatha teen retry attempts par rukti hain.
-
-Yeh page server start nahi karta.
+| Data ownership | Shared database | Database per service (cross-service SQL nahi) |
+| Failure isolation | Ek stall poora process rok sakta hai | Timeouts, Circuit Breaker, exponential backoff + jitter |
+| Consistency | Single ACID transaction | Saga + Transactional Outbox (eventual consistency, no 2PC) |
+| Safe retries | In-process method call | Retry se pehle `Idempotency-Key` + dedupe store |
 
 ## Example
 
-Order endpoint kaun sa JSON lautayega, `placed` ya `paid`, yeh pehle guess karo.
+Pehle `RestClient` timeouts aur `Idempotency-Key` ke saath real `OrderController -> OrderService -> PayClient` call chain:
 
 ```java
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-record OrderView(String orderId, String status) {}
-
 @RestController
-class OrderApi {
+class OrderController {
+    private final OrderService orders;
+    OrderController(OrderService orders) { this.orders = orders; }
+
     @PostMapping("/orders")
-    OrderView place() {
-        return new OrderView("order-12", "placed");
+    OrderView place(@RequestBody OrderCmd cmd) {
+        return orders.place(cmd.orderId(), cmd.amount());
     }
 }
-```
 
-Neeche ka JSON sample hai, endpoint ki body ka.
-
-```output
-{"orderId":"order-12","status":"placed"}
-```
-
-`place` order ki row ka view lautata hai. Status `placed` hai, kyunki pay abhi charge likhega. Yeh `println` ka fixed shabd nahi hai. Yeh woh text hai jo `POST /orders` ki body mein jaata hai. Order apni row ka maalik hai.
-
-Ab order pay ko call karta hai. Connect 200 ms hai aur read 500 ms hai. Pay kaun sa JSON lautayega, yeh pehle guess karo.
-
-```java
-import java.time.Duration;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.web.client.RestClient;
-
-record Charge(String orderId, int amount) {}
-
-class PayCall {
-    String charge() {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+class PayClient {
+    private final RestClient rest;
+    PayClient() {
+        var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofMillis(200));
         factory.setReadTimeout(Duration.ofMillis(500));
-        RestClient pay = RestClient.builder()
-            .baseUrl("http://pay.internal")
-            .requestFactory(factory)
-            .build();
-        return pay.post()
-            .uri("/charges")
-            .body(new Charge("order-12", 100))
-            .retrieve()
-            .body(String.class);
+        this.rest = RestClient.builder().baseUrl("http://pay.internal").requestFactory(factory).build();
+    }
+
+    String charge(String idempotencyKey, String orderId, int amount) {
+        return rest.post().uri("/charges")
+            .header("Idempotency-Key", idempotencyKey)
+            .body(new ChargeReq(orderId, amount))
+            .retrieve().body(String.class);
     }
 }
 ```
 
+Ab `RetryChargeDemo` ek runnable JDK 21 program hai jo `Idempotency-Key` dedupe store wale flaky `PayService` par real exponential backoff + jitter chalata hai:
+
+```java RetryChargeDemo.java run
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+
+public class RetryChargeDemo {
+    // Idempotency-Key dedupe store ke saath simulated Pay service
+    static class PayService {
+        private final Map<String, String> dedupeStore = new ConcurrentHashMap<>();
+        private int calls = 0;
+
+        String charge(String idempotencyKey, String orderId, int amount) {
+            calls++;
+            // Pehle do network attempts par transient 503 simulate karo
+            if (calls <= 2) {
+                throw new RuntimeException("503 Service Unavailable");
+            }
+            // Dedupe store guarantee deta hai ki same Idempotency-Key double-charge na kare
+            return dedupeStore.computeIfAbsent(idempotencyKey,
+                k -> "{\"orderId\":\"" + orderId + "\",\"amount\":" + amount + ",\"status\":\"paid\"}");
+        }
+    }
+
+    static String callWithBackoffAndJitter(PayService pay, String key, String orderId, int amount)
+            throws InterruptedException {
+        int maxAttempts = 3;
+        long baseMs = 40;
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                return pay.charge(key, orderId, amount);
+            } catch (RuntimeException ex) {
+                if (attempt == maxAttempts) throw ex;
+                long expDelay = baseMs * (1L << (attempt - 1));
+                long jitter = ThreadLocalRandom.current().nextLong(5, 20);
+                System.out.println("attempt " + attempt + " failed: " + ex.getMessage() + " (backoff+jitter)");
+                Thread.sleep(expDelay + jitter);
+            }
+        }
+        throw new IllegalStateException("unreachable");
+    }
+
+    public static void main(String[] args) throws Exception {
+        PayService pay = new PayService();
+        String key = "idem-ord-501";
+        String first = callWithBackoffAndJitter(pay, key, "ord-501", 250);
+        System.out.println(first);
+        // Same Idempotency-Key replay karne par bina dobara charge kiye stored result milta hai
+        String replay = pay.charge(key, "ord-501", 250);
+        System.out.println("same-key-replay=" + replay.equals(first));
+    }
+}
+```
+
+**Expected output**
+
 ```output
-{"orderId":"order-12","status":"paid"}
+attempt 1 failed: 503 Service Unavailable (backoff+jitter)
+attempt 2 failed: 503 Service Unavailable (backoff+jitter)
+{"orderId":"ord-501","amount":250,"status":"paid"}
+same-key-replay=true
 ```
 
-Factory connect aur read alag set karti hai. `RestClient` `http://pay.internal/charges` par `Charge` bhejta hai. Pay apni row likh kar `paid` lautata hai. Order us table ko khud nahi likhta. Socket 200 ms mein na khule, ya body 500 ms mein na aaye, to call fail ho jaati hai.
+Ab `CircuitBreakerDemo` dikhata hai ki circuit breaker lagatar failures ke baad kaise `OPEN` hokar fast-fail karta hai, aur `HALF-OPEN` se recover hota hai:
 
-Retry ka config teen attempts aur backoff dikhata hai.
+```java CircuitBreakerDemo.java run
+public class CircuitBreakerDemo {
+    enum State { CLOSED, OPEN, HALF_OPEN }
 
-```java
-import io.github.resilience4j.core.IntervalFunction;
-import io.github.resilience4j.retry.RetryConfig;
+    static class Breaker {
+        State state = State.CLOSED;
+        int failures = 0;
+        final int threshold = 2;
 
-RetryConfig config = RetryConfig.custom()
-    .maxAttempts(3)
-    .intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))
-    .build();
+        String call(boolean downstreamHealthy) {
+            if (state == State.OPEN) {
+                return "fast-fail (OPEN)";
+            }
+            if (!downstreamHealthy) {
+                failures++;
+                if (state == State.HALF_OPEN || failures >= threshold) {
+                    state = State.OPEN;
+                }
+                return "503 -> state=" + state;
+            }
+            failures = 0;
+            state = State.CLOSED;
+            return "200 OK -> state=" + state;
+        }
+
+        void halfOpenProbe() {
+            if (state == State.OPEN) state = State.HALF_OPEN;
+        }
+    }
+
+    public static void main(String[] args) {
+        // CLOSED -> OPEN -> HALF_OPEN -> CLOSED transitions dikhata hai
+        Breaker cb = new Breaker();
+        System.out.println(cb.call(false));
+        System.out.println(cb.call(false));
+        System.out.println(cb.call(true)); // OPEN state mein blocked
+        cb.halfOpenProbe();
+        System.out.println(cb.call(true)); // probe pass -> CLOSED
+    }
+}
 ```
 
-`maxAttempts(3)` teen tries ke baad rukta hai. Backoff 200 milliseconds se shuru hota hai aur multiplier 2 se badhta hai. Jitter un waits ko faila deta hai taaki retries ek saath na giren. Andha `while` yeh rukawat nahi rakhta, isliye pay par load badhta rehta hai.
+**Expected output**
 
-Khud try karo. Pay ki table par order seedha `INSERT` kare to boundary kahan tut jaati hai?
+```output
+503 -> state=CLOSED
+503 -> state=OPEN
+fast-fail (OPEN)
+200 OK -> state=CLOSED
+```
+
+Khud try karo. `PayService` ko card charge karne se *pehle* `Idempotency-Key` se `dedupeStore` kyun check karna chahiye?
 
 :::answer
-Boundary tab tut jaati hai jab order pay ke data ka maalik ban jaaye. Column badalne par order ki query toot sakti hai. Sahi boundary HTTP hai. Order `RestClient` se `/charges` call karta hai aur pay apni row khud likhta hai. Gateway sirf front door hai. Woh rows ka maalik nahi hai.
+Agar pehla POST /charges server par successful ho gaya lekin HTTP response timeout ho gaya, toh client ka retry wahi Idempotency-Key bhejega. dedupeStore check karne se customer ko dobara charge kiye bina stored "paid" JSON wapas mil jaata hai.
 :::
 
 ## Common mistakes
 
-- Order aur pay ko ek hi database par rakhna, phir column badalne par doosri app ki query tod dena.
-- Connect timeout aur read timeout ko ek hi number samajh lena. Pehla socket hai, doosra body hai.
-- Fail par turant `while` chalana. Woh load pay par aur daalta hai aur outage ko aur bura banata hai.
-- Retry ko bina max attempts ke chhod dena. Teen tries ke baad call rukni chahiye.
-- Gateway ko data ka maalik bana dena. Woh ek front door hai, rows service ke paas rehti hain.
+- Bina `Idempotency-Key` aur server-side dedupe store ke `POST /charges` retry karna, jisse read timeout par duplicate charges hote hain.
+- Bina max attempts, exponential backoff, aur jitter ke tight `while` loop mein retry karna, jisse outage aur badhta hai.
+- Circuit breaker na lagana, jisse slow downstream calls caller ke saare threads block kar dete hain.
+- Microservices ke beech Sagas aur eventual consistency ki jagah 2PC distributed transactions maan lena.
+- Transactional outbox ke bina DB aur Kafka mein dual-write karna, jisse DB commit aur `kafka.send()` ke beech crash hone par events kho jaate hain.
 
 ## Summary
 
-- **Apna data.** Order orders likhta hai aur pay charges likhta hai, kisi doosri table par SQL nahi.
-- **RestClient.** Order `POST /charges` karta hai, connect 200 ms aur read 500 ms ke saath.
-- **JSON.** Order `placed` lautata hai aur pay `paid` lautata hai, dono endpoint ki body hain.
-- **Retry.** `maxAttempts(3)` aur exponential backoff andhe `while` ki jagah rehte hain.
-- **Gateway.** Ek front door client ko route dikhata hai, aur rows ki maalki service ke paas rehti hai.
+- **Database per service.** Order aur Pay alag schemas own karte hain; shared SQL ke bajaye `RestClient` ya Kafka se baat karte hain.
+- **Idempotency first.** `POST /charges` retry karne se pehle hamesha `Idempotency-Key` bhejo aur dedupe store check karo.
+- **Resilience.** Alag connect/read timeouts ke saath bounded exponential backoff + jitter (`RetryChargeDemo`) aur Circuit Breaker (`CLOSED -> OPEN -> HALF-OPEN`) lagao.
+- **Sagas over 2PC.** Multi-service workflows ko compensating actions aur eventual consistency wale Sagas se chalao.
+- **Kafka Outbox.** Kafka par publish karne se pehle ek hi `@Transactional` commit mein domain rows + outbox events likho.
 
-Agla course Low Level Design hai, jahan chhoti classes aur unke rules likhe jaate hain.
+Agla course Low Level Design hai, jahan hum clean classes, interfaces, aur design patterns model karte hain.
 
 ## Practice
 
-1. Pay ka host socket accept na kare to kaun sa timeout call ko fail karta hai?
+1. `OrderService` `Idempotency-Key: idem-ord-777` ke saath `POST /charges` bhejta hai, `Pay` card charge karta hai, aur response `500ms` par timeout ho jaata hai. Retry wahi key bhejta hai. `Pay` ko kya karna chahiye?
 
 :::answer
-Connect timeout fail karta hai, `Duration.ofMillis(200)`. Socket khula hi nahi, isliye read timeout ki baari aati hi nahi. Read timeout tab kaam karta hai jab connection ban chuka ho aur body 500 milliseconds mein na aaye. Dono waits `SimpleClientHttpRequestFactory` par alag set hote hain.
+Pay apne dedupe store mein idem-ord-777 check karega, pehle se completed charge record payega, aur customer ko dobara charge kiye bina original 200 JSON response return karega.
 :::
 
-2. Pay pehle se fail ho aur order turant `while` chalaye to outage par kya asar padta hai?
+2. Baar-baar `503` errors par Circuit Breaker `OPEN` state mein kyun jaata hai, aur `HALF-OPEN` mein kya hota hai?
 
 :::answer
-Har fail par aur requests usi pay par jaati hain. Pay pehle se sanbhal nahi pa raha, isliye extra load outage ko aur bura bana deta hai. `RetryConfig` `maxAttempts(3)` par rukta hai. `ofExponentialBackoff(200, 2)` wait ko badhata hai, aur jitter retries ko ek hi pal par girne se bachata hai.
+OPEN state struggle kar rahi downstream service ko hit kiye bina locally fast fail karti hai, jisse threads bachte hain aur Pay ko recover hone ka time milta hai. Wait duration ke baad HALF-OPEN kuch probe requests bhejta hai; agar woh pass hon toh CLOSED hota hai, warna wapas OPEN ho jaata hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Microservice aur monolith mein farak kya hai?
+POST /charges retry karne se pehle Idempotency-Key kyun zaroori hai?
 ---
-Monolith mein order aur pay ek process ke methods hain, aksar ek database ke saath. Pay ruke to order bhi ruk sakta hai. Microservice mein har app apna data rakhti hai. Order orders likhta hai aur pay charges likhta hai. Beech mein HTTP call hai, saajhi table nahi. Gateway us call ka front door ho sakta hai, data ka maalik nahi.
+POST /charges idempotent nahi hota. Agar Pay charge process kar de lekin 200 response Order tak pahunchne se pehle network drop ho jaaye, toh bina Idempotency-Key ke retry doosra charge bana dega. Dedupe store mein key ke saath response save karne se retries safely purana result lautate hain.
 :::
 
 :::qa
-Connect timeout aur read timeout alag kyun hain?
+Exponential backoff, jitter, aur circuit breaker ek saath kaise kaam karte hain?
 ---
-Connect timeout socket khulne ka wait hai. Pay accept na kare to call 200 milliseconds par fail hoti hai. Read timeout uske baad body ka wait hai. Pay connection rakh kar bytes na bheje to call 500 milliseconds par fail hoti hai. Dono `SimpleClientHttpRequestFactory` par set hote hain aur `RestClient.builder().requestFactory` unhe use karta hai.
+Exponential backoff bounded retries ke beech wait double karta hai (jaise 200ms, 400ms), aur jitter randomness jodta hai taaki multiple callers ek hi millisecond par retry na karein. Agar failures threshold paar karein, toh circuit breaker OPEN hokar fast fail karta hai jab tak HALF-OPEN probes pass na hon.
 :::
 
 :::qa
-Andha while retry bura kyun hai?
+Microservices mein 2PC se kyun bachte hain, aur Saga + Kafka Outbox ise kaise solve karte hain?
 ---
-Pay pehle se fail ho raha ho to turant ka `while` us par aur load daalta hai. Woh extra load outage ko aur bura bana deta hai, kyunki loop rukta nahi. Bounded retry `maxAttempts(3)` par rukta hai. `IntervalFunction.ofExponentialBackoff(200, 2)` wait ko 200 milliseconds se badhata hai. Jitter un retries ko failata hai taaki woh ek hi pal par na giren.
+Two-phase commit (2PC) network ke paar locks hold karta hai aur availability girata hai. Saga local ACID transactions aur compensating actions se eventual consistency deta hai. Domain entity ke saath hi @Transactional commit mein outbox table likhne se Kafka publish se pehle koi event miss nahi hota.
 :::
 
-:::qa
-API gateway data ka maalik kyun nahi hai?
----
-Gateway ek front door hai. Client use call karta hai, aur woh request ko order ya pay tak bhejta hai. Order ki rows order ke database mein rehti hain. Pay ki rows pay ke database mein rehti hain. Gateway un tables par likhe to do apps phir ek hi data share karne lagti hain. Route gateway ka kaam hai. Maalki service ka kaam hai.
-:::
+### Interview me ye bolo:
+
+- "Kisi bhi non-idempotent `POST /charges` ko retry karne se pehle hum dedupe store ke saath `Idempotency-Key` header lagate hain taaki timeout retries double-charge na karein."
+- "Hum `RestClient` par alag connect/read timeouts, exponential backoff + jitter, aur fast-fail ke liye Circuit Breaker (`CLOSED -> OPEN -> HALF-OPEN`) wire karte hain."
+- "Hum services ke beech 2PC avoid karke compensating actions wale Sagas aur eventual consistency ke liye Kafka transactional outbox use karte hain."

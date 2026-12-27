@@ -14,7 +14,7 @@ Sirf `.java` files ka folder dekhkar teammate ko yeh pata nahi chalta ki kaun se
 
 ## Definition
 
-Maven ek build tool hai jo aapka code compile karta hai aur zaroori libraries download karta hai; iski `pom.xml` file project ka naam aur libraries ki list rakhti hai. Starter ek dependency hai—dependency matlab woh library jo aapka project maangta hai—aur ek starter apne saath jars ka poora set le aata hai. Project layout ek fixed folder convention hai: production code `src/main/java` mein, settings `src/main/resources` mein, aur tests `src/test/java` mein rehte hain.
+`pom.xml` ko ek restaurant ki supply list samjho aur teenon source folders ko labeled shelves—ek mein code, ek mein settings, aur ek mein tests—taaki naya developer turant sab dhoondh sake. Maven ek build tool hai jo aapka code compile karta hai aur zaroori libraries download karta hai; iski `pom.xml` file project ka naam aur libraries ki list rakhti hai. Starter ek curated dependency hai—dependency matlab woh library jo aapka project maangta hai—aur ek starter apne saath jars ka poora set aur auto-configuration hooks le aata hai. Project layout ek fixed folder convention hai: production code `src/main/java` mein, settings `src/main/resources` mein, aur tests `src/test/java` mein rehte hain.
 
 Chhota example: is course ki entry class `library ready` print karti hai, aur aap use Boot ke start se pehle chala sakte ho kyunki uske paas seedhi `main` method hai.
 
@@ -25,6 +25,34 @@ Chhota example: is course ki entry class `library ready` print karti hai, aur aa
 Project `learn/projects/spring-library` woh build hai jiske against yeh course compile hota hai, aur iska parent `spring-boot-starter-parent` version `4.2.0` hai. Parent plugin versions aur Java release ki settings chunta hai, jabki child `java.version` 21 set karta hai—yahi JDK yeh site chalati hai. Group `dev.learn` aur artifact `spring-library` hai; version ke saath yeh dono naam coordinates kehlate hain, matlab woh pata jisse doosra project is library ko maang sake, isliye ek project ka ek hi group aur ek hi artifact rakha jaata hai.
 
 Is pom mein do starters declare hain. `spring-boot-starter-webmvc` embedded server laata hai—embedded ka matlab server aapki process ke andar chalta hai, alag se install nahi karna padta—aur saath hi woh annotations bhi laata hai jo URL path ko method se jodti hain. `spring-boot-starter-validation` woh checks laata hai jo aap request body (caller ke bheje hue text) par lagayenge. Teesri dependency `spring-boot-starter-webmvc-test` ki scope `test` hai: scope batati hai ki jar kab classpath par rahegi, isliye yeh jar sirf test run ke time rehti hai aur chalti hui service mein nahi jaati, kyunki production mein test jar bhejna faltu ka wazan aur kabhi-kabhi ek extra security risk hai.
+
+```xml
+<parent>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-parent</artifactId>
+  <version>4.2.0</version>
+</parent>
+<properties>
+  <java.version>21</java.version>
+</properties>
+<dependencies>
+  <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+  </dependency>
+  <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-validation</artifactId>
+  </dependency>
+  <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc-test</artifactId>
+    <scope>test</scope>
+  </dependency>
+</dependencies>
+```
+
+Version baseline saaf rakho: yeh `pom.xml` **Spring Boot 4.2.0** par chalta hai (`spring-boot-starter-webmvc`, `@WebMvcTest` `org.springframework.boot.webmvc.test.autoconfigure` mein), jabki **Spring Boot 3.x** interviews mein `spring-boot-starter-web` (`@WebMvcTest` `org.springframework.boot.test.autoconfigure.web.servlet` mein) hota hai. Dono `jakarta.*` use karte hain. Starters mein `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` bhi hoti hai, jisse Boot `@ConditionalOnClass` auto-configurations khud chalu karta hai—aur `--debug` ke saath app chalakar aap Conditions Evaluation Report dekh sakte ho.
 
 Maven yeh jars Maven Central se download karta hai, jo Java libraries ka public store hai. Is project ka wrapper Central ke Google mirror par set hai (mirror unhi files ki doosri copy hoti hai), aur food-order build bhi yahi mirror use karti hai kyunki Apache host classrooms aur CI ko rate-limit karta hai. Aap jars commit nahi karte, sirf `pom.xml` commit karte ho; agli machine wrapper chalati hai aur wahi versions paati hai kyunki parent unhe file mein pin kar deta hai taaki har machine apna alag version na chune.
 
@@ -113,16 +141,16 @@ Aage inversion of control hai: ek chhota box jo fee store kare, taaki aapki gate
 
 ## Practice
 
-1. `LibraryMain` kya print karti hai, aur woh class abhi Boot application kyun nahi hai?
+1. Maan lo aap `pom.xml` mein `spring-boot-starter-actuator` jodte ho aur app ko `--debug` ke saath chalate ho. Maven starter ke saath kya karega, aur `--debug` kya print karega?
 
 :::answer
-library ready. Uske paas main method hai aur container wala annotation nahi. Boot ki launcher class ki shape wahi main hogi, aur annotation container chapter jodega. Line ab print karna entry point ko pehle se jaana-pehchana rakhta hai.
+Maven spring-boot-starter-actuator aur uske transitive jars Central se download karega (versions parent pom Boot 4.2.0 ke hisaab se align karega). --debug ke saath chalane par Conditions Evaluation Report print hoti hai, jo dikhati hai ki kaun si auto-configurations match huin (Positive matches) aur kaun si nahi (Negative matches).
 :::
 
-2. `StarterList` kaun se do starters print karti hai, aur Maven asli list kahan padhta hai?
+2. Agar aap `package dev.learn.billing;` wali class banakar use `src/main/java/dev/learn/library/` mein save kar dein, to Maven aur Boot mein kya tootega?
 
 :::answer
-webmvc aur validation. Maven unhe pom.xml se spring-boot-starter-webmvc aur spring-boot-starter-validation ke roop mein padhta hai. Test starter teesri dependency hai, scope test, isliye woh do-line list mein nahi hai aur service ki runtime classpath pe nahi hai.
+Folder package declaration se match nahi karta. IDE tooling aur dev.learn.library par chalne wali Boot ki component scan dev.learn.billing ko subpackage nahi maanegi, isliye wahan ke beans miss ho jaayenge. Hamesha src/main/java/<package-path> ko package naam se milao.
 :::
 
 ## Interview Q&A
@@ -156,3 +184,9 @@ start.spring.io kya hai?
 ---
 Woh form hai jo yeh layout banati hai: Boot version, Java version, group, artifact, aur starters jo aap tick karte ho. Jo zip aap download karte ho woh pom aur teen folders hain. Is course ne spring-library check in kiya hai taaki lessons jaani hui Boot 4.2.0 build ke against compile hon. Website baad mein use karna wahi result hai. Woh doosra framework nahi hai.
 :::
+
+### Interview me ye bolo:
+
+- "Spring Boot starter ek curated dependency bundle hai jiske transitive versions `spring-boot-starter-parent` align karta hai, aur yeh `AutoConfiguration.imports` ke zariye auto-configuration laata hai."
+- "Maven standard layout follow karta hai: code `src/main/java` mein, `application.properties` `src/main/resources` mein, aur `test`-scope jars `src/test/java` mein."
+- "Hamara project Spring Boot 4.2.0 (`spring-boot-starter-webmvc`, `jakarta.*`) par hai, jabki Spring Boot 3.x mein `spring-boot-starter-web` hota hai; `--debug` se Conditions Evaluation Report dikhti hai."

@@ -2,7 +2,7 @@
 title: Path and request params
 slug: path-and-params
 section: spring
-description: A path variable is part of the URL. A request parameter sits after the question mark. The name is written in the annotation so the compiler does not have to guess.
+description: A path variable is part of the URL, a request parameter sits after ?, and a request header rides in HTTP headers. Spring Boot parent compiles with -parameters so names are preserved.
 tags: [path-variable, request-param]
 template: concept
 code: java
@@ -14,33 +14,52 @@ A method that always returns `Meera` cannot answer for `Rahul`, because the name
 
 ## Definition
 
-A path variable is a segment of the URL that identifies one item—in `/desk/Meera`, that segment is `Meera`, naming the desk. A query parameter is a key-value pair after the question mark—in `/fee?rupees=40`, the key is `rupees` and the value is `40`. `@PathVariable("name")` binds the path segment to a method argument, and `@RequestParam("rupees")` binds the query key. On this build, the quoted name inside the annotation is required because the compiler is not told to keep parameter names in the class file.
+Think of a parcel delivery: the street address (`/desk/Meera`) is the `@PathVariable`, the delivery note after the question mark (`?rupees=40`) is the `@RequestParam`, and the stamp on the outside of the envelope (`X-Client-Id: web`) is the `@RequestHeader`. `@PathVariable("name")` binds a URL path segment, `@RequestParam("rupees")` binds a query key-value pair, and `@RequestHeader("X-Client-Id")` reads an HTTP request header. Standard `spring-boot-starter-parent` builds compile with `-parameters` (preserving JDK 8+ parameter names in bytecode), so omitting the quoted name works in standard Boot builds; a 500 error on `@PathVariable String name` only happens in custom compiler setups that omit `-parameters`.
 
-Tiny example: the path `/desk/Meera` comes back as the body `Meera`, and the query `?rupees=40` comes back as the body `40`.
+Tiny example: `/desk/Meera` returns `Meera`, and `?rupees=40` returns `40`.
 
 ## How it works
 
-### The name is in the annotation
+### The name, `-parameters`, and `@RequestHeader`
 
-`@GetMapping("/desk/{name}")` declares a slot named `name`, and `@PathVariable("name")` fills the method argument from that slot. The quotes matter: without `"name"`, Boot asks the compiled class file for the argument's name, and because this site's `javac` does not pass `-parameters`, the name is missing and the request fails with status 500. Writing the name inside the annotation fixes that, as `DeskPath` does when the client calls `/desk/Meera` and gets `Meera` back.
+`@GetMapping("/desk/{name}")` declares a slot named `name`, and `@PathVariable("name")` fills the method argument from that slot. In a standard Spring Boot Maven/Gradle build using `spring-boot-starter-parent` (4.2.0), the compiler passes `-parameters` automatically, which preserves JDK 8+ parameter names in `.class` files so `@PathVariable String name` works without repeating `"name"`. The 500 error when omitting the name is **compiler-setup-specific**: it occurs only when a build compiles without `-parameters` (such as a bare `javac` call). Writing `"name"` explicitly keeps your code portable across every compiler setup, as `DeskPath` does when calling `/desk/Meera`.
 
 `FeeParam` uses `@RequestParam("rupees")` on `/fee` so `/fee?rupees=40` binds `40` into an `int` argument, which Boot parses from text and returns as `"40"`. A missing `rupees` parameter causes Boot to return a 400 error whose default body includes a timestamp. These samples always send the parameter so the output stays a clean `40`—if you ever want a fallback for a missing parameter, add `defaultValue` on the annotation instead of printing Boot's timestamped error body.
 
-A path variable identifies one item (which desk or which card), while a query parameter carries a modifier or filter after the question mark (how many rupees, or which page). Putting the fee in the path or the student's name in a query is technically legal, but keeping identity in the path and filters in the query is the clean REST split interviewers look for.
+When metadata belongs in HTTP headers rather than the URL—such as an API client ID, locale, or correlation ID—use `@RequestHeader`:
+
+```java
+@GetMapping("/whoami")
+String whoami(@RequestHeader(value = "X-Client-Id", defaultValue = "unknown") String clientId) {
+    return clientId;
+}
+```
+
+A path variable identifies one item (which desk or which card), a query parameter carries a modifier or filter after `?` (how many rupees, or which page), and `@RequestHeader` reads request metadata from HTTP headers.
+
+For `pom.xml`, Spring Boot `4.2.0` uses `spring-boot-starter-webmvc` (Boot 3 used `spring-boot-starter-web`), and `spring-boot-starter-parent` enables `-parameters` for you:
+
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3 used spring-boot-starter-web) -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+```
 
 ### Two programs, two processes
 
 Each sample starts its own server on port `0` and closes the context after one call, so they do not share memory: `DeskPath` knows nothing about `rupees`, and `FeeParam` knows nothing about `Meera`. A later capstone puts both on one controller; here, the lesson focuses on binding. The return type remains `String` and the status remains `200`, while `ResponseEntity` (for 201 or 404) and JSON arrive in the next chapters.
 
-| | path variable | request parameter | hardcoded return |
+| | @PathVariable | @RequestParam | @RequestHeader |
 | --- | --- | --- | --- |
-| What it is | A segment of the path | A pair after `?` | A value baked into the method |
-| Syntax | `/desk/{name}` and `@PathVariable("name")` | `/fee?rupees=40` and `@RequestParam("rupees")` | `return "Meera"` |
-| When to use | Who or which | A filter, a count, a flag | A lesson with one fixed answer |
-| Performance or memory | One string from the URL | One conversion from text | No parsing |
-| Common pitfall | Omitting the name in the annotation | Printing Boot's error body, which has a timestamp | A method that cannot answer for Rahul |
+| What it is | A segment of the path | A pair after `?` | An HTTP header value |
+| Syntax | `/desk/{name}` + `@PathVariable("name")` | `/fee?rupees=40` + `@RequestParam("rupees")` | `@RequestHeader("X-Client-Id")` |
+| When to use | Who or which resource | A filter, count, or flag | Client metadata or correlation ID |
+| Performance or memory | One string from the URL | One conversion from text | One header lookup |
+| Common pitfall | Missing `"name"` in a non-`-parameters` build | Missing required param causing 400 | Assuming header names are case-sensitive (HTTP headers are case-insensitive) |
 
-Which one should you pick? Put item identity in a path variable and filtering or numeric options in a query parameter, and always write the name explicitly inside the annotation so the code works even without `-parameters`.
+Which one should you pick? Put item identity in `@PathVariable`, filtering or numeric options in `@RequestParam`, and transport metadata in `@RequestHeader`. Keep explicit annotation names if your code might compile outside `spring-boot-starter-parent` without `-parameters`.
 
 ## Example
 
@@ -134,7 +153,7 @@ public class FeeParam {
 40
 ```
 
-`/desk/Meera` fills `name`. The method returns that string. The body is Meera. `/fee?rupees=40` fills an int. `Integer.toString` makes the body 40. The name sits inside the annotation in both programs. Drop the quotes and this site's compiler cannot show Boot the words `name` or `rupees`. The status becomes 500. The programs print the body only, because both calls succeed.
+`/desk/Meera` fills `name`. The method returns that string. The body is Meera. `/fee?rupees=40` fills an int. `Integer.toString` makes the body 40. Both programs write the name explicitly inside the annotation so they work even if compiled outside Boot's parent POM without `-parameters` (whereas `spring-boot-starter-parent` enables `-parameters` by default). The programs print the body only, because both calls succeed.
 
 Try it yourself. What body does GET `/desk/Meera` produce?
 
@@ -144,65 +163,71 @@ Meera. The path variable is bound from the slot {name}. The method returns that 
 
 ## Common mistakes
 
-- `@PathVariable` with no `"name"`. The call then fails with 500, because parameter names were not kept.
+- Assuming `@PathVariable String name` always fails with 500—that only happens if your compiler setup omits `-parameters` (Spring Boot's parent POM enables `-parameters` by default).
 - Putting a required fee only in the path and calling it a filter. The fee is not the item's name.
-- Printing the error JSON Boot sends for a missing parameter. That body contains a timestamp.
+- Forgetting `defaultValue` or `required = false` on `@RequestParam` / `@RequestHeader` when a key or header is optional, causing a 400 error.
 - Expecting `/desk/Meera` to hit a method mapped only to `/desk`.
 - Returning the int from `fee` and being surprised it still becomes text. The body is text either way.
 - Two servers in one program fighting for a fixed port. These programs use port 0 and one call each.
 
 ## Summary
 
-- **Path.** A path variable names one item. `/desk/Meera` binds `name`. The body is Meera.
-- **Query.** A query param is a key after the question mark. `/fee?rupees=40` binds an int. The body is 40.
-- **Name.** The annotation carries `"name"` or `"rupees"`. The compiler flag is off.
-- **Split.** Identity stays in the path. A number that narrows the question stays in the query.
-- **Status.** Both calls are 200. Choosing 201 or 404 is the next chapter.
+- **Path.** `@PathVariable` binds a URL segment (`/desk/Meera` -> `Meera`).
+- **Query.** `@RequestParam` binds a key after `?` (`/fee?rupees=40` -> `40`).
+- **Header.** `@RequestHeader("X-Client-Id")` reads HTTP header metadata cleanly with optional `defaultValue`.
+- **`-parameters`.** `spring-boot-starter-parent` compiles with `-parameters` (JDK 8+ parameter names preserved), so a 500 from omitting `"name"` is compiler-setup-specific.
+- **Status.** Normal returns default to 200. Choosing 201 or 404 is the next chapter.
 
 Next, `ResponseEntity` sets the status, and a request body carries the posted text.
 
 ## Practice
 
-1. GET `/desk/Meera` on `DeskPath`. What is printed?
+1. You call GET `/desk/Rahul` on `DeskPath`. What is printed, and would `@PathVariable String name` work under `spring-boot-starter-parent`?
 
 :::answer
-Meera. @PathVariable("name") reads the path piece. The method returns that piece. The status is 200 and is not printed in this program. Without the quoted name, the request fails with 500 on this build.
+Rahul is printed. Yes, @PathVariable String name works under spring-boot-starter-parent because it compiles with -parameters by default, preserving parameter names in bytecode; writing @PathVariable("name") is only needed for compiler setups that omit -parameters.
 :::
 
-2. GET `/fee?rupees=40` on `FeeParam`. What is printed, and what is the argument's type?
+2. A method has `@RequestHeader(value = "X-Client-Id", defaultValue = "unknown") String clientId`. What does it return if the request sends `X-Client-Id: mobile-app`, and what if the header is omitted?
 
 :::answer
-40. The argument is an int. Boot converts the query text. Integer.toString sends it back as the body. A missing rupees parameter is a 400 whose default body includes a timestamp. This program always sends the parameter and prints only 40.
+It returns "mobile-app" when the header is sent, and "unknown" when omitted because defaultValue is provided (avoiding a 400 Bad Request).
 :::
 
 ## Interview Q&A
 
 :::qa
-When do you use a path variable instead of a request parameter?
+When do you use @PathVariable vs @RequestParam vs @RequestHeader?
 ---
-A path variable is a piece of the URL that names one item. /desk/Meera names the desk. A query param is a key after the question mark. /fee?rupees=40 narrows a question. Both are text on the wire. The path variable returns Meera as the body. The request parameter returns 40. Swapping them is legal. The URL becomes harder to read. Interviewers look for that split.
+Use @PathVariable to identify a specific resource in the URL path (/desk/Meera), @RequestParam for query filters, pagination, or options after ? (/fee?rupees=40), and @RequestHeader for request metadata like X-Client-Id or correlation IDs.
 :::
 
 :::qa
-Why does the annotation include the name in quotes?
+Does omitting the name in @PathVariable String name always cause a 500 error?
 ---
-Boot needs the name name or rupees. If you write @PathVariable String name and the class was compiled without -parameters, the name is not in the class file. The request fails with 500. This site compiles that way. @PathVariable("name") and @RequestParam("rupees") write the name in source. That is the fix. DeskPath and FeeParam do that.
+No—that 500 error is compiler-setup-specific. Spring Boot's parent POM (spring-boot-starter-parent) compiles with -parameters by default (preserving JDK 8+ parameter names in .class files), so @PathVariable String name works directly. A 500 only happens when a build compiles without -parameters; adding ("name") makes it work everywhere.
 :::
 
 :::qa
 What does Boot do with rupees=40?
 ---
-The query value is text. The parameter type is int. Boot parses 40 and passes the int. The method turns it back into a string for the body. The printed line is 40. A value that is not an int fails the request before the method runs. The sample sends a number. It does not print the error body, because that body carries a timestamp.
+The query value is text. The parameter type is int. Boot parses 40 and passes the int. The method turns it back into a string for the body. The printed line is 40. A value that is not an int fails the request with 400 before the method runs.
 :::
 
 :::qa
 Why are these two programs separate?
 ---
-Each lesson call starts one server, makes one request, and closes the context. DeskPath does not contain the fee mapping. FeeParam does not contain the desk mapping. A single controller can hold both. The capstone will. Splitting them here keeps the path lesson and the query lesson from sharing a port or a class. The outputs stay one line each.
+Each lesson call starts one server, makes one request, and closes the context. DeskPath does not contain the fee mapping. FeeParam does not contain the desk mapping. Splitting them here keeps the path lesson and the query lesson from sharing a port or a class.
 :::
 
 :::qa
 What is still not in this chapter?
 ---
-A status other than 200, a request body, and JSON. ResponseEntity is next. A posted string comes after that. A record that becomes {"name":"Meera","fee":40} is the Jackson chapter. If you return that record now, you are ahead of the course. Return the string the binding gave you.
+A status other than 200, a request body, and JSON. ResponseEntity is next. A posted string comes after that. A record that becomes {"name":"Meera","fee":40} is the Jackson chapter.
 :::
+
+### Say this in the interview:
+
+- "Use `@PathVariable` for resource identity in the URL path, `@RequestParam` for query filters after `?`, and `@RequestHeader` for HTTP metadata headers."
+- "Omitting the name in `@PathVariable String id` only throws a 500 if compiled without `-parameters`; `spring-boot-starter-parent` enables `-parameters` by default so JDK 8+ parameter names are preserved."
+- "Add `defaultValue` or `required = false` on `@RequestParam` and `@RequestHeader` so missing optional inputs return a fallback instead of a 400 Bad Request."

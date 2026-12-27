@@ -14,7 +14,7 @@ Gate mein fee pass karna dependency injection hai, aur yeh aap pehle se kar sakt
 
 ## Definition
 
-Dependency injection ka matlab yeh hai ki class apna zaroori object bahar se paati hai, khud nahi banati. Inversion of control ka matlab yeh hai ki aap objects khud construct nahi karte—framework unhe banata hai, ek box mein store karta hai, aur maangne par aapko de deta hai, aur aapki class yeh bhi decide nahi karti ki woh kab chalegi.
+Ek lamp ko wall socket mein lagana socho, bajay iske ki lamp ke andar apna generator banaya jaaye: bijli bahar se aati hai aur building grid sambhalti hai. Dependency injection ka matlab yeh hai ki class apna zaroori object bahar se paati hai, khud nahi banati. Inversion of control ka matlab yeh hai ki aap objects khud construct nahi karte—framework unhe banata hai, ek box mein store karta hai, aur maangne par aapko de deta hai, aur aapki class yeh bhi decide nahi karti ki woh kab chalegi.
 
 Chhota example: ek `Fee(40)` box mein rakhkar wapas padho to price 40 print hoti hai, aur doosri baar padhne par bhi wahi object milta hai isliye `==` true hota hai.
 
@@ -22,7 +22,11 @@ Chhota example: ek `Fee(40)` box mein rakhkar wapas padho to price 40 print hoti
 
 ### Injection parameter hai
 
-Pehle chapter ki `Gate` constructor mein `Fee` leti thi—yahi injection hai. Yahan `Fee` dependency hai, matlab woh object jiske bina gate kaam nahi kar sakti, aur constructor injection point hai jahan object andar aata hai. Setter se bhi inject kiya ja sakta hai, par setter bhoolna aasaan hai: aap `setFee` se pehle `charge` call kar sakte ho aur gate ke paas padhne ko kuch nahi hoga. Constructor skip nahi ho sakta kyunki fee ke bina object banta hi nahi, isliye zaroori helpers constructor mein rakho aur setter tabhi use karo jab helper baad mein sach mein badle (ek term ki fee request ke beech mein nahi badalti).
+Pehle chapter ki `Gate` constructor mein `Fee` leti thi—yahi injection hai. Yahan `Fee` dependency hai, matlab woh object jiske bina gate kaam nahi kar sakti, aur constructor injection point hai jahan object andar aata hai. Spring constructor, setter, aur field injection (`@Autowired` field par) support karta hai, par **constructor injection recommended default hai** chaar wajahon se: fields `final` (immutable) reh sakte hain, missing dependency compile ya startup par turant pakdi jaati hai, unit tests bina Spring ke `new Gate(new Fee(40))` chala sakte hain, aur saari dependencies signature mein saaf dikhti hain. Ek hi constructor hone par `@Autowired` optional hota hai—Spring khud use kar leta hai (`@Autowired` sirf tab chahiye jab multiple constructors hon). Field injection dependencies ko reflection ke peeche chhupata hai, aur setter mein `setFee()` se pehle `charge()` call hone ka risk rehta hai.
+
+### Circular dependencies
+
+Kya ho agar `DeskA` apne constructor mein `DeskB` maange aur `DeskB` apne constructor mein `DeskA`? Dono mein se koi pehle nahi ban sakta, isliye Spring startup par turant `BeanCurrentlyInCreationException` dekar fail ho jaata hai (Spring Boot mein circular references default se band hote hain). Setter ya field injection agar enable ho to cycle chhupa sakta hai kyunki objects pehle bante hain aur fields baad mein set hote hain, par woh design bug hai. Asli fix redesign hai: common logic ko ek teesri class `C` mein nikaalo jise `A` aur `B` dono inject karein (ya event/interface use karo), aur `@Lazy` sirf aakhri upaay ke roop mein rakho.
 
 `TwoDesks` ek fee banata hai aur use do gates ko deta hai, isliye dono 40 print karti hain—`new Fee` ek hi baar hua hai. Yahi sharing aap chahte ho: number 40 ko do classes mein copy karna sharing nahi hai, kyunki agli edit mein ek copy chhoot jaayegi aur dono desks alag price dikhayengi.
 
@@ -168,16 +172,16 @@ Aage `ApplicationContext` woh box hai, aur Boot use ek main method se start kart
 
 ## Practice
 
-1. `TwoDesks` ek `Fee(40)` aur do gates banata hai. Kya print hota hai?
+1. Maan lo aap ek `Fee(65)` banakar teen gates (`mess`, `lab`, aur `library`) ko dete ho. Teeno kya print karengi, aur memory mein kitne `Fee` objects hain?
 
 :::answer
-40, phir 40. Ek new Fee hai. Dono gates us object pe price call karti hain. Do alag new Fee(40) calls bhi 40 aur 40 print karti, par woh ek rule nahi hota. Yeh program object share karta hai.
+65, 65, aur 65. Memory mein sirf ek hi Fee object hai, kyunki new Fee(65) ek baar chala aur teeno gates usi instance ka reference rakhti hain. Constructor injection se fee final aur guaranteed rehti hai.
 :::
 
-2. `SameBean` fee ko doosre `put` ke bina do baar get karta hai. Doosri line true kyun hai?
+2. Service `A` constructor mein `B` leti hai, aur `B` constructor mein `A` leti hai. Spring Boot start hone par kya hoga, aur sabse saaf fix kya hai?
 
 :::answer
-Box woh reference store karta hai jo use diya gaya. get dono baar wohi reference return karta hai. first == second references compare karta hai, printed hash nahi, isliye jawab stable hai. true ka matlab ek object hai. Price line 40 hai kyunki wahi fee put hui thi.
+Startup turant BeanCurrentlyInCreationException ke saath fail hoga kyunki A aur B mein se koi pehle nahi ban sakta (Spring Boot mein circular references default se disabled hain). Sabse saaf fix redesign hai: shared kaam ko ek teesri bean C mein nikaalo jise A aur B dono inject karein.
 :::
 
 ## Interview Q&A
@@ -211,3 +215,9 @@ Number 40 copy karna sharing kyun nahi hai?
 ---
 Do fields jo dono 40 hon us din alag ho jaate hain jis din unme se ek 45 ban jaaye. TwoDesks ke paas ek Fee object hai. Us object ki price badlo, agar woh final na hoti, to dono desks use dekhti. Final field ek baar set hoti hai, ek constructor call mein. Ek new, do users. Yahi sharing hai jo ek fee rule chahti hai. Container ka kaam woh jagah hona hai jahan woh ek new hota hai.
 :::
+
+### Interview me ye bolo:
+
+- "Constructor injection recommended default hai kyunki fields `final` reh sakte hain, missing bean startup par fail-fast hota hai, aur unit test bina Spring ke `new` se chal jaata hai."
+- "Ek hi constructor par `@Autowired` optional hota hai; field injection dependencies chhupata hai aur `final` nahi hone deta."
+- "Agar `A` aur `B` circular dependency banayein to Spring Boot `BeanCurrentlyInCreationException` deta hai; asli fix teesri shared bean nikaalna hai."

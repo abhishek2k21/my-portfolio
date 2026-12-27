@@ -14,6 +14,8 @@ Kabhi-kabhi card ka data XML tags mein aata hai, jinka order aage chal kar badal
 
 ## Definition
 
+XML ko aise samjho jaise labeled shipping boxes: har cheez ek box mein rakhi hai jiske aage start label (`<fee>`) aur peeche end label (`</fee>`) hai. "Baayein se teesra box" ginne ke bajay aap seedha `fee` label wala box maangte ho.
+
 XML tags se bana ek text format hai, jisme har element ka ek start tag, beech ka text, aur ek end tag hota hai. XML parser us text ko ek tree mein badal deta hai taaki aap kisi field ko string-split ke index ke bajay uske tag ke naam se maang sakein.
 
 `DocumentBuilder` is chapter mein chalne wala standard JDK parser hai jo card padh kar `name` ya `fee` ka text wapas deta hai.
@@ -32,7 +34,17 @@ Chhota example: `<name>` tag `Meera` deta hai, aur `<fee>` tag `40` deta hai.
 
 XML document ke shuru mein `DOCTYPE` declaration aisi external rules de sakta hai jo kisi baahari file ka pata batayein; agar parser us file ko padh le toh uska text element ke andar leak ho sakta hai. Isliye hum `newDocumentBuilder()` call karne se *pehle* factory par `setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)` lagate hain—builder banne ke baad lagane ka koi asar nahi hota.
 
-Kyunki is chapter ke card XML mein koi doctype nahi hai, parse aaram se `name` aur `fee` tak pahunchta hai, jabki `<!DOCTYPE` se shuru hone wala koi bhi payload turant reject ho jaata hai. Spring MVC mein XML request body `Jaxb2RootElementHttpMessageConverter` se map ho sakti hai; yahan koi HTTP server ya Spring import nahi hai, isliye hum seedha JDK ka `DocumentBuilder` chala rahe hain.
+Kyunki is chapter ke card XML mein koi doctype nahi hai, parse aaram se `name` aur `fee` tak pahunchta hai, jabki `<!DOCTYPE` se shuru hone wala koi bhi payload turant reject ho jaata hai. Spring Boot 3 aur Spring Boot 4.2.0 mein XML request aur response bodies ko automatic bind karne ke liye `pom.xml` mein `jackson-dataformat-xml` joda jaata hai (Boot 4.2.0 Jackson 3 ka XML module manage karta hai aur Boot 3 Jackson 2 ka, bina alag version likhe):
+
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3 mein bhi chalta hai; BOM version manage karta hai) -->
+<dependency>
+    <groupId>com.fasterxml.jackson.dataformat</groupId>
+    <artifactId>jackson-dataformat-xml</artifactId>
+</dependency>
+```
+
+Neeche ke runnable snippets mein koi HTTP server ya Spring dependency nahi hai, isliye hum seedha JDK ka `DocumentBuilder` chala rahe hain.
 
 ### Missing tag exception throw nahi karta
 
@@ -156,16 +168,16 @@ Agla chapter Validation hai.
 
 ## Practice
 
-1. `<card><name>Meera</name></card>` pe fee ka print kya hai, aur exception kyun nahi aati?
+1. `<card><name>Rohan</name></card>` pe fee ka print kya hai, aur exception kyun nahi aati?
 
 :::answer
-Print `missing` hai. Fee element ki list khali hai, length 0 hai, isliye program `missing` likh kar return karta hai. `item(0)` call nahi hota, isliye null pe `getTextContent` throw nahi karti. Name tree mein rehta hai aur is sawal ka print nahi hai.
+Print `missing` hai. Fee element ki list khali hai, length 0 hai, isliye program `missing` likh kar return karta hai. `item(0)` call nahi hota, isliye null pe `getTextContent` throw nahi karti. Name `Rohan` tree mein rehta hai aur is sawal ke liye print nahi hota.
 :::
 
-2. Split ne teesre tukde ko fee maan liya, phir beech mein `<id>7</id>` aa gaya. Parser fee kya padhega?
+2. `<card><name>Asha</name><fee>75</fee></card>` mein split ne teesre tukde ko fee maan liya, phir beech mein `<id>9</id>` aa gaya. Parser fee kya padhega?
 
 :::answer
-Split wala index ab `7` ya id padh sakta hai, kyunki tukdon ka order badal gaya. `DocumentBuilder` ab bhi tag naam `fee` dhoondhta hai aur `40` deta hai, jab woh element maujood ho. Isliye field ka naam index se zyada bharosemand hai. Naya tag parser ka sawal nahi badalta.
+Split wala index ab `9` (id) padh leta hai, kyunki tukdon ka order badal gaya. `DocumentBuilder` ab bhi tag naam `fee` dhoondhta hai aur `75` deta hai. Isliye field ka naam index se zyada bharosemand hai. Naya tag parser ka sawal nahi badalta.
 :::
 
 ## Interview Q&A
@@ -191,5 +203,10 @@ getElementsByTagName khali list deti hai aur getLength 0 hota hai. item(0) us li
 :::qa
 XML aur JSON mein se body ka reader kaun sa hai?
 ---
-Tags hon to DocumentBuilder, kyunki start aur end tag ka tree wahi banata hai. Braces hon to JSON, kyunki course ki body pehle se name aur fee us shape mein return karti hai. Dono parsers tree banate hain. Faisla speed ka naam nahi, aayi hui text ki shape ka hai. Spring MVC XML argument Jaxb2RootElementHttpMessageConverter se bharta hai. Yahan woh converter nahi chalta.
+Tags hon to DocumentBuilder ya Jackson XML (`jackson-dataformat-xml` Spring Boot 3 aur 4.2.0 mein), kyunki start aur end tag ka tree wahi padhta hai. Braces hon to JSON, kyunki course ki body pehle se name aur fee us shape mein return karti hai. Dono parsers tree banate hain. Faisla speed ka naam nahi, aayi hui text ki shape ka hai.
 :::
+
+### Interview me ye bolo:
+- "XML ko `String.split` se kabhi parse mat karo kyunki beech mein ek naya tag aate hi array index shift ho jaata hai; parser tag ke naam se padhta hai."
+- "`newDocumentBuilder()` se pehle `DocumentBuilderFactory` par `disallow-doctype-decl` ko `true` set karo taaki XXE/DOCTYPE attacks block rahein."
+- "Spring Boot 3 aur 4.2.0 mein `jackson-dataformat-xml` add karne se Spring MVC XML bodies ko apne aap bind kar leta hai."

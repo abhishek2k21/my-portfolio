@@ -14,7 +14,7 @@ Har class par `@Component` laga dene se yeh chhup jaata hai ki business rule kah
 
 ## Definition
 
-Annotation class ya method par laga ek marker hai jise framework padhta hai. Stereotype woh annotation hai jo framework ko batati hai ki class ka role kya hai: `@Component`, `@Service`, aur `@Repository` teeno container se ek hi kaam karwate hain—is class ka bean banao aur manage karo—bas padhne wale ko layer saaf dikhti hai (`@Service` rule ke liye, `@Repository` store ke liye, aur `@Component` general helper ke liye jab dono shabd fit na hon). Phir context constructor parameters ko doosre beans se khud bhar deta hai.
+Hospital staff ke color-coded badges socho—Doctor, Nurse, Pharmacist—sab ek hi hospital ke liye kaam karte hain, par badge turant bata deta hai ki kiska role kya hai. Annotation class ya method par laga ek marker hai jise framework padhta hai. Stereotype woh annotation hai jo framework ko batati hai ki class ka role kya hai: `@Component`, `@Service`, aur `@Repository` teeno container se ek hi kaam karwate hain—is class ka bean banao aur manage karo—bas padhne wale ko layer saaf dikhti hai (`@Service` rule ke liye, `@Repository` store ke liye, aur `@Component` general helper ke liye jab dono shabd fit na hon). Phir context constructor parameters ko doosre beans se khud bhar deta hai.
 
 Chhota example: ek `@Service` jiska constructor fee bean leta hai, 40 print karti hai—`main` fee pass nahi karti, balki context deta hai.
 
@@ -22,7 +22,28 @@ Chhota example: ek `@Service` jiska constructor fee bean leta hai, 40 print kart
 
 ### Teen stickers, ek scan
 
-`@SpringBootApplication` ki scan teeno annotations ko dekhti hai, isliye `@Service` aur `@Repository` bas saaf naam wale `@Component` hi hain (Spring baad mein `@Repository` par database errors ko Spring exceptions mein badalne ka behavior jodta hai, par is chapter mein database nahi hai). Sahi shabd chunne se program ki layer saaf hoti hai—rule, store, ya helper. Jo developer `DeskService` par `@Service` dekhta hai, woh turant samajh jaata hai ki fee rule yahan hai, aur `CardStore` par `@Repository` dekhkar pata chalta hai ki Meera naam storage se aa raha hai (abhi store sirf ek string return karta hai, asli table JPA ke saath aayegi).
+`@SpringBootApplication` ki scan `dev.learn.library` **aur uske saare subpackages** mein teeno annotations ko dekhti hai, isliye `@Service` aur `@Repository` bas saaf naam wale `@Component` hi hain (Spring baad mein `@Repository` par database errors ko Spring exceptions mein badalne ka behavior jodta hai, par is chapter mein database nahi hai). Sahi shabd chunne se program ki layer saaf hoti hai—rule, store, ya helper. Jo developer `DeskService` par `@Service` dekhta hai, woh turant samajh jaata hai ki fee rule yahan hai, aur `CardStore` par `@Repository` dekhkar pata chalta hai ki Meera naam storage se aa raha hai (abhi store sirf ek string return karta hai, asli table JPA ke saath aayegi).
+
+### `@Primary` aur `@Qualifier` se ambiguity suljhana
+
+Jab koi service `FeeRule` interface inject kare aur do `@Component` classes (`RegularFee` aur `GuestFee`) use implement karein, to Spring injection point par `NoUniqueBeanDefinitionException` deta hai kyunki woh andaza nahi lagata. Isse suljhane ke do tareeqe hain: ek bean par `@Primary` lagakar default banao, ya constructor parameter par `@Qualifier("guestFee")` lagakar naam se chuno (`@Qualifier` hamesha `@Primary` ko override karta hai). Ek hi constructor hone par `@Autowired` optional hai:
+
+```java
+// concept-model
+interface FeeRule { int price(); }
+
+@Component @Primary
+class RegularFee implements FeeRule { public int price() { return 40; } }
+
+@Component("guestFee")
+class GuestFee implements FeeRule { public int price() { return 80; } }
+
+@Service
+class BillingService {
+    private final FeeRule rule;
+    BillingService(@Qualifier("guestFee") FeeRule rule) { this.rule = rule; }
+}
+```
 
 `LayerBoot` context se sirf `DeskService` maangta hai aur fee par kabhi `getBean` call nahi karta. `DeskService` apne constructor mein `FeeBean` maangti hai aur use `final` field mein rakhti hai (jo ek baar set hota hai). `run` ke dauran context woh constructor dekhkar pehle `@Component` wala `FeeBean` banata hai, phir `DeskService` banakar usme fee pass kar deta hai—bilkul `TwoDesks` ki tarah, bas `new` container ke andar hota hai, aur `charge()` `fee.price()` (40) return karta hai.
 
@@ -161,16 +182,16 @@ Aage singleton ek baar banta hai, aur prototype har baar naya hota hai jab aap p
 
 ## Practice
 
-1. `LayerBoot` desk ka charge print karta hai. Number kya hai, aur `main` ki kaun si line fee ka zikr karti hai?
+1. Maan lo `RegularFee` (`@Primary`, 40 return karta hai) aur `GuestFee` (`@Component("guestFee")`, 80 return karta hai) dono `FeeRule` implement karte hain. Agar `BillingService` `@Qualifier("guestFee")` ke saath `FeeRule` inject kare to kitna charge hoga, aur `@Primary` aur `@Qualifier` dono hata dein to kya hoga?
 
 :::answer
-40. main ki koi line fee ka zikr nahi karti. getBean sirf DeskService maangta hai. Fee constructor parameter hai, aur context woh FeeBean deta hai jo usne @Component se banayi. charge us fee ko padhta hai.
+80 charge hoga kyunki @Qualifier("guestFee") seedhe GuestFee ko chunta hai aur @Primary ko override karta hai. Agar dono @Primary aur @Qualifier hata dein, to Spring startup par NoUniqueBeanDefinitionException throw karega kyunki BillingService ke constructor injection point par do FeeRule beans match karte hain.
 :::
 
-2. `StoreBoot` kya print karta hai, aur `@Repository` alag lookup kyun nahi hai?
+2. Maan lo aap `CardStore` (`@Repository`) ko `dev.learn.library.store` (jo `dev.learn.library` ka subpackage hai) mein rakhte ho. Kya `dev.learn.library.StoreBoot` par laga `@SpringBootApplication` use phir bhi dhoondhega?
 
 :::answer
-Meera. getBean(CardStore.class) wahi lookup hai jo getBean(DeskService.class) hai. @Repository bean maangta hai aur layer ka naam deta hai. Woh getBean nahi badalta. Store ke peeche database baad ka chapter hai. Yeh store fixed naam return karta hai.
+Haan. @ComponentScan main class ke package (dev.learn.library) aur uske saare subpackages, jaise dev.learn.library.store, ko scan karta hai. Sibling package jaise dev.learn.billing miss ho jaayega jab tak scan widen na ho.
 :::
 
 ## Interview Q&A
@@ -196,7 +217,7 @@ Kinaare pe, main mein, in chhote programs ke liye. DeskService getBean nahi kart
 :::qa
 Scan sach mein kya dhoondhti hai?
 ---
-dev.learn.library ki classes, jo @SpringBootApplication class ka package hai, jinpe teen annotations mein se ek ho. FeeBean, DeskService, aur CardStore qualify karte hain. Doosre package ki class nahi, jab tak aap scan badal na do, jo yeh chapter nahi karta. Do programs alag processes hain, isliye store LayerBoot ke andar nahi hai aur desk StoreBoot ke andar nahi.
+dev.learn.library aur uske saare subpackages ki classes (jahan @SpringBootApplication class rehti hai) jinpar @Component, @Service, ya @Repository ho. FeeBean, DeskService, aur CardStore qualify karte hain. Sibling package jaise dev.learn.other ki class miss hoti hai jab tak @ComponentScan extend na ho.
 :::
 
 :::qa
@@ -204,3 +225,9 @@ Sab ke liye ek annotation kyun nahi?
 ---
 Container phir bhi chalta. Padhne wala layer nahi dekh pata. Pachaas @Component classes desk aur store ko chhupa deti hain. Teen naam nakshe hain. Sabse seedha sahi naam lo. Ek fee ke liye custom annotation mat banao. @Component pehle se woh bacha hua naam hai, aur FeeBean use karti hai.
 :::
+
+### Interview me ye bolo:
+
+- "`@Component`, `@Service`, aur `@Repository` teeno main package aur uske subpackages mein bean register karte hain, aur `@Repository` database exception translation bhi jodta hai."
+- "Ek hi type ke multiple beans hone par Spring lookup ya injection point par `NoUniqueBeanDefinitionException` deta hai; isse `@Primary` (default) ya `@Qualifier` (naam se) se solve karte hain."
+- "Field injection ke bajay constructor injection use karo (`@Autowired` ek constructor par optional hai) taaki fields `final` aur testable rahein."

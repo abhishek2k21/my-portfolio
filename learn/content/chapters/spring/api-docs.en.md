@@ -14,9 +14,11 @@ Another team cannot call your endpoint cleanly until the path, status codes, and
 
 ## Definition
 
-OpenAPI is a machine-readable document—called an OpenAPI contract—that describes your API's paths, HTTP methods, and fields. Annotations like `@Operation` and `@ApiResponse` record those same facts directly above your controller method, while a small YAML file writes the contract in OpenAPI `3.0.3` format so tools like Swagger UI can render it on a page.
+Think of OpenAPI like a restaurant menu printed directly from the kitchen's live recipe book: it tells guests the exact dish names, prices, and required choices, instead of a hand-typed flyer that goes out of date.
 
-A small example: on `GET /cards/{id}`, the path variable `id` identifies the card, while in `POST /cards`, `name` and `fee` are required inside the request body.
+OpenAPI is a machine-readable document—called an OpenAPI contract—that describes your API's paths, HTTP methods, and fields. Annotations like `@Operation`, `@ApiResponse`, and `@Schema` record those same facts directly above your controller method and DTO, while `springdoc-openapi-starter-webmvc-ui` serves the live JSON spec at `/v3/api-docs` and the interactive UI at `/swagger-ui.html` (or `/swagger-ui/index.html`).
+
+A small example: on `GET /cards/{id}`, the path variable `id` identifies the card (returning `200` or `404`), while in `POST /cards`, `name` and `fee` are required inside the request body (returning `201` with a `Location` header, or `400` if invalid).
 
 ## How it works
 
@@ -35,6 +37,21 @@ Do not make `name` a required query parameter on `GET /cards`. Here, the path `i
 The YAML file describes those exact same two endpoints under `openapi: "3.0.3"`. Under `"/cards/{id}"`, the `get` operation defines parameter `id` with `in: path` and `required: true`. Under `/cards`, the `post` operation marks `requestBody` as `required: true` and lists `name` and `fee` in the schema's `required` array, with no `name` query parameter anywhere in the file. A machine can read this YAML to generate forms or clients, while a developer can read its summaries—and both should match the Java code.
 
 Swagger UI renders either this YAML file or the spec generated from your annotations onto a web page. Keep in mind that the UI is only a view of the spec, not proof of how the running method behaves: if you change an annotation and leave a static YAML file outdated, the page will lie. Both must stay in sync, including status codes like `200` for a found card, `404` for a missing id, and `201` for creation—status codes are part of the contract, not just the Java return type.
+
+### Wiring springdoc-openapi and document-vs-enforce
+
+Add `springdoc-openapi-starter-webmvc-ui` to `pom.xml` (use `2.x` for Spring Boot 3 and `3.x` for Spring Boot 4.2.0). Once added, `/v3/api-docs` returns the live OpenAPI JSON and `/swagger-ui.html` renders the interactive Swagger UI:
+
+```xml
+<!-- Spring Boot 4.2.0 uses springdoc 3.x (Boot 3 uses springdoc 2.x) -->
+<dependency>
+    <groupId>org.springdoc</groupId>
+    <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+    <version>3.0.0</version>
+</dependency>
+```
+
+Keep **document vs enforce** separate in your head: `@Schema(requiredMode = Schema.RequiredMode.REQUIRED)` only *documents* a field in Swagger UI and `/v3/api-docs`—it does not reject bad input at runtime. Actual enforcement comes from Jakarta Bean Validation (`@NotBlank`, `@Min(1)`) paired with `@Valid` on `@RequestBody`, which rejects invalid payloads with `400`.
 
 ### The document and the method stay together
 
@@ -62,32 +79,59 @@ Guess which fields `GET /cards/c1` returns, before you read the result.
 
 ```java
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import java.net.URI;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 record Card(String id, String name, int fee) {}
 
-record CardRequest(String name, int fee) {}
+record CardRequest(
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Meera")
+        @NotBlank String name,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "40")
+        @Min(1) int fee) {}
 
 @RestController
 class CardDoc {
+    private final Map<String, Card> store = new ConcurrentHashMap<>(
+            Map.of("c1", new Card("c1", "Meera", 40)));
+    private final AtomicInteger seq = new AtomicInteger(1);
+
     @Operation(summary = "Read one card")
     @ApiResponse(responseCode = "200", description = "The card")
     @ApiResponse(responseCode = "404", description = "No card for this id")
     @GetMapping("/cards/{id}")
-    Card card(@PathVariable String id) {
-        return new Card(id, "Meera", 40);
+    Card getById(@PathVariable String id) {
+        Card card = store.get(id);
+        if (card == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Card not found");
+        }
+        return card;
     }
 
     @Operation(summary = "Create a card")
     @ApiResponse(responseCode = "201", description = "Created")
+    @ApiResponse(responseCode = "400", description = "Invalid card input")
     @PostMapping("/cards")
-    Card create(@RequestBody CardRequest body) {
-        return new Card("c1", body.name(), body.fee());
+    ResponseEntity<Card> create(@Valid @RequestBody CardRequest body) {
+        String id = "c" + seq.incrementAndGet();
+        Card created = new Card(id, body.name(), body.fee());
+        store.put(id, created);
+        return ResponseEntity.created(URI.create("/cards/" + id)).body(created);
     }
 }
 ```
@@ -98,7 +142,7 @@ The JSON below is a sample of the body of `GET /cards/c1`.
 {"id":"c1","name":"Meera","fee":40}
 ```
 
-`@Operation` writes the summary. Two `@ApiResponse` lines write `200` and `404`. The path variable `id` is the identifier. The returned `Card` is the body. `name` is not required on a query. Create is a separate method. It takes `name` and `fee` from `CardRequest`, and the server assigns the id `c1`.
+`@Operation` writes the summary. `getById` documents `200` and `404` and actually throws `ResponseStatusException(HttpStatus.NOT_FOUND)` when the id is missing in `store`. `create` documents `201` and `400`, enforces `@NotBlank` and `@Min(1)` via `@Valid`, and returns `ResponseEntity.created(...)` with status `201` and a `Location` header (`/cards/c2`). `@Schema` documents the fields in Swagger UI, while `@NotBlank` + `@Valid` enforces them.
 
 The yaml is that same contract in `3.0.3`. Guess whether a required `name` query sits on `GET /cards`, or the path holds `id`, before you read the file.
 
@@ -142,9 +186,11 @@ paths:
       responses:
         "201":
           description: Created
+        "400":
+          description: Invalid card input
 ```
 
-On `get`, `id` is required in the path. On `post`, the body is required, and inside it `name` and `fee` are required. No query on `GET /cards` appears in this file. `200` is the card, `404` is a missing id, and `201` is the create.
+On `get`, `id` is required in the path. On `post`, the body is required, and inside it `name` and `fee` are required. No query on `GET /cards` appears in this file. `200` is the card, `404` is a missing id, `201` is the create with `Location`, and `400` is validation failure.
 
 Try it yourself. The client sends `GET /cards?name=Meera` and `name` is a required query. Why does this chapter's contract not accept that call?
 
@@ -154,34 +200,34 @@ In this contract the card's identifier is the path `id`. `GET /cards/{id}` canno
 
 ## Common mistakes
 
-- Making `name` a required query on `GET /cards`. The identifier is the path `id`.
-- Sticking create `name` and `fee` onto the path. Those are required fields of the POST body.
-- Dropping `404` from `@ApiResponse`. A missing id is part of the document too.
-- Changing the annotation and leaving the yaml old. Both are the contract, and drift gives the client the wrong URL.
-- Treating the Swagger UI drawing as proof of the running method. The drawing shows the document.
+- Using `@Schema(requiredMode = ...)` without `@NotBlank` / `@Valid` and thinking Swagger UI enforces validation—`@Schema` only documents; `@Valid` enforces `400`.
+- Returning `200` or a hardcoded card on `GET /cards/{id}` for unknown IDs instead of throwing `404` (`ResponseStatusException`).
+- Returning a bare `Card` (`200`) from `POST /cards` when `@ApiResponse` promises `201`—return `ResponseEntity.created(...)` with a `Location` header.
+- Making `name` a required query on `GET /cards` or sticking `name` and `fee` onto the path.
+- Changing the annotation and leaving a static YAML out of sync, or forgetting `springdoc-openapi-starter-webmvc-ui`.
 
 ## Summary
 
-- **Path id.** `GET /cards/{id}` names the card by id, and `name` is not a required query.
-- **Annotations.** `@Operation` writes the summary, and `@ApiResponse` writes `200` and `404`.
-- **POST body.** `name` and `fee` are on the create required list, not on the path.
-- **Yaml.** OpenAPI `3.0.3` writes those paths, the path parameter, and the required body fields.
-- **Together.** The annotation and the yaml keep the same facts, or the client builds the wrong URL.
+- **Starter & endpoints.** Add `springdoc-openapi-starter-webmvc-ui` (3.x for Boot 4.2.0, 2.x for Boot 3) to expose `/v3/api-docs` and `/swagger-ui.html`.
+- **Real status codes.** `getById` returns `200` or throws `404` (`ResponseStatusException`); `create` returns `ResponseEntity.created(...)` (`201` + `Location` header) or `400`.
+- **Document vs enforce.** `@Schema` / `@ApiResponse` only document the contract; `@NotBlank` / `@Min` + `@Valid` actually enforce `400` at runtime.
+- **POST body.** `name` and `fee` are required in the `POST /cards` body, while `id` sits in `GET /cards/{id}`.
+- **Stay in sync.** Documented status codes (`200`, `201`, `400`, `404`) must match the controller's real runtime behavior.
 
 The next chapter is API versioning, where v1 returns only the fee and v2 returns the fee with the tax.
 
 ## Practice
 
-1. On `GET /cards/c1`, which field is the identifier, and where is `name` required?
+1. A client calls `GET /cards/c99` when only `c1` exists in `store`, and then calls `POST /cards` with `{"name":"Asha","fee":60}`. What statuses and headers are returned?
 
 :::answer
-The identifier is the path `id`, here `c1`. `name` is not required on the GET query. `name` and `fee` are required in the body of `POST /cards`. GET returns all three fields of the card, because the card has been found. Create does not ask the client for an id.
+`GET /cards/c99` throws `ResponseStatusException(HttpStatus.NOT_FOUND)` and returns `404`. `POST /cards` passes `@Valid`, stores `c2`, and returns `201 Created` with a `Location: /cards/c2` header and body `{"id":"c2","name":"Asha","fee":60}`.
 :::
 
-2. Why is `id` marked `in: path` and `required: true` in the yaml?
+2. If you put `@Schema(requiredMode = Schema.RequiredMode.REQUIRED)` on `CardRequest.name` but remove `@NotBlank` and `@Valid`, what happens when a client posts `{"name":"","fee":60}`?
 
 :::answer
-`/cards/{id}` is not a URL without the id, so the parameter is required and its place is the path. A query would let the URL exist without the id, and the contract would be weaker. `404` is for the id that has no card. The create required list is separate, `name` and `fee`, inside the body.
+`201 Created` (no `400`!). `@Schema` only documents the field as required in `/v3/api-docs` and Swagger UI; it does not enforce validation at runtime. You need `@NotBlank` + `@Valid` to enforce `400`.
 :::
 
 ## Interview Q&A
@@ -207,5 +253,10 @@ On create the client sends `name` and `fee`, and the server can assign the id. S
 :::qa
 Why is 404 written in the contract?
 ---
-`GET /cards/{id}` does not always return a card. When no row has that id, the answer is `404`, with a description of the missing card. `@ApiResponse` writes that status on the method, and the yaml `responses` hold the same `404`. If you write only `200`, the client treats a missing id as a bug. Both answers belong to the contract.
+`GET /cards/{id}` does not always return a card. When `store.get(id)` is `null`, `getById` throws `ResponseStatusException(HttpStatus.NOT_FOUND)`, returning `404`. `@ApiResponse(responseCode = "404")` and the OpenAPI YAML `responses` must match that real behavior—and `POST /cards` must similarly match `201` (with `Location`) and `400` (from `@Valid`).
 :::
+
+### Say this in the interview:
+- "In Spring Boot 3 and 4.2.0, `springdoc-openapi-starter-webmvc-ui` exposes `/v3/api-docs` and `/swagger-ui.html` directly from your controllers."
+- "`@Schema` and `@ApiResponse` only *document* the contract; runtime enforcement still requires Jakarta `@NotBlank`/`@Min` + `@Valid` and real `ResponseEntity.created(...)` / `404` code."
+- "Documented status codes (`201` + `Location`, `404`, `400`) must match what the controller actually returns."

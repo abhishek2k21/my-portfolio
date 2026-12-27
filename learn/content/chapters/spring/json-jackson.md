@@ -14,7 +14,7 @@ Sirf `Meera` string post karne se `fee` nahi jaati—caller ko naam aur fee dono
 
 ## Definition
 
-JSON objects aur lists store karne ka ek text format hai: object curly braces mein field names aur values ke saath rehta hai, jabki list square brackets mein. Jackson woh library hai jisse Boot Java objects ko JSON text mein aur JSON ko wapas Java objects mein badalta hai; record ke fields usi order mein likhe jaate hain jis order mein uske components declare hon, aur bina aapke jode koi timestamp nahi lagta.
+Jackson ko warehouse ke shipping packer ki tarah samjho: aapka Java `record` app ki memory mein rehta hai, aur jab use HTTP par bhejna hota hai to Jackson use labeled JSON text mein pack karta hai—aur doosre end par aaye JSON text ko wapas Java `record` mein unpack karta hai. JSON objects aur lists store karne ka ek text format hai: object curly braces mein quoted field names aur values ke saath rehta hai, jabki list square brackets mein. Jackson record ke fields ko unke declaration order mein likhta hai, bina kisi timestamp ke jab tak aap khud na jodein.
 
 Chhota example: GET par `new Card("Meera", 40)` return karne se body `{"name":"Meera","fee":40}` banti hai.
 
@@ -43,6 +43,34 @@ Status abhi bhi `200` hai kyunki yeh methods record ko seedhe return karti hain 
 | Common pitfall | Timestamp field | Map print karke key order ki ummeed | Use JSON kehna jab braces na hon |
 
 Kaun sa chunoon? Card ko record ki tarah model karo, `Content-Type: application/json` bhejo, aur body ko usi record mein wapas padho—`Map` tabhi rakho jab shape fixed na ho aur raw `String` plain-text jawabon ke liye.
+
+### `@JsonProperty` aur `LocalDate` / `Instant` serialization
+
+Jab koi external API snake_case `"card_holder"` bheje aur aapke Java record mein camelCase `cardHolder` ho, tab `@JsonProperty` unhe map karta hai. Aur jab aapke record mein `java.time.LocalDate` ya `java.time.Instant` ho, to Spring Boot ka Jackson setup unhe numeric array ke bajay saaf ISO-8601 strings (`"2026-04-15"` aur `"2026-04-15T10:30:00Z"`) mein serialize karta hai (custom date pattern ke liye `@JsonFormat(pattern = "dd-MM-yyyy")` lagayein):
+
+```java
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.time.Instant;
+import java.time.LocalDate;
+
+record MemberCard(
+    @JsonProperty("card_holder") String cardHolder,
+    @JsonFormat(pattern = "yyyy-MM-dd") LocalDate issuedOn,
+    Instant createdAt
+) {}
+// Serializes as: {"card_holder":"Meera","issuedOn":"2026-04-15","createdAt":"2026-04-15T10:30:00Z"}
+```
+
+`pom.xml` mein Spring Boot `4.2.0` Jackson JSON support ko `spring-boot-starter-webmvc` ke zariye laata hai (jabki Boot 3 mein `spring-boot-starter-web` tha):
+
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3 used spring-boot-starter-web) -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+```
 
 ## Example
 
@@ -160,26 +188,26 @@ Khud try karo. GET `/card` ki body kya hai?
 
 ## Summary
 
-- **Record.** `Card(String name, int fee)` shape hai.
-- **GET.** Body `{"name":"Meera","fee":40}` hai.
-- **POST.** Wahi text, JSON content type ke saath, bina badle wapas aata hai.
-- **Order.** Components declaration order mein likhte hain. Map woh vaada nahi karta.
-- **Ghadi.** Koi timestamp nahi. Line stable hai.
+- **Record.** `Card(String name, int fee)` declaration order mein `{"name":"Meera","fee":40}` banta hai.
+- **POST.** `Content-Type: application/json` ke saath JSON bhejne par `@RequestBody Card` mein deserialize hota hai.
+- **Renaming.** `@JsonProperty("card_holder")` JSON snake_case keys ko Java camelCase fields se map karta hai.
+- **Dates.** `LocalDate` aur `Instant` default mein ISO-8601 strings ki tarah serialize hote hain (`@JsonFormat` se customize kar sakte hain).
+- **Stability.** Contracts ke liye `Map` aur snapshot tests mein dynamic timestamps se bachein.
 
 Agla chapter XML hai, JSON jaisa hi ek body, tags ke saath. Uske baad `@NotBlank` khali naam rokta hai.
 
 ## Practice
 
-1. `CardJson` kya print karta hai?
+1. Aapke paas `record MemberCard(@JsonProperty("full_name") String fullName, LocalDate joinedOn) {}` hai aur aap `new MemberCard("Kiran", LocalDate.of(2026, 5, 1))` return karte ho. Kaun sa JSON banega?
 
 :::answer
-{"name":"Meera","fee":40}. Jackson record Card("Meera", 40) likhta hai. name JSON string hai. fee JSON number hai. Order record ke peeche chalta hai. Timestamp nahi hai.
+{"full_name":"Kiran","joinedOn":"2026-05-01"}. @JsonProperty fullName ko "full_name" mein rename karta hai, aur Jackson LocalDate ko ISO-8601 string "2026-05-01" ke roop mein serialize karta hai.
 :::
 
-2. `CardEcho` woh JSON `Content-Type: application/json` ke saath post karta hai. Kya print hota hai, aur header gayab ho to kya fail hota hai?
+2. Ek client `CardEcho` par `{"name":"Rahul","fee":75}` POST karta hai bina `Content-Type: application/json` bheje. Kya hoga?
 
 :::answer
-Wahi {"name":"Meera","fee":40}. Header Boot ko JSON ko record mein parse karne ko kehta hai. Uske bina POST card nahi maana jata aur call woh body return nahi karti. Method jo record use mila use return karti hai, isliye bahar ka safar phir Jackson use karta hai.
+Boot incoming bytes ko @RequestBody Card ke liye JSON nahi maanta aur record deserialize karne ke bajay request ko reject kar deta hai (aam taur par 415 Unsupported Media Type).
 :::
 
 ## Interview Q&A
@@ -187,29 +215,35 @@ Wahi {"name":"Meera","fee":40}. Header Boot ko JSON ko record mein parse karne k
 :::qa
 Boot controller mein Jackson kya karta hai?
 ---
-Woh return hue record ko JSON banata hai aur JSON request body ko record. CardJson new Card("Meera", 40) return karta hai aur body {"name":"Meera","fee":40} hai. CardEcho us text ko Card mein padhta hai kyunki request application/json kehti hai, phir record return karta hai, jo wahi text banta hai. Aap Jackson khud call nahi karte. @RestController aur web starter karte hain.
+Woh return hue record ko JSON banata hai aur JSON request body ko record. CardJson new Card("Meera", 40) return karta hai aur body {"name":"Meera","fee":40} hai. CardEcho us text ko Card mein padhta hai kyunki request application/json kehti hai, phir record return karta hai, jo wahi text banta hai.
+:::
+
+:::qa
+Jackson mein snake_case JSON keys aur Java time types kaise map karte hain?
+---
+JSON snake_case aur Java camelCase ke beech map karne ke liye record component ya field par @JsonProperty("card_holder") lagayein. LocalDate aur Instant jaise java.time types ko Boot ka Jackson setup default mein ISO-8601 strings ("2026-04-15" aur "2026-04-15T10:30:00Z") ki tarah serialize karta hai, aur @JsonFormat pattern customize kar sakta hai.
 :::
 
 :::qa
 Map ki jagah record kyun?
 ---
-Record ka order aur naam fixed hain. name phir fee component list hai. Map ke JSON key order ka contract nahi, isliye test jo poore object ki ek spelling expect kare flake karta hai. Java Core records pehle se sikha chuka hai. Yeh chapter un records ko wire pe le jata hai. Timestamp field line ko har run badal deta, isliye card pe woh nahi hai.
+Record ka order aur naam fixed hain. name phir fee component list hai. Map ke JSON key order ka contract nahi, isliye test jo poore object ki ek spelling expect kare flake karta hai. Timestamp field line ko har run badal deta, isliye test DTOs deterministic rakho.
 :::
 
 :::qa
 POST pe content type kyun zaroori hai?
 ---
-Bytes {"name":"Meera","fee":40} raw string ho sakte hain, jo pichhla chapter post karta tha. Content-Type application/json Boot ko Jackson use karne ko kehta hai. CardEcho woh header set karta hai. GET ko woh nahi chahiye, kyunki server JSON likh raha hai. POST pe header chhodo to argument Card nahi hai.
+Bytes {"name":"Meera","fee":40} raw string ho sakte hain, jo pichhla chapter post karta tha. Content-Type: application/json Boot ko body ko Card mein deserialize karne ke liye Jackson use karne ko kehta hai.
 :::
 
 :::qa
 Unknown JSON field ka kya hota hai?
 ---
-Boot ka default use ignore karna hai. name aur fee ke bagal mein note field phir bhi Card banati hai, aur extra text gayab ho jata hai. Yeh typos chhupata hai. Yeh programs sirf name aur fee bhejte hain, isliye output extra field pe nahi tikta. Unknown properties pe fail karna Jackson ki setting hai jo aap baad mein on kar sakte ho. Is chapter ka output padhne ke liye woh zaroori nahi.
+Boot ka default unknown JSON properties ko ignore karna hai. name aur fee ke bagal mein note field phir bhi Card banati hai, aur extra text gayab ho jata hai. Unknown properties pe fail karna Jackson ki setting hai jo aap baad mein on kar sakte ho.
 :::
 
-:::qa
-Kya status isliye badalta hai kyunki body JSON hai?
----
-Nahi. Dono methods record aam taur pe return karti hain, isliye status 200 hai. Samples sirf body print karte hain. ResponseEntity phir bhi record ko lapetta hai jab 201 chahiye. Capstone card 201 ke saath return karega. JSON text {"name":"Meera","fee":40} rehta hai. Status alag number hai, jo aap plain strings ke liye pehle se set kar chuke ho.
-:::
+### Interview me ye bolo:
+
+- "Jackson Java `record` components ko declaration order mein serialize karta hai aur `@RequestBody` payloads ko deserialize karne ke liye `Content-Type: application/json` maangta hai."
+- "Alag JSON key names (jaise `card_holder` ko `cardHolder`) map karne ke liye `@JsonProperty` use karo, jabki `LocalDate` aur `Instant` default mein ISO-8601 strings ki tarah serialize hote hain."
+- "Spring Boot mein Jackson default taur par unknown JSON properties ignore karta hai—zaroorat ho to unknown properties par fail karna on kar sakte hain."

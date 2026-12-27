@@ -2,59 +2,104 @@
 title: Actuator and logging
 slug: actuator-and-logging
 section: spring
-description: Actuator exposes health and metrics endpoints, and this chapter opens only health.
-tags: [actuator, health, logging]
+description: Spring Boot Actuator health (Boot 4 vs Boot 3 body), graceful shutdown, structured logging, @Async, @Scheduled, and application events.
+tags: [actuator, health, logging, async, scheduled]
 template: concept
 code: java
 ---
 
 ## Why it matters
 
-An external system—like a load balancer or monitoring check—needs to know whether your service is healthy without calling your business endpoints like the card list. Without a dedicated health URL, you end up treating your entire API as a health probe.
+An external system—like a load balancer or Kubernetes probe—needs to know whether your service is healthy without calling business endpoints. At the same time, production services need graceful shutdown during deploys, structured logs, and background tasks that do not block HTTP threads.
 
-Interviewers expect you to distinguish between `health`, `info`, and `metrics` endpoints, and to keep sensitive actuator endpoints locked down unless you intentionally expose them.
+Interviewers expect you to distinguish `health`, `info`, and `metrics`, explain why sensitive endpoints stay locked down, configure graceful shutdown, and wire `@Async`, `@Scheduled`, and `ApplicationEventPublisher` / `@EventListener`.
 
-Where you'll see this in a real job: a load balancer polls only `/actuator/health` to decide which server instances can receive traffic. Here, `HealthLock` gets `200` with status `UP` on `/actuator/health` while `/actuator/info` and `/actuator/metrics` return `404`, and `DeskLog` logs `desk` for a single request, returns `Meera`, and increments the counter to `1` (with timestamps omitted from the log pattern so output stays deterministic).
+Where you'll see this in a real job: a load balancer polls `/actuator/health`, `SIGTERM` triggers graceful shutdown during rolling deploys, and background events run asynchronously off the request thread. Here, `HealthLock` gets `200` (`UP`) on `/actuator/health` and `404` on `/actuator/info` and `/actuator/metrics`, while `DeskLog` logs `desk` at `INFO` and counts `1` hit.
 
 ## Definition
 
-Spring Boot Actuator exposes operational endpoints such as `health` (whether the process can answer requests) and `metrics` (numeric counters like request totals), while a log line records a discrete event during execution.
+Think of Actuator as a car's dashboard: the engine-check light (`health`) tells the driver—or load balancer—whether the car can drive, the odometer (`metrics`) tracks counts, and the black-box recorder (`logging`) records discrete events.
 
-A tiny example: `GET /actuator/health` returns `200` with `"status":"UP"` in the JSON, while `info` and `metrics` return `404` in this chapter.
+Spring Boot Actuator exposes operational endpoints such as `health` and `metrics` over HTTP, while SLF4J/Logback records structured execution events, and Spring's `@Async`, `@Scheduled`, and event listeners handle background work.
 
 ## How it works
 
-### Health only
+### Dependency setup: Boot 4.2.0 vs Boot 3.x
 
-Setting `management.endpoints.web.exposure.include=health` exposes only the `health` endpoint over HTTP. Even though `info` and `metrics` exist on the classpath, they are excluded from the web exposure list and return `404`. Setting `show-details=never` hides internal component details, though Spring Boot 4.2 still includes the probe groups in the body, so `HealthLock` prints:
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3.x uses spring-boot-starter-web instead of webmvc) -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-actuator</artifactId>
+</dependency>
+```
 
-`{"groups":["liveness","readiness"],"status":"UP"}`
+### Health endpoint: Boot 4 vs Boot 3 response body
 
-Here, `liveness` indicates the process is alive and `readiness` indicates it is ready to accept traffic; since both are `UP`, the top-level status is `UP`. `HealthUpTest` asserts both that exact JSON string and that `info` and `metrics` return `404`. Sensitive endpoints like `heapdump`, `env`, and `beans` stay excluded because exposing them publicly would leak internal details such as environment variables, passwords, and bean names.
+Setting `management.endpoints.web.exposure.include=health` exposes only `/actuator/health`, leaving `info`, `metrics`, `env`, and `heapdump` closed (`404`). With `management.endpoint.health.show-details=never`, internal DB/disk details are hidden, **but Boot 4.2 includes probe groups by default**:
 
-The exposed path is `/actuator/health` (not `/health`), which is the path you give to a load balancer while keeping the rest of Actuator closed.
+- **Spring Boot 4.2:** `{"groups":["liveness","readiness"],"status":"UP"}`
+- **Spring Boot 3.x (default without probe groups):** `{"status":"UP"}`
 
-### Log level
+`liveness` means the process is alive; `readiness` means it can accept traffic.
 
-`DeskLog` sets the root log level to `OFF` to suppress Spring Boot's startup noise, while setting `dev.learn.library` to `INFO`. Using the pattern `%msg%n` omits timestamps and thread names from stdout, so `log.info("desk")` prints just `desk`, the endpoint returns `Meera`, and `hits()` prints `1` (a second request would increment it to `2`).
+### Graceful shutdown and logging levels
 
-`DEBUG` logs verbose details such as every SQL statement and HTTP header, so production systems stick to `INFO` or `WARN` and enable `DEBUG` only temporarily when diagnosing a bug, while `ERROR` marks failed operations. Here, the timestamp-free `INFO` line is part of the expected output contract.
+During rolling deploys, Kubernetes sends `SIGTERM`. Without graceful shutdown, in-flight HTTP requests are killed mid-response. Enabling it lets Spring Boot stop accepting new requests and finish active ones up to a timeout:
 
-`HealthLock` includes H2 properties only because the module's classpath also brings in JPA; the health check does not query those tables, and `DeskLog` opens no database at all—its counter lives purely in memory and resets to zero on the next process start.
+```properties
+server.shutdown=graceful
+spring.lifecycle.timeout-per-shutdown-phase=30s
+```
 
-| | health | info | metrics |
+For logging, production sticks to `INFO` or `WARN` (`DEBUG` logs verbose SQL/headers that can leak secrets). `DeskLog` sets root to `OFF`, `dev.learn.library` to `INFO`, and `%msg%n` so stdout prints `desk` deterministically without timestamps.
+
+### `@Async`, `@Scheduled`, and Application Events
+
+Decouple slow side effects (like sending an email or audit log) from HTTP request threads using `ApplicationEventPublisher`, `@EventListener`, `@Async`, and `@Scheduled`:
+
+```java
+record CardCreatedEvent(String name) {}
+
+@Service
+class CardPublisher {
+    private final ApplicationEventPublisher events;
+    CardPublisher(ApplicationEventPublisher events) { this.events = events; }
+
+    void create(String name) {
+        events.publishEvent(new CardCreatedEvent(name));
+    }
+}
+
+@Component
+class CardSideEffects {
+    @Async
+    @EventListener
+    void onCardCreated(CardCreatedEvent event) {
+        // Runs on a task executor thread, not the HTTP request thread
+    }
+
+    @Scheduled(fixedDelay = 60_000)
+    void sweepExpiredTokens() {
+        // Runs periodically in the background (@EnableAsync + @EnableScheduling on @SpringBootApplication)
+    }
+}
+```
+
+| | `health` | `info` | `metrics` |
 | --- | --- | --- | --- |
-| What it is | Whether the process can answer | A build name or version | Numbers, such as a request count |
+| What it is | Whether the process can take traffic | Build version or commit metadata | Numeric counters and timers |
 | Syntax | `/actuator/health` | `/actuator/info` | `/actuator/metrics` |
-| When to use | A balancer and uptime | A deploy note, kept closed | A dashboard, kept closed until it is locked |
-| Speed or memory | A small JSON body | A small JSON body | More series, and it can get expensive |
-| Common pitfall | Opening details always | Treating it as health | Showing heap and threads in public |
-
-Which one should you pick? Expose `health` for your load balancer, and keep `info` and `metrics` closed (`404` here) until they are protected behind authentication or an internal network.
+| When to use | Load balancers and k8s probes | Internal deploy verification | Dashboards behind auth/internal net |
+| Common pitfall | Exposing `show-details=always` publicly | Treating it as a readiness check | Opening `include=*` (`env`, `heapdump`) |
 
 ## Example
 
-Health and two closed paths first. Then the line for one request. Guess: `200`, the UP JSON, `404`, `404`, then `desk`, `Meera`, `1`.
+Health and two closed paths first (`200`, UP JSON, `404`, `404`). Then one logged request (`desk`, `Meera`, `1`).
 
 ```java HealthLock.java run
 package dev.learn.library;
@@ -69,7 +114,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class HealthLock {
     public static void main(String[] args) throws Exception {
-        // Only health is exposed. info stays closed.
+        // Only health is exposed. info and metrics stay closed.
         System.setProperty("server.port", "0");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("logging.level.root", "OFF");
@@ -141,7 +186,7 @@ class LogDesk {
 @SpringBootApplication
 public class DeskLog {
     public static void main(String[] args) throws Exception {
-        // The log line has no clock. The counter is the same request.
+        // The log line has no timestamp so stdout stays deterministic.
         System.setProperty("server.port", "0");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("spring.main.log-startup-info", "false");
@@ -168,77 +213,66 @@ Meera
 1
 ```
 
-`HealthLock` prints the health body the way Boot 4.2 writes it. Info is `404`. Metrics is `404`. `DeskLog` prints the log line, then the response body, then the counter. The pattern has no clock, so `desk` is the same on every run.
-
-Line by line, `HealthLock` GETs health, then info, then metrics, and prints the status. `DeskLog` runs `log.info` on one GET, returns the body `Meera`, and increments `hits`. The three lines come from that one call.
-
-Try it yourself. Why is metrics `404` when actuator is on the classpath?
+Try it yourself. Why does `HealthLock` return `404` for `/actuator/metrics` even though Actuator is on the classpath?
 
 :::answer
-The include list is only health. A metrics class on the classpath does not open the URL. HealthLock prints 404 for GET /actuator/metrics. info is 404 too. The balancer needs only health.
+management.endpoints.web.exposure.include is set to health only. Having Actuator on the classpath enables the endpoints internally, but only endpoints in the web exposure list are reachable over HTTP.
 :::
 
 ## Common mistakes
 
-- Setting `include=*`. Env and beans leave the process.
-- Always showing the full health details. `show-details=never` hides the inner list.
-- Leaving the time in the log pattern, so the test fails on every run.
-- Leaving the root at DEBUG. Boot's noise joins the output.
-- Treating info as health. Info would name a version, not uptime.
-- Treating the counter and the log as two requests. Both come from this one GET.
+- Setting `management.endpoints.web.exposure.include=*` in production, which exposes `env`, `beans`, and `heapdump`.
+- Leaving `server.shutdown` at `immediate` instead of `graceful`, killing in-flight requests on `SIGTERM`.
+- Leaving root logging at `DEBUG` in production, flooding logs and risking leaking tokens/headers.
+- Forgetting `@EnableAsync` or `@EnableScheduling` when adding `@Async` or `@Scheduled` methods.
+- Calling an `@Async` method on `this` inside the same class—Spring's proxy is bypassed and the method runs synchronously.
 
 ## Summary
 
-- **Health.** The status is `200` and the body status is `UP`, with the groups.
-- **Closed.** Info and metrics are `404`, because the include list is only health.
-- **Line.** `DeskLog` writes `desk`, with no clock.
-- **Count.** That same request has `hits` `1` and the body `Meera`.
-- **Level.** Root is `OFF`. The package is `INFO`. DEBUG is not on.
+- **Health lock.** Expose only `health` publicly (`200`, `UP`); Boot 4.2 includes `liveness`/`readiness` groups while Boot 3 defaults to `{"status":"UP"}`.
+- **Closed endpoints.** Keep `info`, `metrics`, `env`, and `heapdump` closed (`404`) or behind internal auth.
+- **Graceful shutdown.** Set `server.shutdown=graceful` and `timeout-per-shutdown-phase` so rolling deploys finish active requests.
+- **Logging.** Use `INFO`/`WARN` in production; `DeskLog` formats `%msg%n` for deterministic output.
+- **Background work.** Use `ApplicationEventPublisher` + `@EventListener`, `@Async`, and `@Scheduled` for decoupled async and periodic jobs.
 
-The next chapter puts one jar in an image, and the port comes from the environment.
+The next chapter packages your JAR into a multi-stage Docker image and wires Postgres with Docker Compose.
 
 ## Practice
 
-1. What is the status inside the `HealthLock` body, and what are the next two lines?
+1. A pod receives `SIGTERM` while a `POST /orders` request still needs 4 seconds to finish. With `server.shutdown=graceful` and `spring.lifecycle.timeout-per-shutdown-phase=30s`, what happens?
 
 :::answer
-The status is UP, with the groups liveness and readiness. The next line is 404 for info. The line after that is 404 for metrics. Neither is on the include list.
+Spring Boot stops accepting new requests, marks readiness as OUT_OF_SERVICE, and waits up to 30 seconds for the 4-second in-flight request to complete cleanly before shutting down the JVM.
 :::
 
-2. Why are the three lines of `DeskLog` in that order?
+2. You annotate `sendReceipt()` with `@Async` inside `OrderService` and call `this.sendReceipt()` from `placeOrder()` in the same class. Does it run on a background thread?
 
 :::answer
-log.info writes desk first, and the pattern is only the message. Then the response Meera is printed. Then hits is 1, because the desk method ran once. There is no second call in this program.
+No. Self-invocation bypasses the Spring AOP proxy, so sendReceipt() executes synchronously on the HTTP request thread. Move sendReceipt() to a separate bean or trigger it via ApplicationEventPublisher + @Async @EventListener.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why are health, info, and metrics different?
+How does Boot 4's /actuator/health body differ from Boot 3 when show-details=never?
 ---
-Health says whether the process can take traffic. The HealthLock body status is UP. Info would carry a version or a build name, and here it is 404. Metrics are numbers, such as a request count, and here they are 404 too. Actuator exposes these endpoints, and the include list keeps only health. A balancer needs health. The other two belong behind a check.
+In Spring Boot 3 (without probe groups explicitly enabled), /actuator/health returns {"status":"UP"}. In Spring Boot 4.2, liveness and readiness probe groups are included by default even with show-details=never, returning {"groups":["liveness","readiness"],"status":"UP"}.
 :::
 
 :::qa
-What do the liveness and readiness groups say?
+Why is management.endpoints.web.exposure.include=* dangerous in production?
 ---
-liveness means the process is alive. readiness means it can take traffic now. Boot 4.2 keeps both groups in the health JSON even when details are never. In this sample both are UP, so the top status is UP. The test locks the whole string, so a new group cannot appear quietly.
+It exposes sensitive operational endpoints such as /actuator/env, /actuator/beans, and /actuator/heapdump over HTTP, which can leak configuration properties, internal class names, or memory contents. Expose only health publicly and protect metrics/info behind authentication or an internal network.
 :::
 
 :::qa
-Why is there no time on the log line?
+How do graceful shutdown, @Async, and ApplicationEventPublisher work together in production?
 ---
-The time changes on every run. DeskLog sets the pattern to %msg%n and the root to OFF. The package at INFO writes only desk. Then the body Meera and the count 1 follow. A production pattern includes the time, for the log file. This page's contract is the message, not the clock.
+server.shutdown=graceful ensures the web server stops accepting new traffic on SIGTERM and finishes in-flight requests before exiting. ApplicationEventPublisher decouples side effects from the main transaction, and @Async @EventListener runs those side effects on a background executor rather than blocking the HTTP thread.
 :::
 
-:::qa
-Why is DEBUG the wrong production level?
----
-DEBUG can write every query and every header, and those can include a token or a password. This chapter's level is INFO, one line per request. The root is OFF so Boot's startup lines stay out of the contract. When one bug is open, turn DEBUG on for that package, then put INFO back. Do not leave it on.
-:::
+### Say this in the interview:
 
-:::qa
-Why is it acceptable for health to be public?
----
-A balancer reads this path with no token. The body has a status and groups, not cards and not the environment. HealthLock sets details to never. Info and metrics are closed. If health ever included a database password, close it. This sample does not contain that text.
-:::
+- "We expose only `/actuator/health` publicly (`show-details=never`), keep `env` and `heapdump` disabled, and note that Boot 4.2 includes `liveness`/`readiness` groups in the health JSON by default."
+- "Setting `server.shutdown=graceful` lets Spring Boot drain in-flight HTTP requests on `SIGTERM` during rolling deployments instead of dropping active connections."
+- "We decouple side effects with `ApplicationEventPublisher` and `@Async` `@EventListener`, and run periodic cleanup with `@Scheduled`."

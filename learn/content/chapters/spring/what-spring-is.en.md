@@ -14,7 +14,7 @@ When a `Gate` calls `new Fee()` inside itself, the real price never reaches that
 
 ## Definition
 
-Spring is a framework—a library that takes over a fixed job for your program, which here is creating and wiring objects. You write the class, and Spring creates the object and hands it the helpers it needs. This hand-over is called dependency injection: the class receives its helper from outside instead of calling `new` for it.
+Think of a restaurant kitchen where the chef focuses on cooking while a prep station hands over pre-chopped ingredients, rather than the chef running out to the farm mid-order. Spring is a framework—a library that takes over a fixed job for your program, which here is creating and wiring objects. You write the class, and Spring creates the object and hands it the helpers it needs. This hand-over is called dependency injection: the class receives its helper from outside instead of calling `new` for it.
 
 Spring Boot is the launcher that starts the Spring framework with sensible defaults already chosen. When you ask for the web starter, Boot also starts an embedded server—a program that waits for incoming requests and sends back replies.
 
@@ -38,7 +38,15 @@ Wiring objects by hand stays clear while you only have a few classes. Once a lib
 
 That reversal is called inversion of control: you stop constructing objects yourself, and the framework creates them and hands them over. You still write the classes, but you stop writing the manual wiring list in every `main` method.
 
-Spring is that container, and Spring Boot is the launcher on top of it. A Boot application has a `main` method that starts the container, a build file that lists starters, and dedicated folders for your classes and settings. A starter is a bundle of jars—for example, the web starter brings the server so you never write a server socket yourself. Boot's choices act as defaults, and whenever a default does not fit, you override it.
+Spring is that container, and Spring Boot is the launcher on top of it. A Boot application has a `main` method that starts the container, a `pom.xml` build file that lists starters, and dedicated folders for your classes and settings. A starter is a curated bundle of jars—for example, the web starter brings the embedded Tomcat server so you never write a server socket yourself. Under the hood, `@SpringBootApplication` combines `@SpringBootConfiguration`, `@EnableAutoConfiguration`, and `@ComponentScan` to wire your classes and apply Boot's defaults, which you can override whenever needed.
+
+### Version baseline: Spring Boot 4.2.0 vs Spring Boot 3.x
+
+This course's `spring-library` project runs on **Spring Boot 4.2.0** (Java 21), while most job interviews still use **Spring Boot 3.x** as their baseline. Both use the `jakarta.*` package namespace, so your core Spring concepts transfer directly. The main differences to know between Boot 3.x and Boot 4.2.0 are:
+
+- **Web starter:** `spring-boot-starter-web` in Boot 3.x is `spring-boot-starter-webmvc` in Boot 4.2.0.
+- **MVC test annotation:** `@WebMvcTest` lives in `org.springframework.boot.test.autoconfigure.web.servlet` in Boot 3.x, and in `org.springframework.boot.webmvc.test.autoconfigure` in Boot 4.2.0.
+- **Actuator health body:** `/actuator/health` reports `status` and `components` consistently when details are enabled (`management.endpoint.health.show-details`).
 
 This chapter does not show `@Component` or `@SpringBootApplication`, which arrive in later chapters after the project folders. The programs here are plain Java—the same Java you finished in Java Core—because annotations only label this wiring, and they make real sense only after you have seen how manual wiring works.
 
@@ -149,23 +157,23 @@ Try it yourself. In `HandWire`, the fee is built with 40. What does `charge()` p
 - **Hidden new.** `new` inside the gate hides the fee. The print is 50, and 40 cannot get in.
 - **Injection.** `main` builds `Fee(40)` and passes it. The print is 40.
 - **Control.** A container builds that graph later so `main` does not keep growing.
-- **Boot.** Boot starts the container with defaults, and a server arrives with the web starter.
-- **Plain Java for now.** Annotations that name beans come after the folders. This chapter is wiring by hand.
+- **Boot.** Boot starts the container with defaults (`@SpringBootApplication`), and a server arrives with the web starter.
+- **Versions.** This course runs Spring Boot `4.2.0` (`spring-boot-starter-webmvc`, `jakarta.*`), while interviews often baseline on `3.x` (`spring-boot-starter-web`).
 
 Next, a Boot project has a fixed set of folders and a file that lists the starters. That file is the Maven build.
 
 ## Practice
 
-1. `HiddenNew` builds the fee inside the gate. The fee's `price` method returns 50. What is printed, and why can `main` not pass 40?
+1. Suppose you change `HandWire` so `main` builds `new Fee(75)` and passes it to `new Gate(fee)`. What does `gate.charge()` print, and what happens if you instead call `new Gate()` with no argument?
 
 :::answer
-50 is printed. The gate calls new Fee() itself, and that Fee returns 50. main never gets a chance to pass a different fee, because the Gate constructor takes no arguments. The program compiles. The number is still wrong for a caller that wanted 40.
+75 is printed, because Gate reads the Fee(75) passed into its constructor. Calling new Gate() with no argument fails to compile—javac rejects it because Gate only has a Gate(Fee) constructor. That compile-time check is why constructor injection prevents missing dependencies.
 :::
 
-2. `HandWire` builds `new Fee(40)` and passes it to `new Gate(fee)`. What does `charge()` print, and what fails to compile if you delete the fee argument?
+2. Your teammate says their interview project uses `spring-boot-starter-web` on Spring Boot 3.x, while this course's `pom.xml` uses `spring-boot-starter-webmvc` on Boot 4.2.0. Which package namespace do both use for servlet/validation APIs?
 
 :::answer
-charge() prints 40, because the gate reads the fee it was given. If you delete the fee argument, new Gate(fee) no longer matches a constructor, and javac rejects the file. That compile error is the signal that a gate without a fee cannot run.
+Both Spring Boot 3.x and Spring Boot 4.2.0 use the jakarta.* namespace. In Boot 4.2.0, the web starter was renamed from spring-boot-starter-web to spring-boot-starter-webmvc, and @WebMvcTest moved to org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest.
 :::
 
 ## Interview Q&A
@@ -199,3 +207,9 @@ What will the container do that main does today?
 ---
 main decides there is one Fee of 40 and one Gate that receives it. A container reads the same decision from the classes. It builds the fee first, because the gate constructor needs the fee, and it holds the objects for the next caller. You will see that start in the application context chapter, after the project has a folder layout and a build file. Until then, keep passing helpers in by hand.
 :::
+
+### Say this in the interview:
+
+- "Dependency injection is passing a class its collaborators from outside instead of calling `new` inside business methods, which makes testing and sharing one instance trivial."
+- "Spring is the IoC container that builds and wires those beans, while Spring Boot is the opinionated launcher that bundles starters and auto-configuration via `@SpringBootApplication`."
+- "Our course builds on Spring Boot 4.2.0 (`spring-boot-starter-webmvc`, `jakarta.*`), and the core concepts match Spring Boot 3.x (`spring-boot-starter-web`)."

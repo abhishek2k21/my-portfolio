@@ -14,6 +14,8 @@ An older mobile app was built when a card only returned its `fee`, whereas the n
 
 ## Definition
 
+Think of API versioning like keeping both a classic 2-pin wall socket and a newer 3-pin socket on the same power strip: older appliances keep plugging into the 2-pin outlet safely while newer appliances use the 3-pin outlet with the extra ground wire.
+
 An API version is a label that locks the shape of a request and response so older clients keep reading the old structure while newer clients read new fields. Here, `v1` is the shape containing only `fee`, and `v2` is the shape containing both `fee` and `tax`. Both mappings can live side by side because their URL paths are different.
 
 A small example: `v1` returns `{"fee":40}`, while `v2` returns `{"fee":40,"tax":4}`.
@@ -51,6 +53,16 @@ Query versioning appends `?version=1` after the path. Query parameters are easil
 | Common pitfall | Deleting the old path too early | A forgotten header and a hidden default | The query is stripped and the shape changes |
 
 Choose path versioning for a fresher API, because the version is obvious in the URL and `@GetMapping` maps directly to it.
+
+In `pom.xml`, Boot 4.2.0 uses `spring-boot-starter-webmvc` (Boot 3 uses `spring-boot-starter-web`). Path versioning (`/v1/...`, `/v2/...`) works identically in both Boot 3 and Boot 4.2.0 (Boot 4 also adds native `version` attribute support on `@RequestMapping`, though explicit `/v1/` and `/v2/` paths remain the clearest starter pattern):
+
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3 uses spring-boot-starter-web) -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+```
 
 This page does not start a server.
 
@@ -124,16 +136,16 @@ The next chapter is Spring Data JPA, where a repository method finds a row from 
 
 ## Practice
 
-1. Which fields are in the body of `/v1/cards/c1` and of `/v2/cards/c1`?
+1. Which fields are in the body of `/v1/cards/c7` and of `/v2/cards/c7`?
 
 :::answer
-v1 holds only `fee`, value `40`. `FeeOnly` does not hold tax, so tax does not appear in the JSON. v2 holds `fee` `40` and `tax` `4`. The `{id}` on both paths names the card. The id is not a body field. The old client reads v1. The new client reads v2.
+`v1` holds only `fee`, value `40`. `FeeOnly` does not hold `tax`, so `tax` does not appear in the JSON. `v2` holds `fee` `40` and `tax` `4`. The `{id}` (`c7`) on both paths names the card and is not a body field. The old client reads `v1`; the new client reads `v2`.
 :::
 
-2. Why is the status of `/v9/cards/c1` `404`, when no method returns that number?
+2. Why is the status of `/v3/cards/c7` `404`, when no method returns that number?
 
 :::answer
-There is no `@GetMapping` on this path. The request never reaches a method. `404` is the status of that gap, not the return of a `v9` method. v1 and v2 are mapped, so they return their bodies. Do not give an unknown version a fake method.
+There is no `@GetMapping` on `/v3/cards/{id}`. The request never reaches a controller method, so `404` is the status of the missing mapping—not the return value of a `v3` method. `v1` and `v2` are mapped, so they return their JSON bodies. Do not give an unknown version a fake method.
 :::
 
 ## Interview Q&A
@@ -161,3 +173,8 @@ When do you remove v1?
 ---
 When no client calls `/v1/cards/{id}`. Until then the old mapping stays, because v2 with tax is not the old app's contract. A new field arrives on a new mapping. Do not add tax to the old `FeeOnly`. Check the log to see whether v1 calls are still arriving.
 :::
+
+### Say this in the interview:
+- "Version an API whenever a response shape changes in a way that could break existing clients—keep `v1` intact while rolling out `v2`."
+- "Path versioning (`/v1/cards/{id}`) is the most transparent option for debugging, logs, and caching; unmapped versions naturally return `404`."
+- "Works identically in Spring Boot 3 (`spring-boot-starter-web`) and Boot 4.2.0 (`spring-boot-starter-webmvc`)."

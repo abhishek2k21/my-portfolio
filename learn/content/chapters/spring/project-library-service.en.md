@@ -1,54 +1,63 @@
 ---
-title: Project: Library service
+title: "Project: Library service"
 slug: project-library-service
 section: spring
-description: This service asks for a signed token on a write, leaves the read open, and shows health.
-tags: [capstone, jwt, health, crud]
+description: Complete Spring Boot 4.2.0 CRUD service with BCrypt + JWT exp, Location 201, Pageable list, @PreAuthorize 403, 404 handling, and Actuator health.
+tags: [capstone, crud, jwt, pageable, actuator]
 template: concept
 code: java
 ---
 
 ## Why it matters
 
-The token, the health check, the validation, and the row lived in separate chapters. One service keeps them together. A write is closed until Meera has a token. A read is open. Health is open for a balancer. Without this split you put one rule on every call.
+Testing, security, validation, JPA, and Actuator lived in separate chapters. A real service ties them together: reads stay open, writes require a valid short-lived JWT (`401` if missing/expired), deletes require `ROLE_ADMIN` (`403` for `ROLE_USER`), creates return `201` with a `Location` header, and health stays open for load balancers.
 
-An interviewer wants that split: JWT on the write, not on the read, `400` for a blank name, `404` for a missing id. A JWT is a signed token the client sends back so the server knows who they are.
+Interviewers use this capstone pattern to check whether your status codes (`200`, `201`, `204`, `400`, `401`, `403`, `404`) match your actual Spring Security and `@RestControllerAdvice` code.
 
-Where you'll see this in a real job: creating a row asks for a login, and showing a row does not. `LibraryGate` returns `401`, login `200`, create `201`, then GET `200`. `LibraryCheck` returns health `UP`, a blank name as `400`, and id `9` as `404`. The slice test does not open a database. The full test `LibraryWallTest` locks both the token and the health body.
+Where you'll see this in a real job: a full CRUD REST service with `Pageable` listing, `BCrypt` login, and Actuator probes. Here, `LibraryGate` exercises `401`, `200` login, `201` + `Location` header, `200` `PUT` update, `200` `Pageable` list, and `403` on `DELETE` as `ROLE_USER`; `LibraryCheck` exercises `UP` health, `400` validation, and `404` on missing `GET`/`DELETE`.
 
 ## Definition
 
-This service is an API for one card. A write needs a signed token. A read and health do not. A bad body stops in validation. A missing id is not found. A DTO is a small object you send across the API, not the database entity.
+Think of a library front desk: anyone can browse the catalog (`GET /cards`), only a badge-holder with an unexpired pass can issue or update a card (`POST`/`PUT`), and only the head librarian (`ROLE_ADMIN`) can delete a record (`DELETE`).
 
-A tiny example: POST `/cards` with no bearer is `401`. After the token, that same POST is `201` and `{"id":1,"name":"Meera","fee":40}`.
+This capstone service is a full CRUD REST API over `GateRow` using DTOs (`GateForm`, `GateView`), `BCryptPasswordEncoder` + `UserDetailsService`, short-lived JWTs (`iat`/`exp`) signed with `${JWT_SECRET}`, `@PreAuthorize` role enforcement, `Pageable` pagination, and `/actuator/health`.
 
 ## How it works
 
-### Write and read
+### Dependency setup: Boot 4.2.0 vs Boot 3.x
 
-The `SecurityFilterChain` marks `/login` and `/actuator/health` as `permitAll`. `permitAll` means the call can run with no token. `GET /cards/**` is `permitAll` too. Everything else, which means POST, is `authenticated`. So the first POST with no header is `401`, before the controller. `401` means the caller was not identified. Login with `Meera` and `desk-40` returns `200` and a token. `desk-40` is the sample password. The token is not printed, because its time changes on every run. The next POST, with `Authorization: Bearer`, is `201`. `201` means the row was created. The body is the view: id `1`, name `Meera`, fee `40`. GET `/cards/1` with no token is `200` and that same JSON. A read does not need a token. The split is deliberate.
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3.x uses spring-boot-starter-web instead of webmvc) -->
+<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>
+<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
+<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId></dependency>
+<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
+<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-oauth2-resource-server</artifactId></dependency>
+<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
+```
 
-The entity `GateRow` stays in the table. `GateForm` is the request, with `@NotBlank` on the name. `@NotBlank` means the name string cannot be empty. `GateView` is the response. The service builds the row and returns the view. The controller does not return the entity. The id is `1` from IDENTITY, because this is the first insert and memory H2 starts empty. IDENTITY means the database picks the next number.
+### Full CRUD, `Location` header, and `Pageable`
 
-### Health, 400, and 404
+- **Create (`POST /cards`):** Validates `@Valid GateForm`, saves `GateRow`, and returns `ResponseEntity.created(URI.create("/cards/" + view.id())).body(view)` (`201 Created` + `Location` header).
+- **Read & List (`GET /cards/{id}`, `GET /cards`):** `GET /cards` accepts `Pageable` and returns `Page<GateView>` (`page`, `size`, `sort`). `GET /cards/{id}` returns `200` or throws `MissingGate` -> `404`.
+- **Update (`PUT /cards/{id}`):** Updates `name` and `fee` for an existing row (`200`), or throws `MissingGate` (`404`).
+- **Delete (`DELETE /cards/{id}`):** Guarded by `@PreAuthorize("hasRole('ADMIN')")`—a `ROLE_USER` token gets `403 Forbidden`, while `ROLE_ADMIN` gets `204 No Content` (or `404` if the id does not exist).
 
-`LibraryCheck` is a separate process. Actuator exposes the health endpoint. An endpoint is a URL a client can call. Health is `200` and the body is `{"groups":["liveness","readiness"],"status":"UP"}`. `liveness` means the process is alive. `readiness` means it can take traffic. Then a login happens, the token stays hidden, and a POST sends the blank name `""`. `@Valid` stops it before the method. Advice returns `400` and `{"error":"name"}`. `400` means the client sent a bad body. GET `/cards/9` is `404` and `{"error":"missing"}`, because that id does not exist. `404` means the id was not found. A missing read does not need a token, because GET is open.
+### Auth, `exp`, and Actuator health
 
-`LibrarySliceTest` is a `@WebMvcTest`, with filters off and the service stubbed. A slice is only the web layer, not the full context. It expects `201` and that same JSON, with no H2 and no token. It does not check the token rule. `LibraryWallTest` is the full context: `401`, `201`, the open GET, the health string, `400`, and `404`. Both tests run under Maven when the security and actuator profiles are on. The slice is on the default test run.
+`GateAuth` loads users from `UserDetailsService`, verifies passwords with `BCryptPasswordEncoder.matches()`, and signs a 15-minute JWT (`issuedAt` + `expiresAt`) with a `roles` claim using `${JWT_SECRET}` from config/environment. `SecurityFilterChain` permits `/login`, `/actuator/health`, and `GET /cards/**`, requiring authentication (`401` on missing/invalid/expired JWT) for all writes.
 
-| | write | read | health |
+| Operation | Auth required | Success | Error codes |
 | --- | --- | --- | --- |
-| What it is | A new card | Showing one card | Whether the process is UP |
-| Syntax | POST `/cards` with a bearer | GET `/cards/{id}` | GET `/actuator/health` |
-| When to use | When a row must change | When the slip is shown | When a balancer asks |
-| Speed or memory | One insert | One find | A small JSON body |
-| Common pitfall | Expecting 201 with no token | Demanding 401 on the read | Opening env with include=* |
-
-Which one should you pick? A token on the write. Not on the read, in this sample. Health stays public, status only. If a later read must be private, mark GET authenticated. The contract today is this split.
+| `POST /cards` | Valid JWT (`401` if missing/expired) | `201` + `Location: /cards/{id}` | `400` (`@Valid`), `401` |
+| `GET /cards` (`Pageable`) | `permitAll` | `200` `Page<GateView>` | — |
+| `PUT /cards/{id}` | Valid JWT | `200` `GateView` | `400`, `401`, `404` |
+| `DELETE /cards/{id}` | `ROLE_ADMIN` (`@PreAuthorize`) | `204 No Content` | `401`, `403` (`ROLE_USER`), `404` |
+| `GET /actuator/health` | `permitAll` | `200` `{"groups":["liveness","readiness"],"status":"UP"}` | — |
 
 ## Example
 
-The token rule and one card first. Then health and two errors. Guess: `401`, `200`, `201`, the view, `200`, the view, then health `200`, the UP JSON, `400`, name, `404`, missing.
+First, `LibraryGate` tests unauthenticated `401`, `BCrypt` login (`200`), `POST /cards` (`201` + `Location: /cards/1`), `PUT /cards/1` (`200`), `GET /cards?page=0&size=5` (`200`), and `DELETE /cards/1` as `ROLE_USER` (`403`). Second, `LibraryCheck` tests health (`200`), blank name (`400`), and missing `GET`/`DELETE` (`404`).
 
 ```java LibraryGate.java run
 package dev.learn.library;
@@ -65,32 +74,50 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -99,14 +126,11 @@ record GateLogin(String name, String password) {}
 record GateForm(@NotBlank String name, int fee) {}
 record GateView(Long id, String name, int fee) {}
 record GateErr(String error) {}
-
 class MissingGate extends RuntimeException {}
 
 @Entity
 class GateRow {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     private String name;
     private int fee;
     public GateRow() {}
@@ -114,6 +138,7 @@ class GateRow {
     public Long getId() { return id; }
     public String getName() { return name; }
     public int getFee() { return fee; }
+    public void update(String name, int fee) { this.name = name; this.fee = fee; }
 }
 
 interface GateRepo extends JpaRepository<GateRow, Long> {}
@@ -126,24 +151,42 @@ class GateService {
         GateRow row = repo.save(new GateRow(form.name(), form.fee()));
         return new GateView(row.getId(), row.getName(), row.getFee());
     }
+    public Page<GateView> list(Pageable pageable) {
+        return repo.findAll(pageable).map(r -> new GateView(r.getId(), r.getName(), r.getFee()));
+    }
     public GateView one(Long id) {
         GateRow row = repo.findById(id).orElseThrow(MissingGate::new);
         return new GateView(row.getId(), row.getName(), row.getFee());
+    }
+    public GateView update(Long id, GateForm form) {
+        GateRow row = repo.findById(id).orElseThrow(MissingGate::new);
+        row.update(form.name(), form.fee());
+        GateRow saved = repo.save(row);
+        return new GateView(saved.getId(), saved.getName(), saved.getFee());
+    }
+    public void delete(Long id) {
+        if (!repo.existsById(id)) throw new MissingGate();
+        repo.deleteById(id);
     }
 }
 
 @RestController
 class GateAuth {
+    private final UserDetailsService users;
+    private final PasswordEncoder passwordEncoder;
     private final JwtEncoder encoder;
-    public GateAuth(JwtEncoder encoder) { this.encoder = encoder; }
+    public GateAuth(UserDetailsService users, PasswordEncoder passwordEncoder, JwtEncoder encoder) {
+        this.users = users; this.passwordEncoder = passwordEncoder; this.encoder = encoder;
+    }
     @PostMapping("/login")
     public ResponseEntity<String> login(@RequestBody GateLogin body) {
-        if (!"Meera".equals(body.name()) || !"desk-40".equals(body.password())) {
-            return ResponseEntity.status(401).build();
-        }
-        JwtClaimsSet claims = JwtClaimsSet.builder().subject(body.name()).build();
-        String token = encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
-        return ResponseEntity.ok(token);
+        var user = users.loadUserByUsername(body.name());
+        if (!passwordEncoder.matches(body.password(), user.getPassword())) return ResponseEntity.status(401).build();
+        Instant now = Instant.now();
+        List<String> roles = user.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+            .subject(user.getUsername()).issuedAt(now).expiresAt(now.plusSeconds(900)).claim("roles", roles).build();
+        return ResponseEntity.ok(encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue());
     }
 }
 
@@ -153,10 +196,21 @@ class GateDesk {
     public GateDesk(GateService service) { this.service = service; }
     @PostMapping("/cards")
     public ResponseEntity<GateView> create(@Valid @RequestBody GateForm form) {
-        return ResponseEntity.status(201).body(service.create(form));
+        GateView view = service.create(form);
+        return ResponseEntity.created(URI.create("/cards/" + view.id())).body(view);
     }
+    @GetMapping("/cards")
+    public Page<GateView> list(Pageable pageable) { return service.list(pageable); }
     @GetMapping("/cards/{id}")
     public GateView one(@PathVariable("id") Long id) { return service.one(id); }
+    @PutMapping("/cards/{id}")
+    public GateView update(@PathVariable("id") Long id, @Valid @RequestBody GateForm form) { return service.update(id, form); }
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/cards/{id}")
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }
 
 @RestControllerAdvice
@@ -166,55 +220,71 @@ class GateAdvice {
         return ResponseEntity.status(400).body(new GateErr(ex.getBindingResult().getFieldErrors().get(0).getField()));
     }
     @ExceptionHandler(MissingGate.class)
-    public ResponseEntity<GateErr> missing() {
-        return ResponseEntity.status(404).body(new GateErr("missing"));
-    }
+    public ResponseEntity<GateErr> missing() { return ResponseEntity.status(404).body(new GateErr("missing")); }
 }
 
 @SpringBootApplication
+@EnableMethodSecurity
 public class LibraryGate {
-    @Bean
-    SecretKey sampleKey() {
-        return new SecretKeySpec("library-desk-sample-key-32bytes!".getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+    @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
+    @Bean UserDetailsService users(PasswordEncoder enc) {
+        var store = Map.of(
+            "Meera", User.withUsername("Meera").password(enc.encode("desk-40")).roles("USER").build(),
+            "Admin", User.withUsername("Admin").password(enc.encode("admin-99")).roles("ADMIN").build());
+        return name -> {
+            var u = store.get(name);
+            if (u == null) throw new UsernameNotFoundException(name);
+            return User.withUserDetails(u).build();
+        };
     }
-    @Bean
-    JwtEncoder jwtEncoder(SecretKey sampleKey) { return new NimbusJwtEncoder(new ImmutableSecret<>(sampleKey)); }
-    @Bean
-    JwtDecoder jwtDecoder(SecretKey sampleKey) {
-        return NimbusJwtDecoder.withSecretKey(sampleKey).macAlgorithm(MacAlgorithm.HS256).build();
+    @Bean SecretKey jwtKey(@Value("${jwt.secret}") String secret) {
+        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
-    @Bean
-    SecurityFilterChain chain(HttpSecurity http) throws Exception {
-        return http
-            .csrf(AbstractHttpConfigurer::disable)
+    @Bean JwtEncoder jwtEncoder(SecretKey key) { return new NimbusJwtEncoder(new ImmutableSecret<>(key)); }
+    @Bean JwtDecoder jwtDecoder(SecretKey key) { return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build(); }
+    @Bean JwtAuthenticationConverter jwtAuthConverter() {
+        var g = new JwtGrantedAuthoritiesConverter();
+        g.setAuthoritiesClaimName("roles");
+        g.setAuthorityPrefix("");
+        var c = new JwtAuthenticationConverter();
+        c.setJwtGrantedAuthoritiesConverter(g);
+        return c;
+    }
+    @Bean SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        return http.csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
+            .authorizeHttpRequests(a -> a
                 .requestMatchers("/login", "/actuator/health").permitAll()
                 .requestMatchers(HttpMethod.GET, "/cards/**").permitAll()
                 .anyRequest().authenticated())
-            .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> {}))
+            .oauth2ResourceServer(o -> o.jwt(j -> {}))
             .build();
     }
+
     public static void main(String[] args) throws Exception {
-        // The token is not printed. A write without it is 401.
-        boot(args, (http, port, token) -> {
+        boot(args, (http, port) -> {
             System.out.println(send(http, port, "POST", "/cards", "{\"name\":\"Meera\",\"fee\":40}", null).statusCode());
             HttpResponse<String> login = send(http, port, "POST", "/login", "{\"name\":\"Meera\",\"password\":\"desk-40\"}", null);
             System.out.println(login.statusCode());
             HttpResponse<String> made = send(http, port, "POST", "/cards", "{\"name\":\"Meera\",\"fee\":40}", login.body());
             System.out.println(made.statusCode());
+            System.out.println(made.headers().firstValue("Location").orElse(""));
             System.out.println(made.body());
-            HttpResponse<String> read = send(http, port, "GET", "/cards/1", null, null);
-            System.out.println(read.statusCode());
-            System.out.println(read.body());
+            HttpResponse<String> updated = send(http, port, "PUT", "/cards/1", "{\"name\":\"Meera\",\"fee\":60}", login.body());
+            System.out.println(updated.statusCode());
+            System.out.println(updated.body());
+            System.out.println(send(http, port, "GET", "/cards?page=0&size=5", null, null).statusCode());
+            System.out.println(send(http, port, "DELETE", "/cards/1", null, login.body()).statusCode());
         });
     }
-    interface Run { void go(HttpClient http, String port, String token) throws Exception; }
+
+    interface Run { void go(HttpClient http, String port) throws Exception; }
     static void boot(String[] args, Run run) throws Exception {
         System.setProperty("server.port", "0");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("logging.level.root", "OFF");
         System.setProperty("spring.main.log-startup-info", "false");
+        System.setProperty("jwt.secret", System.getenv().getOrDefault("JWT_SECRET", "library-desk-sample-key-32bytes!"));
         System.setProperty("management.endpoints.web.exposure.include", "health");
         System.setProperty("management.endpoint.health.show-details", "never");
         System.setProperty("spring.datasource.url", "jdbc:h2:mem:gate;DB_CLOSE_DELAY=-1");
@@ -223,8 +293,7 @@ public class LibraryGate {
         System.setProperty("spring.jpa.hibernate.ddl-auto", "create-drop");
         System.setProperty("spring.jpa.open-in-view", "false");
         try (var ctx = SpringApplication.run(LibraryGate.class, args)) {
-            String port = ctx.getEnvironment().getProperty("local.server.port");
-            run.go(HttpClient.newHttpClient(), port, null);
+            run.go(HttpClient.newHttpClient(), ctx.getEnvironment().getProperty("local.server.port"));
         }
     }
     static HttpResponse<String> send(HttpClient http, String port, String method, String path, String json, String token) throws Exception {
@@ -243,9 +312,12 @@ public class LibraryGate {
 401
 200
 201
+/cards/1
 {"id":1,"name":"Meera","fee":40}
 200
-{"id":1,"name":"Meera","fee":40}
+{"id":1,"name":"Meera","fee":60}
+200
+403
 ```
 
 ```java LibraryCheck.java run
@@ -263,28 +335,43 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -297,14 +384,11 @@ record GateLogin(String name, String password) {}
 record GateForm(@NotBlank String name, int fee) {}
 record GateView(Long id, String name, int fee) {}
 record GateErr(String error) {}
-
 class MissingGate extends RuntimeException {}
 
 @Entity
 class GateRow {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     private String name;
     private int fee;
     public GateRow() {}
@@ -328,20 +412,29 @@ class GateService {
         GateRow row = repo.findById(id).orElseThrow(MissingGate::new);
         return new GateView(row.getId(), row.getName(), row.getFee());
     }
+    public void delete(Long id) {
+        if (!repo.existsById(id)) throw new MissingGate();
+        repo.deleteById(id);
+    }
 }
 
 @RestController
 class GateAuth {
+    private final UserDetailsService users;
+    private final PasswordEncoder passwordEncoder;
     private final JwtEncoder encoder;
-    public GateAuth(JwtEncoder encoder) { this.encoder = encoder; }
+    public GateAuth(UserDetailsService users, PasswordEncoder passwordEncoder, JwtEncoder encoder) {
+        this.users = users; this.passwordEncoder = passwordEncoder; this.encoder = encoder;
+    }
     @PostMapping("/login")
     public ResponseEntity<String> login(@RequestBody GateLogin body) {
-        if (!"Meera".equals(body.name()) || !"desk-40".equals(body.password())) {
-            return ResponseEntity.status(401).build();
-        }
-        JwtClaimsSet claims = JwtClaimsSet.builder().subject(body.name()).build();
-        String token = encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
-        return ResponseEntity.ok(token);
+        var user = users.loadUserByUsername(body.name());
+        if (!passwordEncoder.matches(body.password(), user.getPassword())) return ResponseEntity.status(401).build();
+        Instant now = Instant.now();
+        List<String> roles = user.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+            .subject(user.getUsername()).issuedAt(now).expiresAt(now.plusSeconds(900)).claim("roles", roles).build();
+        return ResponseEntity.ok(encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue());
     }
 }
 
@@ -351,10 +444,17 @@ class GateDesk {
     public GateDesk(GateService service) { this.service = service; }
     @PostMapping("/cards")
     public ResponseEntity<GateView> create(@Valid @RequestBody GateForm form) {
-        return ResponseEntity.status(201).body(service.create(form));
+        GateView view = service.create(form);
+        return ResponseEntity.created(URI.create("/cards/" + view.id())).body(view);
     }
     @GetMapping("/cards/{id}")
     public GateView one(@PathVariable("id") Long id) { return service.one(id); }
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/cards/{id}")
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }
 
 @RestControllerAdvice
@@ -364,56 +464,51 @@ class GateAdvice {
         return ResponseEntity.status(400).body(new GateErr(ex.getBindingResult().getFieldErrors().get(0).getField()));
     }
     @ExceptionHandler(MissingGate.class)
-    public ResponseEntity<GateErr> missing() {
-        return ResponseEntity.status(404).body(new GateErr("missing"));
-    }
+    public ResponseEntity<GateErr> missing() { return ResponseEntity.status(404).body(new GateErr("missing")); }
 }
 
 @SpringBootApplication
+@EnableMethodSecurity
 public class LibraryCheck {
-    @Bean
-    SecretKey sampleKey() {
-        return new SecretKeySpec("library-desk-sample-key-32bytes!".getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+    @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
+    @Bean UserDetailsService users(PasswordEncoder enc) {
+        var store = Map.of("Admin", User.withUsername("Admin").password(enc.encode("admin-99")).roles("ADMIN").build());
+        return name -> {
+            var u = store.get(name);
+            if (u == null) throw new UsernameNotFoundException(name);
+            return User.withUserDetails(u).build();
+        };
     }
-    @Bean
-    JwtEncoder jwtEncoder(SecretKey sampleKey) { return new NimbusJwtEncoder(new ImmutableSecret<>(sampleKey)); }
-    @Bean
-    JwtDecoder jwtDecoder(SecretKey sampleKey) {
-        return NimbusJwtDecoder.withSecretKey(sampleKey).macAlgorithm(MacAlgorithm.HS256).build();
+    @Bean SecretKey jwtKey(@Value("${jwt.secret}") String secret) {
+        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
-    @Bean
-    SecurityFilterChain chain(HttpSecurity http) throws Exception {
-        return http
-            .csrf(AbstractHttpConfigurer::disable)
+    @Bean JwtEncoder jwtEncoder(SecretKey key) { return new NimbusJwtEncoder(new ImmutableSecret<>(key)); }
+    @Bean JwtDecoder jwtDecoder(SecretKey key) { return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build(); }
+    @Bean JwtAuthenticationConverter jwtAuthConverter() {
+        var g = new JwtGrantedAuthoritiesConverter();
+        g.setAuthoritiesClaimName("roles");
+        g.setAuthorityPrefix("");
+        var c = new JwtAuthenticationConverter();
+        c.setJwtGrantedAuthoritiesConverter(g);
+        return c;
+    }
+    @Bean SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        return http.csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
+            .authorizeHttpRequests(a -> a
                 .requestMatchers("/login", "/actuator/health").permitAll()
                 .requestMatchers(HttpMethod.GET, "/cards/**").permitAll()
                 .anyRequest().authenticated())
-            .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> {}))
+            .oauth2ResourceServer(o -> o.jwt(j -> {}))
             .build();
     }
+
     public static void main(String[] args) throws Exception {
-        // Health stays open. A blank name is 400. A missing id is 404.
-        boot(args, (http, port, token) -> {
-            HttpResponse<String> health = send(http, port, "GET", "/actuator/health", null, null);
-            System.out.println(health.statusCode());
-            System.out.println(health.body());
-            HttpResponse<String> login = send(http, port, "POST", "/login", "{\"name\":\"Meera\",\"password\":\"desk-40\"}", null);
-            HttpResponse<String> blank = send(http, port, "POST", "/cards", "{\"name\":\"\",\"fee\":40}", login.body());
-            System.out.println(blank.statusCode());
-            System.out.println(blank.body());
-            HttpResponse<String> miss = send(http, port, "GET", "/cards/9", null, null);
-            System.out.println(miss.statusCode());
-            System.out.println(miss.body());
-        });
-    }
-    interface Run { void go(HttpClient http, String port, String token) throws Exception; }
-    static void boot(String[] args, Run run) throws Exception {
         System.setProperty("server.port", "0");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("logging.level.root", "OFF");
         System.setProperty("spring.main.log-startup-info", "false");
+        System.setProperty("jwt.secret", System.getenv().getOrDefault("JWT_SECRET", "library-desk-sample-key-32bytes!"));
         System.setProperty("management.endpoints.web.exposure.include", "health");
         System.setProperty("management.endpoint.health.show-details", "never");
         System.setProperty("spring.datasource.url", "jdbc:h2:mem:check;DB_CLOSE_DELAY=-1");
@@ -423,7 +518,18 @@ public class LibraryCheck {
         System.setProperty("spring.jpa.open-in-view", "false");
         try (var ctx = SpringApplication.run(LibraryCheck.class, args)) {
             String port = ctx.getEnvironment().getProperty("local.server.port");
-            run.go(HttpClient.newHttpClient(), port, null);
+            HttpClient http = HttpClient.newHttpClient();
+            HttpResponse<String> health = send(http, port, "GET", "/actuator/health", null, null);
+            System.out.println(health.statusCode());
+            System.out.println(health.body());
+            HttpResponse<String> login = send(http, port, "POST", "/login", "{\"name\":\"Admin\",\"password\":\"admin-99\"}", null);
+            HttpResponse<String> blank = send(http, port, "POST", "/cards", "{\"name\":\"\",\"fee\":40}", login.body());
+            System.out.println(blank.statusCode());
+            System.out.println(blank.body());
+            HttpResponse<String> miss = send(http, port, "GET", "/cards/9", null, null);
+            System.out.println(miss.statusCode());
+            System.out.println(miss.body());
+            System.out.println(send(http, port, "DELETE", "/cards/9", null, login.body()).statusCode());
         }
     }
     static HttpResponse<String> send(HttpClient http, String port, String method, String path, String json, String token) throws Exception {
@@ -445,79 +551,69 @@ public class LibraryCheck {
 {"error":"name"}
 404
 {"error":"missing"}
+404
 ```
 
-The first line of `LibraryGate` is the POST with no token. Login is `200`. Create is `201`. GET of that card is `200`. `LibraryCheck` starts with health, then the blank name, then id `9`. The token is not printed in that file either. The two processes use separate H2 memory.
-
-Line by line, `LibraryGate` posts with no header, then logs in, then posts with the token, then GETs with no token. `LibraryCheck` reads health, logs in and sends a blank name, then GETs id `9`. Advice writes the `400` and the `404`.
-
-Try it yourself. Why is GET `/cards/1` `200` with no token?
+Try it yourself. Why does `DELETE /cards/1` return `403` in `LibraryGate` while `DELETE /cards/9` returns `404` in `LibraryCheck`?
 
 :::answer
-The chain marks GET /cards/** as permitAll. POST goes through anyRequest and is authenticated. So a POST with no bearer is 401, and a GET with no bearer is 200. That is the split in this sample.
+In LibraryGate, Meera has ROLE_USER, so @PreAuthorize("hasRole('ADMIN')") rejects her with 403 Forbidden before the controller method runs. In LibraryCheck, Admin has ROLE_ADMIN, so authorization passes and service.delete(9L) throws MissingGate, which GateAdvice maps to 404.
 :::
 
 ## Common mistakes
 
-- Marking the read authenticated too, so the open GET becomes `401`.
-- Pasting the token into the output. It changes on every run.
-- Setting `include=*` on health. Env and beans leave the process.
-- Returning the entity as JSON. The view has id, name, and fee.
-- Expecting the slice test to check JWT. Filters are off in that test.
-- Putting `create-drop` on a shared database. This is memory H2.
+- Returning `201` on `POST /cards` without a `Location` header (`/cards/{id}`).
+- Returning `List<GateRow>` from `GET /cards` instead of `Page<GateView>` with `Pageable`, risking unbounded memory usage on large tables.
+- Comparing passwords with plaintext `.equals()` or omitting `exp` on issued JWTs.
+- Returning `401` instead of `403` when an authenticated `ROLE_USER` calls an `@PreAuthorize("hasRole('ADMIN')")` endpoint.
+- Hardcoding the JWT signing key instead of injecting `${JWT_SECRET}` from environment/config.
 
 ## Summary
 
-- **Write.** POST with no token is `401`. Login is `200` and the token stays hidden.
-- **Card.** With the token, create is `201`, body id `1`, Meera, fee `40`.
-- **Read.** GET with no token is `200` and that same JSON.
-- **Health.** The status is `200` and the body status is `UP`, with the groups.
-- **Errors.** A blank name is `400` and `name`. Id `9` is `404` and `missing`.
+- **Full CRUD.** `POST` (`201` + `Location`), `GET` (`200` + `Pageable`), `PUT` (`200`), and `DELETE` (`204` or `404`).
+- **Authentication (`401`).** `BCryptPasswordEncoder` + `UserDetailsService` at `/login`, issuing 15-minute `exp` JWTs signed with `${JWT_SECRET}`.
+- **Authorization (`403`).** `@PreAuthorize("hasRole('ADMIN')")` protects `DELETE /cards/{id}` from `ROLE_USER`.
+- **Validation & errors.** `@Valid` returns `400`, missing IDs throw `MissingGate` -> `404` via `@RestControllerAdvice`.
+- **Health.** `/actuator/health` stays `permitAll` with `show-details=never` for load balancers.
 
-The next chapter is microservices. One app can become several apps, each with its own job and its own data.
+The next chapter splits this monolith into independent microservices with `RestClient`, idempotency keys, exponential backoff retries, circuit breakers, and Kafka outbox events.
 
 ## Practice
 
-1. What are the first and third status lines of `LibraryGate`?
+1. `Admin` sends `POST /cards` with `{"name":"Asha","fee":75}` and gets `201`. What is the `Location` header, and what does `GET /cards?page=0&size=2` return?
 
 :::answer
-The first is 401, the POST with no bearer. Login 200 sits between them. The third is 201, the POST with the token, body id 1 name Meera fee 40. After that, GET is 200 with the same body.
+Location is /cards/{id} (for example /cards/1). GET /cards?page=0&size=2 returns 200 OK with a paginated Page<GateView> JSON containing up to 2 items in content plus totalElements and totalPages metadata.
 :::
 
-2. Why does `LibraryCheck` return `400` for a blank name only when a token is present?
+2. A client sends `PUT /cards/1` with an **expired** JWT (`exp` in the past). What status code does the API return, and why?
 
 :::answer
-POST is authenticated. With no token the call never reaches validation, and the status is 401. After the token, @Valid rejects the blank name and advice returns error name. GET 9 does not need a token. It is 404 missing.
+401 Unauthorized. JwtDecoder rejects the expired exp claim during authentication before the controller runs.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is JWT on the write and not on the read?
+Why return 201 Created with a Location header on POST /cards?
 ---
-A new card changes the database, so the caller has to be identified. A JWT is a signed token the client sends back so the server knows who they are. LibraryGate returns 401 for a POST with no token. Showing an existing card is open in this sample, and GET is 200 with no bearer. Health is open too, for a balancer. This is a choice, not a universal rule. A later GET can be marked authenticated. The contract today is this split, and the test locks it.
+201 Created tells the client a new resource was persisted, and the Location header (/cards/{id}) gives the canonical URI of the newly created resource per REST/HTTP semantics.
 :::
 
 :::qa
-What do the slice test and LibraryWallTest check differently?
+Why use Pageable on GET /cards instead of returning a raw List?
 ---
-LibrarySliceTest is a WebMvcTest, filters off, service stubbed. It expects 201 and the JSON id 1 Meera fee 40, with no H2 and no token. LibraryWallTest is the full context. It checks 401, then 201, the open GET, the health UP string, 400 name, and 404 missing. The slice does not see the token rule. The full test does.
+Returning an unbounded List can load millions of rows into memory and saturate the network. Pageable adds LIMIT/OFFSET (page, size, sort) at the database query level and returns a bounded Page<GateView>.
 :::
 
 :::qa
-Why is id 1 the same on every run?
+How do 401, 403, and 404 differ in this Library service?
 ---
-H2 memory starts empty. The first insert is 1 from IDENTITY. LibraryGate does one POST that saves. The other process, LibraryCheck, does not save a card, because the blank request stops at 400. GET 9 is missing. The token text is not locked. The id is.
+401 means authentication failed (missing, malformed, or expired JWT, or bad BCrypt password). 403 means the caller is authenticated (e.g., ROLE_USER) but lacks permission (@PreAuthorize("hasRole('ADMIN')")). 404 means the caller is authorized but the requested card ID does not exist.
 :::
 
-:::qa
-Why is health public on this service?
----
-Actuator exposes the health endpoint, and the include list is only health. The body is the groups and status UP, not the cards. LibraryCheck prints that string. Info and metrics are not in this program's calls, and the exposure does not open them. A balancer reads this path with no token. Env and beans are not here.
-:::
+### Say this in the interview:
 
-:::qa
-Why does advice keep 400 and 404 apart?
----
-A blank name is MethodArgumentNotValidException, field name, status 400. A missing id is MissingGate, status 404, error missing. Both JSON bodies share one shape, the error field. The status differs. Boot's timestamp JSON does not appear, because both handlers exist. LibraryCheck prints both lines.
-:::
+- "Our CRUD controller returns `201` with a `Location` header on `POST`, `Page<GateView>` with `Pageable` on `GET`, `200` on `PUT`, and `204` on `DELETE`."
+- "Authentication uses `BCryptPasswordEncoder` and 15-minute `exp` JWTs (`401` on failure), while `@PreAuthorize("hasRole('ADMIN')")` enforces `403` on admin-only deletes."
+- "Only `/login`, `/actuator/health`, and read routes are `permitAll`; all writes are stateless and validated via `@Valid` (`400`) and `@RestControllerAdvice` (`404`)."

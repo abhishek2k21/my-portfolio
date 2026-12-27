@@ -14,7 +14,7 @@ Agar `Gate` ke andar `new Fee()` likha ho, to asli price us class tak pahunchti 
 
 ## Definition
 
-Spring ek framework hai—matlab ek aisi library jo aapke program ka ek fixed kaam khud sambhalti hai, aur yahan woh kaam objects banana hai. Aap class likhte ho, aur Spring uska object banakar use woh helper de deta hai jo use chahiye. Is tarah helper bahar se dene ko dependency injection kehte hain: class apna helper bahar se paati hai, khud `new` se nahi banati.
+Ek restaurant kitchen socho jahan chef sirf khana banata hai aur prep station use kati hui sabziyan hand-over karta hai, na ki chef khud order ke beech khet mein jaakar sabzi ugaaye. Spring ek framework hai—matlab ek aisi library jo aapke program ka ek fixed kaam khud sambhalti hai, aur yahan woh kaam objects banana hai. Aap class likhte ho, aur Spring uska object banakar use woh helper de deta hai jo use chahiye. Is tarah helper bahar se dene ko dependency injection kehte hain: class apna helper bahar se paati hai, khud `new` se nahi banati.
 
 Spring Boot us framework ko start karne wala launcher hai jo pehle se kuch sensible choices lekar aata hai. Web starter maango to Boot saath mein server bhi start kar deta hai—server woh program hai jo request ka intezaar karta hai aur jawab bhejta hai.
 
@@ -38,7 +38,15 @@ Haath se wiring karna tab tak aasaan rehta hai jab tak classes kam hon. Jab libr
 
 Is ulte control ko inversion of control kehte hain: aap objects khud construct nahi karte, balki framework unhe banakar aapko de deta hai. Classes aap hi likhte ho, bas har `main` mein haath se wiring ki list likhna band kar dete ho.
 
-Spring wahi container hai, aur Spring Boot uske upar ek launcher hai (Boot koi alag language nahi hai). Boot application ki ek `main` method container start karti hai, ek build file starters ki list rakhti hai, aur aapki classes aur settings apne-apne folders mein rehti hain. Starter jars ka ek bundle hai—web starter server le aata hai taaki aapko server socket khud na likhna pade. Boot ki choice default hoti hai, aur jab default aapke kaam ka na ho to aap use badal dete ho.
+Spring wahi container hai, aur Spring Boot uske upar ek launcher hai (Boot koi alag language nahi hai). Boot application ki ek `main` method container start karti hai, ek `pom.xml` build file starters ki list rakhti hai, aur aapki classes aur settings apne-apne folders mein rehti hain. Starter jars ka ek curated bundle hai—web starter embedded Tomcat server le aata hai taaki aapko server socket khud na likhna pade. Andar se `@SpringBootApplication` teen annotations ko jodta hai: `@SpringBootConfiguration`, `@EnableAutoConfiguration`, aur `@ComponentScan`, aur jab default aapke kaam ka na ho to aap use badal sakte ho.
+
+### Version baseline: Spring Boot 4.2.0 vs Spring Boot 3.x
+
+Is course ka `spring-library` project **Spring Boot 4.2.0** (Java 21) par chalta hai, jabki zyada tar job interviews mein **Spring Boot 3.x** ko baseline maana jaata hai. Dono `jakarta.*` package namespace use karte hain, isliye aapke core Spring concepts seedhe apply hote hain. Boot 3.x aur Boot 4.2.0 ke beech teen main farak yaad rakho:
+
+- **Web starter:** Boot 3.x mein `spring-boot-starter-web` hota hai, jabki Boot 4.2.0 mein `spring-boot-starter-webmvc` hai.
+- **MVC test annotation:** `@WebMvcTest` Boot 3.x mein `org.springframework.boot.test.autoconfigure.web.servlet` mein tha, aur Boot 4.2.0 mein `org.springframework.boot.webmvc.test.autoconfigure` mein hai.
+- **Actuator health body:** `/actuator/health` details enable karne par (`management.endpoint.health.show-details`) `status` aur `components` dikhata hai.
 
 Yeh chapter `@Component` aur `@SpringBootApplication` nahi dikhata, kyunki woh agle chapters mein project folders ke baad aate hain. Yahan ke programs plain Java hain—wahi Java jo aapne Java Core mein padhi—kyunki annotations baad mein isi wiring ka naam hongi, aur unka matlab tabhi samajh aata hai jab aap haath ki wiring dekh chuke hon.
 
@@ -149,23 +157,23 @@ Khud try karo. `HandWire` mein fee 40 se banti hai. `charge()` kya print karta h
 - **Andar ka new.** Gate ke andar `new` fee ko chhupata hai. Print 50 hai, aur 40 andar aa nahi sakti.
 - **Injection.** `main` `Fee(40)` banati hai aur use deti hai. Print 40 hai.
 - **Control.** Baad mein container woh graph banata hai, taaki `main` lambi na hoti rahe.
-- **Boot.** Boot container ko defaults ke saath start karta hai. Web starter pe server bhi aata hai.
-- **Abhi plain Java.** Beans ka naam dene wali annotations folders ke baad aati hain. Yeh chapter haath ki wiring hai.
+- **Boot.** Boot container ko defaults (`@SpringBootApplication`) ke saath start karta hai. Web starter pe server bhi aata hai.
+- **Versions.** Yeh course Spring Boot `4.2.0` (`spring-boot-starter-webmvc`, `jakarta.*`) par chalta hai, jabki interviews aksar `3.x` (`spring-boot-starter-web`) ko baseline maante hain.
 
 Aage Boot project ke folders ka fixed set hota hai, aur ek file jo starters ki list rakhti hai. Woh file Maven ki build file hai.
 
 ## Practice
 
-1. `HiddenNew` fee ko gate ke andar banata hai. Fee ki `price` method 50 return karti hai. Kya print hota hai, aur `main` 40 kyun pass nahi kar sakta?
+1. Maan lo aap `HandWire` badalte ho taaki `main` `new Fee(75)` banakar `new Gate(fee)` ko de. `gate.charge()` kya print karega, aur bina argument ke `new Gate()` call karne par kya hoga?
 
 :::answer
-50 print hota hai. Gate khud new Fee() call karti hai, aur woh Fee 50 return karti hai. main ko alag fee dene ka mauka nahi milta, kyunki Gate ka constructor koi argument nahi leta. Program compile hota hai. Number phir bhi us caller ke liye galat hai jo 40 dena chahta tha.
+75 print hoga, kyunki Gate constructor mein mili Fee(75) ko padhti hai. Bina argument ke new Gate() call karna compile fail karega—javac use reject kar dega kyunki Gate ke paas sirf Gate(Fee) constructor hai. Yahi compile-time check missing dependency ko rokta hai.
 :::
 
-2. `HandWire` `new Fee(40)` banata hai aur use `new Gate(fee)` ko deta hai. `charge()` kya print karta hai, aur fee argument hatao to compile kahan fail hota hai?
+2. Aapke teammate ka interview project Spring Boot 3.x par `spring-boot-starter-web` use karta hai, jabki is course ki `pom.xml` Boot 4.2.0 par `spring-boot-starter-webmvc` use karti hai. Dono servlet aur validation APIs ke liye kaun sa package namespace use karte hain?
 
 :::answer
-charge() 40 print karta hai, kyunki gate us fee ko padhti hai jo use di gayi. Fee argument hatao to new Gate(fee) kisi constructor se nahi milta, aur javac file reject karta hai. Woh compile error hi bataata hai ki fee ke bina gate chal nahi sakti.
+Spring Boot 3.x aur Spring Boot 4.2.0 dono jakarta.* namespace use karte hain. Boot 4.2.0 mein web starter ka naam spring-boot-starter-web se spring-boot-starter-webmvc hua hai, aur @WebMvcTest org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest mein move hua hai.
 :::
 
 ## Interview Q&A
@@ -199,3 +207,9 @@ Container woh kya karega jo main aaj karti hai?
 ---
 main decide karti hai ki ek Fee 40 ki hai aur ek Gate hai jise woh milti hai. Container wahi faisla classes se padhta hai. Pehle fee banata hai, kyunki gate ke constructor ko fee chahiye. Phir objects agli caller ke liye rok kar rakhta hai. Woh start aap application context wale chapter mein dekhenge, jab project ke paas folder layout aur build file ho. Tab tak helpers haath se pass karte raho.
 :::
+
+### Interview me ye bolo:
+
+- "Dependency injection ka matlab hai class apne collaborators khud `new` karne ke bajay bahar se leti hai, jisse testing aur ek instance share karna aasaan hota hai."
+- "Spring IoC container hai jo beans banata aur wire karta hai, aur Spring Boot launcher hai jo `@SpringBootApplication` ke zariye starters aur auto-configuration laata hai."
+- "Yeh course Spring Boot 4.2.0 (`spring-boot-starter-webmvc`, `jakarta.*`) par chalta hai, aur concepts Spring Boot 3.x (`spring-boot-starter-web`) ke saath bilkul match karte hain."

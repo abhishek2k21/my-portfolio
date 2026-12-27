@@ -14,6 +14,8 @@ Bina stable body ke status 400 har caller ko Spring Boot ka default error docume
 
 ## Definition
 
+`@RestControllerAdvice` ko mall ke central customer-service desk ki tarah samjho: kisi bhi dukaan mein koi problem aaye toh customer ek hi desk par jaata hai aur sabko ek jaisa clean slip milta hai, har dukaan apna alag form nahi banati.
+
 Controller advice ek aisi class hai jo kai saare controllers ke errors ko ek hi jagah handle karti hai. `@RestControllerAdvice` annotation us bean ko mark karta hai, aur uske andar ke `@ExceptionHandler` methods tab chalte hain jab koi controller exception throw kare ya validation fail ho. Har handler method HTTP status aur response body return karta hai—yahan body ek `Err` record hai jisme sirf ek `error` field hai aur koi timestamp nahi hai.
 
 Har controller ko apni alag error handling nahi likhni padti. Ek hi class poore app mein error ka shape same rakhti hai aur `error` field ka naam fixed rehta hai.
@@ -35,6 +37,36 @@ Ab exception throw karna safe hai kyunki controller advice use catch kar leti ha
 Controller advice khud validation nahi karti (`@Valid` ab bhi wahi kaam karta hai) aur na hi woh JSON banati hai (woh kaam ab bhi Jackson karta hai). Advice sirf baad mein tab chalti hai jab koi error aaye aur aap uska response khud tay karna chahte ho. Jis exception ka koi handler na ho woh ab bhi 500 hi deti hai, isliye `MissingCard` ka handler hone ke bawajood ek aam `NullPointerException` ka koi handler nahi hai—use kabhi missing card ki tarah use mat karo.
 
 `Err` record mein sirf ek hi component hai, isliye Jackson chapter ke rule ke mutabik JSON field ka order bhi usi ek `error` naam par fixed rehta hai. Handler chahe toh `Err` ki jagah plain string bhi return kar sakta hai, par record use karne se body ek single-field JSON object bani rehti hai. Jo callers pehle se cards ke JSON objects parse karte hain, woh is error object ko bhi bilkul usi tarah parse kar sakte hain—unhe sirf `error` field dekhna hota hai, na ki timestamp, path ya stack trace. Handler ko simple rakho: iska kaam sirf status (400 ya 404) aur problem batane wala ek shabd chunna hai.
+
+### Boot 3 aur 4.2.0 mein ProblemDetail (RFC 9457)
+
+Production services mein (Spring Boot 3+ aur 4.2.0) aapko khud ka `Err` record banane ki bhi zaroorat nahi—Spring built-in `org.springframework.http.ProblemDetail` (RFC 9457) deta hai (`type`, `title`, `status`, `detail`, `instance`):
+
+```java
+@RestControllerAdvice
+class ProblemAdvice {
+    @ExceptionHandler(MissingCard.class)
+    ProblemDetail missing(MissingCard ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Card not found");
+        pd.setTitle("Missing Card");
+        return pd;
+    }
+}
+```
+
+Aap `spring.mvc.problemdetails.enabled=true` bhi set kar sakte ho taaki Boot ke built-in Spring MVC exceptions (validation samet) apne aap RFC 9457 `ProblemDetail` mein serialize hon. `pom.xml` mein Boot 4.2.0 `spring-boot-starter-webmvc` use karta hai (Boot 3 `spring-boot-starter-web` use karta hai) aur `spring-boot-starter-validation` saath mein:
+
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3 mein spring-boot-starter-web) -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-validation</artifactId>
+</dependency>
+```
 
 | | advice | method mein ResponseEntity | raw throw |
 | --- | --- | --- | --- |
@@ -180,7 +212,7 @@ record Err(String error) {}
 {"error":"missing"}
 ```
 
-Khali naam kabhi stored card nahi banta. Advice validation exception ko 400 aur `{"error":"name"}` banati hai. Anjaan id `MissingCard` throw karti hai. Advice use 404 aur `{"error":"missing"}` banati hai. Kisi body mein time nahi. Advice class hatao to dono calls 500 ho jati hain, Boot ke document ke saath. Handler hi fix hai.
+Khali naam kabhi stored card nahi banta. Advice validation exception ko `400` aur `{"error":"name"}` banati hai. Anjaan id `MissingCard` throw karti hai. Advice use `404` aur `{"error":"missing"}` banati hai. Kisi body mein time nahi. Advice class hatao to `AdviceCard` ab bhi `400` hi deti hai (Boot ki default timestamp wali error body ke saath, jaisa validation chapter ne dikhaya), jabki `AdviceMiss` `500` ho jaati hai kyunki `MissingCard` unhandled runtime exception hai. Handler hi `MissingCard` ko `404` banata hai aur Boot ki default `400` body ko `{"error":"name"}` se badalta hai.
 
 Khud try karo. Khali naam kaun si body banati hai?
 
@@ -199,26 +231,26 @@ Khud try karo. Khali naam kaun si body banati hai?
 
 ## Summary
 
-- **Khali.** Advice 400 aur `{"error":"name"}` deti hai.
-- **Gayab.** `MissingCard` 404 aur `{"error":"missing"}` banta hai.
-- **Record.** `Err` ka ek component hai. Koi ghadi nahi.
-- **Fix.** Handler hi throw ko 500 banne se rokta hai.
+- **Khali.** Advice `MethodArgumentNotValidException` ko `400` aur `{"error":"name"}` banati hai (advice ke bina bhi validation `400` deti hai, Boot ki default body ke saath).
+- **Gayab.** `MissingCard` unhandled `500` ke bajay `404` aur `{"error":"missing"}` banta hai.
+- **Record aur RFC 9457.** Bina timestamp wala `Err` record ya Spring Boot 3+ / 4.2.0 ka built-in `ProblemDetail` (RFC 9457) use karo.
+- **Fix.** `@ExceptionHandler` unhandled throw ko `500` banne se rokta hai aur `400` body ko uniform rakhta hai.
 - **Daira.** Advice un failures ke liye hai jo kai methods share karein. Ek-off status method mein reh sakte hain.
 
 Aage chhoti library API Meera ko memory mein rakhti hai aur wapas padhti hai.
 
 ## Practice
 
-1. `AdviceCard` khali naam post karta hai. Kya print hota hai?
+1. `AdviceCard` ko `{"name":"   ","fee":50}` milta hai. Kya print hota hai, aur agar `CardAdvice` hata diya jaaye toh kaun sa status milega?
 
 :::answer
-400, phir {"error":"name"}. @Valid aur @NotBlank MethodArgumentNotValidException uthate hain. CardAdvice badRequest Err("name") ke saath return karta hai. Jackson woh record likhta hai. Boot ka default error document, jisme timestamp hai, body nahi hai.
+`400`, phir `{"error":"name"}`. `@Valid` aur `@NotBlank` `"   "` ko reject karke `MethodArgumentNotValidException` uthate hain, jise `CardAdvice` `Err("name")` mein badalta hai. Agar `CardAdvice` hata diya jaaye toh Boot ab bhi `400` hi dega (`500` nahi), par `{"error":"name"}` ke bajay Boot ki default timestamp wali error JSON ke saath.
 :::
 
-2. `AdviceMiss` `/card/2` GET karta hai. Kya print hota hai?
+2. `AdviceMiss` ko `GET /card/9` milta hai. Kya print hota hai, aur agar `MissAdvice` hata diya jaaye toh kaun sa status milega?
 
 :::answer
-404, phir {"error":"missing"}. Method MissingCard throw karti hai kyunki id 1 nahi hai. MissAdvice us type ko sambhalta hai aur status 404 Err("missing") ke saath return karta hai. Handler ke bina status 500 hota.
+`404`, phir `{"error":"missing"}`. Controller `9 != 1` par `MissingCard` throw karta hai, aur `MissAdvice` use `404` aur `Err("missing")` mein badalta hai. Agar `MissAdvice` hata diya jaaye toh `MissingCard` unhandled reh jaayegi aur status `500` ho jaayega.
 :::
 
 ## Interview Q&A
@@ -248,7 +280,12 @@ Nahi. @Valid aur @NotBlank ab bhi decide karte hain ki khali naam invalid hai. A
 :::
 
 :::qa
-Error record mein kya hona chahiye?
+Error record mein kya hona chahiye, aur ProblemDetail kab use karein?
 ---
-Stable shabd: name, ya missing. Ghadi nahi, stack nahi, SQL nahi. Err(String error) in do failures ke liye kaafi hai. Jackson {"error":"name"} ya {"error":"missing"} likhta hai kyunki wahi akela component hai. Time field jodo to sample dohraane layak nahi rehta. Use hata ke rakho.
+Custom error payload chhota aur predictable rakho (`Err("name")` ya `Err("missing")`, bina timestamp ya stack trace ke). Spring Boot 3 aur 4.2.0 mein services ke beech standard `title`, `status`, `detail`, aur `instance` contract ke liye `ProblemDetail` (RFC 9457) ya `spring.mvc.problemdetails.enabled=true` prefer karo.
 :::
+
+### Interview me ye bolo:
+- "`@RestControllerAdvice` `@ExceptionHandler` methods ko ek jagah rakhta hai taaki har controller mein try/catch copy na karna pade."
+- "Advice ke bina bhi `@Valid` failure `400` hi deta hai (Boot ki default error body), jabki unhandled custom exception jaise `MissingCard` `500` ban jaati hai."
+- "Spring Boot 3 aur 4.2.0 mein `ProblemDetail` (RFC 9457) bina alag custom fields banaye standard error format deta hai."

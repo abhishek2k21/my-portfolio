@@ -14,7 +14,7 @@ Passing a fee into a gate is dependency injection, and you can already do that b
 
 ## Definition
 
-Dependency injection means a class receives the object it needs instead of building it itself. Inversion of control means that instead of you constructing objects, the framework creates them, stores them in a box, and hands them over—and your class does not decide when it runs, because something outside calls it with the helpers it was given.
+Think of plugging a lamp into a wall socket instead of building your own power generator inside the lamp: the power arrives from outside, and the building manages the grid. Dependency injection means a class receives the object it needs instead of building it itself. Inversion of control means that instead of you constructing objects, the framework creates them, stores them in a box, and hands them over—and your class does not decide when it runs, because something outside calls it with the helpers it was given.
 
 Tiny example: one `Fee(40)` placed into a box and read back prints 40, and a second read returns the exact same object so `==` is true.
 
@@ -22,7 +22,11 @@ Tiny example: one `Fee(40)` placed into a box and read back prints 40, and a sec
 
 ### Injection is the parameter
 
-`Gate` in the first chapter took a `Fee` in its constructor, which is injection. The dependency is `Fee`—the object the gate needs in order to work—and the injection point is the constructor, where that object enters. While a setter can also inject a helper, a setter can easily be forgotten, allowing someone to call `charge()` before `setFee()` when the gate has nothing to read. A constructor cannot be skipped because the object does not exist until the fee exists, so put required helpers in the constructor and save setters for helpers that genuinely change later (a fee for one term does not change mid-request).
+`Gate` in the first chapter took a `Fee` in its constructor, which is injection. The dependency is `Fee`—the object the gate needs in order to work—and the injection point is the constructor, where that object enters. Spring supports constructor, setter, and field injection (`@Autowired` on a field), and **constructor injection is the recommended default** for four reasons: fields can be `final` (immutable), missing dependencies fail fast at compile/startup time, unit tests can call `new Gate(new Fee(40))` with zero Spring setup, and every collaborator is visible in the signature. With a single constructor, `@Autowired` is optional—Spring uses it automatically (you only need `@Autowired` to pick one when a class has multiple constructors). By contrast, field injection hides dependencies behind reflection and cannot use `final`, while setters leave a window where `charge()` can be called before `setFee()`.
+
+### Circular dependencies
+
+What if `DeskA` requires `DeskB` in its constructor, and `DeskB` requires `DeskA`? Neither can be constructed first, so Spring fails fast at startup with `BeanCurrentlyInCreationException` (Spring Boot disables circular references by default). Setter or field injection can sometimes break a cycle if explicitly enabled, because objects are instantiated before fields are set, but that masks a design flaw. The real fix is to redesign: extract the shared logic into a third class `C` that both `A` and `B` depend on (or use an event/interface), keeping `@Lazy` only as a temporary last resort.
 
 `TwoDesks` builds one fee and passes it to two gates, so both print 40. There is only one `new Fee` call and no second copy. That is the sharing you want: copying the number 40 into two separate classes creates a second copy, and the next edit will miss one of them and leave the two desks showing different prices.
 
@@ -168,16 +172,16 @@ Next, `ApplicationContext` is that box, and Boot starts it from a main method.
 
 ## Practice
 
-1. `TwoDesks` builds one `Fee(40)` and two gates. What is printed?
+1. Suppose you create one `Fee(65)` and pass it to three gates (`mess`, `lab`, and `library`). What do all three print, and how many `Fee` objects exist in memory?
 
 :::answer
-40, then 40. There is one new Fee. Both gates call price on that object. Two separate new Fee(40) calls would also print 40 and 40, but they would be two rules. This program shares the object.
+65, 65, and 65. Only one Fee object exists in memory, because new Fee(65) ran once and all three gates hold a reference to that same instance. Changing to a setter or field injection would not be needed here—constructor injection keeps the fee final and guaranteed.
 :::
 
-2. `SameBean` gets the fee twice with no second `put`. Why is the second line true?
+2. Service `A` takes `B` in its constructor, and `B` takes `A` in its constructor. What happens when Spring Boot starts, and what is the cleanest fix?
 
 :::answer
-The box stores the reference it was given. get returns that reference both times. first == second compares references, which stay stable, and skips a printed hash. true means one object. The price line is 40 because that is the fee that was put.
+Startup fails immediately with BeanCurrentlyInCreationException because neither A nor B can be constructed first (circular references are disabled by default in Spring Boot). The cleanest fix is to redesign: extract the shared work into a third bean C that both A and B inject, breaking the cycle.
 :::
 
 ## Interview Q&A
@@ -211,3 +215,9 @@ Why is copying the number 40 a second rule?
 ---
 Two fields both set to 40 drift apart the day one of them becomes 45. TwoDesks has one Fee object. Change that object's price, if it were not final, and both desks would see it. The final field is set once, in one constructor call. One new, two users. That is the sharing one fee rule needs. A container's job is to be the place where that one new happens.
 :::
+
+### Say this in the interview:
+
+- "Constructor injection is the recommended default because dependencies can be `final`, missing beans fail fast, and unit tests can instantiate the class with `new` without Spring."
+- "On a single constructor, `@Autowired` is optional; field injection (`@Autowired` on a field) hides dependencies and prevents immutability."
+- "If `A` and `B` form a circular dependency, Spring Boot fails fast with `BeanCurrentlyInCreationException`; the real fix is extracting a third shared bean rather than enabling circular references."

@@ -2,7 +2,7 @@
 title: Spring Data JPA
 slug: spring-data-jpa
 section: spring
-description: An entity is a row. findByName is the query for that name. The page shows the first seat, and the total is two.
+description: Repositories are registered via @EnableJpaRepositories, @ManyToOne defaults to EAGER so set FetchType.LAZY, and JOIN FETCH or @EntityGraph prevents N+1 queries.
 tags: [jpa, entity, repository, page]
 template: concept
 code: java
@@ -10,51 +10,95 @@ code: java
 
 ## Why it matters
 
-Earlier, the library API kept cards in an in-memory list that disappeared as soon as the process stopped. A real application needs a database table that can save cards and retrieve them later without copying raw SQL strings everywhere. Interviewers expect you to know entities, primary keys, repositories, derived queries, relationships, and pagination. Where you'll see this in a real job: Meera's fee of `40` is saved into a database row, and the next request reads that same row back. This sample uses H2 in memory so the data resets when the process exits, using the exact same JPA API that points to a Postgres URL in the next chapter (SQL text is omitted here because Hibernate's generated SQL can vary by version).
+Earlier, the library API kept cards in an in-memory list that disappeared as soon as the process stopped. A real application needs a database table that saves rows and loads them back without raw SQL scattered everywhere. Interviewers expect you to know how repositories are discovered, why `@ManyToOne` must be switched to `FetchType.LAZY`, how to stop the N+1 query trap with `JOIN FETCH` or `@EntityGraph`, how dirty checking works inside a persistence context, and how `@Version` and auditing protect concurrent writes. Where you'll see this in a real job: Meera's fee of `40` is saved into a row, updated inside a transaction via dirty checking, and paged cleanly without firing one query per child row.
 
 ## Definition
 
-JPA maps a Java class to a database table, while Spring Data maps repository method names to database queries. Instead of writing SQL yourself, you declare a method name on an interface and Spring Boot builds the query from that name.
+Think of JPA like a translator between your Java objects and database tables, and Spring Data JPA like an assistant who writes the repetitive lookup queries just by reading the method names on your interface.
 
-Each table row becomes one Java object, with fields like `name` and `fee` mapped to separate columns.
+Formally, JPA maps `@Entity` classes to relational tables, while Spring Data JPA auto-configuration (`@EnableJpaRepositories`) generates repository proxy beans at startup for interfaces extending `JpaRepository`. Each table row maps to one Java object with fields like `name` and `fee` mapped to columns.
 
 A tiny example: `save` writes Meera's row, and `findByName("Meera")` returns her fee of `40`.
 
 ## How it works
 
-### The row and the id
+### Boot 4.2.0 setup and repository discovery
 
-`SaveRow` is marked with `@Entity`, telling Hibernate to map it to a database table. An empty constructor is required because Hibernate instantiates the object first and populates its fields afterward. The `id` field uses `@Id` and `@GeneratedValue(strategy = GenerationType.IDENTITY)` so the database assigns the primary key automatically rather than you setting it manually, while `name` and `fee` become regular columns. `JpaSave` saves one row and reads it back with `findByName`, printing `Meera` and `40` (skipping the `id`, since this program's contract focuses on the name and fee).
+With `spring-boot-starter-parent` `4.2.0` (using `jakarta.persistence.*`, and pairing `spring-boot-starter-webmvc` with `spring-boot-starter-data-jpa` compared to `spring-boot-starter-web` in Boot 3), add the JPA starter and H2:
 
-`SaveRepo` extends `JpaRepository<SaveRow, Long>`, and Spring Data generates the implementations for `save`, `findByName`, and other standard methods at runtime so you never write the class yourself. Method names like `findByName(String name)` follow a strict pattern—`findBy` followed by the exact field name—so a typo like `findByTitle` fails at startup instead of silently returning an empty list.
+```xml
+<parent>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-parent</artifactId>
+  <version>4.2.0</version>
+</parent>
+<dependencies>
+  <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-jpa</artifactId>
+  </dependency>
+  <dependency>
+    <groupId>com.h2database</groupId>
+    <artifactId>h2</artifactId>
+    <scope>runtime</scope>
+  </dependency>
+</dependencies>
+```
 
-Because `@SpringBootApplication` lives in the same `dev.learn.library` package, Spring's component scan finds the repository interface automatically. An interface placed in a separate package stays hidden unless you explicitly widen the scan, so these samples keep everything in one package.
+`@ComponentScan` only scans concrete classes (`@Service`, `@RestController`, `@Component`); it does not instantiate interfaces. Instead, `@SpringBootApplication` triggers Spring Data JPA auto-configuration (`@EnableJpaRepositories`), which scans the root package for `JpaRepository` interfaces and generates proxy beans at runtime. If your repositories live outside the `@SpringBootApplication` package, point `@EnableJpaRepositories(basePackages = "...")` (and `@EntityScan`) at them.
 
-### Two tables
+`SaveRow` is marked `@Entity` and needs a no-arg constructor so Hibernate can instantiate it. `@Id` with `GenerationType.IDENTITY` lets the database assign the primary key. Method names like `findByName(String name)` are parsed at startup, so a typo like `findByTitle` fails fast when the context boots.
 
-`DeskRow` represents a desk named `mess`, and `SeatRow` represents a seat with a holder and a fee. `@ManyToOne` points from each seat to its desk, while `@OneToMany(mappedBy = "desk")` points from the desk back to its seats, with `mappedBy` indicating that the `desk` field on `SeatRow` owns the foreign key. Always set both sides of the relationship (`seat.setDesk(desk)` and `desk.getSeats().add(seat)`), because leaving one side empty can make the collection look empty after saving. Setting `cascade = CascadeType.ALL` ensures that saving the desk also saves its seats, so `JpaPage` can save the desk, reload it with `findByName("mess")`, and print the first seat's fee (`40`).
+### Relationships, LAZY default, and the N+1 problem
 
-`FetchType.EAGER` loads the seats together with the desk. This sample needs eager loading because `open-in-view` is `false` and the print runs outside the repository call that loaded the desk. The downside of `EAGER` is that even asking only for a desk's name loads every single seat, so in day-to-day code you should keep relationships `LAZY` and read them inside a method that opens a transaction (covered in the transactions chapter). `EAGER` is used here strictly so the fee can be printed cleanly.
+In JPA, `@OneToMany` defaults to `FetchType.LAZY`, **but `@ManyToOne` (and `@OneToOne`) defaults to `FetchType.EAGER`**. Leaving `@ManyToOne` at its default silently loads parent rows on every child query. Always declare `@ManyToOne(fetch = FetchType.LAZY)` so relationships stay lazy. Always set both sides (`seat.setDesk(desk)` and `desk.getSeats().add(seat)`).
 
-### The page
+Lazy loading alone does not stop the **N+1 problem**: if you fetch `N` desks with `findAll()` (1 query) and loop `desk.getSeats()` inside a transaction, Hibernate runs 1 extra `SELECT` per desk (`1 + N` queries total—for 3 desks, 4 queries; for 100 desks, 101 queries). Fix it by fetching the association in one query with `JOIN FETCH` or `@EntityGraph`:
 
-Calling `seats.save(new SeatRow("Asha", 30))` adds a second seat to the table. `PageRequest.of(0, 1, Sort.by("id"))` requests page zero of size one, sorted by `id`, returning `2` from `getTotalElements()` and `Meera` from `getContent().get(0).getHolder()` because Meera was saved first with the smaller id. Without `Sort`, the first row's order is not guaranteed. While `findAll()` as a `List` pulls every row into memory at once, a `Page` fetches only one slice plus a separate total count—use `Page` when there are more cards than fit on a single screen, and `findByName` when you only want one specific record.
+```java
+// 1 query total instead of 1 + N queries
+@Query("SELECT DISTINCT d FROM DeskRow d JOIN FETCH d.seats")
+List<DeskRow> findAllWithSeats();
+
+@EntityGraph(attributePaths = "seats")
+DeskRow findByName(String name);
+```
+
+### Persistence context, dirty checking, and @Query
+
+Inside an open transaction (the **persistence context**), Hibernate keeps managed entities in a first-level cache. If you load `SaveRow` and call `row.setFee(50)` inside `@Transactional`, Hibernate's **dirty checking** detects the changed field and emits an `UPDATE` at flush/commit—no extra `repo.save(row)` call is needed.
+
+When derived method names grow too long, write `@Query` with JPQL (entity/field names) or native SQL (table/column names):
+
+```java
+@Query("SELECT s FROM SaveRow s WHERE s.fee >= :minFee")
+List<SaveRow> findHighFees(@Param("minFee") int minFee);
+
+@Query(value = "SELECT * FROM save_row WHERE fee >= :minFee", nativeQuery = true)
+List<SaveRow> findHighFeesNative(@Param("minFee") int minFee);
+```
+
+### Entity equals/hashCode, @Version, and auditing
+
+Never put Lombok `@Data` or `@EqualsAndHashCode` on an `@Entity`: generated `equals`/`hashCode` uses all fields, which can trigger lazy collections, break `HashSet` membership when `id` changes from `null` to `1` after `save()`, and fail across Hibernate lazy proxies. Compare entity classes with `Hibernate.getClass(this) == Hibernate.getClass(o)` and match `id != null && id.equals(other.id)`, returning a constant `getClass().hashCode()`.
+
+For concurrent edits, add `@Version private Long version;` so Hibernate checks the version on `UPDATE` and throws `OptimisticLockingFailureException` instead of silently overwriting another user's change. For audit timestamps, enable `@EnableJpaAuditing`, add `@EntityListeners(AuditingEntityListener.class)` on the entity, and annotate `@CreatedDate private Instant createdAt;`.
+
+### Pagination
+
+`PageRequest.of(0, 1, Sort.by("id"))` fetches one slice plus a count query, returning `2` from `getTotalElements()` and `Meera` first. Without `Sort`, row order is not guaranteed.
 
 | | List | Page |
 | --- | --- | --- |
 | What it is | Every row in one list | One slice plus a total |
 | Syntax | `findAll()` | `findAll(PageRequest.of(0, 1, Sort.by("id")))` |
-| When to use | The table is small | More cards than one screen |
-| Speed or memory | Every row sits in the list | One page in memory, the total is a count |
-| Common pitfall | A growing table loads everything | Without Sort the first row moves |
-
-Which one should you pick? Use `findByName` for a single record, a `Page` with `Sort.by("id")` for paginated screens, and a `List` only when you know the rows fit in a small handful.
-
-`ddl-auto=create-drop` creates the tables when the process starts and drops them when it exits, so never use it on a shared database. `web-application-type=none` disables the web server since this chapter has no HTTP endpoints, and `jdbc:h2:mem:cards` keeps the database in memory. The next chapter swaps in a Postgres URL in that same slot while still running the sample on H2, and we avoid printing raw SQL because Hibernate's SQL output can change across versions. The contract here is simply `Meera`, `40`, a total of `2`, and a first holder of `Meera`.
+| When to use | Small lookup tables | Paginated UI screens |
+| Memory impact | Loads all rows at once | One page in memory, total is a count |
+| Common pitfall | OOM on large tables | Unstable order without `Sort` |
 
 ## Example
 
-One row by name, then a desk, a seat, and a page. Guess the print before you read it: the name, the fee, then the fee, the total, and the holder.
+One row by name, then a desk and seat with `FetchType.LAZY` loaded in one query via `@EntityGraph`, plus a sorted `Page`. Guess the output: `Meera`, `40`, `40`, `2`, `Meera`.
 
 ```java JpaSave.java run
 package dev.learn.library;
@@ -119,6 +163,7 @@ Meera
 ```java JpaPage.java run
 package dev.learn.library;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -126,7 +171,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.CascadeType;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.boot.SpringApplication;
@@ -134,6 +178,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 @Entity
@@ -142,7 +187,7 @@ class DeskRow {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    @OneToMany(mappedBy = "desk", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "desk", cascade = CascadeType.ALL)
     private List<SeatRow> seats = new ArrayList<>();
     public DeskRow() {}
     public DeskRow(String name) { this.name = name; }
@@ -157,7 +202,7 @@ class SeatRow {
     private Long id;
     private String holder;
     private int fee;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private DeskRow desk;
     public SeatRow() {}
     public SeatRow(String holder, int fee) { this.holder = holder; this.fee = fee; }
@@ -167,6 +212,7 @@ class SeatRow {
 }
 
 interface DeskRepo extends JpaRepository<DeskRow, Long> {
+    @EntityGraph(attributePaths = "seats")
     DeskRow findByName(String name);
 }
 
@@ -175,7 +221,7 @@ interface SeatRepo extends JpaRepository<SeatRow, Long> {}
 @SpringBootApplication
 public class JpaPage {
     public static void main(String[] args) {
-        // Page one is the first seat when the rows are sorted by id
+        // Keep @ManyToOne LAZY and fetch seats in one query with @EntityGraph
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("logging.level.root", "OFF");
         System.setProperty("spring.main.log-startup-info", "false");
@@ -212,75 +258,72 @@ public class JpaPage {
 Meera
 ```
 
-`JpaSave` finds Meera by the method name. The fee column is `40`. `JpaPage` saves the desk `mess`, and Meera's seat goes with that save because cascade is on. The loaded desk's first seat has fee `40`. Asha is the second row, so the total is `2`. The sort is by id, so the first holder on the page is Meera, not Asha.
-
-Try it yourself. What is the total in `JpaPage`, and who is the first holder on the page?
+Try it yourself. Why does `loaded.getSeats().get(0).getFee()` print `40` even though `open-in-view` is `false` and `seats` is `LAZY`?
 
 :::answer
-The total is 2. The first holder is Meera. Meera is saved with the desk first. Asha is saved after that. The sort is by id, so the smaller id comes first. The size is 1, so the content has one seat.
+DeskRepo.findByName has @EntityGraph(attributePaths = "seats"), which joins and loads the seats collection in the single query that loaded the desk. Without @EntityGraph or JOIN FETCH, accessing a LAZY collection outside a transaction throws LazyInitializationException.
 :::
 
 ## Common mistakes
 
-- Printing generated SQL. That text can change with the version.
-- Setting only one side of the relationship, then seeing an empty list.
-- Locking the order of `findAll` without `Sort`.
-- Leaving out the empty constructor. Hibernate cannot build the object.
-- Loading a `List` for a large table when the screen needs a `Page`.
-- Treating an in-memory H2 row as still there after the process exits.
+- Assuming `@ComponentScan` registers `JpaRepository` interfaces; `@EnableJpaRepositories` auto-configuration creates those proxy beans.
+- Leaving `@ManyToOne` without `fetch = FetchType.LAZY` (it defaults to `EAGER`) and causing N+1 queries or extra joins.
+- Putting Lombok `@Data` on `@Entity`, breaking lazy proxies and `Set` lookups before/after `save()`.
+- Calling `findAll()` and looping child collections inside a transaction, triggering `1 + N` queries instead of using `JOIN FETCH` or `@EntityGraph`.
+- Relying on `findAll(PageRequest.of(0, 1))` without `Sort`, or forgetting a no-arg constructor on `@Entity`.
 
 ## Summary
 
-- **Entity.** `SaveRow` is the table. The database assigns the identity id.
-- **Repository.** `findByName` is the query. The result is Meera and 40.
-- **Relationship.** The desk and the seat are set on both sides. Cascade saves the seat with the desk.
-- **Page.** The total is 2. Sorted by id, the first holder is Meera.
-- **Memory.** H2 is for this process. SQL is not printed.
+- **Repository discovery.** `@EnableJpaRepositories` (auto-configured by `@SpringBootApplication`) creates proxy beans for `JpaRepository` interfaces, not `@ComponentScan`.
+- **Lazy by rule.** `@ManyToOne` defaults to `EAGER`; always set `FetchType.LAZY` and load associations with `JOIN FETCH` or `@EntityGraph` to avoid N+1 queries.
+- **Dirty checking.** Inside a persistence context (`@Transactional`), mutating a managed entity updates the row at flush without calling `save()`.
+- **Entity safety.** Use proxy-safe `id`-based `equals`/`hashCode` (never `@Data`), `@Version` for optimistic locking, and `@CreatedDate` for auditing.
+- **Queries & pages.** Use derived methods or `@Query` (JPQL/native), and `PageRequest` with `Sort` for paginated screens.
 
-The next chapter separates the H2 URL from the Postgres URL, and the database that actually runs stays H2.
+The next chapter configures PostgreSQL with Flyway migrations and HikariCP while keeping local tests fast on H2.
 
 ## Practice
 
-1. What does `JpaSave` print, and why is the id absent?
+1. Suppose you have 5 `DeskRow` records in the database and run `desks.findAll()`, then call `desk.getSeats().size()` for each desk inside `@Transactional`. How many SQL `SELECT` queries execute, and how do you reduce them to 1?
 
 :::answer
-Meera and then 40. findByName returns the row for that name. The fee column is 40. The id is not printed, because this program's contract is the name and the fee. The database fills the identity. You do not set it.
+6 queries execute (1 for all 5 desks + 5 queries for each desk's seats — the N+1 problem). Add @Query("SELECT DISTINCT d FROM DeskRow d JOIN FETCH d.seats") or @EntityGraph(attributePaths = "seats") to load all desks and seats in 1 query.
 :::
 
-2. Where is Asha in `JpaPage`, and why is she missing from the page content?
+2. In `JpaPage`, if you change `PageRequest.of(0, 1, Sort.by("id"))` to `PageRequest.of(1, 1, Sort.by("id").descending())`, what do `getTotalElements()` and `getContent().get(0).getHolder()` return?
 
 :::answer
-Asha is the second seat, so the total is 2. The page size is 1 and the sort is by id. Meera was saved first, so the first holder in the content is Meera. Asha would be on the next page, which this program does not ask for.
+getTotalElements() is still 2 (total rows in the table). Sorting descending by id puts Asha (id 2) on page 0 and Meera (id 1) on page 1, so page 1's holder is Meera.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is a derived query?
+How does Spring Boot find and implement JpaRepository interfaces?
 ---
-The repository method name is the query. findByName with a String follows the name field on SaveRow. JpaSave reads Meera through that method and prints the fee 40. You do not write SQL. A name that points at the wrong field fails at startup. The test locks that contract, not the SQL text.
+@SpringBootApplication activates Spring Data JPA auto-configuration (@EnableJpaRepositories), not @ComponentScan. It scans the base package for interfaces extending JpaRepository and generates JDK dynamic proxy beans backed by SimpleJpaRepository at startup.
 :::
 
 :::qa
-What is the difference between a List and a Page?
+What is the N+1 problem and how do you fix it?
 ---
-findAll as a List loads every row. PageRequest.of(0, 1, Sort.by("id")) loads one row, and getTotalElements reports the total. JpaPage prints a total of 2 and a first holder of Meera. Without Sort, the first row is not a promise. Use a Page for a screen. Use findByName for one name.
+Loading N parent entities with 1 query and then accessing a LAZY child collection in a loop fires 1 extra SELECT per parent (1 + N queries total). Fix it by loading the association in a single query using JOIN FETCH in @Query or @EntityGraph(attributePaths = "..."), and always set @ManyToOne(fetch = FetchType.LAZY) since @ManyToOne defaults to EAGER.
 :::
 
 :::qa
-Why do you set both sides of the relationship?
+What is dirty checking in the persistence context?
 ---
-The seat's desk and the desk's list are different fields. mappedBy means the owner is the seat's field. JpaPage calls seat.setDesk and list.add, then saves the desk. Cascade takes the seat along. Leave one side empty and the seats can look empty after the save. The printed 40 comes from the seat that loaded with the desk.
+Inside a @Transactional method, Hibernate tracks loaded entities in the persistence context (first-level cache). When you modify a field on a managed entity, Hibernate compares snapshots at flush/commit and automatically issues an UPDATE without needing an explicit save() call.
 :::
 
 :::qa
-Why is the fetch EAGER, and why is that not the usual choice?
+Why should you avoid Lombok @Data on @Entity classes?
 ---
-open-in-view is false, and the fee is printed after the call that loaded the desk. EAGER fills the seats in that same query, so getFee returns 40. Keep LAZY for ordinary reads, or a request for the desk name still loads every seat. Keeping the read inside a transaction is the next chapter. EAGER is here only for this print.
+@Data generates equals, hashCode, and toString across all fields. That can trigger lazy collections outside a transaction, break HashSet/HashMap lookups when an entity's id changes from null to a generated value on save, and fail across Hibernate proxy subclasses.
 :::
 
-:::qa
-Why does create-drop not belong on a shared database?
----
-That setting builds the tables for this process and drops them when the process closes. It is fine for memory H2, because the row dies with the process anyway. On a shared Postgres database it deletes data. The next chapter's sample shows a Postgres URL and still runs H2. SQL is not printed, because that text is not a stable contract.
-:::
+### Say this in the interview:
+
+- "Spring Data JPA auto-configuration (`@EnableJpaRepositories`) registers repository proxies—`@ComponentScan` only scans concrete classes."
+- "`@ManyToOne` defaults to `EAGER` in JPA, so I always set `FetchType.LAZY` and solve N+1 queries with `JOIN FETCH` or `@EntityGraph`."
+- "Inside a persistence context, dirty checking flushes changes automatically; I avoid `@Data` on entities and use `@Version` for optimistic locking."

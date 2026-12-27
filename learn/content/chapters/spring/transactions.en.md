@@ -2,7 +2,7 @@
 title: Transactions
 slug: transactions
 section: spring
-description: A transaction is a group of database writes that commit or roll back together.
+description: A transaction commits or rolls back writes together via Spring AOP proxies, with propagation, isolation, and rollback rules.
 tags: [transaction, rollback, proxy]
 template: concept
 code: java
@@ -10,57 +10,48 @@ code: java
 
 ## Why it matters
 
-Without a transaction, one `save` can remain in the database even after the next `save` fails, leaving behind a half-finished update. You need both writes to succeed together or disappear together.
+Without a transaction, one `save` can stick in the database after the next `save` throws, leaving half-written state behind. Interviewers test `@Transactional` deeply: AOP proxies (JDK dynamic proxy vs CGLIB), self-invocation, `private` methods, `try/catch` swallowing rollbacks, propagation (`REQUIRED`, `REQUIRES_NEW`, `NESTED`), isolation levels, and checked vs unchecked rollback rules.
 
-Interviewers commonly ask about `@Transactional`, rollback behavior, and self-invocation—where a class calls its own method via `this`.
-
-Where you'll see this in a real job: a payment row and a stock row belong in the same unit of work, because if one persists without the other, your numbers no longer match. In this chapter, `TxRoll` writes two rows, throws an `IllegalStateException`, and ends with a count of `0`, while `TxSelf` demonstrates how calling `this.both()` leaves a count of `2` before fixing it with a bean call that brings the count back to `0` (running against H2 in memory).
+Where you'll see this in a real job: a payment row and a stock row belong in one atomic unit. In `TxRoll`, two writes followed by `IllegalStateException` leave `0` rows; in `TxSelf`, `this.both()` leaves `2` rows while calling a separate `@Service` bean (`TxWriter`) goes through its proxy and leaves `0`.
 
 ## Definition
 
-A transaction is a group of database writes that either commit together or roll back together. A commit permanently saves the writes, whereas a rollback undoes all of them as if the method had never written anything before throwing.
+Think of a transaction like a bank transfer envelope: either both the debit and the credit are stamped and filed together, or the entire envelope is torn up and nothing changes.
 
-A tiny example: two `save` calls followed by a thrown exception leave a count of `0` when invoked through the Spring bean (the managed object Spring creates and returns from `getBean`).
+Formally, a database transaction is an atomic unit of work that either commits all writes together or rolls them all back. In Spring Boot 4.2.0 (using `jakarta.persistence.*`, with `spring-boot-starter-data-jpa` under `spring-boot-starter-parent` `4.2.0`, compared to Boot 3's `spring-boot-starter-web` pairing), `@Transactional` wraps a service method in a Spring AOP proxy that opens, commits, or rolls back the transaction.
+
+A tiny example: two `save` calls followed by a thrown `IllegalStateException` leave a count of `0` when called through the proxy.
 
 ## How it works
 
-### The proxy
+### AOP proxies: JDK dynamic proxy vs CGLIB
 
-`@Transactional` belongs on the service method rather than the controller. Spring wraps that service bean in a proxy, and the transaction logic only runs when a call enters through the proxy wrapper; calling a method directly on `this` bypasses the wrapper, so `@Transactional` never activates.
+Spring creates a proxy wrapper around every `@Transactional` bean:
+- **JDK dynamic proxy** implements the bean's interfaces (used when a bean implements an interface and `proxyTargetClass=false`).
+- **CGLIB proxy** subclasses the target class at runtime (the **default in Spring Boot** via `spring.aop.proxy-target-class=true`), which is why `@Service` classes without interfaces work seamlessly—and why `final` classes or `final` methods cannot be proxied.
 
-`TxRoll` fetches the `RollBook` bean from `getBean(RollBook.class)` and calls `bean.both()`, which goes through the proxy. `both` saves Meera and Asha and then throws `IllegalStateException`. Because `IllegalStateException` is a runtime (unchecked) exception—one you do not have to declare with `throws`—Spring rolls the entire transaction back by default. The `try/catch` block in `main` is only there so the program can print the final count; the rollback has already completed before `catch` runs, leaving `count()` at `0`.
+### Self-invocation, `private` methods, and `try/catch` traps
 
-Checked exceptions (those a method must declare with `throws`) do not trigger a rollback by default unless you configure `rollbackFor`. These samples use `IllegalStateException`, so the default rollback rule applies directly.
+Because the proxy sits *outside* the bean:
+1. **Self-invocation (`this.both()`):** Calling `this.both()` inside `TxBook` bypasses the proxy completely, so `@Transactional` never runs and each `save()` commits on its own (`count()` stays `2`). Never pass `this` bean as a method parameter to work around it—instead, **extract a separate `@Service` bean** (like `TxWriter` in `TxSelf`) or inject `ObjectProvider<TxBook>` so the call enters through the proxy.
+2. **`private` methods:** `@Transactional` on a `private` method silently does nothing because CGLIB/JDK proxies only intercept `public` external calls.
+3. **`try/catch` inside `@Transactional`:** Catching a `RuntimeException` *inside* the transactional method without rethrowing (or calling `TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()`) swallows the signal, so Spring commits instead of rolling back.
 
-On its own, each repository `save` runs in a tiny individual transaction when no outer transaction is open. When the proxied `both()` starts a larger transaction, both `save` calls join that single group, so the exception rolls them both back together.
+### Rollback rules, propagation, and isolation
 
-### this.both()
+By default, `@Transactional` rolls back on **unchecked exceptions** (`RuntimeException` and `Error`) and **commits** on checked exceptions unless you specify `@Transactional(rollbackFor = Exception.class)`.
 
-`TxSelf.self()` calls `this.both()` from inside the same class. Because `this` is the raw object rather than the Spring proxy, the `@Transactional` annotation does not run, and each `save` commits its own small transaction before the exception is thrown. After catching the exception, `count()` is `2`—both Meera and Asha remain in the database. That is the classic self-invocation bug: putting `@Transactional` on a method is not enough if you call it from inside the same class.
+| | `REQUIRED` (default) | `REQUIRES_NEW` | `NESTED` |
+| --- | --- | --- | --- |
+| Behavior | Joins outer tx or starts one | Suspends outer tx, starts new | Savepoint inside outer tx |
+| Failure effect | Inner throw marks outer rollback-only | Inner commit survives outer rollback | Rolls back to savepoint only |
+| Typical use | Standard service methods | Audit log that must always save | Optional step with partial undo |
 
-`through()` clears the earlier rows with `deleteAll()`, then calls `bean.both()` using the proxy returned by `getBean`. This time the proxy activates `@Transactional`, the exception rolls back both writes, and `count()` returns `0`. Always route transactional calls through the Spring bean rather than expecting `this.method()` to roll back.
-
-### readOnly
-
-`@Transactional(readOnly = true)` signals to Hibernate (the library mapping Java objects to database rows) that the method will not modify data. This allows Hibernate to skip dirty checking (scanning objects for changes) and flushing pending writes to the database. Put `readOnly = true` on methods that only query data with `find`, never on methods that write.
-
-Because `TxRoll` and `TxSelf` write rows before throwing, they use the default `@Transactional` rather than `readOnly`. Putting a `save` inside a `readOnly` transaction is a mistake whose exact failure mode depends on the database, so these samples avoid it.
-
-| | default | readOnly |
-| --- | --- | --- |
-| What it is | A write unit that commits or rolls back | A read unit that does not flush |
-| Syntax | `@Transactional` | `@Transactional(readOnly = true)` |
-| When to use | Two saves that must land together | A find only |
-| Speed or memory | The write transaction lasts until the method returns | Dirty checking can be skipped |
-| Common pitfall | `this.method()` skips the proxy | A save inside readOnly |
-
-Which one should you pick? Use the default `@Transactional` when multiple writes must succeed or roll back together, and `readOnly = true` when a method only reads data. These programs use the default because they write rows: `TxRoll` prints `0`, and `TxSelf` prints `2` followed by `0`.
-
-`web-application-type` is set to `none` so no HTTP server starts, and H2 runs in memory with `create-drop` enabled so tables exist only for the lifetime of this process. The row count—rather than printed SQL text—is what proves the transaction rolled back.
+**Isolation levels** control what concurrent transactions can see: `READ_COMMITTED` (PostgreSQL default, prevents dirty reads), `REPEATABLE_READ` (prevents non-repeatable reads), and `SERIALIZABLE` (strictest, prevents phantom reads at the cost of contention). Use `@Transactional(readOnly = true)` for query-only methods so Hibernate can skip dirty checking and flushing.
 
 ## Example
 
-The proxy call first. Then self-invocation, and then the fix. Guess: `0`, then `2` and `0`.
+The proxy call first (`0`), then self-invocation (`2`) vs calling a separate `@Service` bean `TxWriter` (`0`).
 
 ```java TxRoll.java run
 package dev.learn.library;
@@ -159,9 +150,25 @@ class TxRow {
 interface TxRepo extends JpaRepository<TxRow, Long> {}
 
 @Service
+class TxWriter {
+    private final TxRepo repo;
+    public TxWriter(TxRepo repo) { this.repo = repo; }
+    @Transactional
+    public void writeBoth() {
+        repo.save(new TxRow("Meera", 40));
+        repo.save(new TxRow("Asha", 30));
+        throw new IllegalStateException("short");
+    }
+}
+
+@Service
 class TxBook {
     private final TxRepo repo;
-    public TxBook(TxRepo repo) { this.repo = repo; }
+    private final TxWriter writer;
+    public TxBook(TxRepo repo, TxWriter writer) {
+        this.repo = repo;
+        this.writer = writer;
+    }
     public long self() {
         try {
             this.both();
@@ -170,12 +177,12 @@ class TxBook {
         }
         return repo.count();
     }
-    public long through(TxBook bean) {
+    public long throughWriter() {
         repo.deleteAll();
         try {
-            bean.both();
+            writer.writeBoth();
         } catch (IllegalStateException ex) {
-            // the bean proxy started the transaction and rolled it back
+            // calling a separate @Service bean enters its proxy and rolls back
         }
         return repo.count();
     }
@@ -202,7 +209,7 @@ public class TxSelf {
         try (var ctx = SpringApplication.run(TxSelf.class, args)) {
             TxBook bean = ctx.getBean(TxBook.class);
             System.out.println(bean.self());
-            System.out.println(bean.through(bean));
+            System.out.println(bean.throughWriter());
         }
     }
 }
@@ -215,77 +222,72 @@ public class TxSelf {
 0
 ```
 
-`TxRoll` runs `both` through the proxy. Two saves and a throw are one group. The count is `0`. `TxSelf` first runs `this.both()`. The annotation does not run. The two saves have already committed their own small transactions. The count is `2`. `deleteAll` then clears the table. `bean.both()` goes through the proxy. The count is `0`.
-
-Line by line, `TxRoll` sets the properties and then starts the context. `getBean` returns the proxy. `both` writes Meera's row, then Asha's row, then throws. The proxy rolls the group back before the catch. `count` prints `0`. In `TxSelf`, `self` calls the same object, so each save commits on its own and the first line is `2`. `through` deletes the rows and then uses the proxy, so the second line is `0`. The `main` method has no comment. The comments sit in the catch blocks of `self` and `through`, so the file still has a comment.
-
-Try it yourself. Why is the count `2` after `this.both()`?
+Try it yourself. Why does `bean.throughWriter()` print `0` while `bean.self()` prints `2`?
 
 :::answer
-this is not the proxy. @Transactional does not run. Each save commits its own transaction before the throw. Meera and Asha remain. The count is 2. bean.both() goes through the proxy, so the count after that call is 0.
+self() calls this.both() on the raw TxBook instance, bypassing Spring's CGLIB proxy, so each repo.save() commits its own transaction before the exception. throughWriter() calls writer.writeBoth() on an injected @Service bean, entering TxWriter's proxy so @Transactional rolls both saves back to 0.
 :::
 
 ## Common mistakes
 
-- Treating `this.both()` as transactional. The count stays `2`, because the call never enters the proxy.
-- Expecting a checked exception to roll back. The default rolls back a runtime exception only.
-- Putting the annotation on the controller and leaving the service method open.
-- Saving inside a `readOnly` method. That method is for a read.
-- Asking the SQL text to prove the rollback. The count is enough, because it counts rows.
-- Thinking the catch happens before the rollback. On the proxy, the rollback is already done.
+- Calling `this.both()` inside the same `@Service` and expecting `@Transactional` to run (use a separate service bean or `ObjectProvider`).
+- Putting `@Transactional` on a `private` or `final` method, where the AOP proxy cannot intercept it.
+- Catching a `RuntimeException` inside the `@Transactional` method and swallowing it, causing Spring to commit instead of rolling back.
+- Expecting a checked exception to roll back without setting `rollbackFor = Exception.class`.
+- Calling `repo.save()` inside `@Transactional(readOnly = true)` or placing `@Transactional` on the controller instead of the service.
 
 ## Summary
 
-- **Proxy.** `TxRoll` goes through `bean.both()`. Two saves and a throw leave a count of `0`.
-- **Self.** `this.both()` skips the annotation. The count stays `2`.
-- **Fix.** `bean.both()` is the proxy. After `deleteAll` the count is `0`.
-- **Runtime.** `IllegalStateException` rolls back. A checked exception does not, by default.
-- **readOnly.** For a read only. These programs write, so they use the default.
+- **AOP proxies.** Spring Boot defaults to CGLIB proxies (`proxyTargetClass=true`) rather than JDK dynamic proxies; calls must enter from outside the bean.
+- **Self-invocation fix.** `this.method()` bypasses the proxy; extract a separate `@Service` bean (`TxWriter`) or use `ObjectProvider`.
+- **Silent traps.** `@Transactional` on `private` methods does nothing, and `try/catch` inside a transactional method swallows rollback unless rethrown.
+- **Rollback & propagation.** Unchecked exceptions roll back by default (checked need `rollbackFor`); `REQUIRED` joins, `REQUIRES_NEW` isolates, and `NESTED` uses savepoints.
+- **Isolation & readOnly.** `READ_COMMITTED` / `REPEATABLE_READ` / `SERIALIZABLE` control concurrency; `readOnly = true` skips dirty checking on reads.
 
-The next chapter does not send the database row out in the response. The response has the name and the fee, not the id.
+The next chapter keeps database entities inside the service and exposes clean DTOs at the controller boundary.
 
 ## Practice
 
-1. What does `TxRoll` print?
+1. Suppose `RollBook.both()` wraps the two `repo.save(...)` calls and `throw new IllegalStateException("short")` inside a `try { ... } catch (IllegalStateException ex) { }` block without rethrowing. What will `repo.count()` print?
 
 :::answer
-0. bean.both() runs through the proxy. Meera and Asha are saved, then IllegalStateException is thrown. The runtime exception rolls the group back. count shows that both rows are gone.
+2. Catching the RuntimeException inside the @Transactional method hides the exception from the AOP proxy, so Spring sees a normal method return and commits both Meera and Asha.
 :::
 
-2. Why are the two lines of `TxSelf` different?
+2. You change `RollBook.both()` to throw `new java.io.IOException("disk")` (declared with `throws IOException`) and leave `@Transactional` with no attributes. What happens to the two saved rows?
 
 :::answer
-The first line is 2, because this.both() is not the proxy and both saves commit. The second line is 0, because after deleteAll, bean.both() runs through the proxy and the throw rolls the group back.
+Both rows commit (count is 2), because IOException is a checked exception and @Transactional only rolls back unchecked exceptions by default unless you add rollbackFor = IOException.class (or Exception.class).
 :::
 
 ## Interview Q&A
 
 :::qa
-When does @Transactional roll back?
+How do JDK dynamic proxies and CGLIB proxies differ in Spring AOP?
 ---
-On a runtime exception, by default. TxRoll throws IllegalStateException, which is a runtime exception. Both saves are in that method, and the call is bean.both(). The count is 0. A checked exception can leave a commit unless you set rollbackFor. These samples do not use a checked exception. The catch exists so the count can be printed. The rollback has already finished when the call came through the proxy.
+JDK dynamic proxies implement the target's interfaces, whereas CGLIB generates a runtime subclass of the target class. Spring Boot enables CGLIB by default (spring.aop.proxy-target-class=true) so concrete @Service classes work without interfaces, though final classes and private/final methods cannot be proxied.
 :::
 
 :::qa
-What does self-invocation break?
+Why does self-invocation break @Transactional, and how do you fix it cleanly?
 ---
-this.both() is on the same object, not on the proxy. The annotation does not run. Each repository save commits its own small transaction. The first line of TxSelf is 2, so Meera and Asha both remain. Writing the annotation on the method is not enough. The call has to enter through the proxy. through makes that call with bean.both().
+Calling this.method() invokes the raw target object directly, bypassing the outer Spring proxy so no transaction is started. Fix it cleanly by moving the transactional method into a separate @Service bean (or injecting ObjectProvider<Self>), rather than passing the bean as a parameter.
 :::
 
 :::qa
-What is the fix?
+When does @Transactional fail to roll back?
 ---
-Keep the work in a method you call on the bean from outside. TxSelf.through takes the bean from getBean and calls bean.both(). deleteAll removes the earlier rows first. The throw rolls the group back. The second line is 0. Do not call this.method() from inside the class when you need that method's transaction.
+Four common cases: (1) self-invocation via this.method(), (2) @Transactional on a private method, (3) catching and swallowing a RuntimeException inside the transactional method without rethrowing, and (4) throwing a checked exception without rollbackFor.
 :::
 
 :::qa
-When does readOnly belong?
+What is the difference between REQUIRED, REQUIRES_NEW, and NESTED propagation?
 ---
-When the method only reads. @Transactional(readOnly = true) lets Hibernate skip a flush and a dirty check. A flush sends pending writes to the database. A dirty check looks for an object that changed. TxRoll and TxSelf write, so they use the default annotation. A save inside readOnly depends on the database. Keep readOnly on a method that only finds.
+REQUIRED (default) joins an active transaction or creates one. REQUIRES_NEW suspends the outer transaction and runs an independent transaction that commits or rolls back on its own (useful for audit logs). NESTED creates a savepoint inside the outer transaction so an inner rollback does not undo outer work.
 :::
 
-:::qa
-Why does the count prove the rollback more clearly than the SQL text?
----
-Hibernate's SQL text can change with the version. count() counts rows. TxRoll prints 0, which means both saves were removed. TxSelf prints 2 and then 0. Those numbers are what a test can lock. The URL is H2 memory. The banner and the log are off, so nothing prints besides the count.
-:::
+### Say this in the interview:
+
+- "Spring Boot uses CGLIB proxies by default for `@Transactional`, so `private` methods and `this.method()` self-invocation bypass the proxy completely."
+- "I fix self-invocation by extracting a separate `@Service` bean or using `ObjectProvider`, and I never swallow `RuntimeException` inside a transactional method."
+- "Unchecked exceptions roll back by default while checked exceptions commit unless `rollbackFor` is set; `REQUIRES_NEW` isolates independent writes like audit logs."

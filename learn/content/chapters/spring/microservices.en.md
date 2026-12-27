@@ -1,191 +1,302 @@
 ---
-title: "Microservices"
+title: Microservices
 slug: microservices
 section: spring
-description: "The order app owns its data and calls pay with RestClient. A timeout and a bounded retry limit that call."
-tags: ["microservices", "restclient", "retry"]
-code: none
+description: Microservices with RestClient timeouts, Idempotency-Key before retry, exponential backoff + jitter, circuit breakers, Sagas, and Kafka outbox.
+tags: [microservices, restclient, idempotency, resilience4j, kafka]
+code: java
 template: concept
 ---
 
 ## Why it matters
 
-When the order and pay services share a single process, a slow or stuck payment can stall order creation as well. Splitting them into separate apps lets each own its own data and communicate over HTTP, though without a timeout that HTTP call can hang indefinitely. Interviewers ask how a private database, an API gateway, and a bounded retry work together. Where you'll see this in a real job: the order service returns JSON `placed`, the pay service returns JSON `paid`, and a failing call stops retrying after three attempts.
+When order and payment share one process and one database, a slow payment stall freezes order creation too. Splitting them into independent services lets each own its own data, but introduces network failures, timeouts, and duplicate-charge risks on retries.
+
+Interviewers expect you to explain database-per-service, `RestClient` connect/read timeouts, **why `Idempotency-Key` must come before retrying `POST /charges`**, exponential backoff with jitter, circuit breakers, Sagas (no 2PC), and the transactional outbox pattern with Kafka.
+
+Where you'll see this in a real job: `OrderController` delegates to `OrderService`, which persists the order and calls `PayClient` (`POST /charges`) with an `Idempotency-Key` header, bounded timeouts, and a circuit breaker—or publishes an outbox event to Kafka for eventual consistency.
 
 ## Definition
 
-A microservice is an independent application that handles one focused job, owns that job's data, and communicates with other services over the network. By contrast, a monolith is a single application where order and pay logic run in the same process. Here, the boundary between services is the HTTP call—the order service never runs SQL directly against the pay service's table.
+Think of a food court: the billing counter and the dosa stall are separate counters with their own registers. If the dosa stall slows down, the billing counter does not freeze—they communicate through numbered order slips (`Idempotency-Key`) so a repeated slip never cooks two dosas.
 
-A small example: the order endpoint returns `{"orderId":"order-12","status":"placed"}`, while the pay endpoint returns `{"orderId":"order-12","status":"paid"}`.
+A microservice is an independently deployable application that owns one business capability and its private database, communicating with other services over HTTP (`RestClient`) or asynchronous events (Kafka).
 
 ## How it works
 
-### Each service owns its data
+### Dependency setup: Boot 4.2.0 vs Boot 3.x
 
-In a monolith, order and pay are methods inside one process and usually share a single database, so if pay stalls, the whole process can stall order too. In a microservice architecture, the order app stores only orders in its own database and the pay app stores only charges in its own database—neither ever runs `INSERT` on the other's tables.
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3.x uses spring-boot-starter-web instead of webmvc) -->
+<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>
+<dependency><groupId>io.github.resilience4j</groupId><artifactId>resilience4j-spring-boot3</artifactId></dependency>
+<dependency><groupId>org.springframework.kafka</groupId><artifactId>spring-kafka</artifactId></dependency>
+```
 
-Sharing one database across services creates tight coupling because a column change in pay can silently break a query in order. Keeping the network call as the only shared boundary lets order write `placed` to its own row and pay write `paid` to its own row, passing a small JSON payload between them.
+### Real call chain, timeouts, and `Idempotency-Key` before retry
 
-An API gateway acts as a single front door so clients do not have to track five different hostnames. The client calls the gateway, which routes the request to order or pay; the gateway never owns the data itself, leaving each service responsible for its own rows.
+Never hardcode a fake `"placed"` response without calling the collaborator. In a real call chain, `OrderController` calls `OrderService.placeOrder(cmd)`, which saves the `PENDING` order in its own DB, calls `PayClient.charge(...)` over `RestClient` (with separate connect `200ms` and read `500ms` timeouts on `SimpleClientHttpRequestFactory`), and marks the order `PAID` or `FAILED`.
 
-### Connect timeout and read timeout are different
+**Critical rule:** `POST /charges` is **not** naturally idempotent. If `Pay` charges the card and the response times out at `500ms`, a blind retry would charge the customer twice! Always send an `Idempotency-Key` header (e.g., `idem-ord-501`) and store processed keys in a server-side dedupe store so replaying the same key returns the original stored result.
 
-`SimpleClientHttpRequestFactory` configures both wait limits separately. `setConnectTimeout(Duration.ofMillis(200))` caps how long the client waits for the TCP socket to open—if pay's host does not accept connections, the call fails at 200 ms instead of hanging. `setReadTimeout(Duration.ofMillis(500))` caps how long the client waits for response bytes after connecting—if pay accepts the socket but never sends a body, the call fails at 500 ms. Keeping them separate tells you whether the peer was unreachable (connect failure) or reached but too slow to respond (read failure).
+### Exponential backoff + jitter and Circuit Breaker
 
-`RestClient.builder()` sets the base URL `http://pay.internal` and applies `requestFactory(factory)`. Order sends the charge with `post().uri("/charges")` and reads pay's JSON text with `retrieve().body(String.class)`. Spring Boot 3 includes `RestClient` in its web stack; while `FeignClient` can make the same HTTP call, this chapter uses `RestClient` because the timeout configuration sits directly on the factory.
+- **Retry with backoff + jitter:** Wire Resilience4j `Retry` (`maxAttempts(3)`, `IntervalFunction.ofExponentialRandomBackoff(200, 2)`) around idempotent calls. Jitter spreads retry bursts so recovering services are not hit in a synchronized thundering herd.
+- **Circuit Breaker:** Tracks recent failures in a sliding window. In **CLOSED**, calls flow normally; once failures cross a threshold (e.g., 50%), it trips **OPEN** and fails fast without calling `Pay`; after a wait duration, **HALF-OPEN** sends a few probe requests to decide whether to close again.
 
-### A blind while makes the outage worse
+### Saga (no 2PC) and Kafka Transactional Outbox
 
-If pay is already failing and order immediately retries inside an unbounded `while` loop, every failure piles even more load onto the struggling service, turning a small hiccup into a full outage as more callers pile up.
+Two-phase commit (2PC) across microservices locks databases and destroys availability. Instead, use a **Saga** for **eventual consistency**: each service commits locally and triggers the next step (or runs a compensating action like `refundCharge` on failure). To avoid dual-write bugs (DB commit succeeds, Kafka send fails), write the order and an `outbox_events` row in the **same `@Transactional` DB commit**, then publish to Kafka:
 
-The standard solution is a bounded retry with exponential backoff. `RetryConfig.custom().maxAttempts(3)` stops after three tries (counting the initial call as attempt one), and `intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))` starts the delay at 200 ms and doubles it on each retry. Adding jitter shifts each wait slightly earlier or later so retries from many callers spread out instead of hitting pay in another synchronized spike.
+```java
+@Service
+class OrderOutboxService {
+    private final OrderRepo orders;
+    private final OutboxRepo outbox;
+    OrderOutboxService(OrderRepo orders, OutboxRepo outbox) { this.orders = orders; this.outbox = outbox; }
 
-| | Monolith | Microservice |
+    @Transactional
+    OrderView place(String orderId, int amount) {
+        orders.save(new OrderRow(orderId, "PENDING"));
+        outbox.save(new OutboxEvent("orders.placed", orderId, amount));
+        return new OrderView(orderId, "PENDING");
+    }
+}
+
+@Component
+class OrderKafkaBridge {
+    private final KafkaTemplate<String, String> kafka;
+    OrderKafkaBridge(KafkaTemplate<String, String> kafka) { this.kafka = kafka; }
+
+    void publish(String orderId, String payload) {
+        kafka.send("orders.placed", orderId, payload);
+    }
+
+    @KafkaListener(topics = "orders.placed", groupId = "pay-group")
+    void onOrderPlaced(String payload) {
+        // Dedupe by orderId / Idempotency-Key before charging
+    }
+}
+```
+
+| | Monolith | Microservices (Sync `RestClient` + Saga/Kafka) |
 | --- | --- | --- |
-| What it is | Order and pay in one process | Each app has its job and its data |
-| Syntax | One method calls another method | `RestClient` does `POST /charges` |
-| When to use | One small app, one database | Separate releases, separate failures |
-| Speed or memory | A call inside the process | Network, timeouts of 200 and 500 ms |
-| Common pitfall | A stuck pay stalls order too | A blind `while` adds load on pay |
-
-Choose a microservice when you need independent releases, because each app owns its data and outbound calls are bounded by timeouts and three retry attempts.
-
-This page does not start a server.
+| Data ownership | Shared database | Database per service (no cross-service SQL) |
+| Failure isolation | One stall can freeze the process | Timeouts, Circuit Breaker, exponential backoff + jitter |
+| Consistency | Single ACID transaction | Saga + Transactional Outbox (eventual consistency, no 2PC) |
+| Safe retries | In-process method call | `Idempotency-Key` + dedupe store before retry |
 
 ## Example
 
-Guess whether the order endpoint returns `placed` or `paid`, before you read the JSON.
+First, the real `OrderController -> OrderService -> PayClient` call chain with `RestClient` timeouts and `Idempotency-Key`:
 
 ```java
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-record OrderView(String orderId, String status) {}
-
 @RestController
-class OrderApi {
+class OrderController {
+    private final OrderService orders;
+    OrderController(OrderService orders) { this.orders = orders; }
+
     @PostMapping("/orders")
-    OrderView place() {
-        return new OrderView("order-12", "placed");
+    OrderView place(@RequestBody OrderCmd cmd) {
+        return orders.place(cmd.orderId(), cmd.amount());
     }
 }
-```
 
-The JSON below is a sample of the endpoint body.
-
-```output
-{"orderId":"order-12","status":"placed"}
-```
-
-`place` returns the view of the order row. The status is `placed`, because pay still has to write the charge. This is not a fixed word from `println`. It is the text that goes in the body of `POST /orders`. Order owns its row.
-
-Now order calls pay. Connect is 200 ms and read is 500 ms. Guess which JSON pay returns, before you read the next result.
-
-```java
-import java.time.Duration;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.web.client.RestClient;
-
-record Charge(String orderId, int amount) {}
-
-class PayCall {
-    String charge() {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+class PayClient {
+    private final RestClient rest;
+    PayClient() {
+        var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofMillis(200));
         factory.setReadTimeout(Duration.ofMillis(500));
-        RestClient pay = RestClient.builder()
-            .baseUrl("http://pay.internal")
-            .requestFactory(factory)
-            .build();
-        return pay.post()
-            .uri("/charges")
-            .body(new Charge("order-12", 100))
-            .retrieve()
-            .body(String.class);
+        this.rest = RestClient.builder().baseUrl("http://pay.internal").requestFactory(factory).build();
+    }
+
+    String charge(String idempotencyKey, String orderId, int amount) {
+        return rest.post().uri("/charges")
+            .header("Idempotency-Key", idempotencyKey)
+            .body(new ChargeReq(orderId, amount))
+            .retrieve().body(String.class);
     }
 }
 ```
 
+Next, `RetryChargeDemo` is a runnable JDK 21 program that wires real exponential backoff + jitter around a flaky `PayService` with an `Idempotency-Key` dedupe store:
+
+```java RetryChargeDemo.java run
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+
+public class RetryChargeDemo {
+    // Simulated Pay service with Idempotency-Key dedupe store
+    static class PayService {
+        private final Map<String, String> dedupeStore = new ConcurrentHashMap<>();
+        private int calls = 0;
+
+        String charge(String idempotencyKey, String orderId, int amount) {
+            calls++;
+            // Simulate transient 503 on first two network attempts
+            if (calls <= 2) {
+                throw new RuntimeException("503 Service Unavailable");
+            }
+            // Dedupe store guarantees same Idempotency-Key never double-charges
+            return dedupeStore.computeIfAbsent(idempotencyKey,
+                k -> "{\"orderId\":\"" + orderId + "\",\"amount\":" + amount + ",\"status\":\"paid\"}");
+        }
+    }
+
+    static String callWithBackoffAndJitter(PayService pay, String key, String orderId, int amount)
+            throws InterruptedException {
+        int maxAttempts = 3;
+        long baseMs = 40;
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                return pay.charge(key, orderId, amount);
+            } catch (RuntimeException ex) {
+                if (attempt == maxAttempts) throw ex;
+                long expDelay = baseMs * (1L << (attempt - 1));
+                long jitter = ThreadLocalRandom.current().nextLong(5, 20);
+                System.out.println("attempt " + attempt + " failed: " + ex.getMessage() + " (backoff+jitter)");
+                Thread.sleep(expDelay + jitter);
+            }
+        }
+        throw new IllegalStateException("unreachable");
+    }
+
+    public static void main(String[] args) throws Exception {
+        PayService pay = new PayService();
+        String key = "idem-ord-501";
+        String first = callWithBackoffAndJitter(pay, key, "ord-501", 250);
+        System.out.println(first);
+        // Replaying the same Idempotency-Key returns the stored result without charging again
+        String replay = pay.charge(key, "ord-501", 250);
+        System.out.println("same-key-replay=" + replay.equals(first));
+    }
+}
+```
+
+**Expected output**
+
 ```output
-{"orderId":"order-12","status":"paid"}
+attempt 1 failed: 503 Service Unavailable (backoff+jitter)
+attempt 2 failed: 503 Service Unavailable (backoff+jitter)
+{"orderId":"ord-501","amount":250,"status":"paid"}
+same-key-replay=true
 ```
 
-The factory sets connect and read apart. `RestClient` sends `Charge` to `http://pay.internal/charges`. Pay writes its own row and returns `paid`. Order does not write that table itself. If the socket does not open in 200 ms, or the body does not arrive in 500 ms, the call fails.
+Next, `CircuitBreakerDemo` shows how a circuit breaker trips `OPEN` after consecutive failures, fast-fails, and recovers via `HALF-OPEN`:
 
-The retry config shows three attempts and backoff.
+```java CircuitBreakerDemo.java run
+public class CircuitBreakerDemo {
+    enum State { CLOSED, OPEN, HALF_OPEN }
 
-```java
-import io.github.resilience4j.core.IntervalFunction;
-import io.github.resilience4j.retry.RetryConfig;
+    static class Breaker {
+        State state = State.CLOSED;
+        int failures = 0;
+        final int threshold = 2;
 
-RetryConfig config = RetryConfig.custom()
-    .maxAttempts(3)
-    .intervalFunction(IntervalFunction.ofExponentialBackoff(200, 2))
-    .build();
+        String call(boolean downstreamHealthy) {
+            if (state == State.OPEN) {
+                return "fast-fail (OPEN)";
+            }
+            if (!downstreamHealthy) {
+                failures++;
+                if (state == State.HALF_OPEN || failures >= threshold) {
+                    state = State.OPEN;
+                }
+                return "503 -> state=" + state;
+            }
+            failures = 0;
+            state = State.CLOSED;
+            return "200 OK -> state=" + state;
+        }
+
+        void halfOpenProbe() {
+            if (state == State.OPEN) state = State.HALF_OPEN;
+        }
+    }
+
+    public static void main(String[] args) {
+        // Demonstrates CLOSED -> OPEN -> HALF_OPEN -> CLOSED transitions
+        Breaker cb = new Breaker();
+        System.out.println(cb.call(false));
+        System.out.println(cb.call(false));
+        System.out.println(cb.call(true)); // blocked while OPEN
+        cb.halfOpenProbe();
+        System.out.println(cb.call(true)); // probe succeeds -> CLOSED
+    }
+}
 ```
 
-`maxAttempts(3)` stops after three tries. Backoff starts at 200 milliseconds and grows with multiplier 2. Jitter spreads those waits so the retries do not land together. A blind `while` has no such pause, so the load on pay keeps growing.
+**Expected output**
 
-Try it yourself. If order runs `INSERT` straight on pay's table, where does the boundary break?
+```output
+503 -> state=CLOSED
+503 -> state=OPEN
+fast-fail (OPEN)
+200 OK -> state=CLOSED
+```
+
+Try it yourself. Why must `PayService` check `dedupeStore` by `Idempotency-Key` *before* charging the card?
 
 :::answer
-The boundary breaks when order becomes the owner of pay's data. A column change can then break order's query. The right boundary is HTTP. Order calls `/charges` with `RestClient`, and pay writes its own row. The gateway is only the front door. It does not own the rows.
+If the first POST /charges succeeded on the server but the HTTP response was lost or timed out, the client's retry sends the same Idempotency-Key. Checking dedupeStore returns the stored "paid" JSON instead of charging the customer a second time.
 :::
 
 ## Common mistakes
 
-- Keeping order and pay on one database, then breaking the other app's query when a column changes.
-- Treating the connect timeout and the read timeout as one number. The first is the socket, and the second is the body.
-- Running an immediate `while` on failure. It adds load on pay and makes the outage worse.
-- Leaving a retry without a maximum number of attempts. The call should stop after three tries.
-- Making the gateway the owner of the data. It is one front door, and the rows stay with the service.
+- Retrying `POST /charges` without an `Idempotency-Key` and server-side dedupe store—causing duplicate charges on read timeouts.
+- Retrying in a tight `while` loop with no max attempts, exponential backoff, or jitter—amplifying outages.
+- Omitting a circuit breaker, letting slow downstream calls exhaust all caller threads.
+- Assuming 2PC distributed transactions work cleanly across microservices instead of Sagas and eventual consistency.
+- Dual-writing to DB and Kafka without a transactional outbox, losing events if the app crashes between DB commit and `kafka.send()`.
 
 ## Summary
 
-- **Own data.** Order writes orders and pay writes charges, with no SQL on the other table.
-- **RestClient.** Order does `POST /charges`, with a connect of 200 ms and a read of 500 ms.
-- **JSON.** Order returns `placed` and pay returns `paid`, and both are endpoint bodies.
-- **Retry.** `maxAttempts(3)` and exponential backoff replace a blind `while`.
-- **Gateway.** One front door shows the client a route, and ownership of the rows stays with the service.
+- **Database per service.** Order and Pay own separate schemas; communicate over `RestClient` or Kafka, never shared SQL tables.
+- **Idempotency first.** Always send `Idempotency-Key` and check a dedupe store before retrying `POST /charges`.
+- **Resilience.** Pair separate connect/read timeouts with bounded exponential backoff + jitter (`RetryChargeDemo`) and a Circuit Breaker (`CLOSED -> OPEN -> HALF-OPEN`).
+- **Sagas over 2PC.** Coordinate multi-service workflows via Sagas with compensating actions and eventual consistency.
+- **Kafka Outbox.** Write domain rows + outbox events in one `@Transactional` commit before publishing to Kafka.
 
-The next course is Low Level Design, where small classes and their rules are written down.
+The next course is Low Level Design, where we model clean classes, interfaces, and design patterns.
 
 ## Practice
 
-1. If pay's host does not accept the socket, which timeout fails the call?
+1. `OrderService` sends `POST /charges` with `Idempotency-Key: idem-ord-777`, `Pay` charges the card, and the response times out at `500ms`. The retry sends the same key. What should `Pay` do?
 
 :::answer
-The connect timeout fails it, `Duration.ofMillis(200)`. The socket never opened, so the read timeout does not get a turn. The read timeout matters after the connection exists and the body does not arrive within 500 milliseconds. Both waits are set separately on `SimpleClientHttpRequestFactory`.
+Pay looks up idem-ord-777 in its dedupe store, finds the already-completed charge record, and returns the original 200 JSON response without charging the customer again.
 :::
 
-2. Pay is already failing and order runs an immediate `while`. What happens to the outage?
+2. Why does a Circuit Breaker transition to `OPEN` after repeated `503` errors, and what happens in `HALF-OPEN`?
 
 :::answer
-Every failure sends more requests to that same pay. Pay already cannot keep up, so the extra load makes the outage worse. `RetryConfig` stops at `maxAttempts(3)`. `ofExponentialBackoff(200, 2)` grows the wait, and jitter keeps the retries from landing on the same instant.
+OPEN fails fast locally without hitting the struggling downstream service, protecting threads and giving Pay time to recover. After the wait duration, HALF-OPEN allows a small number of probe requests; if they succeed, it returns to CLOSED, otherwise it trips back to OPEN.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between a microservice and a monolith?
+Why must Idempotency-Key come before retrying POST /charges?
 ---
-In a monolith, order and pay are methods of one process, often with one database. If pay stalls, order can stall too. In a microservice each app owns its data. Order writes orders and pay writes charges. Between them is an HTTP call, not a shared table. A gateway can be the front door for that call, not the owner of the data.
+POST /charges is not idempotent. If Pay processes the charge but the network drops before the 200 response reaches Order, a retry without an Idempotency-Key creates a second charge. Storing the key with the response in a dedupe store ensures retries return the original result safely.
 :::
 
 :::qa
-Why are the connect timeout and the read timeout different?
+How do exponential backoff, jitter, and a circuit breaker work together?
 ---
-The connect timeout is the wait for the socket to open. If pay does not accept, the call fails at 200 milliseconds. The read timeout is the wait for the body after that. If pay holds the connection and sends no bytes, the call fails at 500 milliseconds. Both are set on `SimpleClientHttpRequestFactory`, and `RestClient.builder().requestFactory` uses them.
+Exponential backoff doubles the wait between bounded retries (e.g., 200ms, 400ms), and jitter adds randomness so multiple callers do not retry at the exact same millisecond. If failures persist past a threshold, the circuit breaker trips OPEN to fail fast and protect caller threads until HALF-OPEN probes succeed.
 :::
 
 :::qa
-Why is a blind while retry a bad idea?
+Why avoid 2PC across microservices, and how do Saga + Kafka Outbox solve it?
 ---
-If pay is already failing, an immediate `while` drops more load on it. That extra load makes the outage worse, because the loop does not stop. A bounded retry stops at `maxAttempts(3)`. `IntervalFunction.ofExponentialBackoff(200, 2)` grows the wait from 200 milliseconds. Jitter spreads those retries so they do not land on the same instant.
+Two-phase commit (2PC) holds locks across network boundaries and hurts availability. A Saga uses local ACID transactions plus compensating actions for eventual consistency. Writing to an outbox table in the same @Transactional commit as the domain entity guarantees no events are lost before Kafka publishing.
 :::
 
-:::qa
-Why is the API gateway not the owner of the data?
----
-The gateway is one front door. The client calls it, and it forwards the request to order or to pay. Order rows stay in the order database. Pay rows stay in the pay database. If the gateway writes those tables, the two apps share one pile of data again. Routing is the gateway's job. Ownership is the service's job.
-:::
+### Say this in the interview:
+
+- "Before retrying any non-idempotent `POST /charges`, we require an `Idempotency-Key` header backed by a dedupe store so timeout retries never double-charge."
+- "We bound `RestClient` with separate connect/read timeouts, wire exponential backoff with jitter, and use a Circuit Breaker (`CLOSED -> OPEN -> HALF-OPEN`) to fail fast."
+- "We avoid 2PC across services and instead use Sagas with compensating actions and a Kafka transactional outbox for eventual consistency."

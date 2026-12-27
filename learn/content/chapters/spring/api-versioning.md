@@ -14,6 +14,8 @@ Purana mobile app tab bana tha jab card sirf `fee` dikhata tha, jabki naya app `
 
 ## Definition
 
+API versioning ko ek hi power strip par purane 2-pin socket aur naye 3-pin socket dono rakhne ki tarah samjho: purane appliances bina kisi risk ke 2-pin outlet mein lagte rehte hain jabki naye appliances extra earth pin wala 3-pin outlet use karte hain.
+
 API version ek label hai jo response ki shape ko lock karta hai taaki purana client purani structure padhta rahe aur naya client naye fields le sake. Yahan `v1` woh shape hai jisme sirf `fee` hai, aur `v2` woh shape hai jisme `fee` aur `tax` dono hain. Dono mappings ek saath reh sakti hain kyunki unke URL paths alag hain.
 
 Chhota example: `v1` `{"fee":40}` lautata hai, jabki `v2` `{"fee":40,"tax":4}` lautata hai.
@@ -51,6 +53,16 @@ Query versioning mein path ke aage `?version=1` lagta hai. Link share karte waqt
 | Common pitfall | Purana path jaldi hata dena | Header bhool kar chhupa default | Query kat jaaye aur shape badal jaaye |
 
 Fresher API ke liye path versioning chuno, kyunki version URL mein saaf dikhta hai aur `@GetMapping` seedha us path par rehta hai.
+
+`pom.xml` mein Boot 4.2.0 `spring-boot-starter-webmvc` use karta hai (Boot 3 `spring-boot-starter-web` use karta hai). Path versioning (`/v1/...`, `/v2/...`) Boot 3 aur Boot 4.2.0 dono mein ek hi tarah kaam karti hai (Boot 4 `@RequestMapping` par native `version` attribute bhi deta hai, par `/v1/` aur `/v2/` paths sabse saaf starter pattern hain):
+
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3 mein spring-boot-starter-web) -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+```
 
 Yeh page server start nahi karta.
 
@@ -124,16 +136,16 @@ Agla chapter Spring Data JPA hai, jahan repository method naam se row dhoondhti 
 
 ## Practice
 
-1. `/v1/cards/c1` aur `/v2/cards/c1` ki body mein kaun se fields hain?
+1. `/v1/cards/c7` aur `/v2/cards/c7` ki body mein kaun se fields hain?
 
 :::answer
-v1 mein sirf `fee` hai, value `40`. `FeeOnly` tax rakhta hi nahi, isliye JSON mein tax nahi aata. v2 mein `fee` `40` aur `tax` `4` hain. Dono path ka `{id}` card ko kehta hai. Id body ka field nahi hai. Purana client v1 padhta hai. Naya client v2 padhta hai.
+`v1` mein sirf `fee` hai, value `40`. `FeeOnly` `tax` rakhta hi nahi, isliye JSON mein `tax` nahi aata. `v2` mein `fee` `40` aur `tax` `4` hain. Dono path ka `{id}` (`c7`) card ko kehta hai aur body ka field nahi hai. Purana client `v1` padhta hai; naya client `v2` padhta hai.
 :::
 
-2. `/v9/cards/c1` ka status `404` kyun hai, jab koi method yeh number return nahi karta?
+2. `/v3/cards/c7` ka status `404` kyun hai, jab koi method yeh number return nahi karta?
 
 :::answer
-Is path par `@GetMapping` hai hi nahi. Request kisi method tak pahunchti nahi. `404` us kami ka status hai, kisi `v9` method ka return nahi. v1 aur v2 mapped hain, isliye woh apni body dete hain. Unknown version ko jhootha method mat do.
+`/v3/cards/{id}` path par `@GetMapping` hai hi nahi. Request kisi controller method tak pahunchti hi nahi, isliye `404` missing mapping ka status hai—kisi `v3` method ka return nahi. `v1` aur `v2` mapped hain, isliye woh apni JSON body dete hain. Unknown version ko jhootha method mat do.
 :::
 
 ## Interview Q&A
@@ -161,3 +173,8 @@ v1 kab hatate hain?
 ---
 Jab koi client `/v1/cards/{id}` call na kare. Usse pehle purani mapping rehti hai, kyunki tax wala v2 purane app ka contract nahi hai. Naya field nayi mapping par aata hai. Purane `FeeOnly` mein tax mat jodo. Log se dekh lo ki v1 ki call ab bhi aa rahi hai ya nahi.
 :::
+
+### Interview me ye bolo:
+- "Jab bhi response shape badalne se purane clients toot sakte hon tab API version karo—`v2` laate waqt `v1` ko intact rakho."
+- "Debugging, logs, aur caching ke liye path versioning (`/v1/cards/{id}`) sabse clear hoti hai; unmapped versions apne aap `404` dete hain."
+- "Yeh pattern Spring Boot 3 (`spring-boot-starter-web`) aur Boot 4.2.0 (`spring-boot-starter-webmvc`) dono mein bilkul same chalta hai."

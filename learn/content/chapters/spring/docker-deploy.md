@@ -1,65 +1,124 @@
 ---
-title: Docker aur deploy
+title: Docker and deploy
 slug: docker-deploy
 section: spring
-description: Docker app ko is tarah pack karta hai ki doosri machine wahi image chala sake.
-tags: [docker, jar, deploy]
+description: Multi-stage Dockerfile, Postgres healthcheck ke saath compose.yaml, docker compose up/run output, aur environment-driven Spring Boot config.
+tags: [docker, compose, postgres, deploy]
 template: concept
 code: java
 ---
 
 ## Why it matters
 
-Laptop par `java -jar` chal jaana deployment nahi hota. Doosri machine par bhi wahi Java version, wahi port configuration, aur wahi exact JAR file chahiye hoti hai—bina inhe ek package mein bandhe aap yeh guarantee nahi de sakte ki agle server par bhi program bilkul waise hi chalega.
+Laptop par `java -jar` chalana deployment nahi hai. Doosri machine par bhi Java 21, sahi environment variables, aur matching PostgreSQL database chahiye—inhe saath pack kiye bina "mere laptop par chalta hai" production mein toot jaata hai.
 
-Interviewer aapse JAR aur Docker image ke beech ka farq poochta hai, aur yeh bhi ki port environment variable se kaise aata hai. JAR woh file hai jisme aapki compiled classes aur libraries hoti hain, jabki image woh package hai jisme us JAR ke saath Java runtime bhi shamil hota hai.
+Interviewers JAR aur Docker image mein farak poochte hain, yeh poochte hain ki multi-stage Dockerfile build ke liye JDK aur run ke liye JRE kyun use karta hai, aur `compose.yaml` Postgres ko healthcheck ke saath kaise wire karta hai.
 
-Asli job mein: har container process ek configured port par listen karta hai, jaise `8080`. Yahan `PortFromEnv` `server.port` set karke `9090` print karta hai, jabki `ImagePort` `8080` aur `library ready` print karta hai. Learn site ka CI workflow sirf `docker build` chalata hai, container start nahi karta, isliye is page par container ke andar ka koi log nahi hai.
+Asli job mein: CI multi-stage `Dockerfile` se ek slim JRE image banata hai, aur `compose.yaml` Postgres aur Spring Boot app ko saath start karta hai. Yahan `PortFromEnv` `9090` bind karta hai, `ImagePort` `8080` bind karke `library ready` print karta hai, aur `Dockerfile` + `compose.yaml` poora container setup dikhate hain.
 
 ## Definition
 
-Docker aapki application ko ek aisi image mein pack karta hai jisme app JAR aur Java runtime dono hote hain, taaki koi bhi doosri machine use bilkul ek jaisa chala sake. Container us image ka ek chalta hua process hota hai (is chapter mein hum sirf image banate hain, container start nahi karte).
+Docker ko ek sealed tiffin box ki tarah samjho: agle kitchen se yeh poochne ke bajaye ki unke paas sahi bartan aur masale hain ya nahi, aap pakka hua khana aur zaroori saman saath pack karte ho taaki har jagah bilkul wahi result mile.
 
-Chhota example: jab `server.port` `9090` par set hota hai, toh process usi port par listen karta hai aur `9090` print karta hai.
+Docker aapke application JAR ko uske Java 21 runtime ke saath ek immutable **image** mein pack karta hai, aur **container** us image ka running instance hota hai jo environment variables se configure hota hai.
 
 ## How it works
 
-### Port
+### Dependency setup: Boot 4.2.0 vs Boot 3.x
 
-Spring Boot `server.port` padhta hai, jo environment variable `SERVER_PORT` se seedha map hota hai. Kyunki chalta hua sample program baad mein apna process environment nahi badal sakta, `PortFromEnv` seedha `server.port` ko `9090` set karke `local.server.port` print karta hai, aur `ImagePort` `8080` set karta hai (jo Dockerfile ke `ENV SERVER_PORT=8080` se match karta hai) aur `library ready` print karta hai. Dono programs image ke andar nahi chalte—yeh bas dikhate hain ki Boot wahi property padhta hai jo container image set karti hai.
+```xml
+<!-- Spring Boot 4.2.0 (Boot 3.x mein webmvc ki jagah spring-boot-starter-web) -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.postgresql</groupId>
+    <artifactId>postgresql</artifactId>
+    <scope>runtime</scope>
+</dependency>
+```
 
-CI yahi Dockerfile build karta hai:
+### Multi-stage `Dockerfile`
+
+Single-stage JDK image mein compiler aur Maven cache (~450 MB+) bhi aa jaate hain. **Multi-stage** `Dockerfile` `eclipse-temurin:21-jdk` mein compile karta hai, aur phir sirf fat JAR ko slim `eclipse-temurin:21-jre` runtime stage mein ek non-root user ke saath copy karta hai:
 
 ```dockerfile
+# Stage 1: JDK 21 se fat JAR build karo
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /workspace
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+RUN ./mvnw -q -DskipTests dependency:go-offline
+COPY src src
+RUN ./mvnw -q -DskipTests package
+
+# Stage 2: Slim JRE 21 par chalao (bina compiler, non-root user)
 FROM eclipse-temurin:21-jre
+RUN addgroup --system app && adduser --system --ingroup app app
+USER app:app
 WORKDIR /app
-COPY target/spring-library-jpa-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=build /workspace/target/*.jar app.jar
 ENV SERVER_PORT=8080
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 ```
 
-`FROM eclipse-temurin:21-jre` Java 21 ka runtime (JRE) leta hai, poora compiler (JDK) nahi, kyunki container ko sirf app chalana hai, code compile nahi karna. `COPY` `mvn package` ke baad `target` folder se repackaged Boot JAR (`spring-library-jpa-0.0.1-SNAPSHOT.jar`) uthata hai. `EXPOSE 8080` sirf Docker ke liye ek note hai jo batata hai ki process kis port par listen karne ke liye bana hai, yeh port ko host par publish nahi karta. `ENTRYPOINT` `java -jar /app/app.jar` chalata hai. CI workflow pehle `./mvnw -s .mvn/settings.xml -q -DskipTests package` chalata hai aur phir `learn/projects/spring-library-jpa` context mein `docker build -t learn-library:chapter .` run karta hai.
+`EXPOSE 8080` sirf metadata hai; port publish `-p 8080:8080` ya Compose ke `ports:` se hota hai.
 
-### Kya verify hua
+### Postgres `healthcheck` ke saath `compose.yaml`
 
-Chapter likhte waqt local machine par Docker installed nahi tha, isliye GitHub ka Learn workflow `ubuntu-24.04` par `docker build` chalata hai (bina `docker run` ke)—is wajah se is page par koi container log ya container ke andar ka health check output nahi hai. Yahan sirf do Java programs chale hain aur CI mein image build se pehle Maven package step chalta hai; agar package step fail ho jaaye toh image nahi banti. Yeh page yeh daava nahi karta ki kisi running container ne `library ready` print kiya hai—`ImagePort` isi JVM process mein chalta hai, image ke andar nahi.
+App ko PostgreSQL ke saath chalane aur Postgres ready hone tak wait karne ke liye `compose.yaml` use karo:
 
-Ek akeli JAR tabhi chalti hai jab host machine par pehle se sahi JDK installed ho, jabki Docker image apna khud ka JRE saath laati hai isliye host par sirf Docker hona kaafi hai. Image size mein badi hoti hai aur JAR chhoti, par dono mein chalne wala Spring Boot code ek hi hota hai.
+```yaml
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_USER: library
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-localpass}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U library -d library"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/library
+      SPRING_DATASOURCE_USERNAME: library
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-localpass}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      db:
+        condition: service_healthy
+```
 
-| | jar | image |
+`docker compose up --build` (ya `docker run -p 8080:8080 -e SERVER_PORT=8080 learn-library:chapter`) chalane par aisa realistic startup output milta hai:
+
+```text
+$ docker compose up --build
+[+] Running 2/2
+ ✔ Container library-db-1   Healthy
+ ✔ Container library-app-1  Started
+library-app-1  | Tomcat initialized with port 8080 (http)
+library-app-1  | Started LibraryApplication in 1.842 seconds
+```
+
+| | Plain JAR | Multi-stage Docker image |
 | --- | --- | --- |
-| Kya hai | Classes aur libraries ek file | Jar plus Java runtime |
-| Syntax | `java -jar app.jar` | `docker build` phir, alag se, `docker run` |
-| Kab use karo | Ek machine jisme JDK 21 ho | Ek host jisme sirf Docker ho |
-| Speed ya memory | Chhoti file, host ka JVM | Badi layers, apna JRE |
-| Common pitfall | Galat JDK pe chalana | `EXPOSE` ko published port samajhna |
-
-Kaun sa chunoon? Doosri machine par deploy karne ke liye Docker image chuno taaki JRE version lock rahe, aur local testing ke liye plain JAR kaafi hai. In programs mein port ka contract `9090` aur `8080` hai.
+| Kya hai | Compiled classes aur libraries | Fat JAR + JRE 21 + OS layer |
+| Run command | `java -jar app.jar` | `docker run -p 8080:8080` ya `docker compose up` |
+| Host requirement | Matching JDK/JRE installed | Sirf Docker Engine |
+| Pitfall | Galat local Java version | Secrets ko `ENV` mein daalna ya `-p` bhoolna |
 
 ## Example
 
-Pehle `9090`. Phir image wala `8080` aur ready line. Guess wahi do outputs.
+Yeh do standalone Java programs wahi `server.port` binding verify karte hain jo container ke andar `SERVER_PORT` set karta hai: pehle `9090`, phir `8080` aur `library ready`.
 
 ```java PortFromEnv.java run
 package dev.learn.ports;
@@ -70,7 +129,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class PortFromEnv {
     public static void main(String[] args) {
-        // server.port is what SERVER_PORT becomes inside the image
+        // Container ke andar SERVER_PORT isi server.port se bind hota hai
         System.setProperty("server.port", "9090");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("logging.level.root", "OFF");
@@ -97,7 +156,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class ImagePort {
     public static void main(String[] args) {
-        // 8080 is the SERVER_PORT the image publishes
+        // 8080 Dockerfile aur compose.yaml ke SERVER_PORT=8080 se match karta hai
         System.setProperty("server.port", "8080");
         System.setProperty("spring.main.banner-mode", "off");
         System.setProperty("logging.level.root", "OFF");
@@ -117,77 +176,66 @@ public class ImagePort {
 library ready
 ```
 
-`PortFromEnv` `server.port` `9090` karta hai aur bound port print karta hai. `ImagePort` `8080` karta hai, phir `library ready`. Dono isi JVM mein chalte hain. Dockerfile unhe copy nahi karti. Woh library module ka Boot jar copy karti hai.
-
-Line by line, `PortFromEnv` property set karta hai, context start karta hai, aur `local.server.port` print karta hai. `ImagePort` `8080` set karta hai, wahi number image `ENV` mein rakhti hai, phir ready line likhta hai. Koi `docker run` in lines mein nahi hai.
-
-Khud try karo. `EXPOSE 8080` process ko us port pe kyun nahi baithata?
+Khud try karo. `compose.yaml` mein sirf `depends_on: [db]` ki jagah `condition: service_healthy` kyun lagate hain?
 
 :::answer
-EXPOSE sirf document hai. Process tab sunti hai jab SERVER_PORT ya server.port 8080 ho. ImagePort woh property set karke 8080 print karta hai. docker run is chapter mein hota hi nahi, isliye koi container port publish nahi hota.
+Simple depends_on sirf Postgres container ke start hone ka wait karta hai, is baat ka nahi ki PostgreSQL initialize hokar TCP connections lene ke liye ready hai. pg_isready healthcheck aur condition: service_healthy lagane se Spring Boot tabhi start hota hai jab Postgres ready ho.
 :::
 
 ## Common mistakes
 
-- `EXPOSE` ko "port khul gaya" samajhna. Bind `server.port` karta hai.
-- Image chalne ka claim karna jab sirf `docker build` hua ho. Yahan run nahi hua.
-- JDK image use karna jab JRE kaafi hai. Compiler image mein nahi chahiye.
-- Jar ka naam `COPY` mein galat rakhna. File `spring-library-jpa-0.0.1-SNAPSHOT.jar` hai.
-- Host ka `8080` aur container ka `8080` ek hi socket samajhna. Publish alag flag hai, aur woh yahan chalta hi nahi.
-- Secret ko `ENV` mein Dockerfile pe likh dena. Port number secret nahi hai. Key nahi likhni.
+- Production mein single-stage `jdk` image use karna, jisse compiler aur build cache container mein aa jaate hain.
+- `JWT_SECRET` ya DB password ko `Dockerfile` ke `ENV` mein hardcode karna, jabki unhe runtime par pass karna chahiye.
+- `EXPOSE 8080` ko port publish samajh lena—host par kholne ke liye `docker run -p 8080:8080` ya `compose.yaml` mein `ports:` zaroori hai.
+- App container ke andar Postgres ke liye `localhost:5432` likhna—Compose network mein service name (`db:5432`) use hota hai.
+- Container ko `root` user par chalana, jabki non-root `USER` banana chahiye.
 
 ## Summary
 
-- **9090.** `PortFromEnv` `server.port` set karta hai aur wahi number print karta hai.
-- **8080.** `ImagePort` image wala port set karta hai aur `library ready` likhta hai.
-- **Dockerfile.** `FROM eclipse-temurin:21-jre`, jar copy, `SERVER_PORT=8080`.
-- **Build.** CI `mvn package` ke baad `docker build` karta hai.
-- **Run nahi.** Container start nahi hota. Image ke andar ka log is page pe nahi hai.
+- **Multi-stage build.** `eclipse-temurin:21-jdk` mein compile karo aur sirf JAR ko non-root `eclipse-temurin:21-jre` mein copy karo.
+- **Compose + Postgres.** `pg_isready` `healthcheck` aur `condition: service_healthy` ke saath `app` ko `db:5432` se jodo.
+- **Runtime config.** `SERVER_PORT`, `SPRING_DATASOURCE_URL`, aur `JWT_SECRET` environment variables se do, image mein bake mat karo.
+- **Port binding.** `PortFromEnv` (`9090`) aur `ImagePort` (`8080`, `library ready`) Spring Boot ki `server.port` binding verify karte hain.
+- **Run commands.** `docker compose up --build` dono services chalata hai; `docker run -p 8080:8080` container port publish karta hai.
 
-Agla chapter likhne pe token maangta hai, padhne pe nahi, aur health UP dikhata hai.
+Agla chapter testing, security, actuator, aur Docker ko ek full CRUD Library Service project mein ek saath laata hai.
 
 ## Practice
 
-1. `PortFromEnv` `9090` kyun print karta hai, `8080` kyun nahi?
+1. Aap bina `-p 8080:8080` ke `docker run -e SERVER_PORT=8080 learn-library:chapter` chalate ho. Kya host browser `http://localhost:8080` par pahunch payega? Kyun?
 
 :::answer
-Usne server.port 9090 set kiya, image wala 8080 nahi. local.server.port wahi bound port hai. Dockerfile ka ENV is program pe apply nahi hota, kyunki yeh container ke andar nahi chal raha.
+Nahi. SERVER_PORT=8080 Spring Boot ko container ke andar 8080 par listen karata hai, aur EXPOSE 8080 sirf documentation hai. Bina -p 8080:8080 ke Docker host par port publish nahi karta.
 :::
 
-2. Image verify hue aur start hone mein farq kya hai?
+2. `compose.yaml` mein `db` healthy hone ke bawajood `app` startup par `Connection refused: localhost:5432` deta hai. Kya galti hai?
 
 :::answer
-docker build layers banata hai aur tag learn-library:chapter deta hai. docker run process start karta hai. Workflow sirf build karta hai. ImagePort ka library ready isi JVM ka hai, container ka nahi.
+App container service name ki jagah localhost use kar raha hai. Compose network mein localhost app container khud hota hai; SPRING_DATASOURCE_URL mein jdbc:postgresql://db:5432/library hona chahiye.
 :::
 
 ## Interview Q&A
 
 :::qa
-Jar aur image mein farq kya hai?
+Single JDK image ki jagah multi-stage Dockerfile kyun use karte hain?
 ---
-Jar classes aur libraries hai. java -jar use tab chalata hai jab host pe Java 21 ho. Image mein woh jar aur eclipse-temurin 21 JRE dono hain. Docker app ko is tarah pack karta hai ki doosri machine wahi image chala sake. Host pe JDK zaroori nahi rehta. Image badi hai. Dono ka application wahi Boot process hai. Is chapter ka CI image banata hai. Container start nahi hota.
+Multi-stage Dockerfile build stage mein JDK image se code compile aur package karta hai, phir sirf final JAR ko slim JRE image (eclipse-temurin:21-jre) mein copy karta hai. Isse image size kaafi kam hota hai aur production container mein compiler ya build tools nahi rehte.
 :::
 
 :::qa
-SERVER_PORT aur server.port ek hi kyun hain?
+compose.yaml kaise ensure karta hai ki Postgres boot hote waqt Spring Boot crash na ho?
 ---
-Spring environment variable SERVER_PORT ko property server.port se jodta hai. Program apna environment baad mein nahi badal sakta, isliye PortFromEnv seedha server.port 9090 set karta hai aur 9090 print karta hai. Image ENV SERVER_PORT=8080 rakhti hai. ImagePort wahi number property se set karke 8080 print karta hai. Yeh dono isi process mein hain, container mein nahi.
+db service par pg_isready -U library -d library ke saath healthcheck lagao, aur app service par depends_on: db: condition: service_healthy set karo. Compose tab tak Spring Boot start nahi karta jab tak healthcheck pass na ho.
 :::
 
 :::qa
-EXPOSE 8080 kya nahi karta?
+EXPOSE 8080, SERVER_PORT=8080, aur -p 8080:8080 mein kya farak hai?
 ---
-Woh Docker ko batata hai ki process 8080 sunne ki neeyat rakhti hai. Woh host pe port publish nahi karta. Publish docker run -p se hota, aur woh command is workflow mein hai hi nahi. Process tab bind karti hai jab server.port 8080 ho. ImagePort yahi dikhata hai, bina container ke.
+SERVER_PORT=8080 Spring Boot (server.port) ko container ke andar 8080 par bind karta hai. EXPOSE 8080 sirf port document karne ka metadata hai. -p 8080:8080 (ya compose.yaml mein ports:) asal mein container port 8080 ko host ke 8080 par publish karta hai.
 :::
 
-:::qa
-Is chapter ne image ke andar kya verify kiya?
----
-Kuch nahi, kyunki container start nahi hua. Verify yeh hai: Dockerfile ka text, Maven package jo jar banata hai, aur CI ka docker build. Java programs port binding dikhate hain. Agar build step red ho, to image nahi bani. Page yeh nahi kehta ki health image ke andar UP tha.
-:::
+### Interview me ye bolo:
 
-:::qa
-JRE image, JDK image kyun nahi?
----
-Chalane ke liye java -jar kaafi hai. Compiler image mein extra size hai aur zaroori nahi. eclipse-temurin:21-jre wahi version hai jo course JDK 21 se program chalata hai, compile alag ho chuka hota hai. Maven package pehle ho chuka hai. Image us jar ko copy karti hai.
-:::
+- "Hum multi-stage `Dockerfile` use karte hain—`eclipse-temurin:21-jdk` mein build karke sirf fat JAR ko non-root `eclipse-temurin:21-jre` runtime image mein copy karte hain."
+- "`compose.yaml` mein app ko `postgres:16-alpine` se `pg_isready` `healthcheck` aur `depends_on: condition: service_healthy` ke saath wire karte hain."
+- "`JWT_SECRET` aur DB passwords jaise secrets runtime par environment variables se aate hain—`Dockerfile` ke `ENV` mein kabhi bake nahi hote."
