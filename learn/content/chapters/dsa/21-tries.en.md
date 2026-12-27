@@ -2,7 +2,7 @@
 title: Tries
 slug: tries
 section: dsa
-description: Insert words, tell a full word from a prefix, and count words under a prefix.
+description: Insert words, tell a full word from a prefix, count words under a prefix, delete, wildcard search, and autocomplete.
 tags: [trie, prefix]
 ---
 
@@ -157,6 +157,92 @@ public class PrefixCount {
 #### 4.1 Delete, wildcard, and autocomplete
 
 Think of a trie like a shared road sign: **delete** clears `end = false` at the last node and only prunes nodes upward when no other words use them. A **wildcard** (`.` like a joker card) branches across all non-null slots among the `26` children instead of one letter, and **autocomplete** walks to the prefix node and collects words (or top suggestions) from its subtree.
+
+```java TrieOpsDemo.java run
+import java.util.*;
+
+public class TrieOpsDemo {
+    static class Node {
+        Node[] next = new Node[26];
+        boolean end;
+    }
+    static void insert(Node root, String w) {
+        Node cur = root;
+        for (int i = 0; i < w.length(); i++) {
+            int c = w.charAt(i) - 'a';
+            if (cur.next[c] == null) cur.next[c] = new Node();
+            cur = cur.next[c];
+        }
+        cur.end = true;
+    }
+    static boolean hasChildren(Node n) {
+        for (Node ch : n.next) if (ch != null) return true;
+        return false;
+    }
+    static boolean delete(Node cur, String w, int d) {
+        if (cur == null) return false;
+        if (d == w.length()) {
+            cur.end = false;
+            return !hasChildren(cur);
+        }
+        int c = w.charAt(d) - 'a';
+        if (delete(cur.next[c], w, d + 1)) cur.next[c] = null;
+        return !cur.end && !hasChildren(cur);
+    }
+    static boolean searchWildcard(Node cur, String pat, int d) {
+        if (cur == null) return false;
+        if (d == pat.length()) return cur.end;
+        char ch = pat.charAt(d);
+        if (ch == '.') {
+            for (Node child : cur.next) {
+                if (child != null && searchWildcard(child, pat, d + 1)) return true;
+            }
+            return false;
+        }
+        return searchWildcard(cur.next[ch - 'a'], pat, d + 1);
+    }
+    static void collect(Node n, StringBuilder sb, List<String> out) {
+        if (n.end) out.add(sb.toString());
+        for (int i = 0; i < 26; i++) {
+            if (n.next[i] != null) {
+                sb.append((char) ('a' + i));
+                collect(n.next[i], sb, out);
+                sb.deleteCharAt(sb.length() - 1);
+            }
+        }
+    }
+    static List<String> autocomplete(Node root, String prefix) {
+        List<String> out = new ArrayList<>();
+        Node cur = root;
+        for (int i = 0; i < prefix.length(); i++) {
+            int c = prefix.charAt(i) - 'a';
+            if (cur.next[c] == null) return out;
+            cur = cur.next[c];
+        }
+        collect(cur, new StringBuilder(prefix), out);
+        return out;
+    }
+    public static void main(String[] args) {
+        // wildcard '.', autocomplete, and delete without breaking shared prefixes
+        Node root = new Node();
+        insert(root, "cat");
+        insert(root, "car");
+        insert(root, "cart");
+        System.out.println(searchWildcard(root, "c.t", 0));
+        System.out.println(autocomplete(root, "ca"));
+        delete(root, "car", 0);
+        System.out.println(autocomplete(root, "ca"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+[car, cart, cat]
+[cart, cat]
+```
 
 ## Dry run
 
@@ -361,7 +447,7 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 
 1. [Implement Trie (Prefix Tree)](https://leetcode.com/problems/implement-trie-prefix-tree/) — Medium
 2. [Design Add and Search Words Data Structure](https://leetcode.com/problems/design-add-and-search-words-data-structure/) — Medium
-3. [Word Search II](https://leetcode.com/problems/word-search-ii/) — Hard
+3. [Word Search II](https://leetcode.com/problems/word-search-ii/) — Hard (later, after ch19 backtracking + ch21 tries)
 4. [Replace Words](https://leetcode.com/problems/replace-words/) — Medium
 5. [Search Suggestions System](https://leetcode.com/problems/search-suggestions-system/) — Medium
 6. [Longest Word in Dictionary](https://leetcode.com/problems/longest-word-in-dictionary/) — Easy

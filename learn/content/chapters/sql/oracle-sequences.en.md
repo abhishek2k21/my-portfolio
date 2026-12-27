@@ -2,7 +2,7 @@
 title: "Oracle sequences"
 slug: oracle-sequences
 section: sql
-description: "A new id comes from sequence_name.NEXTVAL. PostgreSQL uses identity. MySQL uses AUTO_INCREMENT."
+description: "A new id comes from sequence_name.NEXTVAL. PostgreSQL supports both sequences and identity. MySQL uses AUTO_INCREMENT."
 tags: ["oracle", "sequence", "nextval"]
 code: none
 template: concept
@@ -14,7 +14,7 @@ Using `max(id) + 1` to pick the next primary key breaks under concurrency: two s
 
 ## Definition
 
-A **sequence** is a standalone database object that generates unique numbers on demand. Calling `sequence_name.NEXTVAL` asks that object for the next value—for example, `card_seq.NEXTVAL` returns `1` on the first call and `2` on the second. PostgreSQL achieves the same result on the column itself with `GENERATED AS IDENTITY`, and MySQL does it with `AUTO_INCREMENT`.
+A **sequence** is a standalone database object that generates unique numbers on demand. Calling `sequence_name.NEXTVAL` asks that object for the next value—for example, `card_seq.NEXTVAL` returns `1` on the first call and `2` on the second. PostgreSQL supports both standalone sequences (`CREATE SEQUENCE` with `nextval('card_seq')`) and column-level `GENERATED AS IDENTITY`, while MySQL handles it on the column with `AUTO_INCREMENT`.
 
 For example, inserting `Meera` and then `Ravi` assigns ID `1` and ID `2` respectively, never `1` twice.
 
@@ -28,7 +28,7 @@ Within the same session, `CURRVAL` returns the last number `NEXTVAL` handed to *
 
 ### A gap does not come back after roll back
 
-Once `NEXTVAL` issues a number, it never goes backward—if an insert rolls back, that number is discarded, so the next call may return `3` even though row `2` never committed. Sequences can also pre-allocate numbers in a memory cache to avoid writing to disk on every insert; if the instance restarts or a session drops, unused cached numbers are skipped. In interviews, treat these gaps as normal consumed numbers rather than bugs, and never try to plug them with `max(id) + 1` (primary keys need uniqueness, not gap-free numbering).
+Once `NEXTVAL` issues a number, it never goes backward—if an insert rolls back, that number is discarded, so the next call may return `3` even though row `2` never committed. Sequences can also pre-allocate numbers in a **per-instance** memory cache (shared across sessions on that instance, not per-session) to avoid writing to disk on every insert; if the instance restarts or the entry ages out of the shared cache, unused cached numbers are skipped. In interviews, treat these gaps as normal consumed numbers rather than bugs, and never try to plug them with `max(id) + 1` (primary keys need uniqueness, not gap-free numbering).
 
 ### Identity, Postgres sequences, and AUTO_INCREMENT
 
@@ -144,8 +144,6 @@ Try it yourself. If the `Ravi` insert rolls back, why does the next `NEXTVAL` re
 - **Gap.** Roll back does not return the number. The next id can jump.
 - **Identity and Postgres sequences.** PostgreSQL supports both standalone `CREATE SEQUENCE` + `nextval('seq')` and column-level `GENERATED AS IDENTITY`.
 - **AUTO_INCREMENT.** MySQL keeps the counter on the column and does not write a separate sequence for an everyday table.
-
-The next chapter is Oracle pagination, where the first page is cut with `FETCH FIRST`.
 
 ## Practice
 

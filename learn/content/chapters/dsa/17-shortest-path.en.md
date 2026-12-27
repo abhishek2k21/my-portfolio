@@ -2,7 +2,7 @@
 title: Shortest Path
 slug: shortest-path
 section: dsa
-description: BFS distance on an unweighted graph, and Dijkstra on a tiny weighted graph.
+description: BFS distance on unweighted graphs, Dijkstra on non-negative weights, and Bellman-Ford with path reconstruction.
 tags: [shortest-path, bfs, dijkstra]
 ---
 
@@ -192,11 +192,27 @@ public class BellmanFordPath {
                 }
             }
         }
-        List<Integer> path = new ArrayList<>();
-        for (int cur = 1; cur != -1; cur = parent[cur]) path.add(cur);
-        Collections.reverse(path);
-        System.out.println(dist[1] == Integer.MAX_VALUE ? -1 : dist[1]);
-        System.out.println(path);
+        boolean hasNegCycle = false;
+        for (int[] e : edges) {
+            int u = e[0], v = e[1], w = e[2];
+            if (dist[u] != Integer.MAX_VALUE && dist[u] + w < dist[v]) {
+                hasNegCycle = true;
+                break;
+            }
+        }
+        int target = 1;
+        if (hasNegCycle) {
+            System.out.println("negative cycle");
+        } else if (dist[target] == Integer.MAX_VALUE) {
+            System.out.println(-1);
+            System.out.println("[]");
+        } else {
+            List<Integer> path = new ArrayList<>();
+            for (int cur = target; cur != -1; cur = parent[cur]) path.add(cur);
+            Collections.reverse(path);
+            System.out.println(dist[target]);
+            System.out.println(path);
+        }
     }
 }
 ```
@@ -376,7 +392,7 @@ This Dijkstra is direct only when no weight is negative. Taking the smaller dist
 Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.
 
 1. [Network Delay Time](https://leetcode.com/problems/network-delay-time/) — Medium
-2. [Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/) — Medium
+2. [Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/) — Medium (later, after ch20 DP/BFS)
 3. [Path With Minimum Effort](https://leetcode.com/problems/path-with-minimum-effort/) — Medium
 4. [Shortest Path in Binary Matrix](https://leetcode.com/problems/shortest-path-in-binary-matrix/) — Medium
 5. [Swim in Rising Water](https://leetcode.com/problems/swim-in-rising-water/) — Hard

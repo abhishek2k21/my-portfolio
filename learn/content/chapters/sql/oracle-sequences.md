@@ -2,7 +2,7 @@
 title: "Oracle sequences"
 slug: oracle-sequences
 section: sql
-description: "Naya id sequence_name.NEXTVAL se aata hai. PostgreSQL identity use karta hai. MySQL AUTO_INCREMENT use karta hai."
+description: "Naya id sequence_name.NEXTVAL se aata hai. PostgreSQL sequences aur identity dono support karta hai. MySQL AUTO_INCREMENT use karta hai."
 tags: ["oracle", "sequence", "nextval"]
 code: none
 template: concept
@@ -14,7 +14,7 @@ Next primary key ke liye `max(id) + 1` use karna concurrency mein toot jaata hai
 
 ## Definition
 
-**Sequence** ek alag database object hai jo maangne par naye unique numbers generate karta hai. `sequence_name.NEXTVAL` call karne par woh object agla number deta hai—jaise `card_seq.NEXTVAL` pehli call par `1` aur doosri par `2` dega. PostgreSQL yahi kaam column par `GENERATED AS IDENTITY` se karta hai, aur MySQL `AUTO_INCREMENT` se.
+**Sequence** ek alag database object hai jo maangne par naye unique numbers generate karta hai. `sequence_name.NEXTVAL` call karne par woh object agla number deta hai—jaise `card_seq.NEXTVAL` pehli call par `1` aur doosri par `2` dega. PostgreSQL mein standalone sequences (`CREATE SEQUENCE` aur `nextval('card_seq')`) tatha column-level `GENERATED AS IDENTITY` dono milte hain, jabki MySQL yeh kaam column par `AUTO_INCREMENT` se karta hai.
 
 Misal ke liye, `Meera` aur phir `Ravi` insert karne par dono ko `1` milne ke bajay ID `1` aur `2` milte hain.
 
@@ -28,7 +28,7 @@ Usi session ke andar `CURRVAL` woh aakhri number lautaata hai jo `NEXTVAL` ne *i
 
 ### Gap roll back se wapas nahi aata
 
-`NEXTVAL` ek baar number de de to peeche nahi jaata—agar insert roll back ho jaaye, to woh number wapas nahi milta aur agli call `3` de sakti hai bhale hi `2` wali row kabhi commit na hui ho. Sequences performance ke liye memory cache mein kuch numbers pehle se reserve kar sakti hain; agar instance restart ho ya session drop ho, to bache hue cached numbers skip ho jaate hain. Interviews mein in gaps ko bug na kahein balki consumed numbers kahein, aur inhe kabhi `max(id) + 1` se bharne ki koshish na karein (primary key ko unique hona chahiye, gap-free nahi).
+`NEXTVAL` ek baar number de de to peeche nahi jaata—agar insert roll back ho jaaye, to woh number wapas nahi milta aur agli call `3` de sakti hai bhale hi `2` wali row kabhi commit na hui ho. Sequences performance ke liye **per-instance** memory cache mein (yani instance ke shared memory pool mein sabhi sessions ke liye, per-session nahi) kuch numbers pehle se reserve kar sakti hain; agar instance restart ho ya cache shared pool se age out ho jaaye, to bache hue cached numbers skip ho jaate hain. Interviews mein in gaps ko bug na kahein balki consumed numbers kahein, aur inhe kabhi `max(id) + 1` se bharne ki koshish na karein (primary key ko unique hona chahiye, gap-free nahi).
 
 ### Identity, Postgres sequences, aur AUTO_INCREMENT
 
@@ -144,8 +144,6 @@ Khud try karo. `Ravi` wala insert roll back ho jaaye to agla `NEXTVAL` `3` kyun 
 - **Gap.** Roll back number wapas nahi karta. Agla id jump kar sakta hai.
 - **Identity aur Postgres sequences.** PostgreSQL mein standalone `CREATE SEQUENCE` + `nextval('seq')` aur column-level `GENERATED AS IDENTITY` dono milte hain.
 - **AUTO_INCREMENT.** MySQL counter column par rakhta hai, alag sequence object roz nahi likhta.
-
-Agla chapter Oracle pagination hai, jahan pehla page `FETCH FIRST` se kata jaata hai.
 
 ## Practice
 

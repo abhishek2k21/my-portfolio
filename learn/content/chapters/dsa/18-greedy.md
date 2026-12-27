@@ -2,7 +2,7 @@
 title: Greedy
 slug: greedy
 section: dsa
-description: Activity selection by earliest finish, and coin change with 10, 5, and 1.
+description: Earliest finish se activity selection, 10, 5, aur 1 se coin change, fractional knapsack, aur interval variants.
 tags: [greedy, activity, coins]
 ---
 
@@ -22,7 +22,7 @@ Greedy bina backtrack kiye best local choice leta hai, jise greedy choice kehte 
 
 Brute force har subset try karta hai—chahe woh meetings ke subsets hon ya coins ke combinations—jo bade input par bahut slow ho jaata hai.
 
-Better tarika activities ko start time ya lambai ke bajaye end time se sort karta hai (`O(n log n)`), jiske baad ek `O(n)` scan kaafi hoti hai—kul time `O(n log n)` aur extra space `O(1)` (sort stack ko chhodkar).
+Better tarika activities ko start time ya lambai ke bajaye end time se sort karta hai (`O(n log n)`), jiske baad ek `O(n)` scan kaafi hoti hai. Dhyan dein ki `int[][]` jaise object array par `Arrays.sort` TimSort chalata hai jo `O(n)` tak auxiliary space leta hai, jabki greedy scan khud `O(1)` extra space mein chalta hai.
 
 Optimal scan pehli meeting leta hai aur phir har non-overlapping meeting ko chunta hai. In coins par optimal count greedy count ke barabar hai (`O(k)` time, `k` coin denominations ke liye) kyunki har bada coin agle coin ka multiple hai (`10` paanch ka double hai, aur `5` ek ka paanch guna). Yeh har coin set par sach nahi hota, isliye greedy ko proof chahiye, sirf aadat nahi.
 
@@ -113,7 +113,7 @@ Coins `4`, `3`, aur `1` par amount `6` dekhein: largest-first ek `4` aur do `1` 
 
 #### 4.1 Fractional knapsack and interval variants
 
-Fractional knapsack ko aise samjhein jaise bori mein daal ya chawal bharna ho—aap sabse mehnga daana (`value / weight` ratio) pehle bharte hain aur aakhir mein jagah kam ho to daane ka ek hissa (fraction) bhi le sakte hain, isliye `value / weight` par sort karke greedy `O(n log n)` mein optimal jawab deta hai. Iske ulte 0/1 knapsack mein poora item lena ya chhodna padta hai, jiske liye DP lagti hai (baad me, ch25 ke baad).
+Fractional knapsack ko aise samjhein jaise bori mein daal ya chawal bharna ho—aap sabse mehnga daana (`value / weight` ratio) pehle bharte hain aur aakhir mein jagah kam ho to daane ka ek hissa (fraction) bhi le sakte hain, isliye `value / weight` par sort karke greedy `O(n log n)` mein optimal jawab deta hai. Iske ulte 0/1 knapsack mein poora item lena ya chhodna padta hai, jiske liye DP lagti hai (baad mein, ch20 mein).
 
 Interval problems mein bhi rule sawal ke saath badalta hai: max non-overlapping meetings end time par sort karti hain, merge intervals start time par sort karta hai, aur minimum meeting rooms mein start/end events ya min-heap (ch17) se ek saath chalne wali meetings ginte hain.
 
@@ -277,9 +277,9 @@ Pehli chuni hui meeting `(1,3)` hai, aur `end` `3` hai. `(2,4)` ka start `2` hai
 
 Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.
 
-1. [Jump Game](https://leetcode.com/problems/jump-game/) — Medium
-2. [Jump Game II](https://leetcode.com/problems/jump-game-ii/) — Medium
-3. [Gas Station](https://leetcode.com/problems/gas-station/) — Medium
+1. [Jump Game](https://leetcode.com/problems/jump-game/) — Medium (furthest-reach greedy)
+2. [Jump Game II](https://leetcode.com/problems/jump-game-ii/) — Medium (greedy jump-window)
+3. [Gas Station](https://leetcode.com/problems/gas-station/) — Medium (running-surplus greedy)
 4. [Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/) — Medium
 5. [Partition Labels](https://leetcode.com/problems/partition-labels/) — Medium
 6. [Queue Reconstruction by Height](https://leetcode.com/problems/queue-reconstruction-by-height/) — Medium

@@ -2,7 +2,7 @@
 title: Graphs BFS/DFS
 slug: graphs-bfs-dfs
 section: dsa
-description: An adjacency list, DFS, and BFS on four nodes.
+description: Adjacency list, DFS, BFS, disconnected components, directed edges, aur 2D grid graphs.
 tags: [graph, dfs, bfs]
 ---
 
@@ -177,7 +177,7 @@ Visit order yahin rukta hai. Kitne edges door hai, woh number is output mein nah
 #### 4.1 Components, one-way edges, and 2D grids
 
 - **Disconnected graphs:** Alag-alag islands jinke beech koi pul nahi—akela `dfs(0)` doosre islands tak nahi pahunchta, isliye `for (int i = 0; i < n; i++)` chalakar har `!seen[i]` par naya traversal start karo.
-- **Directed graphs:** One-way sadkon jaisa—sirf `g.get(u).add(v)` jodo, reverse edge nahi (directed cycle detection aur ordering baad me, ch18 ke baad, ch19 topological sort mein aayega).
+- **Directed graphs:** One-way sadkon jaisa—sirf `g.get(u).add(v)` jodo, reverse edge nahi (directed cycle detection aur ordering baad mein, Topological Sort chapter mein aayega).
 - **Grid graphs:** 2D matrix ek implicit graph hai jahan har cell `(r, c)` ke 4 neighbours `dr = {-1, 1, 0, 0}` aur `dc = {0, 0, -1, 1}` se milte hain—step lene se pehle bounds check karo.
 
 ```java GridAndComponents.java run
@@ -373,7 +373,7 @@ Is graph mein cycle hai: `0` se `1`, `1` se `3`, `3` se `2`, `2` se `0`. DFS bin
 Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.
 
 1. [Number of Islands](https://leetcode.com/problems/number-of-islands/) — Medium
-2. [Clone Graph](https://leetcode.com/problems/clone-graph/) — Medium
+2. [Clone Graph](https://leetcode.com/problems/clone-graph/) — Medium (later, after ch09 hashing + DFS)
 3. [Course Schedule](https://leetcode.com/problems/course-schedule/) — Medium
 4. [Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/) — Medium
 5. [Rotting Oranges](https://leetcode.com/problems/rotting-oranges/) — Medium

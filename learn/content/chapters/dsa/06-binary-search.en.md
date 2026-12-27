@@ -2,7 +2,7 @@
 title: Binary Search
 slug: binary-search
 section: dsa
-description: Search a sorted list from the middle, and find the first index whose value is not smaller than the target.
+description: Search a sorted list from the middle, and find lower bound, upper bound, and first/last occurrence.
 tags: [binary-search, lower-bound]
 ---
 
@@ -186,8 +186,8 @@ On `{1, 3, 5, 7, 9}`, target `7` hits index `3` and `4` returns `-1`. On `{1, 2,
 
 - **1. Half the array.** The window is the indexes where the answer can still live.
 - **2. Find the value.** The job of an exact search is: at which index is this value?
-- **3. Lower bound.** A lower bound does not ask for any index of the exact value.
-- Binary search tells the truth only on a sorted array. An exact miss returns `-1`, and in a lower bound `hi` starts at the array length because the first fit can sit past the end.
+- **3. Lower & upper bound.** Lower bound (`a[mid] < target`) finds the first `>= target`, upper bound (`a[mid] <= target`) finds the first `> target`, and together `first = lower` and `last = upper - 1` give the first and last occurrence.
+- Binary search tells the truth only on a sorted array. An exact miss returns `-1`, and in lower/upper bounds `hi` starts at the array length because the fit can sit past the end.
 - Read the trace again, including the empty input and the one-item case.
 
 ## Practice

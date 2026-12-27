@@ -2,7 +2,7 @@
 title: BST
 slug: bst
 section: dsa
-description: Insert, search, inorder, minimum, and delete in a binary search tree.
+description: Insert, search, inorder, minimum, delete, validate, kth smallest, and LCA in a BST.
 tags: [bst, insert, search]
 ---
 
@@ -278,12 +278,16 @@ public class BstExtras {
         if (n.value <= min || n.value >= max) return false;
         return isValid(n.left, min, n.value) && isValid(n.right, n.value, max);
     }
-    static int count = 0, kthAns = -1;
-    static void kth(ENode n, int k) {
-        if (n == null) return;
-        kth(n.left, k);
-        if (++count == k) { kthAns = n.value; return; }
-        kth(n.right, k);
+    static void kth(ENode n, int k, int[] state) {
+        if (n == null || state[0] >= k) return;
+        kth(n.left, k, state);
+        if (++state[0] == k) { state[1] = n.value; return; }
+        kth(n.right, k, state);
+    }
+    static int kthSmallest(ENode root, int k) {
+        int[] state = {0, -1}; // {count, answer} per call so repeated calls are safe
+        kth(root, k, state);
+        return state[1];
     }
     static ENode lca(ENode n, int p, int q) {
         while (n != null) {
@@ -298,8 +302,8 @@ public class BstExtras {
         ENode root = null;
         for (int v : new int[]{5, 2, 8, 1, 3}) root = insert(root, v);
         System.out.println(isValid(root, Long.MIN_VALUE, Long.MAX_VALUE));
-        kth(root, 3);
-        System.out.println(kthAns);
+        System.out.println(kthSmallest(root, 3));
+        System.out.println(kthSmallest(root, 1));
         System.out.println(lca(root, 1, 3).value);
     }
 }
@@ -310,6 +314,7 @@ public class BstExtras {
 ```output
 true
 3
+1
 2
 ```
 
@@ -432,13 +437,18 @@ false
 ```java Dsa14Q3.java run
 public class Dsa14Q3 {
     static class Node { int v; Node left, right; Node(int v) { this.v = v; } }
-    static int c = 0, ans = -1;
-    static void kth(Node n, int k) { if (n == null) return; kth(n.left, k); if (++c == k) ans = n.v; kth(n.right, k); }
+    static void kth(Node n, int k, int[] state) {
+        if (n == null || state[0] >= k) return;
+        kth(n.left, k, state);
+        if (++state[0] == k) { state[1] = n.v; return; }
+        kth(n.right, k, state);
+    }
     public static void main(String[] args) {
         // 2nd smallest key in {5, 2, 8, 1} is 2
         Node r = new Node(5); r.left = new Node(2); r.right = new Node(8); r.left.left = new Node(1);
-        kth(r, 2);
-        System.out.println(ans);
+        int[] state = {0, -1};
+        kth(r, 2, state);
+        System.out.println(state[1]);
     }
 }
 ```

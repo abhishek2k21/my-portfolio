@@ -16,14 +16,14 @@ Ek query bilkul sahi rows lauta sakti hai aur phir bhi production server ko slow
 Query planner ko ek GPS route chooser ki tarah samjhein: woh table statistics (row counts aur value distribution) dekh kar sabse sasta raasta chunta hai—ya to index se seedhe row par jump karta hai ya poori table scan karta hai.
 
 - **Statistics refresh (`ANALYZE` vs `ANALYZE TABLE t`):** PostgreSQL aur SQLite mein aap seedha `ANALYZE` (ya `ANALYZE dish`) chala kar planner statistics refresh kar sakte hain. **MySQL mein akela `ANALYZE` nahi chalta**—MySQL mein `ANALYZE TABLE dish;` likhna zaroori hai.
-- **Plan vs execution (`EXPLAIN` vs `EXPLAIN ANALYZE`):** `EXPLAIN` query ko chalaye bina *estimated* plan dikhata hai (SQLite mein `EXPLAIN QUERY PLAN`). `EXPLAIN ANALYZE` (PostgreSQL aur MySQL 8+ mein) query ko sachmuch chala kar asli row counts aur timings print karta hai.
+- **Plan vs execution (`EXPLAIN` vs `EXPLAIN ANALYZE`):** `EXPLAIN` query ko chalaye bina *estimated* plan dikhata hai (SQLite mein `EXPLAIN QUERY PLAN`). `EXPLAIN ANALYZE` query ko sachmuch chala kar asli row counts aur timings print karta hai—PostgreSQL mein kisi bhi query par, aur MySQL 8.0.18+ mein sirf `SELECT` (aur `TABLE`/`VALUES`) statements par.
 - **PostgreSQL `EXPLAIN` padhna:** Scan node dekhein (`Seq Scan` = poori table scan; `Index Scan` / `Index Only Scan` = index use hua), `cost=startup..total`, aur `rows=...`.
 - **MySQL `EXPLAIN` padhna:** `type` dekhein (`ALL` = full table scan; `const` = primary/unique key lookup; `ref` = non-unique index lookup; `range` = index range), `key` (kaun sa index chala), `rows` (estimated rows), aur `Extra` (`Using index` = covering index; `Using filesort` / `Using temporary` = extra sort/temp kaam).
 - **`SELECT *` aur functions se bachein:** `SELECT *` faltu columns disk aur network par bhejta hai. Indexed column par `LOWER(name) = 'dosa'` jaisa function lagane se plain `name` index skip ho jaata hai, jab tak aap `LOWER(name)` par expression index na banayein.
 
 ## Example
 
-**Brute-force** aadat bina plan dekhe andaze se index jodti hai. **Better** aadat `EXPLAIN` chala kar verify karti hai ki engine ne `SCAN` chuna ya index `SEARCH`. **Optimal** workflow `EXPLAIN` / `EXPLAIN ANALYZE` ke saath sahi indexes, zaroorat par expression indexes, aur chhote column lists use karta hai.
+Pehle `EXPLAIN` / `EXPLAIN QUERY PLAN` padhne se pakka hota hai ki engine ne full `SCAN` chuna ya index `SEARCH`, jiske baad aap sahi ya expression indexes ke saath chhote column projections use kar sakte hain.
 
 Queries 1–3 is 6-row `dish` table par chalti hain:
 
@@ -112,6 +112,8 @@ plan
 SEARCH dish USING INDEX idx_dish_lower_name (<expr>=?)
 ```
 
+MySQL 8.0.13+ mein expression indexes ke liye **double parentheses** zaroori hote hain: `CREATE INDEX idx_dish_lower_name ON dish((LOWER(name)));` (MySQL mein single parentheses syntax error deta hai, jabki SQLite aur PostgreSQL single parentheses use karte hain).
+
 ### 4. PostgreSQL aur MySQL mein asli `EXPLAIN` output padhna (Dialects: PostgreSQL, MySQL 8+)
 
 ```sql illustrative
@@ -151,11 +153,9 @@ Section 4 mein PostgreSQL ka `EXPLAIN ANALYZE` `Index Scan` ke saath estimated `
 
 - **Pehle plan padhein.** `EXPLAIN` (Postgres/MySQL) ya `EXPLAIN QUERY PLAN` (SQLite) se verify karein ki `Index Scan` / `const` / `SEARCH` chal raha hai ya `Seq Scan` / `ALL` / `SCAN`.
 - **Statistics syntax.** PostgreSQL aur SQLite `ANALYZE` (ya `ANALYZE t`) chalate hain; MySQL mein `ANALYZE TABLE t` zaroori hai (akela `ANALYZE` MySQL mein fail hota hai).
-- **`EXPLAIN ANALYZE`.** PostgreSQL aur MySQL 8+ mein query chala kar estimates ke saath asli row counts aur timings dikhata hai.
-- **Sargable predicates.** Indexed columns par `LOWER(name)` jaise functions tab tak na lagayein jab tak matching expression index na bana ho.
+- **`EXPLAIN ANALYZE`.** PostgreSQL (kisi bhi statement) aur MySQL 8.0.18+ (sirf `SELECT`) mein query chala kar estimates ke saath asli row counts aur timings dikhata hai.
+- **Sargable predicates.** Indexed columns par `LOWER(name)` jaise functions tab tak na lagayein jab tak matching expression index (`((LOWER(name)))` MySQL 8+ mein, `(LOWER(name))` PostgreSQL/SQLite mein) na bana ho.
 - **Sirf zaroori columns.** `SELECT *` ki jagah sirf zaroori columns maangein taaki faltu I/O bache aur covering index scans chal sakein.
-
-Agla chapter College Office capstone project mein joins, `GROUP BY`, `HAVING`, constraints, aur window functions ko ek saath laata hai.
 
 ## Practice
 
@@ -218,8 +218,14 @@ Bahut chhoti tables par ya aisi queries mein jo table ki zyada-tar rows match ka
 :::qa
 `EXPLAIN` aur `EXPLAIN ANALYZE` mein kya farak hai?
 ---
-`EXPLAIN` statistics use karke query ko chalaye bina plan banata hai. `EXPLAIN ANALYZE` (PostgreSQL aur MySQL 8+ mein) query ko chalata hai aur asli timings va row counts deta hai—isliye `INSERT`/`UPDATE`/`DELETE` par ise `BEGIN ... ROLLBACK` ke andar hi chalayein.
+`EXPLAIN` statistics use karke query ko chalaye bina plan banata hai. `EXPLAIN ANALYZE` query ko sachmuch chalata hai aur asli timings va row counts deta hai—MySQL 8.0.18+ mein yeh sirf `SELECT` par chalta hai, jabki PostgreSQL mein DML par bhi chalta hai (`INSERT`/`UPDATE`/`DELETE` ko `BEGIN ... ROLLBACK` mein chalayein).
 :::
+
+### Interview me ye bolo:
+
+- "Index jodne se pehle hamesha `EXPLAIN` (ya SQLite mein `EXPLAIN QUERY PLAN`) padhein—Postgres mein `Seq Scan` vs `Index Scan` aur MySQL mein `type=ALL` vs `const`/`ref` dekhein."
+- "Indexed column par `LOWER(name)` lagane se plain B-tree index skip ho jaata hai, jab tak aap expression index na banayein (Postgres/SQLite mein `(LOWER(name))`, MySQL 8+ mein double parentheses `((LOWER(name)))`)."
+- "MySQL mein `ANALYZE TABLE t` chalta hai (akela `ANALYZE` fail hota hai), aur MySQL 8+ mein `EXPLAIN ANALYZE` sirf `SELECT` queries par chalta hai."
 
 ## Problems
 

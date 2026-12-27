@@ -2,7 +2,7 @@
 title: Heap/Priority Queue
 slug: heap-priority-queue
 section: dsa
-description: Java PriorityQueue as a min-heap, and top 2 largest with a heap of size 2.
+description: Java PriorityQueue min-heap and max-heap, array heapify, and top K largest.
 tags: [heap, priority-queue, top-k]
 ---
 
@@ -39,7 +39,7 @@ Brute sorts the whole array in O(n log n) time. The better and optimal min-heap,
 
 #### 1.1 Smallest comes out first
 
-`PriorityQueue<Integer>` with no comparator uses natural order, which for integers means smaller-first, making it a min-heap. A max-heap requires a custom comparator, which neither file in this chapter passes.
+`PriorityQueue<Integer>` with no comparator uses natural order, which for integers means smaller-first, making it a min-heap. A max-heap requires a custom comparator such as `Collections.reverseOrder()`, which we pass in `HeapArrayDemo` later in this chapter (while `MinHeapDemo` and `TopK` use the default min-heap).
 
 `5` starts as the only root, then `1` arrives and replaces it as the root because `1` is smaller, while `3` stays as a child. The first poll removes the root `1` rather than following arrival order. After `1` leaves, `5` and `3` remain, and `3` becomes the new root because `3 < 5`. The second poll returns `3`, leaving `5` inside since the program stops after two polls.
 

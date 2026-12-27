@@ -17,7 +17,7 @@ A **primary key** uniquely identifies every row in a table (`NOT NULL` + unique,
 
 A **foreign key** points to a primary (or unique) key in another table (`sale.dish_id REFERENCES dish(id)`). What happens when a parent row is deleted is controlled by the **ON DELETE** action: `RESTRICT` / `NO ACTION` blocks the delete, `CASCADE` deletes matching child rows too, and `SET NULL` sets the child's foreign key to `NULL`.
 
-**UNIQUE** forbids duplicate non-null values, and in PostgreSQL, MySQL, and SQLite a `UNIQUE` column allows **multiple `NULL`s** (because `NULL != NULL` in SQL). **CHECK** enforces a boolean rule on column values (such as `CHECK (price > 0)`), and `NOT NULL` forbids missing values.
+**UNIQUE** forbids duplicate non-null values, and in PostgreSQL, MySQL, and SQLite a `UNIQUE` column allows **multiple `NULL`s** (because `NULL != NULL` in SQL). **CHECK** enforces a boolean rule on column values (such as `CHECK (price > 0)`), and `NOT NULL` forbids missing values. Note that `NULL` passes a `CHECK` constraint unless `NOT NULL` is also added, because `CHECK` only rejects `FALSE`—not `UNKNOWN`.
 
 **DDL Portability Note:** `id INTEGER PRIMARY KEY` auto-generates IDs only in **SQLite**; **PostgreSQL** requires `GENERATED ALWAYS AS IDENTITY` and **MySQL** requires `AUTO_INCREMENT`. SQLite also requires `PRAGMA foreign_keys = ON` per connection, whereas Postgres and MySQL InnoDB enforce foreign keys by default.
 
@@ -123,6 +123,7 @@ The `sale` table before the delete:
 **Dialect: SQLite** (Query 3: `ON DELETE CASCADE` — deleting `dish` 4 (`poha`) automatically deletes `sale` 4)
 
 ```sql
+PRAGMA foreign_keys = ON;
 DELETE FROM dish WHERE id = 4;
 SELECT id, dish_id, qty FROM sale ORDER BY id;
 ```
@@ -199,10 +200,8 @@ combo_id|dish_id|qty
 - **Primary, Candidate, Composite Keys.** A primary key identifies each row (`NOT NULL` + unique); candidate keys are all valid unique identifiers; a composite key spans multiple columns.
 - **Foreign Key & ON DELETE.** A foreign key points to a parent row; `ON DELETE CASCADE`, `RESTRICT`, or `SET NULL` defines what happens when the parent is deleted.
 - **UNIQUE & NULL.** PostgreSQL, MySQL, and SQLite allow multiple `NULL`s in a `UNIQUE` column.
-- **CHECK & NOT NULL.** `CHECK (price > 0)` rejects invalid values and `NOT NULL` forbids missing cells.
+- **CHECK & NOT NULL.** `CHECK (price > 0)` rejects invalid values (`FALSE`), while `NULL` (`UNKNOWN`) passes `CHECK` unless `NOT NULL` is also added.
 - **DDL Portability.** `id INTEGER PRIMARY KEY` auto-increments only in SQLite; SQLite also needs `PRAGMA foreign_keys = ON`.
-
-The next chapter filters and sorts rows with `WHERE`, `IN`, `BETWEEN`, `IS NULL`, `DISTINCT`, `ORDER BY`, and `LIMIT`.
 
 ## Practice
 
@@ -247,7 +246,7 @@ The main actions are `RESTRICT` / `NO ACTION` (blocks parent delete if children 
 :::qa
 What does a `CHECK` constraint do?
 ---
-A `CHECK` constraint validates a boolean condition on every write, such as `CHECK (price > 0)` or `CHECK (qty > 0)`. If the condition evaluates to false, the `INSERT` or `UPDATE` is rejected.
+A `CHECK` constraint validates a boolean condition on every write, such as `CHECK (price > 0)` or `CHECK (qty > 0)`. If the condition evaluates to `FALSE`, the `INSERT` or `UPDATE` is rejected; however, `NULL` evaluates to `UNKNOWN` and passes `CHECK` unless `NOT NULL` is also specified.
 :::
 
 :::qa

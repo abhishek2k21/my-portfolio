@@ -117,11 +117,11 @@ CONFIG SET maxmemory-policy allkeys-lru
 
 ## Dry run
 
-The key is `menu:1`. The value is `dosa`. SELECT WHERE key = 'menu:1' returns one row. The header is key|value. The line is menu:1|dosa. This script has no second key.
+In Example 1, `cache` starts with 5 keys (`menu:1` through `menu:5`). `INSERT OR REPLACE` updates `menu:1` from `dosa` to `masala-dosa` without adding a duplicate row, so `SELECT` returns 3 rows: `menu:1|masala-dosa`, `menu:2|idli`, and `menu:4|thali`.
 
-The app asks for `user:7` and the cache is empty, so that is a miss. The app reads the users table, stores the row in the cache, and returns the row. The next GET comes straight from the cache. If the name in the table changed in between and nobody ran DEL, GET returns the old name. After EXPIRE the key is gone. The next GET is a miss, and the app goes back to the table.
+The app asks for `user:7` and the cache is empty, so that is a miss. The app reads the `users` table, stores the row in the cache, and returns the row. The next `GET` comes straight from the cache. If the name in the table changed in between and nobody ran `DEL`, `GET` returns the old name. After `EXPIRE`, the key is gone; the next `GET` is a miss, and the app goes back to the table.
 
-MySQL and Postgres are the users table you trust. Redis is their fast copy. SQLite runs the cache table in this build, because there is no Redis server here. The pipe table is the SQL result. GET is the Redis command.
+MySQL and Postgres are the `users` table you trust. Redis is their fast copy. SQLite runs the `cache` table in this build because there is no Redis server here.
 
 ## Common mistakes
 
@@ -132,20 +132,18 @@ MySQL and Postgres are the users table you trust. Redis is their fast copy. SQLi
 
 ## Summary
 
-- Redis is an in-memory store. A value lives under a key. GET `menu:1` returns dosa.
-- This build has no server. The checked query is the SQL lookup of that same pair.
-- On a miss the app reads the table, fills the cache, and returns the row. As a cache layer, Redis does not take the table's place (though with RDB/AOF it can serve as a primary store for specialized workloads).
-- A second SET replaces the value. It does not add a new row the way INSERT does.
-- DEL the key after the table changes. MySQL and Postgres are the source. Redis is the fast copy.
-
-The next course is Spring. The app calls the database there, and the cache stays a separate layer.
+- Redis is an in-memory store. A value lives under a key—after `INSERT OR REPLACE` in Example 1, `menu:1` holds `masala-dosa` (just like `SET` overwrites an existing key).
+- This build has no Redis server, so Example 1 verifies `GET`/`SET` behavior with a SQLite `cache` table (`menu:1|masala-dosa`, `menu:2|idli`, `menu:4|thali`).
+- On a cache miss the app reads the table, fills the cache, and returns the row. As a cache layer, Redis does not replace the table (though with RDB/AOF it can serve as a primary store for specialized workloads).
+- A second `SET` replaces the value instead of adding a duplicate row the way `INSERT` would.
+- `DEL` or overwrite the key after the table changes; MySQL and Postgres are the source of truth, and Redis is the fast copy.
 
 ## Practice
 
-1. What is the output line of this script?
+1. What are the output lines of Example 1?
 
 :::answer
-The key is menu:1 and the value is dosa. The SELECT reads that key. On a Redis server, GET would return this dosa. The proof here is the SQL row.
+Three rows: `menu:1|masala-dosa`, `menu:2|idli`, and `menu:4|thali`. `INSERT OR REPLACE` updated `menu:1` from `dosa` to `masala-dosa` before the `SELECT` ran.
 :::
 
 2. If SET turns menu:1 into idli, how many rows remain?
@@ -169,9 +167,9 @@ GET says the old name. The value is stale. DEL removes the key, or SET writes th
 ## Interview Q&A
 
 :::qa
-What does GET menu:1 return?
+What does Example 1 return for `menu:1`?
 ---
-`GET menu:1` returns `dosa`, and the SQLite `cache` table lookup mirrors that exact row (`menu:1|dosa`) since CI has no Redis server.
+After `INSERT OR REPLACE` overwrites `menu:1`, Example 1 returns `menu:1|masala-dosa` (along with `menu:2|idli` and `menu:4|thali`), modeling how Redis `SET` replaces a key's value before `GET`.
 :::
 
 :::qa
@@ -253,9 +251,9 @@ As a cache layer, MySQL or Postgres stays the source of truth; with RDB/AOF pers
 :::
 
 :::qa
-What should the app do on a miss?
+Why should cached keys use a TTL (`EXPIRE`)?
 ---
-Read the table, store the result in cache with a TTL, and return it to the caller.
+Setting a TTL ensures keys auto-expire even if an invalidation `DEL` is missed, capping how long stale data can linger and freeing RAM automatically.
 :::
 
 ## Problems

@@ -32,7 +32,7 @@ Frequency simply means a count: forget the order of the letters and remember onl
 count[letter - 'a']++;
 ```
 
-This `O(1)` lookup breaks if the alphabet is not fixed, as the end of the chapter notes, so for now the promise is strictly `a` through `z`.
+This `26`-slot indexing breaks—correctness fails or the index goes out of bounds—if the alphabet is not fixed, as the end of the chapter notes, so for now the promise is strictly `a` through `z`.
 
 For `aabbc`, slot `a` holds `2`, slot `b` holds `2`, and slot `c` holds `1`, while all other slots stay `0` regardless of letter order.
 
@@ -152,7 +152,7 @@ asd
 
 ## Dry run
 
-The word `aabbc` increments slot `0` twice, slot `1` twice, and slot `2` once, so the program prints `2`, `2`, and `1`. `listen` and `silent` share the exact same letter counts, so the first anagram check prints `true`, while `rat` and `car` leave non-zero slots and print `false`. Notice that the table never stores the words themselves, only their counts.
+The word `aabbc` increments slot `0` twice, slot `1` twice, and slot `2` once, so `CharFreq` prints `2`, `2`, and `1`. `listen` and `silent` share the exact same letter counts, so `AnagramCheck` prints `true`, while `rat` and `car` leave non-zero slots and print `false`. Finally, `StringBuildDemo` appends `"dsa"` from back to front into a `StringBuilder` and prints `asd`. Notice that the frequency table never stores the words themselves, only their counts.
 
 ## Common mistakes
 
@@ -300,4 +300,4 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 3. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) — Medium (later, after ch9)
 4. [Group Anagrams](https://leetcode.com/problems/group-anagrams/) — Medium (later, after ch10)
 5. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy (later, after ch8)
-6. [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) — Medium (later, after ch8/ch25)
+6. [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) — Medium (later, after ch8/DP)

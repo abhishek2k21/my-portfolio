@@ -116,7 +116,8 @@ AND keeps the last `1`, so `5 & 3` prints `1`.
 OR keeps every `1`, so `5 | 3` prints `7`.
 XOR keeps the columns that differ, so `5 ^ 3` prints `6`.
 `1 << 3` is `8`.
-`bits(13)` counts the ones in `1101`, which is `3`, and `bits(-1)` with `>>>` gives `32`.
+`bits(13)` counts the ones in `1101`, printing `3`.
+For `-1`, all `32` bits are `1` in two's complement; each iteration adds `n & 1` (`1`) and `n >>>= 1` shifts `0` in from the left, so after `32` steps `n` reaches `0` and `bits(-1)` prints `32`.
 `8` is `1000`, a single bit, so the power test prints true.
 `6` is `110`, two bits, so the test prints false.
 

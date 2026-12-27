@@ -142,14 +142,12 @@ Oracle par `''` save hote hi `NULL` ban chuka hai, isliye row `1` aur row `4` do
 - **Doosre engines.** PostgreSQL aur MySQL `''` ko khali string rakhte hain, NULL alag rehta hai.
 - **Comparison.** `<> ''` NULL rows ko chhod deta hai, kyunki NULL barabar fail hota hai.
 
-Agla chapter Oracle sequences hai, jahan naya id `sequence_name.NEXTVAL` se aata hai.
-
 ## Practice
 
-1. Oracle par `INSERT` holder `''` kare to `SELECT id FROM cards WHERE holder IS NULL` kya laata hai?
+1. Oracle par agar `INSERT` holder ko `''` set kare, to hamari 5-row `cards` table mein `SELECT id FROM cards WHERE holder IS NULL` kya laata hai?
 
 :::answer
-Row ka id `1` laata hai. `VARCHAR2` zero length ko NULL bana kar save karta hai, isliye `IS NULL` sach hai. `holder = ''` yahi row nahi laata. NULL kisi text ke barabar nahi hota, NULL ke bhi nahi. Check hamesha `IS NULL` se likho.
+Row `1` (jiska `''` Oracle ne `NULL` bana kar save kiya) aur row `4` (jisme pehle se `NULL` hai) dono wapas aate hain. `VARCHAR2` zero-length string ko `NULL` banata hai, isliye dono ke liye `IS NULL` true hota hai, jabki `holder = ''` zero rows laata hai.
 :::
 
 2. PostgreSQL par wahi `''` `IS NULL` kyun nahi hai?

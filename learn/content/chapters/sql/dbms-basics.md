@@ -163,8 +163,6 @@ Shuru mein koi row nahi hai. `INSERT` 5 rows (`dosa`, `idli`, `vada`, `poha`, `p
 - **Queries.** `CREATE TABLE` table banata hai, `INSERT` rows likhta hai, aur `SELECT` (`WHERE`, `ORDER BY`, aggregates ke saath) data padhta hai.
 - **Engines.** SQLite scripts chalata hai; MySQL aur Postgres identifiers, `LIKE` case-sensitivity, aur `||` vs `CONCAT` par alag behave karte hain.
 
-Agle chapter mein `UPDATE` ek row badalta hai aur `DELETE` ek row hataata hai.
-
 ## Practice
 
 1. Query 2 (`WHERE price >= 50 ORDER BY price DESC`) mein `idli` aur `poha` kyun nahi aaye?

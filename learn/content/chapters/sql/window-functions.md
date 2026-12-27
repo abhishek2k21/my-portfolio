@@ -24,8 +24,6 @@ PostgreSQL, MySQL 8+, aur SQLite 3.25+ yeh sab window functions support karte ha
 
 ## Example
 
-**Brute-force** tareeqa saari rows ko app code mein laakar memory mein running total ya rank ginta hai. **Better** tareeqa `GROUP BY` ya self-joins se calculate karke wapas join karta hai, jo ties aur pichhli row ke liye ulajh jaata hai. **Optimal** SQL solution ek hi pass mein window functions use karta hai.
-
 Neeche di gayi chaaron queries is 6-row `sale` table par chalti hain (Chennai mein Bala aur Chitra dono ki `qty = 3` par tie hai):
 
 | city | day | rep | qty |
@@ -211,8 +209,6 @@ Query 4 mein CTE har city ko `qty DESC, day ASC` se rank karta hai. Chennai mein
 - **`LAG` aur `LEAD`.** Usi partition ke andar pichhli aur agli row padhte hain, aur kinare par `NULL` dete hain.
 - **Top-N per group.** `WITH` CTE mein rank nikaal kar outer `SELECT` mein `WHERE rn <= N` lagayein (PostgreSQL, MySQL 8+, SQLite mein chalta hai).
 
-Agla chapter batata hai ki indexes lookups ko tez kaise karte hain aur alag-alag engines mein primary aur secondary indexes kaise kaam karte hain.
-
 ## Practice
 
 1. Query 2 mein Deepa (`qty = 5`) ko `RANK()` se `rnk = 4` aur `DENSE_RANK()` se `drnk = 3` kyun milta hai?
@@ -276,6 +272,11 @@ Window functions par MySQL aur Postgres kahan alag hain?
 ---
 PostgreSQL, MySQL 8+, aur SQLite 3.25+ sabhi `OVER`, `RANK`, `DENSE_RANK`, `LAG`, aur `LEAD` support karte hain. MySQL 5.7 mein window functions bilkul nahi hain, isliye wahan koi bhi `OVER` query fail ho jaati hai.
 :::
+
+### Interview me ye bolo:
+
+- "Window functions (`OVER`) `GROUP BY` ki tarah rows mitaye bina running totals, ranks, ya `LAG`/`LEAD` values nikaalte hain."
+- "Tie `2, 3, 3, 5` par `ROW_NUMBER` `1,2,3,4`, `RANK` `1,2,2,4` (gap ke saath), aur `DENSE_RANK` `1,2,2,3` (bina gap ke) deta hai; top-N per group ke liye CTE mein rank nikaal kar outer query mein filter karein."
 
 ## Problems
 

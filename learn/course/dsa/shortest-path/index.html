@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Shortest Path — DSA in Java" data-title-en="Shortest Path — DSA in Java" data-desc-hi="BFS distance on an unweighted graph, and Dijkstra on a tiny weighted graph." data-desc-en="BFS distance on an unweighted graph, and Dijkstra on a tiny weighted graph." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Shortest Path — DSA in Java" data-title-en="Shortest Path — DSA in Java" data-desc-hi="Unweighted graphs par BFS distance, non-negative weights par Dijkstra, aur path reconstruction ke saath Bellman-Ford." data-desc-en="BFS distance on unweighted graphs, Dijkstra on non-negative weights, and Bellman-Ford with path reconstruction." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Shortest Path — DSA in Java</title>
-  <meta name="description" content="BFS distance on an unweighted graph, and Dijkstra on a tiny weighted graph.">
+  <meta name="description" content="Unweighted graphs par BFS distance, non-negative weights par Dijkstra, aur path reconstruction ke saath Bellman-Ford.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/shortest-path/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Shortest Path — DSA in Java">
-  <meta property="og:description" content="BFS distance on an unweighted graph, and Dijkstra on a tiny weighted graph.">
+  <meta property="og:description" content="Unweighted graphs par BFS distance, non-negative weights par Dijkstra, aur path reconstruction ke saath Bellman-Ford.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/shortest-path/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Shortest Path — DSA in Java">
-  <meta name="twitter:description" content="BFS distance on an unweighted graph, and Dijkstra on a tiny weighted graph.">
+  <meta name="twitter:description" content="Unweighted graphs par BFS distance, non-negative weights par Dijkstra, aur path reconstruction ke saath Bellman-Ford.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Shortest Path — DSA in Java","description":"BFS distance on an unweighted graph, and Dijkstra on a tiny weighted graph.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/shortest-path/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Shortest Path — DSA in Java","description":"Unweighted graphs par BFS distance, non-negative weights par Dijkstra, aur path reconstruction ke saath Bellman-Ford.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/shortest-path/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,7 +115,7 @@
       <h1><span class="lang-hi">Shortest Path</span><span class="lang-en">Shortest Path</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 21 of 28</p>
-      <p class="lede">BFS distance on an unweighted graph, and Dijkstra on a tiny weighted graph.</p>
+      <p class="lede">Unweighted graphs par BFS distance, non-negative weights par Dijkstra, aur path reconstruction ke saath Bellman-Ford.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=shortest-path">shortest-path</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a> <a class="tag" href="../../../search/?tag=dijkstra">dijkstra</a></li>
@@ -247,11 +247,27 @@
                 }
             }
         }
-        List&lt;Integer&gt; path = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> cur = <span class="tok-n">1</span>; cur != -<span class="tok-n">1</span>; cur = parent[cur]) path.add(cur);
-        Collections.reverse(path);
-        System.out.println(dist[<span class="tok-n">1</span>] == Integer.MAX_VALUE ? -<span class="tok-n">1</span> : dist[<span class="tok-n">1</span>]);
-        System.out.println(path);
+        <span class="tok-k">boolean</span> hasNegCycle = <span class="tok-l">false</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
+            <span class="tok-k">int</span> u = e[<span class="tok-n">0</span>], v = e[<span class="tok-n">1</span>], w = e[<span class="tok-n">2</span>];
+            <span class="tok-k">if</span> (dist[u] != Integer.MAX_VALUE &amp;&amp; dist[u] + w &lt; dist[v]) {
+                hasNegCycle = <span class="tok-l">true</span>;
+                <span class="tok-k">break</span>;
+            }
+        }
+        <span class="tok-k">int</span> target = <span class="tok-n">1</span>;
+        <span class="tok-k">if</span> (hasNegCycle) {
+            System.out.println(<span class="tok-s">&quot;negative cycle&quot;</span>);
+        } <span class="tok-k">else</span> <span class="tok-k">if</span> (dist[target] == Integer.MAX_VALUE) {
+            System.out.println(-<span class="tok-n">1</span>);
+            System.out.println(<span class="tok-s">&quot;[]&quot;</span>);
+        } <span class="tok-k">else</span> {
+            List&lt;Integer&gt; path = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> cur = target; cur != -<span class="tok-n">1</span>; cur = parent[cur]) path.add(cur);
+            Collections.reverse(path);
+            System.out.println(dist[target]);
+            System.out.println(path);
+        }
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
@@ -348,13 +364,13 @@
 <details class="note qa" id="hi-q5"><summary>Negative weight is code mein kyun nahi chalana chahiye?</summary><div class="qa__a prose"><p>Yeh Dijkstra tab seedha hai jab weights negative na hon. Chhota distance pehle nikalne ka matlab hai: jo node aap ab best <code>d</code> ke saath nikal rahe ho, uska cost baad mein aur sasta nahi hoga. Negative edge us wade ko tod sakti hai. Negative weight ke liye Bellman-Ford alag tool hai, aur woh mehnga hai.</p></div></details>
 <h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
-<ol><li><a href="https://leetcode.com/problems/network-delay-time/" rel="noopener noreferrer" target="_blank">Network Delay Time</a> — Medium</li><li><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" rel="noopener noreferrer" target="_blank">Cheapest Flights Within K Stops</a> — Medium</li><li><a href="https://leetcode.com/problems/path-with-minimum-effort/" rel="noopener noreferrer" target="_blank">Path With Minimum Effort</a> — Medium</li><li><a href="https://leetcode.com/problems/shortest-path-in-binary-matrix/" rel="noopener noreferrer" target="_blank">Shortest Path in Binary Matrix</a> — Medium</li><li><a href="https://leetcode.com/problems/swim-in-rising-water/" rel="noopener noreferrer" target="_blank">Swim in Rising Water</a> — Hard</li><li><a href="https://leetcode.com/problems/path-with-maximum-probability/" rel="noopener noreferrer" target="_blank">Path with Maximum Probability</a> — Medium</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/network-delay-time/" rel="noopener noreferrer" target="_blank">Network Delay Time</a> — Medium</li><li><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" rel="noopener noreferrer" target="_blank">Cheapest Flights Within K Stops</a> — Medium (later, after ch20 DP/BFS)</li><li><a href="https://leetcode.com/problems/path-with-minimum-effort/" rel="noopener noreferrer" target="_blank">Path With Minimum Effort</a> — Medium</li><li><a href="https://leetcode.com/problems/shortest-path-in-binary-matrix/" rel="noopener noreferrer" target="_blank">Shortest Path in Binary Matrix</a> — Medium</li><li><a href="https://leetcode.com/problems/swim-in-rising-water/" rel="noopener noreferrer" target="_blank">Swim in Rising Water</a> — Hard</li><li><a href="https://leetcode.com/problems/path-with-maximum-probability/" rel="noopener noreferrer" target="_blank">Path with Maximum Probability</a> — Medium</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../union-find/"><span>Pichla</span><strong>Union-find</strong></a><a class="pager__next" href="../project-campus-paths/"><span>Agla</span><strong>Project: Campus paths</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 21 of 28</p>
-      <p class="lede">BFS distance on an unweighted graph, and Dijkstra on a tiny weighted graph.</p>
+      <p class="lede">BFS distance on unweighted graphs, Dijkstra on non-negative weights, and Bellman-Ford with path reconstruction.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=shortest-path">shortest-path</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a> <a class="tag" href="../../../search/?tag=dijkstra">dijkstra</a></li>
@@ -487,11 +503,27 @@
                 }
             }
         }
-        List&lt;Integer&gt; path = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> cur = <span class="tok-n">1</span>; cur != -<span class="tok-n">1</span>; cur = parent[cur]) path.add(cur);
-        Collections.reverse(path);
-        System.out.println(dist[<span class="tok-n">1</span>] == Integer.MAX_VALUE ? -<span class="tok-n">1</span> : dist[<span class="tok-n">1</span>]);
-        System.out.println(path);
+        <span class="tok-k">boolean</span> hasNegCycle = <span class="tok-l">false</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
+            <span class="tok-k">int</span> u = e[<span class="tok-n">0</span>], v = e[<span class="tok-n">1</span>], w = e[<span class="tok-n">2</span>];
+            <span class="tok-k">if</span> (dist[u] != Integer.MAX_VALUE &amp;&amp; dist[u] + w &lt; dist[v]) {
+                hasNegCycle = <span class="tok-l">true</span>;
+                <span class="tok-k">break</span>;
+            }
+        }
+        <span class="tok-k">int</span> target = <span class="tok-n">1</span>;
+        <span class="tok-k">if</span> (hasNegCycle) {
+            System.out.println(<span class="tok-s">&quot;negative cycle&quot;</span>);
+        } <span class="tok-k">else</span> <span class="tok-k">if</span> (dist[target] == Integer.MAX_VALUE) {
+            System.out.println(-<span class="tok-n">1</span>);
+            System.out.println(<span class="tok-s">&quot;[]&quot;</span>);
+        } <span class="tok-k">else</span> {
+            List&lt;Integer&gt; path = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> cur = target; cur != -<span class="tok-n">1</span>; cur = parent[cur]) path.add(cur);
+            Collections.reverse(path);
+            System.out.println(dist[target]);
+            System.out.println(path);
+        }
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
@@ -588,7 +620,7 @@
 <details class="note qa" id="en-q5"><summary>Why should this code not be run with a negative weight?</summary><div class="qa__a prose"><p>This Dijkstra is direct only when no weight is negative. Taking the smaller distance first means the node you remove with the best <code>d</code> will not become cheaper later. A negative edge can break that promise. Bellman-Ford is a different tool for a negative weight, and it costs more.</p></div></details>
 <h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
-<ol><li><a href="https://leetcode.com/problems/network-delay-time/" rel="noopener noreferrer" target="_blank">Network Delay Time</a> — Medium</li><li><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" rel="noopener noreferrer" target="_blank">Cheapest Flights Within K Stops</a> — Medium</li><li><a href="https://leetcode.com/problems/path-with-minimum-effort/" rel="noopener noreferrer" target="_blank">Path With Minimum Effort</a> — Medium</li><li><a href="https://leetcode.com/problems/shortest-path-in-binary-matrix/" rel="noopener noreferrer" target="_blank">Shortest Path in Binary Matrix</a> — Medium</li><li><a href="https://leetcode.com/problems/swim-in-rising-water/" rel="noopener noreferrer" target="_blank">Swim in Rising Water</a> — Hard</li><li><a href="https://leetcode.com/problems/path-with-maximum-probability/" rel="noopener noreferrer" target="_blank">Path with Maximum Probability</a> — Medium</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/network-delay-time/" rel="noopener noreferrer" target="_blank">Network Delay Time</a> — Medium</li><li><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" rel="noopener noreferrer" target="_blank">Cheapest Flights Within K Stops</a> — Medium (later, after ch20 DP/BFS)</li><li><a href="https://leetcode.com/problems/path-with-minimum-effort/" rel="noopener noreferrer" target="_blank">Path With Minimum Effort</a> — Medium</li><li><a href="https://leetcode.com/problems/shortest-path-in-binary-matrix/" rel="noopener noreferrer" target="_blank">Shortest Path in Binary Matrix</a> — Medium</li><li><a href="https://leetcode.com/problems/swim-in-rising-water/" rel="noopener noreferrer" target="_blank">Swim in Rising Water</a> — Hard</li><li><a href="https://leetcode.com/problems/path-with-maximum-probability/" rel="noopener noreferrer" target="_blank">Path with Maximum Probability</a> — Medium</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../union-find/"><span>Previous</span><strong>Union-find</strong></a><a class="pager__next" href="../project-campus-paths/"><span>Next</span><strong>Project: Campus paths</strong></a></nav>
     </div>

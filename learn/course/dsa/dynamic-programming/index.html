@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Dynamic Programming — DSA in Java" data-title-en="Dynamic Programming — DSA in Java" data-desc-hi="Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane." data-desc-en="Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Dynamic Programming — DSA in Java" data-title-en="Dynamic Programming — DSA in Java" data-desc-hi="Stairs memo aur tabulation, 0/1 knapsack, Kadane, LCS, Coin Change, Edit Distance, aur LIS." data-desc-en="Stairs memo and tabulation, 0/1 knapsack, Kadane, LCS, Coin Change, Edit Distance, and LIS." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Dynamic Programming — DSA in Java</title>
-  <meta name="description" content="Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.">
+  <meta name="description" content="Stairs memo aur tabulation, 0/1 knapsack, Kadane, LCS, Coin Change, Edit Distance, aur LIS.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/dynamic-programming/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Dynamic Programming — DSA in Java">
-  <meta property="og:description" content="Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.">
+  <meta property="og:description" content="Stairs memo aur tabulation, 0/1 knapsack, Kadane, LCS, Coin Change, Edit Distance, aur LIS.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/dynamic-programming/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Dynamic Programming — DSA in Java">
-  <meta name="twitter:description" content="Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.">
+  <meta name="twitter:description" content="Stairs memo aur tabulation, 0/1 knapsack, Kadane, LCS, Coin Change, Edit Distance, aur LIS.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Dynamic Programming — DSA in Java","description":"Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/dynamic-programming/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Dynamic Programming — DSA in Java","description":"Stairs memo aur tabulation, 0/1 knapsack, Kadane, LCS, Coin Change, Edit Distance, aur LIS.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/dynamic-programming/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,9 +115,9 @@
       <h1><span class="lang-hi">Dynamic Programming</span><span class="lang-en">Dynamic Programming</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 25 of 28</p>
-      <p class="lede">Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.</p>
+      <p class="lede">Stairs memo aur tabulation, 0/1 knapsack, Kadane, LCS, Coin Change, Edit Distance, aur LIS.</p>
       <ul class="meta">
-        <li>10 min read</li>
+        <li>11 min read</li>
         <li><a class="tag" href="../../../search/?tag=dp">dp</a> <a class="tag" href="../../../search/?tag=knapsack">knapsack</a> <a class="tag" href="../../../search/?tag=stairs">stairs</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
@@ -279,13 +279,86 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p>Isi tarah Coin Change (minimum coins) mein <code>dp[x]</code> har amount <code>x</code> ke liye <code>1 + min(dp[x - coin])</code> rakhta hai, aur Longest Increasing Subsequence (LIS) mein <code>dp[i]</code> index <code>i</code> par khatam hone wala sabse lamba increasing chain (<code>O(n²)</code>, binary search se <code>O(n log n)</code>) ginta hai.</p>
+<p>Coin Change (minimum coins) mein <code>dp[0] = 0</code> aur baaki entries ko <code>amount + 1</code> se initialize karte hain (yeh safe sentinel <code>Integer.MAX_VALUE + 1</code> overflow se bachata hai). Agar <code>dp[amount]</code> <code>amount + 1</code> hi rahe to amount nahi ban sakta aur <code>-1</code> return hota hai.</p>
+<figure class="code"><figcaption><span>CoinChangeDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CoinChangeDemo {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> minCoins(<span class="tok-k">int</span>[] coins, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[amount + <span class="tok-n">1</span>];
+        Arrays.fill(dp, amount + <span class="tok-n">1</span>);
+        dp[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x = <span class="tok-n">1</span>; x &lt;= amount; x++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+                <span class="tok-k">if</span> (coin &lt;= x &amp;&amp; dp[x - coin] + <span class="tok-n">1</span> &lt; dp[x]) {
+                    dp[x] = dp[x - coin] + <span class="tok-n">1</span>;
+                }
+            }
+        }
+        <span class="tok-k">return</span> dp[amount] &gt; amount ? -<span class="tok-n">1</span> : dp[amount];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 11 = 5 + 5 + 1 (3 coins); amount 3 with coin 2 is unreachable (-1)</span>
+        System.out.println(minCoins(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>}, <span class="tok-n">11</span>));
+        System.out.println(minCoins(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>}, <span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+-1</code></pre></figure>
+<p>Edit Distance ek 2D <code>dp[m + 1][n + 1]</code> table banata hai jahan <code>dp[i][j]</code> pehli string ke <code>i</code> letters ko doosri ke <code>j</code> letters mein badalne ke minimum edits (insert, delete, replace) rakhta hai.</p>
+<figure class="code"><figcaption><span>EditDistanceDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EditDistanceDemo {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> minDistance(String a, String b) {
+        <span class="tok-k">int</span> m = a.length(), n = b.length();
+        <span class="tok-k">int</span>[][] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[m + <span class="tok-n">1</span>][n + <span class="tok-n">1</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt;= m; i++) dp[i][<span class="tok-n">0</span>] = i;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt;= n; j++) dp[<span class="tok-n">0</span>][j] = j;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt;= m; i++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">1</span>; j &lt;= n; j++) {
+                <span class="tok-k">if</span> (a.charAt(i - <span class="tok-n">1</span>) == b.charAt(j - <span class="tok-n">1</span>)) {
+                    dp[i][j] = dp[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>];
+                } <span class="tok-k">else</span> {
+                    dp[i][j] = <span class="tok-n">1</span> + Math.min(dp[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>], Math.min(dp[i - <span class="tok-n">1</span>][j], dp[i][j - <span class="tok-n">1</span>]));
+                }
+            }
+        }
+        <span class="tok-k">return</span> dp[m][n];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// &quot;horse&quot; -&gt; &quot;ros&quot; takes 3 edits</span>
+        System.out.println(minDistance(<span class="tok-s">&quot;horse&quot;</span>, <span class="tok-s">&quot;ros&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p>Longest Increasing Subsequence (LIS) ka <code>O(n²)</code> tarika <code>dp[i]</code> ko index <code>i</code> par khatam hone wali sabse lambi strictly increasing subsequence ki lambai maanta hai (jabki <code>O(n log n)</code> tarika binary search ke saath ek alag <code>tails</code> array use karta hai, jo <code>dp[i]</code> nahi hai).</p>
+<figure class="code"><figcaption><span>LisDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LisDemo {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> lis(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> n = a.length, best = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        Arrays.fill(dp, <span class="tok-n">1</span>);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; i; j++) {
+                <span class="tok-k">if</span> (a[j] &lt; a[i]) dp[i] = Math.max(dp[i], dp[j] + <span class="tok-n">1</span>);
+            }
+            <span class="tok-k">if</span> (dp[i] &gt; best) best = dp[i];
+        }
+        <span class="tok-k">return</span> best;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// {2, 3, 7, 101} has length 4</span>
+        System.out.println(lis(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">10</span>, <span class="tok-n">9</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">7</span>, <span class="tok-n">101</span>, <span class="tok-n">18</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
 <p><code>ways(0)</code> <code>1</code>, <code>ways(1)</code> <code>1</code>, <code>ways(2)</code> <code>2</code>, <code>ways(3)</code> <code>3</code>, aur <code>ways(4)</code> <code>5</code> hai. Program <code>5</code>, <code>2</code>, aur <code>1</code> print karta hai. Knapsack items ka weight <code>2</code> aur <code>3</code> hai, value <code>3</code> aur <code>4</code>, capacity <code>5</code>. Dono lo: weight <code>5</code>, value <code>7</code>. Cell <code>dp[5]</code> <code>7</code> print karta hai. Memoized stairs wahi <code>5</code> print karti hain. <code>bottomUp(5)</code> <code>8</code> print karta hai. Kadane classic row pe <code>6</code> print karta hai, aur jab har value negative ho to <code>-1</code>.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Knapsack capacity ko aage bharna. Isse ek item kai baar liya ja sakta hai. 0-1 ke liye peeche chalo.</li><li>Memo mein zero ko khali bhi maan lena aur asli zero jawab bhi. Stairs memo yeh tabhi kar sakta hai kyunki answers <code>1</code> se shuru hote hain. Knapsack memo khali ke liye <code>-1</code> use karta hai.</li><li>All-negative subarray bhoolna. Best sum negative ho sakta hai. Woh zero nahi hai.</li><li>Use dynamic programming kehna jab kuch reuse nahi ho raha. Ek loop bina overlapping subproblem ke sirf ek loop hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Store the small answer.</strong> Jo chhota sawal baar baar aaye, use ek baar nikal kar rakh lo.</li><li><strong>Stairs.</strong> <code>ways(4)</code> paanch raaste hain, <code>ways(0) = 1</code> aur negative par <code>0</code> hai, aur <code>n = 46</code> par <code>int</code> overflow se bachne ke liye <code>long</code> use hota hai.</li><li><strong>Knapsack and 2D DP.</strong> Capacity <code>5</code> pe knapsack <code>7</code> deta hai, aur LCS jaisi 2D DP <code>dp[i][j]</code> grid par do strings ko <code>O(m * n)</code> mein match karti hai.</li><li><strong>Memo and table.</strong> Top-down aur bottom-up stairs dono <code>5</code> dete hain. <code>bottomUp(5)</code> <code>8</code> hai.</li><li><strong>Kadane.</strong> Current stretch yahin se shuru ho sakta hai, ya purane stretch mein jud sakta hai. All-negative pe jawab <code>-1</code> hai.</li></ul>
+<ul><li><strong>Store the small answer.</strong> Jo chhota sawal baar baar aaye, use ek baar nikal kar rakh lo.</li><li><strong>Stairs.</strong> <code>ways(4)</code> paanch raaste hain, <code>ways(0) = 1</code> aur negative par <code>0</code> hai, aur <code>n = 46</code> par <code>int</code> overflow se bachne ke liye <code>long</code> use hota hai.</li><li><strong>Knapsack and 2D DP.</strong> Capacity <code>5</code> pe knapsack <code>7</code> deta hai; LCS (<code>O(m * n)</code>), Edit Distance (<code>&quot;horse&quot;</code> se <code>&quot;ros&quot;</code> = <code>3</code>), Coin Change (<code>dp[0] = 0</code>, na ban sake to <code>-1</code>), aur <code>O(n²)</code> <code>dp[i]</code> LIS (<code>4</code>) sab chhote states reuse karte hain.</li><li><strong>Memo and table.</strong> Top-down aur bottom-up stairs dono <code>5</code> dete hain. <code>bottomUp(5)</code> <code>8</code> hai.</li><li><strong>Kadane.</strong> Current stretch yahin se shuru ho sakta hai, ya purane stretch mein jud sakta hai. All-negative pe jawab <code>-1</code> hai.</li></ul>
 <p>Agla chapter trie hai. Trie prefixes ka tree hai.</p>
 <h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>ways(1)</code>, <code>ways(2)</code>, <code>ways(3)</code>, aur <code>ways(4)</code> ki values kya hain? <code>ways(4)</code> ke paanch raaste likho.</li></ol>
@@ -370,7 +443,7 @@
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 25 of 28</p>
-      <p class="lede">Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.</p>
+      <p class="lede">Stairs memo and tabulation, 0/1 knapsack, Kadane, LCS, Coin Change, Edit Distance, and LIS.</p>
       <ul class="meta">
         <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=dp">dp</a> <a class="tag" href="../../../search/?tag=knapsack">knapsack</a> <a class="tag" href="../../../search/?tag=stairs">stairs</a></li>
@@ -533,13 +606,86 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p>Similarly, Coin Change (minimum coins) computes <code>dp[x] = 1 + min(dp[x - coin])</code> for each amount <code>x</code>, and Longest Increasing Subsequence (LIS) tracks <code>dp[i]</code> as the longest increasing chain ending at index <code>i</code> (<code>O(n²)</code>, or <code>O(n log n)</code> with binary search).</p>
+<p>For Coin Change (minimum coins), initialize <code>dp[0] = 0</code> and every other entry to <code>amount + 1</code> (a safe sentinel above any valid coin count, avoiding <code>Integer.MAX_VALUE + 1</code> overflow). If <code>dp[amount]</code> stays <code>amount + 1</code>, the amount is unreachable and returns <code>-1</code>.</p>
+<figure class="code"><figcaption><span>CoinChangeDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CoinChangeDemo {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> minCoins(<span class="tok-k">int</span>[] coins, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[amount + <span class="tok-n">1</span>];
+        Arrays.fill(dp, amount + <span class="tok-n">1</span>);
+        dp[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x = <span class="tok-n">1</span>; x &lt;= amount; x++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+                <span class="tok-k">if</span> (coin &lt;= x &amp;&amp; dp[x - coin] + <span class="tok-n">1</span> &lt; dp[x]) {
+                    dp[x] = dp[x - coin] + <span class="tok-n">1</span>;
+                }
+            }
+        }
+        <span class="tok-k">return</span> dp[amount] &gt; amount ? -<span class="tok-n">1</span> : dp[amount];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 11 = 5 + 5 + 1 (3 coins); amount 3 with coin 2 is unreachable (-1)</span>
+        System.out.println(minCoins(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>}, <span class="tok-n">11</span>));
+        System.out.println(minCoins(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>}, <span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+-1</code></pre></figure>
+<p>Edit Distance uses a 2D <code>dp[m + 1][n + 1]</code> table where <code>dp[i][j]</code> is the minimum edits (insert, delete, replace) to turn the first <code>i</code> chars of <code>a</code> into the first <code>j</code> chars of <code>b</code>.</p>
+<figure class="code"><figcaption><span>EditDistanceDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EditDistanceDemo {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> minDistance(String a, String b) {
+        <span class="tok-k">int</span> m = a.length(), n = b.length();
+        <span class="tok-k">int</span>[][] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[m + <span class="tok-n">1</span>][n + <span class="tok-n">1</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt;= m; i++) dp[i][<span class="tok-n">0</span>] = i;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt;= n; j++) dp[<span class="tok-n">0</span>][j] = j;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt;= m; i++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">1</span>; j &lt;= n; j++) {
+                <span class="tok-k">if</span> (a.charAt(i - <span class="tok-n">1</span>) == b.charAt(j - <span class="tok-n">1</span>)) {
+                    dp[i][j] = dp[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>];
+                } <span class="tok-k">else</span> {
+                    dp[i][j] = <span class="tok-n">1</span> + Math.min(dp[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>], Math.min(dp[i - <span class="tok-n">1</span>][j], dp[i][j - <span class="tok-n">1</span>]));
+                }
+            }
+        }
+        <span class="tok-k">return</span> dp[m][n];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// &quot;horse&quot; -&gt; &quot;ros&quot; takes 3 edits</span>
+        System.out.println(minDistance(<span class="tok-s">&quot;horse&quot;</span>, <span class="tok-s">&quot;ros&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p>Longest Increasing Subsequence (LIS) in <code>O(n²)</code> defines <code>dp[i]</code> as the length of the longest strictly increasing subsequence ending at index <code>i</code> (a separate <code>O(n log n)</code> method maintains a <code>tails</code> array with binary search, which is not <code>dp[i]</code>).</p>
+<figure class="code"><figcaption><span>LisDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> LisDemo {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> lis(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> n = a.length, best = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        Arrays.fill(dp, <span class="tok-n">1</span>);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; i; j++) {
+                <span class="tok-k">if</span> (a[j] &lt; a[i]) dp[i] = Math.max(dp[i], dp[j] + <span class="tok-n">1</span>);
+            }
+            <span class="tok-k">if</span> (dp[i] &gt; best) best = dp[i];
+        }
+        <span class="tok-k">return</span> best;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// {2, 3, 7, 101} has length 4</span>
+        System.out.println(lis(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">10</span>, <span class="tok-n">9</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">7</span>, <span class="tok-n">101</span>, <span class="tok-n">18</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
 <p><code>ways(0)</code> is <code>1</code>, <code>ways(1)</code> is <code>1</code>, <code>ways(2)</code> is <code>2</code>, <code>ways(3)</code> is <code>3</code>, and <code>ways(4)</code> is <code>5</code>. The program prints <code>5</code>, then <code>2</code>, then <code>1</code>. The knapsack items weigh <code>2</code> and <code>3</code> and are worth <code>3</code> and <code>4</code>, with capacity <code>5</code>. Take both: weight <code>5</code>, value <code>7</code>. The cell <code>dp[5]</code> prints <code>7</code>. The memoized stairs print the same <code>5</code>. <code>bottomUp(5)</code> prints <code>8</code>. Kadane prints <code>6</code> on the classic row, and <code>-1</code> when every value is negative.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Filling knapsack capacity forward. That lets one item be taken many times. Walk backward for 0-1.</li><li>Using zero in the memo to mean both empty and a real answer of zero. This stairs memo can do that only because the stored answers start at <code>1</code>. The knapsack memo uses <code>-1</code> for empty.</li><li>Forgetting the all-negative subarray. The best sum can be negative. It is not zero.</li><li>Calling it dynamic programming when nothing is reused. A single loop with no overlapping subproblem is just a loop.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Store the small answer.</strong> When the same smaller question comes back, compute it once and keep it.</li><li><strong>Stairs.</strong> <code>ways(4)</code> has five paths, <code>ways(0) = 1</code> and negative inputs return <code>0</code>, and <code>long</code> avoids <code>int</code> overflow at <code>n = 46</code>.</li><li><strong>Knapsack and 2D DP.</strong> At capacity <code>5</code> knapsack gives <code>7</code>, and 2D DP such as LCS matches two strings on a <code>dp[i][j]</code> grid in <code>O(m * n)</code>.</li><li><strong>Memo and table.</strong> Top-down and bottom-up stairs both give <code>5</code>. <code>bottomUp(5)</code> is <code>8</code>.</li><li><strong>Kadane.</strong> The current stretch can start here, or it can join the old stretch. On an all-negative line the answer is <code>-1</code>.</li></ul>
+<ul><li><strong>Store the small answer.</strong> When the same smaller question comes back, compute it once and keep it.</li><li><strong>Stairs.</strong> <code>ways(4)</code> has five paths, <code>ways(0) = 1</code> and negative inputs return <code>0</code>, and <code>long</code> avoids <code>int</code> overflow at <code>n = 46</code>.</li><li><strong>Knapsack and 2D DP.</strong> At capacity <code>5</code> knapsack gives <code>7</code>; LCS (<code>O(m * n)</code>), Edit Distance (<code>&quot;horse&quot;</code> to <code>&quot;ros&quot;</code> = <code>3</code>), Coin Change (<code>dp[0] = 0</code>, <code>-1</code> if unreachable), and <code>O(n²)</code> <code>dp[i]</code> LIS (<code>4</code>) all reuse smaller subproblems.</li><li><strong>Memo and table.</strong> Top-down and bottom-up stairs both give <code>5</code>. <code>bottomUp(5)</code> is <code>8</code>.</li><li><strong>Kadane.</strong> The current stretch can start here, or it can join the old stretch. On an all-negative line the answer is <code>-1</code>.</li></ul>
 <p>The next chapter is the trie. A trie is a tree of prefixes.</p>
 <h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>What are the values of <code>ways(1)</code>, <code>ways(2)</code>, <code>ways(3)</code>, and <code>ways(4)</code>? Write the five paths for <code>ways(4)</code>.</li></ol>

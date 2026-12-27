@@ -9,7 +9,7 @@ code: java
 
 ## Why it matters
 
-Java program database table ko khud nahi padh sakta—woh driver ke zariye SQL bhejta hai aur jawab wapas leta hai. Agar aap JDBC ko sahi se use karne ke bajay user input ko seedhe SQL string mein jod dein, to ek single quote poori query ka matlab badal sakta hai. Real-world job mein login, search, aur fee updates sab isi layer se hokar guzarte hain; interviews mein poochha jaata hai ki `?` quote ko SQL syntax se alag kaise rakhta hai aur rollback `100` aur `40` ko wapas kaise laata hai.
+Java program database table ko khud nahi padh sakta—woh driver ke zariye SQL bhejta hai aur jawab wapas leta hai. Agar aap JDBC ko sahi se use karne ke bajay user input ko seedhe SQL string mein jod dein, to ek single quote poori query ka matlab badal sakta hai. Real-world job mein login, search, aur fee updates sab isi layer se hokar guzarte hain; interviews mein poochha jaata hai ki `?` quote ko SQL syntax se alag kaise rakhta hai aur rollback paanchon balances (`100`, `40`, `80`, `60`, aur `20`) ko wapas kaise laata hai.
 
 ## Definition
 
@@ -17,9 +17,9 @@ Java program database table ko khud nahi padh sakta—woh driver ke zariye SQL b
 
 `Connection` ek JDBC URL se banta hai. Is chapter mein in-memory H2 database (`jdbc:h2:mem:...`) use hua hai jo process band hote hi mit jaata hai, jabki MySQL ka URL `jdbc:mysql://host/db` (`com.mysql.cj.jdbc.Driver`) aur Postgres ka `jdbc:postgresql://host/db` (`org.postgresql.Driver`) hota hai. Sirf JAR aur URL badalte hain; `PreparedStatement` ke calls jaise `setString` aur `executeQuery` teeno engines par bilkul same rehte hain.
 
-Placeholders (`?`) 1 se shuru hote hain (0 se nahi), isliye `setString(1, name)` pehle `?` mein value daalta hai. Driver value ko SQL string mein quotes laga kar nahi jodta, balki alag se bhejta hai taaki database use sirf data maane, command nahi. Unsafe version mein `x' OR '1'='1` jodne par SQL `WHERE name = 'x' OR '1'='1'` ban jaati hai, jahan pehla quote jaldi band ho jaata hai aur `OR '1'='1'` har row ke liye true hokar Asha aur Rahul dono ko lauta deta hai. `PreparedStatement` mein wahi string ek literal naam ki tarah jaati hai, jisse koi student match nahi hota aur count `0` aata hai.
+Placeholders (`?`) 1 se shuru hote hain (0 se nahi), isliye `setString(1, name)` pehle `?` mein value daalta hai. Driver value ko SQL string mein quotes laga kar nahi jodta, balki alag se bhejta hai taaki database use sirf data maane, command nahi. Unsafe version mein `x' OR '1'='1` jodne par SQL `WHERE name = 'x' OR '1'='1'` ban jaati hai, jahan pehla quote jaldi band ho jaata hai aur `OR '1'='1'` har row ke liye true hokar paanchon students (Asha, Rahul, Meera, Kabir, aur Sara) ko lauta deta hai. `PreparedStatement` mein wahi string ek literal naam ki tarah jaati hai, jisse koi student match nahi hota aur count `0` aata hai.
 
-Java mein auto-commit by default on hota hai, jisse har statement apna alag transaction hota hai. `setAutoCommit(false)` call karke aap kai statements—jaise do `UPDATE`s—ko ek hi transaction mein daal sakte hain, jahan `rollback()` dono ko hata kar `100` aur `40` wapas laata hai (jabki `commit()` unhe save kar deta). Kyunki H2 ek hi transaction mein DDL ko bhi roll back kar sakta hai, isliye `CREATE` aur `INSERT` pehle auto-commit on rehte hue chalte hain, aur uske baad `setAutoCommit(false)` update transaction shuru karta hai.
+Java mein auto-commit by default on hota hai, jisse har statement apna alag transaction hota hai. `setAutoCommit(false)` call karke aap kai statements—jaise do `UPDATE`s—ko ek hi transaction mein daal sakte hain, jahan `rollback()` dono ko hata kar paanchon original balances (`100, 40, 80, 60, 20`) wapas laata hai (jabki `commit()` unhe save kar deta). Kyunki H2 ek hi transaction mein DDL ko bhi roll back kar sakta hai, isliye `CREATE TABLE` pehle auto-commit on rehte hue chalta hai, phir `setAutoCommit(false)` ke baad batch `INSERT` chal kar `commit()` se save hota hai, aur aakhir mein do `UPDATE`s ke baad `rollback()` sirf un updates ko hatata hai.
 
 `ResultSet` par `next()` agli row par jaata hai aur `getString`/`getInt` 1-indexed columns padhte hain. Resources ko `try-with-resources` mein rakhne se **us block ke khatam hote hi** `Connection` aur statements apne aap close ho jaate hain. `SQLException` ek checked exception hai—demo mein `throws Exception` likha hai, lekin production code ise catch karke safely handle karta hai aur user ko raw SQL nahi dikhata. Yaad rakhein ki JDBC sirf aapki SQL ko database tak pahunchata hai, isliye MySQL aur Postgres ke differences (identifier case, `LIKE`, default isolation) ab bhi laagu rehte hain.
 
@@ -165,6 +165,9 @@ public class JdbcTx {
                     ps.addBatch();
                 }
                 ps.executeBatch();
+                try (ResultSet keys = ps.getGeneratedKeys()) {
+                    while (keys.next()) System.out.println("key:" + keys.getInt(1));
+                }
                 c.commit();
             }
             try (Statement st = c.createStatement()) {
@@ -183,6 +186,11 @@ public class JdbcTx {
 **Expected output**
 
 ```output
+key:1
+key:2
+key:3
+key:4
+key:5
 100
 40
 80
@@ -192,9 +200,9 @@ public class JdbcTx {
 
 ## Dry run
 
-Students: id 1 Asha, id 2 Rahul. Buri string `x' OR '1'='1` hai. Jodi hui query mein quote jaldi band hota hai, aur `OR '1'='1'` har row ko rakh leta hai. Output Asha aur Rahul hai. Prepared statement mein wahi characters ek naam hain. Table mein woh naam nahi hai. COUNT 0 hai.
+`student` table mein 5 rows hain (`Asha`, `Rahul`, `Meera`, `Kabir`, `Sara`). Buri string `x' OR '1'='1` hai. Jodi hui query mein quote jaldi band hota hai, aur `OR '1'='1'` har row ko rakh leta hai, isliye paanchon naam print hote hain. Prepared statement mein wahi characters ek literal naam hain, jo kisi row se match nahi hota, isliye COUNT `0` aata hai.
 
-Transfer: id 1 pe 100, id 2 pe 40. Group ke andar 100 se 30 ghata, 40 mein 30 joda. Rollback dono writes hataata hai. Print 100, phir 40. CREATE is group mein nahi tha, isliye table rollback ke baad bhi maujood hai. MySQL aur Postgres pe bhi `setAutoCommit(false)` aur `rollback()` isi shape mein chalenge. URL aur driver class badlenge.
+`JdbcTx` mein `CREATE TABLE` auto-commit on rehte hue chalta hai, phir `setAutoCommit(false)` manual transactions shuru karta hai. Batch `INSERT` 5 rows (`100`, `40`, `80`, `60`, `20`) daalta hai, `ps.getGeneratedKeys()` `key:1` se `key:5` print karta hai, aur `c.commit()` unhe save karta hai. Uske baad `id = 1` se `30` ghatakar `id = 2` mein joda jaata hai, aur `c.rollback()` dono `UPDATE`s ko hata deta hai. Aakhiri `SELECT` `100`, `40`, `80`, `60`, `20` print karta hai. MySQL aur Postgres pe bhi `setAutoCommit(false)`, `getGeneratedKeys()`, aur `rollback()` isi shape mein chalenge—sirf URL aur driver class badlenge.
 
 ## Common mistakes
 
@@ -205,32 +213,30 @@ Transfer: id 1 pe 100, id 2 pe 40. Group ke andar 100 se 30 ghata, 40 mein 30 jo
 
 ## Summary
 
-- JDBC woh Java library hai jo SQL database ko bhejti hai. Connection, statement, aur ResultSet usi pul pe hain.
-- Buri query quote ko SQL text mein jodti hai, isliye Asha aur Rahul dono aate hain.
-- PreparedStatement `?` pe value baandhti hai. Wahi naam par COUNT 0 hai.
-- Rollback wala program 100 phir 40 print karta hai. CREATE us group se pehle commit ho chuka hota hai.
-- MySQL aur Postgres ka URL aur driver alag hain. `setString` aur `rollback` ki shape wahi rehti hai.
-
-Agla chapter NoSQL aur MongoDB hai. Wahan document ek JSON object hota hai, aur yeh SQL row ab bhi ek sahi tool rehti hai.
+- JDBC woh Java library hai jo SQL database ko bhejti hai. `Connection`, `Statement`/`PreparedStatement`, aur `ResultSet` usi pul pe hain.
+- Unsafe query quote ko SQL text mein jodti hai, isliye paanchon students (`Asha`, `Rahul`, `Meera`, `Kabir`, `Sara`) aate hain.
+- `PreparedStatement` `?` pe value baandhti hai, isliye us input par COUNT `0` hai.
+- `JdbcTx` `getGeneratedKeys()` se `key:1`–`key:5` print karta hai, aur `rollback()` paanchon balances (`100`, `40`, `80`, `60`, `20`) wapas laata hai kyunki `CREATE` auto-commit mein chala aur batch `INSERT` `commit()` ho chuka tha.
+- MySQL aur Postgres ka URL aur driver alag hain, par `setString`, `getGeneratedKeys`, aur `rollback` ki shape wahi rehti hai.
 
 ## Practice
 
-1. Buri query Asha aur Rahul dono kyun print karti hai?
+1. `InjectDemo` ki buri query paanchon students kyun print karti hai?
 
 :::answer
-Naam `x' OR '1'='1` SQL text mein jud jaata hai. Quote band hota hai aur `OR '1'='1'` har row ke liye sach ho jaata hai. Isliye dono naam wapas aate hain.
+Naam `x' OR '1'='1` SQL text mein jud jaata hai. Quote band hota hai aur `OR '1'='1'` har row ke liye sach ho jaata hai. Isliye paanchon naam (`Asha`, `Rahul`, `Meera`, `Kabir`, `Sara`) wapas aate hain.
 :::
 
-2. Safe hissa 0 kyun print karta hai?
+2. Safe hissa `0` kyun print karta hai?
 
 :::answer
-PreparedStatement wahi characters value maanti hai, SQL command nahi. Koi student ka naam `x' OR '1'='1` nahi hai. COUNT 0 hai.
+`PreparedStatement` `x' OR '1'='1` ko ek bound parameter value maanti hai, SQL command nahi. Kisi student ka naam `x' OR '1'='1` nahi hai, isliye `COUNT(*)` `0` aata hai.
 :::
 
-3. JdbcTx rollback ke baad kya print karta hai, aur table kyun bachi rehti hai?
+3. `JdbcTx` `rollback()` ke baad kya print karta hai, aur table tatha 5 rows kyun bachi rehti hain?
 
 :::answer
-100 phir 40. CREATE aur INSERT auto-commit on rehte hue chal chuke the. Rollback sirf do UPDATE hatata hai. Table us group ka hissa nahi thi.
+Pehle `key:1` se `key:5` print hote hain (batch insert mein `getGeneratedKeys()` se), aur phir `100`, `40`, `80`, `60`, `20`. `CREATE TABLE` auto-commit on rehte hue chala tha, aur batch `INSERT` `c.commit()` se save ho chuka tha. `c.rollback()` sirf baad ke do `UPDATE`s ko hatata hai.
 :::
 
 4. MySQL URL badlega to `setString` kya karega?
@@ -250,7 +256,7 @@ JDBC woh Java library hai jo SQL database ko bhejti hai. Connection baat kholta 
 :::qa
 Prepared statement quote ko command kyun nahi banne deti?
 ---
-`?` jagah rakhta hai. `setString` value ko alag se bhejta hai. Database use data maanta hai. Buri string mein wahi quote SQL text ka hissa ban kar `OR '1'='1'` jod deta hai, isliye dono students aate hain. Safe count 0 rehta hai.
+`?` jagah rakhta hai aur `setString` value ko alag se bhejta hai, isliye database use sirf data maanta hai. Unsafe concatenated string mein wahi quote SQL syntax ka hissa ban kar `OR '1'='1'` jod deta hai, jisse paanchon students aa jaate hain. `PreparedStatement` mein count `0` rehta hai.
 :::
 
 :::qa
@@ -260,9 +266,9 @@ JDBC parameters 1 se ginta hai. Pehla `?` index 1 hai. Index 0 error hai. Do `?`
 :::
 
 :::qa
-Is transfer program mein 100 aur 40 kyun wapas aate hain?
+`JdbcTx` mein paanchon balances (`100`, `40`, `80`, `60`, `20`) kyun wapas aate hain?
 ---
-Auto-commit band hai. Do UPDATE ek group hain. `rollback()` group hata deta hai. CREATE pehle commit ho chuka tha, isliye table rehti hai. Balances 100 aur 40 hain, transfer se pehle jaise.
+`CREATE TABLE` auto-commit on rehte hue chala tha, aur 5-row batch `INSERT` `getGeneratedKeys()` padhne ke baad `c.commit()` se save ho gaya tha. `setAutoCommit(false)` ke saath baad ke do `UPDATE`s ek naya transaction banate hain, isliye `c.rollback()` sirf un updates ko hata kar `100`, `40`, `80`, `60`, `20` wapas laata hai.
 :::
 
 :::qa

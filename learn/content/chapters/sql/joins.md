@@ -214,8 +214,6 @@ wrong_fanout_sum
 - **Fan-out Double-Count Trap.** 1-to-many join parent rows ko duplicate karta hai, jisse `SUM(parent.amount)` inflate ho jaata hai.
 - **Engines.** `INNER` aur `LEFT` har engine mein chalte hain; MySQL mein `FULL OUTER JOIN` nahi hota.
 
-Agle chapter mein hum `GROUP BY`, `HAVING`, aur aggregates (`COUNT`, `SUM`, `AVG`) seekhenge.
-
 ## Practice
 
 1. Agar MySQL ya SQLite mein `SELECT * FROM dish INNER JOIN sale;` (bina `ON` ke) chala dein to kya hoga?

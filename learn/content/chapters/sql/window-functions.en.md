@@ -24,8 +24,6 @@ PostgreSQL, MySQL 8+, and SQLite 3.25+ all support these window functions (older
 
 ## Example
 
-A **brute-force** approach fetches all rows into application code and loops in memory to track running totals or ranks. A **better** approach computes aggregates with `GROUP BY` or self-joins and merges them back, which gets messy for ties and neighbor lookups. The **optimal** SQL solution uses window functions in a single pass.
-
 All four queries below share this 6-row `sale` table (note the tie in Chennai where Bala and Chitra both have `qty = 3`):
 
 | city | day | rep | qty |
@@ -211,8 +209,6 @@ In Query 4, the CTE ranks each city by `qty DESC, day ASC`. In Chennai, Deepa (`
 - **`LAG` and `LEAD`.** Read previous and next rows within the same partition, returning `NULL` at partition edges.
 - **Top-N per group.** Compute the rank in a `WITH` CTE, then filter `WHERE rn <= N` in the outer `SELECT` (works in PostgreSQL, MySQL 8+, and SQLite).
 
-The next chapter explains how indexes speed up lookups and how primary and secondary indexes work across engines.
-
 ## Practice
 
 1. In Query 2, why does Deepa (`qty = 5`) receive `rnk = 4` from `RANK()` but `drnk = 3` from `DENSE_RANK()`?
@@ -276,6 +272,11 @@ Where do MySQL and Postgres disagree on window functions?
 ---
 PostgreSQL, MySQL 8+, and SQLite 3.25+ all support standard `OVER`, `RANK`, `DENSE_RANK`, `LAG`, and `LEAD`. MySQL 5.7 has no window functions at all, so any `OVER` query fails there.
 :::
+
+### Say this in the interview:
+
+- "Window functions (`OVER`) compute running totals, ranks, or `LAG`/`LEAD` values without collapsing rows like `GROUP BY` does."
+- "On ties `2, 3, 3, 5`, `ROW_NUMBER` gives `1,2,3,4`, `RANK` gives `1,2,2,4` (with gaps), and `DENSE_RANK` gives `1,2,2,3` (no gaps); for top-N per group, rank in a CTE and filter in the outer query."
 
 ## Problems
 

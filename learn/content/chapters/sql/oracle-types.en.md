@@ -142,14 +142,12 @@ On Oracle, `''` was converted to `NULL` on insert, so both row `1` and row `4` a
 - **Other engines.** PostgreSQL and MySQL keep `''` as an empty string, and NULL stays separate.
 - **Comparison.** `<> ''` leaves NULL rows out, because equality fails on NULL.
 
-The next chapter is Oracle sequences, where a new id comes from `sequence_name.NEXTVAL`.
-
 ## Practice
 
-1. On Oracle, if an `INSERT` sets holder to `''`, what does `SELECT id FROM cards WHERE holder IS NULL` bring back?
+1. On Oracle, if an `INSERT` sets holder to `''`, what does `SELECT id FROM cards WHERE holder IS NULL` bring back in our 5-row `cards` table?
 
 :::answer
-It brings back the row id `1`. `VARCHAR2` stores a zero length as NULL, so `IS NULL` is true. `holder = ''` does not bring this row back. NULL is not equal to any text, not even NULL. Always write the check with `IS NULL`.
+It brings back row `1` (whose `''` was stored as `NULL`) alongside row `4` (which already holds `NULL`). `VARCHAR2` stores zero-length strings as `NULL`, so `IS NULL` is true for both, whereas `holder = ''` brings back zero rows.
 :::
 
 2. Why is that same `''` not `IS NULL` on PostgreSQL?

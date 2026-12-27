@@ -19,7 +19,7 @@ CRUD stands for the four basic operations on a table's rows: **Create** (`INSERT
 
 The `WHERE` clause picks which rows to modify (`WHERE id = 2`). Omitting `WHERE` updates or deletes every row in the table. **UPSERT** (`INSERT ... ON CONFLICT DO UPDATE` in SQLite/Postgres, or `ON DUPLICATE KEY UPDATE` in MySQL) updates an existing row on key conflict and inserts otherwise.
 
-`DELETE` removes rows one by one (supports `WHERE` and rollback), `TRUNCATE` empties an entire table quickly while keeping its structure (SQLite has no `TRUNCATE` and uses `DELETE FROM table`), and `DROP TABLE` permanently deletes both the table structure and its data.
+`DELETE` removes rows one by one (supports `WHERE` and rollback), `TRUNCATE` empties an entire table quickly while keeping its structure (SQLite has no `TRUNCATE` and uses `DELETE FROM table`), and `DROP TABLE` permanently deletes both the table structure and its data. On rollback, `TRUNCATE` is transactional in PostgreSQL (it can be rolled back inside a transaction) whereas in MySQL it triggers an implicit commit and cannot be rolled back.
 
 ## Example
 
@@ -175,10 +175,8 @@ Note: Postgres and SQLite support `RETURNING` on `INSERT`/`UPDATE`/`DELETE`, whi
 - **SQL Categories & Types.** DDL (`CREATE`/`DROP`/`TRUNCATE`), DML (`INSERT`/`SELECT`/`UPDATE`/`DELETE`), DCL (`GRANT`), TCL (`COMMIT`/`ROLLBACK`), and core types (`INT`, `NUMERIC`, `TEXT`/`VARCHAR`, `BOOLEAN`, `DATE`).
 - **DDL Portability.** `id INTEGER PRIMARY KEY` auto-generates only in SQLite; Postgres uses `GENERATED ... AS IDENTITY` and MySQL uses `AUTO_INCREMENT`.
 - **CRUD & UPSERT.** `INSERT` adds, `UPDATE` modifies, `DELETE` removes, and `ON CONFLICT DO UPDATE` (UPSERT) updates on key conflict.
-- **DELETE vs TRUNCATE vs DROP.** `DELETE` removes rows (`WHERE`-filterable), `TRUNCATE` quickly empties the table, and `DROP` deletes the table definition and data.
+- **DELETE vs TRUNCATE vs DROP.** `DELETE` removes rows (`WHERE`-filterable, always transactional); `TRUNCATE` quickly empties the table (transactional in Postgres, implicit commit in MySQL); `DROP` deletes the table definition and data.
 - **WHERE Safety.** Omitting `WHERE` on `UPDATE` or `DELETE` affects every row in the table.
-
-The next chapter covers keys and constraints (`PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`).
 
 ## Practice
 
@@ -211,7 +209,7 @@ DDL (`CREATE`, `ALTER`, `DROP`, `TRUNCATE`) defines or alters table and database
 :::qa
 What is the difference between `DELETE`, `TRUNCATE`, and `DROP`?
 ---
-`DELETE` is a DML command that removes rows (supports `WHERE` and rollback). `TRUNCATE` is a DDL command that quickly empties all rows while keeping the table structure (not supported in SQLite). `DROP` removes the entire table and its structure.
+`DELETE` is a DML command that removes rows (supports `WHERE` and rollback). `TRUNCATE` is a DDL command that quickly empties all rows while keeping the table structure (not supported in SQLite; transactional in PostgreSQL, but causes an implicit commit in MySQL so it cannot be rolled back there). `DROP` removes the entire table and its structure.
 :::
 
 :::qa
@@ -234,7 +232,7 @@ What happens if you omit `WHERE` in an `UPDATE` or `DELETE`?
 
 ### Say this in the interview:
 
-- "`DELETE` is row-level DML that can be rolled back, `TRUNCATE` quickly empties a table while keeping its structure, and `DROP` removes the table itself."
+- "`DELETE` is row-level DML that can always be rolled back, `TRUNCATE` quickly empties a table (transactional in Postgres, implicit commit in MySQL), and `DROP` removes the table itself."
 - "Auto-increment DDL is not portable: SQLite uses `INTEGER PRIMARY KEY`, Postgres uses `GENERATED AS IDENTITY`, and MySQL uses `AUTO_INCREMENT`."
 
 ## Problems

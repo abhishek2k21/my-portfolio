@@ -23,8 +23,6 @@ Aakhir mein, **`NOT IN` `NULL` trap** se bachein (`NULL` handling chapter bhi de
 
 ## Example
 
-**Brute-force** tareeqa saari rows ko app code mein laakar memory mein loop chalata hai. **Better** tareeqa `FROM` ya `WHERE` mein bina naam ki subquery nest karta hai, jo SQL mein chalti hai par parentheses mein ulajh jaati hai. **Optimal** SQL style multi-step reads ke liye `WITH` CTE, group-wise comparison ke liye correlated subquery, aur `NULL` risk hone par `NOT IN` ki jagah `NOT EXISTS` use karta hai.
-
 ### 1. `WITH` ke saath named CTE (Dialect: SQLite 3; PostgreSQL aur MySQL 8+ compatible)
 
 Hamare 6-row `dish` menu mein teen categories hain. CTE `costly` pehle `price >= 100` filter karta hai, aur outer query `costly` ko padhti hai.
@@ -186,8 +184,6 @@ Query 3 mein `featured` ke paas `(1, 4, NULL)` hai. `idli` (`id = 2`) ke liye SQ
 - **`NOT EXISTS`.** Subquery table mein `NULL` hone par bhi bina galti ke unmatched rows nikaalta hai.
 - **Engines.** PostgreSQL, MySQL 8+, aur SQLite `WITH`, correlated subqueries, aur `NOT EXISTS` chalate hain; MySQL 5.7 mein `WITH` nahi hai.
 
-Agla chapter window functions par hai, jahan har row bani rehti hai aur uske saath running totals, ranks, aur neighbor values judti hain.
-
 ## Practice
 
 1. Query 2 ke correlated subquery output mein `chai` (`25`) kyun nahi aaya?
@@ -251,6 +247,11 @@ Kya CTE hamesha subquery ya join se tez chalta hai?
 ---
 Zaroori nahi. CTE mukhya roop se readability aur structure ke liye hai. PostgreSQL (12+), MySQL 8+, aur SQLite ke modern optimizers non-materialized CTE ko subquery ki tarah main plan mein inline kar sakte hain.
 :::
+
+### Interview me ye bolo:
+
+- "`WITH` CTE ek statement ke liye temporary naam deta hai taaki multi-step queries saaf rahein, jabki correlated subquery outer row ko reference karke har row ko uske apne group se compare karti hai."
+- "Jab column mein `NULL` aa sakta ho to `NOT IN (subquery)` kabhi mat lagayein—ek bhi `NULL` poori condition ko `UNKNOWN` bana kar zero rows lautaata hai; uski jagah `NOT EXISTS` use karein."
 
 ## Problems
 

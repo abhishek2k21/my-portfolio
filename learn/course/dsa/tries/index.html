@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Tries — DSA in Java" data-title-en="Tries — DSA in Java" data-desc-hi="Insert words, tell a full word from a prefix, and count words under a prefix." data-desc-en="Insert words, tell a full word from a prefix, and count words under a prefix." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Tries — DSA in Java" data-title-en="Tries — DSA in Java" data-desc-hi="Words insert karna, full word aur prefix alag pehchaanna, prefix count, delete, wildcard search, aur autocomplete." data-desc-en="Insert words, tell a full word from a prefix, count words under a prefix, delete, wildcard search, and autocomplete." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Tries — DSA in Java</title>
-  <meta name="description" content="Insert words, tell a full word from a prefix, and count words under a prefix.">
+  <meta name="description" content="Words insert karna, full word aur prefix alag pehchaanna, prefix count, delete, wildcard search, aur autocomplete.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/tries/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Tries — DSA in Java">
-  <meta property="og:description" content="Insert words, tell a full word from a prefix, and count words under a prefix.">
+  <meta property="og:description" content="Words insert karna, full word aur prefix alag pehchaanna, prefix count, delete, wildcard search, aur autocomplete.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/tries/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Tries — DSA in Java">
-  <meta name="twitter:description" content="Insert words, tell a full word from a prefix, and count words under a prefix.">
+  <meta name="twitter:description" content="Words insert karna, full word aur prefix alag pehchaanna, prefix count, delete, wildcard search, aur autocomplete.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Tries — DSA in Java","description":"Insert words, tell a full word from a prefix, and count words under a prefix.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/tries/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Tries — DSA in Java","description":"Words insert karna, full word aur prefix alag pehchaanna, prefix count, delete, wildcard search, aur autocomplete.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/tries/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,7 +115,7 @@
       <h1><span class="lang-hi">Tries</span><span class="lang-en">Tries</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 26 of 28</p>
-      <p class="lede">Insert words, tell a full word from a prefix, and count words under a prefix.</p>
+      <p class="lede">Words insert karna, full word aur prefix alag pehchaanna, prefix count, delete, wildcard search, aur autocomplete.</p>
       <ul class="meta">
         <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=trie">trie</a> <a class="tag" href="../../../search/?tag=prefix">prefix</a></li>
@@ -232,6 +232,85 @@ false</code></pre></figure>
 0</code></pre></figure>
 <h4 id="hi-41-delete-wildcard-and-autocomplete"><a href="#hi-41-delete-wildcard-and-autocomplete" tabindex="-1">4.1 Delete, wildcard, and autocomplete</a></h4>
 <p>Trie ko ek shared sadak ke signboard ki tarah samjhein: <strong>delete</strong> karne par hum word ke aakhri node par <code>end = false</code> karte hain aur sirf tab nodes hataate hain jab unke neeche koi aur word na bacha ho. <strong>Wildcard</strong> (<code>.</code> jaise joker card) milne par search ek slot ke bajaye sabhi non-null <code>26</code> children par branch karti hai, aur <strong>autocomplete</strong> prefix node par ruk kar uske subtree se words (ya top suggestions) ikattha karta hai.</p>
+<figure class="code"><figcaption><span>TrieOpsDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.*;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TrieOpsDemo {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String w) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; w.length(); i++) {
+            <span class="tok-k">int</span> c = w.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> hasChildren(Node n) {
+        <span class="tok-k">for</span> (Node ch : n.next) <span class="tok-k">if</span> (ch != <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+        <span class="tok-k">return</span> <span class="tok-l">false</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> delete(Node cur, String w, <span class="tok-k">int</span> d) {
+        <span class="tok-k">if</span> (cur == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">if</span> (d == w.length()) {
+            cur.end = <span class="tok-l">false</span>;
+            <span class="tok-k">return</span> !hasChildren(cur);
+        }
+        <span class="tok-k">int</span> c = w.charAt(d) - <span class="tok-s">'a'</span>;
+        <span class="tok-k">if</span> (delete(cur.next[c], w, d + <span class="tok-n">1</span>)) cur.next[c] = <span class="tok-l">null</span>;
+        <span class="tok-k">return</span> !cur.end &amp;&amp; !hasChildren(cur);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> searchWildcard(Node cur, String pat, <span class="tok-k">int</span> d) {
+        <span class="tok-k">if</span> (cur == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">if</span> (d == pat.length()) <span class="tok-k">return</span> cur.end;
+        <span class="tok-k">char</span> ch = pat.charAt(d);
+        <span class="tok-k">if</span> (ch == <span class="tok-s">'.'</span>) {
+            <span class="tok-k">for</span> (Node child : cur.next) {
+                <span class="tok-k">if</span> (child != <span class="tok-l">null</span> &amp;&amp; searchWildcard(child, pat, d + <span class="tok-n">1</span>)) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+            }
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        <span class="tok-k">return</span> searchWildcard(cur.next[ch - <span class="tok-s">'a'</span>], pat, d + <span class="tok-n">1</span>);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> collect(Node n, StringBuilder sb, List&lt;String&gt; out) {
+        <span class="tok-k">if</span> (n.end) out.add(sb.toString());
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">26</span>; i++) {
+            <span class="tok-k">if</span> (n.next[i] != <span class="tok-l">null</span>) {
+                sb.append((<span class="tok-k">char</span>) (<span class="tok-s">'a'</span> + i));
+                collect(n.next[i], sb, out);
+                sb.deleteCharAt(sb.length() - <span class="tok-n">1</span>);
+            }
+        }
+    }
+    <span class="tok-k">static</span> List&lt;String&gt; autocomplete(Node root, String prefix) {
+        List&lt;String&gt; out = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> out;
+            cur = cur.next[c];
+        }
+        collect(cur, <span class="tok-k">new</span> StringBuilder(prefix), out);
+        <span class="tok-k">return</span> out;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// wildcard '.', autocomplete, and delete without breaking shared prefixes</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        insert(root, <span class="tok-s">&quot;cart&quot;</span>);
+        System.out.println(searchWildcard(root, <span class="tok-s">&quot;c.t&quot;</span>, <span class="tok-n">0</span>));
+        System.out.println(autocomplete(root, <span class="tok-s">&quot;ca&quot;</span>));
+        delete(root, <span class="tok-s">&quot;car&quot;</span>, <span class="tok-n">0</span>);
+        System.out.println(autocomplete(root, <span class="tok-s">&quot;ca&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+[car, cart, cat]
+[cart, cat]</code></pre></figure>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
 <p><code>cat</code> insert karo. <code>cat</code> ki search true hai, kyunki <code>t</code> node pe end mark hai. <code>ca</code> ki search false hai, kyunki <code>a</code> node sirf raaste ka step tha. <code>starts</code> of <code>ca</code> true hai. <code>starts</code> of <code>dog</code> false hai. Yahi chaar printed lines hain. Prefix counter <code>ca</code> ke liye <code>2</code>, <code>d</code> ke liye <code>1</code>, aur <code>z</code> ke liye <code>0</code> print karta hai. <code>c-a-t</code> pe sirf <code>t</code> ko end mark karo, phir woh booleans padho.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
@@ -349,13 +428,13 @@ false</code></pre></figure></div></details>
 <details class="note qa" id="hi-q5"><summary>Agar prefix khud ek stored word ho to count mein aayega?</summary><div class="qa__a prose"><p>Haan. <code>countEnds</code> pehli line mein usi node ka <code>end</code> dekhti hai jispe walk ruki hai. <code>a.end</code> true hota to <code>ca</code> ka count <code>1</code> se shuru hota, phir <code>cat</code> aur <code>car</code> judte. Kul <code>3</code> hota. Is demo mein <code>ca</code> insert nahi hua, isliye shuruaat <code>0</code> hai aur neeche se <code>2</code> aata hai.</p></div></details>
 <h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
-<ol><li><a href="https://leetcode.com/problems/implement-trie-prefix-tree/" rel="noopener noreferrer" target="_blank">Implement Trie (Prefix Tree)</a> — Medium</li><li><a href="https://leetcode.com/problems/design-add-and-search-words-data-structure/" rel="noopener noreferrer" target="_blank">Design Add and Search Words Data Structure</a> — Medium</li><li><a href="https://leetcode.com/problems/word-search-ii/" rel="noopener noreferrer" target="_blank">Word Search II</a> — Hard</li><li><a href="https://leetcode.com/problems/replace-words/" rel="noopener noreferrer" target="_blank">Replace Words</a> — Medium</li><li><a href="https://leetcode.com/problems/search-suggestions-system/" rel="noopener noreferrer" target="_blank">Search Suggestions System</a> — Medium</li><li><a href="https://leetcode.com/problems/longest-word-in-dictionary/" rel="noopener noreferrer" target="_blank">Longest Word in Dictionary</a> — Easy</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/implement-trie-prefix-tree/" rel="noopener noreferrer" target="_blank">Implement Trie (Prefix Tree)</a> — Medium</li><li><a href="https://leetcode.com/problems/design-add-and-search-words-data-structure/" rel="noopener noreferrer" target="_blank">Design Add and Search Words Data Structure</a> — Medium</li><li><a href="https://leetcode.com/problems/word-search-ii/" rel="noopener noreferrer" target="_blank">Word Search II</a> — Hard (baad mein, ch19 backtracking + ch21 tries ke baad)</li><li><a href="https://leetcode.com/problems/replace-words/" rel="noopener noreferrer" target="_blank">Replace Words</a> — Medium</li><li><a href="https://leetcode.com/problems/search-suggestions-system/" rel="noopener noreferrer" target="_blank">Search Suggestions System</a> — Medium</li><li><a href="https://leetcode.com/problems/longest-word-in-dictionary/" rel="noopener noreferrer" target="_blank">Longest Word in Dictionary</a> — Easy</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../dynamic-programming/"><span>Pichla</span><strong>Dynamic Programming</strong></a><a class="pager__next" href="../bit-manipulation/"><span>Agla</span><strong>Bit Manipulation</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 26 of 28</p>
-      <p class="lede">Insert words, tell a full word from a prefix, and count words under a prefix.</p>
+      <p class="lede">Insert words, tell a full word from a prefix, count words under a prefix, delete, wildcard search, and autocomplete.</p>
       <ul class="meta">
         <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=trie">trie</a> <a class="tag" href="../../../search/?tag=prefix">prefix</a></li>
@@ -472,6 +551,85 @@ false</code></pre></figure>
 0</code></pre></figure>
 <h4 id="en-41-delete-wildcard-and-autocomplete"><a href="#en-41-delete-wildcard-and-autocomplete" tabindex="-1">4.1 Delete, wildcard, and autocomplete</a></h4>
 <p>Think of a trie like a shared road sign: <strong>delete</strong> clears <code>end = false</code> at the last node and only prunes nodes upward when no other words use them. A <strong>wildcard</strong> (<code>.</code> like a joker card) branches across all non-null slots among the <code>26</code> children instead of one letter, and <strong>autocomplete</strong> walks to the prefix node and collects words (or top suggestions) from its subtree.</p>
+<figure class="code"><figcaption><span>TrieOpsDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.*;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TrieOpsDemo {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String w) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; w.length(); i++) {
+            <span class="tok-k">int</span> c = w.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> hasChildren(Node n) {
+        <span class="tok-k">for</span> (Node ch : n.next) <span class="tok-k">if</span> (ch != <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+        <span class="tok-k">return</span> <span class="tok-l">false</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> delete(Node cur, String w, <span class="tok-k">int</span> d) {
+        <span class="tok-k">if</span> (cur == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">if</span> (d == w.length()) {
+            cur.end = <span class="tok-l">false</span>;
+            <span class="tok-k">return</span> !hasChildren(cur);
+        }
+        <span class="tok-k">int</span> c = w.charAt(d) - <span class="tok-s">'a'</span>;
+        <span class="tok-k">if</span> (delete(cur.next[c], w, d + <span class="tok-n">1</span>)) cur.next[c] = <span class="tok-l">null</span>;
+        <span class="tok-k">return</span> !cur.end &amp;&amp; !hasChildren(cur);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> searchWildcard(Node cur, String pat, <span class="tok-k">int</span> d) {
+        <span class="tok-k">if</span> (cur == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">if</span> (d == pat.length()) <span class="tok-k">return</span> cur.end;
+        <span class="tok-k">char</span> ch = pat.charAt(d);
+        <span class="tok-k">if</span> (ch == <span class="tok-s">'.'</span>) {
+            <span class="tok-k">for</span> (Node child : cur.next) {
+                <span class="tok-k">if</span> (child != <span class="tok-l">null</span> &amp;&amp; searchWildcard(child, pat, d + <span class="tok-n">1</span>)) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+            }
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        <span class="tok-k">return</span> searchWildcard(cur.next[ch - <span class="tok-s">'a'</span>], pat, d + <span class="tok-n">1</span>);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> collect(Node n, StringBuilder sb, List&lt;String&gt; out) {
+        <span class="tok-k">if</span> (n.end) out.add(sb.toString());
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">26</span>; i++) {
+            <span class="tok-k">if</span> (n.next[i] != <span class="tok-l">null</span>) {
+                sb.append((<span class="tok-k">char</span>) (<span class="tok-s">'a'</span> + i));
+                collect(n.next[i], sb, out);
+                sb.deleteCharAt(sb.length() - <span class="tok-n">1</span>);
+            }
+        }
+    }
+    <span class="tok-k">static</span> List&lt;String&gt; autocomplete(Node root, String prefix) {
+        List&lt;String&gt; out = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> out;
+            cur = cur.next[c];
+        }
+        collect(cur, <span class="tok-k">new</span> StringBuilder(prefix), out);
+        <span class="tok-k">return</span> out;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// wildcard '.', autocomplete, and delete without breaking shared prefixes</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        insert(root, <span class="tok-s">&quot;cart&quot;</span>);
+        System.out.println(searchWildcard(root, <span class="tok-s">&quot;c.t&quot;</span>, <span class="tok-n">0</span>));
+        System.out.println(autocomplete(root, <span class="tok-s">&quot;ca&quot;</span>));
+        delete(root, <span class="tok-s">&quot;car&quot;</span>, <span class="tok-n">0</span>);
+        System.out.println(autocomplete(root, <span class="tok-s">&quot;ca&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+[car, cart, cat]
+[cart, cat]</code></pre></figure>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
 <p>Insert <code>cat</code>. Search for <code>cat</code> is true, because the <code>t</code> node has the end mark. Search for <code>ca</code> is false, because the <code>a</code> node was only a step on the path. <code>starts</code> of <code>ca</code> is true. <code>starts</code> of <code>dog</code> is false. Those are the four printed lines. The prefix counter prints <code>2</code> for <code>ca</code>, <code>1</code> for <code>d</code>, and <code>0</code> for <code>z</code>. Mark only <code>t</code> as an end on <code>c-a-t</code>, then read those booleans.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
@@ -589,7 +747,7 @@ false</code></pre></figure></div></details>
 <details class="note qa" id="en-q5"><summary>If the prefix itself is a stored word, does it enter the count?</summary><div class="qa__a prose"><p>Yes. On the first line, <code>countEnds</code> looks at the <code>end</code> of the node where the walk stopped. If <code>a.end</code> were true, the count for <code>ca</code> would start at <code>1</code>, then <code>cat</code> and <code>car</code> would be added. The total would be <code>3</code>. In this demo <code>ca</code> was not inserted, so the start is <code>0</code> and the children add <code>2</code>.</p></div></details>
 <h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
-<ol><li><a href="https://leetcode.com/problems/implement-trie-prefix-tree/" rel="noopener noreferrer" target="_blank">Implement Trie (Prefix Tree)</a> — Medium</li><li><a href="https://leetcode.com/problems/design-add-and-search-words-data-structure/" rel="noopener noreferrer" target="_blank">Design Add and Search Words Data Structure</a> — Medium</li><li><a href="https://leetcode.com/problems/word-search-ii/" rel="noopener noreferrer" target="_blank">Word Search II</a> — Hard</li><li><a href="https://leetcode.com/problems/replace-words/" rel="noopener noreferrer" target="_blank">Replace Words</a> — Medium</li><li><a href="https://leetcode.com/problems/search-suggestions-system/" rel="noopener noreferrer" target="_blank">Search Suggestions System</a> — Medium</li><li><a href="https://leetcode.com/problems/longest-word-in-dictionary/" rel="noopener noreferrer" target="_blank">Longest Word in Dictionary</a> — Easy</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/implement-trie-prefix-tree/" rel="noopener noreferrer" target="_blank">Implement Trie (Prefix Tree)</a> — Medium</li><li><a href="https://leetcode.com/problems/design-add-and-search-words-data-structure/" rel="noopener noreferrer" target="_blank">Design Add and Search Words Data Structure</a> — Medium</li><li><a href="https://leetcode.com/problems/word-search-ii/" rel="noopener noreferrer" target="_blank">Word Search II</a> — Hard (later, after ch19 backtracking + ch21 tries)</li><li><a href="https://leetcode.com/problems/replace-words/" rel="noopener noreferrer" target="_blank">Replace Words</a> — Medium</li><li><a href="https://leetcode.com/problems/search-suggestions-system/" rel="noopener noreferrer" target="_blank">Search Suggestions System</a> — Medium</li><li><a href="https://leetcode.com/problems/longest-word-in-dictionary/" rel="noopener noreferrer" target="_blank">Longest Word in Dictionary</a> — Easy</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../dynamic-programming/"><span>Previous</span><strong>Dynamic Programming</strong></a><a class="pager__next" href="../bit-manipulation/"><span>Next</span><strong>Bit Manipulation</strong></a></nav>
     </div>

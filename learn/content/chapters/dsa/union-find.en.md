@@ -2,7 +2,7 @@
 title: Union-find
 slug: union-find
 section: dsa
-description: Four desks. Three unions leave one component.
+description: Four desks, three unions leaving one component, plus UnionOptimized with path compression and union by rank in O(α(n)) amortized time.
 tags: [union-find, components, parent]
 code: java
 ---
@@ -145,15 +145,15 @@ The second line is `1`.
 - Assuming every unite drops a component. A unite on the same root drops `0`.
 - Treating find as a direct index in the parent array. Find walks to the root.
 - Calling `1` a time. The first line is a component count. The second line is a same-root flag.
-- Assuming path compression in this program. The loop walks the parent as it was written.
+- Using plain `find` without path compression or union by rank on large inputs (which can degrade to `O(n)` per `find`), instead of `UnionOptimized` with path compression and rank (`O(α(n))` amortized).
 
 ## Summary
 
 - **Groups.** Union-find groups items and uses one root to say two items share a group.
 - **Parts.** After the unions `0-1`, `2-3`, and `1-2`, the print is `1`.
 - **Same root.** Find on `0` and find on `3` both reach `0`, so the second line is `1`.
-- **Apart.** When only `0-1` is joined, `2` stays apart, and `SameRoot` prints `0`.
-- **Repeat.** A second unite on the same root does not drop the parts. It returns `0`.
+- **Repeat.** A second unite on the same root does not drop the parts (`0`).
+- **Optimized DSU.** `UnionOptimized` adds path compression and union by rank so `find` and `unite` run in `O(α(n))` amortized time.
 
 The next project is campus paths.
 There the group and the hop are two different questions.
@@ -195,7 +195,7 @@ The first line is `1`, the remaining components. The second line is `1`, because
 :::qa
 What does find do?
 ---
-It walks the parent until `parent[x] == x`. This program has no path compression. The parent of `3` is `2` and the parent of `2` is `0`, so find on `3` returns the root `0`. There is no rank in this file either.
+`find` walks the `parent` chain until `parent[x] == x`. In the basic `UnionCount` demo, `find` walks without compression (`3 -> 2 -> 0`) so the raw array is easy to trace; in `UnionOptimized`, `find` uses path compression (`parent[x] = find(parent, parent[x])`) and `unite` uses union by rank so every node flattens toward the root.
 :::
 
 :::qa
@@ -207,7 +207,7 @@ The two items are already in one group. Unite returns `0`. `SameRoot` is a small
 :::qa
 What complexity should you assume?
 ---
-In this looping find, one find can take `O(n)` if the chain is long. Unite is two finds. Path compression and rank make that nearly constant. This file skips that optimization so the parent array stays easy to read. Brute force scans the whole list on every question.
+In the unoptimized loop (`UnionCount`), a single `find` can take `O(n)` on a tall chain. `UnionOptimized` adds path compression and union by rank, bringing each `find` and `unite` down to `O(α(n))` amortized time (nearly constant), while brute force scans the whole list on every query.
 :::
 
 ## Problems

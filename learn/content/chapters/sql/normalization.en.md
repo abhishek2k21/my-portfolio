@@ -19,7 +19,7 @@ Normalization is a design process that eliminates duplication and prevents three
 - **Deletion anomaly:** Deleting the last city row for a dish permanently erases that dish's price too.
 
 The Normal Forms fix these step by step:
-- **1NF (First Normal Form):** Every cell holds an atomic (single) value, there are no repeating groups/arrays, and the table has a primary key so duplicate rows cannot exist.
+- **1NF (First Normal Form):** Every cell holds an atomic (single) value and there are no repeating groups or arrays (in practice, you also add a primary key so duplicate rows cannot exist).
 - **2NF (Second Normal Form):** 1NF + no **partial dependency**—every non-key column must depend on the entire primary key, not just part of it.
 - **3NF (Third Normal Form):** 2NF + no **transitive dependency**—no non-key column may depend on another non-key column (break `A -> B -> C`).
 - **BCNF (Boyce-Codd Normal Form):** Every determinant (`X -> Y`) must be a **superkey**; it is a stricter form of 3NF that also removes anomalies between overlapping candidate keys.
@@ -202,6 +202,63 @@ Asha|Computer Science|Dr. Sen
 Ravi|Computer Science|Dr. Sen
 ```
 
+### 3) BCNF Decomposition: Overlapping Candidate Keys (`mentor` -> `subject`)
+
+Suppose `enroll_mentor(student_id, subject, mentor)` tracks which mentor teaches a student's subject, where each `(student_id, subject)` has one `mentor` and each `mentor` teaches only one `subject` (`mentor -> subject`). This table is already in **3NF** (all attributes are part of a candidate key), yet it violates **BCNF** because `mentor` determines `subject` without being a superkey—so you cannot record a new mentor's subject before a student enrolls. Splitting into `mentor_subject(mentor PK, subject)` and `student_mentor(student_id, mentor FK)` puts every determinant as a superkey:
+
+**Dialect: SQLite** (Query 5: BCNF join across 5 student-mentor enrollments)
+
+| student_id | mentor | subject |
+| --- | --- | --- |
+| 101 | Dr. Rao | SQL |
+| 102 | Dr. Rao | SQL |
+| 103 | Dr. Iyer | Java |
+| 104 | Dr. Iyer | Java |
+| 105 | Dr. Nair | DSA |
+
+```sql
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE mentor_subject (
+  mentor TEXT PRIMARY KEY,
+  subject TEXT NOT NULL
+);
+
+CREATE TABLE student_mentor (
+  student_id INTEGER NOT NULL,
+  mentor TEXT NOT NULL REFERENCES mentor_subject(mentor),
+  PRIMARY KEY (student_id, mentor)
+);
+
+INSERT INTO mentor_subject VALUES
+  ('Dr. Rao', 'SQL'),
+  ('Dr. Iyer', 'Java'),
+  ('Dr. Nair', 'DSA');
+
+INSERT INTO student_mentor VALUES
+  (101, 'Dr. Rao'),
+  (102, 'Dr. Rao'),
+  (103, 'Dr. Iyer'),
+  (104, 'Dr. Iyer'),
+  (105, 'Dr. Nair');
+
+SELECT sm.student_id, ms.subject, sm.mentor
+FROM student_mentor sm
+JOIN mentor_subject ms ON ms.mentor = sm.mentor
+ORDER BY sm.student_id;
+```
+
+**Expected output**
+
+```output
+student_id|subject|mentor
+101|SQL|Dr. Rao
+102|SQL|Dr. Rao
+103|Java|Dr. Iyer
+104|Java|Dr. Iyer
+105|DSA|Dr. Nair
+```
+
 ## Dry run
 
 1. **2NF Split:** `dish` stores each dish's price once (`id` PK), and `served` uses a composite PK `(dish_id, city)` so duplicate pairs are rejected. In Query 2, updating `dish` 1 to 130 immediately updates both Bengaluru and Chennai to 130 without touching `served`.
@@ -218,12 +275,10 @@ Ravi|Computer Science|Dr. Sen
 ## Summary
 
 - **Anomalies.** Unnormalized tables suffer from insertion, update, and deletion anomalies.
-- **1NF & 2NF.** 1NF enforces atomic cells and a PK; 2NF removes partial dependencies (`dish` + `served`).
+- **1NF & 2NF.** 1NF enforces atomic cells with no repeating groups (with a PK in practice to block duplicate rows); 2NF removes partial dependencies (`dish` + `served`).
 - **3NF & BCNF.** 3NF removes transitive dependencies (`student` -> `department` -> `head_name`); BCNF requires every determinant to be a superkey.
 - **Primary Keys.** Every normalized table must have an explicit `PRIMARY KEY` to prevent duplicate rows.
 - **Denormalization.** Only denormalize after measuring a real read-latency bottleneck in production.
-
-The next chapter covers views and stored procedures.
 
 ## Practice
 
@@ -250,7 +305,7 @@ An update anomaly occurs when a repeated fact is updated in one row but left sta
 :::qa
 What is the difference between 1NF, 2NF, 3NF, and BCNF?
 ---
-**1NF:** Atomic cells, no repeating groups, and a primary key. **2NF:** 1NF + no partial dependency on part of a composite key. **3NF:** 2NF + no transitive dependency between non-key columns. **BCNF:** Every determinant must be a superkey.
+**1NF:** Atomic cells and no repeating groups (plus a primary key in practice to prevent duplicate rows). **2NF:** 1NF + no partial dependency on part of a composite key. **3NF:** 2NF + no transitive dependency between non-key columns. **BCNF:** Every determinant must be a superkey.
 :::
 
 :::qa
@@ -279,7 +334,7 @@ Always start with a clean 3NF or BCNF design so facts never contradict each othe
 
 ### Say this in the interview:
 
-- "1NF enforces atomic cells and a PK, 2NF removes partial dependencies, 3NF removes transitive dependencies, and BCNF requires every determinant to be a superkey."
+- "1NF enforces atomic cells with no repeating groups, 2NF removes partial dependencies, 3NF removes transitive dependencies, and BCNF requires every determinant to be a superkey."
 - "Normalization eliminates insertion, update, and deletion anomalies—and every normalized table must have an explicit `PRIMARY KEY`."
 
 ## Problems

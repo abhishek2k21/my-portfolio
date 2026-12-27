@@ -181,8 +181,6 @@ id|name|price|order_count
 - **`DISTINCT` Misuse.** `GROUP BY` ke saath `SELECT DISTINCT` redundant hai aur `SUM(DISTINCT col)` duplicate sales ko galat tarah se hata deta hai.
 - **Engines & Functional Dependency.** Postgres aur MySQL (`ONLY_FULL_GROUP_BY`) arbitrary ungrouped columns mana karte hain, par `GROUP BY` primary key karne par functionally dependent columns allow karte hain.
 
-Agle chapter mein hum normalization (1NF, 2NF, 3NF, BCNF) aur anomalies seekhenge.
-
 ## Practice
 
 1. Chennai ki teen rows (`2`, `3`, `NULL`) par `COUNT(*)`, `COUNT(qty)`, aur `AVG(qty)` kya values denge?

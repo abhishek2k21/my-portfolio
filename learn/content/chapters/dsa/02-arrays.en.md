@@ -2,7 +2,7 @@
 title: Arrays
 slug: arrays
 section: dsa
-description: A prefix turns a range into one subtraction, a right rotate shifts one step, and Kadane keeps the best contiguous sum.
+description: A prefix turns a range into one subtraction, right rotate shifts by 1 or k steps, and Kadane keeps the best contiguous sum.
 tags: [arrays, prefix-sum, rotation]
 ---
 
@@ -100,7 +100,7 @@ public class RotateRight {
 
 #### 2.2 Rotate by k (3-reverse trick)
 
-Picture a five-coach train `[1, 2, 3, 4, 5]` where the last `k = 2` coaches must move to the front. Shifting one coach at a time `k` times costs `O(n * k)`. Instead, reverse three times: reverse the whole train (`5, 4, 3, 2, 1`), reverse the first `k` coaches (`4, 5, 3, 2, 1`), and reverse the remaining `n - k` coaches (`4, 5, 1, 2, 3`). Always reduce `k = k % n` first so `k >= n` wraps cleanly. This runs in `O(n)` time and `O(1)` extra space.
+Picture a five-coach train `[1, 2, 3, 4, 5]` where the last `k = 2` coaches must move to the front. Shifting one coach at a time `k` times costs `O(n * k)`. Instead, reverse three times: reverse the whole train (`5, 4, 3, 2, 1`), reverse the first `k` coaches (`4, 5, 3, 2, 1`), and reverse the remaining `n - k` coaches (`4, 5, 1, 2, 3`). Always normalize `k = ((k % n) + n) % n` first so both `k >= n` and negative `k` (left rotation) wrap cleanly. This runs in `O(n)` time and `O(1)` extra space.
 
 ```java RotateByK.java run
 import java.util.Arrays;
@@ -115,20 +115,24 @@ public class RotateByK {
         }
     }
     static void rotate(int[] a, int k) {
-        if (a.length == 0) return;
-        k %= a.length;
-        reverse(a, 0, a.length - 1);
+        int n = a.length;
+        if (n == 0) return;
+        k = ((k % n) + n) % n;
+        reverse(a, 0, n - 1);
         reverse(a, 0, k - 1);
-        reverse(a, k, a.length - 1);
+        reverse(a, k, n - 1);
     }
     public static void main(String[] args) {
-        // rotate right by k = 2 and k = 7 (wraps around length 5)
+        // rotate right by k = 2, k = 7 (wraps), and k = -1 (left by 1)
         int[] a = {1, 2, 3, 4, 5};
         rotate(a, 2);
         System.out.println(Arrays.toString(a));
         int[] b = {1, 2, 3, 4, 5};
         rotate(b, 7);
         System.out.println(Arrays.toString(b));
+        int[] c = {1, 2, 3, 4, 5};
+        rotate(c, -1);
+        System.out.println(Arrays.toString(c));
     }
 }
 ```
@@ -138,6 +142,7 @@ public class RotateByK {
 ```output
 [4, 5, 1, 2, 3]
 [4, 5, 1, 2, 3]
+[2, 3, 4, 5, 1]
 ```
 
 ### 3. Kadane's algorithm
@@ -192,7 +197,7 @@ public class KadaneDemo {
 
 ## Dry run
 
-`2, 1, 3, 4` builds prefix `2, 3, 6, 10`, printing `10` and `10 - 2 = 8` for `1..3`. Rotate turns `1, 2, 3, 4` into `4, 1, 2, 3` (printing `4, 1, 3`), `RotateByK` turns `{1, 2, 3, 4, 5}` with `k = 2` into `[4, 5, 1, 2, 3]`, and Kadane prints `6`, `-1`, and `0`.
+`2, 1, 3, 4` builds prefix `2, 3, 6, 10`, printing `10` and `10 - 2 = 8` for `1..3`. Rotate turns `1, 2, 3, 4` into `4, 1, 2, 3` (printing `4, 1, 3`), `RotateByK` turns `{1, 2, 3, 4, 5}` into `[4, 5, 1, 2, 3]` for `k = 2` and `k = 7` and `[2, 3, 4, 5, 1]` for `k = -1`, and Kadane prints `6`, `-1`, and `0`.
 
 ## Common mistakes
 
@@ -204,7 +209,7 @@ public class KadaneDemo {
 ## Summary
 
 - **Prefix.** Add once. The sum from `L` to `R` is `pre[R] - pre[L - 1]`. When `L` is `0`, the answer is `pre[R]`.
-- **Rotate.** For one step, save the last value and shift from the end; for `k` steps, reduce `k %= length` and run three reverses (full, `0..k-1`, `k..n-1`) in `O(n)` time and `O(1)` space.
+- **Rotate.** For one step, save the last value and shift from the end; for `k` steps, normalize `k = ((k % n) + n) % n` and run three reverses (full, `0..k-1`, `k..n-1`) in `O(n)` time and `O(1)` space.
 - **Bounds.** Index `0` is the first slot. The last legal index is `length - 1`. `a[length]` is outside the array.
 - **Kadane.** At each index, add the old sum or start a new stretch here. `best` does not fall because `cur` got smaller.
 - **Edges.** Do not read `a[0]` on an empty array. If every value is negative, the largest number is the best. A lone `0` is valid.
@@ -337,4 +342,4 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 3. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium
 4. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) — Easy
 5. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium (later, after ch10)
-6. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) — Medium
+6. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) — Medium (later, after prefix-sum)

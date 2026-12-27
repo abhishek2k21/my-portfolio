@@ -2,7 +2,7 @@
 title: Queue/Deque
 slug: queue-deque
 section: dsa
-description: A FIFO queue, aur sliding window maximum with a deque of indexes.
+description: FIFO queue, modulo wrap-around circular queue, aur deque of indexes se sliding window maximum.
 tags: [queue, deque, window]
 ---
 
@@ -141,6 +141,7 @@ public class CircularQueueDemo {
             return true;
         }
         int dequeue() {
+            if (size == 0) return -1;
             int val = buf[head];
             head = (head + 1) % buf.length;
             size--;
@@ -156,6 +157,9 @@ public class CircularQueueDemo {
         System.out.println(rq.dequeue());
         System.out.println(rq.enqueue(40));
         System.out.println(rq.dequeue());
+        rq.dequeue();
+        rq.dequeue();
+        System.out.println(rq.dequeue());
     }
 }
 ```
@@ -166,11 +170,12 @@ public class CircularQueueDemo {
 10
 true
 20
+-1
 ```
 
 ## Dry run
 
-Queue `10` aur `20` leti hai, `10` print karti hai, phir `30` peeche judta hai aur `20`, `30` print hote hain. Window max mein `3` aane par `1` girta hai aur `5` aakhri do windows ka max banta hai, isliye `3 5 5` print hota hai. Khali deque par `removeFirst` exception deta hai, isliye pehle size dekho.
+Queue `10` aur `20` leti hai, `10` print karti hai, phir `30` peeche judta hai aur `20`, `30` print hote hain. Window max mein `3` aane par `1` girta hai aur `5` aakhri do windows ka max banta hai, isliye `3 5 5` print hota hai. `RingQueue` mein `dequeue()` `if (size == 0) return -1;` guard karta hai taaki `size` kabhi negative na ho, aur `ArrayDeque` par `removeFirst` se pehle size dekho.
 
 ## Common mistakes
 

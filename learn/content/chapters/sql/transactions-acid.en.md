@@ -13,7 +13,7 @@ When transferring money between two accounts, subtracting 30 from one and adding
 
 ## Definition
 
-A **transaction** is a group of SQL statements that either all commit together or all roll back together. **ACID** names the four guarantees:
+Think of a **transaction** like a sealed bank-transfer voucher: either both the debit and the credit are stamped together (`COMMIT`), or the whole voucher is torn up (`ROLLBACK`) so no half-finished state leaks out. Formally, a transaction is a group of SQL statements that either all commit together or all roll back together. **ACID** names the four guarantees:
 
 - **Atomicity (A):** All-or-nothing execution (`COMMIT` saves all writes; `ROLLBACK` undoes them; `SAVEPOINT` rolls back only part of a transaction).
 - **Consistency (C):** Constraints (`CHECK`, `PRIMARY KEY`, `FOREIGN KEY`) remain valid after commit.
@@ -41,8 +41,6 @@ lane: READ COMMITTED | sees 100 | dirty read blocked
 **Deadlocks:** Imagine two diners at a table where each picks up one chopstick and waits for the other's chopstick—neither can finish. In SQL, if Transaction A locks row 1 and requests row 2 while Transaction B locks row 2 and requests row 1, neither can proceed. The database detects the cycle and aborts one transaction (rolling it back with a deadlock error) so the other can finish. Always lock rows in a consistent order (e.g., lowest `id` first) to prevent deadlocks.
 
 ## Example
-
-A **brute-force** approach runs standalone auto-commit updates in application code, risking half-finished transfers. A **better** approach wraps updates in `BEGIN ... COMMIT` / `ROLLBACK` so failures undo cleanly. The **optimal** concurrent design also acquires row locks in a consistent order with `SELECT ... FOR UPDATE` (or uses atomic `bal = bal - 30` deltas) to prevent lost updates and deadlocks.
 
 All three SQLite scripts below share this 5-row `acc` table with a `CHECK (bal >= 0)` constraint:
 
@@ -289,8 +287,6 @@ In `IsoLesson.java`, H2 demonstrates four concurrency anomalies: dirty read (`40
 - **`SELECT ... FOR UPDATE`.** Locks selected rows in PostgreSQL/MySQL until commit so concurrent writers cannot overwrite stale reads.
 - **Deadlocks.** Caused by cyclic lock waits; prevent them by acquiring locks in a consistent order, and retry if the engine aborts a victim transaction.
 
-The next chapter covers views, materialized views, and stored procedures across SQL engines.
-
 ## Practice
 
 1. In Query 3, why did Chitra's balance become `300` while Esha's stayed `15`?
@@ -354,6 +350,11 @@ What does `SAVEPOINT` do inside a transaction?
 ---
 `SAVEPOINT name` marks a point inside an active transaction so `ROLLBACK TO name` can undo only the statements after that point without aborting the entire transaction.
 :::
+
+### Say this in the interview:
+
+- "ACID guarantees all-or-nothing execution (`Atomicity`), valid constraints (`Consistency`), concurrent safety (`Isolation`), and crash persistence (`Durability`)."
+- "PostgreSQL defaults to `READ COMMITTED` and MySQL InnoDB defaults to `REPEATABLE READ`; prevent lost updates with `SELECT ... FOR UPDATE` and prevent deadlocks by locking rows in a consistent order."
 
 ## Problems
 

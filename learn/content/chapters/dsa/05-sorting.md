@@ -100,7 +100,7 @@ public class MergeSortDemo {
     }
     static void sort(int[] a, int l, int r, int[] tmp) {
         if (l >= r) return;
-        int m = (l + r) / 2;
+        int m = l + (r - l) / 2;
         sort(a, l, m, tmp);
         sort(a, m + 1, r, tmp);
         merge(a, l, m, r, tmp);
@@ -226,9 +226,53 @@ public class QuickSortDemo {
 - **Selection sort**: Har step par bache hue hisse mein se sabse chhota element dhoondhkar front par swap karta hai. Yeh hamesha `O(n²)` comparisons karta hai (best case bhi `O(n²)`), par sirf `O(n)` swaps karta hai.
 - **Insertion sort**: Taash ke patte haath mein jamaane jaisa hai—agla element uthao aur pehle se sorted left hisse mein sahi jagah tak khiskao. Lagbhag sorted array par iska best case `O(n)` hai aur yeh stable rehta hai, jabki worst case `O(n²)` hai.
 
+```java SelectionInsertionDemo.java run
+import java.util.Arrays;
+public class SelectionInsertionDemo {
+    static void selectionSort(int[] a) {
+        for (int i = 0; i < a.length - 1; i++) {
+            int minIdx = i;
+            for (int j = i + 1; j < a.length; j++) {
+                if (a[j] < a[minIdx]) minIdx = j;
+            }
+            int t = a[i];
+            a[i] = a[minIdx];
+            a[minIdx] = t;
+        }
+    }
+    static void insertionSort(int[] a) {
+        for (int i = 1; i < a.length; i++) {
+            int key = a[i];
+            int j = i - 1;
+            while (j >= 0 && a[j] > key) {
+                a[j + 1] = a[j];
+                j--;
+            }
+            a[j + 1] = key;
+        }
+    }
+    public static void main(String[] args) {
+        // selection and insertion sort on {4, 1, 3, 2}
+        int[] s = {4, 1, 3, 2};
+        selectionSort(s);
+        System.out.println(Arrays.toString(s));
+        int[] ins = {4, 1, 3, 2};
+        insertionSort(ins);
+        System.out.println(Arrays.toString(ins));
+    }
+}
+```
+
+**Expected output**
+
+```output
+[1, 2, 3, 4]
+[1, 2, 3, 4]
+```
+
 ## Dry run
 
-Bubble sort `{4, 1, 3, 2}` ko `{1, 2, 3, 4}` banakar `1, 2, 4` print karta hai; merge sort `{5, 1, 4, 2}` par `1` aur `5`; `Arrays.sort` `{9, 2, 7}` par `2` aur `9`; aur quick sort `1 4 8` ke saath comparison counts `6` aur `4` print karta hai.
+Bubble sort `{4, 1, 3, 2}` ko `{1, 2, 3, 4}` banakar `1, 2, 4` print karta hai; merge sort `{5, 1, 4, 2}` par `1` aur `5`; `Arrays.sort` `{9, 2, 7}` par `2` aur `9`; quick sort `1 4 8` ke saath comparison counts `6` aur `4` print karta hai; aur `SelectionInsertionDemo` dono sorts se `[1, 2, 3, 4]` deta hai.
 
 ## Common mistakes
 
@@ -391,7 +435,7 @@ Har pass ke baad poori array dikhao (`4, 1, 3, 2` -> `1, 3, 2, 4` -> `1, 2, 3, 4
 Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.
 
 1. [Sort an Array](https://leetcode.com/problems/sort-an-array/) — Medium
-2. [Sort Colors](https://leetcode.com/problems/sort-colors/) — Medium
+2. [Sort Colors](https://leetcode.com/problems/sort-colors/) — Medium (baad me, ch07 ke baad)
 3. [Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/) — Easy
 4. [Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/) — Medium (baad me, ch17 ke baad)
 5. [Largest Number](https://leetcode.com/problems/largest-number/) — Medium

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Graphs BFS/DFS — DSA in Java" data-title-en="Graphs BFS/DFS — DSA in Java" data-desc-hi="An adjacency list, DFS, and BFS on four nodes." data-desc-en="An adjacency list, DFS, and BFS on four nodes." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Graphs BFS/DFS — DSA in Java" data-title-en="Graphs BFS/DFS — DSA in Java" data-desc-hi="Adjacency list, DFS, BFS, disconnected components, directed edges, aur 2D grid graphs." data-desc-en="Adjacency list, DFS, BFS, disconnected components, directed edges, and 2D grid graphs." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Graphs BFS/DFS — DSA in Java</title>
-  <meta name="description" content="An adjacency list, DFS, and BFS on four nodes.">
+  <meta name="description" content="Adjacency list, DFS, BFS, disconnected components, directed edges, aur 2D grid graphs.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/graphs-bfs-dfs/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Graphs BFS/DFS — DSA in Java">
-  <meta property="og:description" content="An adjacency list, DFS, and BFS on four nodes.">
+  <meta property="og:description" content="Adjacency list, DFS, BFS, disconnected components, directed edges, aur 2D grid graphs.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/graphs-bfs-dfs/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Graphs BFS/DFS — DSA in Java">
-  <meta name="twitter:description" content="An adjacency list, DFS, and BFS on four nodes.">
+  <meta name="twitter:description" content="Adjacency list, DFS, BFS, disconnected components, directed edges, aur 2D grid graphs.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Graphs BFS/DFS — DSA in Java","description":"An adjacency list, DFS, and BFS on four nodes.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/graphs-bfs-dfs/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Graphs BFS/DFS — DSA in Java","description":"Adjacency list, DFS, BFS, disconnected components, directed edges, aur 2D grid graphs.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/graphs-bfs-dfs/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,7 +115,7 @@
       <h1><span class="lang-hi">Graphs BFS/DFS</span><span class="lang-en">Graphs BFS/DFS</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 18 of 28</p>
-      <p class="lede">An adjacency list, DFS, and BFS on four nodes.</p>
+      <p class="lede">Adjacency list, DFS, BFS, disconnected components, directed edges, aur 2D grid graphs.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=graph">graph</a> <a class="tag" href="../../../search/?tag=dfs">dfs</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a></li>
@@ -224,7 +224,7 @@
 <p>Visit order yahin rukta hai. Kitne edges door hai, woh number is output mein nahi. Woh hop count shortest-path chapter ka <code>dist</code> array hai.</p>
 <h3 id="hi-4-disconnected-directed-and-grid-graphs"><a href="#hi-4-disconnected-directed-and-grid-graphs" tabindex="-1">4. Disconnected, directed, and grid graphs</a></h3>
 <h4 id="hi-41-components-one-way-edges-and-2d-grids"><a href="#hi-41-components-one-way-edges-and-2d-grids" tabindex="-1">4.1 Components, one-way edges, and 2D grids</a></h4>
-<ul><li><strong>Disconnected graphs:</strong> Alag-alag islands jinke beech koi pul nahi—akela <code>dfs(0)</code> doosre islands tak nahi pahunchta, isliye <code>for (int i = 0; i &lt; n; i++)</code> chalakar har <code>!seen[i]</code> par naya traversal start karo.</li><li><strong>Directed graphs:</strong> One-way sadkon jaisa—sirf <code>g.get(u).add(v)</code> jodo, reverse edge nahi (directed cycle detection aur ordering baad me, ch18 ke baad, ch19 topological sort mein aayega).</li><li><strong>Grid graphs:</strong> 2D matrix ek implicit graph hai jahan har cell <code>(r, c)</code> ke 4 neighbours <code>dr = {-1, 1, 0, 0}</code> aur <code>dc = {0, 0, -1, 1}</code> se milte hain—step lene se pehle bounds check karo.</li></ul>
+<ul><li><strong>Disconnected graphs:</strong> Alag-alag islands jinke beech koi pul nahi—akela <code>dfs(0)</code> doosre islands tak nahi pahunchta, isliye <code>for (int i = 0; i &lt; n; i++)</code> chalakar har <code>!seen[i]</code> par naya traversal start karo.</li><li><strong>Directed graphs:</strong> One-way sadkon jaisa—sirf <code>g.get(u).add(v)</code> jodo, reverse edge nahi (directed cycle detection aur ordering baad mein, Topological Sort chapter mein aayega).</li><li><strong>Grid graphs:</strong> 2D matrix ek implicit graph hai jahan har cell <code>(r, c)</code> ke 4 neighbours <code>dr = {-1, 1, 0, 0}</code> aur <code>dc = {0, 0, -1, 1}</code> se milte hain—step lene se pehle bounds check karo.</li></ul>
 <figure class="code"><figcaption><span>GridAndComponents.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> GridAndComponents {
     <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">int</span>[] DR = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
     <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">int</span>[] DC = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
@@ -334,13 +334,13 @@ true</code></pre></figure></div></details>
 <details class="note qa" id="hi-q5"><summary>seen array ke bina kya bura hota hai?</summary><div class="qa__a prose"><p>Is graph mein cycle hai: <code>0</code> se <code>1</code>, <code>1</code> se <code>3</code>, <code>3</code> se <code>2</code>, <code>2</code> se <code>0</code>. DFS bina seen ke usi cycle pe recursive call karti rahegi. Stack badhta rahega. Program visit order print karke khatam nahi hoga. BFS mein bhi <code>3</code> do raston se dikhta hai, isliye pehli visit pe mark karna zaroori hai.</p></div></details>
 <h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
-<ol><li><a href="https://leetcode.com/problems/number-of-islands/" rel="noopener noreferrer" target="_blank">Number of Islands</a> — Medium</li><li><a href="https://leetcode.com/problems/clone-graph/" rel="noopener noreferrer" target="_blank">Clone Graph</a> — Medium</li><li><a href="https://leetcode.com/problems/course-schedule/" rel="noopener noreferrer" target="_blank">Course Schedule</a> — Medium</li><li><a href="https://leetcode.com/problems/pacific-atlantic-water-flow/" rel="noopener noreferrer" target="_blank">Pacific Atlantic Water Flow</a> — Medium</li><li><a href="https://leetcode.com/problems/rotting-oranges/" rel="noopener noreferrer" target="_blank">Rotting Oranges</a> — Medium</li><li><a href="https://leetcode.com/problems/max-area-of-island/" rel="noopener noreferrer" target="_blank">Max Area of Island</a> — Medium</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/number-of-islands/" rel="noopener noreferrer" target="_blank">Number of Islands</a> — Medium</li><li><a href="https://leetcode.com/problems/clone-graph/" rel="noopener noreferrer" target="_blank">Clone Graph</a> — Medium (later, after ch09 hashing + DFS)</li><li><a href="https://leetcode.com/problems/course-schedule/" rel="noopener noreferrer" target="_blank">Course Schedule</a> — Medium</li><li><a href="https://leetcode.com/problems/pacific-atlantic-water-flow/" rel="noopener noreferrer" target="_blank">Pacific Atlantic Water Flow</a> — Medium</li><li><a href="https://leetcode.com/problems/rotting-oranges/" rel="noopener noreferrer" target="_blank">Rotting Oranges</a> — Medium</li><li><a href="https://leetcode.com/problems/max-area-of-island/" rel="noopener noreferrer" target="_blank">Max Area of Island</a> — Medium</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../heap-priority-queue/"><span>Pichla</span><strong>Heap/Priority Queue</strong></a><a class="pager__next" href="../topological-sort/"><span>Agla</span><strong>Topological sort</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 18 of 28</p>
-      <p class="lede">An adjacency list, DFS, and BFS on four nodes.</p>
+      <p class="lede">Adjacency list, DFS, BFS, disconnected components, directed edges, and 2D grid graphs.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=graph">graph</a> <a class="tag" href="../../../search/?tag=dfs">dfs</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a></li>
@@ -449,7 +449,7 @@ true</code></pre></figure></div></details>
 <p>The visit order stops here. How many edges away a node is does not appear in this output. That hop count is the <code>dist</code> array in the shortest-path chapter.</p>
 <h3 id="en-4-disconnected-directed-and-grid-graphs"><a href="#en-4-disconnected-directed-and-grid-graphs" tabindex="-1">4. Disconnected, directed, and grid graphs</a></h3>
 <h4 id="en-41-components-one-way-edges-and-2d-grids"><a href="#en-41-components-one-way-edges-and-2d-grids" tabindex="-1">4.1 Components, one-way edges, and 2D grids</a></h4>
-<ul><li><strong>Disconnected graphs:</strong> Like separate islands with no bridge—a single <code>dfs(0)</code> misses unreachable islands, so loop <code>for (int i = 0; i &lt; n; i++)</code> and start a new traversal whenever <code>!seen[i]</code> to visit every component.</li><li><strong>Directed graphs:</strong> Like one-way streets—add <code>g.get(u).add(v)</code> only, without the reverse edge (directed cycle detection and ordering come later, after ch18, in ch19 topological sort).</li><li><strong>Grid graphs:</strong> A 2D matrix is an implicit graph where each cell <code>(r, c)</code> connects to 4 neighbours via <code>dr = {-1, 1, 0, 0}</code> and <code>dc = {0, 0, -1, 1}</code>—check bounds before stepping.</li></ul>
+<ul><li><strong>Disconnected graphs:</strong> Like separate islands with no bridge—a single <code>dfs(0)</code> misses unreachable islands, so loop <code>for (int i = 0; i &lt; n; i++)</code> and start a new traversal whenever <code>!seen[i]</code> to visit every component.</li><li><strong>Directed graphs:</strong> Like one-way streets—add <code>g.get(u).add(v)</code> only, without the reverse edge (directed cycle detection and ordering come later, in the Topological Sort chapter).</li><li><strong>Grid graphs:</strong> A 2D matrix is an implicit graph where each cell <code>(r, c)</code> connects to 4 neighbours via <code>dr = {-1, 1, 0, 0}</code> and <code>dc = {0, 0, -1, 1}</code>—check bounds before stepping.</li></ul>
 <figure class="code"><figcaption><span>GridAndComponents.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> GridAndComponents {
     <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">int</span>[] DR = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
     <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">int</span>[] DC = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
@@ -559,7 +559,7 @@ true</code></pre></figure></div></details>
 <details class="note qa" id="en-q5"><summary>What goes wrong without the seen array?</summary><div class="qa__a prose"><p>This graph has a cycle: <code>0</code> to <code>1</code>, <code>1</code> to <code>3</code>, <code>3</code> to <code>2</code>, and <code>2</code> to <code>0</code>. DFS without seen keeps making a recursive call on that cycle. The stack keeps growing. The program does not finish a visit order. In BFS, <code>3</code> is also visible from two paths, so the first visit has to be marked.</p></div></details>
 <h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
-<ol><li><a href="https://leetcode.com/problems/number-of-islands/" rel="noopener noreferrer" target="_blank">Number of Islands</a> — Medium</li><li><a href="https://leetcode.com/problems/clone-graph/" rel="noopener noreferrer" target="_blank">Clone Graph</a> — Medium</li><li><a href="https://leetcode.com/problems/course-schedule/" rel="noopener noreferrer" target="_blank">Course Schedule</a> — Medium</li><li><a href="https://leetcode.com/problems/pacific-atlantic-water-flow/" rel="noopener noreferrer" target="_blank">Pacific Atlantic Water Flow</a> — Medium</li><li><a href="https://leetcode.com/problems/rotting-oranges/" rel="noopener noreferrer" target="_blank">Rotting Oranges</a> — Medium</li><li><a href="https://leetcode.com/problems/max-area-of-island/" rel="noopener noreferrer" target="_blank">Max Area of Island</a> — Medium</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/number-of-islands/" rel="noopener noreferrer" target="_blank">Number of Islands</a> — Medium</li><li><a href="https://leetcode.com/problems/clone-graph/" rel="noopener noreferrer" target="_blank">Clone Graph</a> — Medium (later, after ch09 hashing + DFS)</li><li><a href="https://leetcode.com/problems/course-schedule/" rel="noopener noreferrer" target="_blank">Course Schedule</a> — Medium</li><li><a href="https://leetcode.com/problems/pacific-atlantic-water-flow/" rel="noopener noreferrer" target="_blank">Pacific Atlantic Water Flow</a> — Medium</li><li><a href="https://leetcode.com/problems/rotting-oranges/" rel="noopener noreferrer" target="_blank">Rotting Oranges</a> — Medium</li><li><a href="https://leetcode.com/problems/max-area-of-island/" rel="noopener noreferrer" target="_blank">Max Area of Island</a> — Medium</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../heap-priority-queue/"><span>Previous</span><strong>Heap/Priority Queue</strong></a><a class="pager__next" href="../topological-sort/"><span>Next</span><strong>Topological sort</strong></a></nav>
     </div>

@@ -118,9 +118,12 @@ Both programs walk one line. In both, the right edge moves forward. The differen
 
 #### 3.1 Generic shrink template
 
-A variable-size window moves like a caterpillar: its head (`right`) stretches forward one step at a time, and whenever the window breaks the rule (or meets a target), its tail (`left`) pulls forward in a `while` loop until the window is valid again.
+A variable-size window moves like a caterpillar: its head (`right`) stretches forward one step at a time, and its tail (`left`) catches up in a `while` loop. Where you update `best` depends on whether you want a **maximum** or **minimum** window:
+- **Maximum window** (shrink while *invalid*): update `best` **after** the `while` loop, once the window is valid again.
+- **Minimum window** (shrink while *valid*): update `best` **inside** the `while` loop before removing `a[left]`.
 
 ```text
+// Maximum valid window:
 int left = 0;
 for (int right = 0; right < n; right++) {
     // 1. add a[right] to the window
@@ -128,7 +131,18 @@ for (int right = 0; right < n; right++) {
         // 2. remove a[left] from the window
         left++;
     }
-    // 3. update best answer
+    // 3. window is valid now -> update best (max)
+}
+
+// Minimum valid window:
+int left = 0;
+for (int right = 0; right < n; right++) {
+    // 1. add a[right] to the window
+    while (/* window is valid */) {
+        // 2. window is valid now -> update best (min)
+        // 3. remove a[left] from the window
+        left++;
+    }
 }
 ```
 
@@ -138,7 +152,7 @@ for (int right = 0; right < n; right++) {
 
 ## Dry run
 
-The row is `{2, 1, 5, 1, 3}` with `k = 3`: the first window `2 + 1 + 5` is `8`, dropping `2` and adding `1` gives `7`, and dropping `1` and adding `3` gives `9`, so `best` prints `9`. On `abca`, the window grows to `abc` (length `3`) before the second `a` pulls `start` forward, while on `bbbb` every repeat pulls `start` onto the current `b`, leaving `best = 1` and printing `3` then `1`.
+The row is `{2, 1, 5, 1, 3}` with `k = 3`: the first window `2 + 1 + 5` is `8`, dropping `2` and adding `1` gives `7`, and dropping `1` and adding `3` gives `9`, so `best` prints `9`. On `abca`, the window grows to `abc` (length `3`) before the second `a` pulls `start` forward; on `bbbb`, every repeat pulls `start` onto the current `b` (`1`); and on `abA`, `'a'` and `'A'` have distinct ASCII codes so all `3` characters stay unique, printing `3`, `1`, then `3`.
 
 ## Common mistakes
 
@@ -149,11 +163,11 @@ The row is `{2, 1, 5, 1, 3}` with `k = 3`: the first window `2 + 1 + 5` is `8`, 
 
 ## Summary
 
-- **1. Fixed size.** The width of a fixed window is known in advance.
-- **2. A moving start.** Nobody hands the next window a width `k`.
-- **3. Name the difference.** The difference is the width, and the thing you keep in the extra variables.
-- Read the trace again, including the empty input and the one-item case.
-- **5. Edge.** `k = 1` makes the average the largest element. One window is itself the average. An empty array or `k > n` cannot build a window.
+- **1. Fixed size.** The width `k` is known in advance; slide by adding `a[i]` and subtracting `a[i - k]`.
+- **2. A moving start.** For no-repeat substrings, `start` jumps to `last[c] + 1` when `last[c] >= start` and never moves backward.
+- **3. Shrink template.** For maximum windows, update `best` after shrinking the invalid window; for minimum windows, update `best` inside the valid `while` loop.
+- Fixed windows keep a running sum, while variable windows track validity (such as last-seen indexes or counts) and report a length.
+- **Edge cases.** `k = 1` picks the largest element, one window is itself the best, and an empty array or `k > n` cannot form a fixed window.
 
 ## Practice
 
@@ -283,7 +297,7 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 
 1. [Maximum Average Subarray I](https://leetcode.com/problems/maximum-average-subarray-i/) — Easy
 2. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) — Medium
-3. [Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/) — Medium
-4. [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/) — Medium
-5. [Permutation in String](https://leetcode.com/problems/permutation-in-string/) — Medium
-6. [Max Consecutive Ones III](https://leetcode.com/problems/max-consecutive-ones-iii/) — Medium
+3. [Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/) — Medium (later, after ch09/ch11)
+4. [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/) — Medium (later, after ch09/ch11)
+5. [Permutation in String](https://leetcode.com/problems/permutation-in-string/) — Medium (later, after ch09/ch11)
+6. [Max Consecutive Ones III](https://leetcode.com/problems/max-consecutive-ones-iii/) — Medium (later, after ch09/ch11)

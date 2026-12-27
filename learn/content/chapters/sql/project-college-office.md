@@ -17,7 +17,7 @@ Is schema ko teen judi hui notebooks ki tarah samjhein:
 
 - **`student(id, name, city)`:** `id` `PRIMARY KEY` hai.
 - **`course(id, title, credits)`:** `id` `PRIMARY KEY` hai, `title` `UNIQUE` hai, aur `CHECK (credits BETWEEN 1 AND 6)` galat credits ko rokta hai.
-- **`enroll(student_id, course_id, fee)`:** Ismein `FOREIGN KEY` (`REFERENCES student(id)` aur `REFERENCES course(id)`), `CHECK (fee > 0)` (zero ya negative fee rokne ke liye), aur composite `PRIMARY KEY (student_id, course_id)` hai taaki ek student ek hi course mein do baar enroll na ho sake. SQLite mein foreign keys chalu karne ke liye har connection par `PRAGMA foreign_keys = ON;` chalana padta hai (PostgreSQL aur MySQL InnoDB mein yeh default se on rehta hai).
+- **`enroll(student_id, course_id, fee)`:** Ismein table-level `FOREIGN KEY (student_id) REFERENCES student(id)` aur `FOREIGN KEY (course_id) REFERENCES course(id)` constraints, `CHECK (fee > 0)` (zero ya negative fee rokne ke liye), aur composite `PRIMARY KEY (student_id, course_id)` hai taaki ek student ek hi course mein do baar enroll na ho sake. Table-level `FOREIGN KEY` syntax MySQL InnoDB ke liye zaroori hai kyunki MySQL inline column-level `REFERENCES` ko parse karke silently ignore kar deta hai, aur table ka engine InnoDB hona chahiye. SQLite mein foreign keys chalu karne ke liye har connection par `PRAGMA foreign_keys = ON;` chalana padta hai (PostgreSQL aur MySQL InnoDB mein yeh default se on rehta hai).
 
 Hamare 5 students, 3 courses, aur 6 enrollments par chaar reports dikhati hain ki SQL clauses kaise judte hain:
 
@@ -28,9 +28,7 @@ Hamare 5 students, 3 courses, aur 6 enrollments par chaar reports dikhati hain k
 
 ## Example
 
-**Brute-force** tareeqa SQL mein foreign keys chhod kar app code mein alag queries se rows ko join, group, aur rank karta hai. **Better** tareeqa `PRIMARY KEY` aur `FOREIGN KEY` lagakar SQL mein `GROUP BY` chalata hai. **Optimal** tareeqa schema mein `PK`, `FK`, aur `CHECK` constraints enforce karta hai aur grouping, `HAVING`, window running totals, aur top-N-per-student ranking ko seedhe SQL queries mein chalata hai.
-
-Neeche chaaron queries 5 students, 3 courses, aur in 6 `enroll` rows par chalti hain:
+Neeche chaaron queries 5 students, 3 courses, aur in 6 `enroll` rows par chalti hain, aur table-level `FOREIGN KEY` constraints use karti hain taaki DDL SQLite, PostgreSQL, aur MySQL InnoDB teeno par sahi kaam kare:
 
 | student | city | course | fee |
 | --- | --- | --- | --- |
@@ -49,10 +47,12 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
 CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
-  student_id INTEGER NOT NULL REFERENCES student(id),
-  course_id INTEGER NOT NULL REFERENCES course(id),
+  student_id INTEGER NOT NULL,
+  course_id INTEGER NOT NULL,
   fee INTEGER NOT NULL CHECK (fee > 0),
-  PRIMARY KEY (student_id, course_id)
+  PRIMARY KEY (student_id, course_id),
+  FOREIGN KEY (student_id) REFERENCES student(id),
+  FOREIGN KEY (course_id) REFERENCES course(id)
 );
 INSERT INTO student VALUES (1, 'Meera', 'Chennai'), (2, 'Arun', 'Chennai'), (3, 'Leela', 'Pune'), (4, 'Vikram', 'Pune'), (5, 'Neha', 'Bengaluru');
 INSERT INTO course VALUES (10, 'Java', 4), (20, 'SQL', 3), (30, 'DSA', 4);
@@ -89,10 +89,12 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
 CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
-  student_id INTEGER NOT NULL REFERENCES student(id),
-  course_id INTEGER NOT NULL REFERENCES course(id),
+  student_id INTEGER NOT NULL,
+  course_id INTEGER NOT NULL,
   fee INTEGER NOT NULL CHECK (fee > 0),
-  PRIMARY KEY (student_id, course_id)
+  PRIMARY KEY (student_id, course_id),
+  FOREIGN KEY (student_id) REFERENCES student(id),
+  FOREIGN KEY (course_id) REFERENCES course(id)
 );
 INSERT INTO student VALUES (1, 'Meera', 'Chennai'), (2, 'Arun', 'Chennai'), (3, 'Leela', 'Pune'), (4, 'Vikram', 'Pune'), (5, 'Neha', 'Bengaluru');
 INSERT INTO course VALUES (10, 'Java', 4), (20, 'SQL', 3), (30, 'DSA', 4);
@@ -132,10 +134,12 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
 CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
-  student_id INTEGER NOT NULL REFERENCES student(id),
-  course_id INTEGER NOT NULL REFERENCES course(id),
+  student_id INTEGER NOT NULL,
+  course_id INTEGER NOT NULL,
   fee INTEGER NOT NULL CHECK (fee > 0),
-  PRIMARY KEY (student_id, course_id)
+  PRIMARY KEY (student_id, course_id),
+  FOREIGN KEY (student_id) REFERENCES student(id),
+  FOREIGN KEY (course_id) REFERENCES course(id)
 );
 INSERT INTO student VALUES (1, 'Meera', 'Chennai'), (2, 'Arun', 'Chennai'), (3, 'Leela', 'Pune'), (4, 'Vikram', 'Pune'), (5, 'Neha', 'Bengaluru');
 INSERT INTO course VALUES (10, 'Java', 4), (20, 'SQL', 3), (30, 'DSA', 4);
@@ -175,10 +179,12 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
 CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
-  student_id INTEGER NOT NULL REFERENCES student(id),
-  course_id INTEGER NOT NULL REFERENCES course(id),
+  student_id INTEGER NOT NULL,
+  course_id INTEGER NOT NULL,
   fee INTEGER NOT NULL CHECK (fee > 0),
-  PRIMARY KEY (student_id, course_id)
+  PRIMARY KEY (student_id, course_id),
+  FOREIGN KEY (student_id) REFERENCES student(id),
+  FOREIGN KEY (course_id) REFERENCES course(id)
 );
 INSERT INTO student VALUES (1, 'Meera', 'Chennai'), (2, 'Arun', 'Chennai'), (3, 'Leela', 'Pune'), (4, 'Vikram', 'Pune'), (5, 'Neha', 'Bengaluru');
 INSERT INTO course VALUES (10, 'Java', 4), (20, 'SQL', 3), (30, 'DSA', 4);
@@ -212,6 +218,7 @@ Query 4 mein `LEFT JOIN` + `COUNT(e.student_id)` har course ke non-null `student
 ## Common mistakes
 
 - SQLite mein `PRAGMA foreign_keys = ON;` chhod dena aur hairan hona ki galat `student_id` insert kyun ho gayi. SQLite har connection par FK enforcement default se off rakhta hai.
+- MySQL mein inline column-level `REFERENCES` likhna—MySQL use bina error ke parse karke silently ignore kar deta hai. InnoDB table par hamesha table-level `FOREIGN KEY (col) REFERENCES ...` likhein.
 - `SUM(e.fee) >= 40` ko `HAVING` ki jagah `WHERE` mein rakhna. `WHERE` grouping se pehle rows filter karta hai aur aggregates nahi maanta.
 - Zero-enrollment courses dhoondhne ke liye `LEFT JOIN` ke saath `COUNT(*)` lagana; `COUNT(*)` `NULL` row ko `1` gin leta hai, jabki `COUNT(e.student_id)` `0` deta hai.
 - Window functions (`OVER`) ko MySQL 5.7 par chalana, jahan window support nahi hai (MySQL 8+, PostgreSQL, aur SQLite 3.25+ sab support karte hain).
@@ -222,9 +229,7 @@ Query 4 mein `LEFT JOIN` + `COUNT(e.student_id)` har course ke non-null `student
 - **`GROUP BY` + `HAVING`.** `DSA` (`120`) aur `Java` (`80`) `HAVING SUM(e.fee) >= 40` pass karte hain, jabki `SQL` (`30`) grouping ke baad hatt jaata hai.
 - **Window running total.** `SUM(e.fee) OVER (PARTITION BY s.city ORDER BY e.fee, s.name)` har row rakhte hue per-city running totals (`10, 50, 90` Chennai; `20, 80` Pune) banata hai.
 - **Top-N CTE.** `WITH ranked AS (... ROW_NUMBER() ...)` har student ka highest-fee course nikaalta hai.
-- **Engines.** Postgres aur MySQL 8+ default se FKs enforce karte hain aur `OVER` chalate hain; SQLite mein har connection par `PRAGMA foreign_keys = ON;` zaroori hai.
-
-Agla chapter Oracle types par hai, jiske baad sequences, pagination, aur JDBC aate hain.
+- **Engines.** Postgres aur MySQL InnoDB (8+) default se table-level FKs enforce karte hain aur `OVER` chalate hain; SQLite mein har connection par `PRAGMA foreign_keys = ON;` zaroori hai.
 
 ## Practice
 
@@ -287,8 +292,14 @@ Is schema mein kaun se `CHECK` constraints data quality bachate hain?
 :::qa
 Is schema par SQLite, PostgreSQL, aur MySQL kahan alag hain?
 ---
-PostgreSQL aur MySQL InnoDB default se `FOREIGN KEY` constraints enforce karte hain, jabki SQLite mein `PRAGMA foreign_keys = ON;` chahiye. Teeno `PRIMARY KEY`, `CHECK` (MySQL 8.0.16+), `GROUP BY`/`HAVING`, aur `OVER` window functions (MySQL 8+, 5.7 nahi) support karte hain.
+PostgreSQL aur MySQL InnoDB default se table-level `FOREIGN KEY` constraints enforce karte hain (MySQL mein InnoDB chahiye aur inline column-level `REFERENCES` ignore hota hai), jabki SQLite mein `PRAGMA foreign_keys = ON;` chahiye. Teeno `PRIMARY KEY`, `CHECK` (MySQL 8.0.16+), `GROUP BY`/`HAVING`, aur `OVER` window functions (MySQL 8+, 5.7 nahi) support karte hain.
 :::
+
+### Interview me ye bolo:
+
+- "`enroll` mein composite `PRIMARY KEY (student_id, course_id)` duplicate enrollments rokta hai, aur table-level `FOREIGN KEY` tatha `CHECK (fee > 0)` SQLite, PostgreSQL, aur MySQL InnoDB par integrity bachate hain."
+- "`HAVING` grouping ke baad course totals (`DSA` 120, `Java` 80) filter karta hai, jabki `SUM(...) OVER (PARTITION BY city ...)` har row dikhate hue running total nikaalta hai."
+- "`ROW_NUMBER()` ko CTE mein rakhne se outer `WHERE rn = 1` har student ka top-fee course aasani se nikaal sakta hai."
 
 ## Problems
 

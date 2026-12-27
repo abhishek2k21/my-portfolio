@@ -2,7 +2,7 @@
 title: Hashing
 slug: hashing
 section: dsa
-description: Two sum with a map, the first unique character, and what a hash collision is.
+description: Two sum with a map, first unique character, collisions with Java HashMap treeified bins, and HashSet.
 tags: [hashmap, two-sum, frequency]
 ---
 
@@ -115,11 +115,11 @@ A map feels fast because you avoid walking the list again, yet that speed costs 
 
 ### 4. Collisions, load factor, and resize
 
-A hash does not promise that every key gets its own bucket; when two keys ask for the same bucket, that is a collision, handled by chaining or open addressing.
+A hash does not promise that every key gets its own bucket; when two keys ask for the same bucket, that is a collision. Java's `HashMap` handles collisions with **separate chaining** (linked lists per bucket, which in Java 8+ convert into balanced red-black tree bins when a bucket gets crowded and keys are `Comparable`), **not** open addressing.
 
-#### 4.1 Chaining and open addressing
+#### 4.1 Chaining vs. open addressing
 
-In a table of length `4`, the bucket is `key % 4`, so keys `1`, `5`, and `9` all land in bucket `1`—that is a collision.
+In a table of length `4`, the bucket is `key % 4`, so keys `1`, `5`, and `9` all land in bucket `1`—that is a collision. Separate chaining keeps them in bucket `1`, whereas open addressing (linear probing, shown in the `slot[]` array below) is a different strategy used in some other hash tables that probes forward for the next empty slot.
 
 #### 4.2 Load factor and how Java's HashMap resizes
 
@@ -155,7 +155,7 @@ public class CollisionDemo {
 8
 ```
 
-> Keep this: a collision is two keys asking for one bucket. Chaining keeps a list. Open addressing looks for the next free slot, and a delete needs a tombstone. At a load factor of `0.75` the table doubles. Average `O(1)`, worst `O(n)`, and the resize is amortized.
+> Keep this: a collision is two keys asking for one bucket. Java `HashMap` uses separate chaining (plus balanced tree bins in Java 8+ for `Comparable` keys, giving `O(log n)` worst case instead of `O(n)`), **not** open addressing. Open addressing looks for the next free slot and needs a tombstone on delete. At a load factor of `0.75` the table doubles, so average lookup is `O(1)` and resizing is amortized.
 
 ### 5. HashSet and equals/hashCode
 
@@ -190,7 +190,7 @@ true
 
 ## Dry run
 
-On `{2, 7, 11, 15}` with target `9`, index `0` stores `2`, and at index `1` the needed `2` is already in the map at index `0`, printing `0,1`. On `{1, 2, 3}` with target `7`, no partner is found, printing `none`. The collision demo prints chain length (`3`), open-addressing index (`2`), and resized capacity (`8`).
+On `{2, 7, 11, 15}` with target `9`, index `0` stores `2`, and at index `1` the needed `2` is already in the map at index `0`, printing `0,1`. On `{1, 2, 3}` with target `7`, no partner is found, printing `none`. `FirstUnique` counts `"aabbc"` (`a:2, b:2, c:1`) and prints `c`. `CollisionDemo` models a separate-chaining bucket count (`3`), a separate open-addressing linear probe (`2`, not used by Java `HashMap`), and a `0.75` load-factor resize (`8`). `HashSetDemo` adds `3`, `7`, and duplicate `3`, printing size `2` and `true`.
 
 ## Common mistakes
 

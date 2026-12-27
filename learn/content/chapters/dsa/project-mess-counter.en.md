@@ -19,17 +19,17 @@ The slips are `40, 20, 40, 10`, with three separate questions: how many times `4
 
 This capstone joins three tools on one bill line. A hash count is the count of one value. A sliding window is the sum of two neighbouring slots. Two pointers search a sorted line from the two ends for a target pair.
 
-The first slip is `40`, the second is `20`, the third is `40`, and the last is `10`. The counter counts `40` first, then checks neighbouring sums, and finally searches for a target pair on a sorted copy.
+The first slip is `40`, the second is `20`, the third is `40`, and the last is `10`. The counter counts `40` first, then checks neighbouring sums, and finally sorts the array in-place to search for a target pair.
 
 ## Example
 
-Brute force compares every value with every other value using nested loops. A better hash count runs in O(n), the sliding window takes one pass, and the two-pointer pair search takes one pass after sorting. Together, these three passes are optimal here, using extra space only for the hash and sorted copy rather than an O(n²) nested loop that stalls on long inputs.
+Brute force compares every value with every other value using nested loops (`O(n²)`). A better approach runs a hash count in `O(n)`, a sliding window in `O(n)`, and sorts the array in-place (`O(n log n)`) before two pointers (`O(n)`), avoiding `O(n²)` nested loops without allocating a sorted copy (`Arrays.sort(int[])` uses `O(log n)` stack space). Note that for the pair-sum question alone, a hash-based pair check is `O(n)` optimal when extra space is allowed; we use sort + two pointers here to practice two pointers on a sorted array.
 
 On `40, 20, 40, 10`, counting `40` increments at index `0` (`1`) and index `2` (`2`), while `20` and `10` leave it unchanged, printing `2` on the first line.
 
 The adjacent sums are `40 + 20 = 60`, `20 + 40 = 60`, and `40 + 10 = 50`, so the best sum stays `60` on the second line.
 
-On the sorted copy `10, 20, 40, 40`, left starts at `10` and right starts at the last `40`. Since `10 + 40 = 50` is less than `60`, left moves forward to `20`, where `20 + 40 = 60` matches and prints `1`. Never run two pointers on the unsorted original array: the right end would be `10` instead of the largest value, breaking the rule—which is why sorting comes first.
+After sorting `a` in-place to `10, 20, 40, 40`, left starts at `10` and right starts at the last `40`. Since `10 + 40 = 50` is less than `60`, left moves forward to `20`, where `20 + 40 = 60` matches and prints `1`. Never run two pointers on the unsorted original array: the right end would be `10` instead of the largest value, breaking the rule—which is why sorting comes first.
 
 ```java MessBoard.java run
 import java.util.HashMap;
@@ -112,7 +112,7 @@ Use a hash when you need a count. Use a window when you need a neighbouring sum.
 ## Common mistakes
 
 - Reading the count of `40` as the adjacent sum. `2` is the count, and `60` is the sum.
-- Running two pointers on an unsorted line. The pair program assumes a sorted copy.
+- Running two pointers on an unsorted line. The pair program sorts the array in-place first.
 - Writing `50` as the best adjacent sum. `40 + 10` is smaller.
 - Joining the three tools back into one O(n²) loop.
 
@@ -122,7 +122,7 @@ Use a hash when you need a count. Use a window when you need a neighbouring sum.
 - **Window.** The adjacent sums are `60`, `60`, and `50`. The best is `60`, the second line.
 - **Pair.** On the sorted `10, 20, 40, 40`, `20 + 40` is the target `60`. The print is `1`.
 - **Separate lines.** Count, sum, and found are three different units. Do not turn them into one number.
-- **Optimal.** The count and the window are one pass each. The pair is one pass after the sort. A nested pair search is not needed here.
+- **Complexity.** Count and window are `O(n)` each; in-place sort (`O(n log n)`) plus two pointers (`O(n)`) avoids `O(n²)` nested loops, though a hash-based pair check is `O(n)` when extra space is allowed.
 
 The next chapter is the linked list. There, the address of next replaces the index.
 
@@ -151,7 +151,7 @@ The count of `30` is `2`, the best adjacent sum is `80` (`30 + 50` or `50 + 30`)
 :::qa
 Why does this capstone use three tools?
 ---
-One bill line asks three questions. The count is hashing. The best sum of two neighbours is a sliding window. The sorted pair is two pointers. Brute does all three with nested loops. Optimal gives each question one pass. `2`, `60`, and `1` are three separate prints.
+One bill line asks three questions. The count is hashing. The best sum of two neighbours is a sliding window. The sorted pair is two pointers. Brute does all three with nested loops (`O(n²)`). Using a separate tool per question avoids `O(n²)` (a hash pair check is `O(n)`, while sort + two pointers is `O(n log n)`). `2`, `60`, and `1` are three separate prints.
 :::
 
 :::qa
@@ -175,7 +175,7 @@ What would the print be if the target were 100?
 :::qa
 What is the complexity?
 ---
-The count is O(n). The window is O(n). The sort is O(n log n), and the pair after it is O(n). The extra space is the sorted copy. Brute is O(n²) for every pair. On this short line the gap looks small. On a long line the nested loop costs more.
+The count is `O(n)`. The window is `O(n)`. `Arrays.sort(int[])` sorts in-place in `O(n log n)` (`O(log n)` stack space, no sorted copy), and the two-pointer pass is `O(n)`. Note that a `HashMap` pair check is `O(n)` time when extra space is allowed, while brute force is `O(n²)` for every pair.
 :::
 
 ## Problems

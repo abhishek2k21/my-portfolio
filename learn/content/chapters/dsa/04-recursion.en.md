@@ -42,11 +42,12 @@ fact(2) = 2 * fact(1)
 fact(1) = 1
 ```
 
-`fact(1)` returns `1` directly as the second printed line. It never calls `fact(0)` because `n <= 1` catches `1` first (`fact(0)` would also return `1` in this code, though `main` does not call it).
+`fact(1)` returns `1` directly as the second printed line. It never calls `fact(0)` because `n <= 1` catches `1` first (`fact(0)` would also return `1` in this code). Always guard `n < 0` with `IllegalArgumentException` before checking `n <= 1`—otherwise `fact(-1)` would hit `n <= 1` and silently return `1`, or if written `n == 1` it would recurse infinitely.
 
 ```java FactorialDemo.java run
 public class FactorialDemo {
     static int fact(int n) {
+        if (n < 0) throw new IllegalArgumentException("n must be >= 0");
         if (n <= 1) return 1;
         return n * fact(n - 1);
     }
@@ -54,6 +55,11 @@ public class FactorialDemo {
         // lesson sample
         System.out.println(fact(5));
         System.out.println(fact(1));
+        try {
+            fact(-1);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
     }
 }
 ```
@@ -63,6 +69,7 @@ public class FactorialDemo {
 ```output
 120
 1
+n must be >= 0
 ```
 
 `fact(5)` is `120` and `fact(1)` is `1` because the base case returns `1` directly. The middle values `24` and `6` are not printed—they live inside the stack frames you already traced on paper.
@@ -164,7 +171,7 @@ Some languages reuse the current stack frame when the recursive call is the very
 
 ## Dry run
 
-`fact(5)` calls `fact(4)`, `fact(3)`, `fact(2)`, and `fact(1)`, then unwinds `1 * 2 * 3 * 4 * 5 = 120` (while `fact(1)` returns `1` immediately). `sum(123)` computes `3 + sum(12)`, `2 + sum(1)`, and `1 + sum(0)` to return `6`, `sum(9)` returns `9`, and `fib(6)` makes `25` calls to return `8`.
+`fact(5)` calls `fact(4)`, `fact(3)`, `fact(2)`, and `fact(1)`, then unwinds `1 * 2 * 3 * 4 * 5 = 120`, `fact(1)` returns `1` immediately, and `fact(-1)` throws `IllegalArgumentException` caught in `main` (`n must be >= 0`). `sum(123)` computes `3 + sum(12)`, `2 + sum(1)`, and `1 + sum(0)` to return `6`, `sum(9)` returns `9`, and `fib(6)` makes `25` calls to return `8`.
 
 ## Common mistakes
 
@@ -313,7 +320,7 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 
 1. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) — Easy
 2. [Power of Two](https://leetcode.com/problems/power-of-two/) — Easy
-3. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (later, after ch25)
+3. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (later, after DP)
 4. [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) — Easy (later, after ch12)
 5. [Pow(x, n)](https://leetcode.com/problems/powx-n/) — Medium
-6. [Subsets](https://leetcode.com/problems/subsets/) — Medium (later, after ch24)
+6. [Subsets](https://leetcode.com/problems/subsets/) — Medium (later, after Backtracking)

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Queue/Deque — DSA in Java" data-title-en="Queue/Deque — DSA in Java" data-desc-hi="A FIFO queue, aur sliding window maximum with a deque of indexes." data-desc-en="A FIFO queue, and a sliding window maximum with a deque of indexes." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Queue/Deque — DSA in Java" data-title-en="Queue/Deque — DSA in Java" data-desc-hi="FIFO queue, modulo wrap-around circular queue, aur deque of indexes se sliding window maximum." data-desc-en="A FIFO queue, circular queue with modulo wrap-around, and sliding window maximum with a deque of indexes." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Queue/Deque — DSA in Java</title>
-  <meta name="description" content="A FIFO queue, aur sliding window maximum with a deque of indexes.">
+  <meta name="description" content="FIFO queue, modulo wrap-around circular queue, aur deque of indexes se sliding window maximum.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/queue-deque/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Queue/Deque — DSA in Java">
-  <meta property="og:description" content="A FIFO queue, aur sliding window maximum with a deque of indexes.">
+  <meta property="og:description" content="FIFO queue, modulo wrap-around circular queue, aur deque of indexes se sliding window maximum.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/queue-deque/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Queue/Deque — DSA in Java">
-  <meta name="twitter:description" content="A FIFO queue, aur sliding window maximum with a deque of indexes.">
+  <meta name="twitter:description" content="FIFO queue, modulo wrap-around circular queue, aur deque of indexes se sliding window maximum.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Queue/Deque — DSA in Java","description":"A FIFO queue, aur sliding window maximum with a deque of indexes.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/queue-deque/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Queue/Deque — DSA in Java","description":"FIFO queue, modulo wrap-around circular queue, aur deque of indexes se sliding window maximum.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/queue-deque/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,7 +115,7 @@
       <h1><span class="lang-hi">Queue/Deque</span><span class="lang-en">Queue/Deque</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 14 of 28</p>
-      <p class="lede">A FIFO queue, aur sliding window maximum with a deque of indexes.</p>
+      <p class="lede">FIFO queue, modulo wrap-around circular queue, aur deque of indexes se sliding window maximum.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=queue">queue</a> <a class="tag" href="../../../search/?tag=deque">deque</a> <a class="tag" href="../../../search/?tag=window">window</a></li>
@@ -206,6 +206,7 @@
             <span class="tok-k">return</span> <span class="tok-l">true</span>;
         }
         <span class="tok-k">int</span> dequeue() {
+            <span class="tok-k">if</span> (size == <span class="tok-n">0</span>) <span class="tok-k">return</span> -<span class="tok-n">1</span>;
             <span class="tok-k">int</span> val = buf[head];
             head = (head + <span class="tok-n">1</span>) % buf.length;
             size--;
@@ -221,14 +222,18 @@
         System.out.println(rq.dequeue());
         System.out.println(rq.enqueue(<span class="tok-n">40</span>));
         System.out.println(rq.dequeue());
+        rq.dequeue();
+        rq.dequeue();
+        System.out.println(rq.dequeue());
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
 true
-20</code></pre></figure>
+20
+-1</code></pre></figure>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
-<p>Queue <code>10</code> aur <code>20</code> leti hai, <code>10</code> print karti hai, phir <code>30</code> peeche judta hai aur <code>20</code>, <code>30</code> print hote hain. Window max mein <code>3</code> aane par <code>1</code> girta hai aur <code>5</code> aakhri do windows ka max banta hai, isliye <code>3 5 5</code> print hota hai. Khali deque par <code>removeFirst</code> exception deta hai, isliye pehle size dekho.</p>
+<p>Queue <code>10</code> aur <code>20</code> leti hai, <code>10</code> print karti hai, phir <code>30</code> peeche judta hai aur <code>20</code>, <code>30</code> print hote hain. Window max mein <code>3</code> aane par <code>1</code> girta hai aur <code>5</code> aakhri do windows ka max banta hai, isliye <code>3 5 5</code> print hota hai. <code>RingQueue</code> mein <code>dequeue()</code> <code>if (size == 0) return -1;</code> guard karta hai taaki <code>size</code> kabhi negative na ho, aur <code>ArrayDeque</code> par <code>removeFirst</code> se pehle size dekho.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Window deque mein values rakhna. Phir yeh nahi pata ki value abhi window ke andar hai ya nahi. Index rakho.</li><li>Peeche ke chhote indexes hatane se pehle naya index push karna. Deque decreasing nahi rehti.</li><li>Front index ko hatana bhoolna jab woh <code>k</code> steps se zyada peeche ho.</li><li>First-in-first-out ke liye stack. Sabse purana item neeche atak jaata hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
@@ -321,7 +326,7 @@ NoSuchElementException</code></pre></figure></div></details>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 14 of 28</p>
-      <p class="lede">A FIFO queue, and a sliding window maximum with a deque of indexes.</p>
+      <p class="lede">A FIFO queue, circular queue with modulo wrap-around, and sliding window maximum with a deque of indexes.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=queue">queue</a> <a class="tag" href="../../../search/?tag=deque">deque</a> <a class="tag" href="../../../search/?tag=window">window</a></li>
@@ -412,6 +417,7 @@ NoSuchElementException</code></pre></figure></div></details>
             <span class="tok-k">return</span> <span class="tok-l">true</span>;
         }
         <span class="tok-k">int</span> dequeue() {
+            <span class="tok-k">if</span> (size == <span class="tok-n">0</span>) <span class="tok-k">return</span> -<span class="tok-n">1</span>;
             <span class="tok-k">int</span> val = buf[head];
             head = (head + <span class="tok-n">1</span>) % buf.length;
             size--;
@@ -427,14 +433,18 @@ NoSuchElementException</code></pre></figure></div></details>
         System.out.println(rq.dequeue());
         System.out.println(rq.enqueue(<span class="tok-n">40</span>));
         System.out.println(rq.dequeue());
+        rq.dequeue();
+        rq.dequeue();
+        System.out.println(rq.dequeue());
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
 true
-20</code></pre></figure>
+20
+-1</code></pre></figure>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
-<p>The queue receives <code>10</code> and <code>20</code>, prints <code>10</code>, then <code>30</code> joins at the back and <code>20</code>, <code>30</code> print. For window max, <code>1</code> drops when <code>3</code> arrives, and <code>5</code> dominates the last two windows, printing <code>3 5 5</code>. Check size before <code>removeFirst</code> so an empty deque does not throw.</p>
+<p>The queue receives <code>10</code> and <code>20</code>, prints <code>10</code>, then <code>30</code> joins at the back and <code>20</code>, <code>30</code> print. For window max, <code>1</code> drops when <code>3</code> arrives, and <code>5</code> dominates the last two windows, printing <code>3 5 5</code>. In <code>RingQueue</code>, <code>dequeue()</code> guards <code>if (size == 0) return -1;</code> so <code>size</code> never goes negative, and checking size before <code>removeFirst</code> keeps <code>ArrayDeque</code> from throwing.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Storing values in the window deque. Then you cannot tell whether the value is still inside the window. Store the index.</li><li>Pushing the new index before the smaller back indexes leave. The deque stops being decreasing.</li><li>Forgetting to remove a front index that is more than <code>k</code> steps behind.</li><li>Using a stack for first in, first out. The oldest item gets stuck underneath.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>

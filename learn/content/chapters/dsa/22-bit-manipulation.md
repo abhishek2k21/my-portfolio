@@ -116,7 +116,8 @@ AND aakhri `1` rakhta hai, isliye `5 & 3` print `1` hai.
 OR har `1` rakhta hai, isliye `5 | 3` print `7` hai.
 XOR alag columns rakhta hai, isliye `5 ^ 3` print `6` hai.
 `1 << 3` ki value `8` hai.
-`bits(13)` `1101` ke ones ginta hai, jo `3` hain, aur `bits(-1)` unsigned shift `>>>` se `32` deta hai.
+`bits(13)` `1101` ke ones ginta hai aur `3` print karta hai.
+`-1` mein two's complement ke saare `32` bits `1` hote hain; har step `n & 1` (`1`) jodta hai aur `n >>>= 1` left se `0` bharta hai, isliye `32` steps ke baad `n` zero hota hai aur `bits(-1)` `32` print karta hai.
 `8` hai `1000`, ek bit, isliye power test true print karta hai.
 `6` hai `110`, do bits, isliye test false print karta hai.
 

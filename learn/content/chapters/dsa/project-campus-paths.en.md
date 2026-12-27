@@ -36,20 +36,28 @@ public class CampusParts {
         int n = 4;
         int[][] edges = {{0, 1}, {1, 3}};
         int[] parent = new int[n];
+        int[] rank = new int[n];
         for (int i = 0; i < n; i++) parent[i] = i;
         int parts = n;
-        for (int[] e : edges) parts -= unite(parent, e[0], e[1]);
+        for (int[] e : edges) parts -= unite(parent, rank, e[0], e[1]);
         System.out.println(parts);
     }
     static int find(int[] parent, int x) {
-        while (parent[x] != x) x = parent[x];
-        return x;
+        if (parent[x] != x) parent[x] = find(parent, parent[x]); // path compression
+        return parent[x];
     }
-    static int unite(int[] parent, int a, int b) {
+    static int unite(int[] parent, int[] rank, int a, int b) {
         int ra = find(parent, a);
         int rb = find(parent, b);
         if (ra == rb) return 0;
-        parent[rb] = ra;
+        if (rank[ra] < rank[rb]) {
+            parent[ra] = rb;
+        } else if (rank[rb] < rank[ra]) {
+            parent[rb] = ra;
+        } else {
+            parent[rb] = ra;
+            rank[ra]++;
+        }
         return 1;
     }
 }
@@ -187,7 +195,7 @@ If there is a direct edge 0-3, what is the hop?
 :::qa
 What is the complexity?
 ---
-The parent walk in this small union file can take `O(n)`. BFS is `O(n + e)`. Brute force scans each pair on its own. The optimal split keeps union-find for the group and BFS for the hop. Do not turn one print into the answer of the other.
+`CampusParts` uses path compression and union by rank, so each union-find operation runs in `O(α(n))` amortized time. BFS is `O(n + e)`. Brute force scans each pair on its own. The optimal split keeps union-find for the group and BFS for the hop. Do not turn one print into the answer of the other.
 :::
 
 ## Problems

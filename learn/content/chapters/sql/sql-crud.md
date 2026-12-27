@@ -19,7 +19,7 @@ CRUD ek row par hone wale chaar basic operations ko kehte hain: **Create** (`INS
 
 `WHERE` clause batata hai kin rows par kaam hoga (`WHERE id = 2`). Bina `WHERE` ke `UPDATE` saari rows badal deta hai aur `DELETE` saari rows mita deta hai. **UPSERT** (`INSERT ... ON CONFLICT DO UPDATE` SQLite/Postgres mein, ya `ON DUPLICATE KEY UPDATE` MySQL mein) tab kaam aata hai jab row maujood ho to update karna ho, warna insert.
 
-`DELETE` ek-ek row hatata hai (filterable with `WHERE`, rollback possible), `TRUNCATE` poori table tez se khaali karta hai aur table structure rakhta hai (SQLite mein `TRUNCATE` nahi hota, wahan `DELETE FROM table` use hota hai), aur `DROP TABLE` poori table aur uska data dono hamesha ke liye mita deta hai.
+`DELETE` ek-ek row hatata hai (filterable with `WHERE`, rollback possible), `TRUNCATE` poori table tez se khaali karta hai aur table structure rakhta hai (SQLite mein `TRUNCATE` nahi hota, wahan `DELETE FROM table` use hota hai), aur `DROP TABLE` poori table aur uska data dono hamesha ke liye mita deta hai. Rollback ke mamle mein `TRUNCATE` PostgreSQL mein transactional hai (transaction ke andar roll back ho sakta hai), jabki MySQL mein yeh implicit commit karta hai aur roll back nahi hota.
 
 ## Example
 
@@ -175,10 +175,8 @@ Note: Postgres aur SQLite `INSERT`/`UPDATE`/`DELETE` ke saath `RETURNING` suppor
 - **SQL Categories & Types.** DDL (`CREATE`/`DROP`/`TRUNCATE`), DML (`INSERT`/`SELECT`/`UPDATE`/`DELETE`), DCL (`GRANT`), TCL (`COMMIT`/`ROLLBACK`), aur basic types (`INT`, `NUMERIC`, `TEXT`/`VARCHAR`, `BOOLEAN`, `DATE`).
 - **DDL Portability.** `id INTEGER PRIMARY KEY` sirf SQLite mein auto-generate hota hai; Postgres mein `GENERATED ... AS IDENTITY` aur MySQL mein `AUTO_INCREMENT` chahiye.
 - **CRUD & UPSERT.** `INSERT` jodta hai, `UPDATE` badalta hai, `DELETE` hatata hai, aur `ON CONFLICT DO UPDATE` (UPSERT) conflict par update karta hai.
-- **DELETE vs TRUNCATE vs DROP.** `DELETE` row-by-row hatata hai (`WHERE` ke saath), `TRUNCATE` poori table tez se khaali karta hai, aur `DROP` table structure bhi mita deta hai.
+- **DELETE vs TRUNCATE vs DROP.** `DELETE` row-by-row hatata hai (`WHERE` ke saath, hamesha transactional); `TRUNCATE` poori table tez se khaali karta hai (Postgres mein transactional, MySQL mein implicit commit); `DROP` table structure bhi mita deta hai.
 - **WHERE Safety.** Bina `WHERE` ke `UPDATE` ya `DELETE` poori table ko affect karta hai.
-
-Agle chapter mein hum keys aur constraints (`PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`) seekhenge.
 
 ## Practice
 
@@ -211,7 +209,7 @@ DDL (`CREATE`, `ALTER`, `DROP`, `TRUNCATE`) table aur database objects ki defini
 :::qa
 `DELETE`, `TRUNCATE`, aur `DROP` mein kya difference hai?
 ---
-`DELETE` ek DML command hai jo `WHERE` ke saath selected rows hatata hai aur rollback ho sakta hai. `TRUNCATE` ek DDL command hai jo saari rows tez se hatata hai (table structure rehta hai; SQLite mein yeh command nahi hota). `DROP` poori table aur uska structure dono hata deta hai.
+`DELETE` ek DML command hai jo `WHERE` ke saath selected rows hatata hai aur rollback ho sakta hai. `TRUNCATE` ek DDL command hai jo saari rows tez se hatata hai (table structure rehta hai; SQLite mein nahi hota; PostgreSQL mein yeh transactional hai par MySQL mein implicit commit karta hai isliye wahan roll back nahi hota). `DROP` poori table aur uska structure dono hata deta hai.
 :::
 
 :::qa
@@ -234,7 +232,7 @@ Nahi. Yeh sirf SQLite mein auto-generate karta hai. PostgreSQL mein `GENERATED A
 
 ### Interview me ye bolo:
 
-- "`DELETE` row-level DML hai jo rollback ho sakta hai, `TRUNCATE` poori table tez se khaali karta hai, aur `DROP` table ko hi hata deta hai."
+- "`DELETE` row-level DML hai jo hamesha roll back ho sakta hai, `TRUNCATE` table ko tez se khaali karta hai (Postgres mein transactional, MySQL mein implicit commit), aur `DROP` table ko hi hata deta hai."
 - "Auto-increment syntax portable nahi hai: SQLite mein `INTEGER PRIMARY KEY`, Postgres mein `GENERATED AS IDENTITY`, aur MySQL mein `AUTO_INCREMENT` hota hai."
 
 ## Problems

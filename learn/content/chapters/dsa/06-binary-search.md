@@ -2,7 +2,7 @@
 title: Binary Search
 slug: binary-search
 section: dsa
-description: Sorted list mein beech se dhoondho, aur pehla index jiski value target se chhoti na ho.
+description: Sorted list mein beech se dhoondho, aur lower bound, upper bound, aur first/last occurrence nikaalo.
 tags: [binary-search, lower-bound]
 ---
 
@@ -193,8 +193,8 @@ Dono programs ko ek template mat bana lena, kyunki `hi` aur loop condition alag 
 
 - **1. Half the array.** Har step window ko lagbhag aadha kar deta hai.
 - **2. Find the value.** Exact search ka kaam hai: yeh value kis index pe hai?
-- **3. Lower bound.** Lower bound exact value ka koi bhi index nahi maangta.
-- Binary search sirf sorted array par sach bolta hai. Exact miss `-1` hai, aur lower bound mein `hi` length se shuru hota hai kyunki fit ant ke baad bhi ho sakti hai.
+- **3. Lower & upper bound.** Lower bound (`a[mid] < target`) pehla `>= target` index deta hai, upper bound (`a[mid] <= target`) pehla `> target` index deta hai, aur dono milkar `first = lower` aur `last = upper - 1` banate hain.
+- Binary search sirf sorted array par sach bolta hai. Exact miss `-1` hai, aur lower/upper bound mein `hi` length se shuru hota hai kyunki fit ant ke baad bhi ho sakti hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
 
 ## Practice

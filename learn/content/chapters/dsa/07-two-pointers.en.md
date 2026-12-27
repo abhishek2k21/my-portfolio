@@ -2,7 +2,7 @@
 title: Two Pointers
 slug: two-pointers
 section: dsa
-description: Find a pair from both ends of a sorted list, and check a palindrome the same way.
+description: Find a pair from both ends of a sorted list, check a palindrome, and use same-direction slow/fast pointers.
 tags: [two-pointers, pair, palindrome]
 ---
 
@@ -12,7 +12,7 @@ On a sorted line, opposite-end two pointers (`i` from the left, `j` from the rig
 
 ## Definition
 
-Two pointers are two indexes on a sorted row or a string that usually start at opposite ends and move toward each other. In a pair sum, the left index moves right when the sum is too small and the right index moves left when the sum is too large, while a palindrome check compares the characters at both ends.
+Two pointers are two indexes on a row or string that either start at opposite ends and move toward each other (pair sum, palindrome) or move in the same direction at different speeds (`slow` writer and `fast` scout). In a sorted pair sum, the left index moves right when the sum is too small and the right index moves left when the sum is too large, while a palindrome check compares characters at both ends.
 
 As a quick example, `{1, 4}` with target `5` hits at the two ends—a small sum moves the left index forward, and a large sum moves the right index backward.
 
@@ -116,7 +116,7 @@ The first line is `true` for `level` (matching `l` with `l` and `e` with `e`, le
 
 #### 3.1 Unsorted data
 
-Opposite-end pair sum relies on one invariant: the smallest remaining value is on the left and the largest is on the right. On an unsorted array (such as `{4, 1, 7, 2}` with target `5`), seeing `4 + 2 = 6 > 5` moves the right pointer off `2` or drops the wrong end while missing a valid pair inside. Sort first (when original indexes are not needed) or use a `HashMap` (in the Hashing chapter).
+Opposite-end pair sum relies on one invariant: the smallest remaining value is on the left and the largest is on the right. On an unsorted array such as `{8, 2, 1, 5}` with target `10`, `8 + 5 = 13 > 10` moves `j` left to `1`; then `8 + 1 = 9 < 10` moves `i` right to `2`, retiring `8`; finally `2 + 1 = 3 < 10` ends the loop and returns `false`, missing the valid pair `8 + 2 = 10`. Sort first (when original indexes are not needed) or use a `HashMap` (in the Hashing chapter).
 
 ### 4. Same-direction two pointers
 
@@ -169,11 +169,11 @@ On `{1, 2, 4, 7}`, target `6` walks `1 + 7 = 8`, `1 + 4 = 5`, `2 + 4 = 6` (`true
 
 ## Summary
 
-- **1. Both ends.** In a pair sum both pointers start at the two ends of the array.
-- **2. Palindrome.** The difference is that no sum is built here.
-- **3. When this fails.** A sum from both ends is an honest walk only when you can say this at every step: the smallest remaining value is on the left, and the largest remaining value is on the right.
-- Read the trace again, including the empty input and the one-item case.
-- **5. Edge.** One element and an empty input give no pair. Two equal numbers work only from different indexes. If the row is unsorted, sort first, and then the original 1-based index has to be saved separately.
+- **1. Both ends.** In a sorted pair sum both pointers start at opposite ends: move `i++` when the sum is small, `j--` when it is large.
+- **2. Palindrome.** Both ends compare characters and move together (`i++`, `j--`); one mismatch returns `false`.
+- **3. When this fails.** Opposite-end pair sum needs sorted order (`{8, 2, 1, 5}` for target `10` misses `8 + 2`); sort first or use a `HashMap`.
+- **4. Same-direction pointers.** A `fast` scout scans every element while a `slow` writer tracks where the next valid item lands (e.g. in-place duplicate removal).
+- **Edge cases.** An empty or one-element array has no pair (`i < j` stops), two equal numbers need distinct indexes, and sorting loses original indexes unless saved.
 
 ## Practice
 

@@ -158,8 +158,6 @@ Without an order, the two rows storage returns first can arrive. The next time a
 - **DUAL.** `SELECT 1 AS n FROM DUAL` returns one row, because Oracle needs a `FROM`.
 - **LIMIT.** PostgreSQL and MySQL write that same page as `ORDER BY id LIMIT 2`.
 
-The next chapter is JDBC, where Java connects to a database.
-
 ## Practice
 
 1. With `ORDER BY id FETCH FIRST 2 ROWS ONLY`, which are the first two rows if id `1` is `Meera` and id `2` is `Ravi`?

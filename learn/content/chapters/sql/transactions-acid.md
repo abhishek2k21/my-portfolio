@@ -13,7 +13,7 @@ Do accounts ke beech paise transfer karte waqt ek se 30 ghatana aur doosre mein 
 
 ## Definition
 
-**Transaction** SQL statements ka ek group hai jo ya to poora saath mein commit hota hai ya poora roll back hota hai. **ACID** chaar guarantees ka naam hai:
+**Transaction** ko ek sealed bank-transfer voucher ki tarah samjhein: ya to debit aur credit dono ek saath stamp honge (`COMMIT`), ya poora voucher faad diya jaayega (`ROLLBACK`) taaki koi adhoora state na bache. Formally, transaction SQL statements ka ek group hai jo ya to poora saath mein commit hota hai ya poora roll back hota hai. **ACID** chaar guarantees ka naam hai:
 
 - **Atomicity (A):** Ya to sab chalega ya kuch nahi (`COMMIT` sab save karta hai; `ROLLBACK` sab hataata hai; `SAVEPOINT` transaction ka sirf ek hissa undo karta hai).
 - **Consistency (C):** Commit ke baad bhi constraints (`CHECK`, `PRIMARY KEY`, `FOREIGN KEY`) valid rehte hain.
@@ -41,8 +41,6 @@ lane: READ COMMITTED | sees 100 | dirty read blocked
 **Deadlocks:** Sochiye do log ek table par ek-ek chopstick utha kar doosre ki chopstick ka intezar kar rahe hain—koi bhi khana nahi kha sakta. SQL mein agar Transaction A row 1 lock karke row 2 maange aur Transaction B row 2 lock karke row 1 maange, to dono atak jaate hain. Database is cycle ko pakad kar ek transaction ko abort (rollback) kar deta hai taaki doosra poora ho sake. Deadlock se bachne ke liye rows ko hamesha ek fix order mein lock karein (jaise chhoti `id` pehle).
 
 ## Example
-
-**Brute-force** tareeqa app code mein alag-alag auto-commit updates chalata hai, jisme aadha transfer hone ka khatra rehta hai. **Better** tareeqa updates ko `BEGIN ... COMMIT` / `ROLLBACK` mein rakhta hai taaki failure par sab undo ho jaaye. **Optimal** concurrent design lost updates aur deadlocks rokne ke liye `SELECT ... FOR UPDATE` se fix order mein row locks leta hai (ya atomic `bal = bal - 30` deltas use karta hai).
 
 Neeche teeno SQLite scripts is 5-row `acc` table par chalti hain jisme `CHECK (bal >= 0)` hai:
 
@@ -289,8 +287,6 @@ Query 1 mein `ROLLBACK` `-30` aur `+30` dono ko hata kar Asha ko `100` aur Bala 
 - **`SELECT ... FOR UPDATE`.** PostgreSQL/MySQL mein selected rows ko commit tak lock karta hai taaki concurrent writers purani reads overwrite na karein.
 - **Deadlocks.** Cyclic lock wait ki wajah se hote hain; fix order mein locks le kar inse bachein, aur victim abort hone par retry karein.
 
-Agla chapter views, materialized views, aur stored procedures ke baare mein hai.
-
 ## Practice
 
 1. Query 3 mein Chitra ka balance `300` kaise hua jabki Esha ka `15` hi raha?
@@ -354,6 +350,11 @@ Transaction ke andar `SAVEPOINT` kya karta hai?
 ---
 `SAVEPOINT name` chal rahe transaction mein ek checkpoint banata hai taaki `ROLLBACK TO name` poora transaction abort kiye bina sirf us point ke baad ke statements ko undo kar sake.
 :::
+
+### Interview me ye bolo:
+
+- "ACID all-or-nothing execution (`Atomicity`), valid constraints (`Consistency`), concurrent safety (`Isolation`), aur crash persistence (`Durability`) ki guarantee deta hai."
+- "PostgreSQL ka default `READ COMMITTED` hai aur MySQL InnoDB ka `REPEATABLE READ`; lost updates `SELECT ... FOR UPDATE` se aur deadlocks fix order mein locks le kar rokte hain."
 
 ## Problems
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="BST — DSA in Java" data-title-en="BST — DSA in Java" data-desc-hi="Insert, search, inorder, minimum, aur delete in a binary search tree." data-desc-en="Insert, search, inorder, minimum, and delete in a binary search tree." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="BST — DSA in Java" data-title-en="BST — DSA in Java" data-desc-hi="BST mein insert, search, inorder, minimum, delete, validate, kth smallest, aur LCA." data-desc-en="Insert, search, inorder, minimum, delete, validate, kth smallest, and LCA in a BST." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>BST — DSA in Java</title>
-  <meta name="description" content="Insert, search, inorder, minimum, aur delete in a binary search tree.">
+  <meta name="description" content="BST mein insert, search, inorder, minimum, delete, validate, kth smallest, aur LCA.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/bst/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="BST — DSA in Java">
-  <meta property="og:description" content="Insert, search, inorder, minimum, aur delete in a binary search tree.">
+  <meta property="og:description" content="BST mein insert, search, inorder, minimum, delete, validate, kth smallest, aur LCA.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/bst/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="BST — DSA in Java">
-  <meta name="twitter:description" content="Insert, search, inorder, minimum, aur delete in a binary search tree.">
+  <meta name="twitter:description" content="BST mein insert, search, inorder, minimum, delete, validate, kth smallest, aur LCA.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"BST — DSA in Java","description":"Insert, search, inorder, minimum, aur delete in a binary search tree.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/bst/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"BST — DSA in Java","description":"BST mein insert, search, inorder, minimum, delete, validate, kth smallest, aur LCA.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/bst/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,7 +115,7 @@
       <h1><span class="lang-hi">BST</span><span class="lang-en">BST</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 16 of 28</p>
-      <p class="lede">Insert, search, inorder, minimum, aur delete in a binary search tree.</p>
+      <p class="lede">BST mein insert, search, inorder, minimum, delete, validate, kth smallest, aur LCA.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=bst">bst</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=search">search</a></li>
@@ -316,12 +316,16 @@ false</code></pre></figure>
         <span class="tok-k">if</span> (n.value &lt;= min || n.value &gt;= max) <span class="tok-k">return</span> <span class="tok-l">false</span>;
         <span class="tok-k">return</span> isValid(n.left, min, n.value) &amp;&amp; isValid(n.right, n.value, max);
     }
-    <span class="tok-k">static</span> <span class="tok-k">int</span> count = <span class="tok-n">0</span>, kthAns = -<span class="tok-n">1</span>;
-    <span class="tok-k">static</span> <span class="tok-k">void</span> kth(ENode n, <span class="tok-k">int</span> k) {
-        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
-        kth(n.left, k);
-        <span class="tok-k">if</span> (++count == k) { kthAns = n.value; <span class="tok-k">return</span>; }
-        kth(n.right, k);
+    <span class="tok-k">static</span> <span class="tok-k">void</span> kth(ENode n, <span class="tok-k">int</span> k, <span class="tok-k">int</span>[] state) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span> || state[<span class="tok-n">0</span>] &gt;= k) <span class="tok-k">return</span>;
+        kth(n.left, k, state);
+        <span class="tok-k">if</span> (++state[<span class="tok-n">0</span>] == k) { state[<span class="tok-n">1</span>] = n.value; <span class="tok-k">return</span>; }
+        kth(n.right, k, state);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> kthSmallest(ENode root, <span class="tok-k">int</span> k) {
+        <span class="tok-k">int</span>[] state = {<span class="tok-n">0</span>, -<span class="tok-n">1</span>}; <span class="tok-c">// {count, answer} per call so repeated calls are safe</span>
+        kth(root, k, state);
+        <span class="tok-k">return</span> state[<span class="tok-n">1</span>];
     }
     <span class="tok-k">static</span> ENode lca(ENode n, <span class="tok-k">int</span> p, <span class="tok-k">int</span> q) {
         <span class="tok-k">while</span> (n != <span class="tok-l">null</span>) {
@@ -336,14 +340,15 @@ false</code></pre></figure>
         ENode root = <span class="tok-l">null</span>;
         <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>}) root = insert(root, v);
         System.out.println(isValid(root, Long.MIN_VALUE, Long.MAX_VALUE));
-        kth(root, <span class="tok-n">3</span>);
-        System.out.println(kthAns);
+        System.out.println(kthSmallest(root, <span class="tok-n">3</span>));
+        System.out.println(kthSmallest(root, <span class="tok-n">1</span>));
         System.out.println(lca(root, <span class="tok-n">1</span>, <span class="tok-n">3</span>).value);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
 3
+1
 2</code></pre></figure>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
 <p><code>5, 2, 8, 1</code> par <code>1 2 5 8</code>, search <code>8</code> par <code>true</code>, aur <code>3</code> par <code>false</code> aata hai. Minimum <code>1</code> aur <code>7</code> print karta hai. Delete <code>1 2 3 5 7 8 9</code>, <code>2 3 5 7 8 9</code>, <code>2 3 5 7 9</code>, aur do baar <code>3 5 7 9</code> print karta hai.</p>
@@ -423,13 +428,18 @@ false</code></pre></figure>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2</code>, kyunki inorder <code>1, 2, 5, 8</code> visit karta hai aur doosra node <code>2</code> hai.</p>
 <figure class="code"><figcaption><span>Dsa14Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q3 {
     <span class="tok-k">static</span> <span class="tok-k">class</span> Node { <span class="tok-k">int</span> v; Node left, right; Node(<span class="tok-k">int</span> v) { <span class="tok-k">this</span>.v = v; } }
-    <span class="tok-k">static</span> <span class="tok-k">int</span> c = <span class="tok-n">0</span>, ans = -<span class="tok-n">1</span>;
-    <span class="tok-k">static</span> <span class="tok-k">void</span> kth(Node n, <span class="tok-k">int</span> k) { <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>; kth(n.left, k); <span class="tok-k">if</span> (++c == k) ans = n.v; kth(n.right, k); }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> kth(Node n, <span class="tok-k">int</span> k, <span class="tok-k">int</span>[] state) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span> || state[<span class="tok-n">0</span>] &gt;= k) <span class="tok-k">return</span>;
+        kth(n.left, k, state);
+        <span class="tok-k">if</span> (++state[<span class="tok-n">0</span>] == k) { state[<span class="tok-n">1</span>] = n.v; <span class="tok-k">return</span>; }
+        kth(n.right, k, state);
+    }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// 2nd smallest key in {5, 2, 8, 1} is 2</span>
         Node r = <span class="tok-k">new</span> Node(<span class="tok-n">5</span>); r.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>); r.right = <span class="tok-k">new</span> Node(<span class="tok-n">8</span>); r.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        kth(r, <span class="tok-n">2</span>);
-        System.out.println(ans);
+        <span class="tok-k">int</span>[] state = {<span class="tok-n">0</span>, -<span class="tok-n">1</span>};
+        kth(r, <span class="tok-n">2</span>, state);
+        System.out.println(state[<span class="tok-n">1</span>]);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
@@ -448,7 +458,7 @@ false</code></pre></figure>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 16 of 28</p>
-      <p class="lede">Insert, search, inorder, minimum, and delete in a binary search tree.</p>
+      <p class="lede">Insert, search, inorder, minimum, delete, validate, kth smallest, and LCA in a BST.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=bst">bst</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=search">search</a></li>
@@ -649,12 +659,16 @@ false</code></pre></figure>
         <span class="tok-k">if</span> (n.value &lt;= min || n.value &gt;= max) <span class="tok-k">return</span> <span class="tok-l">false</span>;
         <span class="tok-k">return</span> isValid(n.left, min, n.value) &amp;&amp; isValid(n.right, n.value, max);
     }
-    <span class="tok-k">static</span> <span class="tok-k">int</span> count = <span class="tok-n">0</span>, kthAns = -<span class="tok-n">1</span>;
-    <span class="tok-k">static</span> <span class="tok-k">void</span> kth(ENode n, <span class="tok-k">int</span> k) {
-        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
-        kth(n.left, k);
-        <span class="tok-k">if</span> (++count == k) { kthAns = n.value; <span class="tok-k">return</span>; }
-        kth(n.right, k);
+    <span class="tok-k">static</span> <span class="tok-k">void</span> kth(ENode n, <span class="tok-k">int</span> k, <span class="tok-k">int</span>[] state) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span> || state[<span class="tok-n">0</span>] &gt;= k) <span class="tok-k">return</span>;
+        kth(n.left, k, state);
+        <span class="tok-k">if</span> (++state[<span class="tok-n">0</span>] == k) { state[<span class="tok-n">1</span>] = n.value; <span class="tok-k">return</span>; }
+        kth(n.right, k, state);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> kthSmallest(ENode root, <span class="tok-k">int</span> k) {
+        <span class="tok-k">int</span>[] state = {<span class="tok-n">0</span>, -<span class="tok-n">1</span>}; <span class="tok-c">// {count, answer} per call so repeated calls are safe</span>
+        kth(root, k, state);
+        <span class="tok-k">return</span> state[<span class="tok-n">1</span>];
     }
     <span class="tok-k">static</span> ENode lca(ENode n, <span class="tok-k">int</span> p, <span class="tok-k">int</span> q) {
         <span class="tok-k">while</span> (n != <span class="tok-l">null</span>) {
@@ -669,14 +683,15 @@ false</code></pre></figure>
         ENode root = <span class="tok-l">null</span>;
         <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>}) root = insert(root, v);
         System.out.println(isValid(root, Long.MIN_VALUE, Long.MAX_VALUE));
-        kth(root, <span class="tok-n">3</span>);
-        System.out.println(kthAns);
+        System.out.println(kthSmallest(root, <span class="tok-n">3</span>));
+        System.out.println(kthSmallest(root, <span class="tok-n">1</span>));
         System.out.println(lca(root, <span class="tok-n">1</span>, <span class="tok-n">3</span>).value);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
 3
+1
 2</code></pre></figure>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
 <p><code>5, 2, 8, 1</code> prints <code>1 2 5 8</code>, search <code>8</code> is <code>true</code>, and <code>3</code> is <code>false</code>. Minimum prints <code>1</code> then <code>7</code>. Delete prints <code>1 2 3 5 7 8 9</code>, <code>2 3 5 7 8 9</code>, <code>2 3 5 7 9</code>, and <code>3 5 7 9</code> twice.</p>
@@ -756,13 +771,18 @@ false</code></pre></figure>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>2</code>, because inorder visits <code>1, 2, 5, 8</code> and the second visited node is <code>2</code>.</p>
 <figure class="code"><figcaption><span>Dsa14Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q3 {
     <span class="tok-k">static</span> <span class="tok-k">class</span> Node { <span class="tok-k">int</span> v; Node left, right; Node(<span class="tok-k">int</span> v) { <span class="tok-k">this</span>.v = v; } }
-    <span class="tok-k">static</span> <span class="tok-k">int</span> c = <span class="tok-n">0</span>, ans = -<span class="tok-n">1</span>;
-    <span class="tok-k">static</span> <span class="tok-k">void</span> kth(Node n, <span class="tok-k">int</span> k) { <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>; kth(n.left, k); <span class="tok-k">if</span> (++c == k) ans = n.v; kth(n.right, k); }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> kth(Node n, <span class="tok-k">int</span> k, <span class="tok-k">int</span>[] state) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span> || state[<span class="tok-n">0</span>] &gt;= k) <span class="tok-k">return</span>;
+        kth(n.left, k, state);
+        <span class="tok-k">if</span> (++state[<span class="tok-n">0</span>] == k) { state[<span class="tok-n">1</span>] = n.v; <span class="tok-k">return</span>; }
+        kth(n.right, k, state);
+    }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// 2nd smallest key in {5, 2, 8, 1} is 2</span>
         Node r = <span class="tok-k">new</span> Node(<span class="tok-n">5</span>); r.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>); r.right = <span class="tok-k">new</span> Node(<span class="tok-n">8</span>); r.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        kth(r, <span class="tok-n">2</span>);
-        System.out.println(ans);
+        <span class="tok-k">int</span>[] state = {<span class="tok-n">0</span>, -<span class="tok-n">1</span>};
+        kth(r, <span class="tok-n">2</span>, state);
+        System.out.println(state[<span class="tok-n">1</span>]);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>

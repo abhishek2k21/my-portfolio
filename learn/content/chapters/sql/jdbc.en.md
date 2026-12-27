@@ -9,7 +9,7 @@ code: java
 
 ## Why it matters
 
-A Java program cannot read database tables directly—it sends SQL over a driver and reads back the results. If you concatenate user input straight into a SQL string instead of using JDBC properly, a single quote can rewrite the meaning of the entire query. In a real-world job, every login, search, and fee update passes through this layer; in interviews, you will be asked why `?` keeps quotes out of the SQL syntax and why a rollback restores `100` and `40`.
+A Java program cannot read database tables directly—it sends SQL over a driver and reads back the results. If you concatenate user input straight into a SQL string instead of using JDBC properly, a single quote can rewrite the meaning of the entire query. In a real-world job, every login, search, and fee update passes through this layer; in interviews, you will be asked why `?` keeps quotes out of the SQL syntax and why a rollback restores all 5 balances (`100`, `40`, `80`, `60`, and `20`).
 
 ## Definition
 
@@ -17,9 +17,9 @@ A Java program cannot read database tables directly—it sends SQL over a driver
 
 A `Connection` is opened from a JDBC URL. This chapter uses an in-memory H2 database (`jdbc:h2:mem:...`) that vanishes when the process exits, whereas MySQL uses `jdbc:mysql://host/db` (`com.mysql.cj.jdbc.Driver`) and Postgres uses `jdbc:postgresql://host/db` (`org.postgresql.Driver`). Only the JAR and URL change; `PreparedStatement` calls like `setString` and `executeQuery` stay identical across all three engines.
 
-Placeholders (`?`) are 1-indexed (not 0-indexed), so `setString(1, name)` binds `name` to the first `?`. Instead of splicing the string into SQL with quotes, the driver sends the bound value separately so the database treats it strictly as data. In the unsafe version, concatenating `x' OR '1'='1` produces `WHERE name = 'x' OR '1'='1'`, closing the quote early and making `OR '1'='1'` true for every row—returning both Asha and Rahul. With `PreparedStatement`, that entire string is treated as a literal name, matching zero students and returning a count of `0`.
+Placeholders (`?`) are 1-indexed (not 0-indexed), so `setString(1, name)` binds `name` to the first `?`. Instead of splicing the string into SQL with quotes, the driver sends the bound value separately so the database treats it strictly as data. In the unsafe version, concatenating `x' OR '1'='1` produces `WHERE name = 'x' OR '1'='1'`, closing the quote early and making `OR '1'='1'` true for every row—returning all 5 students (Asha, Rahul, Meera, Kabir, and Sara). With `PreparedStatement`, that entire string is treated as a literal name, matching zero students and returning a count of `0`.
 
-Auto-commit is enabled by default in Java, making each statement its own transaction. Calling `setAutoCommit(false)` groups multiple statements—such as two `UPDATE`s—into one transaction so `rollback()` undoes both (restoring `100` and `40`), whereas `commit()` would save them. Because H2 can also roll back DDL inside a transaction, `CREATE` and `INSERT` run first while auto-commit is still on, before `setAutoCommit(false)` starts the update transaction.
+Auto-commit is enabled by default in Java, making each statement its own transaction. Calling `setAutoCommit(false)` groups multiple statements—such as two `UPDATE`s—into one transaction so `rollback()` undoes both (restoring the original 5 balances `100, 40, 80, 60, 20`), whereas `commit()` would save them. Because H2 can also roll back DDL inside a transaction, `CREATE TABLE` runs first while auto-commit is on, then `setAutoCommit(false)` starts the batch `INSERT` which is saved with `commit()`, and finally the two `UPDATE`s run before `rollback()` undoes only those updates.
 
 On a `ResultSet`, `next()` advances to the next row, and `getString`/`getInt` read 1-indexed columns. Wrapping resources in `try-with-resources` ensures the `Connection` and statements close automatically **when that block ends**. `SQLException` is a checked exception—while these demos declare `throws Exception` for brevity, production code catches it, logs details safely, and never leaks raw SQL to the user. Finally, remember that JDBC simply transports your SQL: MySQL and Postgres differences (identifier case, `LIKE`, default isolation) still apply.
 
@@ -165,6 +165,9 @@ public class JdbcTx {
                     ps.addBatch();
                 }
                 ps.executeBatch();
+                try (ResultSet keys = ps.getGeneratedKeys()) {
+                    while (keys.next()) System.out.println("key:" + keys.getInt(1));
+                }
                 c.commit();
             }
             try (Statement st = c.createStatement()) {
@@ -183,6 +186,11 @@ public class JdbcTx {
 **Expected output**
 
 ```output
+key:1
+key:2
+key:3
+key:4
+key:5
 100
 40
 80
@@ -192,9 +200,9 @@ public class JdbcTx {
 
 ## Dry run
 
-The students are id 1 Asha and id 2 Rahul. The bad string is `x' OR '1'='1`. In the glued query the quote closes early, and `OR '1'='1'` keeps every row. The output is Asha and Rahul. Inside the prepared statement those same characters are one name. The table has no such name. The count is 0.
+The `student` table holds 5 rows (`Asha`, `Rahul`, `Meera`, `Kabir`, `Sara`). The bad string is `x' OR '1'='1`. In the concatenated query the quote closes early, and `OR '1'='1'` keeps every row, so all 5 names print. Inside the prepared statement those same characters are bound as one literal name, which matches no row, so the count is `0`.
 
-The transfer: id 1 holds 100, id 2 holds 40. Inside the group, 30 leaves 100 and 30 joins 40. Rollback removes both writes. The print is 100, then 40. CREATE was outside this group, so the table is still there after rollback. On MySQL and on Postgres, `setAutoCommit(false)` and `rollback()` run in this same shape. The URL and the driver class change.
+In `JdbcTx`, `CREATE TABLE` runs while auto-commit is still on, then `setAutoCommit(false)` starts manual transactions. The batch `INSERT` adds 5 rows (`100`, `40`, `80`, `60`, `20`), `ps.getGeneratedKeys()` prints `key:1` through `key:5`, and `c.commit()` saves them. Next, `30` is subtracted from `id = 1` and added to `id = 2`, then `c.rollback()` undoes both `UPDATE`s. The final `SELECT` prints `100`, `40`, `80`, `60`, `20`. On MySQL and Postgres, `setAutoCommit(false)`, `getGeneratedKeys()`, and `rollback()` work in this same shape—only the URL and driver class change.
 
 ## Common mistakes
 
@@ -205,32 +213,30 @@ The transfer: id 1 holds 100, id 2 holds 40. Inside the group, 30 leaves 100 and
 
 ## Summary
 
-- JDBC is the Java library that sends SQL to a database. Connection, statement, and ResultSet sit on that bridge.
-- The bad query glues a quote into the SQL text, so Asha and Rahul both come back.
-- PreparedStatement binds a value at `?`. The count for that same name is 0.
-- The rollback program prints 100, then 40. CREATE was committed before that group.
-- The MySQL and Postgres URL and driver differ. The shape of `setString` and `rollback` stays the same.
-
-The next chapter is NoSQL and MongoDB. A document is one JSON object there, and this SQL row is still a sound tool.
+- JDBC is the Java library that sends SQL to a database. `Connection`, `Statement`/`PreparedStatement`, and `ResultSet` form that bridge.
+- The unsafe query glues a quote into the SQL text, so all 5 students (`Asha`, `Rahul`, `Meera`, `Kabir`, `Sara`) come back.
+- `PreparedStatement` binds the value at `?`, so the count for that same input is `0`.
+- `JdbcTx` prints generated keys `key:1`–`key:5` from `getGeneratedKeys()`, then `rollback()` restores all 5 balances (`100`, `40`, `80`, `60`, `20`) because `CREATE` ran under auto-commit and the batch `INSERT` was already committed.
+- The MySQL and Postgres URL and driver differ, while `setString`, `getGeneratedKeys`, and `rollback` keep the same shape.
 
 ## Practice
 
-1. Why does the bad query print both Asha and Rahul?
+1. Why does the unsafe query in `InjectDemo` print all 5 students?
 
 :::answer
-The name `x' OR '1'='1` is glued into the SQL text. The quote closes, and `OR '1'='1'` is true for every row. Both names come back.
+The name `x' OR '1'='1` is concatenated into the SQL text. The single quote closes early and `OR '1'='1'` evaluates to true for every row, so all 5 names (`Asha`, `Rahul`, `Meera`, `Kabir`, `Sara`) are returned.
 :::
 
-2. Why does the safe section print 0?
+2. Why does the safe section print `0`?
 
 :::answer
-The PreparedStatement treats those characters as a value, and the database does not run them as SQL. No student's name is `x' OR '1'='1`. The count is 0.
+`PreparedStatement` sends `x' OR '1'='1` as a bound parameter value, not as SQL syntax. No student is literally named `x' OR '1'='1`, so `COUNT(*)` returns `0`.
 :::
 
-3. What does JdbcTx print after rollback, and why does the table remain?
+3. What does `JdbcTx` print after `rollback()`, and why do the table and 5 rows remain?
 
 :::answer
-100, then 40. CREATE and INSERT already ran while auto-commit was on. Rollback removes only the two UPDATE statements. The table was outside that group.
+It prints `key:1` through `key:5` (from `getGeneratedKeys()` during the batch insert) followed by `100`, `40`, `80`, `60`, and `20`. `CREATE TABLE` ran while auto-commit was on, and the batch `INSERT` was saved by `c.commit()`. `c.rollback()` only undoes the two `UPDATE` statements that ran afterward.
 :::
 
 4. If the MySQL URL changes, what happens to `setString`?
@@ -250,7 +256,7 @@ JDBC is the Java library that sends SQL to a database. Connection opens the talk
 :::qa
 Why does a prepared statement keep the quote from becoming a command?
 ---
-`?` holds a slot. `setString` sends the value separately. The database treats it as data. In the bad string that same quote becomes part of the SQL text and adds `OR '1'='1'`, so both students come back. The safe count stays 0.
+`?` holds a slot and `setString` sends the value separately, so the database treats it strictly as data. In the unsafe concatenated string, that quote becomes part of the SQL syntax and adds `OR '1'='1'`, returning all 5 students. With `PreparedStatement`, the count stays `0`.
 :::
 
 :::qa
@@ -260,9 +266,9 @@ JDBC counts parameters from 1. The first `?` is index 1. Index 0 is an error. Wi
 :::
 
 :::qa
-Why do 100 and 40 come back in this transfer program?
+Why do all 5 balances (`100`, `40`, `80`, `60`, `20`) come back in `JdbcTx`?
 ---
-Auto-commit is off. The two UPDATE statements are one group. `rollback()` removes the group. CREATE had already committed, so the table remains. The balances are 100 and 40, as they were before the transfer.
+`CREATE TABLE` ran while auto-commit was on, and the 5-row batch `INSERT` was saved with `c.commit()` after reading `getGeneratedKeys()`. With `setAutoCommit(false)` still active, the two `UPDATE`s form a new transaction, so `c.rollback()` undoes only those updates and restores `100`, `40`, `80`, `60`, and `20`.
 :::
 
 :::qa

@@ -19,19 +19,19 @@ Slips `40, 20, 40, 10` hain, aur yahan teen alag sawal hain: `40` ki slip kitni 
 
 Yeh capstone teen tools ko ek bill line pe jodta hai. Hash count ek value ki ginti hai. Sliding window do padosi slots ka sum hai. Two pointers sorted line ke do ends se target pair dhoondhte hain.
 
-Pehli slip `40`, doosri `20`, teesri `40`, aur aakhri `10` hai. Counter pehle `40` ginta hai, phir padosi slips ka jod dekhta hai, aur aakhir mein sorted copy par pair dhoondhta hai.
+Pehli slip `40`, doosri `20`, teesri `40`, aur aakhri `10` hai. Counter pehle `40` ginta hai, phir padosi slips ka jod dekhta hai, aur aakhir mein array ko in-place sort karke pair dhoondhta hai.
 
 ## Example
 
 Teen tarike hain: brute force seedha tarika hai jo har case check karke sahi jawab deta hai bhale hi slow ho, better usi jawab ka sasta kadam hai, aur optimal is problem ke liye sabse sasta sahi tarika hai.
 
-Brute force nested loops se har value ko har value se compare karta hai, jo lambi line par O(n²) tak jaata hai. Better hash count O(n) mein chalta hai, sliding window ek pass leta hai, aur sorted pair sort ke baad ek pass mein mil jaata hai. Yahi teen passes optimal hain, jahan extra space sirf hash aur sorted copy ka lagta hai aur O(n²) nested loop ki zaroorat nahi padti.
+Brute force nested loops se har value ko har value se compare karta hai (`O(n²)`). Better approach mein hash count `O(n)` mein, sliding window `O(n)` mein, aur array ko in-place sort (`O(n log n)`) karne ke baad two pointers `O(n)` mein chalta hai—bina alag sorted copy banaye (`Arrays.sort(int[])` sirf `O(log n)` stack space leta hai). Dhyan dein ki sirf pair-sum sawal ke liye hash-based pair check `O(n)` optimal hota hai; yahan sort + two pointers sorted array par two pointers practice karne ke liye use hua hai.
 
 `40, 20, 40, 10` par `40` ki ginti index `0` par `1` aur index `2` par `2` hoti hai, jabki `20` aur `10` se count nahi badalta, isliye pehli line `2` print hoti hai.
 
 Adjacent sums `40 + 20 = 60`, `20 + 40 = 60`, aur `40 + 10 = 50` hain, isliye best `60` rehta hai aur doosri line `60` aati hai.
 
-Sorted copy `10, 20, 40, 40` par left `10` par aur right aakhri `40` par hota hai. `10 + 40 = 50` `60` se chhota hone ke kaaran left aage badh kar `20` par aata hai, jahan `20 + 40 = 60` milne par `1` print hota hai. Original unsorted order par two pointers mat chalayein kyunki right end `10` sabse bada number nahi hai aur rule toot jaata hai—isliye pehle sort karna zaroori hai. Agar sorted array par target `100` hota to sabse bada pair `40 + 40 = 80` bhi kam padta aur `0` print hota.
+In-place sort ke baad `10, 20, 40, 40` par left `10` par aur right aakhri `40` par hota hai. `10 + 40 = 50` `60` se chhota hone ke kaaran left aage badh kar `20` par aata hai, jahan `20 + 40 = 60` milne par `1` print hota hai. Original unsorted order par two pointers mat chalayein kyunki right end `10` sabse bada number nahi hai aur rule toot jaata hai—isliye pehle sort karna zaroori hai. Agar sorted array par target `100` hota to sabse bada pair `40 + 40 = 80` bhi kam padta aur `0` print hota.
 
 ```java MessBoard.java run
 import java.util.HashMap;
@@ -114,7 +114,7 @@ Hash tab jab ginti chahiye. Window tab jab padosi ka sum chahiye. Two pointers t
 ## Common mistakes
 
 - `40` ki ginti ko adjacent sum samajhna. `2` count hai, `60` sum hai.
-- Unsorted line pe two pointers chalana. Pair wala program sorted copy maanta hai.
+- Unsorted line pe two pointers chalana. Pair wala program pehle array ko in-place sort karta hai.
 - Best adjacent `50` likh dena. `40 + 10` chhota hai.
 - Teen tools ko ek O(n²) loop mein wapas jod dena.
 
@@ -124,7 +124,7 @@ Hash tab jab ginti chahiye. Window tab jab padosi ka sum chahiye. Two pointers t
 - **Window.** Adjacent sums `60`, `60`, aur `50` hain. Best `60` hai, doosri line.
 - **Pair.** Sorted `10, 20, 40, 40` pe `20 + 40` target `60` hai. Print `1`.
 - **Alag lines.** Count, sum, aur found teen alag units hain. Unhe ek number mat banao.
-- **Optimal.** Count aur window ek pass hain. Pair sort ke baad ek pass hai. Nested pair search yahan nahi chahiye.
+- **Complexity.** Count aur window `O(n)` hain; in-place sort (`O(n log n)`) aur two pointers (`O(n)`) `O(n²)` nested loops se bachate hain, jabki extra space ke saath hash pair check `O(n)` mein ho jaata hai.
 
 Agla chapter linked list hai. Wahan index ki jagah next ka address hota hai.
 
@@ -153,7 +153,7 @@ Agla chapter linked list hai. Wahan index ki jagah next ka address hota hai.
 :::qa
 Is capstone mein teen tools kyun hain?
 ---
-Ek bill line teen sawal poochti hai. Count hashing hai. Do padosi ka best sum sliding window hai. Sorted pair two pointers hai. Brute teeno ko nested loops se karta hai. Optimal har sawal ko ek pass deta hai. `2`, `60`, aur `1` teen alag prints hain.
+Ek bill line teen sawal poochti hai. Count hashing hai. Do padosi ka best sum sliding window hai. Sorted pair two pointers hai. Brute teeno ko nested loops (`O(n²)`) se karta hai. Har sawal ke liye alag tool `O(n²)` se bachata hai (hash pair check `O(n)` hai, jabki sort + two pointers `O(n log n)` hai). `2`, `60`, aur `1` teen alag prints hain.
 :::
 
 :::qa
@@ -177,7 +177,7 @@ Agar target 100 ho to print kya hoga?
 :::qa
 Complexity kya hai?
 ---
-Count O(n) hai. Window O(n) hai. Sort O(n log n) hai aur pair uske baad O(n). Extra space sorted copy ka hai. Brute har pair O(n²) hai. Is chhoti line pe farak chhota dikhta hai. Lambi line pe nested loop mehnga hai.
+Count `O(n)` hai. Window `O(n)` hai. `Arrays.sort(int[])` in-place `O(n log n)` mein sort karta hai (`O(log n)` stack space, koi sorted copy nahi), aur two-pointer pass `O(n)` hai. Extra space allow ho to `HashMap` pair check `O(n)` time mein hota hai, jabki brute har pair `O(n²)` hai.
 :::
 
 ## Problems

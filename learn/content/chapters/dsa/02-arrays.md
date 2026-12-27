@@ -2,7 +2,7 @@
 title: Arrays
 slug: arrays
 section: dsa
-description: Prefix se range ka sum, ek step right rotate, aur Kadane ka sabse bada lagatar sum.
+description: Prefix se range ka sum, 1 ya k steps right rotate, aur Kadane ka sabse bada lagatar sum.
 tags: [arrays, prefix-sum, rotation]
 ---
 
@@ -100,7 +100,7 @@ public class RotateRight {
 
 #### 2.2 Rotate by k (3-reverse trick)
 
-Socho paanch dibbon ki ek train `[1, 2, 3, 4, 5]` hai, aur aakhri `k = 2` dibbon ko aage laana hai. Ek-ek karke `k` baar shift karna `O(n * k)` lega. Iske bajaye teen baar palat do: pehle poori train palto (`5, 4, 3, 2, 1`), phir pehle `k` dibbe palto (`4, 5, 3, 2, 1`), aur phir baaki `n - k` dibbe palto (`4, 5, 1, 2, 3`). Agar `k >= n` ho to pehle `k = k % n` kar lo kyunki `n` steps ghoomne par train wahin aa jaati hai. Yeh `O(n)` time aur `O(1)` extra space leta hai.
+Socho paanch dibbon ki ek train `[1, 2, 3, 4, 5]` hai, aur aakhri `k = 2` dibbon ko aage laana hai. Ek-ek karke `k` baar shift karna `O(n * k)` lega. Iske bajaye teen baar palat do: pehle poori train palto (`5, 4, 3, 2, 1`), phir pehle `k` dibbe palto (`4, 5, 3, 2, 1`), aur phir baaki `n - k` dibbe palto (`4, 5, 1, 2, 3`). Hamesha pehle `k = ((k % n) + n) % n` se normalize kar lo taaki `k >= n` aur negative `k` (left rotation) dono safely wrap ho jaayein. Yeh `O(n)` time aur `O(1)` extra space leta hai.
 
 ```java RotateByK.java run
 import java.util.Arrays;
@@ -115,20 +115,24 @@ public class RotateByK {
         }
     }
     static void rotate(int[] a, int k) {
-        if (a.length == 0) return;
-        k %= a.length;
-        reverse(a, 0, a.length - 1);
+        int n = a.length;
+        if (n == 0) return;
+        k = ((k % n) + n) % n;
+        reverse(a, 0, n - 1);
         reverse(a, 0, k - 1);
-        reverse(a, k, a.length - 1);
+        reverse(a, k, n - 1);
     }
     public static void main(String[] args) {
-        // rotate right by k = 2 and k = 7 (wraps around length 5)
+        // rotate right by k = 2, k = 7 (wraps), and k = -1 (left by 1)
         int[] a = {1, 2, 3, 4, 5};
         rotate(a, 2);
         System.out.println(Arrays.toString(a));
         int[] b = {1, 2, 3, 4, 5};
         rotate(b, 7);
         System.out.println(Arrays.toString(b));
+        int[] c = {1, 2, 3, 4, 5};
+        rotate(c, -1);
+        System.out.println(Arrays.toString(c));
     }
 }
 ```
@@ -138,6 +142,7 @@ public class RotateByK {
 ```output
 [4, 5, 1, 2, 3]
 [4, 5, 1, 2, 3]
+[2, 3, 4, 5, 1]
 ```
 
 ### 3. Kadane's algorithm
@@ -191,7 +196,7 @@ public class KadaneDemo {
 
 ## Dry run
 
-`2, 1, 3, 4` ka prefix `2, 3, 6, 10` banta hai, isliye `10` aur range `1..3` (`10 - 2 = 8`) print hote hain. Rotate `1, 2, 3, 4` ko `4, 1, 2, 3` banata hai (`4, 1, 3` print), `RotateByK` `{1, 2, 3, 4, 5}` ko `k = 2` par `[4, 5, 1, 2, 3]` banata hai, aur Kadane `6`, `-1`, aur `0` deta hai.
+`2, 1, 3, 4` ka prefix `2, 3, 6, 10` banta hai, isliye `10` aur range `1..3` (`10 - 2 = 8`) print hote hain. Rotate `1, 2, 3, 4` ko `4, 1, 2, 3` banata hai (`4, 1, 3` print), `RotateByK` `{1, 2, 3, 4, 5}` ko `k = 2` aur `k = 7` par `[4, 5, 1, 2, 3]` aur `k = -1` par `[2, 3, 4, 5, 1]` banata hai, aur Kadane `6`, `-1`, aur `0` deta hai.
 
 ## Common mistakes
 
@@ -203,7 +208,7 @@ public class KadaneDemo {
 ## Summary
 
 - **Prefix.** Ek baar jodo. Range `L` se `R` ka sum `pre[R] - pre[L - 1]` hai. `L = 0` pe seedha `pre[R]` hai.
-- **Rotate.** Ek step mein last value bacha kar end se shift karo; `k` steps ke liye `k %= length` lekar teen reverse (poora, `0..k-1`, `k..n-1`) `O(n)` time aur `O(1)` space mein karte hain.
+- **Rotate.** Ek step mein last value bacha kar end se shift karo; `k` steps ke liye `k = ((k % n) + n) % n` lekar teen reverse (poora, `0..k-1`, `k..n-1`) `O(n)` time aur `O(1)` space mein karte hain.
 - **Bounds.** Index `0` pehli slot hai. Aakhri legal index `length - 1` hai. `a[length]` array ke bahar hai.
 - **Kadane.** Har index pe purana sum jodo, ya yahin se naya hissa shuru karo. `best` chhote `cur` se neeche nahi aata.
 - **Edges.** Khali array pe `a[0]` mat padhna. Sab negative ho to sabse bada number hi best hai. Akela `0` valid hai.
@@ -336,4 +341,4 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 3. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium
 4. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) — Easy
 5. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium (baad me, ch10 ke baad)
-6. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) — Medium
+6. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) — Medium (baad me, prefix-sum ke baad)

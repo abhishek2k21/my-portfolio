@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Backtracking — DSA in Java" data-title-en="Backtracking — DSA in Java" data-desc-hi="Subsets by take-or-skip, and permutations with a used flag." data-desc-en="Subsets by take-or-skip, and permutations with a used flag." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Backtracking — DSA in Java" data-title-en="Backtracking — DSA in Java" data-desc-hi="Take-or-skip se subsets, used flag se permutations, duplicate skipping, aur N-Queens pruning." data-desc-en="Subsets by take-or-skip, permutations with a used flag, duplicate skipping, and N-Queens pruning." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Backtracking — DSA in Java</title>
-  <meta name="description" content="Subsets by take-or-skip, and permutations with a used flag.">
+  <meta name="description" content="Take-or-skip se subsets, used flag se permutations, duplicate skipping, aur N-Queens pruning.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/backtracking/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Backtracking — DSA in Java">
-  <meta property="og:description" content="Subsets by take-or-skip, and permutations with a used flag.">
+  <meta property="og:description" content="Take-or-skip se subsets, used flag se permutations, duplicate skipping, aur N-Queens pruning.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/backtracking/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Backtracking — DSA in Java">
-  <meta name="twitter:description" content="Subsets by take-or-skip, and permutations with a used flag.">
+  <meta name="twitter:description" content="Take-or-skip se subsets, used flag se permutations, duplicate skipping, aur N-Queens pruning.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Backtracking — DSA in Java","description":"Subsets by take-or-skip, and permutations with a used flag.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/backtracking/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Backtracking — DSA in Java","description":"Take-or-skip se subsets, used flag se permutations, duplicate skipping, aur N-Queens pruning.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/backtracking/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,7 +115,7 @@
       <h1><span class="lang-hi">Backtracking</span><span class="lang-en">Backtracking</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 24 of 28</p>
-      <p class="lede">Subsets by take-or-skip, and permutations with a used flag.</p>
+      <p class="lede">Take-or-skip se subsets, used flag se permutations, duplicate skipping, aur N-Queens pruning.</p>
       <ul class="meta">
         <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=backtracking">backtracking</a> <a class="tag" href="../../../search/?tag=subsets">subsets</a> <a class="tag" href="../../../search/?tag=permutations">permutations</a></li>
@@ -215,7 +215,7 @@
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
 <p><code>{1, 2}</code> ke subsets <code>-|2|1|1,2</code> print hote hain. Dash khali subset hai. Phir woh branch jo sirf <code>2</code> leti hai. Phir woh jo sirf <code>1</code> leti hai. Phir woh jo <code>1</code> ke baad <code>2</code> leti hai. <code>A</code> aur <code>B</code> ke permutations <code>AB BA</code> print hote hain. Har path ek letter jodta hai. Undo doosre letter ko woh slot deta hai. Undo bhool gaye to doosra permutation shuru hi nahi hota.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Undo bhoolna. Used mark ya path ganda rehta hai, aur baad ki branches galat hoti hain.</li><li>Take aur skip ko aise order mein karna jo aap samjha na sako. Yeh subset code pehle skip karta hai, phir take, isliye printed order fixed hai.</li><li>Path ko har node pe copy karna, sirf leaf pe nahi. Answers nahi badalte, kaam barbaad hota hai.</li><li>Saare subsets ke liye polynomial time expect karna. Woh <code>2^n</code> hote hain.</li></ul>
+<ul><li>Undo bhoolna. Used mark ya path ganda rehta hai, aur baad ki branches galat hoti hain.</li><li>Take aur skip ko aise order mein karna jo aap samjha na sako. Yeh subset code pehle skip karta hai, phir take, isliye printed order fixed hai.</li><li>Chhote demos mein har node par immutable <code>String</code> copy karna (jaise <code>path + a[i]</code>) theek chalta hai, lekin bade inputs par shared <code>StringBuilder</code> ya <code>List</code> ko mutate karke sirf leaf par copy karein taaki har call par <code>O(n)</code> extra copy na ho.</li><li>Saare subsets ke liye polynomial time expect karna. Woh <code>2^n</code> hote hain.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Choose, explore, undo.</strong> Ek choice try karo, aage jao, phir use hatao taaki agli choice saaf ho.</li><li><strong>Subsets.</strong> <code>{1, 2}</code> skip-first order mein <code>-|2|1|1,2</code> print karta hai, aur dash khali subset hai.</li><li><strong>Permutations.</strong> <code>A</code> aur <code>B</code> pe pehle <code>AB</code> banta hai, undo ke baad <code>BA</code> banta hai.</li><li><strong>Used flag.</strong> Permutation mein flag chahiye, kyunki agla letter kahin se bhi aa sakta hai.</li><li><strong>Duplicates and pruning.</strong> Sort karke same-level duplicates skip karo, aur N-Queens jaisi problems mein invalid branch turant prune karo (<code>n = 4</code> par <code>2</code> solutions).</li></ul>
 <p>Agla chapter dynamic programming hai. Wahan chhota jawab store hota hai, taaki aap use dobara na gino.</p>
@@ -300,9 +300,9 @@
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 24 of 28</p>
-      <p class="lede">Subsets by take-or-skip, and permutations with a used flag.</p>
+      <p class="lede">Subsets by take-or-skip, permutations with a used flag, duplicate skipping, and N-Queens pruning.</p>
       <ul class="meta">
-        <li>9 min read</li>
+        <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=backtracking">backtracking</a> <a class="tag" href="../../../search/?tag=subsets">subsets</a> <a class="tag" href="../../../search/?tag=permutations">permutations</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
@@ -401,7 +401,7 @@
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
 <p>Subsets of <code>{1, 2}</code> print <code>-|2|1|1,2</code>. The dash is the empty subset. Then the branch that takes only <code>2</code>. Then the branch that takes only <code>1</code>. Then the branch that takes <code>1</code> and then <code>2</code>. Permutations of <code>A</code> and <code>B</code> print <code>AB BA</code>. Each path adds a letter. The undo lets the other letter use that slot. If you forget the undo, the second permutation never starts.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Forgetting to undo. The used mark or the path stays dirty, and later branches are wrong.</li><li>Taking and skipping in an order you cannot explain. This subset code skips first, then takes, so the printed order is fixed.</li><li>Copying the path at every node instead of only at a leaf. The answers do not change, and the work is wasted.</li><li>Expecting a polynomial time for all subsets. There are <code>2^n</code> of them.</li></ul>
+<ul><li>Forgetting to undo. The used mark or the path stays dirty, and later branches are wrong.</li><li>Taking and skipping in an order you cannot explain. This subset code skips first, then takes, so the printed order is fixed.</li><li>Copying an immutable <code>String</code> at every node (like <code>path + a[i]</code> in small demos) works for tiny inputs, but on larger inputs you should mutate a shared <code>StringBuilder</code> or <code>List</code> and copy it only at a leaf to avoid <code>O(n)</code> extra copying per call.</li><li>Expecting a polynomial time for all subsets. There are <code>2^n</code> of them.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Choose, explore, undo.</strong> Try one choice, move forward, then remove it so the next choice is clean.</li><li><strong>Subsets.</strong> <code>{1, 2}</code> in skip-first order prints <code>-|2|1|1,2</code>, and the dash is the empty subset.</li><li><strong>Permutations.</strong> On <code>A</code> and <code>B</code>, <code>AB</code> is built first, and <code>BA</code> is built after the undo.</li><li><strong>Used flag.</strong> A permutation needs the flag, because the next letter can come from anywhere.</li><li><strong>Duplicates and pruning.</strong> Sort and skip same-level duplicates, and prune invalid branches early as in N-Queens (<code>2</code> solutions for <code>n = 4</code>).</li></ul>
 <p>The next chapter is dynamic programming. There a smaller answer is stored, so you do not count it again.</p>

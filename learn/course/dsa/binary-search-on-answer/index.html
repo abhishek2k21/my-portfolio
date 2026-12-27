@@ -117,13 +117,13 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 7 of 28</p>
       <p class="lede">Weights 1, 2, 3, 4 teen din mein. Sabse chhoti capacity 4 hai.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=binary-search">binary-search</a> <a class="tag" href="../../../search/?tag=answer">answer</a> <a class="tag" href="../../../search/?tag=capacity">capacity</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Sorted array par binary search aap kar chuke ho, jahan aap ek index dhoondhte ho. Is chapter mein array ka sorted hona zaroori nahi hai—yahan jawab ki range sorted hoti hai.</p>
-<p>Weights <code>1, 2, 3, 4</code> hain aur din ki limit <code>3</code> hai. Sawal yeh hai ki sabse chhoti capacity kaun si hai jisse saara load teen din mein bheja ja sake. Jawab <code>4</code> hai, aur usi capacity par din bhi <code>3</code> lagte hain. Dhyan rahe ki capacity ek load hai aur din ek alag ginti, isliye dono ko ek mat samjho: pehli printed line capacity hai aur doosri din.</p>
+<p>Weights <code>1, 2, 3, 4</code> hain aur din ki limit <code>3</code> hai. Sawal yeh hai ki sabse chhoti capacity kaun si hai jisse saara load teen din mein bheja ja sake. Ise ek truck mein boxes load karne jaisa samjho: truck kam se kam sabse bhaari box (<code>4</code>) jitna bada hona chahiye, total weight (<code>10</code>) se bada kabhi nahi chahiye, aur agar <code>7</code> capacity ka truck samay par pahuncha deta hai to usse bada har truck bhi pahuncha dega—isliye aap ek-ek karke nahi, balki truck size par binary search karte ho. Jawab <code>4</code> hai, aur usi capacity par din bhi <code>3</code> lagte hain. Dhyan rahe ki capacity ek load hai aur din ek alag ginti, isliye dono ko ek mat samjho: pehli printed line capacity hai aur doosri din.</p>
 <h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Binary search on the answer ek sorted range of answers pe search hai. Har mid pe aap ek haan ya naa check chalate ho. Yahan check yeh hai: is capacity se teen din mein saara load jaata hai ya nahi.</p>
 <p>Haan ho to chhoti capacity abhi possible hai. Aap high ko mid kar dete ho. Naa ho to low <code>mid + 1</code> ho jaata hai.</p>
@@ -222,13 +222,13 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 7 of 28</p>
       <p class="lede">Weights 1, 2, 3, 4 in three days. The smallest capacity is 4.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=binary-search">binary-search</a> <a class="tag" href="../../../search/?tag=answer">answer</a> <a class="tag" href="../../../search/?tag=capacity">capacity</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>You have already used binary search on a sorted array to look for an index, but here the array does not have to be sorted—instead, the range of possible answers is sorted.</p>
-<p>With weights <code>1, 2, 3, 4</code> and a day limit of <code>3</code>, we want the smallest capacity that ships the entire load within three days. That answer is <code>4</code>, which also takes <code>3</code> days. Remember that capacity is a load and days are a separate count, so never mix them into one number: the first printed line is capacity, and the second is days.</p>
+<p>With weights <code>1, 2, 3, 4</code> and a day limit of <code>3</code>, we want the smallest capacity that ships the entire load within three days. Think of loading boxes onto a truck: the truck must hold at least the heaviest box (<code>4</code>), can never need more than the total weight (<code>10</code>), and if a <code>7</code>-unit truck finishes in time, every bigger truck also finishes in time—so you binary-search the truck size instead of trying every size one by one. That answer is <code>4</code>, which also takes <code>3</code> days. Remember that capacity is a load and days are a separate count, so never mix them into one number: the first printed line is capacity, and the second is days.</p>
 <h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>Binary search on the answer searches a sorted range of answers. At each mid you run a yes or no check. The check here is whether this capacity ships the whole load within three days.</p>
 <p>When the answer is yes, a smaller capacity may still work. You set high to mid. When the answer is no, low becomes <code>mid + 1</code>.</p>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Arrays — DSA in Java" data-title-en="Arrays — DSA in Java" data-desc-hi="Prefix se range ka sum, ek step right rotate, aur Kadane ka sabse bada lagatar sum." data-desc-en="A prefix turns a range into one subtraction, a right rotate shifts one step, and Kadane keeps the best contiguous sum." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Arrays — DSA in Java" data-title-en="Arrays — DSA in Java" data-desc-hi="Prefix se range ka sum, 1 ya k steps right rotate, aur Kadane ka sabse bada lagatar sum." data-desc-en="A prefix turns a range into one subtraction, right rotate shifts by 1 or k steps, and Kadane keeps the best contiguous sum." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Arrays — DSA in Java</title>
-  <meta name="description" content="Prefix se range ka sum, ek step right rotate, aur Kadane ka sabse bada lagatar sum.">
+  <meta name="description" content="Prefix se range ka sum, 1 ya k steps right rotate, aur Kadane ka sabse bada lagatar sum.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/arrays/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Arrays — DSA in Java">
-  <meta property="og:description" content="Prefix se range ka sum, ek step right rotate, aur Kadane ka sabse bada lagatar sum.">
+  <meta property="og:description" content="Prefix se range ka sum, 1 ya k steps right rotate, aur Kadane ka sabse bada lagatar sum.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/arrays/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Arrays — DSA in Java">
-  <meta name="twitter:description" content="Prefix se range ka sum, ek step right rotate, aur Kadane ka sabse bada lagatar sum.">
+  <meta name="twitter:description" content="Prefix se range ka sum, 1 ya k steps right rotate, aur Kadane ka sabse bada lagatar sum.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Arrays — DSA in Java","description":"Prefix se range ka sum, ek step right rotate, aur Kadane ka sabse bada lagatar sum.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/arrays/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Arrays — DSA in Java","description":"Prefix se range ka sum, 1 ya k steps right rotate, aur Kadane ka sabse bada lagatar sum.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/arrays/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,7 +115,7 @@
       <h1><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 2 of 28</p>
-      <p class="lede">Prefix se range ka sum, ek step right rotate, aur Kadane ka sabse bada lagatar sum.</p>
+      <p class="lede">Prefix se range ka sum, 1 ya k steps right rotate, aur Kadane ka sabse bada lagatar sum.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=arrays">arrays</a> <a class="tag" href="../../../search/?tag=prefix-sum">prefix-sum</a> <a class="tag" href="../../../search/?tag=rotation">rotation</a></li>
@@ -174,7 +174,7 @@ a[0] = last</code></pre></figure>
 1
 3</code></pre></figure>
 <h4 id="hi-22-rotate-by-k-3-reverse-trick"><a href="#hi-22-rotate-by-k-3-reverse-trick" tabindex="-1">2.2 Rotate by k (3-reverse trick)</a></h4>
-<p>Socho paanch dibbon ki ek train <code>[1, 2, 3, 4, 5]</code> hai, aur aakhri <code>k = 2</code> dibbon ko aage laana hai. Ek-ek karke <code>k</code> baar shift karna <code>O(n * k)</code> lega. Iske bajaye teen baar palat do: pehle poori train palto (<code>5, 4, 3, 2, 1</code>), phir pehle <code>k</code> dibbe palto (<code>4, 5, 3, 2, 1</code>), aur phir baaki <code>n - k</code> dibbe palto (<code>4, 5, 1, 2, 3</code>). Agar <code>k &gt;= n</code> ho to pehle <code>k = k % n</code> kar lo kyunki <code>n</code> steps ghoomne par train wahin aa jaati hai. Yeh <code>O(n)</code> time aur <code>O(1)</code> extra space leta hai.</p>
+<p>Socho paanch dibbon ki ek train <code>[1, 2, 3, 4, 5]</code> hai, aur aakhri <code>k = 2</code> dibbon ko aage laana hai. Ek-ek karke <code>k</code> baar shift karna <code>O(n * k)</code> lega. Iske bajaye teen baar palat do: pehle poori train palto (<code>5, 4, 3, 2, 1</code>), phir pehle <code>k</code> dibbe palto (<code>4, 5, 3, 2, 1</code>), aur phir baaki <code>n - k</code> dibbe palto (<code>4, 5, 1, 2, 3</code>). Hamesha pehle <code>k = ((k % n) + n) % n</code> se normalize kar lo taaki <code>k &gt;= n</code> aur negative <code>k</code> (left rotation) dono safely wrap ho jaayein. Yeh <code>O(n)</code> time aur <code>O(1)</code> extra space leta hai.</p>
 <figure class="code"><figcaption><span>RotateByK.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
 <span class="tok-k">public</span> <span class="tok-k">class</span> RotateByK {
     <span class="tok-k">static</span> <span class="tok-k">void</span> reverse(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> l, <span class="tok-k">int</span> r) {
@@ -187,25 +187,30 @@ a[0] = last</code></pre></figure>
         }
     }
     <span class="tok-k">static</span> <span class="tok-k">void</span> rotate(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> k) {
-        <span class="tok-k">if</span> (a.length == <span class="tok-n">0</span>) <span class="tok-k">return</span>;
-        k %= a.length;
-        reverse(a, <span class="tok-n">0</span>, a.length - <span class="tok-n">1</span>);
+        <span class="tok-k">int</span> n = a.length;
+        <span class="tok-k">if</span> (n == <span class="tok-n">0</span>) <span class="tok-k">return</span>;
+        k = ((k % n) + n) % n;
+        reverse(a, <span class="tok-n">0</span>, n - <span class="tok-n">1</span>);
         reverse(a, <span class="tok-n">0</span>, k - <span class="tok-n">1</span>);
-        reverse(a, k, a.length - <span class="tok-n">1</span>);
+        reverse(a, k, n - <span class="tok-n">1</span>);
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// rotate right by k = 2 and k = 7 (wraps around length 5)</span>
+        <span class="tok-c">// rotate right by k = 2, k = 7 (wraps), and k = -1 (left by 1)</span>
         <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>};
         rotate(a, <span class="tok-n">2</span>);
         System.out.println(Arrays.toString(a));
         <span class="tok-k">int</span>[] b = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>};
         rotate(b, <span class="tok-n">7</span>);
         System.out.println(Arrays.toString(b));
+        <span class="tok-k">int</span>[] c = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>};
+        rotate(c, -<span class="tok-n">1</span>);
+        System.out.println(Arrays.toString(c));
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[4, 5, 1, 2, 3]
-[4, 5, 1, 2, 3]</code></pre></figure>
+[4, 5, 1, 2, 3]
+[2, 3, 4, 5, 1]</code></pre></figure>
 <h3 id="hi-3-kadanes-algorithm"><a href="#hi-3-kadanes-algorithm" tabindex="-1">3. Kadane's algorithm</a></h3>
 <h4 id="hi-31-the-running-sum"><a href="#hi-31-the-running-sum" tabindex="-1">3.1 The running sum</a></h4>
 <p>Ungli rakh ke step by step chalo:</p>
@@ -236,11 +241,11 @@ a[0] = last</code></pre></figure>
 0</code></pre></figure>
 <blockquote class="note"><p>Yaad rakho: har index pe ya to purana sum jodo, ya yahin se naya hissa shuru karo. <code>best</code> kabhi chhote <code>cur</code> ki wajah se neeche nahi aata. Khali array pe <code>a[0]</code> mat padhna.</p></blockquote>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
-<p><code>2, 1, 3, 4</code> ka prefix <code>2, 3, 6, 10</code> banta hai, isliye <code>10</code> aur range <code>1..3</code> (<code>10 - 2 = 8</code>) print hote hain. Rotate <code>1, 2, 3, 4</code> ko <code>4, 1, 2, 3</code> banata hai (<code>4, 1, 3</code> print), <code>RotateByK</code> <code>{1, 2, 3, 4, 5}</code> ko <code>k = 2</code> par <code>[4, 5, 1, 2, 3]</code> banata hai, aur Kadane <code>6</code>, <code>-1</code>, aur <code>0</code> deta hai.</p>
+<p><code>2, 1, 3, 4</code> ka prefix <code>2, 3, 6, 10</code> banta hai, isliye <code>10</code> aur range <code>1..3</code> (<code>10 - 2 = 8</code>) print hote hain. Rotate <code>1, 2, 3, 4</code> ko <code>4, 1, 2, 3</code> banata hai (<code>4, 1, 3</code> print), <code>RotateByK</code> <code>{1, 2, 3, 4, 5}</code> ko <code>k = 2</code> aur <code>k = 7</code> par <code>[4, 5, 1, 2, 3]</code> aur <code>k = -1</code> par <code>[2, 3, 4, 5, 1]</code> banata hai, aur Kadane <code>6</code>, <code>-1</code>, aur <code>0</code> deta hai.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>prefix[L - 1] ki jagah prefix[L] ghatana, jis se a[L] gir jaata hai.</li><li>Index 0 ke left dekhna. Jo range 0 se shuru ho, uska jawab seedha prefix[R] hai.</li><li>Left se rotate karna. Pehli likhai agle original value ko mita deti hai.</li><li>a[length] padhna. Aakhri legal index length - 1 hai, aur khali array pe Kadane ka slot 0 hai hi nahi.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Prefix.</strong> Ek baar jodo. Range <code>L</code> se <code>R</code> ka sum <code>pre[R] - pre[L - 1]</code> hai. <code>L = 0</code> pe seedha <code>pre[R]</code> hai.</li><li><strong>Rotate.</strong> Ek step mein last value bacha kar end se shift karo; <code>k</code> steps ke liye <code>k %= length</code> lekar teen reverse (poora, <code>0..k-1</code>, <code>k..n-1</code>) <code>O(n)</code> time aur <code>O(1)</code> space mein karte hain.</li><li><strong>Bounds.</strong> Index <code>0</code> pehli slot hai. Aakhri legal index <code>length - 1</code> hai. <code>a[length]</code> array ke bahar hai.</li><li><strong>Kadane.</strong> Har index pe purana sum jodo, ya yahin se naya hissa shuru karo. <code>best</code> chhote <code>cur</code> se neeche nahi aata.</li><li><strong>Edges.</strong> Khali array pe <code>a[0]</code> mat padhna. Sab negative ho to sabse bada number hi best hai. Akela <code>0</code> valid hai.</li></ul>
+<ul><li><strong>Prefix.</strong> Ek baar jodo. Range <code>L</code> se <code>R</code> ka sum <code>pre[R] - pre[L - 1]</code> hai. <code>L = 0</code> pe seedha <code>pre[R]</code> hai.</li><li><strong>Rotate.</strong> Ek step mein last value bacha kar end se shift karo; <code>k</code> steps ke liye <code>k = ((k % n) + n) % n</code> lekar teen reverse (poora, <code>0..k-1</code>, <code>k..n-1</code>) <code>O(n)</code> time aur <code>O(1)</code> space mein karte hain.</li><li><strong>Bounds.</strong> Index <code>0</code> pehli slot hai. Aakhri legal index <code>length - 1</code> hai. <code>a[length]</code> array ke bahar hai.</li><li><strong>Kadane.</strong> Har index pe purana sum jodo, ya yahin se naya hissa shuru karo. <code>best</code> chhote <code>cur</code> se neeche nahi aata.</li><li><strong>Edges.</strong> Khali array pe <code>a[0]</code> mat padhna. Sab negative ho to sabse bada number hi best hai. Akela <code>0</code> valid hai.</li></ul>
 <h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Array <code>5, 2, 6, 1</code> pe <code>pre[2]</code> kitna hai, aur woh kaun se indexes ka sum hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>pre[2]</code> <code>13</code> hai. Woh indexes <code>0</code>, <code>1</code>, aur <code>2</code> ka sum hai: <code>5 + 2 + 6</code>. <code>a = {5, 2, 6, 1}</code>. <code>pre[0]</code> seedha <code>5</code> hai. <code>pre[1] = 5 + 2 = 7</code>. <code>pre[2] = 7 + 6 = 13</code>.</p>
@@ -302,13 +307,13 @@ a[0] = last</code></pre></figure>
 <details class="note qa" id="hi-q5"><summary>Output mein kuch indexes hi kyun print hote hain?</summary><div class="qa__a prose"><p>Taaki aap poori line khud banao, sirf aankh se output na utha lo. Prefix wala program ant ka total aur ek range dikhata hai, beech ke <code>pre[1]</code> aur <code>pre[2]</code> nahi. Rotate wala program <code>a[0]</code>, <code>a[1]</code>, aur <code>a[3]</code> dikhata hai. <code>a[2]</code> chhupa rehta hai. Aapko pata hona chahiye ki chhupa hua slot bhi sahi hai.</p></div></details>
 <h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
-<ol><li><a href="https://leetcode.com/problems/range-sum-query-immutable/" rel="noopener noreferrer" target="_blank">Range Sum Query - Immutable</a> — Easy</li><li><a href="https://leetcode.com/problems/rotate-array/" rel="noopener noreferrer" target="_blank">Rotate Array</a> — Medium</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a> — Medium</li><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a> — Easy</li><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a> — Medium (baad me, ch10 ke baad)</li><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a> — Medium</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/range-sum-query-immutable/" rel="noopener noreferrer" target="_blank">Range Sum Query - Immutable</a> — Easy</li><li><a href="https://leetcode.com/problems/rotate-array/" rel="noopener noreferrer" target="_blank">Rotate Array</a> — Medium</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a> — Medium</li><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a> — Easy</li><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a> — Medium (baad me, ch10 ke baad)</li><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a> — Medium (baad me, prefix-sum ke baad)</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../time-space-complexity/"><span>Pichla</span><strong>Time/Space Complexity</strong></a><a class="pager__next" href="../strings/"><span>Agla</span><strong>Strings</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 2 of 28</p>
-      <p class="lede">A prefix turns a range into one subtraction, a right rotate shifts one step, and Kadane keeps the best contiguous sum.</p>
+      <p class="lede">A prefix turns a range into one subtraction, right rotate shifts by 1 or k steps, and Kadane keeps the best contiguous sum.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=arrays">arrays</a> <a class="tag" href="../../../search/?tag=prefix-sum">prefix-sum</a> <a class="tag" href="../../../search/?tag=rotation">rotation</a></li>
@@ -367,7 +372,7 @@ a[0] = last</code></pre></figure>
 1
 3</code></pre></figure>
 <h4 id="en-22-rotate-by-k-3-reverse-trick"><a href="#en-22-rotate-by-k-3-reverse-trick" tabindex="-1">2.2 Rotate by k (3-reverse trick)</a></h4>
-<p>Picture a five-coach train <code>[1, 2, 3, 4, 5]</code> where the last <code>k = 2</code> coaches must move to the front. Shifting one coach at a time <code>k</code> times costs <code>O(n * k)</code>. Instead, reverse three times: reverse the whole train (<code>5, 4, 3, 2, 1</code>), reverse the first <code>k</code> coaches (<code>4, 5, 3, 2, 1</code>), and reverse the remaining <code>n - k</code> coaches (<code>4, 5, 1, 2, 3</code>). Always reduce <code>k = k % n</code> first so <code>k &gt;= n</code> wraps cleanly. This runs in <code>O(n)</code> time and <code>O(1)</code> extra space.</p>
+<p>Picture a five-coach train <code>[1, 2, 3, 4, 5]</code> where the last <code>k = 2</code> coaches must move to the front. Shifting one coach at a time <code>k</code> times costs <code>O(n * k)</code>. Instead, reverse three times: reverse the whole train (<code>5, 4, 3, 2, 1</code>), reverse the first <code>k</code> coaches (<code>4, 5, 3, 2, 1</code>), and reverse the remaining <code>n - k</code> coaches (<code>4, 5, 1, 2, 3</code>). Always normalize <code>k = ((k % n) + n) % n</code> first so both <code>k &gt;= n</code> and negative <code>k</code> (left rotation) wrap cleanly. This runs in <code>O(n)</code> time and <code>O(1)</code> extra space.</p>
 <figure class="code"><figcaption><span>RotateByK.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
 <span class="tok-k">public</span> <span class="tok-k">class</span> RotateByK {
     <span class="tok-k">static</span> <span class="tok-k">void</span> reverse(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> l, <span class="tok-k">int</span> r) {
@@ -380,25 +385,30 @@ a[0] = last</code></pre></figure>
         }
     }
     <span class="tok-k">static</span> <span class="tok-k">void</span> rotate(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> k) {
-        <span class="tok-k">if</span> (a.length == <span class="tok-n">0</span>) <span class="tok-k">return</span>;
-        k %= a.length;
-        reverse(a, <span class="tok-n">0</span>, a.length - <span class="tok-n">1</span>);
+        <span class="tok-k">int</span> n = a.length;
+        <span class="tok-k">if</span> (n == <span class="tok-n">0</span>) <span class="tok-k">return</span>;
+        k = ((k % n) + n) % n;
+        reverse(a, <span class="tok-n">0</span>, n - <span class="tok-n">1</span>);
         reverse(a, <span class="tok-n">0</span>, k - <span class="tok-n">1</span>);
-        reverse(a, k, a.length - <span class="tok-n">1</span>);
+        reverse(a, k, n - <span class="tok-n">1</span>);
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// rotate right by k = 2 and k = 7 (wraps around length 5)</span>
+        <span class="tok-c">// rotate right by k = 2, k = 7 (wraps), and k = -1 (left by 1)</span>
         <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>};
         rotate(a, <span class="tok-n">2</span>);
         System.out.println(Arrays.toString(a));
         <span class="tok-k">int</span>[] b = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>};
         rotate(b, <span class="tok-n">7</span>);
         System.out.println(Arrays.toString(b));
+        <span class="tok-k">int</span>[] c = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>};
+        rotate(c, -<span class="tok-n">1</span>);
+        System.out.println(Arrays.toString(c));
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[4, 5, 1, 2, 3]
-[4, 5, 1, 2, 3]</code></pre></figure>
+[4, 5, 1, 2, 3]
+[2, 3, 4, 5, 1]</code></pre></figure>
 <h3 id="en-3-kadanes-algorithm"><a href="#en-3-kadanes-algorithm" tabindex="-1">3. Kadane's algorithm</a></h3>
 <h4 id="en-31-the-running-sum"><a href="#en-31-the-running-sum" tabindex="-1">3.1 The running sum</a></h4>
 <p>Walk through the trace step by step:</p>
@@ -429,11 +439,11 @@ a[0] = last</code></pre></figure>
 0</code></pre></figure>
 <blockquote class="note"><p>Keep this: at each index, either add the old sum or start a new stretch here. <code>best</code> never falls because a later <code>cur</code> got smaller. Do not read <code>a[0]</code> on an empty array.</p></blockquote>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
-<p><code>2, 1, 3, 4</code> builds prefix <code>2, 3, 6, 10</code>, printing <code>10</code> and <code>10 - 2 = 8</code> for <code>1..3</code>. Rotate turns <code>1, 2, 3, 4</code> into <code>4, 1, 2, 3</code> (printing <code>4, 1, 3</code>), <code>RotateByK</code> turns <code>{1, 2, 3, 4, 5}</code> with <code>k = 2</code> into <code>[4, 5, 1, 2, 3]</code>, and Kadane prints <code>6</code>, <code>-1</code>, and <code>0</code>.</p>
+<p><code>2, 1, 3, 4</code> builds prefix <code>2, 3, 6, 10</code>, printing <code>10</code> and <code>10 - 2 = 8</code> for <code>1..3</code>. Rotate turns <code>1, 2, 3, 4</code> into <code>4, 1, 2, 3</code> (printing <code>4, 1, 3</code>), <code>RotateByK</code> turns <code>{1, 2, 3, 4, 5}</code> into <code>[4, 5, 1, 2, 3]</code> for <code>k = 2</code> and <code>k = 7</code> and <code>[2, 3, 4, 5, 1]</code> for <code>k = -1</code>, and Kadane prints <code>6</code>, <code>-1</code>, and <code>0</code>.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Subtracting prefix[L] instead of prefix[L - 1], which drops a[L].</li><li>Looking left of index 0. A range that starts at 0 is just prefix[R].</li><li>Rotating from the left. The first write destroys the next original value.</li><li>Reading a[length]. The last legal index is length - 1, and an empty array has no slot 0 for Kadane.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Prefix.</strong> Add once. The sum from <code>L</code> to <code>R</code> is <code>pre[R] - pre[L - 1]</code>. When <code>L</code> is <code>0</code>, the answer is <code>pre[R]</code>.</li><li><strong>Rotate.</strong> For one step, save the last value and shift from the end; for <code>k</code> steps, reduce <code>k %= length</code> and run three reverses (full, <code>0..k-1</code>, <code>k..n-1</code>) in <code>O(n)</code> time and <code>O(1)</code> space.</li><li><strong>Bounds.</strong> Index <code>0</code> is the first slot. The last legal index is <code>length - 1</code>. <code>a[length]</code> is outside the array.</li><li><strong>Kadane.</strong> At each index, add the old sum or start a new stretch here. <code>best</code> does not fall because <code>cur</code> got smaller.</li><li><strong>Edges.</strong> Do not read <code>a[0]</code> on an empty array. If every value is negative, the largest number is the best. A lone <code>0</code> is valid.</li></ul>
+<ul><li><strong>Prefix.</strong> Add once. The sum from <code>L</code> to <code>R</code> is <code>pre[R] - pre[L - 1]</code>. When <code>L</code> is <code>0</code>, the answer is <code>pre[R]</code>.</li><li><strong>Rotate.</strong> For one step, save the last value and shift from the end; for <code>k</code> steps, normalize <code>k = ((k % n) + n) % n</code> and run three reverses (full, <code>0..k-1</code>, <code>k..n-1</code>) in <code>O(n)</code> time and <code>O(1)</code> space.</li><li><strong>Bounds.</strong> Index <code>0</code> is the first slot. The last legal index is <code>length - 1</code>. <code>a[length]</code> is outside the array.</li><li><strong>Kadane.</strong> At each index, add the old sum or start a new stretch here. <code>best</code> does not fall because <code>cur</code> got smaller.</li><li><strong>Edges.</strong> Do not read <code>a[0]</code> on an empty array. If every value is negative, the largest number is the best. A lone <code>0</code> is valid.</li></ul>
 <h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>On the array <code>5, 2, 6, 1</code>, what is <code>pre[2]</code>, and which indexes does that sum cover?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>pre[2]</code> is <code>13</code>. That sum covers indexes <code>0</code>, <code>1</code>, and <code>2</code>: <code>5 + 2 + 6</code>. <code>a</code> is <code>{5, 2, 6, 1}</code>. <code>pre[0]</code> is <code>5</code> by itself. <code>pre[1]</code> is <code>5 + 2 = 7</code>. <code>pre[2]</code> is <code>7 + 6 = 13</code>.</p>
@@ -495,7 +505,7 @@ a[0] = last</code></pre></figure>
 <details class="note qa" id="en-q5"><summary>Why does the output print only some indexes?</summary><div class="qa__a prose"><p>So that you build the full line yourself, instead of lifting the output with your eyes. The prefix program shows the final total and one range, not the middle <code>pre[1]</code> and <code>pre[2]</code>. The rotate program shows <code>a[0]</code>, <code>a[1]</code>, and <code>a[3]</code>. <code>a[2]</code> stays hidden. You should know that the hidden slot is also correct.</p></div></details>
 <h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
-<ol><li><a href="https://leetcode.com/problems/range-sum-query-immutable/" rel="noopener noreferrer" target="_blank">Range Sum Query - Immutable</a> — Easy</li><li><a href="https://leetcode.com/problems/rotate-array/" rel="noopener noreferrer" target="_blank">Rotate Array</a> — Medium</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a> — Medium</li><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a> — Easy</li><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a> — Medium (later, after ch10)</li><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a> — Medium</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/range-sum-query-immutable/" rel="noopener noreferrer" target="_blank">Range Sum Query - Immutable</a> — Easy</li><li><a href="https://leetcode.com/problems/rotate-array/" rel="noopener noreferrer" target="_blank">Rotate Array</a> — Medium</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a> — Medium</li><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a> — Easy</li><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a> — Medium (later, after ch10)</li><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a> — Medium (later, after prefix-sum)</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../time-space-complexity/"><span>Previous</span><strong>Time/Space Complexity</strong></a><a class="pager__next" href="../strings/"><span>Next</span><strong>Strings</strong></a></nav>
     </div>

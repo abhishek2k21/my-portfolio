@@ -2,7 +2,7 @@
 title: Dynamic Programming
 slug: dynamic-programming
 section: dsa
-description: Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.
+description: Stairs memo and tabulation, 0/1 knapsack, Kadane, LCS, Coin Change, Edit Distance, and LIS.
 tags: [dp, knapsack, stairs]
 ---
 
@@ -235,7 +235,103 @@ public class LcsDemo {
 3
 ```
 
-Similarly, Coin Change (minimum coins) computes `dp[x] = 1 + min(dp[x - coin])` for each amount `x`, and Longest Increasing Subsequence (LIS) tracks `dp[i]` as the longest increasing chain ending at index `i` (`O(n²)`, or `O(n log n)` with binary search).
+For Coin Change (minimum coins), initialize `dp[0] = 0` and every other entry to `amount + 1` (a safe sentinel above any valid coin count, avoiding `Integer.MAX_VALUE + 1` overflow). If `dp[amount]` stays `amount + 1`, the amount is unreachable and returns `-1`.
+
+```java CoinChangeDemo.java run
+import java.util.Arrays;
+
+public class CoinChangeDemo {
+    static int minCoins(int[] coins, int amount) {
+        int[] dp = new int[amount + 1];
+        Arrays.fill(dp, amount + 1);
+        dp[0] = 0;
+        for (int x = 1; x <= amount; x++) {
+            for (int coin : coins) {
+                if (coin <= x && dp[x - coin] + 1 < dp[x]) {
+                    dp[x] = dp[x - coin] + 1;
+                }
+            }
+        }
+        return dp[amount] > amount ? -1 : dp[amount];
+    }
+    public static void main(String[] args) {
+        // 11 = 5 + 5 + 1 (3 coins); amount 3 with coin 2 is unreachable (-1)
+        System.out.println(minCoins(new int[]{1, 2, 5}, 11));
+        System.out.println(minCoins(new int[]{2}, 3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+-1
+```
+
+Edit Distance uses a 2D `dp[m + 1][n + 1]` table where `dp[i][j]` is the minimum edits (insert, delete, replace) to turn the first `i` chars of `a` into the first `j` chars of `b`.
+
+```java EditDistanceDemo.java run
+public class EditDistanceDemo {
+    static int minDistance(String a, String b) {
+        int m = a.length(), n = b.length();
+        int[][] dp = new int[m + 1][n + 1];
+        for (int i = 0; i <= m; i++) dp[i][0] = i;
+        for (int j = 0; j <= n; j++) dp[0][j] = j;
+        for (int i = 1; i <= m; i++) {
+            for (int j = 1; j <= n; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) {
+                    dp[i][j] = dp[i - 1][j - 1];
+                } else {
+                    dp[i][j] = 1 + Math.min(dp[i - 1][j - 1], Math.min(dp[i - 1][j], dp[i][j - 1]));
+                }
+            }
+        }
+        return dp[m][n];
+    }
+    public static void main(String[] args) {
+        // "horse" -> "ros" takes 3 edits
+        System.out.println(minDistance("horse", "ros"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+Longest Increasing Subsequence (LIS) in `O(n²)` defines `dp[i]` as the length of the longest strictly increasing subsequence ending at index `i` (a separate `O(n log n)` method maintains a `tails` array with binary search, which is not `dp[i]`).
+
+```java LisDemo.java run
+import java.util.Arrays;
+
+public class LisDemo {
+    static int lis(int[] a) {
+        int n = a.length, best = 0;
+        int[] dp = new int[n];
+        Arrays.fill(dp, 1);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < i; j++) {
+                if (a[j] < a[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
+            }
+            if (dp[i] > best) best = dp[i];
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // {2, 3, 7, 101} has length 4
+        System.out.println(lis(new int[]{10, 9, 2, 5, 3, 7, 101, 18}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
 
 ## Dry run
 
@@ -259,7 +355,7 @@ Kadane prints `6` on the classic row, and `-1` when every value is negative.
 
 - **Store the small answer.** When the same smaller question comes back, compute it once and keep it.
 - **Stairs.** `ways(4)` has five paths, `ways(0) = 1` and negative inputs return `0`, and `long` avoids `int` overflow at `n = 46`.
-- **Knapsack and 2D DP.** At capacity `5` knapsack gives `7`, and 2D DP such as LCS matches two strings on a `dp[i][j]` grid in `O(m * n)`.
+- **Knapsack and 2D DP.** At capacity `5` knapsack gives `7`; LCS (`O(m * n)`), Edit Distance (`"horse"` to `"ros"` = `3`), Coin Change (`dp[0] = 0`, `-1` if unreachable), and `O(n²)` `dp[i]` LIS (`4`) all reuse smaller subproblems.
 - **Memo and table.** Top-down and bottom-up stairs both give `5`. `bottomUp(5)` is `8`.
 - **Kadane.** The current stretch can start here, or it can join the old stretch. On an all-negative line the answer is `-1`.
 

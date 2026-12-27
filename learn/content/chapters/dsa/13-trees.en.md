@@ -2,7 +2,7 @@
 title: Trees
 slug: trees
 section: dsa
-description: Preorder, inorder, and level order on one small binary tree.
+description: Preorder, inorder, postorder, level order, height, and diameter on a binary tree.
 tags: [tree, traversal, bfs]
 ---
 
@@ -226,7 +226,7 @@ Level order prints `1 2 3 4`: both children of `1` enter the queue before `3` is
 
 ## Common mistakes
 
-- Calling left or right with no null check. A missing child is `null`, and the call crashes.
+- Reading `n.value` or `n.left` before checking `if (n == null) return;` (or adding `null` to `ArrayDeque` in level order). Passing `null` into `pre(n.left, sb)` is safe only because the base case returns immediately.
 - Using a stack model for level order. Level order needs a queue so the left sibling leaves first.
 - Counting a null child as a node. `n` is the count of real nodes.
 - Assuming inorder is always sorted. That is true on a BST. It is not true on every binary tree.

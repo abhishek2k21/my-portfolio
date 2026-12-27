@@ -2,7 +2,7 @@
 title: Graphs BFS/DFS
 slug: graphs-bfs-dfs
 section: dsa
-description: An adjacency list, DFS, and BFS on four nodes.
+description: Adjacency list, DFS, BFS, disconnected components, directed edges, and 2D grid graphs.
 tags: [graph, dfs, bfs]
 ---
 
@@ -177,7 +177,7 @@ The visit order stops here. How many edges away a node is does not appear in thi
 #### 4.1 Components, one-way edges, and 2D grids
 
 - **Disconnected graphs:** Like separate islands with no bridge—a single `dfs(0)` misses unreachable islands, so loop `for (int i = 0; i < n; i++)` and start a new traversal whenever `!seen[i]` to visit every component.
-- **Directed graphs:** Like one-way streets—add `g.get(u).add(v)` only, without the reverse edge (directed cycle detection and ordering come later, after ch18, in ch19 topological sort).
+- **Directed graphs:** Like one-way streets—add `g.get(u).add(v)` only, without the reverse edge (directed cycle detection and ordering come later, in the Topological Sort chapter).
 - **Grid graphs:** A 2D matrix is an implicit graph where each cell `(r, c)` connects to 4 neighbours via `dr = {-1, 1, 0, 0}` and `dc = {0, 0, -1, 1}`—check bounds before stepping.
 
 ```java GridAndComponents.java run
@@ -373,7 +373,7 @@ This graph has a cycle: `0` to `1`, `1` to `3`, `3` to `2`, and `2` to `0`. DFS 
 Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.
 
 1. [Number of Islands](https://leetcode.com/problems/number-of-islands/) — Medium
-2. [Clone Graph](https://leetcode.com/problems/clone-graph/) — Medium
+2. [Clone Graph](https://leetcode.com/problems/clone-graph/) — Medium (later, after ch09 hashing + DFS)
 3. [Course Schedule](https://leetcode.com/problems/course-schedule/) — Medium
 4. [Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/) — Medium
 5. [Rotting Oranges](https://leetcode.com/problems/rotting-oranges/) — Medium

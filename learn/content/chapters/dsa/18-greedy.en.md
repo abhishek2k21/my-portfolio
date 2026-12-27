@@ -2,7 +2,7 @@
 title: Greedy
 slug: greedy
 section: dsa
-description: Activity selection by earliest finish, and coin change with 10, 5, and 1.
+description: Activity selection by earliest finish, coin change with 10, 5, and 1, fractional knapsack, and interval variants.
 tags: [greedy, activity, coins]
 ---
 
@@ -24,7 +24,7 @@ Greedy picks the best local choice without backtracking—known as the greedy ch
 
 Brute force tries every subset of meetings or every combination of coins, which blows up on large inputs.
 
-A better approach sorts activities by end time (`O(n log n)`) rather than start time or length, so one `O(n)` scan is enough afterward—giving `O(n log n)` total time and `O(1)` extra space beyond the sort stack.
+A better approach sorts activities by end time (`O(n log n)`) rather than start time or length, so one `O(n)` scan is enough afterward. Note that `Arrays.sort` on object arrays like `int[][]` uses TimSort, which takes up to `O(n)` auxiliary space, while the greedy scan itself uses `O(1)` extra space.
 
 The optimal scan takes the first meeting and then each non-overlapping meeting after it. On these coins, the optimal count matches the greedy count (`O(k)` time for `k` coin denominations) because each larger coin is a multiple of the next (`10` is a multiple of `5`, and `5` is a multiple of `1`). That property does not hold for every coin set, which is why greedy requires a proof, not just a habit.
 
@@ -117,7 +117,7 @@ Consider coins `4`, `3`, and `1` for amount `6`: largest-first picks one `4` and
 
 #### 4.1 Fractional knapsack and interval variants
 
-Think of fractional knapsack like filling a sack with grain or spices: you pour the highest value-per-kg item (`value / weight`) first and take a fraction of the last item if only part of the sack remains, so sorting by `value / weight` gives the optimal answer greedily in `O(n log n)`. In contrast, 0/1 knapsack forces whole items and requires DP (later, after ch25).
+Think of fractional knapsack like filling a sack with grain or spices: you pour the highest value-per-kg item (`value / weight`) first and take a fraction of the last item if only part of the sack remains, so sorting by `value / weight` gives the optimal answer greedily in `O(n log n)`. In contrast, 0/1 knapsack forces whole items and requires DP (later, in ch20).
 
 Interval variants also change the rule with the question: max non-overlapping meetings sorts by end time, merge intervals sorts by start time, and minimum meeting rooms tracks concurrent overlaps using start/end events or a min-heap (ch17).
 
@@ -281,9 +281,9 @@ Why do three coins get used for 16?
 
 Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.
 
-1. [Jump Game](https://leetcode.com/problems/jump-game/) — Medium
-2. [Jump Game II](https://leetcode.com/problems/jump-game-ii/) — Medium
-3. [Gas Station](https://leetcode.com/problems/gas-station/) — Medium
+1. [Jump Game](https://leetcode.com/problems/jump-game/) — Medium (furthest-reach greedy)
+2. [Jump Game II](https://leetcode.com/problems/jump-game-ii/) — Medium (greedy jump-window)
+3. [Gas Station](https://leetcode.com/problems/gas-station/) — Medium (running-surplus greedy)
 4. [Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/) — Medium
 5. [Partition Labels](https://leetcode.com/problems/partition-labels/) — Medium
 6. [Queue Reconstruction by Height](https://leetcode.com/problems/queue-reconstruction-by-height/) — Medium

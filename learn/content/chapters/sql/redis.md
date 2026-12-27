@@ -117,11 +117,11 @@ CONFIG SET maxmemory-policy allkeys-lru
 
 ## Dry run
 
-Key `menu:1`. Value `dosa`. SELECT WHERE key = 'menu:1' ek row laata hai. Header key|value hai. Line menu:1|dosa hai. Koi doosri key is script mein nahi hai.
+Example 1 mein `cache` table 5 keys (`menu:1` se `menu:5`) se shuru hoti hai. `INSERT OR REPLACE` `menu:1` ko `dosa` se `masala-dosa` mein update karta hai bina duplicate row banaye, isliye `SELECT` 3 rows lautaata hai: `menu:1|masala-dosa`, `menu:2|idli`, aur `menu:4|thali`.
 
-App `user:7` maange aur cache khaali ho, to miss hai. App users table padhti hai, row cache mein rakhti hai, aur row lautaati hai. Agla GET seedha cache se aata hai. Beech mein table ka naam badla aur DEL nahi hua, to GET purana naam dega. EXPIRE ke baad key gayab hai. Agla GET miss hai, aur app table pe wapas jaati hai.
+App `user:7` maange aur cache khaali ho, to miss hai. App `users` table padhti hai, row cache mein rakhti hai, aur row lautaati hai. Agla `GET` seedha cache se aata hai. Beech mein table ka naam badla aur `DEL` nahi hua, to `GET` purana naam dega. `EXPIRE` ke baad key gayab hai; agla `GET` miss hai, aur app table pe wapas jaati hai.
 
-MySQL aur Postgres woh users table hain jise aap bharosa karte ho. Redis unki tez copy hai. SQLite is build mein cache table chalata hai, kyunki Redis server yahan nahi hai. Pipe table SQL ka result hai. GET Redis ka command hai.
+MySQL aur Postgres woh `users` table hain jin par aap bharosa karte ho. Redis unki tez copy hai. SQLite is build mein `cache` table chalata hai kyunki Redis server yahan nahi hai.
 
 ## Common mistakes
 
@@ -132,20 +132,18 @@ MySQL aur Postgres woh users table hain jise aap bharosa karte ho. Redis unki te
 
 ## Summary
 
-- Redis ek in-memory store hai. Key ke neeche value rehti hai. GET `menu:1` dosa lautaata.
-- Is build mein server nahi hai. Checked query usi pair ki SQL lookup hai.
-- Miss pe app table padhti hai, cache bharti hai, aur row lautaati hai. Cache layer ke roop mein Redis table ki jagah nahi leta (halanki RDB/AOF ke saath specialized workloads ke liye primary store ho sakta hai).
-- Doosri SET value replace karti hai. INSERT ki tarah nayi row nahi jodti.
-- Table badalne pe key DEL karo. MySQL aur Postgres source hain. Redis tez copy hai.
-
-Agla course Spring hai. Wahan app database ko call karti hai, aur cache alag layer rehti hai.
+- Redis ek in-memory store hai. Key ke neeche value rehti hai—Example 1 mein `INSERT OR REPLACE` ke baad `menu:1` par `masala-dosa` rehta hai (bilkul jaise `SET` existing key ko overwrite karta hai).
+- Is build mein Redis server nahi hai, isliye Example 1 SQLite `cache` table se `GET`/`SET` verify karta hai (`menu:1|masala-dosa`, `menu:2|idli`, `menu:4|thali`).
+- Miss par app table padhti hai, cache bharti hai, aur row lautaati hai. Cache layer ke roop mein Redis table ki jagah nahi leta (halanki RDB/AOF ke saath specialized workloads ke liye primary store ho sakta hai).
+- Doosri `SET` value replace karti hai, `INSERT` ki tarah nayi row nahi jodti.
+- Table badalne par key `DEL` ya overwrite karo. MySQL aur Postgres source of truth hain; Redis tez copy hai.
 
 ## Practice
 
-1. Is script ki output line kya hai?
+1. Example 1 ki output lines kya hain?
 
 :::answer
-key menu:1 aur value dosa. SELECT usi key se padhta hai. Redis server hota to GET yahi dosa lautaata. Yahan proof SQL row hai.
+Teen rows: `menu:1|masala-dosa`, `menu:2|idli`, aur `menu:4|thali`. `SELECT` chalne se pehle `INSERT OR REPLACE` ne `menu:1` ko `dosa` se `masala-dosa` mein update kar diya tha.
 :::
 
 2. SET menu:1 idli kare to kitni rows bachti hain?
@@ -169,9 +167,9 @@ GET purana naam bolega. Value stale hai. DEL key hata deta hai, ya SET naya naam
 ## Interview Q&A
 
 :::qa
-GET menu:1 kya lautaata hai?
+Example 1 `menu:1` ke liye kya lautaata hai?
 ---
-`GET menu:1` `dosa` lautaata hai. SQLite `cache` table lookup bhi wahi row (`menu:1|dosa`) dikhati hai, kyunki CI mein Redis server nahi hai.
+`INSERT OR REPLACE` ke `menu:1` ko overwrite karne ke baad, Example 1 `menu:1|masala-dosa` (aur `menu:2|idli`, `menu:4|thali`) lautaata hai, jo dikhata hai ki `GET` se pehle `SET` value replace karta hai.
 :::
 
 :::qa
@@ -253,9 +251,9 @@ Cache layer ke roop mein MySQL/Postgres source rehte hain, lekin RDB/AOF ke saat
 :::
 
 :::qa
-Miss par app ko kya karna chahiye?
+Cached keys par TTL (`EXPIRE`) kyun lagana chahiye?
 ---
-Relational table padho, result ko cache mein TTL ke saath likho, aur caller ko wapas karo taaki agla request seedha cache hit ho.
+TTL lagane se agar kabhi invalidation `DEL` miss bhi ho jaaye to key apne aap expire ho jaati hai, jisse stale data zyada der nahi rehta aur RAM bhi free hoti rehti hai.
 :::
 
 ## Problems

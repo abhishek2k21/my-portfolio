@@ -17,14 +17,14 @@ Darjanon queries mein wahi `price >= 100` filter ya multi-table aggregation baar
 
 **Materialized view** (PostgreSQL mein `CREATE MATERIALIZED VIEW`) us sadak ki ek photo ki tarah hai: yeh calculated rows ko disk par store kar leta hai taaki mehnge joins aur aggregations turant padhe ja sakein. Iske badle data purana ho sakta hai—jab tak aap `REFRESH MATERIALIZED VIEW` nahi chalate, base table ke naye writes is snapshot mein nahi dikhte. (MySQL aur SQLite mein native `CREATE MATERIALIZED VIEW` nahi hota; wahan summary tables ya triggers use kiye jaate hain.)
 
-**Stored procedure** database mein save kiya gaya SQL statements ka ek named block hai jo ek call mein kai steps chala sakta hai. SQLite mein `CREATE PROCEDURE` nahi hota, isliye hamari runnable SQLite examples views dikhati hain, aur procedure tatha materialized view blocks apne exact dialect ke saath illustrative hain:
+**Stored procedure** database mein save kiya gaya SQL statements ka ek named block hai jo ek call mein kai steps chala sakta hai. Procedure call karna apne aap atomic nahi hota—autocommit on hone par agar baad ka statement fail ho jaaye to pehle wale statements commit reh sakte hain, isliye multi-step writes ko explicit transaction (`START TRANSACTION` / `COMMIT` aur error par `ROLLBACK` MySQL mein, ya PostgreSQL mein explicit transaction/exception handling) mein wrap karna padta hai. SQLite mein `CREATE PROCEDURE` nahi hota, isliye hamari runnable SQLite examples views dikhati hain, aur procedure tatha materialized view blocks apne exact dialect ke saath illustrative hain:
 
 - **MySQL:** `DELIMITER //`, `CREATE PROCEDURE name(IN ..., OUT ...)`, `BEGIN ... END`, aur `CALL name(...)` use karta hai.
 - **PostgreSQL:** `CREATE PROCEDURE name(...) LANGUAGE plpgsql AS $$ BEGIN ... END; $$;` aur `CALL name(...)` use karta hai (PostgreSQL 11+ se; purana code `SELECT` se chalne wala `CREATE FUNCTION` use karta tha).
 
 ## Example
 
-**Brute-force** tareeqa har query mein wahi `WHERE` ya `GROUP BY` copy-paste karta hai. **Better** tareeqa us query ko regular `VIEW` bana deta hai taaki logic ek jagah rahe. **Optimal** architecture live halke filters aur column hiding ke liye regular views, bhaari dashboards ke liye materialized views (PostgreSQL), aur atomic multi-step writes ke liye stored procedures use karta hai.
+Regular `VIEW` halke filters aur column hiding ko ek jagah rakhta hai, `MATERIALIZED VIEW` (PostgreSQL) bhaari dashboard aggregates ko disk par cache karta hai, aur stored procedure multi-step writes ko database ke andar pack karta hai (atomicity ke liye explicit transaction mein wrap karke).
 
 Queries 1–3 is 6-row `dish` table par chalti hain:
 
@@ -163,7 +163,8 @@ Query 3 mein `cat_summary` 6 dishes ko `north` (`2` items, avg `105`), `south` (
 - Regular view ko cached snapshot samajhna. Regular views har read par apni `SELECT` dubara chalate hain; sirf materialized views disk par rows store karte hain.
 - PostgreSQL mein base-table writes ke baad `REFRESH MATERIALIZED VIEW` chalana bhoolna, jisse dashboards purane numbers dikhate rehte hain.
 - MySQL ka `DELIMITER // ... BEGIN ... END //` procedure syntax PostgreSQL mein paste karna (jahan `LANGUAGE plpgsql AS $$ ... $$` chalta hai).
-- `costly` jaise filtered view par `WITH CHECK OPTION` ke bina `INSERT` karna, jisse insert hui row view se hi gayab ho jaati hai. Writes seedhe base table par karein.
+- PostgreSQL ya MySQL mein `costly` jaise filtered view par `WITH CHECK OPTION` ke bina `INSERT` karna, jisse insert hui row view se hi gayab ho jaati hai (SQLite mein views read-only hote hain aur `INSTEAD OF` trigger ke bina updatable nahi hote). Writes seedhe base table par karein.
+- Yeh maan lena ki stored procedure apne aap atomic hota hai—jab all-or-nothing behavior chahiye ho to multi-step writes ko hamesha explicit transaction (`START TRANSACTION` / error par `ROLLBACK`) mein wrap karein.
 
 ## Summary
 
@@ -171,9 +172,7 @@ Query 3 mein `cat_summary` 6 dishes ko `north` (`2` items, avg `105`), `south` (
 - **Materialized view.** Fast reads ke liye query result disk par store karta hai (PostgreSQL), aur fresh rakhne ke liye `REFRESH MATERIALIZED VIEW` chahiye.
 - **Column hiding.** Views se aap sensitive base-table columns chhupakar sirf safe columns par `SELECT` access de sakte hain.
 - **Stored procedures.** Engine ke andar multi-step SQL pack karte hain; MySQL `DELIMITER // ... BEGIN ... END` aur PostgreSQL `LANGUAGE plpgsql AS $$ ... $$` va `CALL` use karta hai.
-- **SQLite limit.** SQLite `CREATE VIEW` chalata hai, par usmein `CREATE PROCEDURE` ya `CREATE MATERIALIZED VIEW` nahi hota (Postgres ke ulta).
-
-Agla chapter query optimization aur PostgreSQL, MySQL, tatha SQLite mein asli `EXPLAIN` plans padhne par hai.
+- **SQLite limit.** SQLite `CREATE VIEW` (by default read-only) chalata hai, par usmein `CREATE PROCEDURE`, `WITH CHECK OPTION`, ya `CREATE MATERIALIZED VIEW` nahi hota (Postgres ke ulta).
 
 ## Practice
 
@@ -198,7 +197,7 @@ SQLite ek embedded library hai aur `CREATE PROCEDURE` ya procedural blocks (`plp
 4. Agar aap `costly` view ke zariye `price = 30` wali dish `INSERT` karein to kya hoga?
 
 :::answer
-Jab tak view par `WITH CHECK OPTION` na laga ho, row `dish` mein insert hokar turant `costly` se gayab ho jaayegi kyunki `30 < 100`. Writes hamesha seedhe base table par karein.
+PostgreSQL ya MySQL mein `costly` ek simple single-table view hai isliye updatable hai: jab tak `WITH CHECK OPTION` na laga ho, row `dish` mein insert hokar turant `costly` se gayab ho jaayegi kyunki `30 < 100`. SQLite mein views read-only hote hain (bina `INSTEAD OF` trigger ke updatable nahi) aur `WITH CHECK OPTION` support nahi hota, isliye `INSERT` fail ho jaata hai. Writes hamesha seedhe base table par karein.
 :::
 
 ## Interview Q&A
@@ -238,6 +237,12 @@ PostgreSQL mein `REFRESH MATERIALIZED VIEW CONCURRENTLY` kya karta hai?
 ---
 Normal `REFRESH MATERIALIZED VIEW` rebuild ke dauran reads ko lock kar deta hai. `CONCURRENTLY` (jiske liye materialized view par unique index chahiye) readers ko purana snapshot padhne deta hai jabki PostgreSQL peeche naya data swap karta hai.
 :::
+
+### Interview me ye bolo:
+
+- "Regular `VIEW` sirf `SELECT` query store karta hai aur hamesha live data dikhata hai, jabki PostgreSQL `MATERIALIZED VIEW` computed rows disk par save karta hai aur `REFRESH MATERIALIZED VIEW` maangta hai."
+- "Stored procedures multi-step SQL ko engine mein pack karte hain (MySQL mein `DELIMITER //`, PostgreSQL mein `LANGUAGE plpgsql`), aur atomicity ke liye unhe explicit transaction mein wrap karna zaroori hota hai."
+- "SQLite views read-only hote hain (koi `WITH CHECK OPTION` ya `CREATE PROCEDURE` nahi), jabki PostgreSQL aur MySQL mein simple single-table views updatable hote hain."
 
 ## Problems
 

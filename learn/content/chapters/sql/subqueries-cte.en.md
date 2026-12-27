@@ -23,8 +23,6 @@ Finally, watch out for the **`NOT IN` `NULL` trap** (see also the `NULL` handlin
 
 ## Example
 
-A **brute-force** approach fetches all rows into application code and loops in memory to filter or compute averages. A **better** approach nests an unnamed subquery inside `FROM` or `WHERE`, which runs in SQL but tangles the logic in parentheses. The **optimal** SQL style uses a named `WITH` CTE for multi-step reads, a correlated subquery when each row depends on its own group, and `NOT EXISTS` instead of `NOT IN` when `NULL`s may appear.
-
 ### 1. Named CTE with `WITH` (Dialect: SQLite 3; compatible with PostgreSQL, MySQL 8+)
 
 Our 6-row `dish` menu spans three categories. The CTE `costly` filters `price >= 100` first, and the outer query reads from `costly`.
@@ -186,8 +184,6 @@ In Query 3, `featured` holds `(1, 4, NULL)`. For `idli` (`id = 2`), SQL evaluate
 - **`NOT EXISTS`.** Safely excludes unmatched rows even when `NULL` values exist in the subquery table.
 - **Engines.** PostgreSQL, MySQL 8+, and SQLite all support `WITH`, correlated subqueries, and `NOT EXISTS`; MySQL 5.7 lacks `WITH`.
 
-The next chapter keeps every sale row intact and adds running totals, rankings, and neighbor comparisons with window functions.
-
 ## Practice
 
 1. Why does `chai` (`25`) not appear in Query 2's correlated subquery output?
@@ -251,6 +247,11 @@ Does a CTE always run faster than a subquery or join?
 ---
 Not automatically. A CTE is primarily a readability and structuring tool. Modern optimizers in PostgreSQL (12+), MySQL 8+, and SQLite can inline non-materialized CTEs into the main execution plan just like a subquery.
 :::
+
+### Say this in the interview:
+
+- "A `WITH` CTE names a temporary step for one statement to keep multi-step queries readable, whereas a correlated subquery references the outer row to compare each row against its own group."
+- "Never use `NOT IN (subquery)` when the column can contain `NULL`—one `NULL` makes the whole condition `UNKNOWN` and returns zero rows; use `NOT EXISTS` instead."
 
 ## Problems
 

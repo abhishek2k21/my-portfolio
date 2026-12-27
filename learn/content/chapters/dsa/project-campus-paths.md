@@ -36,20 +36,28 @@ public class CampusParts {
         int n = 4;
         int[][] edges = {{0, 1}, {1, 3}};
         int[] parent = new int[n];
+        int[] rank = new int[n];
         for (int i = 0; i < n; i++) parent[i] = i;
         int parts = n;
-        for (int[] e : edges) parts -= unite(parent, e[0], e[1]);
+        for (int[] e : edges) parts -= unite(parent, rank, e[0], e[1]);
         System.out.println(parts);
     }
     static int find(int[] parent, int x) {
-        while (parent[x] != x) x = parent[x];
-        return x;
+        if (parent[x] != x) parent[x] = find(parent, parent[x]); // path compression
+        return parent[x];
     }
-    static int unite(int[] parent, int a, int b) {
+    static int unite(int[] parent, int[] rank, int a, int b) {
         int ra = find(parent, a);
         int rb = find(parent, b);
         if (ra == rb) return 0;
-        parent[rb] = ra;
+        if (rank[ra] < rank[rb]) {
+            parent[ra] = rb;
+        } else if (rank[rb] < rank[ra]) {
+            parent[rb] = ra;
+        } else {
+            parent[rb] = ra;
+            rank[ra]++;
+        }
         return 1;
     }
 }
@@ -193,7 +201,7 @@ Agar 0-3 seedha edge ho to hop kya hoga?
 :::qa
 Complexity kya hai?
 ---
-Union is chhoti file mein parent walk `O(n)` tak ja sakti hai. BFS `O(n + e)` hai. Brute har pair ko alag se scan karta hai. Optimal tab hai jab group ke liye union-find aur hop ke liye BFS alag rakho. Ek ka print doosre ka jawab mat banao.
+`CampusParts` path compression aur union by rank use karta hai, isliye har union-find operation `O(α(n))` amortized time mein chalta hai. BFS `O(n + e)` hai. Brute har pair ko alag se scan karta hai. Optimal tab hai jab group ke liye union-find aur hop ke liye BFS alag rakho. Ek ka print doosre ka jawab mat banao.
 :::
 
 ## Problems

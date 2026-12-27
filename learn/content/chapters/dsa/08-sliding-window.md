@@ -118,9 +118,12 @@ Dono programs ek line pe chalte hain. Dono mein right edge aage badhti hai. Farq
 
 #### 3.1 Generic shrink template
 
-Variable-size window ek illi (caterpillar) ki tarah chalti hai: uska sar (`right`) ek-ek kadam aage badhta hai, aur jab bhi window ka rule toote (ya target poora ho), poochh (`left`) `while` loop mein tab tak aage aati hai jab tak window phir valid na ho jaaye.
+Variable-size window ek illi (caterpillar) ki tarah chalti hai: uska sar (`right`) ek-ek kadam aage badhta hai, aur uski poochh (`left`) `while` loop mein aage aati hai. `best` kahan update karna hai, yeh **maximum** vs **minimum** window par depend karta hai:
+- **Maximum window** (tab shrink karo jab window *invalid* ho): `while` loop ke **baad** `best` update karo, jab window phir valid ho jaaye.
+- **Minimum window** (tab shrink karo jab window *valid* ho): `while` loop ke **andar** `best` update karo, `a[left]` hataane aur `left++` karne se pehle.
 
 ```text
+// Maximum valid window:
 int left = 0;
 for (int right = 0; right < n; right++) {
     // 1. a[right] ko window mein jodo
@@ -128,7 +131,18 @@ for (int right = 0; right < n; right++) {
         // 2. a[left] ko window se hatao
         left++;
     }
-    // 3. best answer update karo
+    // 3. ab window valid hai -> best (max) update karo
+}
+
+// Minimum valid window:
+int left = 0;
+for (int right = 0; right < n; right++) {
+    // 1. a[right] ko window mein jodo
+    while (/* window valid hai */) {
+        // 2. abhi window valid hai -> best (min) update karo
+        // 3. a[left] ko window se hatao
+        left++;
+    }
 }
 ```
 
@@ -138,7 +152,7 @@ for (int right = 0; right < n; right++) {
 
 ## Dry run
 
-Row `{2, 1, 5, 1, 3}` par `k = 3` ke saath pehli window `2 + 1 + 5 = 8` banti hai; `2` ghatakar `1` jodne par `7` aur `1` ghatakar `3` jodne par `9` milta hai, isliye `best` `9` print hota hai. `abca` par window `abc` (length `3`) tak badhti hai phir doosra `a` start ko aage kheenchta hai, jabki `bbbb` par har repeat start ko current `b` par le aata hai aur best length `1` rehti hai—program `3` phir `1` print karta hai.
+Row `{2, 1, 5, 1, 3}` par `k = 3` ke saath pehli window `2 + 1 + 5 = 8` banti hai; `2` ghatakar `1` jodne par `7` aur `1` ghatakar `3` jodne par `9` milta hai, isliye `best` `9` print hota hai. `abca` par window `abc` (length `3`) tak badhti hai phir doosra `a` start ko aage kheenchta hai; `bbbb` par har repeat start ko current `b` par le aata hai (`1`); aur `abA` mein `'a'` aur `'A'` ke ASCII codes alag hone se teeno unique rehte hain—program `3`, `1`, phir `3` print karta hai.
 
 ## Common mistakes
 
@@ -149,11 +163,11 @@ Row `{2, 1, 5, 1, 3}` par `k = 3` ke saath pehli window `2 + 1 + 5 = 8` banti ha
 
 ## Summary
 
-- **1. Fixed size.** Is program mein width `k` hai, aur `k` ki value `3` hai.
-- **2. A moving start.** Rule yeh hai: substring mein koi letter do baar nahi aana chahiye.
-- **3. Name the difference.** Farq width ka hai, aur us cheez ka hai jo aap extra variables mein rakhte ho.
-- Fixed window ki width nahi badalti: naya number aata hai aur purana `a[i - k]` nikalta hai. Repeat wale letter wali window ka start aage kudta hai, end peeche nahi aata, aur answer length hai, substring ki poori copy nahi.
-- Trace dubara padho, khali input aur ek item ka case bhi.
+- **1. Fixed size.** Width `k` pehle se pata hoti hai; `a[i]` jodkar aur `a[i - k]` ghatakar slide karo.
+- **2. A moving start.** No-repeat substring mein repeat milte hi (`last[c] >= start`) `start` `last[c] + 1` par kudta hai, peeche kabhi nahi jaata.
+- **3. Shrink template.** Maximum window mein invalid `while` ke baad `best` update karo; minimum window mein valid `while` ke andar `best` update karo.
+- Fixed window running sum rakhti hai, jabki variable window validity (last-seen indexes ya counts) track karke length batati hai.
+- **Edge cases.** `k = 1` par sabse bada element answer hai, ek hi window khud best hoti hai, aur khali array ya `k > n` par fixed window nahi ban sakti.
 
 ## Practice
 
@@ -283,7 +297,7 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 
 1. [Maximum Average Subarray I](https://leetcode.com/problems/maximum-average-subarray-i/) — Easy
 2. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) — Medium
-3. [Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/) — Medium
-4. [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/) — Medium
-5. [Permutation in String](https://leetcode.com/problems/permutation-in-string/) — Medium
-6. [Max Consecutive Ones III](https://leetcode.com/problems/max-consecutive-ones-iii/) — Medium
+3. [Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/) — Medium (baad me, ch09/ch11 ke baad)
+4. [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/) — Medium (baad me, ch09/ch11 ke baad)
+5. [Permutation in String](https://leetcode.com/problems/permutation-in-string/) — Medium (baad me, ch09/ch11 ke baad)
+6. [Max Consecutive Ones III](https://leetcode.com/problems/max-consecutive-ones-iii/) — Medium (baad me, ch09/ch11 ke baad)

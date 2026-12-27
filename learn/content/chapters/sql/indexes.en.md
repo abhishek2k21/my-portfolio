@@ -21,7 +21,7 @@ How engines store primary and secondary indexes differs:
 - **MySQL (InnoDB):** The `PRIMARY KEY` *is* the clustered index—the table rows live inside the PK B-tree leaf pages. A secondary index stores `(indexed_columns, primary_key)`, so a non-covering secondary lookup traverses the secondary B-tree to get the PK, then traverses the clustered PK B-tree to fetch the row.
 - **PostgreSQL:** Rows live in an unordered **heap**, and every index (including the primary key) is a separate B-tree storing `(key, ctid)` pointers to the heap.
 
-**Composite indexes and the leftmost-prefix rule:** `CREATE INDEX idx_cat_price ON dish(category, price)` sorts first by `category`, then by `price` within each category—just like a phone book sorted by `(last_name, first_name)`. Queries filtering on `category` alone or `(category, price)` use the index, but filtering on `price` alone cannot use it because `price` is not the leftmost column.
+**Composite indexes and the leftmost-prefix rule:** `CREATE INDEX idx_cat_price ON dish(category, price)` sorts first by `category`, then by `price` within each category—just like a phone book sorted by `(last_name, first_name)`. Queries filtering on `category` alone or `(category, price)` use the index directly, whereas filtering on `price` alone normally cannot because `price` is not the leftmost column (the main caveat is an **index skip scan** in engines like MySQL 8.0.13+ and SQLite, which can jump across distinct leading-column values when the leading column has low cardinality).
 
 **Covering indexes:** If an index already contains every column in `WHERE` and `SELECT` (like `SELECT price ... WHERE category = 'south' AND price >= 50` using `(category, price)`), the engine answers directly from the index (**Index-Only Scan** / `USING COVERING INDEX`) without touching the main table.
 
@@ -36,8 +36,6 @@ lane: Covering lookup | secondary index has all columns -> done
 :::
 
 ## Example
-
-A **brute-force** approach scans the entire table on every query. A **better** approach adds single-column indexes for frequent filters, speeding reads at the cost of write overhead. The **optimal** approach designs composite and covering indexes tailored to actual query predicates while respecting the leftmost-prefix rule.
 
 All four queries below use this 6-row `dish` table:
 
@@ -201,8 +199,6 @@ In Query 4, `WHERE price = 40` omits `category`, violating the leftmost-prefix r
 - **Covering index.** Including all filtered and selected columns in the index avoids touching the main table (`USING COVERING INDEX` / `Index Only Scan`).
 - **Write trade-off.** Skip indexes on tiny tables or write-heavy tables where queries never filter on those columns, because writes must update every index.
 
-The next chapter covers transactions and ACID guarantees, showing how concurrent writes either commit together or roll back cleanly.
-
 ## Practice
 
 1. Why does Query 1 print `SEARCH dish USING INTEGER PRIMARY KEY (rowid=?)` for `id = 4` without creating a separate index?
@@ -240,7 +236,7 @@ In MySQL InnoDB, the `PRIMARY KEY` is the clustered index—leaf pages hold the 
 :::qa
 What is the leftmost-prefix rule in composite indexes?
 ---
-An index on `(a, b, c)` is sorted by `a`, then `b`, then `c`. Queries filtering on `(a)`, `(a, b)`, or `(a, b, c)` can use it, whereas filtering on `b` or `c` alone cannot because values are not globally sorted by `b`.
+An index on `(a, b, c)` is sorted by `a`, then `b`, then `c`. Queries filtering on `(a)`, `(a, b)`, or `(a, b, c)` can use it directly, whereas filtering on `b` or `c` alone normally cannot because values are not globally sorted by `b`. As a caveat, modern optimizers (such as MySQL 8.0.13+ and SQLite) can sometimes perform an **index skip scan** when `a` has very few distinct values, though you should still design indexes around the leftmost-prefix rule.
 :::
 
 :::qa
@@ -266,6 +262,11 @@ What is the difference between `EXPLAIN QUERY PLAN` in SQLite and `EXPLAIN` in P
 ---
 SQLite's `EXPLAIN QUERY PLAN` outputs concise lines like `SEARCH ... USING COVERING INDEX` or `SCAN`. PostgreSQL and MySQL use `EXPLAIN` (and `EXPLAIN ANALYZE`) with detailed columns/nodes such as `Seq Scan`/`Index Only Scan` or `type: ALL`/`ref`/`const`.
 :::
+
+### Say this in the interview:
+
+- "InnoDB clusters rows inside the primary-key B-tree and stores `(col, PK)` in secondary indexes, whereas PostgreSQL stores rows in an unordered heap with `(key, ctid)` pointers in every index."
+- "A composite index `(a, b)` follows the leftmost-prefix rule (`a` or `(a, b)`), though MySQL 8+ and SQLite can sometimes use a skip scan on low-cardinality leading columns; covering indexes avoid touching the base table."
 
 ## Problems
 

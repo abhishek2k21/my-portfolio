@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Heap/Priority Queue — DSA in Java" data-title-en="Heap/Priority Queue — DSA in Java" data-desc-hi="Java PriorityQueue as a min-heap, and top 2 largest with a heap of size 2." data-desc-en="Java PriorityQueue as a min-heap, and top 2 largest with a heap of size 2." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Heap/Priority Queue — DSA in Java" data-title-en="Heap/Priority Queue — DSA in Java" data-desc-hi="Java PriorityQueue min-heap aur max-heap, array heapify, aur top K largest." data-desc-en="Java PriorityQueue min-heap and max-heap, array heapify, and top K largest." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Heap/Priority Queue — DSA in Java</title>
-  <meta name="description" content="Java PriorityQueue as a min-heap, and top 2 largest with a heap of size 2.">
+  <meta name="description" content="Java PriorityQueue min-heap aur max-heap, array heapify, aur top K largest.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/heap-priority-queue/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Heap/Priority Queue — DSA in Java">
-  <meta property="og:description" content="Java PriorityQueue as a min-heap, and top 2 largest with a heap of size 2.">
+  <meta property="og:description" content="Java PriorityQueue min-heap aur max-heap, array heapify, aur top K largest.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/heap-priority-queue/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Heap/Priority Queue — DSA in Java">
-  <meta name="twitter:description" content="Java PriorityQueue as a min-heap, and top 2 largest with a heap of size 2.">
+  <meta name="twitter:description" content="Java PriorityQueue min-heap aur max-heap, array heapify, aur top K largest.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Heap/Priority Queue — DSA in Java","description":"Java PriorityQueue as a min-heap, and top 2 largest with a heap of size 2.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/heap-priority-queue/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Heap/Priority Queue — DSA in Java","description":"Java PriorityQueue min-heap aur max-heap, array heapify, aur top K largest.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/heap-priority-queue/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,7 +115,7 @@
       <h1><span class="lang-hi">Heap/Priority Queue</span><span class="lang-en">Heap/Priority Queue</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 17 of 28</p>
-      <p class="lede">Java PriorityQueue as a min-heap, and top 2 largest with a heap of size 2.</p>
+      <p class="lede">Java PriorityQueue min-heap aur max-heap, array heapify, aur top K largest.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=heap">heap</a> <a class="tag" href="../../../search/?tag=priority-queue">priority-queue</a> <a class="tag" href="../../../search/?tag=top-k">top-k</a></li>
@@ -134,7 +134,7 @@
 <p>Brute poori list ko O(n log n) mein sort karta hai. Better aur optimal min-heap banne ke baad sabse chhote element ko O(log n) mein poll karta hai. <code>n</code> values offer karke heap banana bhi O(n log n) hai, lekin heap tab jeetta hai jab sirf kuch polls ya chalta hua top K chahiye. Optimal top K size K par rukta hai, jisse har nayi value O(log K) leti hai aur extra space K rehta hai.</p>
 <h3 id="hi-1-min-heap-basics"><a href="#hi-1-min-heap-basics" tabindex="-1">1. Min-heap basics</a></h3>
 <h4 id="hi-11-smallest-comes-out-first"><a href="#hi-11-smallest-comes-out-first" tabindex="-1">1.1 Smallest comes out first</a></h4>
-<p>Bina comparator ke <code>PriorityQueue&lt;Integer&gt;</code> natural order (chhota-pehle) use karta hai, isliye yeh min-heap hai. Max-heap ke liye alag comparator chahiye, jo is chapter ki files mein nahi hai.</p>
+<p>Bina comparator ke <code>PriorityQueue&lt;Integer&gt;</code> natural order (chhota-pehle) use karta hai, isliye yeh min-heap hai. Max-heap ke liye <code>Collections.reverseOrder()</code> jaisa custom comparator chahiye, jise hum is chapter ke aage <code>HeapArrayDemo</code> mein pass karte hain (jabki <code>MinHeapDemo</code> aur <code>TopK</code> default min-heap use karte hain).</p>
 <p>Shuru mein <code>5</code> root banta hai, phir <code>1</code> chhota hone se root ban jaata hai aur <code>3</code> child rehta hai. Pehla poll root <code>1</code> nikaalta hai, arrival order nahi. <code>1</code> ke baad <code>5</code> aur <code>3</code> bachte hain, aur <code>3 &lt; 5</code> hone se naya root <code>3</code> banta hai. Doosra poll <code>3</code> deta hai; <code>5</code> andar rehta hai kyunki program use nahi nikaalta.</p>
 <p>Khali heap par <code>poll</code> karne se <code>null</code> milta hai, jise <code>println</code> zero ki jagah <code>null</code> print karta hai. Is program mein teen numbers aur do poll hain, isliye <code>null</code> nahi aata.</p>
 <h4 id="hi-12-add-and-poll"><a href="#hi-12-add-and-poll" tabindex="-1">1.2 add and poll</a></h4>
@@ -281,7 +281,7 @@
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 17 of 28</p>
-      <p class="lede">Java PriorityQueue as a min-heap, and top 2 largest with a heap of size 2.</p>
+      <p class="lede">Java PriorityQueue min-heap and max-heap, array heapify, and top K largest.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=heap">heap</a> <a class="tag" href="../../../search/?tag=priority-queue">priority-queue</a> <a class="tag" href="../../../search/?tag=top-k">top-k</a></li>
@@ -300,7 +300,7 @@
 <p>Brute sorts the whole array in O(n log n) time. The better and optimal min-heap, once built, polls the smallest element in O(log n). Building it with n offers also takes O(n log n), just like a sort, so the heap wins when you only need a few polls or a running top K. The optimal top K approach caps the heap at size K, so each new value takes O(log K) time and uses O(K) extra space instead of O(n).</p>
 <h3 id="en-1-min-heap-basics"><a href="#en-1-min-heap-basics" tabindex="-1">1. Min-heap basics</a></h3>
 <h4 id="en-11-smallest-comes-out-first"><a href="#en-11-smallest-comes-out-first" tabindex="-1">1.1 Smallest comes out first</a></h4>
-<p><code>PriorityQueue&lt;Integer&gt;</code> with no comparator uses natural order, which for integers means smaller-first, making it a min-heap. A max-heap requires a custom comparator, which neither file in this chapter passes.</p>
+<p><code>PriorityQueue&lt;Integer&gt;</code> with no comparator uses natural order, which for integers means smaller-first, making it a min-heap. A max-heap requires a custom comparator such as <code>Collections.reverseOrder()</code>, which we pass in <code>HeapArrayDemo</code> later in this chapter (while <code>MinHeapDemo</code> and <code>TopK</code> use the default min-heap).</p>
 <p><code>5</code> starts as the only root, then <code>1</code> arrives and replaces it as the root because <code>1</code> is smaller, while <code>3</code> stays as a child. The first poll removes the root <code>1</code> rather than following arrival order. After <code>1</code> leaves, <code>5</code> and <code>3</code> remain, and <code>3</code> becomes the new root because <code>3 &lt; 5</code>. The second poll returns <code>3</code>, leaving <code>5</code> inside since the program stops after two polls.</p>
 <p>Calling <code>poll</code> on an empty heap returns <code>null</code>, and <code>println</code> prints <code>null</code> rather than zero. This program adds three numbers and polls twice, so <code>null</code> never appears.</p>
 <h4 id="en-12-add-and-poll"><a href="#en-12-add-and-poll" tabindex="-1">1.2 add and poll</a></h4>

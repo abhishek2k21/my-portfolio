@@ -42,11 +42,12 @@ fact(2) = 2 * fact(1)
 fact(1) = 1
 ```
 
-`fact(1)` seedha `1` return karta hai aur yahi doosri print line hai. Yeh `fact(0)` ko call nahi karta kyunki `n <= 1` pehle hi pakad leta hai (`fact(0)` bhi isi code mein `1` hota, par `main` use call nahi karta).
+`fact(1)` seedha `1` return karta hai aur yahi doosri print line hai. Yeh `fact(0)` ko call nahi karta kyunki `n <= 1` pehle hi pakad leta hai (`fact(0)` bhi isi code mein `1` hota). Hamesha `n <= 1` se pehle `n < 0` par `IllegalArgumentException` guard lagao—warna `fact(-1)` `n <= 1` mein chala jaayega aur chupchaap `1` de dega (ya `n == 1` par infinite loop ho jaayega).
 
 ```java FactorialDemo.java run
 public class FactorialDemo {
     static int fact(int n) {
+        if (n < 0) throw new IllegalArgumentException("n must be >= 0");
         if (n <= 1) return 1;
         return n * fact(n - 1);
     }
@@ -54,6 +55,11 @@ public class FactorialDemo {
         // lesson sample
         System.out.println(fact(5));
         System.out.println(fact(1));
+        try {
+            fact(-1);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
     }
 }
 ```
@@ -63,6 +69,7 @@ public class FactorialDemo {
 ```output
 120
 1
+n must be >= 0
 ```
 
 `fact(5)` `120` hai aur `fact(1)` `1` hai kyunki base case wahi return karta hai. Beech ke `24` aur `6` print nahi hote—woh stack ke andar ke answers hain jo aap paper par likh chuke ho.
@@ -166,7 +173,7 @@ Kuch languages mein agar recursive call method ka bilkul aakhri kaam ho (tail re
 
 ## Dry run
 
-`fact(5)` `fact(1)` tak wait karta hai aur wapas aate hue `2, 6, 24, 120` banata hai (`fact(1)` seedha `1` deta hai). `sum(123)` `3 + sum(12)`, `2 + sum(1)`, `1 + sum(0)` se `6` aur `sum(9)` `9` print karta hai, jabki `fib(6)` `25` calls mein `8` deta hai.
+`fact(5)` `fact(1)` tak wait karta hai aur wapas aate hue `2, 6, 24, 120` banata hai, `fact(1)` seedha `1` deta hai, aur `fact(-1)` `IllegalArgumentException` throw karta hai jise `main` catch karke `n must be >= 0` print karta hai. `sum(123)` `3 + sum(12)`, `2 + sum(1)`, `1 + sum(0)` se `6` aur `sum(9)` `9` print karta hai, jabki `fib(6)` `25` calls mein `8` deta hai.
 
 ## Common mistakes
 
@@ -315,7 +322,7 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 
 1. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) — Easy
 2. [Power of Two](https://leetcode.com/problems/power-of-two/) — Easy
-3. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (baad me, ch25 ke baad)
+3. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (baad me, DP ke baad)
 4. [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) — Easy (baad me, ch12 ke baad)
 5. [Pow(x, n)](https://leetcode.com/problems/powx-n/) — Medium
-6. [Subsets](https://leetcode.com/problems/subsets/) — Medium (baad me, ch24 ke baad)
+6. [Subsets](https://leetcode.com/problems/subsets/) — Medium (baad me, Backtracking ke baad)

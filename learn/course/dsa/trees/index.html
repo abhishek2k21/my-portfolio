@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Trees — DSA in Java" data-title-en="Trees — DSA in Java" data-desc-hi="Preorder, inorder, and level order on one small binary tree." data-desc-en="Preorder, inorder, and level order on one small binary tree." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Trees — DSA in Java" data-title-en="Trees — DSA in Java" data-desc-hi="Binary tree par preorder, inorder, postorder, level order, height, aur diameter." data-desc-en="Preorder, inorder, postorder, level order, height, and diameter on a binary tree." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Trees — DSA in Java</title>
-  <meta name="description" content="Preorder, inorder, and level order on one small binary tree.">
+  <meta name="description" content="Binary tree par preorder, inorder, postorder, level order, height, aur diameter.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/trees/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Trees — DSA in Java">
-  <meta property="og:description" content="Preorder, inorder, and level order on one small binary tree.">
+  <meta property="og:description" content="Binary tree par preorder, inorder, postorder, level order, height, aur diameter.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/trees/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Trees — DSA in Java">
-  <meta name="twitter:description" content="Preorder, inorder, and level order on one small binary tree.">
+  <meta name="twitter:description" content="Binary tree par preorder, inorder, postorder, level order, height, aur diameter.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Trees — DSA in Java","description":"Preorder, inorder, and level order on one small binary tree.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/trees/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Trees — DSA in Java","description":"Binary tree par preorder, inorder, postorder, level order, height, aur diameter.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/trees/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,7 +115,7 @@
       <h1><span class="lang-hi">Trees</span><span class="lang-en">Trees</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 15 of 28</p>
-      <p class="lede">Preorder, inorder, and level order on one small binary tree.</p>
+      <p class="lede">Binary tree par preorder, inorder, postorder, level order, height, aur diameter.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=tree">tree</a> <a class="tag" href="../../../search/?tag=traversal">traversal</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a></li>
@@ -273,7 +273,7 @@ true</code></pre></figure>
 <p>Lesson tree mein root <code>1</code> hai, left <code>2</code>, right <code>3</code>, aur <code>2</code> ka left <code>4</code> hai. Preorder <code>1 2 4 3</code>, inorder <code>4 2 1 3</code>, aur postorder <code>4 2 3 1</code> print karta hai. <code>pre(n.left, sb)</code> jaise recursive calls missing child par <code>null</code> ke saath chalte hain aur base case <code>if (n == null) return;</code> unhe safely handle karta hai.</p>
 <p>Level order <code>1 2 3 4</code> print karta hai kyunki <code>1</code> ke dono children <code>3</code> se pehle queue mein lagte hain, aur <code>if (root == null) return &quot;&quot;;</code> khali tree par <code>ArrayDeque</code> ko <code>NullPointerException</code> dene se bachata hai. Height <code>3</code> nodes aur diameter <code>3</code> edges (<code>4-2-1-3</code>) hai.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Null check ke bina left ya right par call karna—gayab child <code>null</code> hai aur call crash karta hai.</li><li>Level order ke liye stack. Level order ko queue chahiye, taaki left sibling pehle bahar aaye.</li><li>Null child ko node ginna. <code>n</code> asli nodes ki sankhya hai.</li><li>Yeh maan lena ki inorder hamesha sorted hai. Yeh BST pe sach hai. Har binary tree pe nahi.</li></ul>
+<ul><li><code>if (n == null) return;</code> base case se pehle <code>n.value</code> ya <code>n.left</code> padhna (ya level order mein <code>ArrayDeque</code> mein <code>null</code> daalna). <code>pre(n.left, sb)</code> ko <code>null</code> ke saath call karna tabhi safe hai jab base case turant return kare.</li><li>Level order ke liye stack. Level order ko queue chahiye, taaki left sibling pehle bahar aaye.</li><li>Null child ko node ginna. <code>n</code> asli nodes ki sankhya hai.</li><li>Yeh maan lena ki inorder hamesha sorted hai. Yeh BST pe sach hai. Har binary tree pe nahi.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Binary tree.</strong> Har node ke paas value, left, aur right hota hai. Koi bhi child <code>null</code> ho sakta hai.</li><li><strong>DFS walks.</strong> Preorder (<code>1 2 4 3</code>), inorder (<code>4 2 1 3</code>), aur postorder (<code>4 2 3 1</code>) children par recursively call hote hain aur <code>null</code> ko base case mein handle karte hain.</li><li><strong>Level order.</strong> Queue left se right chalti hai; <code>root == null</code> guard karo kyunki <code>ArrayDeque</code> <code>null</code> reject karta hai.</li><li><strong>Height aur diameter.</strong> Height <code>1 + max(lh, rh)</code> hai aur diameter sabhi nodes par <code>lh + rh</code> ka max hai.</li><li><strong>Null.</strong> Null koi node nahi hai. Zero ek asli value ho sakti hai. Walk null pe return karti hai.</li></ul>
 <p>Agla chapter BST hai. Wahan chhota key left mein jaata hai.</p>
@@ -368,7 +368,7 @@ false</code></pre></figure></div></details>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 15 of 28</p>
-      <p class="lede">Preorder, inorder, and level order on one small binary tree.</p>
+      <p class="lede">Preorder, inorder, postorder, level order, height, and diameter on a binary tree.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=tree">tree</a> <a class="tag" href="../../../search/?tag=traversal">traversal</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a></li>
@@ -526,7 +526,7 @@ true</code></pre></figure>
 <p>The lesson tree has root <code>1</code>, left <code>2</code>, right <code>3</code>, and <code>2</code>'s left <code>4</code>. Preorder prints <code>1 2 4 3</code>, inorder prints <code>4 2 1 3</code>, and postorder prints <code>4 2 3 1</code>. Recursive methods like <code>pre(n.left, sb)</code> are called with <code>null</code> at missing children and handled by the base case <code>if (n == null) return;</code>.</p>
 <p>Level order prints <code>1 2 3 4</code>: both children of <code>1</code> enter the queue before <code>3</code> is processed, and <code>if (root == null) return &quot;&quot;;</code> prevents <code>ArrayDeque</code> from throwing <code>NullPointerException</code> on an empty tree. Height is <code>3</code> nodes and diameter is <code>3</code> edges (<code>4-2-1-3</code>).</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Calling left or right with no null check. A missing child is <code>null</code>, and the call crashes.</li><li>Using a stack model for level order. Level order needs a queue so the left sibling leaves first.</li><li>Counting a null child as a node. <code>n</code> is the count of real nodes.</li><li>Assuming inorder is always sorted. That is true on a BST. It is not true on every binary tree.</li></ul>
+<ul><li>Reading <code>n.value</code> or <code>n.left</code> before checking <code>if (n == null) return;</code> (or adding <code>null</code> to <code>ArrayDeque</code> in level order). Passing <code>null</code> into <code>pre(n.left, sb)</code> is safe only because the base case returns immediately.</li><li>Using a stack model for level order. Level order needs a queue so the left sibling leaves first.</li><li>Counting a null child as a node. <code>n</code> is the count of real nodes.</li><li>Assuming inorder is always sorted. That is true on a BST. It is not true on every binary tree.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Binary tree.</strong> Each node has a value, a left, and a right. Either child can be <code>null</code>.</li><li><strong>DFS walks.</strong> Preorder (<code>1 2 4 3</code>), inorder (<code>4 2 1 3</code>), and postorder (<code>4 2 3 1</code>) all call children recursively and handle <code>null</code> in the base case.</li><li><strong>Level order.</strong> The queue moves left to right; guard <code>root == null</code> because <code>ArrayDeque</code> rejects <code>null</code>.</li><li><strong>Height and diameter.</strong> Height is <code>1 + max(lh, rh)</code> and diameter is the max of <code>lh + rh</code> across all nodes.</li><li><strong>Null.</strong> Null is not a node. Zero can be a real value. The walk returns on null.</li></ul>
 <p>The next chapter is the BST. There, a smaller key goes to the left.</p>

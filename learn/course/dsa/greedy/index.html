@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Greedy — DSA in Java" data-title-en="Greedy — DSA in Java" data-desc-hi="Activity selection by earliest finish, and coin change with 10, 5, and 1." data-desc-en="Activity selection by earliest finish, and coin change with 10, 5, and 1." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Greedy — DSA in Java" data-title-en="Greedy — DSA in Java" data-desc-hi="Earliest finish se activity selection, 10, 5, aur 1 se coin change, fractional knapsack, aur interval variants." data-desc-en="Activity selection by earliest finish, coin change with 10, 5, and 1, fractional knapsack, and interval variants." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Greedy — DSA in Java</title>
-  <meta name="description" content="Activity selection by earliest finish, and coin change with 10, 5, and 1.">
+  <meta name="description" content="Earliest finish se activity selection, 10, 5, aur 1 se coin change, fractional knapsack, aur interval variants.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/greedy/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Greedy — DSA in Java">
-  <meta property="og:description" content="Activity selection by earliest finish, and coin change with 10, 5, and 1.">
+  <meta property="og:description" content="Earliest finish se activity selection, 10, 5, aur 1 se coin change, fractional knapsack, aur interval variants.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/greedy/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Greedy — DSA in Java">
-  <meta name="twitter:description" content="Activity selection by earliest finish, and coin change with 10, 5, and 1.">
+  <meta name="twitter:description" content="Earliest finish se activity selection, 10, 5, aur 1 se coin change, fractional knapsack, aur interval variants.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Greedy — DSA in Java","description":"Activity selection by earliest finish, and coin change with 10, 5, and 1.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/greedy/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Greedy — DSA in Java","description":"Earliest finish se activity selection, 10, 5, aur 1 se coin change, fractional knapsack, aur interval variants.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/greedy/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,7 +115,7 @@
       <h1><span class="lang-hi">Greedy</span><span class="lang-en">Greedy</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 23 of 28</p>
-      <p class="lede">Activity selection by earliest finish, and coin change with 10, 5, and 1.</p>
+      <p class="lede">Earliest finish se activity selection, 10, 5, aur 1 se coin change, fractional knapsack, aur interval variants.</p>
       <ul class="meta">
         <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=greedy">greedy</a> <a class="tag" href="../../../search/?tag=activity">activity</a> <a class="tag" href="../../../search/?tag=coins">coins</a></li>
@@ -129,7 +129,7 @@
 <p>Greedy bina backtrack kiye best local choice leta hai, jise greedy choice kehte hain. Activity selection finishing time ke hisaab se chalta hai, jahan agla start pichhle finish ke barabar ya uske baad ho sakta hai. Is coin set par algorithm sabse bade coin ki jitni copies ban sakein utni leta hai; <code>16</code> ke liye ek <code>10</code>, ek <code>5</code>, aur ek <code>1</code> kaafi hain.</p>
 <h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Brute force har subset try karta hai—chahe woh meetings ke subsets hon ya coins ke combinations—jo bade input par bahut slow ho jaata hai.</p>
-<p>Better tarika activities ko start time ya lambai ke bajaye end time se sort karta hai (<code>O(n log n)</code>), jiske baad ek <code>O(n)</code> scan kaafi hoti hai—kul time <code>O(n log n)</code> aur extra space <code>O(1)</code> (sort stack ko chhodkar).</p>
+<p>Better tarika activities ko start time ya lambai ke bajaye end time se sort karta hai (<code>O(n log n)</code>), jiske baad ek <code>O(n)</code> scan kaafi hoti hai. Dhyan dein ki <code>int[][]</code> jaise object array par <code>Arrays.sort</code> TimSort chalata hai jo <code>O(n)</code> tak auxiliary space leta hai, jabki greedy scan khud <code>O(1)</code> extra space mein chalta hai.</p>
 <p>Optimal scan pehli meeting leta hai aur phir har non-overlapping meeting ko chunta hai. In coins par optimal count greedy count ke barabar hai (<code>O(k)</code> time, <code>k</code> coin denominations ke liye) kyunki har bada coin agle coin ka multiple hai (<code>10</code> paanch ka double hai, aur <code>5</code> ek ka paanch guna). Yeh har coin set par sach nahi hota, isliye greedy ko proof chahiye, sirf aadat nahi.</p>
 <h4 id="hi-11-the-rule-must-be-safe"><a href="#hi-11-the-rule-must-be-safe" tabindex="-1">1.1 The rule must be safe</a></h4>
 <blockquote class="note"><p>Yaad rakho: greedy local rule hai. Choice wapas nahi khulti. Rule tabhi rakho jab best jawab kharab na ho. Jaldi shuru hone wali meeting unsafe ho sakti hai. Har coin set bhi unsafe ho sakta hai. Is chapter ke do rules apne data pe safe hain.</p></blockquote>
@@ -188,7 +188,7 @@
 <p>Activities mein jaldi finish pehli choice hai, jabki coins mein bada coin pehli choice hai—rule ka direction khud problem batati hai.</p>
 <p>Coins <code>4</code>, <code>3</code>, aur <code>1</code> par amount <code>6</code> dekhein: largest-first ek <code>4</code> aur do <code>1</code> (kul teen coins) leta hai, jabki sirf do <code>3</code> ke coins behtar hain. <code>10</code>, <code>5</code>, aur <code>1</code> par aisa farak nahi padta kyunki har bada coin agle ka multiple hai, isliye yahan greedy count hi optimal count hai.</p>
 <h4 id="hi-41-fractional-knapsack-and-interval-variants"><a href="#hi-41-fractional-knapsack-and-interval-variants" tabindex="-1">4.1 Fractional knapsack and interval variants</a></h4>
-<p>Fractional knapsack ko aise samjhein jaise bori mein daal ya chawal bharna ho—aap sabse mehnga daana (<code>value / weight</code> ratio) pehle bharte hain aur aakhir mein jagah kam ho to daane ka ek hissa (fraction) bhi le sakte hain, isliye <code>value / weight</code> par sort karke greedy <code>O(n log n)</code> mein optimal jawab deta hai. Iske ulte 0/1 knapsack mein poora item lena ya chhodna padta hai, jiske liye DP lagti hai (baad me, ch25 ke baad).</p>
+<p>Fractional knapsack ko aise samjhein jaise bori mein daal ya chawal bharna ho—aap sabse mehnga daana (<code>value / weight</code> ratio) pehle bharte hain aur aakhir mein jagah kam ho to daane ka ek hissa (fraction) bhi le sakte hain, isliye <code>value / weight</code> par sort karke greedy <code>O(n log n)</code> mein optimal jawab deta hai. Iske ulte 0/1 knapsack mein poora item lena ya chhodna padta hai, jiske liye DP lagti hai (baad mein, ch20 mein).</p>
 <p>Interval problems mein bhi rule sawal ke saath badalta hai: max non-overlapping meetings end time par sort karti hain, merge intervals start time par sort karta hai, aur minimum meeting rooms mein start/end events ya min-heap (ch17) se ek saath chalne wali meetings ginte hain.</p>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
 <p>Unsorted activities <code>{2, 4}</code>, <code>{5, 7}</code>, <code>{1, 3}</code>, <code>{3, 5}</code> hain. Empty check pass hota hai aur end time sort order <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, <code>{5, 7}</code> deta hai. <code>{1, 3}</code> lo. <code>{2, 4}</code> start <code>2</code> hai, jo <code>3</code> se pehle hai, isliye chhodo. <code>{3, 5}</code> finish pe shuru hoti hai, isliye lo. <code>{5, 7}</code> us naye finish pe shuru hoti hai, isliye lo. Count <code>3</code> hai. Coins <code>{10, 5, 1}</code> amount <code>16</code> ke liye ek <code>10</code>, ek <code>5</code>, aur ek <code>1</code> lete hain. Program <code>3</code> print karta hai. Phir bacha hua <code>0</code> print karta hai.</p>
@@ -264,13 +264,13 @@ true</code></pre></figure></div></details>
 <details class="note qa" id="hi-q5"><summary>16 ke liye teen coins kyun lagte hain?</summary><div class="qa__a prose"><p><code>16 / 10</code> se ek <code>10</code> milta hai, leftover <code>6</code>. <code>6 / 5</code> se ek <code>5</code> milta hai, leftover <code>1</code>. <code>1 / 1</code> se ek <code>1</code> milta hai, leftover <code>0</code>. <code>used</code> <code>1 + 1 + 1</code> hai. Doosri line <code>0</code> hai, matlab amount khatam hua. Do coins se <code>16</code> nahi banta, kyunki <code>10 + 5</code> ki value <code>15</code> hai.</p></div></details>
 <h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
-<ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a> — Medium</li><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a> — Medium</li><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a> — Medium</li><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a> — Medium</li><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a> — Medium</li><li><a href="https://leetcode.com/problems/queue-reconstruction-by-height/" rel="noopener noreferrer" target="_blank">Queue Reconstruction by Height</a> — Medium</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a> — Medium (furthest-reach greedy)</li><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a> — Medium (greedy jump-window)</li><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a> — Medium (running-surplus greedy)</li><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a> — Medium</li><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a> — Medium</li><li><a href="https://leetcode.com/problems/queue-reconstruction-by-height/" rel="noopener noreferrer" target="_blank">Queue Reconstruction by Height</a> — Medium</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-campus-paths/"><span>Pichla</span><strong>Project: Campus paths</strong></a><a class="pager__next" href="../backtracking/"><span>Agla</span><strong>Backtracking</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 23 of 28</p>
-      <p class="lede">Activity selection by earliest finish, and coin change with 10, 5, and 1.</p>
+      <p class="lede">Activity selection by earliest finish, coin change with 10, 5, and 1, fractional knapsack, and interval variants.</p>
       <ul class="meta">
         <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=greedy">greedy</a> <a class="tag" href="../../../search/?tag=activity">activity</a> <a class="tag" href="../../../search/?tag=coins">coins</a></li>
@@ -285,7 +285,7 @@ true</code></pre></figure></div></details>
 <p>Greedy picks the best local choice without backtracking—known as the greedy choice property. Activity selection walks in finishing-time order, where the next start may equal or follow the previous finish. On this coin set, the algorithm takes as many of the largest coin as possible; for amount <code>16</code>, one <code>10</code>, one <code>5</code>, and one <code>1</code> are enough.</p>
 <h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>Brute force tries every subset of meetings or every combination of coins, which blows up on large inputs.</p>
-<p>A better approach sorts activities by end time (<code>O(n log n)</code>) rather than start time or length, so one <code>O(n)</code> scan is enough afterward—giving <code>O(n log n)</code> total time and <code>O(1)</code> extra space beyond the sort stack.</p>
+<p>A better approach sorts activities by end time (<code>O(n log n)</code>) rather than start time or length, so one <code>O(n)</code> scan is enough afterward. Note that <code>Arrays.sort</code> on object arrays like <code>int[][]</code> uses TimSort, which takes up to <code>O(n)</code> auxiliary space, while the greedy scan itself uses <code>O(1)</code> extra space.</p>
 <p>The optimal scan takes the first meeting and then each non-overlapping meeting after it. On these coins, the optimal count matches the greedy count (<code>O(k)</code> time for <code>k</code> coin denominations) because each larger coin is a multiple of the next (<code>10</code> is a multiple of <code>5</code>, and <code>5</code> is a multiple of <code>1</code>). That property does not hold for every coin set, which is why greedy requires a proof, not just a habit.</p>
 <h4 id="en-11-the-rule-must-be-safe"><a href="#en-11-the-rule-must-be-safe" tabindex="-1">1.1 The rule must be safe</a></h4>
 <blockquote class="note"><p>Keep this: greedy is a local rule. The choice does not open again. Keep a rule only when it does not spoil the best answer. A meeting that starts early can be unsafe. An arbitrary coin set can be unsafe too. The two rules in this chapter are safe on their own data.</p></blockquote>
@@ -345,7 +345,7 @@ true</code></pre></figure></div></details>
 <p>In activities, the earliest finish comes first; in coins, the largest coin comes first—the problem itself tells you which direction the rule takes.</p>
 <p>Consider coins <code>4</code>, <code>3</code>, and <code>1</code> for amount <code>6</code>: largest-first picks one <code>4</code> and two <code>1</code> coins, even though two <code>3</code> coins are better. That gap does not happen on <code>10</code>, <code>5</code>, and <code>1</code> because each larger coin is a multiple of the next, making the greedy count optimal here.</p>
 <h4 id="en-41-fractional-knapsack-and-interval-variants"><a href="#en-41-fractional-knapsack-and-interval-variants" tabindex="-1">4.1 Fractional knapsack and interval variants</a></h4>
-<p>Think of fractional knapsack like filling a sack with grain or spices: you pour the highest value-per-kg item (<code>value / weight</code>) first and take a fraction of the last item if only part of the sack remains, so sorting by <code>value / weight</code> gives the optimal answer greedily in <code>O(n log n)</code>. In contrast, 0/1 knapsack forces whole items and requires DP (later, after ch25).</p>
+<p>Think of fractional knapsack like filling a sack with grain or spices: you pour the highest value-per-kg item (<code>value / weight</code>) first and take a fraction of the last item if only part of the sack remains, so sorting by <code>value / weight</code> gives the optimal answer greedily in <code>O(n log n)</code>. In contrast, 0/1 knapsack forces whole items and requires DP (later, in ch20).</p>
 <p>Interval variants also change the rule with the question: max non-overlapping meetings sorts by end time, merge intervals sorts by start time, and minimum meeting rooms tracks concurrent overlaps using start/end events or a min-heap (ch17).</p>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
 <p>The unsorted activities are <code>{2, 4}</code>, <code>{5, 7}</code>, <code>{1, 3}</code>, and <code>{3, 5}</code>. The empty guard passes, and sorting by end time gives <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, and <code>{5, 7}</code>. Take <code>{1, 3}</code>. <code>{2, 4}</code> starts at <code>2</code>, which is before <code>3</code>, so skip it. <code>{3, 5}</code> starts at the finish, so take it. <code>{5, 7}</code> starts at that new finish, so take it. The count is <code>3</code>. Coins <code>{10, 5, 1}</code> for amount <code>16</code> take one <code>10</code>, one <code>5</code>, and one <code>1</code>. The program prints <code>3</code>. Then it prints the leftover <code>0</code>.</p>
@@ -421,7 +421,7 @@ true</code></pre></figure></div></details>
 <details class="note qa" id="en-q5"><summary>Why do three coins get used for 16?</summary><div class="qa__a prose"><p><code>16 / 10</code> gives one <code>10</code>, and the leftover is <code>6</code>. <code>6 / 5</code> gives one <code>5</code>, and the leftover is <code>1</code>. <code>1 / 1</code> gives one <code>1</code>, and the leftover is <code>0</code>. <code>used</code> is <code>1 + 1 + 1</code>. The second line is <code>0</code>, which means the amount is finished. Two coins cannot make <code>16</code>, because <code>10 + 5</code> is <code>15</code>.</p></div></details>
 <h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
-<ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a> — Medium</li><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a> — Medium</li><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a> — Medium</li><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a> — Medium</li><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a> — Medium</li><li><a href="https://leetcode.com/problems/queue-reconstruction-by-height/" rel="noopener noreferrer" target="_blank">Queue Reconstruction by Height</a> — Medium</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a> — Medium (furthest-reach greedy)</li><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a> — Medium (greedy jump-window)</li><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a> — Medium (running-surplus greedy)</li><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a> — Medium</li><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a> — Medium</li><li><a href="https://leetcode.com/problems/queue-reconstruction-by-height/" rel="noopener noreferrer" target="_blank">Queue Reconstruction by Height</a> — Medium</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-campus-paths/"><span>Previous</span><strong>Project: Campus paths</strong></a><a class="pager__next" href="../backtracking/"><span>Next</span><strong>Backtracking</strong></a></nav>
     </div>

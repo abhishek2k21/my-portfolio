@@ -2,7 +2,7 @@
 title: Dynamic Programming
 slug: dynamic-programming
 section: dsa
-description: Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.
+description: Stairs memo aur tabulation, 0/1 knapsack, Kadane, LCS, Coin Change, Edit Distance, aur LIS.
 tags: [dp, knapsack, stairs]
 ---
 
@@ -237,7 +237,103 @@ public class LcsDemo {
 3
 ```
 
-Isi tarah Coin Change (minimum coins) mein `dp[x]` har amount `x` ke liye `1 + min(dp[x - coin])` rakhta hai, aur Longest Increasing Subsequence (LIS) mein `dp[i]` index `i` par khatam hone wala sabse lamba increasing chain (`O(n²)`, binary search se `O(n log n)`) ginta hai.
+Coin Change (minimum coins) mein `dp[0] = 0` aur baaki entries ko `amount + 1` se initialize karte hain (yeh safe sentinel `Integer.MAX_VALUE + 1` overflow se bachata hai). Agar `dp[amount]` `amount + 1` hi rahe to amount nahi ban sakta aur `-1` return hota hai.
+
+```java CoinChangeDemo.java run
+import java.util.Arrays;
+
+public class CoinChangeDemo {
+    static int minCoins(int[] coins, int amount) {
+        int[] dp = new int[amount + 1];
+        Arrays.fill(dp, amount + 1);
+        dp[0] = 0;
+        for (int x = 1; x <= amount; x++) {
+            for (int coin : coins) {
+                if (coin <= x && dp[x - coin] + 1 < dp[x]) {
+                    dp[x] = dp[x - coin] + 1;
+                }
+            }
+        }
+        return dp[amount] > amount ? -1 : dp[amount];
+    }
+    public static void main(String[] args) {
+        // 11 = 5 + 5 + 1 (3 coins); amount 3 with coin 2 is unreachable (-1)
+        System.out.println(minCoins(new int[]{1, 2, 5}, 11));
+        System.out.println(minCoins(new int[]{2}, 3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+-1
+```
+
+Edit Distance ek 2D `dp[m + 1][n + 1]` table banata hai jahan `dp[i][j]` pehli string ke `i` letters ko doosri ke `j` letters mein badalne ke minimum edits (insert, delete, replace) rakhta hai.
+
+```java EditDistanceDemo.java run
+public class EditDistanceDemo {
+    static int minDistance(String a, String b) {
+        int m = a.length(), n = b.length();
+        int[][] dp = new int[m + 1][n + 1];
+        for (int i = 0; i <= m; i++) dp[i][0] = i;
+        for (int j = 0; j <= n; j++) dp[0][j] = j;
+        for (int i = 1; i <= m; i++) {
+            for (int j = 1; j <= n; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) {
+                    dp[i][j] = dp[i - 1][j - 1];
+                } else {
+                    dp[i][j] = 1 + Math.min(dp[i - 1][j - 1], Math.min(dp[i - 1][j], dp[i][j - 1]));
+                }
+            }
+        }
+        return dp[m][n];
+    }
+    public static void main(String[] args) {
+        // "horse" -> "ros" takes 3 edits
+        System.out.println(minDistance("horse", "ros"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+Longest Increasing Subsequence (LIS) ka `O(n²)` tarika `dp[i]` ko index `i` par khatam hone wali sabse lambi strictly increasing subsequence ki lambai maanta hai (jabki `O(n log n)` tarika binary search ke saath ek alag `tails` array use karta hai, jo `dp[i]` nahi hai).
+
+```java LisDemo.java run
+import java.util.Arrays;
+
+public class LisDemo {
+    static int lis(int[] a) {
+        int n = a.length, best = 0;
+        int[] dp = new int[n];
+        Arrays.fill(dp, 1);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < i; j++) {
+                if (a[j] < a[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
+            }
+            if (dp[i] > best) best = dp[i];
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // {2, 3, 7, 101} has length 4
+        System.out.println(lis(new int[]{10, 9, 2, 5, 3, 7, 101, 18}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
 
 ## Dry run
 
@@ -261,7 +357,7 @@ Kadane classic row pe `6` print karta hai, aur jab har value negative ho to `-1`
 
 - **Store the small answer.** Jo chhota sawal baar baar aaye, use ek baar nikal kar rakh lo.
 - **Stairs.** `ways(4)` paanch raaste hain, `ways(0) = 1` aur negative par `0` hai, aur `n = 46` par `int` overflow se bachne ke liye `long` use hota hai.
-- **Knapsack and 2D DP.** Capacity `5` pe knapsack `7` deta hai, aur LCS jaisi 2D DP `dp[i][j]` grid par do strings ko `O(m * n)` mein match karti hai.
+- **Knapsack and 2D DP.** Capacity `5` pe knapsack `7` deta hai; LCS (`O(m * n)`), Edit Distance (`"horse"` se `"ros"` = `3`), Coin Change (`dp[0] = 0`, na ban sake to `-1`), aur `O(n²)` `dp[i]` LIS (`4`) sab chhote states reuse karte hain.
 - **Memo and table.** Top-down aur bottom-up stairs dono `5` dete hain. `bottomUp(5)` `8` hai.
 - **Kadane.** Current stretch yahin se shuru ho sakta hai, ya purane stretch mein jud sakta hai. All-negative pe jawab `-1` hai.
 

@@ -2,7 +2,7 @@
 title: Trees
 slug: trees
 section: dsa
-description: Preorder, inorder, and level order on one small binary tree.
+description: Binary tree par preorder, inorder, postorder, level order, height, aur diameter.
 tags: [tree, traversal, bfs]
 ---
 
@@ -226,7 +226,7 @@ Level order `1 2 3 4` print karta hai kyunki `1` ke dono children `3` se pehle q
 
 ## Common mistakes
 
-- Null check ke bina left ya right par call karna—gayab child `null` hai aur call crash karta hai.
+- `if (n == null) return;` base case se pehle `n.value` ya `n.left` padhna (ya level order mein `ArrayDeque` mein `null` daalna). `pre(n.left, sb)` ko `null` ke saath call karna tabhi safe hai jab base case turant return kare.
 - Level order ke liye stack. Level order ko queue chahiye, taaki left sibling pehle bahar aaye.
 - Null child ko node ginna. `n` asli nodes ki sankhya hai.
 - Yeh maan lena ki inorder hamesha sorted hai. Yeh BST pe sach hai. Har binary tree pe nahi.

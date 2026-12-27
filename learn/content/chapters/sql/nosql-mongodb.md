@@ -54,13 +54,19 @@ id|name|price
 2|idli|80
 ```
 
-**Example 2 (MongoDB `mongosh` — `insertOne`, `find`, `updateOne` on 5 documents):**
+**Example 2 (MongoDB `mongosh` — `insertOne`, `insertMany`, `find`, `updateOne` on 5 documents):**
 
 ```javascript
 // Engine: MongoDB (mongosh)
 db.dishes.insertOne({ _id: 1, name: "dosa", category: "south", price: 120, sizes: ["regular", "masala"] });
+db.dishes.insertMany([
+  { _id: 2, name: "idli", category: "south", price: 80 },
+  { _id: 3, name: "vada", category: "snack", price: 60 },
+  { _id: 4, name: "thali", category: "meal", price: 220 },
+  { _id: 5, name: "upma", category: "south", price: 70 }
+]);
 db.dishes.find({ category: "south", price: { $gte: 80 } }, { name: 1, price: 1 });
-db.dishes.updateOne({ _id: 1 }, { $set: { price: 130 } });
+db.dishes.updateOne({ _id: 3 }, { $set: { price: 65 } });
 ```
 
 ```output
@@ -84,11 +90,11 @@ db.dishes.aggregate([
 { "_id": "south", "totalDishes": 3, "avgPrice": 90 }
 ```
 
-**Example 4 (MongoDB `mongosh` — Index & server-side `$jsonSchema` validation):**
+**Example 4 (MongoDB `mongosh` — Server-side `$jsonSchema` validation & index):**
 
 ```javascript
 // Engine: MongoDB (mongosh)
-db.dishes.createIndex({ category: 1, price: 1 });
+// Documents insert karne se pehle createCollection chalayein (existing collection par collMod use karein)
 db.createCollection("dishes", {
   validator: {
     $jsonSchema: {
@@ -98,9 +104,10 @@ db.createCollection("dishes", {
     }
   }
 });
+db.dishes.createIndex({ category: 1, price: 1 });
 ```
 
-Index `category` + `price` queries ko `COLLSCAN` se bachata hai, aur `$jsonSchema` server par hi galat `price` (jaise string ya `0`) ko reject kar deta hai.
+Documents insert karne se pehle `$jsonSchema` ke saath `createCollection` chalane par `NamespaceExists` error nahi aata aur galat `price` (jaise string ya `0`) server par hi reject ho jaata hai; compound index `category` + `price` queries ko `COLLSCAN` se bachata hai.
 
 Price 120 ek cell hai. Doosri city ke liye doosri row mat banao jisme 120 phir se ho, jab tak aapne normalization chapter na bhoola ho. Document mein bhi price ek jagah rakho. Sizes andar embed ho sakte hain, kyunki woh isi dosa ke hain. City ka naam, jo kai dishes share karti hai, alag se rakho.
 
@@ -108,35 +115,33 @@ Postgres `jsonb` mein yahi object rakh sakta hai, aur price ko alag column bhi r
 
 ## Dry run
 
-SQL row: id 1, name dosa, price 120. SELECT sirf id 1 rakhta hai. Koi doosri row hai hi nahi. Output ek line hai. Pipe cells ke beech hai.
+`dish` table mein 5 rows hain (`dosa`, `idli`, `vada`, `thali`, `upma`). `SELECT` `category = 'south'` aur `price >= 80` filter karta hai, jisse 2 rows aati hain: `1|dosa|120` aur `2|idli|80` (`upma` ka price `70` hai, `vada` `snack` hai, aur `thali` `meal` hai). Cells ke beech pipe hai.
 
-Wahi dish document ho to object ek saath aata hai. name aur price saath hain. sizes hon to woh array usi object mein hai. Alag query se size table join karne ki zaroorat nahi, kyunki aapne embed kiya. City badalni ho aur woh das documents mein copy ho, to das edits hain. Reference ek city document rakhta hai, aur menu uski id rakhta hai. Tab ek edit kaafi hai.
+MongoDB mein Example 2 paanchon documents insert karta hai (`dosa` ke liye `insertOne` aur baaki 4 ke liye `insertMany`), isliye `find` wahi 2 matching documents (`dosa` aur `idli`) lautaata hai. Example 3 mein `$match` (`price >= 70`) `thali` (`220`) aur 3 `south` dishes (`120`, `80`, `70`) rakhta hai, jisse `south` ka `avgPrice` `90` aata hai.
 
-Postgres aur MySQL yeh SQL row bina JSON ke chala lete hain. JSON tab jodo jab extra field ka shape fixed na ho. MongoDB server is CI mein nahi hai, isliye pipe table SQLite ka result hai. Document wali baat is row ke facts se milao. 120 ek hi jagah.
+Agar city ka naam badalna ho aur woh das documents mein copy ho, to das edits karne padenge. Reference ek city document rakhta hai, aur har menu item uski id rakhta hai, isliye ek edit kaafi hai. MongoDB server is CI mein nahi hai, isliye pipe table verified SQLite result hai.
 
 ## Common mistakes
 
 - Document dekh kar SQL row phenk dena. Join aur constraint ab bhi table maangte hain. Dosa ki row us kaam ke liye hai.
 - City ka naam har document mein copy kar dena. Rename ek document ko chhod deta hai. Reference ek jagah rakhta hai.
 - MongoDB pe kai documents ki likhai ko hamesha ek chhote Postgres transaction jaisa samajhna. Ek document atomic hai. Kai documents ka transaction alag tool hai.
-- Is build mein Mongo shell ka output dhoondhna. Server nahi hai. Jo check hota hai woh SQL row hai.
+- Documents ya index banne ke baad `db.createCollection("dishes", ...)` chalana—isse `NamespaceExists` error aata hai (`createCollection` pehle chalayein, ya `collMod` use karein).
 
 ## Summary
 
 - Document ek JSON object hai. Collection documents ka set hai. Fields har document pe same hone zaroori nahi.
-- Is build ki checked row dosa hai, id 1, price 120. MongoDB server yahan nahi chalta.
+- Is build ki checked SQLite query 5 dishes ko filter karke 2 rows (`1|dosa|120` aur `2|idli|80`) lautaati hai.
 - Jo hissa saath load hota hai, use embed karo. Jo kai documents share karein, use reference rakho.
 - Postgres aur MySQL JSON rakh sakte hain, aur join ke liye columns maangte hain.
 - Ek document ka write atomic hai. Kai documents ka transaction MongoDB mein alag tool hai.
 
-Agla chapter Redis hai. Wahan key aur value memory mein rehte hain, aur table source rehti hai.
-
 ## Practice
 
-1. Is script ki output line kya hai?
+1. Example 1 ki output lines kya hain?
 
 :::answer
-id 1, name dosa, price 120. SELECT sirf id 1 rakhta hai. Yahi facts document mein ek JSON object ban sakte hain. CI Mongo shell nahi chalata.
+Do rows: `1|dosa|120` aur `2|idli|80`. Paanch dishes mein se sirf `dosa` aur `idli` ke paas `category = 'south'` aur `price >= 80` hai. `upma` `south` hai par uska price `70` hai.
 :::
 
 2. Sizes document ke andar kyun reh sakte hain, aur city kyun nahi?

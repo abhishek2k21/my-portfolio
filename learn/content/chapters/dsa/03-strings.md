@@ -34,7 +34,7 @@ English ke chhote letters `a` se `z` tak `26` hain, isliye `new int[26]` unke li
 count[letter - 'a']++;
 ```
 
-Yeh `O(1)` tab toot jaata hai jab alphabet fixed na ho (jiski baat ant wale section mein hogi), isliye abhi wada sirf `a` se `z` ka hai.
+Yeh `26`-slot indexing tab toot jaati hai—correctness bigadti hai ya index out-of-bounds crash hota hai—jab alphabet fixed na ho (jiski baat ant wale section mein hogi), isliye abhi wada sirf `a` se `z` ka hai.
 
 #### 1.2 Read a word
 
@@ -146,7 +146,7 @@ asd
 
 ## Dry run
 
-`aabbc` slot `0` ko do baar, slot `1` ko do baar, aur slot `2` ko ek baar bharta hai, isliye program `2`, `2`, aur `1` print karta hai. `listen` aur `silent` mein same letters hain isliye pehli anagram line `true` aati hai, jabki `rat` aur `car` mein slots zero nahi hote isliye doosri line `false` aati hai. Table words ko store nahi karti, sirf counts rakhti hai.
+`aabbc` slot `0` ko do baar, slot `1` ko do baar, aur slot `2` ko ek baar bharta hai, isliye `CharFreq` `2`, `2`, aur `1` print karta hai. `listen` aur `silent` mein same letters hain isliye `AnagramCheck` `true` deta hai, jabki `rat` aur `car` mein slots zero nahi hote isliye `false` aata hai. Ant mein `StringBuildDemo` `"dsa"` ko peeche se `StringBuilder` mein append karke `asd` print karta hai. Table words ko store nahi karti, sirf counts rakhti hai.
 
 ## Common mistakes
 
@@ -294,4 +294,4 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 3. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) — Medium (baad me, ch9 ke baad)
 4. [Group Anagrams](https://leetcode.com/problems/group-anagrams/) — Medium (baad me, ch10 ke baad)
 5. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy (baad me, ch8 ke baad)
-6. [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) — Medium (baad me, ch8/ch25 ke baad)
+6. [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) — Medium (baad me, ch8/DP ke baad)

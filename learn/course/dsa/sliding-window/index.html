@@ -189,24 +189,37 @@
 <h3 id="hi-3-name-the-difference"><a href="#hi-3-name-the-difference" tabindex="-1">3. Name the difference</a></h3>
 <p>Dono programs ek line pe chalte hain. Dono mein right edge aage badhti hai. Farq width ka hai, aur us cheez ka hai jo aap extra variables mein rakhte ho.</p>
 <h4 id="hi-31-generic-shrink-template"><a href="#hi-31-generic-shrink-template" tabindex="-1">3.1 Generic shrink template</a></h4>
-<p>Variable-size window ek illi (caterpillar) ki tarah chalti hai: uska sar (<code>right</code>) ek-ek kadam aage badhta hai, aur jab bhi window ka rule toote (ya target poora ho), poochh (<code>left</code>) <code>while</code> loop mein tab tak aage aati hai jab tak window phir valid na ho jaaye.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>int left = 0;
+<p>Variable-size window ek illi (caterpillar) ki tarah chalti hai: uska sar (<code>right</code>) ek-ek kadam aage badhta hai, aur uski poochh (<code>left</code>) <code>while</code> loop mein aage aati hai. <code>best</code> kahan update karna hai, yeh <strong>maximum</strong> vs <strong>minimum</strong> window par depend karta hai:</p>
+<ul><li><strong>Maximum window</strong> (tab shrink karo jab window <em>invalid</em> ho): <code>while</code> loop ke <strong>baad</strong> <code>best</code> update karo, jab window phir valid ho jaaye.</li><li><strong>Minimum window</strong> (tab shrink karo jab window <em>valid</em> ho): <code>while</code> loop ke <strong>andar</strong> <code>best</code> update karo, <code>a[left]</code> hataane aur <code>left++</code> karne se pehle.</li></ul>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>// Maximum valid window:
+int left = 0;
 for (int right = 0; right &lt; n; right++) {
     // 1. a[right] ko window mein jodo
     while (/* window invalid hai */) {
         // 2. a[left] ko window se hatao
         left++;
     }
-    // 3. best answer update karo
+    // 3. ab window valid hai -&gt; best (max) update karo
+}
+
+// Minimum valid window:
+int left = 0;
+for (int right = 0; right &lt; n; right++) {
+    // 1. a[right] ko window mein jodo
+    while (/* window valid hai */) {
+        // 2. abhi window valid hai -&gt; best (min) update karo
+        // 3. a[left] ko window se hatao
+        left++;
+    }
 }</code></pre></figure>
 <h4 id="hi-32-what-you-store"><a href="#hi-32-what-you-store" tabindex="-1">3.2 What you store</a></h4>
 <blockquote class="note"><p>Yaad rakho: fixed window ki width nahi badalti. Naya number aata hai aur purana <code>a[i - k]</code> nikalta hai. Repeat wale letter wali window ki start aage kudti hai, end peeche nahi aata, aur answer length hai, substring ki poori copy nahi.</p></blockquote>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
-<p>Row <code>{2, 1, 5, 1, 3}</code> par <code>k = 3</code> ke saath pehli window <code>2 + 1 + 5 = 8</code> banti hai; <code>2</code> ghatakar <code>1</code> jodne par <code>7</code> aur <code>1</code> ghatakar <code>3</code> jodne par <code>9</code> milta hai, isliye <code>best</code> <code>9</code> print hota hai. <code>abca</code> par window <code>abc</code> (length <code>3</code>) tak badhti hai phir doosra <code>a</code> start ko aage kheenchta hai, jabki <code>bbbb</code> par har repeat start ko current <code>b</code> par le aata hai aur best length <code>1</code> rehti hai—program <code>3</code> phir <code>1</code> print karta hai.</p>
+<p>Row <code>{2, 1, 5, 1, 3}</code> par <code>k = 3</code> ke saath pehli window <code>2 + 1 + 5 = 8</code> banti hai; <code>2</code> ghatakar <code>1</code> jodne par <code>7</code> aur <code>1</code> ghatakar <code>3</code> jodne par <code>9</code> milta hai, isliye <code>best</code> <code>9</code> print hota hai. <code>abca</code> par window <code>abc</code> (length <code>3</code>) tak badhti hai phir doosra <code>a</code> start ko aage kheenchta hai; <code>bbbb</code> par har repeat start ko current <code>b</code> par le aata hai (<code>1</code>); aur <code>abA</code> mein <code>'a'</code> aur <code>'A'</code> ke ASCII codes alag hone se teeno unique rehte hain—program <code>3</code>, <code>1</code>, phir <code>3</code> print karta hai.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Galat left value ghatana. Jo value jaati hai woh <code>a[i - k]</code> hai, <code>a[i]</code> nahi.</li><li>Pehli window poori hone se pehle <code>best</code> update karna.</li><li>Unique-window start ko peeche le jaana. Start sirf aage badhta hai.</li><li>Fixed <code>k</code> us problem par use karna jiski window chhoti-badi hoti hai. Update se pehle window ka type tay karo.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>1. Fixed size.</strong> Is program mein width <code>k</code> hai, aur <code>k</code> ki value <code>3</code> hai.</li><li><strong>2. A moving start.</strong> Rule yeh hai: substring mein koi letter do baar nahi aana chahiye.</li><li><strong>3. Name the difference.</strong> Farq width ka hai, aur us cheez ka hai jo aap extra variables mein rakhte ho.</li><li>Fixed window ki width nahi badalti: naya number aata hai aur purana <code>a[i - k]</code> nikalta hai. Repeat wale letter wali window ka start aage kudta hai, end peeche nahi aata, aur answer length hai, substring ki poori copy nahi.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
+<ul><li><strong>1. Fixed size.</strong> Width <code>k</code> pehle se pata hoti hai; <code>a[i]</code> jodkar aur <code>a[i - k]</code> ghatakar slide karo.</li><li><strong>2. A moving start.</strong> No-repeat substring mein repeat milte hi (<code>last[c] &gt;= start</code>) <code>start</code> <code>last[c] + 1</code> par kudta hai, peeche kabhi nahi jaata.</li><li><strong>3. Shrink template.</strong> Maximum window mein invalid <code>while</code> ke baad <code>best</code> update karo; minimum window mein valid <code>while</code> ke andar <code>best</code> update karo.</li><li>Fixed window running sum rakhti hai, jabki variable window validity (last-seen indexes ya counts) track karke length batati hai.</li><li><strong>Edge cases.</strong> <code>k = 1</code> par sabse bada element answer hai, ek hi window khud best hoti hai, aur khali array ya <code>k &gt; n</code> par fixed window nahi ban sakti.</li></ul>
 <h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Array <code>4, 2, 1, 7, 8</code> aur <code>k = 3</code> pe teeno windows ka sum kya hai, aur <code>best</code> pehle <code>7</code> kyun banta hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> teen sums <code>7</code>, <code>10</code>, aur <code>16</code> hain. <code>best</code> pehle <code>7</code> banta hai kyunki pehli window hi shuruaat hai. Indexes <code>0..2</code>: <code>4 + 2 + 1 = 7</code>. Slide: <code>7 + 7 - 4 = 10</code>, phir <code>10 + 8 - 2 = 16</code>.</p>
@@ -271,7 +284,7 @@ true</code></pre></figure></div></details>
 <details class="note qa" id="hi-q5"><summary>Fixed window aur grow-shrink window mein store alag kyun hai?</summary><div class="qa__a prose"><p>Fixed window ka sawal sum hai. Sum ek number hai. Naya aaya, purana gaya, wahi number update ho jaata hai. Poori window ki list rakhne ki zaroorat nahi. <code>k</code> pata hai aur <code>i</code> pata hai, isliye window ki jagah bhi nikal jaati hai. Unique window ka sawal yeh hai ki koi letter andar do baar to nahi.</p></div></details>
 <h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
-<ol><li><a href="https://leetcode.com/problems/maximum-average-subarray-i/" rel="noopener noreferrer" target="_blank">Maximum Average Subarray I</a> — Easy</li><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a> — Medium</li><li><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" rel="noopener noreferrer" target="_blank">Minimum Size Subarray Sum</a> — Medium</li><li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" rel="noopener noreferrer" target="_blank">Longest Repeating Character Replacement</a> — Medium</li><li><a href="https://leetcode.com/problems/permutation-in-string/" rel="noopener noreferrer" target="_blank">Permutation in String</a> — Medium</li><li><a href="https://leetcode.com/problems/max-consecutive-ones-iii/" rel="noopener noreferrer" target="_blank">Max Consecutive Ones III</a> — Medium</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/maximum-average-subarray-i/" rel="noopener noreferrer" target="_blank">Maximum Average Subarray I</a> — Easy</li><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a> — Medium</li><li><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" rel="noopener noreferrer" target="_blank">Minimum Size Subarray Sum</a> — Medium (baad me, ch09/ch11 ke baad)</li><li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" rel="noopener noreferrer" target="_blank">Longest Repeating Character Replacement</a> — Medium (baad me, ch09/ch11 ke baad)</li><li><a href="https://leetcode.com/problems/permutation-in-string/" rel="noopener noreferrer" target="_blank">Permutation in String</a> — Medium (baad me, ch09/ch11 ke baad)</li><li><a href="https://leetcode.com/problems/max-consecutive-ones-iii/" rel="noopener noreferrer" target="_blank">Max Consecutive Ones III</a> — Medium (baad me, ch09/ch11 ke baad)</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../two-pointers/"><span>Pichla</span><strong>Two Pointers</strong></a><a class="pager__next" href="../hashing/"><span>Agla</span><strong>Hashing</strong></a></nav>
     </div>
@@ -351,24 +364,37 @@ true</code></pre></figure></div></details>
 <h3 id="en-3-name-the-difference"><a href="#en-3-name-the-difference" tabindex="-1">3. Name the difference</a></h3>
 <p>Both programs walk one line. In both, the right edge moves forward. The difference is the width, and the thing you keep in the extra variables.</p>
 <h4 id="en-31-generic-shrink-template"><a href="#en-31-generic-shrink-template" tabindex="-1">3.1 Generic shrink template</a></h4>
-<p>A variable-size window moves like a caterpillar: its head (<code>right</code>) stretches forward one step at a time, and whenever the window breaks the rule (or meets a target), its tail (<code>left</code>) pulls forward in a <code>while</code> loop until the window is valid again.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>int left = 0;
+<p>A variable-size window moves like a caterpillar: its head (<code>right</code>) stretches forward one step at a time, and its tail (<code>left</code>) catches up in a <code>while</code> loop. Where you update <code>best</code> depends on whether you want a <strong>maximum</strong> or <strong>minimum</strong> window:</p>
+<ul><li><strong>Maximum window</strong> (shrink while <em>invalid</em>): update <code>best</code> <strong>after</strong> the <code>while</code> loop, once the window is valid again.</li><li><strong>Minimum window</strong> (shrink while <em>valid</em>): update <code>best</code> <strong>inside</strong> the <code>while</code> loop before removing <code>a[left]</code>.</li></ul>
+<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>// Maximum valid window:
+int left = 0;
 for (int right = 0; right &lt; n; right++) {
     // 1. add a[right] to the window
     while (/* window is invalid */) {
         // 2. remove a[left] from the window
         left++;
     }
-    // 3. update best answer
+    // 3. window is valid now -&gt; update best (max)
+}
+
+// Minimum valid window:
+int left = 0;
+for (int right = 0; right &lt; n; right++) {
+    // 1. add a[right] to the window
+    while (/* window is valid */) {
+        // 2. window is valid now -&gt; update best (min)
+        // 3. remove a[left] from the window
+        left++;
+    }
 }</code></pre></figure>
 <h4 id="en-32-what-you-store"><a href="#en-32-what-you-store" tabindex="-1">3.2 What you store</a></h4>
 <blockquote class="note"><p>Remember this: the width of a fixed window does not change. A new number arrives and the old <code>a[i - k]</code> leaves. The start of a window that rejects a repeated letter jumps forward, the end does not move backward, and the answer is a length, not a full copy of the substring.</p></blockquote>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
-<p>The row is <code>{2, 1, 5, 1, 3}</code> with <code>k = 3</code>: the first window <code>2 + 1 + 5</code> is <code>8</code>, dropping <code>2</code> and adding <code>1</code> gives <code>7</code>, and dropping <code>1</code> and adding <code>3</code> gives <code>9</code>, so <code>best</code> prints <code>9</code>. On <code>abca</code>, the window grows to <code>abc</code> (length <code>3</code>) before the second <code>a</code> pulls <code>start</code> forward, while on <code>bbbb</code> every repeat pulls <code>start</code> onto the current <code>b</code>, leaving <code>best = 1</code> and printing <code>3</code> then <code>1</code>.</p>
+<p>The row is <code>{2, 1, 5, 1, 3}</code> with <code>k = 3</code>: the first window <code>2 + 1 + 5</code> is <code>8</code>, dropping <code>2</code> and adding <code>1</code> gives <code>7</code>, and dropping <code>1</code> and adding <code>3</code> gives <code>9</code>, so <code>best</code> prints <code>9</code>. On <code>abca</code>, the window grows to <code>abc</code> (length <code>3</code>) before the second <code>a</code> pulls <code>start</code> forward; on <code>bbbb</code>, every repeat pulls <code>start</code> onto the current <code>b</code> (<code>1</code>); and on <code>abA</code>, <code>'a'</code> and <code>'A'</code> have distinct ASCII codes so all <code>3</code> characters stay unique, printing <code>3</code>, <code>1</code>, then <code>3</code>.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Subtracting the wrong left value. The value that leaves is a[i - k], not a[i].</li><li>Updating the best before the first window is full.</li><li>Moving the unique-window start backward. The start only moves forward.</li><li>Using a fixed k on a problem whose window grows and shrinks. Name which window you have before you code the update.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>1. Fixed size.</strong> The width of a fixed window is known in advance.</li><li><strong>2. A moving start.</strong> Nobody hands the next window a width <code>k</code>.</li><li><strong>3. Name the difference.</strong> The difference is the width, and the thing you keep in the extra variables.</li><li>Read the trace again, including the empty input and the one-item case.</li><li><strong>5. Edge.</strong> <code>k = 1</code> makes the average the largest element. One window is itself the average. An empty array or <code>k &gt; n</code> cannot build a window.</li></ul>
+<ul><li><strong>1. Fixed size.</strong> The width <code>k</code> is known in advance; slide by adding <code>a[i]</code> and subtracting <code>a[i - k]</code>.</li><li><strong>2. A moving start.</strong> For no-repeat substrings, <code>start</code> jumps to <code>last[c] + 1</code> when <code>last[c] &gt;= start</code> and never moves backward.</li><li><strong>3. Shrink template.</strong> For maximum windows, update <code>best</code> after shrinking the invalid window; for minimum windows, update <code>best</code> inside the valid <code>while</code> loop.</li><li>Fixed windows keep a running sum, while variable windows track validity (such as last-seen indexes or counts) and report a length.</li><li><strong>Edge cases.</strong> <code>k = 1</code> picks the largest element, one window is itself the best, and an empty array or <code>k &gt; n</code> cannot form a fixed window.</li></ul>
 <h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>On the array <code>4, 2, 1, 7, 8</code> and <code>k = 3</code>, what is the sum of each of the three windows, and why does <code>best</code> become <code>7</code> first?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The three sums are <code>7</code>, <code>10</code>, and <code>16</code>. <code>best</code> becomes <code>7</code> first because the first window is the seed. Indexes <code>0..2</code>: <code>4 + 2 + 1 = 7</code>. Slide: <code>7 + 7 - 4 = 10</code>, then <code>10 + 8 - 2 = 16</code>.</p>
@@ -433,7 +459,7 @@ true</code></pre></figure></div></details>
 <details class="note qa" id="en-q5"><summary>Why is the store different in a fixed window and a grow-shrink window?</summary><div class="qa__a prose"><p>The question of a fixed window is a sum. A sum is one number. A new value arrived, an old value left, and that same number updates. There is no need to keep a list of the whole window. <code>k</code> is known and <code>i</code> is known, so the place of the window comes out as well.</p></div></details>
 <h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
-<ol><li><a href="https://leetcode.com/problems/maximum-average-subarray-i/" rel="noopener noreferrer" target="_blank">Maximum Average Subarray I</a> — Easy</li><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a> — Medium</li><li><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" rel="noopener noreferrer" target="_blank">Minimum Size Subarray Sum</a> — Medium</li><li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" rel="noopener noreferrer" target="_blank">Longest Repeating Character Replacement</a> — Medium</li><li><a href="https://leetcode.com/problems/permutation-in-string/" rel="noopener noreferrer" target="_blank">Permutation in String</a> — Medium</li><li><a href="https://leetcode.com/problems/max-consecutive-ones-iii/" rel="noopener noreferrer" target="_blank">Max Consecutive Ones III</a> — Medium</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/maximum-average-subarray-i/" rel="noopener noreferrer" target="_blank">Maximum Average Subarray I</a> — Easy</li><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a> — Medium</li><li><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" rel="noopener noreferrer" target="_blank">Minimum Size Subarray Sum</a> — Medium (later, after ch09/ch11)</li><li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" rel="noopener noreferrer" target="_blank">Longest Repeating Character Replacement</a> — Medium (later, after ch09/ch11)</li><li><a href="https://leetcode.com/problems/permutation-in-string/" rel="noopener noreferrer" target="_blank">Permutation in String</a> — Medium (later, after ch09/ch11)</li><li><a href="https://leetcode.com/problems/max-consecutive-ones-iii/" rel="noopener noreferrer" target="_blank">Max Consecutive Ones III</a> — Medium (later, after ch09/ch11)</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../two-pointers/"><span>Previous</span><strong>Two Pointers</strong></a><a class="pager__next" href="../hashing/"><span>Next</span><strong>Hashing</strong></a></nav>
     </div>

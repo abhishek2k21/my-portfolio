@@ -183,7 +183,7 @@ write tmp back into a</code></pre></figure>
     }
     <span class="tok-k">static</span> <span class="tok-k">void</span> sort(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> l, <span class="tok-k">int</span> r, <span class="tok-k">int</span>[] tmp) {
         <span class="tok-k">if</span> (l &gt;= r) <span class="tok-k">return</span>;
-        <span class="tok-k">int</span> m = (l + r) / <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> m = l + (r - l) / <span class="tok-n">2</span>;
         sort(a, l, m, tmp);
         sort(a, m + <span class="tok-n">1</span>, r, tmp);
         merge(a, l, m, r, tmp);
@@ -270,8 +270,45 @@ write tmp back into a</code></pre></figure>
 <h3 id="hi-5-selection-and-insertion-sort"><a href="#hi-5-selection-and-insertion-sort" tabindex="-1">5. Selection and Insertion sort</a></h3>
 <h4 id="hi-51-selection-vs-insertion"><a href="#hi-51-selection-vs-insertion" tabindex="-1">5.1 Selection vs Insertion</a></h4>
 <ul><li><strong>Selection sort</strong>: Har step par bache hue hisse mein se sabse chhota element dhoondhkar front par swap karta hai. Yeh hamesha <code>O(n²)</code> comparisons karta hai (best case bhi <code>O(n²)</code>), par sirf <code>O(n)</code> swaps karta hai.</li><li><strong>Insertion sort</strong>: Taash ke patte haath mein jamaane jaisa hai—agla element uthao aur pehle se sorted left hisse mein sahi jagah tak khiskao. Lagbhag sorted array par iska best case <code>O(n)</code> hai aur yeh stable rehta hai, jabki worst case <code>O(n²)</code> hai.</li></ul>
+<figure class="code"><figcaption><span>SelectionInsertionDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> SelectionInsertionDemo {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> selectionSort(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length - <span class="tok-n">1</span>; i++) {
+            <span class="tok-k">int</span> minIdx = i;
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = i + <span class="tok-n">1</span>; j &lt; a.length; j++) {
+                <span class="tok-k">if</span> (a[j] &lt; a[minIdx]) minIdx = j;
+            }
+            <span class="tok-k">int</span> t = a[i];
+            a[i] = a[minIdx];
+            a[minIdx] = t;
+        }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insertionSort(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> key = a[i];
+            <span class="tok-k">int</span> j = i - <span class="tok-n">1</span>;
+            <span class="tok-k">while</span> (j &gt;= <span class="tok-n">0</span> &amp;&amp; a[j] &gt; key) {
+                a[j + <span class="tok-n">1</span>] = a[j];
+                j--;
+            }
+            a[j + <span class="tok-n">1</span>] = key;
+        }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// selection and insertion sort on {4, 1, 3, 2}</span>
+        <span class="tok-k">int</span>[] s = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        selectionSort(s);
+        System.out.println(Arrays.toString(s));
+        <span class="tok-k">int</span>[] ins = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        insertionSort(ins);
+        System.out.println(Arrays.toString(ins));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[1, 2, 3, 4]
+[1, 2, 3, 4]</code></pre></figure>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
-<p>Bubble sort <code>{4, 1, 3, 2}</code> ko <code>{1, 2, 3, 4}</code> banakar <code>1, 2, 4</code> print karta hai; merge sort <code>{5, 1, 4, 2}</code> par <code>1</code> aur <code>5</code>; <code>Arrays.sort</code> <code>{9, 2, 7}</code> par <code>2</code> aur <code>9</code>; aur quick sort <code>1 4 8</code> ke saath comparison counts <code>6</code> aur <code>4</code> print karta hai.</p>
+<p>Bubble sort <code>{4, 1, 3, 2}</code> ko <code>{1, 2, 3, 4}</code> banakar <code>1, 2, 4</code> print karta hai; merge sort <code>{5, 1, 4, 2}</code> par <code>1</code> aur <code>5</code>; <code>Arrays.sort</code> <code>{9, 2, 7}</code> par <code>2</code> aur <code>9</code>; quick sort <code>1 4 8</code> ke saath comparison counts <code>6</code> aur <code>4</code> print karta hai; aur <code>SelectionInsertionDemo</code> dono sorts se <code>[1, 2, 3, 4]</code> deta hai.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Inner bound length - 1 - i bhoolna, jis se bubble sort un values ko phir padhta hai jo pehle se jagah pe hain.</li><li>Temporary buffer ke bina merge karna, jis se ek half doosre ko overwrite kar de.</li><li>Merge mein strict &lt; jab equal keys apna order rakhein. Yeh merge &lt;= use karta hai taaki left wala equal jeete.</li><li>Yeh maan lena ki quick sort hamesha O(n log n) hai. Pivot ka choice cost ka hissa hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
@@ -359,7 +396,7 @@ split</code></pre></figure></div></details>
 <details class="note qa" id="hi-q5"><summary>Interview mein bubble trace kaise dikhana chahiye?</summary><div class="qa__a prose"><p>Har pass ke baad poori array dikhao (<code>4, 1, 3, 2</code> -&gt; <code>1, 3, 2, 4</code> -&gt; <code>1, 2, 3, 4</code>) aur sorted tail ko alag mark karo taaki inner bound samajh aaye.</p></div></details>
 <h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
-<ol><li><a href="https://leetcode.com/problems/sort-an-array/" rel="noopener noreferrer" target="_blank">Sort an Array</a> — Medium</li><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a> — Medium</li><li><a href="https://leetcode.com/problems/merge-sorted-array/" rel="noopener noreferrer" target="_blank">Merge Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element in an Array</a> — Medium (baad me, ch17 ke baad)</li><li><a href="https://leetcode.com/problems/largest-number/" rel="noopener noreferrer" target="_blank">Largest Number</a> — Medium</li><li><a href="https://leetcode.com/problems/relative-sort-array/" rel="noopener noreferrer" target="_blank">Relative Sort Array</a> — Easy</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/sort-an-array/" rel="noopener noreferrer" target="_blank">Sort an Array</a> — Medium</li><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a> — Medium (baad me, ch07 ke baad)</li><li><a href="https://leetcode.com/problems/merge-sorted-array/" rel="noopener noreferrer" target="_blank">Merge Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element in an Array</a> — Medium (baad me, ch17 ke baad)</li><li><a href="https://leetcode.com/problems/largest-number/" rel="noopener noreferrer" target="_blank">Largest Number</a> — Medium</li><li><a href="https://leetcode.com/problems/relative-sort-array/" rel="noopener noreferrer" target="_blank">Relative Sort Array</a> — Easy</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../recursion/"><span>Pichla</span><strong>Recursion</strong></a><a class="pager__next" href="../binary-search/"><span>Agla</span><strong>Binary Search</strong></a></nav>
     </div>
@@ -433,7 +470,7 @@ write tmp back into a</code></pre></figure>
     }
     <span class="tok-k">static</span> <span class="tok-k">void</span> sort(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> l, <span class="tok-k">int</span> r, <span class="tok-k">int</span>[] tmp) {
         <span class="tok-k">if</span> (l &gt;= r) <span class="tok-k">return</span>;
-        <span class="tok-k">int</span> m = (l + r) / <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> m = l + (r - l) / <span class="tok-n">2</span>;
         sort(a, l, m, tmp);
         sort(a, m + <span class="tok-n">1</span>, r, tmp);
         merge(a, l, m, r, tmp);
@@ -521,8 +558,45 @@ write tmp back into a</code></pre></figure>
 <h3 id="en-5-selection-and-insertion-sort"><a href="#en-5-selection-and-insertion-sort" tabindex="-1">5. Selection and Insertion sort</a></h3>
 <h4 id="en-51-selection-vs-insertion"><a href="#en-51-selection-vs-insertion" tabindex="-1">5.1 Selection vs Insertion</a></h4>
 <ul><li><strong>Selection sort</strong>: repeatedly finds the minimum in the unsorted suffix and swaps it to the front. It always takes <code>O(n²)</code> comparisons (even in the best case), though it makes only <code>O(n)</code> swaps.</li><li><strong>Insertion sort</strong>: like sorting playing cards in your hand—pick the next element and slide it left into the already-sorted prefix. Its best case on nearly sorted data is <code>O(n)</code> and it is stable, while its worst case is <code>O(n²)</code>.</li></ul>
+<figure class="code"><figcaption><span>SelectionInsertionDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> SelectionInsertionDemo {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> selectionSort(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length - <span class="tok-n">1</span>; i++) {
+            <span class="tok-k">int</span> minIdx = i;
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = i + <span class="tok-n">1</span>; j &lt; a.length; j++) {
+                <span class="tok-k">if</span> (a[j] &lt; a[minIdx]) minIdx = j;
+            }
+            <span class="tok-k">int</span> t = a[i];
+            a[i] = a[minIdx];
+            a[minIdx] = t;
+        }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insertionSort(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">int</span> key = a[i];
+            <span class="tok-k">int</span> j = i - <span class="tok-n">1</span>;
+            <span class="tok-k">while</span> (j &gt;= <span class="tok-n">0</span> &amp;&amp; a[j] &gt; key) {
+                a[j + <span class="tok-n">1</span>] = a[j];
+                j--;
+            }
+            a[j + <span class="tok-n">1</span>] = key;
+        }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// selection and insertion sort on {4, 1, 3, 2}</span>
+        <span class="tok-k">int</span>[] s = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        selectionSort(s);
+        System.out.println(Arrays.toString(s));
+        <span class="tok-k">int</span>[] ins = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
+        insertionSort(ins);
+        System.out.println(Arrays.toString(ins));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[1, 2, 3, 4]
+[1, 2, 3, 4]</code></pre></figure>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
-<p>Bubble sort turns <code>{4, 1, 3, 2}</code> into <code>{1, 2, 3, 4}</code> (printing <code>1, 2, 4</code>); merge sort prints <code>1</code> and <code>5</code> for <code>{5, 1, 4, 2}</code>; <code>Arrays.sort</code> prints <code>2</code> and <code>9</code> for <code>{9, 2, 7}</code>; and quick sort prints <code>1 4 8</code> followed by comparison counts <code>6</code> and <code>4</code>.</p>
+<p>Bubble sort turns <code>{4, 1, 3, 2}</code> into <code>{1, 2, 3, 4}</code> (printing <code>1, 2, 4</code>); merge sort prints <code>1</code> and <code>5</code> for <code>{5, 1, 4, 2}</code>; <code>Arrays.sort</code> prints <code>2</code> and <code>9</code> for <code>{9, 2, 7}</code>; quick sort prints <code>1 4 8</code> followed by comparison counts <code>6</code> and <code>4</code>; and <code>SelectionInsertionDemo</code> sorts <code>{4, 1, 3, 2}</code> into <code>[1, 2, 3, 4]</code> with both algorithms.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Forgetting the inner bound length - 1 - i, so bubble sort rereads values that are already in place.</li><li>Merging without the temporary buffer, so one half overwrites the other.</li><li>Using a strict &lt; in a merge when equal keys must keep their order. This merge uses &lt;= so the left equal wins.</li><li>Assuming quick sort is always O(n log n). The pivot choice is part of the cost.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
@@ -610,7 +684,7 @@ split</code></pre></figure></div></details>
 <details class="note qa" id="en-q5"><summary>How should a bubble trace be shown in an interview?</summary><div class="qa__a prose"><p>Show the array after each pass (<code>4, 1, 3, 2</code> -&gt; <code>1, 3, 2, 4</code> -&gt; <code>1, 2, 3, 4</code>) and mark the growing sorted tail to justify the inner bound.</p></div></details>
 <h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
-<ol><li><a href="https://leetcode.com/problems/sort-an-array/" rel="noopener noreferrer" target="_blank">Sort an Array</a> — Medium</li><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a> — Medium</li><li><a href="https://leetcode.com/problems/merge-sorted-array/" rel="noopener noreferrer" target="_blank">Merge Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element in an Array</a> — Medium (later, after ch17)</li><li><a href="https://leetcode.com/problems/largest-number/" rel="noopener noreferrer" target="_blank">Largest Number</a> — Medium</li><li><a href="https://leetcode.com/problems/relative-sort-array/" rel="noopener noreferrer" target="_blank">Relative Sort Array</a> — Easy</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/sort-an-array/" rel="noopener noreferrer" target="_blank">Sort an Array</a> — Medium</li><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a> — Medium (later, after ch07)</li><li><a href="https://leetcode.com/problems/merge-sorted-array/" rel="noopener noreferrer" target="_blank">Merge Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element in an Array</a> — Medium (later, after ch17)</li><li><a href="https://leetcode.com/problems/largest-number/" rel="noopener noreferrer" target="_blank">Largest Number</a> — Medium</li><li><a href="https://leetcode.com/problems/relative-sort-array/" rel="noopener noreferrer" target="_blank">Relative Sort Array</a> — Easy</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../recursion/"><span>Previous</span><strong>Recursion</strong></a><a class="pager__next" href="../binary-search/"><span>Next</span><strong>Binary Search</strong></a></nav>
     </div>

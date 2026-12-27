@@ -82,15 +82,22 @@ A step count can be exact, while Big O names the growth family—asking which te
 
 Think of Big O as zooming out: `16` and `20` are not the same number, yet on a large input both still grow like a square. Learn the exact shape from a small sample, and choose the Big O name from a large `n`.
 
-#### 2.3 Best, average, worst case — and Omega / Theta
+#### 2.3 Case (best / average / worst) vs Bound (`O` / `Ω` / `Θ`)
 
-Imagine searching for a lost key in a row of `n` closed boxes:
-- **Best case** and **Omega (`Ω`)**: the key is in the very first box, taking `1` step. `Ω` is the lower bound (at least how much work)—here linear search is `Ω(1)` in the best case.
-- **Worst case** and **Big O (`O`)**: the key is in the last box or missing, so you open all `n` boxes. `O` is the upper bound (at most how much work)—here `O(n)`.
-- **Average case**: the key sits somewhere near the middle on average, taking roughly `n / 2` steps, which is still linear `O(n)`.
-- **Theta (`Θ`)**: when the best and worst cases share the same family (like summing an array, where every box must be opened), the tight bound is `Θ(n)`.
+Case and bound are two separate axes—do not mix them up:
+- **Case** picks *which input* we analyze: **best** (luckiest input), **average** (typical input), or **worst** (hardest input).
+- **Bound** describes *how tightly* we bound the step count: **`O`** (upper bound, at most), **`Ω`** (lower bound, at least), and **`Θ`** (tight bound, when upper and lower match).
 
-> Remember: Big O is the upper bound, Omega (`Ω`) is the lower bound, and Theta (`Θ`) is the tight bound. One loop is `O(n)`, two sequential loops are also `O(n)`, a full nested loop is `O(n^2)`, and fixed variables are `O(1)`.
+Every case can have its own `O`, `Ω`, and `Θ`. Take linear search for a key in `n` boxes:
+
+| Case (which input) | `Ω` (at least) | `O` (at most) | `Θ` (tight) |
+| --- | --- | --- | --- |
+| Best (first box) | `Ω(1)` | `O(1)` | `Θ(1)` |
+| Average (middle) | `Ω(n)` | `O(n)` | `Θ(n)` |
+| Worst (last / missing) | `Ω(n)` | `O(n)` | `Θ(n)` |
+| Overall (any input) | `Ω(1)` | `O(n)` | — (best ≠ worst) |
+
+> Remember: case (best/average/worst) and bound (`O`/`Ω`/`Θ`) are orthogonal. One loop is `O(n)`, two sequential loops are also `O(n)`, a full nested loop is `O(n^2)`, and fixed variables are `O(1)`.
 
 ### 3. Space
 
@@ -158,7 +165,7 @@ At `n = 4`, the single loop prints `4` and the nested loops print `16`. `SpaceDe
 - **Big O.** This is not an exact count. It is the name of the growth when `n` is large.
 - **Space.** Extra memory sits on top of the input. The copy is `O(n)`. `left`, `right`, and `t` are `O(1)`.
 - **Constants.** Smaller terms drop when you compare different families. Inside one family the constant still matters.
-- **One slot & sequential loops.** Reading index `0` does not grow with `n` (`O(1)`). Two sequential `O(n)` loops are still linear `O(n)` because the constant `2` drops; best (`Ω`), average, and worst (`O`) cases can differ, and when they match you get a tight `Θ` bound.
+- **One slot & sequential loops.** Reading index `0` does not grow with `n` (`O(1)`). Two sequential `O(n)` loops are still linear `O(n)` because the constant `2` drops; case (best, average, worst) and bound (`O` upper, `Ω` lower, `Θ` tight) are separate axes, and when best and worst share a family (e.g. array sum) you get a single overall `Θ(n)` bound.
 
 ## Practice
 
@@ -289,5 +296,5 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 2. [Two Sum](https://leetcode.com/problems/two-sum/) — Easy (later, after ch8/ch10)
 3. [Valid Anagram](https://leetcode.com/problems/valid-anagram/) — Easy (later, after ch3)
 4. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium (later, after ch2)
-5. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (later, after ch4/ch25)
-6. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) — Easy (later, after ch4/ch25)
+5. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (later, after ch4/DP)
+6. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) — Easy (later, after ch4/DP)

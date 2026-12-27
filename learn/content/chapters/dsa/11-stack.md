@@ -2,7 +2,7 @@
 title: Stack
 slug: stack
 section: dsa
-description: Valid parentheses, aur next greater element with a stack.
+description: Valid parentheses, next greater element, aur monotonic stack variants.
 tags: [stack, parentheses, next-greater]
 ---
 

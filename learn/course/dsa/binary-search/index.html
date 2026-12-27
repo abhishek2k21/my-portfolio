@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Binary Search — DSA in Java" data-title-en="Binary Search — DSA in Java" data-desc-hi="Sorted list mein beech se dhoondho, aur pehla index jiski value target se chhoti na ho." data-desc-en="Search a sorted list from the middle, and find the first index whose value is not smaller than the target." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Binary Search — DSA in Java" data-title-en="Binary Search — DSA in Java" data-desc-hi="Sorted list mein beech se dhoondho, aur lower bound, upper bound, aur first/last occurrence nikaalo." data-desc-en="Search a sorted list from the middle, and find lower bound, upper bound, and first/last occurrence." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Binary Search — DSA in Java</title>
-  <meta name="description" content="Sorted list mein beech se dhoondho, aur pehla index jiski value target se chhoti na ho.">
+  <meta name="description" content="Sorted list mein beech se dhoondho, aur lower bound, upper bound, aur first/last occurrence nikaalo.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/binary-search/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Binary Search — DSA in Java">
-  <meta property="og:description" content="Sorted list mein beech se dhoondho, aur pehla index jiski value target se chhoti na ho.">
+  <meta property="og:description" content="Sorted list mein beech se dhoondho, aur lower bound, upper bound, aur first/last occurrence nikaalo.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/binary-search/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Binary Search — DSA in Java">
-  <meta name="twitter:description" content="Sorted list mein beech se dhoondho, aur pehla index jiski value target se chhoti na ho.">
+  <meta name="twitter:description" content="Sorted list mein beech se dhoondho, aur lower bound, upper bound, aur first/last occurrence nikaalo.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Binary Search — DSA in Java","description":"Sorted list mein beech se dhoondho, aur pehla index jiski value target se chhoti na ho.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/binary-search/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Binary Search — DSA in Java","description":"Sorted list mein beech se dhoondho, aur lower bound, upper bound, aur first/last occurrence nikaalo.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/binary-search/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,7 +115,7 @@
       <h1><span class="lang-hi">Binary Search</span><span class="lang-en">Binary Search</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 6 of 28</p>
-      <p class="lede">Sorted list mein beech se dhoondho, aur pehla index jiski value target se chhoti na ho.</p>
+      <p class="lede">Sorted list mein beech se dhoondho, aur lower bound, upper bound, aur first/last occurrence nikaalo.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=binary-search">binary-search</a> <a class="tag" href="../../../search/?tag=lower-bound">lower-bound</a></li>
@@ -235,7 +235,7 @@
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Unsorted row pe search karna. Unsorted window ka aadha hissa safe discard nahi hai.</li><li>(lo + hi) / 2 jab lo aur hi bade hon. Sum division se pehle overflow ho sakta hai.</li><li>Exact-match loop mein hi = mid rakhna, jo usi mid pe ghoom sakta hai.</li><li>Dono windows ko milana. Exact match lo &lt;= hi use karta hai. Lower bound lo &lt; hi use karta hai aur lo lautaata hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>1. Half the array.</strong> Har step window ko lagbhag aadha kar deta hai.</li><li><strong>2. Find the value.</strong> Exact search ka kaam hai: yeh value kis index pe hai?</li><li><strong>3. Lower bound.</strong> Lower bound exact value ka koi bhi index nahi maangta.</li><li>Binary search sirf sorted array par sach bolta hai. Exact miss <code>-1</code> hai, aur lower bound mein <code>hi</code> length se shuru hota hai kyunki fit ant ke baad bhi ho sakti hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
+<ul><li><strong>1. Half the array.</strong> Har step window ko lagbhag aadha kar deta hai.</li><li><strong>2. Find the value.</strong> Exact search ka kaam hai: yeh value kis index pe hai?</li><li><strong>3. Lower &amp; upper bound.</strong> Lower bound (<code>a[mid] &lt; target</code>) pehla <code>&gt;= target</code> index deta hai, upper bound (<code>a[mid] &lt;= target</code>) pehla <code>&gt; target</code> index deta hai, aur dono milkar <code>first = lower</code> aur <code>last = upper - 1</code> banate hain.</li><li>Binary search sirf sorted array par sach bolta hai. Exact miss <code>-1</code> hai, aur lower/upper bound mein <code>hi</code> length se shuru hota hai kyunki fit ant ke baad bhi ho sakti hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Array unsorted ho to beech se right phenkna galat kyun ho sakta hai? Ek chhota counterexample do.</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> haan, galat ho sakta hai. Counterexample: <code>7, 1, 9, 3, 5</code> mein beech <code>9</code> hai, aur target <code>5</code> uske right pe hai. Kyunki <code>5 &lt; 9</code>, binary search right half (<code>3, 5</code>) ko phenk kar left (<code>7, 1</code>) mein dhoondhta hai aur <code>-1</code> de deta hai, jabki <code>5</code> index <code>4</code> par maujood hai.</p>
@@ -315,7 +315,7 @@
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 6 of 28</p>
-      <p class="lede">Search a sorted list from the middle, and find the first index whose value is not smaller than the target.</p>
+      <p class="lede">Search a sorted list from the middle, and find lower bound, upper bound, and first/last occurrence.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=binary-search">binary-search</a> <a class="tag" href="../../../search/?tag=lower-bound">lower-bound</a></li>
@@ -432,7 +432,7 @@
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Searching an unsorted row. Half of an unsorted window is not a safe discard.</li><li>Using (lo + hi) / 2 when lo and hi are large. The sum can overflow before the division.</li><li>Setting hi = mid in the exact-match loop, which can spin on the same mid.</li><li>Mixing the two windows. Exact match uses lo &lt;= hi. Lower bound uses lo &lt; hi and returns lo.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>1. Half the array.</strong> The window is the indexes where the answer can still live.</li><li><strong>2. Find the value.</strong> The job of an exact search is: at which index is this value?</li><li><strong>3. Lower bound.</strong> A lower bound does not ask for any index of the exact value.</li><li>Binary search tells the truth only on a sorted array. An exact miss returns <code>-1</code>, and in a lower bound <code>hi</code> starts at the array length because the first fit can sit past the end.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
+<ul><li><strong>1. Half the array.</strong> The window is the indexes where the answer can still live.</li><li><strong>2. Find the value.</strong> The job of an exact search is: at which index is this value?</li><li><strong>3. Lower &amp; upper bound.</strong> Lower bound (<code>a[mid] &lt; target</code>) finds the first <code>&gt;= target</code>, upper bound (<code>a[mid] &lt;= target</code>) finds the first <code>&gt; target</code>, and together <code>first = lower</code> and <code>last = upper - 1</code> give the first and last occurrence.</li><li>Binary search tells the truth only on a sorted array. An exact miss returns <code>-1</code>, and in lower/upper bounds <code>hi</code> starts at the array length because the fit can sit past the end.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>If the array is unsorted, why can throwing away the right from the middle be wrong? Give one small counterexample.</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Yes, it can be wrong. Counterexample: in <code>7, 1, 9, 3, 5</code> the middle is <code>9</code>, and target <code>5</code> sits on its right. Because <code>5 &lt; 9</code>, binary search throws away the right half (<code>3, 5</code>), searches <code>{7, 1}</code>, and returns <code>-1</code> even though <code>5</code> is at index <code>4</code>.</p>

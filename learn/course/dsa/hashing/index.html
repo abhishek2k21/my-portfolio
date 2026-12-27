@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn" data-title-hi="Hashing — DSA in Java" data-title-en="Hashing — DSA in Java" data-desc-hi="Map se two sum, pehla unique character, aur hash collision." data-desc-en="Two sum with a map, the first unique character, and what a hash collision is." data-chapter="true">
+<html lang="hi-Latn" data-title-hi="Hashing — DSA in Java" data-title-en="Hashing — DSA in Java" data-desc-hi="Map se two sum, pehla unique character, Java HashMap collisions aur treeified bins, aur HashSet." data-desc-en="Two sum with a map, first unique character, collisions with Java HashMap treeified bins, and HashSet." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +24,21 @@
     })();
   </script>
   <title>Hashing — DSA in Java</title>
-  <meta name="description" content="Map se two sum, pehla unique character, aur hash collision.">
+  <meta name="description" content="Map se two sum, pehla unique character, Java HashMap collisions aur treeified bins, aur HashSet.">
   <link rel="canonical" href="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/hashing/">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Hashing — DSA in Java">
-  <meta property="og:description" content="Map se two sum, pehla unique character, aur hash collision.">
+  <meta property="og:description" content="Map se two sum, pehla unique character, Java HashMap collisions aur treeified bins, aur HashSet.">
   <meta property="og:url" content="https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/hashing/">
   <meta property="og:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
   <meta property="og:site_name" content="Learn · Abhishek Kumar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Hashing — DSA in Java">
-  <meta name="twitter:description" content="Map se two sum, pehla unique character, aur hash collision.">
+  <meta name="twitter:description" content="Map se two sum, pehla unique character, Java HashMap collisions aur treeified bins, aur HashSet.">
   <meta name="twitter:image" content="https://abhishek2k21.github.io/my-portfolio/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Hashing — DSA in Java","description":"Map se two sum, pehla unique character, aur hash collision.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/hashing/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Hashing — DSA in Java","description":"Map se two sum, pehla unique character, Java HashMap collisions aur treeified bins, aur HashSet.","url":"https://abhishek2k21.github.io/my-portfolio/learn/course/dsa/hashing/","author":{"@type":"Person","name":"Abhishek Kumar"}}</script>
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -115,9 +115,9 @@
       <h1><span class="lang-hi">Hashing</span><span class="lang-en">Hashing</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 10 of 28</p>
-      <p class="lede">Map se two sum, pehla unique character, aur hash collision.</p>
+      <p class="lede">Map se two sum, pehla unique character, Java HashMap collisions aur treeified bins, aur HashSet.</p>
       <ul class="meta">
-        <li>9 min read</li>
+        <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=hashmap">hashmap</a> <a class="tag" href="../../../search/?tag=two-sum">two-sum</a> <a class="tag" href="../../../search/?tag=frequency">frequency</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-remember-what-you-saw">1. Remember what you saw</a></li><li><a href="#hi-2-count-then-scan">2. Count then scan</a></li><li><a href="#hi-3-the-trade">3. The trade</a></li><li><a href="#hi-4-collisions-load-factor-and-resize">4. Collisions, load factor, and resize</a></li><li><a href="#hi-5-hashset-and-equalshashcode">5. HashSet and equals/hashCode</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
@@ -186,9 +186,9 @@ none</code></pre></figure>
 <h4 id="hi-31-extra-memory"><a href="#hi-31-extra-memory" tabindex="-1">3.1 Extra memory</a></h4>
 <blockquote class="note"><p>Yaad rakho: HashMap ko seedha print mat karna, order stable nahi hota. Two sum pehle partner dhoondhta hai, phir current number store karta hai, aur indexes <code>0,1</code> ki tarah print karta hai. First unique pehle ginti poori karta hai, phir string ke order mein pehla count <code>1</code> chunta hai.</p></blockquote>
 <h3 id="hi-4-collisions-load-factor-and-resize"><a href="#hi-4-collisions-load-factor-and-resize" tabindex="-1">4. Collisions, load factor, and resize</a></h3>
-<p>Hash ka wada yeh nahi ki har key ko alag bucket milega; jab do keys ek hi bucket maangein to use collision kehte hain, jise chaining aur open addressing se sambhalte hain.</p>
-<h4 id="hi-41-chaining-and-open-addressing"><a href="#hi-41-chaining-and-open-addressing" tabindex="-1">4.1 Chaining and open addressing</a></h4>
-<p>Length <code>4</code> ki table mein bucket <code>key % 4</code> hai, isliye keys <code>1</code>, <code>5</code>, aur <code>9</code> teeno bucket <code>1</code> mein jaate hain—yahi collision hai.</p>
+<p>Hash ka wada yeh nahi ki har key ko alag bucket milega; jab do keys ek hi bucket maangein to use collision kehte hain. Java ka <code>HashMap</code> collisions ko <strong>separate chaining</strong> se sambhalta hai (har bucket mein linked list, jo Java 8+ mein bucket bharne par <code>Comparable</code> keys ke liye balanced red-black tree bin ban jaati hai)—open addressing se <strong>nahi</strong>.</p>
+<h4 id="hi-41-chaining-vs-open-addressing"><a href="#hi-41-chaining-vs-open-addressing" tabindex="-1">4.1 Chaining vs. open addressing</a></h4>
+<p>Length <code>4</code> ki table mein bucket <code>key % 4</code> hai, isliye keys <code>1</code>, <code>5</code>, aur <code>9</code> teeno bucket <code>1</code> mein jaate hain—yahi collision hai. Separate chaining unhe bucket <code>1</code> mein hi rakhti hai, jabki open addressing (linear probing, jo neeche <code>slot[]</code> array mein dikhaya hai) ek alag strategy hai jo agla khali slot dhoondhti hai.</p>
 <h4 id="hi-42-load-factor-and-how-javas-hashmap-resizes"><a href="#hi-42-load-factor-and-how-javas-hashmap-resizes" tabindex="-1">4.2 Load factor and how Java's HashMap resizes</a></h4>
 <figure class="code"><figcaption><span>CollisionDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CollisionDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -215,7 +215,7 @@ none</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 2
 8</code></pre></figure>
-<blockquote class="note"><p>Yaad rakho: collision do keys ka ek bucket hai. Chaining list rakhti hai. Open addressing agla khali slot dhundhti hai, aur delete pe tombstone chahiye. Load factor <code>0.75</code> pe table double hota hai. Average <code>O(1)</code>, worst <code>O(n)</code>, resize amortized.</p></blockquote>
+<blockquote class="note"><p>Yaad rakho: collision do keys ka ek bucket hai. Java <code>HashMap</code> separate chaining use karta hai (aur Java 8+ mein <code>Comparable</code> keys ke liye balanced tree bins banakar <code>O(n)</code> ke bajaye <code>O(log n)</code> worst case deta hai), open addressing <strong>nahi</strong>. Open addressing agla khali slot dhoondhti hai aur delete par tombstone chahiye. Load factor <code>0.75</code> par table double hota hai, average <code>O(1)</code> aur resize amortized hai.</p></blockquote>
 <h3 id="hi-5-hashset-and-equalshashcode"><a href="#hi-5-hashset-and-equalshashcode" tabindex="-1">5. HashSet and equals/hashCode</a></h3>
 <p><code>HashSet</code> ek guest list jaisa hai: aap sirf yeh poochte ho ki koi value andar hai ya nahi (<code>contains</code>), uske saath koi doosri value nahi jodte. Andar se <code>HashSet</code> ek <code>HashMap</code> hi use karta hai, isliye <code>add</code> aur <code>contains</code> expected <code>O(1)</code> time mein chalte hain.</p>
 <h4 id="hi-51-the-equals-and-hashcode-contract"><a href="#hi-51-the-equals-and-hashcode-contract" tabindex="-1">5.1 The equals and hashCode contract</a></h4>
@@ -237,7 +237,7 @@ none</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 true</code></pre></figure>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
-<p><code>{2, 7, 11, 15}</code> aur target <code>9</code> par index <code>0</code> par <code>2</code> store hota hai, aur index <code>1</code> par need <code>2</code> index <code>0</code> par mil jaati hai, isliye <code>0,1</code> print hota hai. <code>{1, 2, 3}</code> aur target <code>7</code> par <code>none</code> aata hai. Collision demo chain length (<code>3</code>), open addressing index (<code>2</code>), aur resized capacity (<code>8</code>) print karta hai.</p>
+<p><code>{2, 7, 11, 15}</code> aur target <code>9</code> par index <code>0</code> par <code>2</code> store hota hai, aur index <code>1</code> par need <code>2</code> index <code>0</code> par mil jaati hai, isliye <code>0,1</code> print hota hai. <code>{1, 2, 3}</code> aur target <code>7</code> par <code>none</code> aata hai. <code>FirstUnique</code> <code>&quot;aabbc&quot;</code> count karke <code>c</code> print karta hai. <code>CollisionDemo</code> separate-chaining bucket count (<code>3</code>), alag open-addressing linear probe (<code>2</code>, jo Java <code>HashMap</code> use nahi karta), aur <code>0.75</code> load-factor resize (<code>8</code>) print karta hai. <code>HashSetDemo</code> <code>2</code> aur <code>true</code> print karta hai.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Poora map print karna. Uska order jawab ka hissa nahi hai aur stable bhi nahi hai.</li><li>Two sum mein lookup se pehle index store karna, jo value ko khud se pair kar sakta hai (index hamesha lookup ke baad store karo).</li><li>Count table ke baad yeh maan lena ki key order string order hai. First unique ke liye string ko scan karo.</li><li>Collision ko galat jawab samajhna. Chain isliye hai taaki sahi key phir bhi mile.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
@@ -330,7 +330,7 @@ true</code></pre></figure>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 10 of 28</p>
-      <p class="lede">Two sum with a map, the first unique character, and what a hash collision is.</p>
+      <p class="lede">Two sum with a map, first unique character, collisions with Java HashMap treeified bins, and HashSet.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=hashmap">hashmap</a> <a class="tag" href="../../../search/?tag=two-sum">two-sum</a> <a class="tag" href="../../../search/?tag=frequency">frequency</a></li>
@@ -402,9 +402,9 @@ none</code></pre></figure>
 <h4 id="en-31-extra-memory"><a href="#en-31-extra-memory" tabindex="-1">3.1 Extra memory</a></h4>
 <blockquote class="note"><p>Remember this: do not print a HashMap directly, because the order is not stable. Two sum looks for the partner first, then stores the current number, and prints indexes in the shape <code>0,1</code>. First unique finishes the count first, then chooses the first count of <code>1</code> in the order of the string.</p></blockquote>
 <h3 id="en-4-collisions-load-factor-and-resize"><a href="#en-4-collisions-load-factor-and-resize" tabindex="-1">4. Collisions, load factor, and resize</a></h3>
-<p>A hash does not promise that every key gets its own bucket; when two keys ask for the same bucket, that is a collision, handled by chaining or open addressing.</p>
-<h4 id="en-41-chaining-and-open-addressing"><a href="#en-41-chaining-and-open-addressing" tabindex="-1">4.1 Chaining and open addressing</a></h4>
-<p>In a table of length <code>4</code>, the bucket is <code>key % 4</code>, so keys <code>1</code>, <code>5</code>, and <code>9</code> all land in bucket <code>1</code>—that is a collision.</p>
+<p>A hash does not promise that every key gets its own bucket; when two keys ask for the same bucket, that is a collision. Java's <code>HashMap</code> handles collisions with <strong>separate chaining</strong> (linked lists per bucket, which in Java 8+ convert into balanced red-black tree bins when a bucket gets crowded and keys are <code>Comparable</code>), <strong>not</strong> open addressing.</p>
+<h4 id="en-41-chaining-vs-open-addressing"><a href="#en-41-chaining-vs-open-addressing" tabindex="-1">4.1 Chaining vs. open addressing</a></h4>
+<p>In a table of length <code>4</code>, the bucket is <code>key % 4</code>, so keys <code>1</code>, <code>5</code>, and <code>9</code> all land in bucket <code>1</code>—that is a collision. Separate chaining keeps them in bucket <code>1</code>, whereas open addressing (linear probing, shown in the <code>slot[]</code> array below) is a different strategy used in some other hash tables that probes forward for the next empty slot.</p>
 <h4 id="en-42-load-factor-and-how-javas-hashmap-resizes"><a href="#en-42-load-factor-and-how-javas-hashmap-resizes" tabindex="-1">4.2 Load factor and how Java's HashMap resizes</a></h4>
 <figure class="code"><figcaption><span>CollisionDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CollisionDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -431,7 +431,7 @@ none</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 2
 8</code></pre></figure>
-<blockquote class="note"><p>Keep this: a collision is two keys asking for one bucket. Chaining keeps a list. Open addressing looks for the next free slot, and a delete needs a tombstone. At a load factor of <code>0.75</code> the table doubles. Average <code>O(1)</code>, worst <code>O(n)</code>, and the resize is amortized.</p></blockquote>
+<blockquote class="note"><p>Keep this: a collision is two keys asking for one bucket. Java <code>HashMap</code> uses separate chaining (plus balanced tree bins in Java 8+ for <code>Comparable</code> keys, giving <code>O(log n)</code> worst case instead of <code>O(n)</code>), <strong>not</strong> open addressing. Open addressing looks for the next free slot and needs a tombstone on delete. At a load factor of <code>0.75</code> the table doubles, so average lookup is <code>O(1)</code> and resizing is amortized.</p></blockquote>
 <h3 id="en-5-hashset-and-equalshashcode"><a href="#en-5-hashset-and-equalshashcode" tabindex="-1">5. HashSet and equals/hashCode</a></h3>
 <p>A <code>HashSet</code> is like a club guest list: you only ask whether a value is inside (<code>contains</code>) without attaching a second value to it. Under the hood, <code>HashSet</code> is backed by a <code>HashMap</code>, so <code>add</code> and <code>contains</code> also run in expected <code>O(1)</code> time.</p>
 <h4 id="en-51-the-equals-and-hashcode-contract"><a href="#en-51-the-equals-and-hashcode-contract" tabindex="-1">5.1 The equals and hashCode contract</a></h4>
@@ -453,7 +453,7 @@ none</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 true</code></pre></figure>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
-<p>On <code>{2, 7, 11, 15}</code> with target <code>9</code>, index <code>0</code> stores <code>2</code>, and at index <code>1</code> the needed <code>2</code> is already in the map at index <code>0</code>, printing <code>0,1</code>. On <code>{1, 2, 3}</code> with target <code>7</code>, no partner is found, printing <code>none</code>. The collision demo prints chain length (<code>3</code>), open-addressing index (<code>2</code>), and resized capacity (<code>8</code>).</p>
+<p>On <code>{2, 7, 11, 15}</code> with target <code>9</code>, index <code>0</code> stores <code>2</code>, and at index <code>1</code> the needed <code>2</code> is already in the map at index <code>0</code>, printing <code>0,1</code>. On <code>{1, 2, 3}</code> with target <code>7</code>, no partner is found, printing <code>none</code>. <code>FirstUnique</code> counts <code>&quot;aabbc&quot;</code> (<code>a:2, b:2, c:1</code>) and prints <code>c</code>. <code>CollisionDemo</code> models a separate-chaining bucket count (<code>3</code>), a separate open-addressing linear probe (<code>2</code>, not used by Java <code>HashMap</code>), and a <code>0.75</code> load-factor resize (<code>8</code>). <code>HashSetDemo</code> adds <code>3</code>, <code>7</code>, and duplicate <code>3</code>, printing size <code>2</code> and <code>true</code>.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Printing the whole map. Its order is not part of the answer and is not stable.</li><li>Storing the index before the lookup in two sum, which can pair a value with itself (always store it after the lookup).</li><li>Using a count table and then assuming key order is the string order. Scan the string for the first unique.</li><li>Treating a collision as a wrong answer. The chain exists so the right key is still found.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>

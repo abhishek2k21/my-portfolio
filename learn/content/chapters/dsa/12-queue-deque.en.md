@@ -2,7 +2,7 @@
 title: Queue/Deque
 slug: queue-deque
 section: dsa
-description: A FIFO queue, and a sliding window maximum with a deque of indexes.
+description: A FIFO queue, circular queue with modulo wrap-around, and sliding window maximum with a deque of indexes.
 tags: [queue, deque, window]
 ---
 
@@ -141,6 +141,7 @@ public class CircularQueueDemo {
             return true;
         }
         int dequeue() {
+            if (size == 0) return -1;
             int val = buf[head];
             head = (head + 1) % buf.length;
             size--;
@@ -156,6 +157,9 @@ public class CircularQueueDemo {
         System.out.println(rq.dequeue());
         System.out.println(rq.enqueue(40));
         System.out.println(rq.dequeue());
+        rq.dequeue();
+        rq.dequeue();
+        System.out.println(rq.dequeue());
     }
 }
 ```
@@ -166,11 +170,12 @@ public class CircularQueueDemo {
 10
 true
 20
+-1
 ```
 
 ## Dry run
 
-The queue receives `10` and `20`, prints `10`, then `30` joins at the back and `20`, `30` print. For window max, `1` drops when `3` arrives, and `5` dominates the last two windows, printing `3 5 5`. Check size before `removeFirst` so an empty deque does not throw.
+The queue receives `10` and `20`, prints `10`, then `30` joins at the back and `20`, `30` print. For window max, `1` drops when `3` arrives, and `5` dominates the last two windows, printing `3 5 5`. In `RingQueue`, `dequeue()` guards `if (size == 0) return -1;` so `size` never goes negative, and checking size before `removeFirst` keeps `ArrayDeque` from throwing.
 
 ## Common mistakes
 

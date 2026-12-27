@@ -2,7 +2,7 @@
 title: Two Pointers
 slug: two-pointers
 section: dsa
-description: Sorted line ke dono ends se pair sum, aur palindrome check.
+description: Sorted line ke dono ends se pair sum, palindrome check, aur same-direction slow/fast pointers.
 tags: [two-pointers, pair, palindrome]
 ---
 
@@ -12,7 +12,7 @@ Sorted line mein opposite-end two pointers (`i` left se, `j` right se) har pair 
 
 ## Definition
 
-Two pointers do indexes hote hain jo sorted row ya string ke opposite ends se shuru hokar ek doosre ki taraf badhte hain. Pair sum mein left index tab right jaata hai jab sum chhota ho aur right index tab left aata hai jab sum bada ho, jabki palindrome check dono ends ke characters milata hai.
+Two pointers do indexes hote hain jo row ya string par ya to opposite ends se shuru hokar ek doosre ki taraf badhte hain (pair sum, palindrome), ya ek hi disha mein alag speed se chalte hain (`slow` writer aur `fast` scout). Sorted pair sum mein left tab right jaata hai jab sum chhota ho aur right tab left aata hai jab sum bada ho, jabki palindrome dono ends ke characters milata hai.
 
 Chhota example: `{1, 2, 4, 7}` aur target `6` mein `1 + 7` bada hai to right andar aata hai, `1 + 4` chhota hai to left aage badhta hai, aur `2 + 4` hit ho jaata hai.
 
@@ -114,7 +114,7 @@ Pehli line `level` ke liye `true` (jahan `l-l` aur `e-e` match hokar `v` beech m
 
 #### 3.1 Unsorted data
 
-Opposite-end pair sum sirf ek bharose par chalta hai: left par bacha hua sabse chhota hai aur right par bacha hua sabse bada. Agar array unsorted ho (jaise `{4, 1, 7, 2}` aur target `5`), to `4 + 2 = 6 > 5` dekhkar right pointer `2` ko chhod dega, jabki asli pair `4 + 1` mein `1` abhi andar hai ya `4` hi chhoot sakta hai. Unsorted data par pehle sort karo (agar index nahi chahiye) ya `HashMap` (Hashing chapter) use karo.
+Opposite-end pair sum sirf ek bharose par chalta hai: left par bacha hua sabse chhota hai aur right par bacha hua sabse bada. Unsorted array `{8, 2, 1, 5}` aur target `10` par `8 + 5 = 13 > 10` dekhkar `j` left `1` par aata hai; phir `8 + 1 = 9 < 10` par `i` right `2` par jaata hai aur `8` retire ho jaata hai; ant mein `2 + 1 = 3 < 10` par loop khatam hokar `false` deta hai, jabki `8 + 2 = 10` maujood tha. Unsorted data par pehle sort karo (agar index nahi chahiye) ya `HashMap` (Hashing chapter) use karo.
 
 ### 4. Same-direction two pointers
 
@@ -167,11 +167,11 @@ public class RemoveDupesDemo {
 
 ## Summary
 
-- **1. Both ends.** Pair sum mein dono pointers array ke do ends se shuru hote hain.
-- **2. Palindrome.** Yahan do characters ki jodi match honi chahiye, aur dono pointers hamesha saath chalte hain.
-- **3. When this fails.** Dono ends ka sum tab ek honest walk hai jab aap har step pe yeh keh sako: left pe bacha hua sabse chhota hai, right pe bacha hua sabse bada hai.
-- Pair sum ke two pointers tab sahi chalte hain jab array sorted ho: left tab badhta hai jab sum chhota ho aur right tab ghatta hai jab sum bada ho. Palindrome par dono ends ke characters milte hain, aur ek mismatch poori string ko `false` kar deta hai.
-- Trace dubara padho, khali input aur ek item ka case bhi.
+- **1. Both ends.** Sorted pair sum mein dono pointers opposite ends se shuru hote hain: sum chhota ho to `i++`, bada ho to `j--`.
+- **2. Palindrome.** Dono ends ke characters match hokar saath chalte hain (`i++`, `j--`); ek mismatch par `false`.
+- **3. When this fails.** Opposite-end pair sum ko sorted order chahiye (`{8, 2, 1, 5}` target `10` par `8 + 2` miss karta hai); pehle sort karo ya `HashMap` lo.
+- **4. Same-direction pointers.** `fast` scout har element dekhta hai aur `slow` writer batata hai ki agli valid value kahan rakhni hai (jaise in-place duplicate removal).
+- **Edge cases.** Khali ya ek-element array mein pair nahi banta (`i < j` rukta hai), barabar numbers ke liye alag indexes chahiye, aur sort karne par purane indexes alag save karne padte hain.
 
 ## Practice
 

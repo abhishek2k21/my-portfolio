@@ -54,13 +54,19 @@ id|name|price
 2|idli|80
 ```
 
-**Example 2 (MongoDB `mongosh` — `insertOne`, `find`, `updateOne` on 5 documents):**
+**Example 2 (MongoDB `mongosh` — `insertOne`, `insertMany`, `find`, `updateOne` on 5 documents):**
 
 ```javascript
 // Engine: MongoDB (mongosh)
 db.dishes.insertOne({ _id: 1, name: "dosa", category: "south", price: 120, sizes: ["regular", "masala"] });
+db.dishes.insertMany([
+  { _id: 2, name: "idli", category: "south", price: 80 },
+  { _id: 3, name: "vada", category: "snack", price: 60 },
+  { _id: 4, name: "thali", category: "meal", price: 220 },
+  { _id: 5, name: "upma", category: "south", price: 70 }
+]);
 db.dishes.find({ category: "south", price: { $gte: 80 } }, { name: 1, price: 1 });
-db.dishes.updateOne({ _id: 1 }, { $set: { price: 130 } });
+db.dishes.updateOne({ _id: 3 }, { $set: { price: 65 } });
 ```
 
 ```output
@@ -84,11 +90,11 @@ db.dishes.aggregate([
 { "_id": "south", "totalDishes": 3, "avgPrice": 90 }
 ```
 
-**Example 4 (MongoDB `mongosh` — Index & server-side `$jsonSchema` validation):**
+**Example 4 (MongoDB `mongosh` — Server-side `$jsonSchema` validation & index):**
 
 ```javascript
 // Engine: MongoDB (mongosh)
-db.dishes.createIndex({ category: 1, price: 1 });
+// Run createCollection before inserting documents (use collMod on an existing collection)
 db.createCollection("dishes", {
   validator: {
     $jsonSchema: {
@@ -98,9 +104,10 @@ db.createCollection("dishes", {
     }
   }
 });
+db.dishes.createIndex({ category: 1, price: 1 });
 ```
 
-The index prevents `COLLSCAN` on `category` + `price` queries, and `$jsonSchema` rejects invalid `price` values (such as strings or `0`) right on the server.
+Creating the collection with `$jsonSchema` before inserting rejects invalid `price` values (such as strings or `0`) right on the server without hitting `NamespaceExists`, and the compound index prevents `COLLSCAN` on `category` + `price` queries.
 
 The price 120 is one cell. Do not build a second row for another city that stores 120 again. The normalization chapter already covered that repeat. Inside a document, keep the price in one place too. Sizes can be embedded, because they belong to this dosa. Keep the city name, which many dishes share, somewhere else.
 
@@ -108,35 +115,33 @@ Postgres can store this object in `jsonb`, and it can also keep price in its own
 
 ## Dry run
 
-The SQL row is id 1, name dosa, price 120. The SELECT keeps only id 1. There is no second row. The output is one line. A pipe sits between the cells.
+The `dish` table has 5 rows (`dosa`, `idli`, `vada`, `thali`, `upma`). The `SELECT` filters `category = 'south'` and `price >= 80`, which keeps 2 rows: `1|dosa|120` and `2|idli|80` (`upma` is `70`, `vada` is `snack`, and `thali` is `meal`). A pipe sits between the cells.
 
-The same dish as a document arrives as one object. name and price come together. If sizes exist, the array is inside that object. You do not join a size table, because you embedded the sizes. If a city must change and the name is copied into ten documents, that is ten edits. A reference keeps one city document, and the menu keeps its id. Then one edit is enough.
+In MongoDB, Example 2 inserts all 5 documents (`insertOne` for `dosa` plus `insertMany` for the other 4), so `find` returns those same 2 matching documents (`dosa` and `idli`). In Example 3, `$match` (`price >= 70`) keeps `thali` (`220`) and the 3 `south` dishes (`120`, `80`, `70`), giving `avgPrice: 90` for `south`.
 
-Postgres and MySQL run this SQL row with no JSON at all. Add JSON when an extra field has no fixed shape. There is no MongoDB server in this CI, so the pipe table is the SQLite result. Match the document story to the facts in this row. 120 lives in one place.
+If a city name must change and it was copied into ten documents, that is ten edits. A reference keeps one city document, and each menu item keeps its id, so one edit is enough. There is no MongoDB server in this CI, so the pipe table is the verified SQLite result.
 
 ## Common mistakes
 
 - Throwing the SQL row away because a document exists. A join and a constraint still want a table. The dosa row is for that job.
 - Copying the city name into every document. A rename leaves one document behind. A reference keeps one place.
 - Treating a write across many MongoDB documents as the short Postgres transaction you use every day. One document is atomic. A multi-document transaction is a different tool.
-- Looking for a Mongo shell output in this build. There is no server. The checked result is the SQL row.
+- Calling `db.createCollection("dishes", ...)` after documents or indexes already exist on `dishes`—that raises `NamespaceExists` (run `createCollection` first, or use `collMod`).
 
 ## Summary
 
 - A document is one JSON object. A collection is a set of documents. Fields do not have to match on every document.
-- The checked row in this build is dosa, id 1, price 120. A MongoDB server does not run here.
+- The checked SQLite query filters 5 dishes and returns 2 rows (`1|dosa|120` and `2|idli|80`).
 - Embed the part you load together. Keep a reference for a value many documents share.
 - Postgres and MySQL can store JSON, and they ask for columns when you join.
 - A write of one document is atomic. A transaction across many documents is a separate tool in MongoDB.
 
-The next chapter is Redis. A key and a value live in memory there, and the table stays the source.
-
 ## Practice
 
-1. What is the output line of this script?
+1. What are the output lines of Example 1?
 
 :::answer
-Id 1, name dosa, price 120. The SELECT keeps only id 1. Those same facts can become one JSON object in a document. CI does not run a Mongo shell.
+Two rows: `1|dosa|120` and `2|idli|80`. Out of the 5 dishes, only `dosa` and `idli` have `category = 'south'` and `price >= 80`. `upma` is `south` but has `price` `70`.
 :::
 
 2. Why can sizes live inside the document, while the city should not?

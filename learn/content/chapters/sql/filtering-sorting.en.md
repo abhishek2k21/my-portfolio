@@ -13,15 +13,11 @@ Once a table grows beyond a handful of rows, you need a way to pull out only the
 
 ## Definition
 
-A filter keeps a row only when its condition evaluates to true, and `WHERE` is where you write that condition. `AND` requires both sides to be true, whereas `OR` passes if either side is true. The first query in this chapter uses `AND` to keep a dish only when `city` is `'Chennai'` and `price` is under `50`.
+A filter keeps a row only when its `WHERE` condition evaluates to `TRUE` (rows evaluating to `FALSE` or `UNKNOWN` are dropped). `AND` requires both sides to be true, whereas `OR` passes if either side is true. The first query combines `IN ('Chennai', 'Pune')` and `BETWEEN 30 AND 45` (inclusive of both endpoints) with `AND`, then sorts with `ORDER BY price DESC, name` (highest price first, breaking ties alphabetically by `name`) and trims the output with `LIMIT 2`.
 
-`ORDER BY` sets the display order after filtering. `ORDER BY price, name` sorts by `price` first, and whenever two rows share the same price, it breaks the tie by `name`. You could add `LIMIT` after the sort to trim the result, though this script omits `LIMIT` and prints every matching row.
+Missing values use `NULL`, which is not a regular value—so `= NULL` always evaluates to `UNKNOWN`. Query 2 uses `IS NULL` to find `upma`. Query 3 pairs `IS NOT NULL` with `DISTINCT` to return each unique city once. Query 4 demonstrates the `NOT IN` + `NULL` trap: `city NOT IN ('Chennai', NULL)` expands to `city != 'Chennai' AND city != NULL`, which is always `UNKNOWN` and returns 0 rows (prefer `NOT EXISTS` instead).
 
-The second query uses `LIKE` for pattern matching: `LIKE 'd%'` matches any `name` starting with `'d'`, where `%` stands for zero or more characters of any kind. In this SQLite run, `LIKE` is case-insensitive for ASCII letters, so both `'Dosa'` and `'dosa'` match, while `'idli'` does not because it does not start with `'d'`.
-
-Postgres `LIKE` is case-sensitive, so `LIKE 'd%'` returns `'dosa'` and skips `'Dosa'`—you use `ILIKE` in Postgres when you want case-insensitive matching. MySQL follows the column's collation: its default `utf8mb4` collation is case-insensitive (matching both spellings), whereas a binary collation is case-sensitive. Keep in mind that the pipe table under the second script shows the SQLite result, not Postgres.
-
-Plain `=` on text behaves differently again. SQLite compares `=` using a binary comparison by default, so `'Chennai'` does not equal `'chennai'`, and Postgres `=` is also case-sensitive. MySQL `=` follows the column collation, so its default collation treats both spellings as equal—meaning you should never assume a MySQL `=` match will behave the same way in Postgres.
+Across engines, text pattern matching (`LIKE`, where `%` matches zero or more characters and `_` matches one character) also differs: SQLite ASCII `LIKE` and MySQL's default `utf8mb4` collation are case-insensitive, whereas PostgreSQL `LIKE` is case-sensitive (`ILIKE` is case-insensitive). Plain `=` is case-sensitive in SQLite and PostgreSQL, but follows column collation in MySQL.
 
 ## Example
 
@@ -175,8 +171,6 @@ WHERE city NOT IN ('Chennai', NULL);
 - **DISTINCT.** Removes duplicate values and returns only unique values.
 - **ORDER BY & LIMIT.** `DESC` sorts largest to smallest and `LIMIT` keeps only the top rows.
 - **LIKE across Engines.** SQLite ASCII `LIKE` and MySQL's default collation are case-insensitive, while Postgres `LIKE` is case-sensitive (use `ILIKE`).
-
-The next chapter joins multiple tables with `JOIN` and shows how to avoid accidental Cartesian products.
 
 ## Practice
 

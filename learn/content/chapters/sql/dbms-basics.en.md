@@ -163,8 +163,6 @@ Start with an empty table. `INSERT` writes 5 rows (`dosa`, `idli`, `vada`, `poha
 - **Queries.** `CREATE TABLE` defines the table, `INSERT` writes rows, and `SELECT` (with `WHERE`, `ORDER BY`, and aggregates) reads them.
 - **Engines.** SQLite runs the scripts here; MySQL and Postgres differ on identifier case, `LIKE` sensitivity, and `||` vs `CONCAT`.
 
-The next chapter changes a row with `UPDATE` and removes a row with `DELETE`.
-
 ## Practice
 
 1. Why were `idli` and `poha` excluded from Query 2 (`WHERE price >= 50 ORDER BY price DESC`)?

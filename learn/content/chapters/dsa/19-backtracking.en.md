@@ -2,7 +2,7 @@
 title: Backtracking
 slug: backtracking
 section: dsa
-description: Subsets by take-or-skip, and permutations with a used flag.
+description: Subsets by take-or-skip, permutations with a used flag, duplicate skipping, and N-Queens pruning.
 tags: [backtracking, subsets, permutations]
 ---
 
@@ -163,7 +163,7 @@ If you forget the undo, the second permutation never starts.
 
 - Forgetting to undo. The used mark or the path stays dirty, and later branches are wrong.
 - Taking and skipping in an order you cannot explain. This subset code skips first, then takes, so the printed order is fixed.
-- Copying the path at every node instead of only at a leaf. The answers do not change, and the work is wasted.
+- Copying an immutable `String` at every node (like `path + a[i]` in small demos) works for tiny inputs, but on larger inputs you should mutate a shared `StringBuilder` or `List` and copy it only at a leaf to avoid `O(n)` extra copying per call.
 - Expecting a polynomial time for all subsets. There are `2^n` of them.
 
 ## Summary

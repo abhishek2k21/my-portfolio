@@ -158,8 +158,6 @@ Bina order ke storage jo do rows pehle nikale, wahi aa sakti hain. Doosri baar d
 - **DUAL.** `SELECT 1 AS n FROM DUAL` ek row deta hai, kyunki Oracle ko `FROM` chahiye.
 - **LIMIT.** PostgreSQL aur MySQL wahi page `ORDER BY id LIMIT 2` se likhte hain.
 
-Agla chapter JDBC hai, jahan Java database se connect karti hai.
-
 ## Practice
 
 1. `ORDER BY id FETCH FIRST 2 ROWS ONLY` pehli do rows kaun si hain, agar id `1` `Meera` hai aur id `2` `Ravi` hai?

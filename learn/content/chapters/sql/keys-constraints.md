@@ -17,7 +17,7 @@ Agar koi sale aisi dish ka naam le jo database mein maujood hi nahi hai, to woh 
 
 **Foreign key** doosri table ki primary (ya unique) key ki taraf point karti hai (`sale.dish_id REFERENCES dish(id)`). Parent row delete karne par kya hoga, yeh **ON DELETE** action tay karta hai: `RESTRICT` / `NO ACTION` delete rokta hai, `CASCADE` child rows ko bhi delete kar deta hai, aur `SET NULL` child ka foreign key `NULL` kar deta hai.
 
-**UNIQUE** duplicate non-null values ko rokta hai, aur PostgreSQL, MySQL, aur SQLite teeno mein ek `UNIQUE` column **multiple `NULL`s** allow karta hai (kyunki SQL mein `NULL != NULL`). **CHECK** constraint value par rule lagata hai (jaise `CHECK (price > 0)`), aur `NOT NULL` missing values ko rokta hai.
+**UNIQUE** duplicate non-null values ko rokta hai, aur PostgreSQL, MySQL, aur SQLite teeno mein ek `UNIQUE` column **multiple `NULL`s** allow karta hai (kyunki SQL mein `NULL != NULL`). **CHECK** constraint value par rule lagata hai (jaise `CHECK (price > 0)`), aur `NOT NULL` missing values ko rokta hai. Dhyan rahe ki `NULL` `CHECK` constraint ko pass kar jaata hai jab tak `NOT NULL` saath mein na lagaya jaaye, kyunki `CHECK` sirf `FALSE` ko rokta hai, `UNKNOWN` ko nahi.
 
 **DDL Portability Note:** `id INTEGER PRIMARY KEY` sirf **SQLite** mein auto-generate hota hai; **PostgreSQL** mein `GENERATED ALWAYS AS IDENTITY` aur **MySQL** mein `AUTO_INCREMENT` chahiye. SQLite mein `PRAGMA foreign_keys = ON` zaroori hai, jabki Postgres aur MySQL InnoDB by default foreign keys enforce karte hain.
 
@@ -123,6 +123,7 @@ Delete se pehle `sale` table:
 **Dialect: SQLite** (Query 3: `ON DELETE CASCADE` — `dish` 4 (`poha`) delete karne par uski `sale` 4 bhi delete ho jaati hai)
 
 ```sql
+PRAGMA foreign_keys = ON;
 DELETE FROM dish WHERE id = 4;
 SELECT id, dish_id, qty FROM sale ORDER BY id;
 ```
@@ -199,10 +200,8 @@ combo_id|dish_id|qty
 - **Primary, Candidate, Composite Keys.** Primary key ek row ko pehchanti hai (`NOT NULL` + unique); candidate keys sabhi valid unique identifiers hain; composite key multiple columns se banti hai.
 - **Foreign Key & ON DELETE.** Foreign key parent row ki taraf point karti hai; `ON DELETE CASCADE`, `RESTRICT`, ya `SET NULL` parent delete par behavior tay karte hain.
 - **UNIQUE & NULL.** PostgreSQL, MySQL, aur SQLite mein `UNIQUE` column multiple `NULL`s allow karta hai.
-- **CHECK & NOT NULL.** `CHECK (price > 0)` invalid values rokta hai aur `NOT NULL` khaali cells rokta hai.
+- **CHECK & NOT NULL.** `CHECK (price > 0)` galat values (`FALSE`) rokta hai, jabki `NULL` (`UNKNOWN`) `CHECK` pass kar jaata hai jab tak `NOT NULL` na ho.
 - **DDL Portability.** `id INTEGER PRIMARY KEY` auto-increment sirf SQLite mein hota hai; SQLite mein `PRAGMA foreign_keys = ON` zaroori hai.
-
-Agle chapter mein hum `WHERE`, `IN`, `BETWEEN`, `IS NULL`, `DISTINCT`, `ORDER BY`, aur `LIMIT` se data filter aur sort karenge.
 
 ## Practice
 
@@ -247,7 +246,7 @@ Main actions hain: `RESTRICT` / `NO ACTION` (child maujood ho to parent delete r
 :::qa
 `CHECK` constraint kya karta hai?
 ---
-`CHECK` har write par ek boolean condition verify karta hai, jaise `CHECK (price > 0)` ya `CHECK (qty > 0)`. Condition fail hone par `INSERT` ya `UPDATE` reject ho jaata hai.
+`CHECK` har write par ek boolean condition verify karta hai, jaise `CHECK (price > 0)` ya `CHECK (qty > 0)`. Condition `FALSE` hone par `INSERT` ya `UPDATE` reject ho jaata hai; lekin `NULL` (`UNKNOWN`) `CHECK` ko pass kar jaata hai jab tak column par `NOT NULL` bhi na laga ho.
 :::
 
 :::qa

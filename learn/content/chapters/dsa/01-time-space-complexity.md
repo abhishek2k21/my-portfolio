@@ -82,15 +82,22 @@ Step count exact ho sakta hai, jabki Big O us growth ki family ka naam hai—yeh
 
 Big O ka matlab zoom out karna hai: `16` aur `20` barabar nahi hain, par bade input par dono square jaise badhte hain. Chhote sample se shape samjho, aur bade `n` se Big O ka naam chuno.
 
-#### 2.3 Best, average, worst case — aur Omega / Theta
+#### 2.3 Case (best / average / worst) vs Bound (`O` / `Ω` / `Θ`)
 
-Ek chhota example socho: aap `n` band dabbon ki line mein apni chaabi dhoondh rahe ho.
-- **Best case** aur **Omega (`Ω`)**: Chaabi pehle hi dabbe mein mil jaaye to sirf `1` step lagta hai. `Ω` lower bound (kam se kam kitna kaam) batata hai—yahan linear search ka best case `Ω(1)` hai.
-- **Worst case** aur **Big O (`O`)**: Chaabi aakhri dabbe mein ho ya ho hi na to saare `n` dabbe kholne padte hain. `O` upper bound (zyada se zyada kitna kaam) batata hai—yahan `O(n)`.
-- **Average case**: Chaabi beech ke kisi dabbe mein mile, lagbhag `n / 2` steps, jo phir bhi `O(n)` family hai.
-- **Theta (`Θ`)**: Jab best aur worst dono ek hi family mein hon (jaise poore array ka sum nikalna, jisme har dabba kholna hi padta hai), tab tight bound `Θ(n)` kehlata hai.
+Case aur bound do alag axes hain—inhe mix mat karo:
+- **Case** batata hai *kaun sa input* liya gaya: **best** (sabse lucky input), **average** (aam input), ya **worst** (sabse mushkil input).
+- **Bound** batata hai *kitna tight hisaab* hai: **`O`** (upper bound, zyada se zyada), **`Ω`** (lower bound, kam se kam), aur **`Θ`** (tight bound, jab upper aur lower match karein).
 
-> Yaad rakho: Big O upper bound hai, Omega (`Ω`) lower bound, aur Theta (`Θ`) tight bound. Ek loop `O(n)` hai, do sequential loops bhi `O(n)` hain, poora nested loop `O(n^2)` hai, aur fixed variables `O(1)` hain.
+Har case ka apna `O`, `Ω`, aur `Θ` ho sakta hai. `n` dabbon mein linear search ka example dekho:
+
+| Case (kaun sa input) | `Ω` (kam se kam) | `O` (zyada se zyada) | `Θ` (tight) |
+| --- | --- | --- | --- |
+| Best (pehla dabba) | `Ω(1)` | `O(1)` | `Θ(1)` |
+| Average (beech mein) | `Ω(n)` | `O(n)` | `Θ(n)` |
+| Worst (aakhri / missing) | `Ω(n)` | `O(n)` | `Θ(n)` |
+| Overall (koi bhi input) | `Ω(1)` | `O(n)` | — (best ≠ worst) |
+
+> Yaad rakho: case (best/average/worst) aur bound (`O`/`Ω`/`Θ`) alag axes hain. Ek loop `O(n)` hai, do sequential loops bhi `O(n)` hain, poora nested loop `O(n^2)` hai, aur fixed variables `O(1)` hain.
 
 ### 3. Space
 
@@ -158,7 +165,7 @@ public class SpaceDemo {
 - **Big O.** Yeh exact count nahi hai. Yeh growth ka naam hai jab `n` bada ho.
 - **Space.** Extra memory input ke upar hai. Copy `O(n)` hai. `left`, `right`, aur `t` `O(1)` hain.
 - **Constants.** Alag family compare karte waqt chhote terms hat jaate hain. Same family mein constant wapas matter karta hai.
-- **One slot & sequential loops.** Index `0` padhna `n` ke saath nahi badhta (`O(1)`). Do sequential `O(n)` loops milkar bhi `O(n)` (linear) rehte hain kyunki constant `2` drop ho jaata hai; best (`Ω`), average, aur worst (`O`) cases alag ho sakte hain, aur dono milne par tight bound `Θ` banta hai.
+- **One slot & sequential loops.** Index `0` padhna `n` ke saath nahi badhta (`O(1)`). Do sequential `O(n)` loops milkar bhi `O(n)` (linear) rehte hain kyunki constant `2` drop ho jaata hai; case (best, average, worst) aur bound (`O` upper, `Ω` lower, `Θ` tight) alag axes hain, aur jab best-worst ek hi family mein hon (jaise array sum) tab overall `Θ(n)` milta hai.
 
 ## Practice
 
@@ -289,5 +296,5 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 2. [Two Sum](https://leetcode.com/problems/two-sum/) — Easy (baad me, ch8/ch10 ke baad)
 3. [Valid Anagram](https://leetcode.com/problems/valid-anagram/) — Easy (baad me, ch3 ke baad)
 4. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium (baad me, ch2 ke baad)
-5. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (baad me, ch4/ch25 ke baad)
-6. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) — Easy (baad me, ch4/ch25 ke baad)
+5. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (baad me, ch4/DP ke baad)
+6. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) — Easy (baad me, ch4/DP ke baad)

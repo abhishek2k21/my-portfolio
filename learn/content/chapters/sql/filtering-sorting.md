@@ -13,15 +13,11 @@ Jab table kuch rows se badi ho jaati hai, to aapko sirf woh rows nikaalni hoti h
 
 ## Definition
 
-Filter kisi row ko tabhi rakhta hai jab condition true ho, aur `WHERE` wahi condition check karta hai. `AND` ka matlab hai ki dono conditions pass honi chahiye, jabki `OR` mein ek bhi pass ho to kaafi hai. Is chapter ki pehli query `AND` use karti hai aur sirf un dishes ko rakhti hai jahan `city` `'Chennai'` ho aur `price` `50` se kam ho.
+Filter kisi row ko tabhi rakhta hai jab uski `WHERE` condition `TRUE` ho (`FALSE` ya `UNKNOWN` dene wali rows drop ho jaati hain). Pehli query `IN ('Chennai', 'Pune')` aur `BETWEEN 30 AND 45` (dono endpoints inclusive) ko `AND` se jodti hai, phir `ORDER BY price DESC, name` se sabse mehngi dish pehle rakhti hai (tie hone par `name` se), aur `LIMIT 2` se sirf top 2 rows print karti hai.
 
-Filter ke baad `ORDER BY` output ka order set karta hai. `ORDER BY price, name` pehle `price` ke hisaab se sort karta hai, aur agar do rows ka price barabar ho to unhe `name` ke hisaab se sort karta hai. Aap chahein to sort ke baad `LIMIT` laga kar list ko chhota kar sakte hain, lekin yeh script `LIMIT` nahi lagati aur saari matching rows print karti hai.
+Missing values ke liye `NULL` hota hai, jo koi normal value nahi hai—isliye `= NULL` hamesha `UNKNOWN` deta hai. Query 2 `IS NULL` se `upma` nikaalti hai. Query 3 `IS NOT NULL` ke saath `DISTINCT` laga kar har city ek baar laati hai. Query 4 `NOT IN` + `NULL` trap dikhati hai: `city NOT IN ('Chennai', NULL)` ka matlab `city != 'Chennai' AND city != NULL` hota hai, jo hamesha `UNKNOWN` dekar 0 rows lautaata hai.
 
-Doosri query pattern matching ke liye `LIKE` use karti hai: `LIKE 'd%'` un names ko match karta hai jo `'d'` se shuru hote hain, jahan `%` ka matlab hai uske baad koi bhi characters aa sakte hain. Is SQLite run mein ASCII letters ke liye `LIKE` case-insensitive hota hai, isliye `'Dosa'` aur `'dosa'` dono match ho jaate hain, jabki `'idli'` match nahi hota kyunki woh `'d'` se shuru nahi hota.
-
-Postgres mein `LIKE` case-sensitive hota hai, isliye `LIKE 'd%'` sirf `'dosa'` lautaata hai aur `'Dosa'` ko chhod deta hai—Postgres mein case ignore karne ke liye `ILIKE` use hota hai. MySQL column ki collation follow karta hai: iski default `utf8mb4` collation case-insensitive hoti hai (isliye dono spellings match hoti hain), jabki binary collation case-sensitive hoti hai. Dhyan rahe ki doosri script ke neeche diya gaya pipe table SQLite ka result hai, Postgres ka nahi.
-
-Text par seedha `=` use karna alag tarah kaam karta hai. SQLite `=` ko binary comparison se check karta hai, isliye `'Chennai'` aur `'chennai'` barabar nahi maane jaate, aur Postgres mein bhi `=` case-sensitive hota hai. MySQL mein `=` collation follow karta hai, jahan default collation in dono spellings ko equal maanti hai—isliye MySQL ke `=` result ko Postgres par same maan kar mat chaliye.
+Engines ke beech text matching bhi alag hai: SQLite ka ASCII `LIKE` aur MySQL ki default `utf8mb4` collation case-insensitive hain, jabki PostgreSQL `LIKE` case-sensitive hai (`ILIKE` case-insensitive hai). Seedha `=` SQLite aur PostgreSQL mein case-sensitive hai, par MySQL mein column collation follow karta hai.
 
 ## Example
 
@@ -175,8 +171,6 @@ WHERE city NOT IN ('Chennai', NULL);
 - **DISTINCT.** Duplicate values hata kar sirf unique values return karta hai.
 - **ORDER BY & LIMIT.** `DESC` bade se chhota sort karta hai aur `LIMIT` top rows chhaant-ta hai.
 - **LIKE across Engines.** SQLite ASCII `LIKE` aur MySQL default collation case-insensitive hain, jabki Postgres `LIKE` case-sensitive hai (`ILIKE` use karo).
-
-Agle chapter mein hum `JOIN` ke saath multiple tables ko jodna aur accidental Cartesian product se bachna seekhenge.
 
 ## Practice
 
