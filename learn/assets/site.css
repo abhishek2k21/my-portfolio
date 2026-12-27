@@ -874,11 +874,18 @@ a.is-done .tick::before { content: "✓ "; color: var(--accent); font-weight: 70
   border-radius: 0 10px 10px 0;
 }
 
+:not(pre) > code {
+  font-family: var(--mono);
+  letter-spacing: 0;
+  word-spacing: normal;
+}
+
 .prose code,
 .lede code {
   font-family: var(--mono);
   font-size: 0.86em;
-  letter-spacing: normal;
+  letter-spacing: 0;
+  word-spacing: normal;
   background: color-mix(in srgb, var(--accent) 10%, var(--bg-raise));
   padding: 0.08rem 0.28rem;
   border-radius: 5px;
@@ -960,6 +967,10 @@ a.is-done .tick::before { content: "✓ "; color: var(--accent); font-weight: 70
   -webkit-overflow-scrolling: touch;
   margin: 1rem 0;
   border-radius: 10px;
+}
+.table-wrap.has-scroll-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
 }
 .table-wrap > table {
   margin: 0;
@@ -1178,16 +1189,22 @@ html:fullscreen .shell {
   .portfolio-link,
   [data-sidebar-toggle] { display: none; }
   .menu-btn { display: inline-flex; }
+  .top {
+    max-width: 100%;
+  }
   .top__inner {
     flex-wrap: wrap;
     padding-block: 0.35rem;
     gap: 0.4rem 0.5rem;
+    max-width: 100%;
   }
   .top__tools {
-    flex: 0 0 auto;
-    flex-wrap: nowrap;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
     gap: 0.3rem;
     justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
   }
   .header-search {
     order: 0;
@@ -1198,15 +1215,28 @@ html:fullscreen .shell {
   .header-search__field { display: none; }
   .header-search.is-open {
     order: 10;
-    flex: 1 1 100%;
+    flex: 1 0 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     position: relative;
   }
   .header-search.is-open .header-search__toggle { display: none; }
   .header-search.is-open .header-search__field {
     display: flex;
     width: 100%;
+    min-width: 0;
   }
-  .header-search.is-open input { width: 100%; }
+  .header-search.is-open input {
+    width: 100%;
+    min-width: 0;
+  }
+  .header-results {
+    width: 100%;
+    max-width: calc(100vw - 1.25rem);
+    left: 0;
+    right: 0;
+  }
   .table-wrap > table { min-width: 32rem; }
   .fig {
     overflow-x: auto;
@@ -1611,5 +1641,6 @@ html:fullscreen .focus-exit-fab { display: inline-flex; align-items: center; }
   .top, .sidebar, .pager, .foot, .menu-btn, .backdrop { display: none !important; }
   .shell { display: block; width: auto; }
   .code { break-inside: avoid; }
+  .table-wrap { overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; }
   body { background: white; color: black; }
 }

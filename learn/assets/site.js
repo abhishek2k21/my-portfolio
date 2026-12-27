@@ -806,6 +806,7 @@
       } else if (event.key === "Escape") {
         closeHeaderResults();
         headerSearch.classList.remove("is-open");
+        if (headerToggle) headerToggle.setAttribute("aria-expanded", "false");
         syncTopHeight();
       }
     });
@@ -1244,7 +1245,142 @@
         }
       }
 
-      var usedDistractors = {};
+      function buildDistractorsForQuestion(item, idx, allItems, english, usedAcrossQuiz) {
+        var blob = (item.q + " " + item.a).toLowerCase();
+        var candidates = [];
+        var bank = english
+          ? [
+              { re: /hashmap|treemap|linkedhashmap|map|bucket|treeify|hash/, opts: [
+                "TreeMap stores keys in insertion order and allows null keys without a comparator.",
+                "HashMap guarantees sorted key iteration by default.",
+                "LinkedHashMap always evicts the oldest entry automatically without configuration.",
+                "hashCode() directly decides the exact array bucket without masking or modulo."
+              ]},
+              { re: /set|hashset|treeset|linkedhashset|duplicate|comparable|comparator/, opts: [
+                "TreeSet checks equality using equals() even when compareTo() returns 0.",
+                "HashSet preserves insertion order across all Java versions.",
+                "Adding a duplicate element to a Set throws DuplicateKeyException.",
+                "Comparable and Comparator cannot be used on the same class."
+              ]},
+              { re: /thread|volatile|synchronized|lock|virtual|atomic|executor|concurrent/, opts: [
+                "volatile guarantees atomic read-modify-write increments like count++.",
+                "Virtual threads cannot block and always run on a single OS thread.",
+                "synchronized locks are automatically released only when the JVM exits.",
+                "Executors.newCachedThreadPool() caps active threads at CPU core count."
+              ]},
+              { re: /stream|optional|lambda|functional|method reference|flatmap|filter/, opts: [
+                "Stream intermediate operations execute immediately before a terminal op.",
+                "Optional.get() is a compile-time error if isPresent() was not checked.",
+                "Lambdas require @FunctionalInterface or javac rejects them.",
+                "Stream.forEach() always preserves encounter order on parallel streams."
+              ]},
+              { re: /exception|checked|unchecked|finally|throw|catch|try/, opts: [
+                "RuntimeException is a checked exception because it extends Exception.",
+                "A finally block runs even if System.exit(0) terminates the JVM.",
+                "try-with-resources only works with classes extending Thread.",
+                "Errors like OutOfMemoryError must always be declared in throws."
+              ]},
+              { re: /string|stringbuilder|pool|intern|immutable|record|sealed|switch/, opts: [
+                "StringBuilder overrides equals() to compare character contents.",
+                "Records are deeply immutable even when holding a mutable List component.",
+                "Switch expressions forbid return statements inside block arms.",
+                "Every String created with new String() is placed into the String pool."
+              ]},
+              { re: /jvm|heap|stack|gc|metaspace|escape|class|static|inherit|constructor|override|interface/, opts: [
+                "Subclasses inherit parent constructors automatically without chaining.",
+                "Static methods participate in runtime dynamic dispatch overriding.",
+                "The final keyword makes a referenced List or object deeply immutable.",
+                "Garbage collection moves local primitive variables from stack to Metaspace."
+              ]}
+            ]
+          : [
+              { re: /hashmap|treemap|linkedhashmap|map|bucket|treeify|hash/, opts: [
+                "TreeMap keys ko insertion order me rakhta hai aur bina comparator ke null allow karta hai.",
+                "HashMap default me keys ko sorted order me iterate karta hai.",
+                "LinkedHashMap bina kisi config ke hamesha LRU cache ki tarah purge karta hai.",
+                "hashCode() seedha array ka final bucket index return karta hai."
+              ]},
+              { re: /set|hashset|treeset|linkedhashset|duplicate|comparable|comparator/, opts: [
+                "TreeSet duplicate check equals() se karta hai, compareTo() == 0 ko ignore karta hai.",
+                "HashSet hamesha elements ko insertion order me maintain karta hai.",
+                "Set me duplicate add karne par runtime par DuplicateKeyException aata hai.",
+                "Comparable aur Comparator ek hi class ke saath use nahi ho sakte."
+              ]},
+              { re: /thread|volatile|synchronized|lock|virtual|atomic|executor|concurrent/, opts: [
+                "volatile count++ jaise read-modify-write operations ko atomic bana deta hai.",
+                "Virtual threads kabhi unmount nahi hote aur hamesha ek OS thread par chalte hain.",
+                "Executors.newCachedThreadPool() threads ko CPU core count par cap karta hai.",
+                "ReentrantLock ek hi thread ko dobara lock lene par deadlock kar deta hai."
+              ]},
+              { re: /stream|optional|lambda|functional|method reference|flatmap|filter/, opts: [
+                "Stream ke intermediate operations terminal operation se pehle hi run ho jaate hain.",
+                "Optional.get() bina isPresent() check ke compile hi nahi hota.",
+                "Lambda tabhi compile hota hai jab interface par @FunctionalInterface laga ho.",
+                "Stream.forEach() parallel stream par bhi hamesha encounter order follow karta hai."
+              ]},
+              { re: /exception|checked|unchecked|finally|throw|catch|try/, opts: [
+                "RuntimeException bhi checked exception hai kyunki wo Exception extend karta hai.",
+                "System.exit(0) ke baad bhi finally block hamesha execute hota hai.",
+                "OutOfMemoryError jaise Errors ko method ke throws me likhna zaroori hai.",
+                "Multi-catch block me parent aur child dono exception ek saath likh sakte hain."
+              ]},
+              { re: /string|stringbuilder|pool|intern|immutable|record|sealed|switch/, opts: [
+                "StringBuilder equals() override karke characters compare karta hai.",
+                "Record ke andar mutable List rakhne par bhi record deeply immutable rehta hai.",
+                "Switch expression ke block arm me return likhna compile error deta hai.",
+                "new String() se bana har object automatically String pool me chala jaata hai."
+              ]},
+              { re: /jvm|heap|stack|gc|metaspace|escape|class|static|inherit|constructor|override|interface/, opts: [
+                "Subclass parent ke constructors ko automatically inherit kar leti hai.",
+                "Static methods runtime polymorphism ke through override hote hain.",
+                "final reference lagane se List ya object ke andar ka data bhi immutable ho jaata hai.",
+                "Garbage collector local primitive variables ko stack se Metaspace me move karta hai."
+              ]}
+            ];
+        bank.forEach(function (group) {
+          if (group.re.test(blob)) {
+            group.opts.forEach(function (o) { candidates.push(o); });
+          }
+        });
+        var generalFallback = english
+          ? [
+              "Java compiles directly to native machine code without bytecode.",
+              "The JVM skips runtime bounds checks on arrays in production mode.",
+              "Private members are accessible from any class in the same package.",
+              "All Java collections throw ConcurrentModificationException deterministically.",
+              "Checked exceptions are resolved at link time rather than compile time.",
+              "The == operator always compares deep object contents for all reference types.",
+              "Method overloading is resolved at runtime based on the object's dynamic type.",
+              "Every Java class must explicitly declare a no-argument constructor.",
+              "Local variables receive default zero or null values automatically.",
+              "Garbage collection runs at fixed 1-second intervals guaranteed by the JLS."
+            ]
+          : [
+              "Java bina bytecode ke seedha native machine code me compile hota hai.",
+              "Production mode me JVM arrays ke bounds check skip kar deta hai.",
+              "Private members same package ki kisi bhi class se accessible hote hain.",
+              "Saari Java collections har haal me deterministic ConcurrentModificationException deti hain.",
+              "== operator har reference type ke liye object ke andar ka content compare karta hai.",
+              "Method overloading runtime par object ke actual type ke hisaab se resolve hoti hai.",
+              "Har Java class me explicit no-arg constructor likhna compulsory hota hai.",
+              "Local variables ko JVM automatically default 0 ya null value de deta hai.",
+              "Garbage collection har 1 second me chalna JLS ki guarantee hai.",
+              "Interface ke saare methods Java 21 me bhi sirf abstract hi ho sakte hain."
+            ];
+        generalFallback.forEach(function (o) { candidates.push(o); });
+        var chosen = [];
+        for (var i = 0; i < candidates.length && chosen.length < 3; i++) {
+          var cand = candidates[i];
+          if (!usedAcrossQuiz[cand] && cand !== item.a) {
+            usedAcrossQuiz[cand] = true;
+            chosen.push(cand);
+          }
+        }
+        return chosen;
+      }
+
+      var usedAcrossQuiz = {};
+      items.forEach(function (it) { usedAcrossQuiz[it.a] = true; });
       items.forEach(function (item, idx) {
         var box = document.createElement("div");
         box.className = "quiz-q";
@@ -1253,13 +1389,7 @@
         prompt.textContent = (idx + 1) + ". " + item.q;
         box.appendChild(prompt);
 
-        var freshPool = allAnswers.filter(function (ans) { return ans !== item.a && !usedDistractors[ans]; });
-        var chosenDist = freshPool.slice(0, 3);
-        if (chosenDist.length < 3) {
-          var extraPool = allAnswers.filter(function (ans) { return ans !== item.a && chosenDist.indexOf(ans) === -1; });
-          chosenDist = chosenDist.concat(extraPool.slice(0, 3 - chosenDist.length));
-        }
-        chosenDist.forEach(function (ans) { usedDistractors[ans] = true; });
+        var chosenDist = buildDistractorsForQuestion(item, idx, items, english, usedAcrossQuiz);
         var opts = seededShuffle([item.a].concat(chosenDist), chapterId + ":" + idx);
 
         var list = document.createElement("div");
@@ -1348,8 +1478,26 @@
     window.__learnRenderQuiz = renderQuiz;
   }
 
+  function setupTableScrollHints() {
+    var wraps = document.querySelectorAll(".table-wrap");
+    if (!wraps.length) return;
+    function update(wrap) {
+      var canScrollRight = wrap.scrollWidth > wrap.clientWidth + 2 &&
+        wrap.scrollLeft + wrap.clientWidth < wrap.scrollWidth - 2;
+      wrap.classList.toggle("has-scroll-right", canScrollRight);
+    }
+    wraps.forEach(function (wrap) {
+      update(wrap);
+      wrap.addEventListener("scroll", function () { update(wrap); }, { passive: true });
+    });
+    window.addEventListener("resize", function () {
+      wraps.forEach(update);
+    }, { passive: true });
+  }
+
   setupGoalPicker();
   setupChapterQuiz();
+  setupTableScrollHints();
 
   // Cmd/Ctrl+K focuses header or page search; Escape blurs
   document.addEventListener("keydown", function (event) {
