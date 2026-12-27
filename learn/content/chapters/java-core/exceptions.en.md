@@ -23,7 +23,7 @@ An **exception** is a Java object that represents a failure and immediately inte
 
 When a method hits `throw new BadFee("negative")`, the JVM stops executing that method on the spot and walks backward up the call stack looking for a matching `catch` block. Java splits these exception objects into two families:
 
-| | Checked (`extends Exception`) | Unchecked (`extends RuntimeException`) |
+| | Checked (`extends Exception`, excluding `RuntimeException`) | Unchecked (`extends RuntimeException`) |
 | --- | --- | --- |
 | Compiler enforcement | Must declare `throws` or `catch` | No `throws` or `catch` required |
 | When to use | Recoverable caller/input failures (`BadFee`) | Programming bugs (`BadSlot`, `NullPointerException`) |
@@ -185,7 +185,7 @@ closed
 If `pay(40)` is called inside the same `try / catch / finally` block as `FeeCheck`, what prints, and does `finally` still run?
 
 :::answer
-It prints `40` followed by `done`. `pay(40)` succeeds so `catch` is skipped, and `finally` always runs on both success and failure paths.
+It prints `40` followed by `done`. `pay(40)` succeeds so `catch` is skipped, and `finally` runs on both normal and exception exits (except on `System.exit(...)` or a JVM crash).
 :::
 
 ## Common mistakes
@@ -199,7 +199,7 @@ It prints `40` followed by `done`. `pay(40)` succeeds so `catch` is skipped, and
 ## Summary
 
 - `throw` exits a method immediately with an exception object instead of a magic return code.
-- **Checked exceptions** (`extends Exception`) require `throws` and caller handling; **unchecked** (`extends RuntimeException`) do not.
+- **Checked exceptions** (`extends Exception`, excluding `RuntimeException`) require `throws` and caller handling; **unchecked** (`extends RuntimeException`) do not.
 - `finally` runs after `try`/`catch` regardless of outcome; never `return` from `finally`.
 - **Try-with-resources** automatically closes `AutoCloseable` resources when the `try` block finishes.
 - Never write empty `catch` blocks—log, handle, or rethrow.
@@ -229,7 +229,7 @@ Checked exceptions (`extends Exception`, excluding `RuntimeException`) are enfor
 :::qa
 When does `finally` run, and why shouldn't you `return` from it?
 ---
-`finally` always runs after `try` (and `catch`, if triggered), whether an exception occurred or not. Putting `return` in `finally` silently swallows exceptions and overwrites return values from `try` or `catch`.
+`finally` runs after `try` (and `catch`, if triggered), whether an exception occurred or not—except when the JVM exits abruptly via `System.exit(...)`, a fatal crash, or an OS kill signal. Putting `return` in `finally` silently swallows exceptions and overwrites return values from `try` or `catch`.
 :::
 
 :::qa

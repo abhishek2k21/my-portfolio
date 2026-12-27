@@ -41,7 +41,7 @@ Jab tak aapke paas sirf dono ends par kaam karne wala queue/deque use case na ho
 
 ### `Iterator` se safe removal aur `Arrays.asList` ka trap
 
-For-each loop (`for (String s : names)`) peeche ek `Iterator` banata hai jo list ke modification count par nazar rakhta hai. Agar aap loop ke andar seedhe `names.remove(...)` call karoge, to iterator ke peeche list badal jaati hai aur agle step par `ConcurrentModificationException` aa jaata hai. Iske bajay explicit `Iterator` lekar `it.remove()` call karo:
+For-each loop (`for (String s : names)`) peeche ek `Iterator` banata hai jo list ke modification count par nazar rakhta hai. Agar aap loop ke andar seedhe `names.remove(...)` call karoge, to iterator ke peeche list badal jaati hai aur agle step par aam taur par `ConcurrentModificationException` aata hai (dhyaan rahe: fail-fast check **best-effort** hota hai, deterministic guarantee nahi—second-last element hatane par loop kabhi bina exception khatm bhi ho sakta hai). Iske bajay explicit `Iterator` lekar `it.remove()` call karo:
 
 ```java
 Iterator<String> it = names.iterator();
@@ -183,6 +183,31 @@ Ek `ArrayList` mein `"Meera"`, phir `"Rahul"` add hota hai, aur phir `remove(0)`
 `size()` `1` hoga aur `get(0)` `"Rahul"` return karega. Index `0` hatane se `"Meera"` delete ho jaati hai aur `"Rahul"` left shift hokar index `0` par aa jata hai.
 :::
 
+Do aur roz ke traps yaad rakho: `List<Integer>` par `remove(1)` **index 1** udata hai jabki `remove(Integer.valueOf(1))` **value 1** hatata hai; aur `List.of(...)` immutable list deta hai jo `null` aur `add`/`set` reject karti hai.
+
+```java ListRemoveTrap.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class ListRemoveTrap {
+    public static void main(String[] args) {
+        // remove(1) hits index 1; remove(Integer.valueOf(1)) hits value 1
+        List<Integer> nums = new ArrayList<>(List.of(10, 1, 20));
+        nums.remove(Integer.valueOf(1));
+        System.out.println(nums);
+        List<String> fixed = List.of("Java", "SQL");
+        System.out.println(fixed.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+[10, 20]
+2
+```
+
 ## Common mistakes
 
 - `<Type>` chhod kar raw `ArrayList` use karna, jisse compile-time type safety khatam ho jaati hai aur galtiyan runtime par aati hain.
@@ -236,7 +261,7 @@ Yeh ek fixed-size `List` view return karta hai jo seedha original array par tika
 :::qa
 for-each loop ke andar remove call karna kyun fail hota hai?
 ---
-For-each loop andar se `Iterator` use karta hai. `list.remove` iterator ke bahar se list ka structure badalta hai, jisse agle step par `ConcurrentModificationException` aata hai. `Iterator.remove()` ya `removeIf(...)` use karein.
+For-each loop andar se `Iterator` use karta hai. `list.remove` iterator ke bahar se list ka structure badalta hai, jisse aam taur par `ConcurrentModificationException` aata hai (fail-fast check best-effort hai, guaranteed nahi). `Iterator.remove()` ya `removeIf(...)` use karein.
 :::
 
 ### Interview me ye bolo:

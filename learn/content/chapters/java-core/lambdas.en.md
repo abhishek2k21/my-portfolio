@@ -119,6 +119,38 @@ false
 It prints `50`. Reassigning `fee = 0;` causes a compile error because captured local variables must be effectively final.
 :::
 
+Unlike an anonymous class (where `this` points to the anonymous instance), `this` inside a lambda refers to the **enclosing class instance**. Adding `@FunctionalInterface` is optional, yet it asks `javac` to fail fast if someone adds a second abstract method.
+
+```java LambdaThisDemo.java run
+@FunctionalInterface
+interface Formatter {
+    String apply(String text);
+}
+
+public class LambdaThisDemo {
+    private final String prefix = "HI ";
+
+    String run() {
+        // lambda "this" refers to LambdaThisDemo; passed directly as an argument
+        return format("Meera", s -> this.prefix + s);
+    }
+
+    static String format(String input, Formatter fn) {
+        return fn.apply(input);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(new LambdaThisDemo().run());
+    }
+}
+```
+
+**Expected output**
+
+```output
+HI Meera
+```
+
 ## Common mistakes
 
 - Targeting an interface with two or more abstract methods—lambdas only compile for single-abstract-method interfaces.
@@ -176,6 +208,6 @@ When the target interface has more than one abstract method, when you need mutab
 
 ### Interview me ye bolo:
 
-- "A lambda implements a `@FunctionalInterface`—an interface with exactly one abstract method—and can be passed directly as a method argument."
+- "A lambda implements any functional interface (one with a single abstract method; `@FunctionalInterface` is optional but recommended) and can be passed directly as a method argument."
 - "Unlike an anonymous class, `this` inside a lambda refers to the enclosing class instance rather than the lambda itself."
 - "A lambda can capture local variables only if they are effectively final, preventing unsafe mutation across threads or deferred callbacks."

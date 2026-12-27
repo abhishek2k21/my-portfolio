@@ -239,6 +239,16 @@
   }
 
   var focusBtn = document.querySelector("[data-focus-toggle]");
+  var focusExitFab = null;
+  function ensureFocusFab() {
+    if (focusExitFab || !document.querySelector(".doc")) return;
+    focusExitFab = document.createElement("button");
+    focusExitFab.type = "button";
+    focusExitFab.className = "focus-exit-fab";
+    focusExitFab.textContent = englishNow() ? "Exit focus (Esc)" : "Focus band karo (Esc)";
+    focusExitFab.addEventListener("click", leaveFocus);
+    document.body.appendChild(focusExitFab);
+  }
   function leaveFocus() {
     preserveLayoutScroll(function () {
       root.classList.remove("focus-reading");
@@ -250,6 +260,7 @@
     });
   }
   if (focusBtn) {
+    ensureFocusFab();
     focusBtn.addEventListener("click", function () {
       var on = !!(document.fullscreenElement || root.classList.contains("focus-reading"));
       if (on) {
@@ -257,6 +268,7 @@
         return;
       }
       preserveLayoutScroll(function () {
+        if (focusExitFab) focusExitFab.textContent = englishNow() ? "Exit focus (Esc)" : "Focus band karo (Esc)";
         root.classList.add("focus-reading");
         paintReading();
       });
@@ -1034,9 +1046,24 @@
             if (ok) state.correct += 1;
             Array.prototype.forEach.call(list.children, function (sibling) {
               sibling.disabled = true;
-              if (sibling.textContent === item.a) sibling.classList.add("quiz-opt--ok");
-              else if (sibling === btn && !ok) sibling.classList.add("quiz-opt--bad");
+              if (sibling.textContent === item.a) {
+                sibling.classList.add("quiz-opt--ok");
+                sibling.textContent = "✓ " + sibling.textContent;
+              } else if (sibling === btn && !ok) {
+                sibling.classList.add("quiz-opt--bad");
+                sibling.textContent = "✗ " + sibling.textContent;
+              }
             });
+            var fb = box.querySelector(".quiz-feedback");
+            if (!fb) {
+              fb = document.createElement("p");
+              fb.className = "quiz-feedback " + (ok ? "quiz-feedback--ok" : "quiz-feedback--bad");
+              fb.setAttribute("role", "status");
+              box.appendChild(fb);
+            }
+            fb.textContent = ok
+              ? (english ? "✓ Correct!" : "✓ Sahi jawab!")
+              : (english ? "✗ Not quite — see the green answer above." : "✗ Galat — upar green wala sahi jawab dekho.");
             if (Object.keys(state.answered).length === items.length) {
               var prev = scores[chapterId] ? scores[chapterId].best : 0;
               best = Math.max(prev, state.correct);

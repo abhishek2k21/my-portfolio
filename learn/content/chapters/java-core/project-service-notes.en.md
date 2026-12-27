@@ -64,7 +64,16 @@ public class ServiceNotes {
     }
 }
 
-record Note(String name, int fee) {}
+record Note(String name, int fee) {
+    Note {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name cannot be blank");
+        }
+        if (fee < 0) {
+            throw new IllegalArgumentException("fee cannot be negative");
+        }
+    }
+}
 ```
 
 **Expected output**
@@ -100,6 +109,38 @@ class Desk {
 
 ```output
 2
+```
+
+Next, confirm the compact constructor rejects invalid inputs before a corrupt `Note` is ever saved to disk.
+
+```java InvalidNoteDemo.java run
+public class InvalidNoteDemo {
+    public static void main(String[] args) {
+        // compact constructor blocks null/blank name and negative fee
+        try {
+            new Note(null, -500);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Rejected: " + e.getMessage());
+        }
+    }
+
+    record Note(String name, int fee) {
+        Note {
+            if (name == null || name.isBlank()) {
+                throw new IllegalArgumentException("name cannot be blank");
+            }
+            if (fee < 0) {
+                throw new IllegalArgumentException("fee cannot be negative");
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+Rejected: name cannot be blank
 ```
 
 ### Try it yourself

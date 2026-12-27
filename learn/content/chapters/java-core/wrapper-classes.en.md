@@ -23,11 +23,11 @@ A **wrapper class** (`Integer`, `Long`, `Double`, `Boolean`) wraps a primitive v
 
 When you write `Integer a = 127;`, the compiler rewrites it to `Integer.valueOf(127)`. Inside `Integer.valueOf`, Java keeps a pre-built cache of `Integer` objects for every value from `-128` through `127`. So `a` and `b` both receive a reference to the **exact same** cached object on the heap, and `a == b` checks whether the two references point to the same address—`true`.
 
-Now change the number to `128`. That sits outside `-128`..`127`, so `Integer.valueOf(128)` allocates a brand-new `Integer` object on the heap each time. Now `c` and `d` hold two different heap addresses, so `c == d` returns `false` even though both hold `128`:
+Now change the number to `128`. That sits outside `-128`..`127`, so `Integer.valueOf(128)` is *not* guaranteed to be cached (by default it allocates a new `Integer` each time, though a JVM flag like `-XX:AutoBoxCacheMax` can cache more). Now `c` and `d` hold two different heap addresses, so `c == d` returns `false` even though both hold `128`:
 
 ```java
 Integer a = 127, b = 127;  // both point to cached Integer(127) -> a == b is true
-Integer c = 128, d = 128;  // two separate heap objects -> c == d is false
+Integer c = 128, d = 128;  // outside guaranteed -128..127 cache (false with default JVM settings)
 c.equals(d);               // compares the inner int values -> true
 ```
 
@@ -53,7 +53,7 @@ First, `127` hits the `Integer` cache (`==` is `true`), while `128` allocates se
 ```java CacheCheck.java run
 public class CacheCheck {
     public static void main(String[] args) {
-        // valueOf caches -128 through 127; 128 is a new object each time
+        // valueOf caches -128 through 127; 128 is outside the guaranteed -128..127 cache
         Integer a = 127;
         Integer b = 127;
         Integer c = 128;
@@ -139,7 +139,7 @@ Given `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`, wha
 ## Summary
 
 - Wrapper classes (`Integer`, `Long`, `Double`) wrap primitives as nullable objects for generics and collections.
-- `Integer.valueOf()` caches `-128` through `127`; numbers outside that range create new objects.
+- `Integer.valueOf()` caches `-128` through `127`; outside that range caching is JVM-dependent (do not rely on `==`).
 - Always compare wrapper values with `.equals()`, never `==`.
 - Arithmetic on a `null` wrapper throws `NullPointerException` when Java unboxes it; check for `null` first.
 - Use `Integer.parseInt` for primitive `int` and `Integer.valueOf` when you need an `Integer` object.
@@ -163,7 +163,7 @@ It throws `NullPointerException` while unboxing `marks`. Check `if (marks != nul
 :::qa
 Why is `==` `true` for `Integer` `127` and `false` for `128`?
 ---
-`Integer a = 127` compiles to `Integer.valueOf(127)`, which returns a cached object for values in `-128`..`127`. Above `127`, `valueOf` allocates a new `Integer` each time, so `==` compares different references and returns `false`.
+`Integer a = 127` compiles to `Integer.valueOf(127)`, which returns a cached object for values in `-128`..`127`. The JLS only guarantees caching for `-128`..`127`; above `127` a default JVM allocates new objects so `==` is `false` (and caching may vary with JVM flags).
 :::
 
 :::qa
@@ -187,5 +187,5 @@ Primitive `int` uses less memory, avoids boxing allocations, cannot throw `NullP
 ### Interview me ye bolo:
 
 - "Generics and collections work with object references, so wrapper types like `Integer` and `Double` box primitive values."
-- "`Integer.valueOf` is guaranteed by the JLS to cache `-128` to `127`, so `==` works inside that range and fails outside it—always compare wrappers with `.equals()`."
+- "`Integer.valueOf` is guaranteed by the JLS to cache `-128` to `127`, so `==` is only guaranteed inside `-128`..`127` (a JVM may cache more)—always compare wrappers with `.equals()`."
 - "Unboxing a `null` wrapper into a primitive like `int x = count;` throws `NullPointerException`."

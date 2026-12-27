@@ -177,7 +177,7 @@ Haan, supplier chalega aur `"guest"` print hoga.
 :::qa
 null ke bajaye Optional kyun return karein?
 ---
-`null` return karne par callers null checks bhool sakte hain aur baad mein `NullPointerException` se fail ho jaate hain. `Optional` absence ko return type mein encode karta hai aur `orElse`, `orElseGet`, ya `orElseThrow` se safe unwrapping force karta hai.
+`null` return karne par callers null checks bhool sakte hain aur baad mein `NullPointerException` se fail ho jaate hain. `Optional` absence ko return type mein encode karta hai aur `orElse`, `orElseGet`, ya `orElseThrow` se safe unwrapping encourage karta hai (strictly force nahi karta kyunki bare `get()` abhi bhi maujood hai aur empty hone par `NoSuchElementException` deta hai).
 :::
 
 :::qa

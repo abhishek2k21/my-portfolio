@@ -147,6 +147,7 @@
         <span class="tok-k">this</span>.name = name;
     }
 
+    <span class="tok-a">@Override</span>
     <span class="tok-k">public</span> String toString() {
         <span class="tok-k">return</span> id + <span class="tok-s">&quot; &quot;</span> + name;
     }
@@ -176,6 +177,7 @@ L18 Meera</code></pre></figure>
         <span class="tok-k">this</span>.id = id;
     }
 
+    <span class="tok-a">@Override</span>
     <span class="tok-k">public</span> <span class="tok-k">boolean</span> equals(Object other) {
         <span class="tok-k">if</span> (!(other <span class="tok-k">instanceof</span> Card)) {
             <span class="tok-k">return</span> <span class="tok-l">false</span>;
@@ -183,10 +185,12 @@ L18 Meera</code></pre></figure>
         <span class="tok-k">return</span> id.equals(((Card) other).id);
     }
 
+    <span class="tok-a">@Override</span>
     <span class="tok-k">public</span> <span class="tok-k">int</span> hashCode() {
         <span class="tok-k">return</span> id.hashCode();
     }
 
+    <span class="tok-a">@Override</span>
     <span class="tok-k">public</span> String toString() {
         <span class="tok-k">return</span> id;
     }
@@ -265,6 +269,7 @@ true</code></pre></figure>
         <span class="tok-k">this</span>.name = name;
     }
 
+    <span class="tok-a">@Override</span>
     <span class="tok-k">public</span> String toString() {
         <span class="tok-k">return</span> id + <span class="tok-s">&quot; &quot;</span> + name;
     }
@@ -294,6 +299,7 @@ L18 Meera</code></pre></figure>
         <span class="tok-k">this</span>.id = id;
     }
 
+    <span class="tok-a">@Override</span>
     <span class="tok-k">public</span> <span class="tok-k">boolean</span> equals(Object other) {
         <span class="tok-k">if</span> (!(other <span class="tok-k">instanceof</span> Card)) {
             <span class="tok-k">return</span> <span class="tok-l">false</span>;
@@ -301,10 +307,12 @@ L18 Meera</code></pre></figure>
         <span class="tok-k">return</span> id.equals(((Card) other).id);
     }
 
+    <span class="tok-a">@Override</span>
     <span class="tok-k">public</span> <span class="tok-k">int</span> hashCode() {
         <span class="tok-k">return</span> id.hashCode();
     }
 
+    <span class="tok-a">@Override</span>
     <span class="tok-k">public</span> String toString() {
         <span class="tok-k">return</span> id;
     }

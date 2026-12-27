@@ -17,7 +17,7 @@ Jab koi lambda sirf ek maujood method ko seedha call kar raha ho—jaise `String
 
 **Method reference** (`Owner::method`) ek aise lambda ka shorthand hai jiska poora kaam sirf ek maujood method ko call karna hota hai.
 
-Ismein koi runtime reflection nahi chalti: compiler **compile time** par hi check kar leta hai ki target method exist karta hai ya nahi aur uski parameter list tatha return type functional interface ke single abstract method se match karti hai ya nahi. Iske chaar forms hote hain: **static** (`Integer::sum`), **bound instance** (`System.out::println`), **unbound instance** (`String::length`), aur **constructor** (`Card::new`).
+Ismein koi runtime reflection nahi chalti: compiler **compile time** par hi check kar leta hai ki target method exist karta hai ya nahi aur uski parameter list tatha return type functional interface ke single abstract method ke compatible hai ya nahi (`Consumer<String>` jaise `void` target par `String::length` bhi compile ho jaata hai aur return value discard ho jaati hai). Iske chaar forms hote hain: **static** (`Integer::sum`), **bound instance** (`System.out::println`), **unbound instance** (`String::length`), aur **constructor** (`Card::new`).
 
 ## How it works
 

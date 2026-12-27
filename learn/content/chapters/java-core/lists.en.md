@@ -41,7 +41,7 @@ Unless you specifically need a queue or deque touching only the ends, `ArrayList
 
 ### Safe removal with `Iterator` and the `Arrays.asList` trap
 
-A for-each loop (`for (String s : names)`) secretly creates an `Iterator` that records the list's modification count. If you call `names.remove(...)` directly inside the loop, the list changes behind the iterator's back, so on the next step it throws `ConcurrentModificationException`. Use an explicit `Iterator` and call `it.remove()` instead:
+A for-each loop (`for (String s : names)`) secretly creates an `Iterator` that records the list's modification count. If you call `names.remove(...)` directly inside the loop, the list changes behind the iterator's back, so on the next step it usually throws `ConcurrentModificationException` (note: fail-fast detection is **best-effort**, not guaranteed—for instance removing the second-to-last element can sometimes finish without throwing). Use an explicit `Iterator` and call `it.remove()` instead:
 
 ```java
 Iterator<String> it = names.iterator();
@@ -182,6 +182,31 @@ An `ArrayList` adds `"Meera"`, then `"Rahul"`, and then calls `remove(0)`. What 
 :::answer
 `size()` is `1`, and `get(0)` returns `"Rahul"`. Removing index `0` deletes `"Meera"` and shifts `"Rahul"` left into index `0`.
 :::
+
+Watch two more everyday traps: on `List<Integer>`, `remove(1)` removes **index 1** whereas `remove(Integer.valueOf(1))` removes **value 1**; and `List.of(...)` returns an unmodifiable list that rejects `null` elements and mutation.
+
+```java ListRemoveTrap.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class ListRemoveTrap {
+    public static void main(String[] args) {
+        // remove(1) hits index 1; remove(Integer.valueOf(1)) hits value 1
+        List<Integer> nums = new ArrayList<>(List.of(10, 1, 20));
+        nums.remove(Integer.valueOf(1));
+        System.out.println(nums);
+        List<String> fixed = List.of("Java", "SQL");
+        System.out.println(fixed.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+[10, 20]
+2
+```
 
 ## Common mistakes
 

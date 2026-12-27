@@ -23,11 +23,11 @@ Par yahan ek aisa trap hai jo lagbhag har Java developer ko interview mein phans
 
 Jab aap `Integer a = 127;` likhte ho, to compiler use `Integer.valueOf(127)` bana deta hai. `Integer.valueOf` ke andar Java `-128` se `127` tak ke saare `Integer` objects ka ek ready-made cache rakhta hai. Isliye `a` aur `b` dono ko heap par **ek hi** cached object ka address milta hai, aur `a == b` check karta hai ki kya dono ek hi address par point kar rahe hain—jawab aata hai `true`.
 
-Ab number `128` karo. Yeh `-128`..`127` range ke bahar hai, isliye `Integer.valueOf(128)` har baar heap par ek naya `Integer` object banata hai. Ab `c` aur `d` ke paas do alag addresses hain, isliye dono mein `128` hone ke baad bhi `c == d` `false` deta hai:
+Ab number `128` karo. Yeh guaranteed `-128`..`127` range ke bahar hai—default JVM par `Integer.valueOf(128)` naya `Integer` object banata hai (halanki `-XX:AutoBoxCacheMax` jaise flag se JVM zyada cache kar sakta hai). Ab `c` aur `d` ke paas do alag addresses hain, isliye dono mein `128` hone ke baad bhi `c == d` `false` deta hai:
 
 ```java
 Integer a = 127, b = 127;  // dono cached Integer(127) par point karte hain -> a == b true
-Integer c = 128, d = 128;  // do alag heap objects -> c == d false
+Integer c = 128, d = 128;  // guaranteed -128..127 cache ke bahar (default JVM par false)
 c.equals(d);               // andar ki int value compare karta hai -> true
 ```
 
@@ -53,7 +53,7 @@ Pehle, `127` `Integer` cache hit karta hai (`==` `true` hai), jabki `128` alag o
 ```java CacheCheck.java run
 public class CacheCheck {
     public static void main(String[] args) {
-        // valueOf caches -128 through 127; 128 is a new object each time
+        // valueOf guarantees cache for -128..127; 128 is outside that guarantee
         Integer a = 127;
         Integer b = 127;
         Integer c = 128;
@@ -139,7 +139,7 @@ Diya hai `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`. 
 ## Summary
 
 - Wrapper classes (`Integer`, `Long`, `Double`) generics aur collections ke liye primitives ko nullable objects mein wrap karti hain.
-- `Integer.valueOf()` `-128` se `127` tak cache karta hai; iske bahar naye objects bante hain.
+- `Integer.valueOf()` `-128` se `127` tak cache karta hai; iske bahar caching JVM-dependent hoti hai (`==` par bharosa mat karo).
 - Wrapper values ko hamesha `.equals()` se compare karo, `==` se kabhi nahi.
 - `null` wrapper par arithmetic karne se unboxing ke waqt `NullPointerException` aata hai; pehle `null` check karo.
 - Primitive `int` ke liye `Integer.parseInt` aur `Integer` object ke liye `Integer.valueOf` use karo.
@@ -163,7 +163,7 @@ Diya hai `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;`. 
 :::qa
 `Integer` `127` par `==` `true` aur `128` par `false` kyun hota hai?
 ---
-`Integer a = 127` compile hokar `Integer.valueOf(127)` banta hai, jo `-128`..`127` ke liye cached object deta hai. `127` ke upar `valueOf` har baar naya `Integer` allocate karta hai, isliye `==` alag references compare karke `false` deta hai.
+`Integer a = 127` compile hokar `Integer.valueOf(127)` banta hai, jo `-128`..`127` ke liye cached object deta hai. Guaranteed `-128`..`127` range ke upar default JVM naya `Integer` allocate karta hai (par JVM flags se cache badh sakta hai), isliye `==` alag references compare karke `false` deta hai.
 :::
 
 :::qa

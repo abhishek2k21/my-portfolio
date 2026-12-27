@@ -50,13 +50,13 @@ Modern `Map` code mein lambe `if (!map.containsKey(k))` blocks ki jagah chaar sa
 
 Chalo whiteboard par trace karte hain ki `map.put("ORD-101", "SHIPPED")` karne par andar kya hota hai. `HashMap` andar **buckets** ka ek array rakhta hai. Sabse pehle woh `"ORD-101".hashCode()` call karta hai, bits ko mix karta hai, aur us number se array ka ek bucket index nikaalta hai—maan lo `bucket[3]`. Entry seedha wahan jaakar baith jaati hai.
 
-Ab maan lo ek aur key `"ORD-205"` ka hash bhi `bucket[3]` par aa gaya. Ise **collision** kehte hain. `HashMap` purani key ko delete nahi karta; woh `"ORD-205"` ko `bucket[3]` ke andar hi ek linked list chain mein jod deta hai, aur lookup ke waqt `equals()` se dono ko pehchanta hai. Java 8+ mein agar kisi ek bucket ki chain 8 entries se badi ho jaaye (aur array capacity kam se kam 64 ho), to `HashMap` us list ko **balanced red-black tree** mein badal deta hai taaki worst-case lookup O(n) na gir kar O(log n) rahe.
+Ab maan lo ek aur key `"ORD-205"` ka hash bhi `bucket[3]` par aa gaya. Ise **collision** kehte hain. `HashMap` purani key ko delete nahi karta; woh `"ORD-205"` ko `bucket[3]` ke andar hi ek linked list chain mein jod deta hai, aur lookup ke waqt `equals()` se dono ko pehchanta hai. Java 8+ mein kisi bucket mein **8th node** aane par (agar table capacity kam se kam `64` ho, warna table pehle resize hota hai), `HashMap` us list ko **balanced red-black tree** mein badal deta hai taaki worst-case lookup O(n) na gir kar O(log n) rahe.
 
 Jaise-jaise map bharta hai, collisions badhne lagti hain. Isliye `HashMap` `0.75` ka **load factor** rakhta hai: jab `size()` capacity ke 75% se upar jaata hai, `HashMap` double size ka naya array banata hai aur saari keys ko naye buckets mein **rehash** karta hai. Yahin se ek zaroori rule nikalta hai: `put` karne ke baad key ke fields kabhi mat badlo. Agar key ka `hashCode()` badal gaya, to `get()` naye hash se galat bucket mein dhoondhega aur entry kabhi nahi milegi.
 
 :::diagram
 title: HashMap key kaise dhoondhta hai
-caption: hashCode() bucket index chunta hai, equals() collision chain mein sahi key match karta hai, aur 8 se badi chain tree ban jaati hai.
+caption: hashCode() bucket index chunta hai, equals() collision chain mein sahi key match karta hai, aur 8th node par (capacity >= 64, warna resize) chain tree ban jaati hai.
 lane: key "ORD-101" | hashCode() -> bucket[3] | equals() match | value "SHIPPED"
 :::
 
@@ -70,7 +70,7 @@ lane: key "ORD-101" | hashCode() -> bucket[3] | equals() match | value "SHIPPED"
 | Lookup | O(1) average | O(1) average | O(log n) | O(1) average |
 | Common pitfall | Iteration order pe bharosa | Links ke liye extra memory | Unsortable key type | Iski jagah `Hashtable` lena |
 
-Roz ke kaam mein jab sirf fast lookup chahiye ho to `HashMap` lo. Agar keys usi order mein chahiye jis order mein daali gayi thin (jaise LRU cache), to `LinkedHashMap` use karo. Agar keys sorted rakhni hon ya range queries karni hon to `TreeMap` O(log n) mein sorted rakhta hai. Aur jab multiple threads ek saath map par read-write karein, to purane `Hashtable` ke bajaye `ConcurrentHashMap` lagao.
+Roz ke kaam mein jab sirf fast lookup chahiye ho to `HashMap` lo. Agar **insertion order** chahiye to `LinkedHashMap` use karo (aur **LRU cache** ke liye `accessOrder = true` pass karke `removeEldestEntry` override karo). Agar keys sorted rakhni hon ya range queries karni hon to `TreeMap` O(log n) mein sorted rakhta hai. Aur jab multiple threads ek saath map par read-write karein, to purane `Hashtable` ke bajaye `ConcurrentHashMap` lagao.
 
 ## Example
 
@@ -207,7 +207,7 @@ Agar aap `statusMap.put("ORD-103", null)` karo aur phir `statusMap.get("ORD-103"
 ## Summary
 
 - `Map<K, V>` unique keys ko values se map karta hai, aur existing key par dubara `put` purani value replace kar deta hai.
-- `HashMap` `hashCode()` se bucket chunta hai, `equals()` se collision solve karta hai, aur Java 8+ mein 8 se lambi chain ko red-black tree bana deta hai.
+- `HashMap` `hashCode()` se bucket chunta hai, `equals()` se collision solve karta hai, aur Java 8+ mein capacity `>= 64` hone par **8th node** par chain ko red-black tree bana deta hai (warna resize karta hai).
 - Jab `size()` `0.75` load factor cross karta hai, tab `HashMap` bucket array double karke saari entries rehash karta hai.
 - Pairs par loop ke liye `entrySet()` lagao, grouping aur counting ke liye `putIfAbsent`, `computeIfAbsent`, aur `merge` chuno, aur fixed read-only maps ke liye `Map.of` use karo.
 - Speed ke liye `HashMap`, insertion order ke liye `LinkedHashMap`, sorted keys ke liye `TreeMap`, aur thread safety ke liye `ConcurrentHashMap` chuno, aur `put` ke baad keys ko immutable rakho.
@@ -225,7 +225,7 @@ Agar aap `statusMap.put("ORD-103", null)` karo aur phir `statusMap.get("ORD-103"
 :::qa
 Java 8+ mein HashMap internally kaise kaam karta hai?
 ---
-`HashMap` entries ko buckets ke ek array mein rakhta hai. `key.hashCode()` se bucket index nikalta hai. Agar ek hi bucket mein multiple keys collide hon, to `HashMap` `equals()` se exact key match karta hai. Jab ek bucket ki chain 8 entries se badi ho jaaye (aur array capacity kam se kam 64 ho), to lookup O(n) ki jagah O(log n) rakhne ke liye woh chain balanced red-black tree mein convert ho jaati hai.
+`HashMap` entries ko buckets ke ek array mein rakhta hai. `key.hashCode()` se bucket index nikalta hai. Agar ek hi bucket mein multiple keys collide hon, to `HashMap` `equals()` se exact key match karta hai. Jab ek bucket mein **8th node** aaye (aur table capacity kam se kam `64` ho; warna table pehle resize hota hai), to lookup O(n) ki jagah O(log n) rakhne ke liye woh chain balanced red-black tree mein convert ho jaati hai.
 :::
 
 :::qa

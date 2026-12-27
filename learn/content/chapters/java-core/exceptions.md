@@ -23,7 +23,7 @@ Named exception throw karne se galat path turant ruk jaata hai aur call stack ta
 
 Jaise hi method mein `throw new BadFee("negative");` chalta hai, JVM wahi ruk jaati hai aur call stack par peeche jaakar matching `catch` block dhoondhti hai. Java in exceptions ko do hisson mein baant-ta hai:
 
-| | Checked (`extends Exception`) | Unchecked (`extends RuntimeException`) |
+| | Checked (`extends Exception`, `RuntimeException` chhod kar) | Unchecked (`extends RuntimeException`) |
 | --- | --- | --- |
 | Compiler enforcement | `throws` declare karna ya `catch` zaroori | `throws` ya `catch` zaroori nahi |
 | Kab use karo | Recoverable caller/input failures (`BadFee`) | Programming bugs (`BadSlot`, `NullPointerException`) |
@@ -185,7 +185,7 @@ closed
 Agar `FeeCheck` ke usi `try / catch / finally` block mein `pay(40)` call ho, to kya print hoga aur kya `finally` ab bhi chalega?
 
 :::answer
-`40` aur phir `done` print hoga. `pay(40)` succeed karta hai isliye `catch` skip hota hai, aur `finally` success aur failure dono paths par hamesha chalta hai.
+`40` aur phir `done` print hoga. `pay(40)` succeed karta hai isliye `catch` skip hota hai, aur `finally` normal aur exception dono paths par chalta hai (`System.exit(...)` ya JVM crash chhod kar).
 :::
 
 ## Common mistakes
@@ -199,8 +199,8 @@ Agar `FeeCheck` ke usi `try / catch / finally` block mein `pay(40)` call ho, to 
 ## Summary
 
 - `throw` magic return code ke bajay exception object ke saath method se turant bahar nikalta hai.
-- **Checked exceptions** (`extends Exception`) ke liye `throws` aur caller handling zaroori hai; **unchecked** (`extends RuntimeException`) ke liye nahi.
-- `finally` `try`/`catch` ke baad hamesha chalta hai; `finally` se kabhi `return` mat karo.
+- **Checked exceptions** (`extends Exception`, `RuntimeException` chhod kar) ke liye `throws` aur caller handling zaroori hai; **unchecked** (`extends RuntimeException`) ke liye nahi.
+- `finally` `try`/`catch` ke baad chalta hai (`System.exit(...)` ya JVM crash chhod kar); `finally` se kabhi `return` mat karo.
 - **Try-with-resources** `try` block khatam hone par `AutoCloseable` resources ko automatically close karta hai.
 - Khali `catch` blocks kabhi mat likho—log karo, handle karo, ya rethrow karo.
 
@@ -229,7 +229,7 @@ Checked exceptions (`extends Exception`, `RuntimeException` chhod kar) compiler 
 :::qa
 `finally` kab chalta hai, aur usmein `return` kyun nahi likhna chahiye?
 ---
-`finally` `try` (aur agar trigger hua to `catch`) ke baad hamesha chalta hai, chahe exception aaye ya na aaye. `finally` mein `return` likhne se exceptions silently swallow ho jaati hain aur `try`/`catch` ki return values overwrite ho jaati hain.
+`finally` `try` (aur agar trigger hua to `catch`) ke baad chalta hai, chahe exception aaye ya na aaye—siwaye `System.exit(...)`, fatal crash, ya OS kill signal ke. `finally` mein `return` likhne se exceptions silently swallow ho jaati hain aur `try`/`catch` ki return values overwrite ho jaati hain.
 :::
 
 :::qa

@@ -1423,6 +1423,36 @@ html:fullscreen .shell {
   background: color-mix(in srgb, #b5473c 14%, var(--bg));
 }
 
+.quiz-feedback {
+  margin: 0.45rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.quiz-feedback--ok { color: #2f7a4d; }
+.quiz-feedback--bad { color: #b5473c; }
+
+.focus-exit-fab {
+  display: none;
+  position: fixed;
+  top: 0.9rem;
+  right: 1rem;
+  z-index: 65;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--bg-raise);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  min-height: 40px;
+  padding: 0.35rem 0.9rem;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.focus-exit-fab:hover { border-color: var(--accent); }
+html.focus-reading .focus-exit-fab,
+html:fullscreen .focus-exit-fab { display: inline-flex; align-items: center; }
+
 .quiz-box__foot {
   margin-top: 0.9rem;
   display: flex;

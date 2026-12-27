@@ -119,6 +119,38 @@ false
 Yeh `50` print karega. `fee = 0;` karne se compile error aayega kyunki captured local variables ka effectively final hona zaroori hai.
 :::
 
+Anonymous class ke ulat (jahan `this` anonymous object ko point karta hai), lambda ke andar `this` **enclosing class instance** ko point karta hai. `@FunctionalInterface` optional hai, par lagane se agar koi doosra abstract method jode to `javac` turant error deta hai.
+
+```java LambdaThisDemo.java run
+@FunctionalInterface
+interface Formatter {
+    String apply(String text);
+}
+
+public class LambdaThisDemo {
+    private final String prefix = "HI ";
+
+    String run() {
+        // lambda "this" refers to LambdaThisDemo; passed directly as an argument
+        return format("Meera", s -> this.prefix + s);
+    }
+
+    static String format(String input, Formatter fn) {
+        return fn.apply(input);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(new LambdaThisDemo().run());
+    }
+}
+```
+
+**Expected output**
+
+```output
+HI Meera
+```
+
 ## Common mistakes
 
 - Aise interface par lambda lagana jisme do ya zyada abstract methods hon—lambdas sirf single-abstract-method interfaces par compile hote hain.
@@ -176,6 +208,6 @@ Jab target interface mein ek se zyada abstract methods hon, jab aapko mutable in
 
 ### Interview me ye bolo:
 
-- "Lambda sirf `@FunctionalInterface` (ek single abstract method wale interface) ko implement karta hai aur seedha method argument mein pass ho sakta hai."
+- "Lambda kisi bhi single-abstract-method interface ko implement karta hai (`@FunctionalInterface` annotation optional hai, par safety ke liye lagana chahiye) aur seedha method argument mein pass ho sakta hai."
 - "Anonymous class ke ulat, lambda ke andar `this` lambda ko nahi balki bahar wali enclosing class ke instance ko point karta hai."
 - "Lambda sirf unhi local variables ko capture kar sakta hai jo `final` ya effectively final hon."

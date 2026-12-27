@@ -177,7 +177,7 @@ Yes, the supplier runs and `"guest"` is printed.
 :::qa
 Why return Optional instead of null?
 ---
-Returning `null` lets callers forget null checks and fail later with `NullPointerException`. `Optional` encodes absence in the return type and forces safe unwrapping via `orElse`, `orElseGet`, or `orElseThrow`.
+Returning `null` lets callers forget null checks and fail later with `NullPointerException`. `Optional` encodes absence in the return type and encourages safe unwrapping via `orElse`, `orElseGet`, or `orElseThrow` (it does not strictly *force* handling because bare `get()` still exists and throws `NoSuchElementException` when empty).
 :::
 
 :::qa

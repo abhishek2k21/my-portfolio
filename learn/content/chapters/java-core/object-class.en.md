@@ -68,6 +68,7 @@ class Card {
         this.name = name;
     }
 
+    @Override
     public String toString() {
         return id + " " + name;
     }
@@ -106,6 +107,7 @@ class Card {
         this.id = id;
     }
 
+    @Override
     public boolean equals(Object other) {
         if (!(other instanceof Card)) {
             return false;
@@ -113,10 +115,12 @@ class Card {
         return id.equals(((Card) other).id);
     }
 
+    @Override
     public int hashCode() {
         return id.hashCode();
     }
 
+    @Override
     public String toString() {
         return id;
     }

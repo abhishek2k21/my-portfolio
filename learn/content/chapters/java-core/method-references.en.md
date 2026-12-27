@@ -17,7 +17,7 @@ When a lambda is just a thin wrapper around a single existing method—like call
 
 A **method reference** (`Owner::method`) is shorthand for a lambda whose entire body is a single call to an existing method.
 
-There is no runtime magic or reflection here: the compiler resolves the target method and checks that its parameter list and return type match the functional interface's single abstract method at **compile time**. Method references come in four forms: **static** (`Integer::sum`), **bound instance** (`System.out::println`), **unbound instance** (`String::length`), and **constructor** (`Card::new`).
+There is no runtime magic or reflection here: the compiler resolves the target method and checks that its parameter list and return type are compatible with the functional interface's single abstract method (for a `void` target like `Consumer<String>`, a value-returning method such as `String::length` still compiles and its return value is discarded) at **compile time**. Method references come in four forms: **static** (`Integer::sum`), **bound instance** (`System.out::println`), **unbound instance** (`String::length`), and **constructor** (`Card::new`).
 
 ## How it works
 

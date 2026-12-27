@@ -125,7 +125,7 @@
 <table><thead><tr><th></th><th>ArrayList</th><th>LinkedList</th></tr></thead><tbody><tr><td>Kya hai</td><td>Resizable array</td><td>Doubly-linked node chain</td></tr><tr><td>Syntax</td><td><code>new ArrayList&lt;String&gt;()</code></td><td><code>new LinkedList&lt;String&gt;()</code></td></tr><tr><td>Random read <code>get(i)</code></td><td>O(1) seedha jump</td><td>O(n) node walk</td></tr><tr><td>End <code>add</code> / <code>remove</code></td><td>O(1) amortized</td><td>O(1)</td></tr><tr><td>Common pitfall</td><td>Loop mein <code>add(0, x)</code> (O(n) shifts)</td><td>Index-heavy reads ke liye use karna</td></tr></tbody></table>
 <p>Jab tak aapke paas sirf dono ends par kaam karne wala queue/deque use case na ho, <code>ArrayList</code> hi best default hai—kam memory leti hai aur CPU cache ke saath tez chalti hai.</p>
 <h3 id="hi-iterator-se-safe-removal-aur-arraysaslist-ka-trap"><a href="#hi-iterator-se-safe-removal-aur-arraysaslist-ka-trap"><code>Iterator</code> se safe removal aur <code>Arrays.asList</code> ka trap</a></h3>
-<p>For-each loop (<code>for (String s : names)</code>) peeche ek <code>Iterator</code> banata hai jo list ke modification count par nazar rakhta hai. Agar aap loop ke andar seedhe <code>names.remove(...)</code> call karoge, to iterator ke peeche list badal jaati hai aur agle step par <code>ConcurrentModificationException</code> aa jaata hai. Iske bajay explicit <code>Iterator</code> lekar <code>it.remove()</code> call karo:</p>
+<p>For-each loop (<code>for (String s : names)</code>) peeche ek <code>Iterator</code> banata hai jo list ke modification count par nazar rakhta hai. Agar aap loop ke andar seedhe <code>names.remove(...)</code> call karoge, to iterator ke peeche list badal jaati hai aur agle step par aam taur par <code>ConcurrentModificationException</code> aata hai (dhyaan rahe: fail-fast check <strong>best-effort</strong> hota hai, deterministic guarantee nahi—second-last element hatane par loop kabhi bina exception khatm bhi ho sakta hai). Iske bajay explicit <code>Iterator</code> lekar <code>it.remove()</code> call karo:</p>
 <figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Iterator&lt;String&gt; it = names.iterator();
 <span class="tok-k">while</span> (it.hasNext()) {
     <span class="tok-k">if</span> (it.next().equals(<span class="tok-s">&quot;skip&quot;</span>)) {
@@ -223,6 +223,23 @@ DSA
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p>Ek <code>ArrayList</code> mein <code>&quot;Meera&quot;</code>, phir <code>&quot;Rahul&quot;</code> add hota hai, aur phir <code>remove(0)</code> call hota hai. <code>size()</code> kya hoga aur <code>get(0)</code> kya return karega?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>size()</code> <code>1</code> hoga aur <code>get(0)</code> <code>&quot;Rahul&quot;</code> return karega. Index <code>0</code> hatane se <code>&quot;Meera&quot;</code> delete ho jaati hai aur <code>&quot;Rahul&quot;</code> left shift hokar index <code>0</code> par aa jata hai.</p></div></details>
+<p>Do aur roz ke traps yaad rakho: <code>List&lt;Integer&gt;</code> par <code>remove(1)</code> <strong>index 1</strong> udata hai jabki <code>remove(Integer.valueOf(1))</code> <strong>value 1</strong> hatata hai; aur <code>List.of(...)</code> immutable list deta hai jo <code>null</code> aur <code>add</code>/<code>set</code> reject karti hai.</p>
+<figure class="code"><figcaption><span>ListRemoveTrap.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ListRemoveTrap {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// remove(1) hits index 1; remove(Integer.valueOf(1)) hits value 1</span>
+        List&lt;Integer&gt; nums = <span class="tok-k">new</span> ArrayList&lt;&gt;(List.of(<span class="tok-n">10</span>, <span class="tok-n">1</span>, <span class="tok-n">20</span>));
+        nums.remove(Integer.valueOf(<span class="tok-n">1</span>));
+        System.out.println(nums);
+        List&lt;String&gt; fixed = List.of(<span class="tok-s">&quot;Java&quot;</span>, <span class="tok-s">&quot;SQL&quot;</span>);
+        System.out.println(fixed.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[10, 20]
+2</code></pre></figure>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
 <ul><li><code>&lt;Type&gt;</code> chhod kar raw <code>ArrayList</code> use karna, jisse compile-time type safety khatam ho jaati hai aur galtiyan runtime par aati hain.</li><li><code>list.size() - 1</code> ke bajay <code>list.get(list.size())</code> call karna, jisse <code>IndexOutOfBoundsException</code> throw hota hai.</li><li><code>Iterator.remove()</code> ke bajay <code>for (String s : list)</code> loop ke andar <code>list.remove(...)</code> call karna, jo <code>ConcurrentModificationException</code> deta hai.</li><li><code>Arrays.asList(...)</code> se mile view par <code>add</code> ya <code>remove</code> call karna, jo <code>UnsupportedOperationException</code> throw karta hai kyunki woh fixed-size array par tika hota hai.</li><li>Index-heavy reads ke liye bhi bina soche <code>LinkedList</code> chun lena aur har <code>get(i)</code> par O(n) traversal ki keemat chukana.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
@@ -237,7 +254,7 @@ DSA
 <details class="note qa" id="hi-q1"><summary>ArrayList ek slot ke bajaye lagbhag 1.5x se kyun grow hoti hai?</summary><div class="qa__a prose"><p>Ek-ek slot badhane par har <code>add</code> par poora array allocate aur copy karna padega, jisse appends O(n) ho jayenge. <code>old + (old &gt;&gt; 1)</code> (~<code>1.5x</code>) se grow karne par resize copies O(1) amortized rehti hain aur extra memory waste bhi kam rehta hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>LinkedList kab galat default choice hoti hai?</summary><div class="qa__a prose"><p>Jab bhi aap index se read (<code>get(i)</code>) karte hain, kyunki <code>LinkedList</code> ko nazdeek wale end se O(n) time mein nodes walk karne padte hain aur har node extra pointer memory leta hai. Default <code>ArrayList</code> rakhein jab tak end-only queue workload measure na kiya ho.</p></div></details>
 <details class="note qa" id="hi-q3"><summary>Arrays.asList asal mein kya return karta hai?</summary><div class="qa__a prose"><p>Yeh ek fixed-size <code>List</code> view return karta hai jo seedha original array par tika hota hai. <code>set</code> array mein likhta hai, jabki <code>add</code> aur <code>remove</code> <code>UnsupportedOperationException</code> throw karte hain. Agar resizable list chahiye toh <code>new ArrayList&lt;&gt;(Arrays.asList(arr))</code> use karein.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>for-each loop ke andar remove call karna kyun fail hota hai?</summary><div class="qa__a prose"><p>For-each loop andar se <code>Iterator</code> use karta hai. <code>list.remove</code> iterator ke bahar se list ka structure badalta hai, jisse agle step par <code>ConcurrentModificationException</code> aata hai. <code>Iterator.remove()</code> ya <code>removeIf(...)</code> use karein.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>for-each loop ke andar remove call karna kyun fail hota hai?</summary><div class="qa__a prose"><p>For-each loop andar se <code>Iterator</code> use karta hai. <code>list.remove</code> iterator ke bahar se list ka structure badalta hai, jisse aam taur par <code>ConcurrentModificationException</code> aata hai (fail-fast check best-effort hai, guaranteed nahi). <code>Iterator.remove()</code> ya <code>removeIf(...)</code> use karein.</p></div></details>
 <h3 id="hi-interview-me-ye-bolo"><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></h3>
 <ul><li>&quot;<code>new ArrayList&lt;&gt;()</code> shuru mein empty array rakhta hai aur pehle <code>add</code> par capacity <code>10</code> banata hai; index read <code>O(1)</code> hota hai.&quot;</li><li>&quot;<code>List&lt;Integer&gt;</code> mein <code>remove(1)</code> index <code>1</code> udata hai, jabki value <code>1</code> hatane ke liye <code>remove(Integer.valueOf(1))</code> likhna padta hai.&quot;</li><li>&quot;<code>List.of(...)</code> immutable list banata hai jismein <code>null</code> allowed nahi hota aur <code>add</code>/<code>set</code> karne par <code>UnsupportedOperationException</code> aata hai.&quot;</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
@@ -247,7 +264,7 @@ DSA
       <p class="kicker"><a href="../">Java Core</a> · Chapter 29 of 68</p>
       <p class="lede">An ArrayList grows dynamically for O(1) index reads, while a LinkedList chains nodes for cheap end operations.</p>
       <ul class="meta">
-        <li>5 min read</li>
+        <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=arraylist">arraylist</a> <a class="tag" href="../../../search/?tag=linkedlist">linkedlist</a> <a class="tag" href="../../../search/?tag=iterator">iterator</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-type-safety-and-how-arraylist-grows-under-the-hood">Type safety and how <code>ArrayList</code> grows under the hood</a></li><li><a href="#en-arraylist-vs-linkedlist-in-memory"><code>ArrayList</code> vs. <code>LinkedList</code> in memory</a></li><li><a href="#en-safe-removal-with-iterator-and-the-arraysaslist-trap">Safe removal with <code>Iterator</code> and the <code>Arrays.asList</code> trap</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#en-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
@@ -265,7 +282,7 @@ DSA
 <table><thead><tr><th></th><th>ArrayList</th><th>LinkedList</th></tr></thead><tbody><tr><td>What it is</td><td>Resizable array</td><td>Doubly-linked node chain</td></tr><tr><td>Syntax</td><td><code>new ArrayList&lt;String&gt;()</code></td><td><code>new LinkedList&lt;String&gt;()</code></td></tr><tr><td>Random read <code>get(i)</code></td><td>O(1) direct jump</td><td>O(n) node walk</td></tr><tr><td>End <code>add</code> / <code>remove</code></td><td>O(1) amortized</td><td>O(1)</td></tr><tr><td>Common pitfall</td><td><code>add(0, x)</code> in a loop (O(n) shifts)</td><td>Using it for index-heavy reads</td></tr></tbody></table>
 <p>Unless you specifically need a queue or deque touching only the ends, <code>ArrayList</code> is the better default—it uses less memory per element and hits CPU cache lines cleanly.</p>
 <h3 id="en-safe-removal-with-iterator-and-the-arraysaslist-trap"><a href="#en-safe-removal-with-iterator-and-the-arraysaslist-trap">Safe removal with <code>Iterator</code> and the <code>Arrays.asList</code> trap</a></h3>
-<p>A for-each loop (<code>for (String s : names)</code>) secretly creates an <code>Iterator</code> that records the list's modification count. If you call <code>names.remove(...)</code> directly inside the loop, the list changes behind the iterator's back, so on the next step it throws <code>ConcurrentModificationException</code>. Use an explicit <code>Iterator</code> and call <code>it.remove()</code> instead:</p>
+<p>A for-each loop (<code>for (String s : names)</code>) secretly creates an <code>Iterator</code> that records the list's modification count. If you call <code>names.remove(...)</code> directly inside the loop, the list changes behind the iterator's back, so on the next step it usually throws <code>ConcurrentModificationException</code> (note: fail-fast detection is <strong>best-effort</strong>, not guaranteed—for instance removing the second-to-last element can sometimes finish without throwing). Use an explicit <code>Iterator</code> and call <code>it.remove()</code> instead:</p>
 <figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Iterator&lt;String&gt; it = names.iterator();
 <span class="tok-k">while</span> (it.hasNext()) {
     <span class="tok-k">if</span> (it.next().equals(<span class="tok-s">&quot;skip&quot;</span>)) {
@@ -363,6 +380,23 @@ DSA
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p>An <code>ArrayList</code> adds <code>&quot;Meera&quot;</code>, then <code>&quot;Rahul&quot;</code>, and then calls <code>remove(0)</code>. What is <code>size()</code>, and what does <code>get(0)</code> return?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>size()</code> is <code>1</code>, and <code>get(0)</code> returns <code>&quot;Rahul&quot;</code>. Removing index <code>0</code> deletes <code>&quot;Meera&quot;</code> and shifts <code>&quot;Rahul&quot;</code> left into index <code>0</code>.</p></div></details>
+<p>Watch two more everyday traps: on <code>List&lt;Integer&gt;</code>, <code>remove(1)</code> removes <strong>index 1</strong> whereas <code>remove(Integer.valueOf(1))</code> removes <strong>value 1</strong>; and <code>List.of(...)</code> returns an unmodifiable list that rejects <code>null</code> elements and mutation.</p>
+<figure class="code"><figcaption><span>ListRemoveTrap.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ListRemoveTrap {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// remove(1) hits index 1; remove(Integer.valueOf(1)) hits value 1</span>
+        List&lt;Integer&gt; nums = <span class="tok-k">new</span> ArrayList&lt;&gt;(List.of(<span class="tok-n">10</span>, <span class="tok-n">1</span>, <span class="tok-n">20</span>));
+        nums.remove(Integer.valueOf(<span class="tok-n">1</span>));
+        System.out.println(nums);
+        List&lt;String&gt; fixed = List.of(<span class="tok-s">&quot;Java&quot;</span>, <span class="tok-s">&quot;SQL&quot;</span>);
+        System.out.println(fixed.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[10, 20]
+2</code></pre></figure>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
 <ul><li>Omitting <code>&lt;Type&gt;</code> and using a raw <code>ArrayList</code>, which disables compile-time type safety and pushes bugs to runtime.</li><li>Calling <code>list.get(list.size())</code> instead of <code>list.size() - 1</code>, which throws <code>IndexOutOfBoundsException</code>.</li><li>Calling <code>list.remove(...)</code> inside a <code>for (String s : list)</code> loop instead of using <code>Iterator.remove()</code>, which triggers <code>ConcurrentModificationException</code>.</li><li>Calling <code>add</code> or <code>remove</code> on the view returned by <code>Arrays.asList(...)</code>, which throws <code>UnsupportedOperationException</code> because it is backed by a fixed-size array.</li><li>Picking <code>LinkedList</code> by default for index-heavy lookups, paying O(n) node traversal on every <code>get(i)</code>.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>

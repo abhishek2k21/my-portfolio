@@ -56,7 +56,7 @@ As the map fills up, collisions become more likely. That is why `HashMap` tracks
 
 :::diagram
 title: How HashMap finds a key
-caption: hashCode() selects the bucket index, equals() matches the key inside a collision chain, and chains > 8 become a balanced tree.
+caption: hashCode() selects the bucket index, equals() matches the key inside a collision chain, and on the 8th node (when table capacity >= 64, else resize), a chain becomes a tree.
 lane: key "ORD-101" | hashCode() -> bucket[3] | equals() match | value "SHIPPED"
 :::
 
@@ -70,7 +70,7 @@ lane: key "ORD-101" | hashCode() -> bucket[3] | equals() match | value "SHIPPED"
 | Lookup | O(1) average | O(1) average | O(log n) | O(1) average |
 | Common pitfall | Relying on iteration order | Extra memory for links | Unsortable key type | Using `Hashtable` instead |
 
-Reach for `HashMap` as your everyday default when you just need fast lookup. If you need to iterate in the exact order keys were inserted (like an LRU cache), use `LinkedHashMap`. If you need keys sorted or want range queries, `TreeMap` keeps them ordered at O(log n) cost. And whenever multiple threads read and write the same map, use `ConcurrentHashMap` instead of legacy `Hashtable`.
+Reach for `HashMap` as your everyday default when you just need fast lookup. If you need **insertion order**, use `LinkedHashMap` (for an **LRU cache**, pass `accessOrder = true` and override `removeEldestEntry`). If you need keys sorted or want range queries, `TreeMap` keeps them ordered at O(log n) cost. And whenever multiple threads read and write the same map, use `ConcurrentHashMap` instead of legacy `Hashtable`.
 
 ## Example
 
@@ -207,7 +207,7 @@ Use `statusMap.containsKey("ORD-103")`. It returns `true` when `"ORD-103"` is st
 ## Summary
 
 - `Map<K, V>` stores unique keys mapped to values, and calling `put` on an existing key replaces its old value.
-- `HashMap` uses `hashCode()` to locate a bucket, `equals()` to resolve collisions, and converts chains longer than 8 into red-black trees in Java 8+.
+- `HashMap` uses `hashCode()` to locate a bucket, `equals()` to resolve collisions, and treeifies a bucket on the **8th node** when table capacity is at least `64` (otherwise resizes first).
 - When `size()` crosses the `0.75` load factor, `HashMap` doubles its bucket array and rehashes all entries.
 - Iterate pairs via `entrySet()`, build groups and counters cleanly with `putIfAbsent`, `computeIfAbsent`, and `merge`, and use `Map.of` for fixed unmodifiable maps.
 - Choose `HashMap` for speed, `LinkedHashMap` for insertion order, `TreeMap` for sorted keys, and `ConcurrentHashMap` for thread safety, keeping keys immutable after insertion.
@@ -225,7 +225,7 @@ Use `statusMap.containsKey("ORD-103")`. It returns `true` when `"ORD-103"` is st
 :::qa
 How does HashMap work internally in Java 8+?
 ---
-`HashMap` stores entries in an array of buckets. `key.hashCode()` (mixed via a spread function) picks the bucket index. When multiple keys collide in the same bucket, `HashMap` compares them with `equals()`. If a bucket's chain exceeds 8 entries (and array capacity is at least 64), it converts into a balanced red-black tree for O(log n) worst-case lookup instead of O(n).
+`HashMap` stores entries in an array of buckets. `key.hashCode()` (mixed via a spread function) picks the bucket index. When multiple keys collide in the same bucket, `HashMap` compares them with `equals()`. On the **8th node** in a bucket (when table capacity is at least `64`; otherwise the table resizes instead), it converts into a balanced red-black tree for O(log n) worst-case lookup instead of O(n).
 :::
 
 :::qa

@@ -107,7 +107,7 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 56 of 68</p>
       <p class="lede">Record file mein likha jata hai aur wapas padha jata hai. Do threads ek locked counter mein jodti hain. Print tab hota hai jab dono khatam ho jaayein.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=records">records</a> <a class="tag" href="../../../search/?tag=files">files</a> <a class="tag" href="../../../search/?tag=threads">threads</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-record-ko-relative-file-mein-likhna-aur-wapas-padhna">Record ko relative file mein likhna aur wapas padhna</a></li><li><a href="#hi-shared-counter-ko-lock-karna-aur-join-se-intezaar-karna">Shared counter ko lock karna aur <code>join</code> se intezaar karna</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-sab-mila-kar-ek-service-flow-kaise-banta-hai">Sab mila kar ek service flow kaise banta hai</a></li><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a><ol><li><a href="#hi-interview-me-ye-bolo">Interview me ye bolo:</a></li></ol></li></ol></nav>
@@ -143,7 +143,16 @@
     }
 }
 
-<span class="tok-k">record</span> Note(String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<span class="tok-k">record</span> Note(String name, <span class="tok-k">int</span> fee) {
+    Note {
+        <span class="tok-k">if</span> (name == <span class="tok-l">null</span> || name.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;name cannot be blank&quot;</span>);
+        }
+        <span class="tok-k">if</span> (fee &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;fee cannot be negative&quot;</span>);
+        }
+    }
+}</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera
 Note[name=Meera, fee=40]</code></pre></figure>
@@ -168,6 +177,30 @@ Note[name=Meera, fee=40]</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p>Ab verify karo ki compact constructor galat input (<code>null</code>, negative fee) ko disk par save hone se pehle hi reject kar deta hai.</p>
+<figure class="code"><figcaption><span>InvalidNoteDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InvalidNoteDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// compact constructor blocks null/blank name and negative fee</span>
+        <span class="tok-k">try</span> {
+            <span class="tok-k">new</span> Note(<span class="tok-l">null</span>, -<span class="tok-n">500</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException e) {
+            System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+        }
+    }
+
+    <span class="tok-k">record</span> Note(String name, <span class="tok-k">int</span> fee) {
+        Note {
+            <span class="tok-k">if</span> (name == <span class="tok-l">null</span> || name.isBlank()) {
+                <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;name cannot be blank&quot;</span>);
+            }
+            <span class="tok-k">if</span> (fee &lt; <span class="tok-n">0</span>) {
+                <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;fee cannot be negative&quot;</span>);
+            }
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Rejected: name cannot be blank</code></pre></figure>
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p>Do threads ek desk pe <code>synchronized add</code> call karti hain, phir dono join hoti hain. <code>total()</code> kya hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>2</code>. Har <code>add</code> desk ke lock ke andar field ko ek se badhata hai taaki koi update miss na ho, aur <code>join</code> ensure karta hai ki <code>main</code> dono threads ke khatam hone ke baad hi print kare.</p></div></details>
@@ -232,7 +265,16 @@ Note[name=Meera, fee=40]</code></pre></figure>
     }
 }
 
-<span class="tok-k">record</span> Note(String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<span class="tok-k">record</span> Note(String name, <span class="tok-k">int</span> fee) {
+    Note {
+        <span class="tok-k">if</span> (name == <span class="tok-l">null</span> || name.isBlank()) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;name cannot be blank&quot;</span>);
+        }
+        <span class="tok-k">if</span> (fee &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;fee cannot be negative&quot;</span>);
+        }
+    }
+}</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera
 Note[name=Meera, fee=40]</code></pre></figure>
@@ -257,6 +299,30 @@ Note[name=Meera, fee=40]</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p>Next, confirm the compact constructor rejects invalid inputs before a corrupt <code>Note</code> is ever saved to disk.</p>
+<figure class="code"><figcaption><span>InvalidNoteDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InvalidNoteDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// compact constructor blocks null/blank name and negative fee</span>
+        <span class="tok-k">try</span> {
+            <span class="tok-k">new</span> Note(<span class="tok-l">null</span>, -<span class="tok-n">500</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException e) {
+            System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+        }
+    }
+
+    <span class="tok-k">record</span> Note(String name, <span class="tok-k">int</span> fee) {
+        Note {
+            <span class="tok-k">if</span> (name == <span class="tok-l">null</span> || name.isBlank()) {
+                <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;name cannot be blank&quot;</span>);
+            }
+            <span class="tok-k">if</span> (fee &lt; <span class="tok-n">0</span>) {
+                <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;fee cannot be negative&quot;</span>);
+            }
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Rejected: name cannot be blank</code></pre></figure>
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p>Two threads call <code>synchronized add</code> on one desk, then both join. What is <code>total()</code>?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>2</code>. Each <code>add</code> increases the field by one under the desk's lock, preventing lost updates, and <code>join</code> ensures <code>main</code> waits until both threads finish before printing.</p></div></details>
