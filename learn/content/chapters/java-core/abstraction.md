@@ -69,8 +69,8 @@ class Atm {
     }
 
     String withdraw(int rupees) {
-        if (rupees <= 0) {
-            throw new IllegalArgumentException("Amount must be positive");
+        if (rupees <= 0 || rupees % 100 != 0) {
+            throw new IllegalArgumentException("Amount must be a positive multiple of 100");
         }
         int needed = rupees / 100;
         if (needed > notes) {
@@ -91,17 +91,19 @@ no
 
 - `withdraw(200)` andar se `needed = 2` nikalta hai, `2 <= 5` check karta hai, aur `notes` mein `3` chhodta hai. Jab `withdraw(900)` `9` notes maangta hai, to `9 > 3` dekh kar `"no"` return hota hai—bina `main` ko `notes` dikhaye.
 
-Ab check karo ki `withdraw(-100)` `-1` ghata kar notes badhane ke bajay turant `IllegalArgumentException` ke saath reject hota hai.
+Ab check karo ki `withdraw(-100)` aur `withdraw(150)` dono turant `IllegalArgumentException` ke saath reject hote hain—na notes badhte hain aur na hi bacha hua 50 rupaye bina deduct hue milta hai.
 
 ```java InvalidWithdraw.java run
 public class InvalidWithdraw {
     public static void main(String[] args) {
-        // negative withdrawals are rejected so notes can never increase
+        // reject negative amounts and non-multiples of 100
         Atm atm = new Atm(5);
-        try {
-            atm.withdraw(-100);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Rejected: " + e.getMessage());
+        for (int bad : new int[] { -100, 150 }) {
+            try {
+                atm.withdraw(bad);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Rejected: " + e.getMessage());
+            }
         }
         System.out.println(atm.withdraw(900));
     }
@@ -118,8 +120,8 @@ class Atm {
     }
 
     String withdraw(int rupees) {
-        if (rupees <= 0) {
-            throw new IllegalArgumentException("Amount must be positive");
+        if (rupees <= 0 || rupees % 100 != 0) {
+            throw new IllegalArgumentException("Amount must be a positive multiple of 100");
         }
         int needed = rupees / 100;
         if (needed > notes) {
@@ -134,11 +136,12 @@ class Atm {
 **Expected output**
 
 ```output
-Rejected: Amount must be positive
+Rejected: Amount must be a positive multiple of 100
+Rejected: Amount must be a positive multiple of 100
 no
 ```
 
-- `rupees <= 0` guard `withdraw(-100)` ko turant rok deta hai, aur `withdraw(900)` ab bhi `"no"` deta hai kyunki machine mein sirf `5` notes hain.
+- `rupees <= 0 || rupees % 100 != 0` guard `withdraw(-100)` aur `withdraw(150)` ko turant rok deta hai, aur `withdraw(900)` ab bhi `"no"` deta hai kyunki machine mein sirf `5` notes hain.
 
 Ab dekho `use(Machine)` sirf `Machine.press()` par depend karta hai, isliye koi bhi subtype bina dikkat fit ho jaata hai.
 

@@ -149,8 +149,8 @@
     }
 
     String withdraw(<span class="tok-k">int</span> rupees) {
-        <span class="tok-k">if</span> (rupees &lt;= <span class="tok-n">0</span>) {
-            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Amount must be positive&quot;</span>);
+        <span class="tok-k">if</span> (rupees &lt;= <span class="tok-n">0</span> || rupees % <span class="tok-n">100</span> != <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Amount must be a positive multiple of 100&quot;</span>);
         }
         <span class="tok-k">int</span> needed = rupees / <span class="tok-n">100</span>;
         <span class="tok-k">if</span> (needed &gt; notes) {
@@ -164,15 +164,17 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>cash 200
 no</code></pre></figure>
 <ul><li><code>withdraw(200)</code> andar se <code>needed = 2</code> nikalta hai, <code>2 &lt;= 5</code> check karta hai, aur <code>notes</code> mein <code>3</code> chhodta hai. Jab <code>withdraw(900)</code> <code>9</code> notes maangta hai, to <code>9 &gt; 3</code> dekh kar <code>&quot;no&quot;</code> return hota hai—bina <code>main</code> ko <code>notes</code> dikhaye.</li></ul>
-<p>Ab check karo ki <code>withdraw(-100)</code> <code>-1</code> ghata kar notes badhane ke bajay turant <code>IllegalArgumentException</code> ke saath reject hota hai.</p>
+<p>Ab check karo ki <code>withdraw(-100)</code> aur <code>withdraw(150)</code> dono turant <code>IllegalArgumentException</code> ke saath reject hote hain—na notes badhte hain aur na hi bacha hua 50 rupaye bina deduct hue milta hai.</p>
 <figure class="code"><figcaption><span>InvalidWithdraw.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> InvalidWithdraw {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// negative withdrawals are rejected so notes can never increase</span>
+        <span class="tok-c">// reject negative amounts and non-multiples of 100</span>
         Atm atm = <span class="tok-k">new</span> Atm(<span class="tok-n">5</span>);
-        <span class="tok-k">try</span> {
-            atm.withdraw(-<span class="tok-n">100</span>);
-        } <span class="tok-k">catch</span> (IllegalArgumentException e) {
-            System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> bad : <span class="tok-k">new</span> <span class="tok-k">int</span>[] { -<span class="tok-n">100</span>, <span class="tok-n">150</span> }) {
+            <span class="tok-k">try</span> {
+                atm.withdraw(bad);
+            } <span class="tok-k">catch</span> (IllegalArgumentException e) {
+                System.out.println(<span class="tok-s">&quot;Rejected: &quot;</span> + e.getMessage());
+            }
         }
         System.out.println(atm.withdraw(<span class="tok-n">900</span>));
     }
@@ -189,8 +191,8 @@ no</code></pre></figure>
     }
 
     String withdraw(<span class="tok-k">int</span> rupees) {
-        <span class="tok-k">if</span> (rupees &lt;= <span class="tok-n">0</span>) {
-            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Amount must be positive&quot;</span>);
+        <span class="tok-k">if</span> (rupees &lt;= <span class="tok-n">0</span> || rupees % <span class="tok-n">100</span> != <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;Amount must be a positive multiple of 100&quot;</span>);
         }
         <span class="tok-k">int</span> needed = rupees / <span class="tok-n">100</span>;
         <span class="tok-k">if</span> (needed &gt; notes) {
@@ -201,9 +203,10 @@ no</code></pre></figure>
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Rejected: Amount must be positive
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Rejected: Amount must be a positive multiple of 100
+Rejected: Amount must be a positive multiple of 100
 no</code></pre></figure>
-<ul><li><code>rupees &lt;= 0</code> guard <code>withdraw(-100)</code> ko turant rok deta hai, aur <code>withdraw(900)</code> ab bhi <code>&quot;no&quot;</code> deta hai kyunki machine mein sirf <code>5</code> notes hain.</li></ul>
+<ul><li><code>rupees &lt;= 0 || rupees % 100 != 0</code> guard <code>withdraw(-100)</code> aur <code>withdraw(150)</code> ko turant rok deta hai, aur <code>withdraw(900)</code> ab bhi <code>&quot;no&quot;</code> deta hai kyunki machine mein sirf <code>5</code> notes hain.</li></ul>
 <p>Ab dekho <code>use(Machine)</code> sirf <code>Machine.press()</code> par depend karta hai, isliye koi bhi subtype bina dikkat fit ho jaata hai.</p>
 <figure class="code"><figcaption><span>PressButton.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PressButton {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
