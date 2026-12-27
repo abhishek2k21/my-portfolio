@@ -33,6 +33,10 @@ Brute means the first slow approach—summing every `k`-length window from scrat
 
 A fixed window's width `k` is known in advance—here `k = 3`, so three numbers sit inside at a time, and whenever a new number enters on the right an old one leaves on the left.
 
+#### 1.1 First window
+
+If `k` exceeds the array length, the first loop goes out of bounds; here `k = 3` and length is `5` (with `k >= 1`), so the initial window is safe.
+
 #### 1.2 Slide
 
 Since `7` is not larger than `best` (`8`), `best` stays `8`—it updates only when the new sum is strictly larger, because this program only needs the maximum sum rather than an index.
@@ -73,17 +77,17 @@ The `longest` method returns a length rather than the substring itself: for `abc
 
 #### 2.2 Last index of a letter
 
-The method uses a `26`-slot `int` array named `last` filled with `-1` via `Arrays.fill`, meaning "not seen yet." Using `0` instead would be wrong because index `0` is a real position where `'a'` can sit, so `-1` keeps "unseen" distinct from "seen at index zero."
+The method uses a `128`-slot `int` array named `last` filled with `-1` via `Arrays.fill`, meaning "not seen yet." Using `0` instead would be wrong because index `0` is a real position where the first character can sit, so `-1` keeps "unseen" distinct from "seen at index zero." Sizing to `128` covers all standard ASCII characters (including uppercase like `'A'`, digits, and spaces) without crashing; for full Unicode, use a `HashMap` (in the Hashing chapter).
 
 ```java UniqueWindow.java run
 import java.util.Arrays;
 public class UniqueWindow {
     static int longest(String s) {
-        int[] last = new int[26];
+        int[] last = new int[128];
         Arrays.fill(last, -1);
         int start = 0, best = 0;
         for (int i = 0; i < s.length(); i++) {
-            int c = s.charAt(i) - 'a';
+            int c = s.charAt(i);
             if (last[c] >= start) start = last[c] + 1;
             last[c] = i;
             int len = i - start + 1;
@@ -92,9 +96,10 @@ public class UniqueWindow {
         return best;
     }
     public static void main(String[] args) {
-        // lesson sample
+        // lesson sample (handles mixed case like "abA" via 128 ASCII slots)
         System.out.println(longest("abca"));
         System.out.println(longest("bbbb"));
+        System.out.println(longest("abA"));
     }
 }
 ```
@@ -104,11 +109,28 @@ public class UniqueWindow {
 ```output
 3
 1
+3
 ```
 
 ### 3. Name the difference
 
 Both programs walk one line. In both, the right edge moves forward. The difference is the width, and the thing you keep in the extra variables.
+
+#### 3.1 Generic shrink template
+
+A variable-size window moves like a caterpillar: its head (`right`) stretches forward one step at a time, and whenever the window breaks the rule (or meets a target), its tail (`left`) pulls forward in a `while` loop until the window is valid again.
+
+```text
+int left = 0;
+for (int right = 0; right < n; right++) {
+    // 1. add a[right] to the window
+    while (/* window is invalid */) {
+        // 2. remove a[left] from the window
+        left++;
+    }
+    // 3. update best answer
+}
+```
 
 #### 3.2 What you store
 
@@ -135,17 +157,16 @@ The row is `{2, 1, 5, 1, 3}` with `k = 3`: the first window `2 + 1 + 5` is `8`, 
 
 ## Practice
 
-1. On the array `2, 1, 5, 1, 3` and `k = 3`, what is the sum of each of the three windows, and why does `best` become `8` first?
+1. On the array `4, 2, 1, 7, 8` and `k = 3`, what is the sum of each of the three windows, and why does `best` become `7` first?
 
 :::answer
-**Answer:** The three sums are `8`, `7`, and `9`. `best` becomes `8` first because the first window is the seed. Indexes `0..2`: `2 + 1 + 5 = 8`. Slide: `8 + 1 - 2 = 7`, the window `1, 5, 1`.
+**Answer:** The three sums are `7`, `10`, and `16`. `best` becomes `7` first because the first window is the seed. Indexes `0..2`: `4 + 2 + 1 = 7`. Slide: `7 + 7 - 4 = 10`, then `10 + 8 - 2 = 16`.
 
 ```java Dsa08Q1.java run
 public class Dsa08Q1 {
     public static void main(String[] args) {
-        // first window seeds best, later windows are 7 then 9
-        int[] a = {2, 1, 5, 1, 3};
-        int k = 3;
+        // first window seeds best, later windows are 10 then 16
+        int[] a = {4, 2, 1, 7, 8};
         int sum = a[0] + a[1] + a[2];
         System.out.println(sum);
         sum += a[3] - a[0];
@@ -159,22 +180,22 @@ public class Dsa08Q1 {
 **Expected output**
 
 ```output
-8
 7
-9
+10
+16
 ```
 :::
 
-2. At `i = 4`, why is `a[1]` subtracted from the sum? Why does `a[2]` stay inside the window at that moment?
+2. On `4, 2, 1, 7, 8` at `i = 4` and `k = 3`, why is `a[1]` (`2`) subtracted from the sum? Why does `a[2]` (`1`) stay inside the window at that moment?
 
 :::answer
-**Answer:** `a[1]` is subtracted because `i - k = 1`, and that slot is now outside the window. `a[2]` stays inside because the new start is `i - k + 1 = 2`. `i = 4` and `k = 3`.
+**Answer:** `a[1]` (`2`) is subtracted because `i - k = 1`, and that slot is now outside the window. `a[2]` (`1`) stays inside because the new start is `i - k + 1 = 2`.
 
 ```java Dsa08Q2.java run
 public class Dsa08Q2 {
     public static void main(String[] args) {
         // i-k leaves, i-k+1 is the new start and stays
-        int[] a = {2, 1, 5, 1, 3};
+        int[] a = {4, 2, 1, 7, 8};
         int i = 4;
         int k = 3;
         System.out.println(i - k);
@@ -190,8 +211,8 @@ public class Dsa08Q2 {
 ```output
 1
 2
+2
 1
-5
 ```
 :::
 

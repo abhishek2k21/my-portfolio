@@ -22,15 +22,20 @@ Misal ke liye, agar aap `INSERT` mein `holder` ko `''` dein, to Oracle par us ro
 
 ### Limit aur naam
 
-`VARCHAR2(n)` mein `n` maximum length ki limit set karta hai taaki column mein had se zyada bada text na jaaye. Halanki Oracle mein `VARCHAR` bhi hota hai, lekin teams hamesha `VARCHAR2` use karti hain kyunki Oracle future mein `VARCHAR` ka behavior badal sakta hai. PostgreSQL mein `varchar(40)` ya `text` aur MySQL mein `VARCHAR(40)` likhte hain—teeno text rakhte hain, lekin `VARCHAR2` ko PostgreSQL mein copy karne par script type error dekar ruk jaayegi.
+`VARCHAR2(n)` mein `n` maximum length ki limit set karta hai. By default Oracle mein `VARCHAR2(40)` ka matlab `40 BYTE` hota hai (`VARCHAR2(40 BYTE)`), `40 CHAR` nahi—jab tak `NLS_LENGTH_SEMANTICS = CHAR` na ho ya aap explicitly `VARCHAR2(40 CHAR)` na likhein. Multi-byte UTF-8 text (jaise ek Hindi akshar, jo 3 bytes le sakta hai) mein 15 characters bhi `40 BYTE` ki limit tod kar error de sakte hain, isliye multi-byte names ke liye `VARCHAR2(40 CHAR)` likhna safe rehta hai. Halanki Oracle mein `VARCHAR` bhi hota hai, lekin teams hamesha `VARCHAR2` use karti hain kyunki Oracle future mein `VARCHAR` ka behavior badal sakta hai. PostgreSQL mein `varchar(40)` (hamesha characters) ya `text` aur MySQL mein `VARCHAR(40)` likhte hain.
 
-Limit `n` bytes ginta hai ya characters, yeh database ki setting par depend karta hai, jo multi-byte scripts mein bahut maayne rakhta hai (ek Hindi akshar ek byte se zyada leta hai). `Meera` jaise chhote naam ke liye `40` characters kaafi hain, lekin lambe address ke liye limit badhani padegi—galat unit hone par chhota naam bhi length error de sakta hai. Saath hi dhyan rahe ki `NUMBER` Oracle ka numeric type hai (jo example mein `id` ke liye use hua hai), text type nahi—isliye har column ka type uske data ke hisaab se hi rakhein.
+### NUMBER, DATE, aur TIMESTAMP
+
+Bank ledger ki tarah socho: paison ke liye exact decimal chahiye, calendar entry ke liye date-time chahiye, aur audit log ke liye milliseconds chahiye. Oracle ke teen core non-text types yeh hain:
+- **`NUMBER(p, s)`:** Exact numeric type (jaise `NUMBER(10, 2)` total 10 digits aur 2 decimal places ke liye), jo floating-point rounding errors ke bina paison ki ginti karta hai (Postgres/MySQL ke `NUMERIC`/`DECIMAL` jaisa).
+- **`DATE`:** Dhyan rahe ki Oracle ka `DATE` sirf din nahi balki **date aur time (seconds tak)** dono store karta hai (Postgres/MySQL ke `DATE` mein sirf din hota hai).
+- **`TIMESTAMP`:** Jab sub-second precision (microseconds/nanoseconds) chahiye ho—jaise payment event logs—tab `TIMESTAMP` (ya `TIMESTAMP WITH TIME ZONE`) use hota hai.
 
 ### Khali string NULL ban jaati hai
 
-Oracle `VARCHAR2` mein zero-length string (`''`) ko save karte hi `NULL` mein badal deta hai. Kyunki `NULL` kisi bhi cheez ke barabar nahi hota—ek doosre `NULL` ke bhi nahi—isliye `'' IS NULL` true hota hai, jabki `holder = ''` unknown hokar zero rows lautaata hai. Empty ya missing `VARCHAR2` check karne ke liye hamesha `IS NULL` (aur non-empty ke liye `IS NOT NULL`) likhein.
+Oracle `VARCHAR2` mein zero-length string (`''`) ko save karte hi `NULL` mein badal deta hai. Kyunki `NULL` kisi bhi cheez ke barabar nahi hota—`NULL = NULL` bhi `false` ya `true` nahi balki **`UNKNOWN`** evaluate hota hai—isliye `'' IS NULL` true hota hai, jabki `holder = ''` `UNKNOWN` hokar zero rows lautaata hai. Empty ya missing `VARCHAR2` check karne ke liye hamesha `IS NULL` (aur non-empty ke liye `IS NOT NULL`) likhein.
 
-Iske ulta, PostgreSQL aur MySQL dono `''` ko length `0` ki maujood string maante hain (`'' IS NULL` false hota hai aur `holder = ''` match karta hai). Yahi farak copy ki gayi query ko galat report mein badal deta hai: Oracle par `WHERE holder <> ''` `NULL` rows ko bhi chhod deta hai, jabki PostgreSQL par woh `''` ko hataata hai (`NULL` tab bhi `<>` se bahar rehta hai). `holder = holder` bhi `NULL` rows par true nahi hota, isliye joins bhi empty holders par match nahi karte. Agar business ko Oracle par "naam nahi diya" aur "naam missing hai" mein farak rakhna ho, to ek ko `NULL` chhodein aur doosre ke liye ek space ya documented marker word use karein, kyunki space ki length zero nahi hoti isliye woh `NULL` nahi banta.
+Iske ulta, PostgreSQL aur MySQL dono `''` ko length `0` ki maujood string maante hain (`'' IS NULL` false hota hai aur `holder = ''` match karta hai). Yahi farak copy ki gayi query ko galat report mein badal deta hai: Oracle par `WHERE holder <> ''` `NULL` rows ko bhi chhod deta hai (`NULL <> ''` bhi `UNKNOWN` hota hai), jabki PostgreSQL par woh sirf `''` ko hataata hai (`NULL` tab bhi `<>` se bahar rehta hai). `holder = holder` bhi `NULL` rows par `UNKNOWN` evaluate hota hai, isliye joins bhi empty holders par match nahi karte. Agar business ko Oracle par "naam nahi diya" aur "naam missing hai" mein farak rakhna ho, to ek ko `NULL` chhodein aur doosre ke liye ek space ya documented marker word use karein, kyunki space ki length zero nahi hoti isliye woh `NULL` nahi banta.
 
 | | Oracle | PostgreSQL | MySQL |
 | --- | --- | --- | --- |
@@ -46,38 +51,79 @@ Yeh page is fact ko SQLite query se nahi dikhati, kyunki SQLite khali string ko 
 
 ## Example
 
-`holder` mein `''` jaaye to `IS NULL` us row ko laayega ya `=` use laayega, yeh pehle guess karo.
+Neeche 5-row `cards` sample table par 3 worked examples hain (Oracle, PostgreSQL/MySQL, aur SQLite).
+
+| id | holder | balance | issued_on |
+| --- | --- | --- | --- |
+| 1 | `''` (Oracle: `NULL`) | 500.00 | 2025-01-10 09:30:00 |
+| 2 | Meera | 1250.50 | 2025-01-11 14:15:00 |
+| 3 | Ravi | 0.00 | 2025-01-12 08:00:00 |
+| 4 | `NULL` | 300.00 | 2025-01-13 18:45:00 |
+| 5 | Asha | 900.25 | 2025-01-14 11:20:00 |
+
+**Example 1 (Oracle — `VARCHAR2`, `NUMBER(10,2)`, `DATE`, aur `''` -> `NULL`):**
 
 ```sql illustrative
+-- Dialect: Oracle
 CREATE TABLE cards (
-  id NUMBER,
-  holder VARCHAR2(40)
+  id NUMBER(10),
+  holder VARCHAR2(40 CHAR),
+  balance NUMBER(10, 2),
+  issued_on DATE
 );
-INSERT INTO cards (id, holder) VALUES (1, '');
-SELECT id FROM cards WHERE holder IS NULL;
-```
+INSERT INTO cards VALUES (1, '', 500.00, DATE '2025-01-10');
+INSERT INTO cards VALUES (2, 'Meera', 1250.50, DATE '2025-01-11');
+INSERT INTO cards VALUES (3, 'Ravi', 0.00, DATE '2025-01-12');
+INSERT INTO cards VALUES (4, NULL, 300.00, DATE '2025-01-13');
+INSERT INTO cards VALUES (5, 'Asha', 900.25, DATE '2025-01-14');
 
-Neeche ka result sample hai, Oracle ke us insert ka.
+SELECT id, holder, balance FROM cards WHERE holder IS NULL ORDER BY id;
+```
 
 ```output
-1
+id|holder|balance
+1|NULL|500.00
+4|NULL|300.00
 ```
 
-`VARCHAR2(40)` holder ka type hai. `''` save hote hi NULL ban gaya. `IS NULL` row `1` laata hai. `holder = ''` yahi row nahi laata, kyunki NULL barabar nahi hota. Id `NUMBER` hai. Text ka sawal holder par hai.
+Oracle par row `1` (`''`) aur row `4` (`NULL`) dono `IS NULL` se match hoti hain, jabki `WHERE holder = ''` `UNKNOWN` evaluate hokar 0 rows deta hai.
 
-Doosri engine par wahi insert khali string rehti hai. `IS NULL` use kyun chhod dega, yeh pehle guess karo.
+**Example 2 (PostgreSQL / MySQL — `''` stays empty string, separate from `NULL`):**
 
 ```sql illustrative
-INSERT INTO cards (id, holder) VALUES (1, '');
-SELECT id FROM cards WHERE holder = '';
+-- Dialect: PostgreSQL / MySQL
+SELECT id, holder, balance FROM cards WHERE holder = '' ORDER BY id;
 ```
 
-PostgreSQL aur MySQL `''` ko length zero ki string rakhte hain. `holder = ''` un par row `1` laata hai. `holder IS NULL` un par yeh row nahi laata, kyunki khali text missing nahi hai. Oracle par ulta hai. `=` wahan row nahi deta. `IS NULL` deta hai. Dono engines ka code yahan illustrative hai, taaki galat engine us farak ko ulat kar na dikhaye.
+```output
+id|holder|balance
+1||500.00
+```
 
-Khud try karo. Oracle par `WHERE holder <> ''` khali insert ki row kyun nahi laata?
+PostgreSQL aur MySQL par `''` ki length `0` hai, isliye `holder = ''` sirf row `1` lautaata hai aur `NULL` wali row `4` ko chhod deta hai.
+
+**Example 3 (SQLite — `''` vs `NULL` aur `<> ''` ka behavior):**
+
+```sql
+-- Dialect: SQLite
+CREATE TABLE cards (id INTEGER PRIMARY KEY, holder TEXT, balance REAL);
+INSERT INTO cards VALUES (1, '', 500.0), (2, 'Meera', 1250.5), (3, 'Ravi', 0.0), (4, NULL, 300.0), (5, 'Asha', 900.25);
+SELECT id, COALESCE(holder, '<NULL>') AS holder_state FROM cards WHERE holder <> '' ORDER BY id;
+```
+
+```output
+id|holder_state
+2|Meera
+3|Ravi
+5|Asha
+```
+
+SQLite (PostgreSQL/MySQL ki tarah) `''` ko empty string rakhta hai; `WHERE holder <> ''` row `1` (`''`) ko hataata hai aur row `4` (`NULL`, kyunki `NULL <> ''` `UNKNOWN` hai) ko bhi chhod deta hai.
+
+Khud try karo. Oracle par `WHERE holder <> ''` row `1` aur row `4` dono ko kyun chhod deta hai?
 
 :::answer
-Insert `''` ko NULL bana chuka hai. `<>` NULL par true nahi hota, isliye row result mein nahi aati. `IS NULL` use laata hai. PostgreSQL par khali string `<> ''` se hat jaati hai, par woh row NULL nahi hoti. Oracle par khali aur missing ek hi cheez hain, `VARCHAR2` par.
+Oracle par `''` save hote hi `NULL` ban chuka hai, isliye row `1` aur row `4` dono `NULL` hain. `NULL <> ''` `UNKNOWN` evaluate hota hai (true nahi), isliye dono rows filter se bahar reh jaati hain.
 :::
 
 ## Common mistakes
@@ -130,6 +176,12 @@ Oracle par jo type aap likhte ho woh `VARCHAR2(n)` hai. `n` limit hai. PostgreSQ
 holder <> '' khali rows kyun chhod deta hai?
 ---
 Oracle par khali insert pehle se NULL hai. `<>` NULL par true nahi hota, isliye woh rows result se bahar reh jaati hain. Aap "khali nahi" dhoondh rahe the, par comparison missing value ko nahi chunta. `IS NULL` un rows ko laata hai. `IS NOT NULL` un rows ko laata hai jinme text hai.
+:::
+
+:::qa
+Oracle par `VARCHAR2(40)` mein 40 bytes hote hain ya characters, aur `NUMBER`/`DATE`/`TIMESTAMP` kab use hote hain?
+---
+By default `VARCHAR2(40)` ka matlab `40 BYTE` hota hai, isliye multi-byte UTF-8 characters ke liye `VARCHAR2(40 CHAR)` likhna safe rehta hai. Exact decimal numbers ke liye `NUMBER(p, s)`, date plus seconds ke liye `DATE`, aur fractional seconds ke liye `TIMESTAMP` use hota hai.
 :::
 
 :::qa

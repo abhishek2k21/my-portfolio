@@ -25,143 +25,215 @@ Plain `=` on text behaves differently again. SQLite compares `=` using a binary 
 
 ## Example
 
-Brute force is memorising the printed rows, the better step writes the input table first, and the optimal step is the query the build runs, with the output table under it.
-
-Three dishes. The filter keeps the Chennai rows whose price is under 50, cheapest first.
+Below is a 6-row sample `dish` table where one row (`upma`) has a missing (`NULL`) `city`:
 
 | id | name | price | city |
 | --- | --- | --- | --- |
 | 1 | dosa | 120 | Bengaluru |
 | 2 | idli | 40 | Chennai |
 | 3 | vada | 30 | Chennai |
+| 4 | poha | 45 | Pune |
+| 5 | paratha | 90 | Delhi |
+| 6 | upma | 55 | NULL |
+
+**Dialect: SQLite** (DDL setup + Query 1: `IN`, `BETWEEN`, `ORDER BY ... DESC`, and `LIMIT`)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL, city TEXT NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa', 120, 'Bengaluru'), (2, 'idli', 40, 'Chennai'), (3, 'vada', 30, 'Chennai');
-SELECT name, price FROM dish WHERE city = 'Chennai' AND price < 50 ORDER BY price, name;
+-- Dialect: SQLite (PostgreSQL: GENERATED ALWAYS AS IDENTITY, MySQL: AUTO_INCREMENT)
+CREATE TABLE dish (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INTEGER NOT NULL,
+  city TEXT
+);
+
+INSERT INTO dish (id, name, price, city) VALUES
+  (1, 'dosa', 120, 'Bengaluru'),
+  (2, 'idli', 40, 'Chennai'),
+  (3, 'vada', 30, 'Chennai'),
+  (4, 'poha', 45, 'Pune'),
+  (5, 'paratha', 90, 'Delhi'),
+  (6, 'upma', 55, NULL);
+
+SELECT name, price, city
+FROM dish
+WHERE city IN ('Chennai', 'Pune') AND price BETWEEN 30 AND 45
+ORDER BY price DESC, name
+LIMIT 2;
 ```
 
 **Expected output**
 
 ```output
-name|price
-vada|30
-idli|40
+name|price|city
+poha|45|Pune
+idli|40|Chennai
 ```
 
-Walk the three input rows. dosa is Bengaluru and the price is 120. The city test fails, and the price test fails too. AND needs both, so dosa is out. idli is Chennai and the price is 40. Both tests pass. vada is Chennai and the price is 30. Both tests pass. ORDER BY price puts 30 before 40, so the lines are vada|30 and then idli|40. The names are not the sort key here, because the prices differ. The SELECT prints name and price only. id and city are not in the output.
+The `dish` rows with their `city` values:
 
-On this CI run, LIKE 'd%' is SQLite, so Dosa and dosa both match.
+| id | name | city |
+| --- | --- | --- |
+| 1 | dosa | Bengaluru |
+| 2 | idli | Chennai |
+| 3 | vada | Chennai |
+| 4 | poha | Pune |
+| 5 | paratha | Delhi |
+| 6 | upma | NULL |
 
-| id | name |
+**Dialect: SQLite** (Query 2: `IS NULL` — find rows with a missing `city`; `= NULL` does not work)
+
+```sql
+SELECT id, name, price, city
+FROM dish
+WHERE city IS NULL;
+```
+
+**Expected output**
+
+```output
+id|name|price|city
+6|upma|55|NULL
+```
+
+Input `city` values for `DISTINCT`:
+
+| id | city |
 | --- | --- |
-| 1 | dosa |
-| 2 | Dosa |
-| 3 | idli |
+| 1 | Bengaluru |
+| 2 | Chennai |
+| 3 | Chennai |
+| 4 | Pune |
+| 5 | Delhi |
+| 6 | NULL |
+
+**Dialect: SQLite** (Query 3: `DISTINCT` — unique non-null cities in alphabetical order)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa'), (2, 'Dosa'), (3, 'idli');
-SELECT name FROM dish WHERE name LIKE 'd%' ORDER BY name;
+SELECT DISTINCT city
+FROM dish
+WHERE city IS NOT NULL
+ORDER BY city;
 ```
 
 **Expected output**
 
 ```output
-name
-Dosa
-dosa
+city
+Bengaluru
+Chennai
+Delhi
+Pune
 ```
 
-This second script is a new database. The three names are dosa, Dosa, and idli. LIKE 'd%' keeps Dosa and dosa. idli fails the pattern. ORDER BY name then sorts the two matches. In this binary order, uppercase D comes before lowercase d, so the lines are Dosa and then dosa. Postgres would keep only dosa for LIKE 'd%'. The fence matches SQLite, which keeps both.
+Input `dish` rows for the `NOT IN` trap:
 
-Text in the test needs quotes. city = 'Chennai' is text. price < 50 is a number, so 50 has no quotes. A missing quote is a syntax error, not a row that failed the test.
+| name | city |
+| --- | --- |
+| dosa | Bengaluru |
+| idli | Chennai |
+| vada | Chennai |
+| poha | Pune |
+| paratha | Delhi |
+| upma | NULL |
+
+**Dialect: SQLite** (Query 4: `NOT IN` + `NULL` trap — returns 0 rows when `NULL` is in the list)
+
+```sql
+SELECT name
+FROM dish
+WHERE city NOT IN ('Chennai', NULL);
+```
+
+**Expected output**
+
+```output
+(0 rows)
+```
+
+`NOT IN ('Chennai', NULL)` expands to `city != 'Chennai' AND city != NULL`. In SQL, `city != NULL` always evaluates to `UNKNOWN` (never `TRUE`), so the entire condition fails and returns **0 rows**.
 
 ## Dry run
 
-First query, three rows in. dosa fails the city and fails the price. idli passes both. vada passes both. Sort the survivors by price: 30 then 40. Print vada|30, then idli|40. Second query, new table. dosa matches 'd%'. Dosa matches 'd%' on SQLite. idli does not. Sort the matches by name and print Dosa, then dosa. If the LIKE had been 'D%', SQLite would still match both, because this ASCII LIKE ignores case. Postgres LIKE 'D%' would match Dosa and would not match dosa. MySQL with the usual case-insensitive collation would match both. The printed pair is the SQLite pair.
+1. In Query 1, `city IN ('Chennai', 'Pune')` keeps three rows (`idli`, `vada`, `poha`); `price BETWEEN 30 AND 45` (inclusive) passes all three; `ORDER BY price DESC` orders them 45, 40, 30, and `LIMIT 2` prints only `poha` and `idli`.
+2. Query 2 uses `city IS NULL` to return `upma` (`id = 6`); writing `city = NULL` would return 0 rows.
+3. Query 3 filters `city IS NOT NULL` and applies `DISTINCT city`, so `'Chennai'` appears once even though two rows have it.
+4. Query 4 evaluates `NOT IN ('Chennai', NULL)` as `UNKNOWN` for every row and returns 0 rows.
 
 ## Common mistakes
 
-- Dropping one side of AND and then wondering why dosa at 120 is still there. Both tests are required.
-- Expecting the output to include id and city. The SELECT list is name and price.
-- Treating this LIKE result as a Postgres result. Postgres LIKE 'd%' returns dosa only.
-- Sorting in your head by the input order. The first output follows price, so vada is before idli even though idli was inserted first.
-- Writing = when you meant a prefix. = 'd' matches only the exact text d. LIKE 'd%' matches a name that starts with d.
+- Writing `WHERE city = NULL`; always use `IS NULL` or `IS NOT NULL` for missing values.
+- Forgetting `NULL` inside `NOT IN (subquery)`—if even one `NULL` appears in the list or subquery, `NOT IN` returns **0 rows** (`NOT EXISTS` is safer).
+- Treating `BETWEEN 30 AND 45` as exclusive; in SQL `BETWEEN` includes both endpoints (`30` and `45`).
+- Using `LIMIT` without `ORDER BY`—without sorting, which rows get cut off is unpredictable.
+- Assuming Postgres `LIKE` is case-insensitive like SQLite/MySQL; Postgres `LIKE` is case-sensitive (`ILIKE` is case-insensitive).
 
 ## Summary
 
-- **WHERE.** A row stays only when the test is true. dosa fails Chennai and fails price < 50.
-- **AND.** Both sides must pass. idli and vada pass. dosa does not.
-- **ORDER BY.** price, name prints vada at 30 before idli at 40.
-- **LIKE.** On this SQLite run, 'd%' keeps Dosa and dosa. Postgres LIKE keeps dosa only.
-- **Engines.** MySQL's usual collation ignores case. Postgres LIKE does not. The fence is SQLite.
+- **WHERE Operators.** `IN` matches a list, `BETWEEN` checks an inclusive range, and `IS NULL` finds missing values.
+- **NOT IN + NULL Trap.** If `NOT IN (...)` contains a `NULL`, the query returns 0 rows because `x != NULL` is `UNKNOWN`.
+- **DISTINCT.** Removes duplicate values and returns only unique values.
+- **ORDER BY & LIMIT.** `DESC` sorts largest to smallest and `LIMIT` keeps only the top rows.
+- **LIKE across Engines.** SQLite ASCII `LIKE` and MySQL's default collation are case-insensitive, while Postgres `LIKE` is case-sensitive (use `ILIKE`).
 
-The next chapter adds the Chennai quantities into one total, and drops a city after the total.
+The next chapter joins multiple tables with `JOIN` and shows how to avoid accidental Cartesian products.
 
 ## Practice
 
-1. Why is dosa missing from the first output?
+1. Why was `vada` (price 30, Chennai) excluded from Query 1's output?
 
 :::answer
-dosa is in Bengaluru, and its price is 120. WHERE asks for Chennai and for a price under 50. AND needs both. dosa fails both tests, so the output has vada and idli only.
+`vada` passes both `IN ('Chennai', 'Pune')` and `BETWEEN 30 AND 45`, but `ORDER BY price DESC` puts it third (45, 40, 30), so `LIMIT 2` cuts it off.
 :::
 
-2. Why is vada printed before idli?
+2. Why does `SELECT name FROM dish WHERE city NOT IN ('Chennai', NULL);` return 0 rows?
 
 :::answer
-ORDER BY price, name sorts by price first. vada is 30 and idli is 40, so vada is the first line. The names would matter only when two prices were equal.
+SQL evaluates `NOT IN ('Chennai', NULL)` as `city != 'Chennai' AND city != NULL`. Because any comparison `!= NULL` is always `UNKNOWN`, the `WHERE` clause is never `TRUE` and returns 0 rows.
 :::
 
-3. Which names does LIKE 'd%' keep in this SQLite run?
+3. When you run `BETWEEN 30 AND 45`, are `30` and `45` included?
 
 :::answer
-Dosa and dosa. idli does not start with d, so it is out. The output order is Dosa then dosa, because ORDER BY name puts uppercase D before lowercase d.
-:::
-
-4. What would Postgres print for that same LIKE?
-
-:::answer
-Postgres LIKE is case-sensitive, so LIKE 'd%' returns dosa and does not return Dosa. ILIKE is the case-insensitive form. The fence in this chapter is the SQLite result, which has both spellings.
+Yes. SQL `BETWEEN a AND b` is inclusive (`price >= 30 AND price <= 45`), so both `vada` (30) and `poha` (45) are included.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the difference between WHERE and ORDER BY?
+Why does `NOT IN` return 0 rows when the list contains `NULL`?
 ---
-WHERE decides which rows stay. ORDER BY decides the order of the rows that stayed. In the first query, WHERE removes dosa. ORDER BY price puts vada before idli. A sort does not remove a row, and a filter does not choose the print order.
+`x NOT IN (a, NULL)` means `x != a AND x != NULL`. In SQL three-valued logic, `x != NULL` is always `UNKNOWN`, so the `AND` never evaluates to `TRUE` and the query returns 0 rows. Use `NOT EXISTS` or filter `IS NOT NULL` to avoid this trap.
 :::
 
 :::qa
-Why do both Chennai rows survive while dosa does not?
+What is the difference between `= NULL` and `IS NULL`?
 ---
-The test is city = 'Chennai' AND price < 50. idli is Chennai at 40. vada is Chennai at 30. Both sides pass for each of them. dosa is Bengaluru at 120, so both sides fail. AND does not keep a row that passes only one side.
+In SQL, `NULL` represents a missing or unknown state rather than a value, so `col = NULL` always evaluates to `UNKNOWN` and returns 0 rows. Always use `IS NULL` or `IS NOT NULL` to test for missing values.
 :::
 
 :::qa
-Why does the second output show Dosa and dosa?
+What do `BETWEEN`, `IN`, and `DISTINCT` do?
 ---
-The build runs SQLite. SQLite's ASCII LIKE is case-insensitive, so LIKE 'd%' matches Dosa and dosa. ORDER BY name then prints Dosa first, because uppercase D sorts before lowercase d in this binary order. idli never matches the pattern.
+`IN` matches a column against a list of values (`city IN ('Chennai', 'Pune')`). `BETWEEN` checks an inclusive range (`price BETWEEN 30 AND 45`). `DISTINCT` removes duplicate rows from the result.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree on this pattern?
+How does `LIKE` case-sensitivity differ across SQLite, MySQL, and Postgres?
 ---
-Postgres LIKE is case-sensitive, so LIKE 'd%' returns dosa only. ILIKE ignores case. MySQL uses the column collation. The usual utf8mb4 collation is case-insensitive and matches both spellings. A binary collation does not. Do not paste the SQLite fence into a Postgres answer.
+Postgres `LIKE` is case-sensitive (use `ILIKE` for case-insensitive matching). SQLite ASCII `LIKE` is case-insensitive, and MySQL's default `utf8mb4` collation is also case-insensitive.
 :::
 
 :::qa
-How is = different from LIKE?
+Why should `LIMIT` always be paired with `ORDER BY`?
 ---
-= asks for the whole value. city = 'Chennai' keeps only that exact city. LIKE 'd%' asks for a prefix, and % stands for the rest. = 'd' would not keep dosa, because dosa is not the one letter d. On SQLite, = is also case-sensitive, while this ASCII LIKE is not.
+Without `ORDER BY`, a database may return rows in any order, so `LIMIT 2` can return different rows across runs or engines. Always define a deterministic sort order with `ORDER BY` before applying `LIMIT`.
 :::
 
-:::qa
-What would OR change in the first query?
----
-OR keeps a row when one side passes. city = 'Chennai' OR price < 50 would still drop nothing that is Chennai, and it would also keep a cheap dish from another city. dosa would still fail both sides. The script uses AND, so a row needs the city and the price together.
-:::
+### Say this in the interview:
+
+- "If a `NOT IN` list contains even one `NULL`, the query returns 0 rows because `x != NULL` is `UNKNOWN`—always prefer `NOT EXISTS` or filter `IS NOT NULL`."
+- "`BETWEEN` includes both endpoints, `IS NULL` checks for missing values, and `LIMIT` should always be paired with `ORDER BY`."
 
 ## Problems
 

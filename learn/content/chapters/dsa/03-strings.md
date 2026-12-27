@@ -8,13 +8,9 @@ tags: [strings, anagram, frequency]
 
 ## Why it matters
 
-String characters ki ek line hai, aur aap `length` aur `charAt` pehle se jaante ho. DSA mein aksar yeh sawal aata hai ki har letter kitni baar aaya, ya do words mein wahi letters hain ya nahi. Aap sort karke bhi compare kar sakte ho, par chhoti alphabet par ek count array zyada sasta padta hai—chhabbees slots, har letter ke liye ek.
+String characters ki ek line hai, aur aap `length()` aur `charAt()` jaante ho. DSA mein aksar yeh sawal aata hai ki har letter kitni baar aaya, ya do words anagram hain ya nahi. Fixed lowercase alphabet par `26` slots ka count array sorting se sasta padta hai—aur `String` immutable hone ke kaaran loop mein `StringBuilder` use karna zaroori hota hai.
 
-Is chapter mein teen sawal hain: `a` se `z` ko `0` se `25` mein kaise map karte hain aur ek word us array mein kaise jaata hai, anagram ka kya matlab hai aur ek hi array par plus phir minus kyun kaafi hai, aur yeh `26` slots kab toot jaate hain jahan map zyada safe hota hai.
-
-Do programs hain: pehla `aabbc` ko ginta hai (`a` do baar, `b` do baar, `c` ek baar), aur doosra `listen` aur `silent` ko pass karta hai jabki `rat` aur `car` ko reject karta hai. Dono sirf chhote English letters maan kar chalte hain—bada letter abhi mat bhejna, kyunki uski limit chapter ke ant mein saaf hogi.
-
-Yeh count aage chalkar hashing jaisa lagega, par abhi `HashMap` ki zaroorat nahi hai. Jab alphabet fixed ho to array seedha aur tez hota hai, isliye pehle yahi seekho.
+Do programs `aabbc` ko ginte hain aur `listen`/`silent` ko `rat`/`car` se alag karte hain, jabki ant mein `26` slots ki limits aur `StringBuilder` saaf dikhte hain.
 
 ## Definition
 
@@ -42,11 +38,7 @@ Yeh `O(1)` tab toot jaata hai jab alphabet fixed na ho (jiski baat ant wale sect
 
 #### 1.2 Read a word
 
-Word `aabbc` hai, jahan loop `i = 0` se `length()` tak chalta hai aur `charAt(i)` us jagah ka letter deta hai. Dhyan rahe ki String par `length()` method hota hai, array wala field nahi, isliye parentheses bhoolna compile error dega.
-
-Teeno counts alag lines par isliye print kiye hain taaki har letter ki ginti alag dikhe—ek string `"2 2 1"` bhi sahi hoti, par is course ka style `println` se ek line mein ek value dikhana hai.
-
-Agar word khali ho to loop ek baar bhi nahi chalta aur teeno prints `0` rehte hain—yeh crash nahi hota kyunki `i < s.length()` condition `0` length par body chalne hi nahi deti.
+Word `aabbc` hai, jahan loop `charAt(i)` se har letter padhta hai (`String` par `length()` method hota hai, array wala field nahi). Khali word par loop nahi chalta aur teeno counts `0` rehte hain.
 
 ```java CharFreq.java run
 public class CharFreq {
@@ -78,9 +70,7 @@ Anagram ka matlab hai do strings mein wahi letters aur wahi ginti ho, chahe orde
 
 #### 2.1 Same letters
 
-Sirf same length hone ka matlab anagram nahi hota: `rat` aur `car` ki length barabar hai, phir bhi dono alag hain. Length sirf pehli chhanni hai aur andar ki ginti doosri chhanni—aapko dono chahiye.
-
-Aap dono words ko sort karke bhi compare kar sakte ho, par sort `O(n log n)` leta hai jabki fixed alphabet par count ek hi `O(n)` loop mein khatam ho jaata hai—isliye yahan count zyada sasta hai.
+Sirf same length anagram nahi hoti: `rat` aur `car` ki length barabar hai, par letters alag hain. Sort `O(n log n)` leta hai jabki fixed alphabet par count `O(n)` mein ho jaata hai.
 
 #### 2.2 Plus then minus
 
@@ -122,6 +112,38 @@ false
 
 Pehli line `listen` aur `silent` hai, jahan same letters aur same ginti hone se yeh anagram hai (`true`), jabki `rat` aur `car` mein `t` aur `c` match nahi karte isliye `false` aata hai.
 
+### 3. Limits
+
+#### 3.1 Beyond lowercase a-z
+
+`26` slots wala array tabhi kaam karta hai jab saare letters lowercase `a` se `z` hon. Agar uppercase `'A'`, digit `'5'`, space `' '`, ya koi Unicode letter aa jaaye, to `char - 'a'` `0..25` ke bahar chala jaata hai aur `ArrayIndexOutOfBoundsException` crash deta hai. General ASCII ke liye `new int[128]` use kar sakte ho, aur kisi bhi Unicode character ke liye `HashMap` (Hashing chapter mein).
+
+#### 3.2 String immutability and StringBuilder
+
+Java mein `String` immutable (patthar par likhi) hoti hai—use badla nahi ja sakta. Loop mein `res = res + ch` karne par har step par poori purani string nayi jagah copy hoti hai, jo `n` steps mein `1 + 2 + ... + n = O(n²)` time le leta hai.
+
+Iske bajaye `StringBuilder` ek whiteboard ki tarah hai jiske end mein aap characters `append` karte ho aur ant mein ek baar `toString()` banate ho—kul `O(n)` time.
+
+```java StringBuildDemo.java run
+public class StringBuildDemo {
+    public static void main(String[] args) {
+        // StringBuilder avoids O(n^2) copying in loops
+        StringBuilder sb = new StringBuilder();
+        String word = "dsa";
+        for (int i = word.length() - 1; i >= 0; i--) {
+            sb.append(word.charAt(i));
+        }
+        System.out.println(sb.toString());
+    }
+}
+```
+
+**Expected output**
+
+```output
+asd
+```
+
 ## Dry run
 
 `aabbc` slot `0` ko do baar, slot `1` ko do baar, aur slot `2` ko ek baar bharta hai, isliye program `2`, `2`, aur `1` print karta hai. `listen` aur `silent` mein same letters hain isliye pehli anagram line `true` aati hai, jabki `rat` aur `car` mein slots zero nahi hote isliye doosri line `false` aati hai. Table words ko store nahi karti, sirf counts rakhti hai.
@@ -137,7 +159,7 @@ Pehli line `listen` aur `silent` hai, jahan same letters aur same ginti hone se 
 
 - **1. A count of letters.** Sirf yeh yaad rakho kaun kitni baar aaya.
 - **2. Anagrams.** Anagram ka matlab hai do strings mein wahi letters, wahi ginti, order kuch bhi.
-- **3. Limits.** Wada toote to array galat slot pe jaata hai, ya seedha girta hai.
+- **3. Limits.** `26` slots sirf `a..z` ke liye hain; baaki characters par `char - 'a'` crash karta hai, aur loop mein string jodne ke liye `+` (`O(n²)`) ke bajaye `StringBuilder` (`O(n)`) chuno.
 - `letter - 'a'` sirf `a` se `z` ke liye hai. Anagram se pehle length check karo. Plus aur minus ke baad har slot zero hona chahiye.
 - Trace dubara padho, khali input aur ek item ka case bhi.
 
@@ -169,20 +191,21 @@ public class Dsa03Q1 {
 ```
 :::
 
-2. `aabbc` mein `count[2]` `1` kyun hai, aur `count[3]` print kyun nahi hota?
+2. `"banana"` mein `count[1]` (`'b'`) aur `count[0]` (`'a'`) kitne hain, aur `count[2]` (`'c'`) print kyun nahi hota?
 
 :::answer
-**Jawab:** `count[2]` `1` hai kyunki `c` ek baar aaya. `count[3]` `0` hai aur chapter ka program use print nahi karta.
+**Jawab:** `"banana"` mein `count[1]` (`'b'`) `1` hai aur `count[0]` (`'a'`) `3` hai. `count[2]` (`'c'`) `0` hai kyunki `'c'` aaya hi nahi.
 
 ```java Dsa03Q2.java run
 public class Dsa03Q2 {
     public static void main(String[] args) {
-        // c is slot 2 once, d is slot 3 and stays zero
-        String s = "aabbc";
+        // banana has 3 'a', 1 'b', and 0 'c'
+        String s = "banana";
         int[] count = new int[26];
         for (int i = 0; i < s.length(); i++) count[s.charAt(i) - 'a']++;
+        System.out.println(count[0]);
+        System.out.println(count[1]);
         System.out.println(count[2]);
-        System.out.println(count[3]);
     }
 }
 ```
@@ -190,22 +213,23 @@ public class Dsa03Q2 {
 **Expected output**
 
 ```output
+3
 1
 0
 ```
 :::
 
-3. `listen` aur `silent` anagram hain. Ek letter ki position alag hone se count kyun nahi bigadta?
+3. `"earth"` aur `"heart"` anagram hain. Ek letter ki position alag hone se count kyun nahi bigadta?
 
 :::answer
-**Jawab:** position count ko nahi bigaadti. Jawab `true` hai. Pehle characters `l` aur `s` alag hain, phir bhi slots zero pe laut aate hain. `listen` ka `l` index `0` pe hai. `silent` ka `l` index `2` pe hai.
+**Jawab:** position count ko nahi bigaadti. Jawab `true` hai. Pehle characters `e` aur `h` alag hain, phir bhi slots zero pe laut aate hain. `"earth"` ka `'e'` index `0` pe hai, jabki `"heart"` ka `'e'` index `1` pe hai.
 
 ```java Dsa03Q3.java run
 public class Dsa03Q3 {
     public static void main(String[] args) {
         // position never enters the slot math
-        String a = "listen";
-        String b = "silent";
+        String a = "earth";
+        String b = "heart";
         int[] count = new int[26];
         for (int i = 0; i < a.length(); i++) {
             count[a.charAt(i) - 'a']++;
@@ -224,8 +248,8 @@ public class Dsa03Q3 {
 
 ```output
 true
-l
-s
+e
+h
 ```
 :::
 
@@ -267,7 +291,7 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 
 1. [Valid Anagram](https://leetcode.com/problems/valid-anagram/) — Easy
 2. [First Unique Character in a String](https://leetcode.com/problems/first-unique-character-in-a-string/) — Easy
-3. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) — Medium
-4. [Group Anagrams](https://leetcode.com/problems/group-anagrams/) — Medium
-5. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy
-6. [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) — Medium
+3. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) — Medium (baad me, ch9 ke baad)
+4. [Group Anagrams](https://leetcode.com/problems/group-anagrams/) — Medium (baad me, ch10 ke baad)
+5. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy (baad me, ch8 ke baad)
+6. [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) — Medium (baad me, ch8/ch25 ke baad)

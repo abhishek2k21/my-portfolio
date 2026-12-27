@@ -30,13 +30,20 @@ When `0` leaves, the indegrees of both `1` and `2` drop to `0`; since `0->1` app
 If `2` had entered before `1`, the order would be `0 2 1 3`. Both orders are valid, as topological order is not necessarily unique; this is simply the order produced by this edge list.
 
 ```java TopoOrder.java run
+import java.util.*;
+
 public class TopoOrder {
     public static void main(String[] args) {
-        // edges 0->1, 0->2, 1->3, 2->3. Kahn prints 0 1 2 3
+        // edges 0->1, 0->2, 1->3, 2->3. Adjacency list + Kahn prints 0 1 2 3 in O(n + e)
         int n = 4;
-        int[] indeg = new int[n];
         int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
-        for (int[] e : edges) indeg[e[1]]++;
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        int[] indeg = new int[n];
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            indeg[e[1]]++;
+        }
         int[] q = new int[n];
         int head = 0, tail = 0;
         for (int i = 0; i < n; i++) if (indeg[i] == 0) q[tail++] = i;
@@ -46,10 +53,9 @@ public class TopoOrder {
             if (seen > 0) System.out.print(" ");
             System.out.print(u);
             seen++;
-            for (int[] e : edges) {
-                if (e[0] != u) continue;
-                indeg[e[1]]--;
-                if (indeg[e[1]] == 0) q[tail++] = e[1];
+            for (int v : adj.get(u)) {
+                indeg[v]--;
+                if (indeg[v] == 0) q[tail++] = v;
             }
         }
         System.out.println();
@@ -65,16 +71,36 @@ public class TopoOrder {
 4
 ```
 
-`CycleSeen` demonstrates the cycle `0->1` and `1->0`, where both indegrees are `1` and no node has indegree `0`. Because no node is ready to enter the queue at the start, the queue stays empty and `0` nodes are placed. In any directed graph, a cycle creates a circular dependency where every node in the cycle waits for another node in the same cycle, so no valid topological order exists where every edge points forward.
+`CycleSeen` runs the full Kahn loop on the cycle `0->1` and `1->0`: both indegrees are `1`, so the queue stays empty, `0` nodes are placed, and `placed < n` (`true`) detects the cycle.
 
 ```java CycleSeen.java run
+import java.util.*;
+
 public class CycleSeen {
     public static void main(String[] args) {
-        // 0->1 and 1->0. both indegrees are 1, so nothing is placed
-        int[] indeg = {1, 1};
+        // 0->1 and 1->0: run Kahn's loop and detect cycle when placed < n
+        int n = 2;
+        int[][] edges = {{0, 1}, {1, 0}};
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        int[] indeg = new int[n];
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            indeg[e[1]]++;
+        }
+        int[] q = new int[n];
+        int head = 0, tail = 0;
+        for (int i = 0; i < n; i++) if (indeg[i] == 0) q[tail++] = i;
         int placed = 0;
-        for (int d : indeg) if (d == 0) placed++;
+        while (head < tail) {
+            int u = q[head++];
+            placed++;
+            for (int v : adj.get(u)) {
+                if (--indeg[v] == 0) q[tail++] = v;
+            }
+        }
         System.out.println(placed);
+        System.out.println(placed < n);
     }
 }
 ```
@@ -83,7 +109,10 @@ public class CycleSeen {
 
 ```output
 0
+true
 ```
+
+**Edge-direction warning:** In prerequisite problems like Course Schedule, `[a, b]` often means "`b` must come before `a` (`b -> a`)", not `a -> b`. Flipping the edge direction reverses the entire order, so always verify the input convention first.
 
 If you removed `3` while its indegree were still `1`, `3` would appear before an edge that still requires it, which is why Kahn's algorithm waits for indegree `0`.
 
@@ -101,8 +130,8 @@ On the cycle `0->1`, `1->0` there is no first removal, so the print is `0`.
 
 ## Common mistakes
 
-- Using an undirected edge here. A topological order needs a direction.
-- Expecting `4` on a cycle. A cycle can place `0` nodes.
+- Using an undirected edge here, or reversing the prerequisite edge direction (`b -> a` vs `a -> b`).
+- Expecting `4` on a cycle. On a cycle, `placed < n`.
 - Treating `0 1 2 3` as the order of every graph. Another valid order is `0 2 1 3`.
 - Forgetting to decrease indegree. The queue then stops, and the count never reaches `n`.
 
@@ -131,10 +160,10 @@ There the question is the group, not the order.
 `0`. Both indegrees are `1`, so the queue stays empty. `CycleSeen` prints that `0`. A full order does not exist in a cycle, because no node can come first.
 :::
 
-3. Can the order of `1` and `2` change?
+3. On a new input `n = 3` with edges `0->1`, `1->2`, and `2->1`, how many nodes does Kahn place and does it detect a cycle?
 
 :::answer
-Yes. If `2` enters the queue before `1`, the order is `0 2 1 3`. Both orders are valid. This program prints `0 1 2 3` because the edges put `1` into the queue first.
+Only `0` is placed (`placed = 1`), while `1` and `2` stay stuck in the cycle. Since `1 < 3`, Kahn detects the cycle.
 :::
 
 ## Interview Q&A

@@ -37,7 +37,7 @@ Brute matlab pehla slow tarika—yahan Two Sum ke liye har pair check karna, jo 
 
 Two Sum ka sawal yeh hai: do alag indexes dhoondo jin par numbers ka sum target ke barabar ho. Kyunki array sorted hone ka koi wada nahi hai, dono ends wale pointers yahan seedha nahi chalenge—map original order mein indexes yaad rakhta hai.
 
-#### 1.2 Two sum
+#### 1.1 Two sum
 
 ```java TwoSum.java run
 import java.util.HashMap;
@@ -71,7 +71,7 @@ none
 
 Unique character ka sawal two sum se alag hai. Yahan partner nahi dhoondh rahe. Yahan ginna hai ki har letter kitni baar aaya, phir left se woh pehla letter chunna hai jo sirf ek baar aaya.
 
-#### 2.2 First unique
+#### 2.1 First unique
 
 ```java FirstUnique.java run
 import java.util.HashMap;
@@ -107,7 +107,7 @@ c
 
 Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte. Us tez ke badle jagah lagti hai. Jagah aur order dono ki seema jaan lo, tab hash choose karo.
 
-#### 3.2 Extra memory
+#### 3.1 Extra memory
 
 > Yaad rakho: HashMap ko seedha print mat karna, order stable nahi hota. Two sum pehle partner dhoondhta hai, phir current number store karta hai, aur indexes `0,1` ki tarah print karta hai. First unique pehle ginti poori karta hai, phir string ke order mein pehla count `1` chunta hai.
 
@@ -155,14 +155,45 @@ public class CollisionDemo {
 
 > Yaad rakho: collision do keys ka ek bucket hai. Chaining list rakhti hai. Open addressing agla khali slot dhundhti hai, aur delete pe tombstone chahiye. Load factor `0.75` pe table double hota hai. Average `O(1)`, worst `O(n)`, resize amortized.
 
+### 5. HashSet and equals/hashCode
+
+`HashSet` ek guest list jaisa hai: aap sirf yeh poochte ho ki koi value andar hai ya nahi (`contains`), uske saath koi doosri value nahi jodte. Andar se `HashSet` ek `HashMap` hi use karta hai, isliye `add` aur `contains` expected `O(1)` time mein chalte hain.
+
+#### 5.1 The equals and hashCode contract
+
+`hashCode()` ko building ka floor samjho aur `equals()` ko exact flat ka darwaza. Agar do keys `equals()` se barabar hain, to unka `hashCode()` **zaroor** same hona chahiye—warna `HashMap` aur `HashSet` galat bucket mein dhoondhenge aur barabar key ko miss kar denge. (Custom class par ek override karo to dono saath override karo.)
+
+```java HashSetDemo.java run
+import java.util.HashSet;
+import java.util.Set;
+public class HashSetDemo {
+    public static void main(String[] args) {
+        // HashSet tracks unique values in expected O(1) time
+        Set<Integer> seen = new HashSet<>();
+        seen.add(3);
+        seen.add(7);
+        seen.add(3);
+        System.out.println(seen.size());
+        System.out.println(seen.contains(7));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+true
+```
+
 ## Dry run
 
-`{2, 7, 11, 15}` aur target `9` par index `0` par `2` store hota hai, aur index `1` par need `2` pehle se map mein index `0` par maujood hai, isliye program `0,1` print karta hai. `{1, 2, 3}` aur target `7` par koi need nahi milti, isliye doosri line `none` aati hai. Collision demo pehle apni chain ki length (`3`), phir open addressing se mila index (`2`), aur phir resize ke baad capacity (`8`) print karta hai—in teeno lines ko file ke inserts se milao, andaaze se nahi.
+`{2, 7, 11, 15}` aur target `9` par index `0` par `2` store hota hai, aur index `1` par need `2` index `0` par mil jaati hai, isliye `0,1` print hota hai. `{1, 2, 3}` aur target `7` par `none` aata hai. Collision demo chain length (`3`), open addressing index (`2`), aur resized capacity (`8`) print karta hai.
 
 ## Common mistakes
 
 - Poora map print karna. Uska order jawab ka hissa nahi hai aur stable bhi nahi hai.
-- Two sum mein lookup ke baad index store karna, jo value ko khud se pair kar sakta hai.
+- Two sum mein lookup se pehle index store karna, jo value ko khud se pair kar sakta hai (index hamesha lookup ke baad store karo).
 - Count table ke baad yeh maan lena ki key order string order hai. First unique ke liye string ko scan karo.
 - Collision ko galat jawab samajhna. Chain isliye hai taaki sahi key phir bhi mile.
 
@@ -172,25 +203,24 @@ public class CollisionDemo {
 - **2. Count then scan.** Unique character ka sawal two sum se alag hai.
 - **3. The trade.** Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte.
 - **4. Collisions, load factor, and resize.** Hash ka wada yeh nahi hai ki har key ka bucket alag hoga.
-- HashMap ko seedha print mat karna, order stable nahi hota. Two sum pehle partner dhoondhta hai, phir current number store karta hai, aur indexes `0,1` ki tarah print karta hai. First unique pehle ginti poori karta hai, phir string ke order mein pehla count `1` chunta hai.
+- **5. HashSet aur contract.** `HashSet` expected `O(1)` mein membership check karta hai, aur barabar keys ka `hashCode` same hona chahiye.
 
 ## Practice
 
-1. `2, 7, 11, 15` aur target `9` pe `need` pehle kiska `7` banta hai, aur answer `0,1` kab return hota hai?
+1. Naye array `{3, 2, 4}` aur target `6` par Two Sum kya return karta hai, aur `3` khud se pair kyun nahi hota?
 
 :::answer
-**Jawab:** pehla `need` `7` hai, number `2` ka. Answer `0,1` tab return hota hai jab index `1` pe `7` aata hai. `2, 7, 11, 15`, target `9`. `i = 0`, `9 - 2 = 7`.
+**Jawab:** jawab `1,2` aata hai (`2` aur `4`). Index `0` par `3` aate waqt map khali hota hai isliye `need = 3` miss hota hai, aur uske baad `3 -> 0` store hota hai; baad mein `2` aur `4` milkar `6` banate hain.
 
 ```java Dsa09Q1.java run
 import java.util.HashMap;
 import java.util.Map;
 public class Dsa09Q1 {
     public static void main(String[] args) {
-        // first need is 7, the hit is the pair 0,1
-        int[] a = {2, 7, 11, 15};
-        int target = 9;
+        // 3 does not self-pair; 2 and 4 at indexes 1 and 2 sum to 6
+        int[] a = {3, 2, 4};
+        int target = 6;
         Map<Integer, Integer> seen = new HashMap<>();
-        int firstNeed = target - a[0];
         String answer = "none";
         for (int i = 0; i < a.length; i++) {
             int need = target - a[i];
@@ -200,7 +230,6 @@ public class Dsa09Q1 {
             }
             seen.put(a[i], i);
         }
-        System.out.println(firstNeed);
         System.out.println(answer);
     }
 }
@@ -209,8 +238,7 @@ public class Dsa09Q1 {
 **Expected output**
 
 ```output
-7
-0,1
+1,2
 ```
 :::
 

@@ -2,45 +2,68 @@
 title: "Indexes"
 slug: indexes
 section: sql
-description: "An index is an extra structure that makes a lookup faster and costs space."
-tags: ["sql","index","explain"]
+description: "Create B-tree, composite, and covering indexes, understand clustered vs secondary lookups across engines, and know when indexes hurt writes."
+tags: ["sql","index","explain","btree","covering-index"]
 code: none
 ---
 
 ## Why it matters
 
-Scanning every row in a table to find `id` 2 is fine when you only have two dishes, but it grinds to a halt when the table grows to millions of rows. An index is an extra data structure that makes lookups fast at the cost of extra disk space and write overhead. In a real-world job, an API request fetches one order by `id`, and the database jumps straight to that row instead of scanning the entire table; in interviews, you will be asked to read a query plan and explain what an index costs on writes.
+Scanning every row in a table to find `id = 4` or `category = 'north'` is fine on six dishes, but it grinds to a halt at millions of rows. Indexes let the database jump straight to matching keys using a sorted B-tree. In real-world backends, knowing *which* `CREATE INDEX` to add—and when a composite index, covering index, or write-overhead trade-off applies—is essential; in interviews, you will be asked how primary-key and secondary-index lookups actually work in InnoDB, PostgreSQL, and SQLite, and why the leftmost-prefix rule matters.
 
 ## Definition
 
-An index stores keys in sorted order and points directly to the matching table rows—it is not a separate table you query by name, but an internal lookup structure the engine uses before reading the row itself. Because a primary key uniquely identifies each row, the database engine indexes it automatically, so you do not need to add a second index on `id` to get fast primary-key lookups.
+Think of a **clustered index** like a dictionary: the words and their full definitions are stored together in sorted order, so finding the word gives you the entire entry in one lookup. Think of a **secondary index** like the index at the back of a textbook: it stores `(topic, page_number)` sorted by topic, so you find the topic there and then flip to that page—unless the back-of-the-book entry itself already contains the answer (**covering index**).
 
-Most indexes use a **B-tree**, keeping keys sorted so the engine can jump straight to a target key instead of scanning from the first row. Rather than guessing whether an index helps, you verify it by reading the query plan. That speed comes with a trade-off: every `INSERT` or `UPDATE` has to update the index alongside the row, and the index consumes extra storage. On a two-row table, the timing difference is invisible, which is why the query plan—not a hunch—is your real evidence.
+How engines store primary and secondary indexes differs:
 
-Never index every column blindly; only index the columns your queries actually filter or look up, since columns you never search on and tiny tables that are always scanned gain nothing from extra indexes. In this chapter, the query filters with `WHERE id = 2`, which the primary key already covers.
+- **SQLite:** A table with `INTEGER PRIMARY KEY` stores its rows directly inside a B-tree keyed by `rowid` (`id` is an alias for `rowid`). For primary-key lookups, there is no separate index-then-row hop—the `rowid` B-tree *is* the table. A secondary index (`CREATE INDEX`) stores `(indexed_columns, rowid)`, so non-covering queries jump from the secondary index to the `rowid` B-tree.
+- **MySQL (InnoDB):** The `PRIMARY KEY` *is* the clustered index—the table rows live inside the PK B-tree leaf pages. A secondary index stores `(indexed_columns, primary_key)`, so a non-covering secondary lookup traverses the secondary B-tree to get the PK, then traverses the clustered PK B-tree to fetch the row.
+- **PostgreSQL:** Rows live in an unordered **heap**, and every index (including the primary key) is a separate B-tree storing `(key, ctid)` pointers to the heap.
+
+**Composite indexes and the leftmost-prefix rule:** `CREATE INDEX idx_cat_price ON dish(category, price)` sorts first by `category`, then by `price` within each category—just like a phone book sorted by `(last_name, first_name)`. Queries filtering on `category` alone or `(category, price)` use the index, but filtering on `price` alone cannot use it because `price` is not the leftmost column.
+
+**Covering indexes:** If an index already contains every column in `WHERE` and `SELECT` (like `SELECT price ... WHERE category = 'south' AND price >= 50` using `(category, price)`), the engine answers directly from the index (**Index-Only Scan** / `USING COVERING INDEX`) without touching the main table.
+
+**When indexes hurt:** Every `INSERT`, `DELETE`, and `UPDATE` of an indexed column must update every affected B-tree, slowing writes and using extra disk and memory. Skip indexes on tiny tables, unused filter columns, or very low-cardinality columns (like a 50/50 boolean).
 
 :::diagram
-title: The index points at the row
-caption: The index keeps ids in order and points at the matching row. A lookup for id 2 reads the index, then only that row. It does not read the row for id 1 first.
-lane: lookup id 2
-lane: index | row for id 2
+title: Clustered vs secondary index lookup
+caption: In SQLite (INTEGER PRIMARY KEY) and InnoDB (PRIMARY KEY), the primary B-tree holds the row directly. A secondary index stores the key plus rowid/PK, requiring a second lookup unless it is a covering index.
+lane: PK lookup | rowid/PK B-tree holds row directly
+lane: Secondary lookup | secondary index -> rowid/PK -> row
+lane: Covering lookup | secondary index has all columns -> done
 :::
 
 ## Example
 
-Brute force is memorising the printed rows, the better step writes the input table first, and the optimal step is the query the build runs, with the output table under it.
+A **brute-force** approach scans the entire table on every query. A **better** approach adds single-column indexes for frequent filters, speeding reads at the cost of write overhead. The **optimal** approach designs composite and covering indexes tailored to actual query predicates while respecting the leftmost-prefix rule.
 
-Two dishes. The lookup is WHERE id = 2. The plan uses the integer primary key.
+All four queries below use this 6-row `dish` table:
 
-| id | name | price |
-| --- | --- | --- |
-| 1 | dosa | 120 |
-| 2 | idli | 40 |
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
+
+### 1. Primary key vs unindexed column (Dialect: SQLite 3)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
-EXPLAIN QUERY PLAN SELECT name FROM dish WHERE id = 2;
+-- Dialect: SQLite 3 (EXPLAIN QUERY PLAN is SQLite-specific; Postgres/MySQL use EXPLAIN)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES
+  (1, 'south', 'dosa', 120),
+  (2, 'south', 'idli', 40),
+  (3, 'south', 'vada', 50),
+  (4, 'north', 'paneer', 180),
+  (5, 'north', 'roti', 30),
+  (6, 'drink', 'chai', 25);
+EXPLAIN QUERY PLAN SELECT name FROM dish WHERE id = 4;
+EXPLAIN QUERY PLAN SELECT name FROM dish WHERE category = 'north';
 ```
 
 **Expected output**
@@ -48,108 +71,210 @@ EXPLAIN QUERY PLAN SELECT name FROM dish WHERE id = 2;
 ```output
 plan
 SEARCH dish USING INTEGER PRIMARY KEY (rowid=?)
+
+plan
+SCAN dish
 ```
 
-The table holds dosa as id 1 at 120, and idli as id 2 at 40. The statement is not a SELECT of the name. It is EXPLAIN QUERY PLAN of that lookup. SQLite prints a header, plan, and then one detail line. SEARCH dish USING INTEGER PRIMARY KEY (rowid=?) means the engine jumps to the primary key. It does not scan dosa first and then idli. INTEGER PRIMARY KEY in SQLite is the rowid, which is why the plan says rowid=?.
+### 2. Adding a secondary index with `CREATE INDEX` (Dialect: SQLite 3; `CREATE INDEX` is standard SQL)
 
-Postgres calls the command EXPLAIN. MySQL calls it EXPLAIN. The words in the plan differ. The idea is the same: read the plan before you add an index you cannot name. Do not paste this SQLite sentence into a Postgres answer as if the text were identical. Say that the primary key is an index, and that the plan shows a lookup by that key rather than a scan of every row.
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
 
-A lookup on name, in this table, has no extra index. The engine may read both rows. This script does not show that scan. The shown plan is the id lookup only. If you added an index on name and the plan still said SCAN, the index is not the one the query used. Name the plan line, or do not claim the index helped.
+```sql
+-- Dialect: SQLite 3 (CREATE INDEX syntax works identically in PostgreSQL and MySQL)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES
+  (1, 'south', 'dosa', 120),
+  (2, 'south', 'idli', 40),
+  (3, 'south', 'vada', 50),
+  (4, 'north', 'paneer', 180),
+  (5, 'north', 'roti', 30),
+  (6, 'drink', 'chai', 25);
+CREATE INDEX idx_dish_cat ON dish(category);
+EXPLAIN QUERY PLAN SELECT name, price FROM dish WHERE category = 'north';
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH dish USING INDEX idx_dish_cat (category=?)
+```
+
+### 3. Composite covering index (Dialect: SQLite 3)
+
+Because `idx_dish_cat_price` includes both `category` and `price`, selecting `price` needs zero table lookups.
+
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
+
+```sql
+-- Dialect: SQLite 3
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES
+  (1, 'south', 'dosa', 120),
+  (2, 'south', 'idli', 40),
+  (3, 'south', 'vada', 50),
+  (4, 'north', 'paneer', 180),
+  (5, 'north', 'roti', 30),
+  (6, 'drink', 'chai', 25);
+CREATE INDEX idx_dish_cat_price ON dish(category, price);
+EXPLAIN QUERY PLAN SELECT price FROM dish WHERE category = 'south' AND price >= 50;
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH dish USING COVERING INDEX idx_dish_cat_price (category=? AND price>?)
+```
+
+### 4. Leftmost-prefix miss on `(category, price)` (Dialect: SQLite 3)
+
+Filtering only on `price` skips `idx_dish_cat_price` and falls back to `SCAN dish`.
+
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
+
+```sql
+-- Dialect: SQLite 3
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES
+  (1, 'south', 'dosa', 120),
+  (2, 'south', 'idli', 40),
+  (3, 'south', 'vada', 50),
+  (4, 'north', 'paneer', 180),
+  (5, 'north', 'roti', 30),
+  (6, 'drink', 'chai', 25);
+CREATE INDEX idx_dish_cat_price ON dish(category, price);
+EXPLAIN QUERY PLAN SELECT name FROM dish WHERE price = 40;
+```
+
+**Expected output**
+
+```output
+plan
+SCAN dish
+```
 
 ## Dry run
 
-Insert dosa as id 1 and idli as id 2. Ask for the plan of SELECT name FROM dish WHERE id = 2. The engine chooses the integer primary key. The printed detail is SEARCH dish USING INTEGER PRIMARY KEY (rowid=?). The lookup for id 2 reads the index and then the idli row. It does not read the dosa row first. The picture above is that jump: lookup id 2, then the index, then the row for id 2. The output is not the name idli. EXPLAIN QUERY PLAN prints the plan, and a plain SELECT would print the name. This fence is the plan. Change the WHERE to a column with no index and this line would no longer be the honest plan.
+In Query 1, `WHERE id = 4` hits SQLite's `INTEGER PRIMARY KEY` (`rowid` B-tree) directly (`SEARCH`), whereas `WHERE category = 'north'` has no index and prints `SCAN dish`.
+
+In Query 2, `CREATE INDEX idx_dish_cat ON dish(category)` creates a secondary B-tree storing `(category, rowid)`. SQLite searches `idx_dish_cat` for `'north'`, then uses each `rowid` to fetch `name` and `price` from the main `rowid` B-tree.
+
+In Query 3, `idx_dish_cat_price` stores `(category, price, rowid)`. Since the query filters on `(category, price)` and only selects `price`, all needed columns are already inside the index, so SQLite prints `USING COVERING INDEX`.
+
+In Query 4, `WHERE price = 40` omits `category`, violating the leftmost-prefix rule for `(category, price)`, so SQLite falls back to `SCAN dish`.
 
 ## Common mistakes
 
-- Adding an index and never reading the plan. The plan is how you know the lookup used it.
-- Indexing every column. Each extra index costs space and makes INSERT and UPDATE do more work.
-- Expecting this fence to print idli. The statement is EXPLAIN QUERY PLAN, so the text is the plan line.
-- Pasting SQLite's INTEGER PRIMARY KEY (rowid=?) into a Postgres or MySQL answer. Those engines index the primary key and print different EXPLAIN text.
-- Confusing the index with the table. The table is the rows. The index is the extra structure that points at a row.
+- Claiming SQLite's `INTEGER PRIMARY KEY` or MySQL InnoDB's `PRIMARY KEY` is a separate side-structure that points to the row. In both engines, the primary B-tree *is* the table storage.
+- Creating a composite index `(a, b)` and expecting `WHERE b = 10` to use it. Without the leftmost column `a`, a standard B-tree cannot narrow the search.
+- Indexing every column "just in case." Every index slows `INSERT`, `UPDATE`, and `DELETE` and consumes storage.
+- Assuming `EXPLAIN QUERY PLAN` syntax works in PostgreSQL or MySQL. Those engines use `EXPLAIN` (and `EXPLAIN ANALYZE`) with their own output columns.
 
 ## Summary
 
-- **Structure.** An index is an extra sorted structure that points at rows. It makes a lookup faster and costs space.
-- **Primary key.** id is already indexed. The plan jumps to id 2 and does not read dosa first.
-- **Plan.** SQLite prints SEARCH dish USING INTEGER PRIMARY KEY (rowid=?). That line is the output.
-- **Cost.** Writes must update the index too. A two-row table will not feel faster. Trust the plan.
-- **Engines.** Postgres says EXPLAIN. MySQL says EXPLAIN. The words differ. The lookup idea is the same. The build runs SQLite.
+- **Clustered / rowid storage.** In MySQL InnoDB (`PRIMARY KEY`) and SQLite (`INTEGER PRIMARY KEY`), the table rows live directly in the primary B-tree; PostgreSQL uses a heap plus separate B-tree indexes.
+- **Secondary index path.** Non-covering secondary indexes store `(key, PK/rowid/ctid)` and perform a second lookup to fetch remaining columns.
+- **Composite & leftmost prefix.** An index on `(category, price)` serves `category` and `(category, price)` queries, but not `price` alone.
+- **Covering index.** Including all filtered and selected columns in the index avoids touching the main table (`USING COVERING INDEX` / `Index Only Scan`).
+- **Write trade-off.** Skip indexes on tiny tables or write-heavy tables where queries never filter on those columns, because writes must update every index.
 
-The next chapter is a transaction: several writes that commit together, or roll back together.
+The next chapter covers transactions and ACID guarantees, showing how concurrent writes either commit together or roll back cleanly.
 
 ## Practice
 
-1. What does the plan line say, and what does it not say?
+1. Why does Query 1 print `SEARCH dish USING INTEGER PRIMARY KEY (rowid=?)` for `id = 4` without creating a separate index?
 
 :::answer
-It says SEARCH dish USING INTEGER PRIMARY KEY (rowid=?). It does not print the name idli. The statement asked for the plan of a lookup on id 2, not for the row itself.
+In SQLite, `INTEGER PRIMARY KEY` is an alias for `rowid`, and the table itself is stored as a B-tree keyed by `rowid`. No separate index is needed for `id` lookups.
 :::
 
-2. Why does the lookup skip dosa?
+2. Why did Query 3 print `USING COVERING INDEX` while Query 2 did not?
 
 :::answer
-The primary key is an index. The engine jumps to id 2, which is idli, and reads that row. It does not walk id 1 first. The diagram is that jump, from the lookup through the index to the row for id 2.
+Query 3 only selects `price` and filters on `category` and `price`, which are both inside `idx_dish_cat_price(category, price)`. Query 2 selects `name` and `price` using `idx_dish_cat(category)`, so it must still look up the rowid B-tree for `name` and `price`.
 :::
 
-3. What does the index cost?
+3. Why does Query 4 fall back to `SCAN dish` even though `price` is in `idx_dish_cat_price`?
 
 :::answer
-It takes space, and every insert or update of the key must update the index as well as the row. On this two-row table the time difference is invisible. The plan is the evidence that the lookup used the key.
+`idx_dish_cat_price` is ordered by `(category, price)`. Because `category` is the leftmost column and is missing from `WHERE price = 40`, matching `price = 40` rows could be scattered under every category, forcing a full scan.
 :::
 
-4. Why is a second index on id unnecessary here?
+4. How does a secondary index lookup in MySQL InnoDB differ from PostgreSQL?
 
 :::answer
-INTEGER PRIMARY KEY is already the index SQLite uses for id. The plan names that key. Another index on the same column would cost more space and would not be the structure this plan shows.
+In InnoDB, a non-covering secondary index stores the primary key, so the engine looks up the secondary B-tree and then searches the clustered PK B-tree. In PostgreSQL, the secondary index stores a physical `ctid` pointing directly to the heap tuple.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is an index?
+How does a clustered primary key differ from a secondary index?
 ---
-An index is an extra structure that makes a lookup faster and costs space. It keeps keys in order and points at the matching rows. It is not the table. The table still holds dosa and idli. The index is how the engine jumps to id 2 instead of reading every row.
+In MySQL InnoDB, the `PRIMARY KEY` is the clustered index—leaf pages hold the full table rows. In SQLite, `INTEGER PRIMARY KEY` aliases `rowid`, so the table itself is the `rowid` B-tree. A secondary index is a separate B-tree storing `(indexed_cols, PK/rowid)`, requiring a second lookup unless it covers all selected columns.
 :::
 
 :::qa
-Why does this plan use the primary key?
+What is the leftmost-prefix rule in composite indexes?
 ---
-WHERE id = 2 looks up the column that is INTEGER PRIMARY KEY. SQLite indexes that key as the rowid. EXPLAIN QUERY PLAN prints SEARCH dish USING INTEGER PRIMARY KEY (rowid=?). The engine does not need a second index on id to produce that line.
+An index on `(a, b, c)` is sorted by `a`, then `b`, then `c`. Queries filtering on `(a)`, `(a, b)`, or `(a, b, c)` can use it, whereas filtering on `b` or `c` alone cannot because values are not globally sorted by `b`.
 :::
 
 :::qa
-What is the difference between EXPLAIN on SQLite, Postgres, and MySQL?
+What is a covering index (index-only scan)?
 ---
-This script uses SQLite's EXPLAIN QUERY PLAN, and the detail line mentions INTEGER PRIMARY KEY and rowid. Postgres uses EXPLAIN, and MySQL uses EXPLAIN. Both index a primary key, and their plan text is not this SQLite sentence. Describe the lookup, and do not pretend the words match.
+A covering index contains every column referenced in the query's `WHERE`, `JOIN`, `ORDER BY`, and `SELECT` clauses. The engine satisfies the query directly from the index B-tree without reading the base table/heap.
 :::
 
 :::qa
-When should you skip an index?
+When do indexes hurt performance?
 ---
-Skip it when the table is tiny and a scan is cheap, or when no query filters on that column. Each index costs space and slows writes, because the write must update the index too. Add an index for the lookup you can point at in the plan, such as id in this chapter.
+Every `INSERT`, `DELETE`, and `UPDATE` touching indexed columns must update every B-tree index on the table, increasing write latency, lock contention, and disk/memory usage. Tiny tables and low-cardinality columns also rarely benefit from indexes.
 :::
 
 :::qa
-Why is the output not idli?
+How does PostgreSQL store tables and indexes compared to InnoDB?
 ---
-The SQL is EXPLAIN QUERY PLAN, not SELECT name. The fence is the header plan and the search line. A SELECT name FROM dish WHERE id = 2 would print idli, and that is a different statement. This chapter checks that you can read the plan.
+PostgreSQL stores rows in an unordered heap, so both primary and secondary indexes store `(key, ctid)` heap pointers. InnoDB clusters rows inside the primary key B-tree, and secondary indexes store the primary key value instead of a physical row pointer.
 :::
 
 :::qa
-What does the diagram show that the plan also shows?
+What is the difference between `EXPLAIN QUERY PLAN` in SQLite and `EXPLAIN` in PostgreSQL/MySQL?
 ---
-The lookup for id 2 goes to the index and then to the row for id 2. It does not read the row for id 1 first. The plan's SEARCH ... INTEGER PRIMARY KEY is that same jump, written as the text SQLite prints. The picture and the plan agree.
+SQLite's `EXPLAIN QUERY PLAN` outputs concise lines like `SEARCH ... USING COVERING INDEX` or `SCAN`. PostgreSQL and MySQL use `EXPLAIN` (and `EXPLAIN ANALYZE`) with detailed columns/nodes such as `Seq Scan`/`Index Only Scan` or `type: ALL`/`ref`/`const`.
 :::
 
 ## Problems
 
-Read these next. They are the official pages for indexes and for the plan text on each engine.
+Read these official pages for indexes, composite indexes, and `EXPLAIN` across PostgreSQL, MySQL, and SQLite.
 
 1. [PostgreSQL indexes](https://www.postgresql.org/docs/current/indexes.html)
-2. [PostgreSQL EXPLAIN](https://www.postgresql.org/docs/current/sql-explain.html)
-3. [PostgreSQL index types](https://www.postgresql.org/docs/current/indexes-types.html)
+2. [PostgreSQL multicolumn indexes](https://www.postgresql.org/docs/current/indexes-multicolumn.html)
+3. [PostgreSQL EXPLAIN](https://www.postgresql.org/docs/current/sql-explain.html)
 4. [MySQL CREATE INDEX](https://dev.mysql.com/doc/refman/8.4/en/create-index.html)
-5. [MySQL EXPLAIN](https://dev.mysql.com/doc/refman/8.4/en/explain.html)
+5. [MySQL InnoDB clustered and secondary indexes](https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html)
 6. [SQLite query planning](https://www.sqlite.org/queryplanner.html)
-7. [SQLite EXPLAIN](https://www.sqlite.org/lang_explain.html)
+7. [SQLite EXPLAIN QUERY PLAN](https://www.sqlite.org/eqp.html)

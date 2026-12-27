@@ -2,45 +2,68 @@
 title: "Indexes"
 slug: indexes
 section: sql
-description: "Index extra structure hai jo lookup tez karti hai aur space leti hai."
-tags: ["sql","index","explain"]
+description: "B-tree, composite, aur covering indexes banayein, engines mein clustered vs secondary lookup samjhein, aur jaanein index writes ko kab slow karta hai."
+tags: ["sql","index","explain","btree","covering-index"]
 code: none
 ---
 
 ## Why it matters
 
-Table mein sirf do dishes hon to `id` 2 dhoondhne ke liye har row padhna chal jaata hai, lekin jab table mein laakhon rows hon to woh plan fail ho jaata hai. Index ek extra data structure hai jo lookup ko tez karta hai, badle mein thoda extra space aur write overhead leta hai. Real-world job mein jab koi request `id` se ek order maangti hai, to database poori table scan karne ke bajay seedha us row par jump karta hai; interviews mein aapko query plan padh kar batana hota hai ki writes par index ki kya cost aati hai.
+`id = 4` ya `category = 'north'` dhoondhne ke liye poori table scan karna chhah dishes par chal jaata hai, par laakhon rows par database atak jaata hai. Indexes sorted B-tree ki madad se seedhe matching keys par jump karne dete hain. Real-world backends mein yeh jaanna zaroori hai ki kaun sa `CREATE INDEX` lagana hai, composite aur covering index kab kaam aate hain, aur writes par kya cost aati hai; interviews mein InnoDB, PostgreSQL, aur SQLite ke primary vs secondary lookup aur leftmost-prefix rule zaroor poochhe jaate hain.
 
 ## Definition
 
-Index keys ko sorted order mein rakhta hai aur matching table rows ki taraf point karta hai—yeh koi alag table nahi hai jise aap naam se query karein, balki ek internal lookup structure hai jise engine row padhne se pehle use karta hai. Kyunki primary key har row ko uniquely pehchanti hai, database engine use pehle se index karke rakhta hai, isliye fast lookup ke liye aapko `id` par doosra index jodne ki zaroorat nahi hoti.
+**Clustered index** ko ek dictionary ki tarah samjhein: shabd aur unke poore matlab ek hi sorted order mein saath rakhe hote hain, isliye shabd milte hi poori entry mil jaati hai. **Secondary index** kitaab ke peeche bane index jaisa hai: wahan `(topic, page_number)` sorted hota hai, isliye pehle topic dekhte hain aur phir us page par jaate hain—jab tak peeche wale index mein hi saara jawab na mil jaaye (**covering index**).
 
-Zyadatar indexes **B-tree** structure use karte hain jisme keys sorted rehti hain, taaki engine pehli row se chalne ke bajay seedhe target key par jump kar sake. Index kaam kar raha hai ya nahi, iska andaaza lagane ke bajay aap query plan padh kar verify karte hain. Is speed ki ek cost hoti hai: har `INSERT` ya `UPDATE` par engine ko row ke saath index bhi update karna padta hai, aur index disk space bhi leta hai. Do rows ki table par time ka farak dikhai nahi deta, isliye aapka asli saboot query plan hai, koi andaza nahi.
+Alag engines primary aur secondary indexes ko alag tarah store karte hain:
 
-Har column par blind tareeke se index mat lagaiye; sirf unhi columns par index lagaiye jinhe aapki queries filter ya look up karti hain, kyunki jin columns par aap kabhi search nahi karte aur jo chhoti tables hamesha scan hoti hain unhe extra index se koi fayda nahi hota. Is chapter ki query `WHERE id = 2` par lookup karti hai, jise primary key pehle se cover karti hai.
+- **SQLite:** `INTEGER PRIMARY KEY` wali table apni rows ko seedhe `rowid` ke B-tree mein store karti hai (`id` `rowid` ka alias hai). Primary-key lookup ke liye koi alag index-se-row jump nahi hota—`rowid` B-tree hi table hai. Secondary index (`CREATE INDEX`) `(indexed_columns, rowid)` store karta hai, isliye non-covering queries secondary index se `rowid` B-tree par jaati hain.
+- **MySQL (InnoDB):** `PRIMARY KEY` hi clustered index hai—table ki rows PK B-tree ke leaf pages mein rehti hain. Secondary index `(indexed_columns, primary_key)` store karta hai, isliye non-covering secondary lookup pehle secondary B-tree se PK nikaalta hai, phir PK B-tree se row padhta hai.
+- **PostgreSQL:** Rows unordered **heap** mein rehti hain, aur har index (primary key samet) ek alag B-tree hai jo heap tuple ka `(key, ctid)` pointer rakhta hai.
+
+**Composite indexes aur leftmost-prefix rule:** `CREATE INDEX idx_cat_price ON dish(category, price)` pehle `category` se sort karta hai, phir har category ke andar `price` se—bilkul `(last_name, first_name)` wali phone book ki tarah. `category` ya `(category, price)` wali queries ise use karti hain, par akela `price` ise use nahi kar sakta kyunki `price` leftmost column nahi hai.
+
+**Covering indexes:** Agar index mein `WHERE` aur `SELECT` ke saare columns maujood hon (jaise `(category, price)` par `SELECT price ... WHERE category = 'south' AND price >= 50`), to engine main table ko chhue bina seedhe index se jawab de deta hai (**Index-Only Scan** / `USING COVERING INDEX`).
+
+**Index kab nuksan karta hai:** Har `INSERT`, `DELETE`, aur indexed column ka `UPDATE` har B-tree ko update karta hai, jisse writes slow hote hain aur disk/RAM zyada lagti hai. Chhoti tables, unused filter columns, ya low-cardinality columns (jaise boolean flag) par index mat lagayein.
 
 :::diagram
-title: The index points at the row
-caption: The index keeps ids in order and points at the matching row. A lookup for id 2 reads the index, then only that row. It does not read the row for id 1 first.
-lane: lookup id 2
-lane: index | row for id 2
+title: Clustered vs secondary index lookup
+caption: SQLite (INTEGER PRIMARY KEY) aur InnoDB (PRIMARY KEY) mein primary B-tree mein hi row hoti hai. Secondary index key ke saath rowid/PK rakhta hai, isliye covering na hone par doosra lookup lagta hai.
+lane: PK lookup | rowid/PK B-tree holds row directly
+lane: Secondary lookup | secondary index -> rowid/PK -> row
+lane: Covering lookup | secondary index has all columns -> done
 :::
 
 ## Example
 
-Brute force printed rows ko yaad karna hai, better step pehle input table likhta hai, aur optimal step woh query hai jo build chalati hai, output table uske neeche.
+**Brute-force** tareeqa har query par poori table scan karta hai. **Better** tareeqa frequent filters par single-column indexes jodta hai, jisse reads tez hote hain par write cost badhti hai. **Optimal** tareeqa actual query predicates ke hisaab se leftmost-prefix rule maante hue composite aur covering indexes banata hai.
 
-Do dishes hain. Lookup WHERE id = 2 hai. Plan integer primary key use karta hai.
+Neeche chaaron queries is 6-row `dish` table par chalti hain:
 
-| id | name | price |
-| --- | --- | --- |
-| 1 | dosa | 120 |
-| 2 | idli | 40 |
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
+
+### 1. Primary key vs bina index wala column (Dialect: SQLite 3)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
-EXPLAIN QUERY PLAN SELECT name FROM dish WHERE id = 2;
+-- Dialect: SQLite 3 (EXPLAIN QUERY PLAN is SQLite-specific; Postgres/MySQL use EXPLAIN)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES
+  (1, 'south', 'dosa', 120),
+  (2, 'south', 'idli', 40),
+  (3, 'south', 'vada', 50),
+  (4, 'north', 'paneer', 180),
+  (5, 'north', 'roti', 30),
+  (6, 'drink', 'chai', 25);
+EXPLAIN QUERY PLAN SELECT name FROM dish WHERE id = 4;
+EXPLAIN QUERY PLAN SELECT name FROM dish WHERE category = 'north';
 ```
 
 **Expected output**
@@ -48,108 +71,210 @@ EXPLAIN QUERY PLAN SELECT name FROM dish WHERE id = 2;
 ```output
 plan
 SEARCH dish USING INTEGER PRIMARY KEY (rowid=?)
+
+plan
+SCAN dish
 ```
 
-Table dosa ko id 1 aur 120 pe rakhti hai, aur idli ko id 2 aur 40 pe. Statement name ka SELECT nahi hai. Woh us lookup ka EXPLAIN QUERY PLAN hai. SQLite header plan print karta hai, phir ek detail line. SEARCH dish USING INTEGER PRIMARY KEY (rowid=?) ka matlab hai engine primary key pe jump karta hai. Woh pehle dosa scan nahi karta aur phir idli. SQLite mein INTEGER PRIMARY KEY rowid hai, isliye plan rowid=? kehta hai.
+### 2. `CREATE INDEX` se secondary index banana (Dialect: SQLite 3; `CREATE INDEX` standard SQL hai)
 
-Postgres is command ko EXPLAIN kehta hai. MySQL bhi EXPLAIN kehta hai. Plan ke shabd alag hain. Idea wahi hai: plan padho, usse pehle ki aap aisa index jodo jiska naam aap na le sako. Is SQLite sentence ko Postgres ke jawab mein mat chipkao jaise text same ho. Kaho ki primary key index hai, aur plan us key se lookup dikhata hai, har row ke scan ki jagah.
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
 
-name pe lookup, is table mein, extra index nahi rakhti. Engine dono rows padh sakta hai. Yeh script woh scan nahi dikhati. Dikhaaya plan sirf id lookup hai. Agar aap name pe index jodo aur plan phir bhi SCAN kahe, to woh index woh nahi hai jo query ne use kiya. Plan ki line ka naam lo, warna yeh mat kaho ki index ne madad ki.
+```sql
+-- Dialect: SQLite 3 (CREATE INDEX syntax works identically in PostgreSQL and MySQL)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES
+  (1, 'south', 'dosa', 120),
+  (2, 'south', 'idli', 40),
+  (3, 'south', 'vada', 50),
+  (4, 'north', 'paneer', 180),
+  (5, 'north', 'roti', 30),
+  (6, 'drink', 'chai', 25);
+CREATE INDEX idx_dish_cat ON dish(category);
+EXPLAIN QUERY PLAN SELECT name, price FROM dish WHERE category = 'north';
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH dish USING INDEX idx_dish_cat (category=?)
+```
+
+### 3. Composite covering index (Dialect: SQLite 3)
+
+Kyunki `idx_dish_cat_price` mein `category` aur `price` dono hain, `price` select karne ke liye table lookup nahi lagta.
+
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
+
+```sql
+-- Dialect: SQLite 3
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES
+  (1, 'south', 'dosa', 120),
+  (2, 'south', 'idli', 40),
+  (3, 'south', 'vada', 50),
+  (4, 'north', 'paneer', 180),
+  (5, 'north', 'roti', 30),
+  (6, 'drink', 'chai', 25);
+CREATE INDEX idx_dish_cat_price ON dish(category, price);
+EXPLAIN QUERY PLAN SELECT price FROM dish WHERE category = 'south' AND price >= 50;
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH dish USING COVERING INDEX idx_dish_cat_price (category=? AND price>?)
+```
+
+### 4. `(category, price)` par leftmost-prefix miss (Dialect: SQLite 3)
+
+Sirf `price` par filter karne se `idx_dish_cat_price` skip ho jaata hai aur `SCAN dish` chalta hai.
+
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
+
+```sql
+-- Dialect: SQLite 3
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES
+  (1, 'south', 'dosa', 120),
+  (2, 'south', 'idli', 40),
+  (3, 'south', 'vada', 50),
+  (4, 'north', 'paneer', 180),
+  (5, 'north', 'roti', 30),
+  (6, 'drink', 'chai', 25);
+CREATE INDEX idx_dish_cat_price ON dish(category, price);
+EXPLAIN QUERY PLAN SELECT name FROM dish WHERE price = 40;
+```
+
+**Expected output**
+
+```output
+plan
+SCAN dish
+```
 
 ## Dry run
 
-dosa ko id 1 insert karo aur idli ko id 2. SELECT name FROM dish WHERE id = 2 ka plan maango. Engine integer primary key chunta hai. Printed detail SEARCH dish USING INTEGER PRIMARY KEY (rowid=?) hai. id 2 ki lookup index padhti hai aur phir idli wali row. Woh pehle dosa wali row nahi padhti. Upar wali picture wahi jump hai: lookup id 2, phir index, phir id 2 ki row. Output naam idli nahi hai. EXPLAIN QUERY PLAN plan print karta hai, aur plain SELECT naam print karta. Yeh fence plan hai. WHERE ko aise column pe badlo jiska index nahi, to yeh line imaandar plan nahi rehti.
+Query 1 mein `WHERE id = 4` seedhe SQLite ke `INTEGER PRIMARY KEY` (`rowid` B-tree) par jaata hai (`SEARCH`), jabki `WHERE category = 'north'` par koi index nahi hai aur woh `SCAN dish` print karta hai.
+
+Query 2 mein `CREATE INDEX idx_dish_cat ON dish(category)` ek secondary B-tree banata hai jo `(category, rowid)` rakhta hai. SQLite `idx_dish_cat` mein `'north'` dhoondhta hai, aur phir har `rowid` se main `rowid` B-tree mein jaakar `name` aur `price` nikaalta hai.
+
+Query 3 mein `idx_dish_cat_price` `(category, price, rowid)` store karta hai. Kyunki query `(category, price)` par filter karti hai aur sirf `price` maangti hai, saare columns index mein hi mil jaate hain aur SQLite `USING COVERING INDEX` print karta hai.
+
+Query 4 mein `WHERE price = 40` `category` ko chhod deta hai, jo `(category, price)` ke leftmost-prefix rule ko todta hai, isliye SQLite `SCAN dish` par aa jaata hai.
 
 ## Common mistakes
 
-- Index jodna aur plan kabhi na padhna. Plan se pata chalta hai ki lookup ne use kiya.
-- Har column pe index lagana. Har extra index space leta hai aur INSERT aur UPDATE ko zyada kaam karwata hai.
-- Yeh expect karna ki fence idli print kare. Statement EXPLAIN QUERY PLAN hai, isliye text plan ki line hai.
-- SQLite ka INTEGER PRIMARY KEY (rowid=?) Postgres ya MySQL ke jawab mein chipkana. Woh engines primary key index karte hain aur alag EXPLAIN text print karte hain.
-- Index ko table samajh lena. Table rows hain. Index extra structure hai jo row ki taraf point karta hai.
+- Yeh kehna ki SQLite ka `INTEGER PRIMARY KEY` ya MySQL InnoDB ka `PRIMARY KEY` koi alag structure hai jo row ki taraf point karta hai. Dono engines mein primary B-tree khud table storage hai.
+- `(a, b)` par composite index banakar `WHERE b = 10` mein uske chalne ki ummeed rakhna. Leftmost column `a` ke bina standard B-tree search nahi kar sakta.
+- Har column par bina soche index lagana. Har index `INSERT`, `UPDATE`, aur `DELETE` ko slow karta hai aur storage leta hai.
+- SQLite ke `EXPLAIN QUERY PLAN` syntax ko PostgreSQL ya MySQL mein chalana. Woh engines `EXPLAIN` (aur `EXPLAIN ANALYZE`) use karte hain jinke output columns alag hote hain.
 
 ## Summary
 
-- **Structure.** Index extra sorted structure hai jo rows ki taraf point karta hai. Woh lookup tez karti hai aur space leti hai.
-- **Primary key.** id pehle se indexed hai. Plan id 2 pe jump karta hai aur dosa ko pehle nahi padhta.
-- **Plan.** SQLite SEARCH dish USING INTEGER PRIMARY KEY (rowid=?) print karta hai. Wohi line output hai.
-- **Cost.** Writes ko index bhi update karna hota hai. Do row ki table tez mehsoos nahi hogi. Plan pe bharosa karo.
-- **Engines.** Postgres EXPLAIN kehta hai. MySQL EXPLAIN kehta hai. Shabd alag hain. Lookup ka idea wahi hai. Build SQLite chalata hai.
+- **Clustered / rowid storage.** MySQL InnoDB (`PRIMARY KEY`) aur SQLite (`INTEGER PRIMARY KEY`) mein table rows seedhe primary B-tree mein rehti hain; PostgreSQL heap aur alag B-tree indexes use karta hai.
+- **Secondary index path.** Non-covering secondary indexes `(key, PK/rowid/ctid)` rakhte hain aur baaki columns laane ke liye doosra lookup karte hain.
+- **Composite & leftmost prefix.** `(category, price)` index `category` aur `(category, price)` queries ke kaam aata hai, akele `price` ke nahi.
+- **Covering index.** Query ke saare filtered aur selected columns index mein hone par main table/heap padhne ki zaroorat nahi padti (`USING COVERING INDEX` / `Index Only Scan`).
+- **Write trade-off.** Chhoti ya write-heavy tables par bina kaam ke indexes mat lagayein, kyunki writes ko har index update karna padta hai.
 
-Agle chapter transaction hai: kai writes jo saath commit hon, ya saath roll back hon.
+Agla chapter transactions aur ACID guarantees par hai, jahan kai writes ek saath commit ya roll back hoti hain.
 
 ## Practice
 
-1. Plan ki line kya kehti hai, aur kya nahi kehti?
+1. Query 1 mein `id = 4` ke liye alag index banaye bina `SEARCH dish USING INTEGER PRIMARY KEY (rowid=?)` kyun aaya?
 
 :::answer
-Woh kehti hai SEARCH dish USING INTEGER PRIMARY KEY (rowid=?). Woh naam idli print nahi karti. Statement ne id 2 ki lookup ka plan maanga, row khud nahi.
+SQLite mein `INTEGER PRIMARY KEY` `rowid` ka alias hota hai, aur table khud `rowid` par bani B-tree hoti hai. Isliye `id` lookup ke liye alag index ki zaroorat nahi padti.
 :::
 
-2. Lookup dosa ko kyun chhodti hai?
+2. Query 3 mein `USING COVERING INDEX` kyun print hua jabki Query 2 mein nahi?
 
 :::answer
-Primary key index hai. Engine id 2 pe jump karta hai, jo idli hai, aur us row ko padhta hai. Woh pehle id 1 nahi chalta. Diagram wahi jump hai, lookup se index se id 2 ki row tak.
+Query 3 sirf `price` select karti hai aur `category` va `price` par filter karti hai, jo dono `idx_dish_cat_price(category, price)` mein hain. Query 2 `idx_dish_cat(category)` se `name` aur `price` maangti hai, isliye use `rowid` B-tree par jaana padta hai.
 :::
 
-3. Index ka cost kya hai?
+3. Query 4 mein `price` `idx_dish_cat_price` mein hone ke baad bhi `SCAN dish` kyun aaya?
 
 :::answer
-Woh space leti hai, aur key ka har insert ya update row ke saath index bhi update karta hai. Is do-row table pe time ka farak dikhta nahi. Plan saboot hai ki lookup ne key use ki.
+`idx_dish_cat_price` pehle `category` aur phir `price` se sorted hai. `WHERE price = 40` mein leftmost column `category` nahi hai, isliye `price = 40` wali rows har category mein bikhri ho sakti hain aur full scan karna padta hai.
 :::
 
-4. id pe doosra index yahan zaroori kyun nahi?
+4. MySQL InnoDB mein secondary index lookup PostgreSQL se alag kaise hai?
 
 :::answer
-INTEGER PRIMARY KEY pehle se woh index hai jo SQLite id ke liye use karta hai. Plan usi key ka naam leta hai. Usi column pe doosra index zyada space leta, aur woh structure nahi hai jo yeh plan dikhata hai.
+InnoDB mein non-covering secondary index primary key store karta hai, isliye engine secondary B-tree ke baad clustered PK B-tree search karta hai. PostgreSQL mein secondary index seedhe heap tuple ka physical `ctid` pointer rakhta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Index kya hai?
+Clustered primary key aur secondary index mein kya farak hai?
 ---
-Index extra structure hai jo lookup tez karti hai aur space leti hai. Woh keys ko order mein rakhta hai aur matching rows ki taraf point karta hai. Woh table nahi hai. Table ab bhi dosa aur idli rakhti hai. Index woh raasta hai jis se engine har row padhe bina id 2 pe jump karta hai.
+MySQL InnoDB mein `PRIMARY KEY` hi clustered index hai—leaf pages mein poori table rows hoti hain. SQLite mein `INTEGER PRIMARY KEY` `rowid` ka alias hai, isliye table khud `rowid` B-tree hai. Secondary index ek alag B-tree hai jo `(indexed_cols, PK/rowid)` rakhta hai, isliye covering na hone par doosra lookup lagta hai.
 :::
 
 :::qa
-Yeh plan primary key kyun use karta hai?
+Composite indexes mein leftmost-prefix rule kya hai?
 ---
-WHERE id = 2 us column ko dhoondhta hai jo INTEGER PRIMARY KEY hai. SQLite us key ko rowid ki tarah index karta hai. EXPLAIN QUERY PLAN SEARCH dish USING INTEGER PRIMARY KEY (rowid=?) print karta hai. Engine ko us line ke liye id pe doosre index ki zaroorat nahi.
+`(a, b, c)` par bana index pehle `a`, phir `b`, phir `c` se sorted hota hai. `(a)`, `(a, b)`, ya `(a, b, c)` par filter karne wali queries ise use kar sakti hain, jabki akela `b` ya `c` nahi kar sakta kyunki values globally `b` se sorted nahi hotin.
 :::
 
 :::qa
-SQLite, Postgres, aur MySQL ke EXPLAIN mein kya farak hai?
+Covering index (index-only scan) kya hota hai?
 ---
-Yeh script SQLite ka EXPLAIN QUERY PLAN use karti hai, aur detail line INTEGER PRIMARY KEY aur rowid ka naam leti hai. Postgres EXPLAIN use karta hai, aur MySQL EXPLAIN use karta hai. Dono primary key index karte hain, aur unka plan text yeh SQLite sentence nahi hai. Lookup batao, aur yeh mat samjho ki shabd milte hain.
+Covering index mein query ke `WHERE`, `JOIN`, `ORDER BY`, aur `SELECT` ke saare columns maujood hote hain. Engine base table ya heap ko padhe bina seedhe index B-tree se hi result de deta hai.
 :::
 
 :::qa
-Index kab chhodna chahiye?
+Indexes performance ko kab nuksan pahunchate hain?
 ---
-Use chhodo jab table chhoti ho aur scan sasta ho, ya jab koi query us column pe filter na kare. Har index space leta hai aur writes dheemi karta hai, kyunki write ko index bhi update karna hota hai. Index us lookup ke liye jodo jise aap plan mein dikha sako, jaise is chapter mein id.
+Indexed columns ko chhoone wale har `INSERT`, `DELETE`, aur `UPDATE` ko table ke har B-tree index ko update karna padta hai, jisse write latency, lock contention, aur disk/RAM usage badhta hai. Chhoti tables aur low-cardinality columns ko bhi index se fayda nahi hota.
 :::
 
 :::qa
-Output idli kyun nahi hai?
+PostgreSQL tables aur indexes ko InnoDB ke mukable kaise store karta hai?
 ---
-SQL EXPLAIN QUERY PLAN hai, SELECT name nahi. Fence header plan hai aur search line hai. SELECT name FROM dish WHERE id = 2 idli print karta, aur woh alag statement hai. Yeh chapter check karta hai ki aap plan padh sako.
+PostgreSQL rows ko ek unordered heap mein rakhta hai, isliye primary aur secondary dono indexes `(key, ctid)` heap pointers store karte hain. InnoDB rows ko primary key B-tree ke andar cluster karta hai, aur secondary indexes physical pointer ki jagah primary key value rakhte hain.
 :::
 
 :::qa
-Diagram woh kya dikhata hai jo plan bhi dikhata hai?
+SQLite ke `EXPLAIN QUERY PLAN` aur PostgreSQL/MySQL ke `EXPLAIN` mein kya farak hai?
 ---
-id 2 ki lookup index pe jaati hai aur phir id 2 ki row pe. Woh pehle id 1 ki row nahi padhti. Plan ka SEARCH ... INTEGER PRIMARY KEY wahi jump hai, us text mein jo SQLite print karta hai. Picture aur plan agree karte hain.
+SQLite ka `EXPLAIN QUERY PLAN` `SEARCH ... USING COVERING INDEX` ya `SCAN` jaisi chhoti lines deta hai. PostgreSQL aur MySQL `EXPLAIN` (aur `EXPLAIN ANALYZE`) use karte hain jo `Seq Scan`/`Index Only Scan` ya `type: ALL`/`ref`/`const` jaise detailed nodes/columns dikhate hain.
 :::
 
 ## Problems
 
-Ab yeh padho. Yeh indexes aur har engine ke plan text ke official pages hain.
+PostgreSQL, MySQL, aur SQLite par indexes, composite indexes, aur `EXPLAIN` ke liye yeh official pages padhein.
 
 1. [PostgreSQL indexes](https://www.postgresql.org/docs/current/indexes.html)
-2. [PostgreSQL EXPLAIN](https://www.postgresql.org/docs/current/sql-explain.html)
-3. [PostgreSQL index types](https://www.postgresql.org/docs/current/indexes-types.html)
+2. [PostgreSQL multicolumn indexes](https://www.postgresql.org/docs/current/indexes-multicolumn.html)
+3. [PostgreSQL EXPLAIN](https://www.postgresql.org/docs/current/sql-explain.html)
 4. [MySQL CREATE INDEX](https://dev.mysql.com/doc/refman/8.4/en/create-index.html)
-5. [MySQL EXPLAIN](https://dev.mysql.com/doc/refman/8.4/en/explain.html)
+5. [MySQL InnoDB clustered and secondary indexes](https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html)
 6. [SQLite query planning](https://www.sqlite.org/queryplanner.html)
-7. [SQLite EXPLAIN](https://www.sqlite.org/lang_explain.html)
+7. [SQLite EXPLAIN QUERY PLAN](https://www.sqlite.org/eqp.html)

@@ -8,11 +8,7 @@ tags: [arrays, prefix-sum, rotation]
 
 ## Why it matters
 
-Aap array ke slot, index, aur `length` jaan chuke ho. DSA mein usi line par sawal aate hain—jaise kisi range ka sum nikalna ya line ko ek kadam right khiskana.
-
-Is chapter mein teen sawal hain: prefix ke baad range sum subtraction kyun ban jaata hai, right rotate mein last value pehle kyun bachani padti hai, aur off-by-one bugs kahan aa sakte hain.
-
-Pehla array `2, 1, 3, 4` hai (prefix `10`, index `1` se `3` ka sum `8`), aur doosra `1, 2, 3, 4` hai jo right rotate ke baad `4, 1, 2, 3` banega. Jo slots print nahi hote woh gayab nahi hote, bas dikhte nahi.
+Aap array ke slot, index, aur `length` jaan chuke ho. DSA mein usi line par sawal aate hain—kisi range ka sum nikalna, array ko `1` ya `k` steps rotate karna, ya sabse bada contiguous subarray dhoondhna. Pehla array `2, 1, 3, 4` hai (prefix `10`, index `1` se `3` ka sum `8`), aur rotate samples `1, 2, 3, 4` aur `1, 2, 3, 4, 5` hain.
 
 ## Definition
 
@@ -71,7 +67,7 @@ public class PrefixSum {
 
 Right rotate by one ka matlab hai har value ek index aage khisak jaaye aur aakhri slot ki value front par aa jaaye. Array ki length nahi badalti, sirf values ghoomti hain.
 
-#### 2.2 Index movement
+#### 2.1 Index movement (by 1)
 
 ```text
 last = a[length - 1]
@@ -102,7 +98,51 @@ public class RotateRight {
 3
 ```
 
-#### 4.1 The running sum
+#### 2.2 Rotate by k (3-reverse trick)
+
+Socho paanch dibbon ki ek train `[1, 2, 3, 4, 5]` hai, aur aakhri `k = 2` dibbon ko aage laana hai. Ek-ek karke `k` baar shift karna `O(n * k)` lega. Iske bajaye teen baar palat do: pehle poori train palto (`5, 4, 3, 2, 1`), phir pehle `k` dibbe palto (`4, 5, 3, 2, 1`), aur phir baaki `n - k` dibbe palto (`4, 5, 1, 2, 3`). Agar `k >= n` ho to pehle `k = k % n` kar lo kyunki `n` steps ghoomne par train wahin aa jaati hai. Yeh `O(n)` time aur `O(1)` extra space leta hai.
+
+```java RotateByK.java run
+import java.util.Arrays;
+public class RotateByK {
+    static void reverse(int[] a, int l, int r) {
+        while (l < r) {
+            int t = a[l];
+            a[l] = a[r];
+            a[r] = t;
+            l++;
+            r--;
+        }
+    }
+    static void rotate(int[] a, int k) {
+        if (a.length == 0) return;
+        k %= a.length;
+        reverse(a, 0, a.length - 1);
+        reverse(a, 0, k - 1);
+        reverse(a, k, a.length - 1);
+    }
+    public static void main(String[] args) {
+        // rotate right by k = 2 and k = 7 (wraps around length 5)
+        int[] a = {1, 2, 3, 4, 5};
+        rotate(a, 2);
+        System.out.println(Arrays.toString(a));
+        int[] b = {1, 2, 3, 4, 5};
+        rotate(b, 7);
+        System.out.println(Arrays.toString(b));
+    }
+}
+```
+
+**Expected output**
+
+```output
+[4, 5, 1, 2, 3]
+[4, 5, 1, 2, 3]
+```
+
+### 3. Kadane's algorithm
+
+#### 3.1 The running sum
 
 Ungli rakh ke step by step chalo:
 
@@ -115,7 +155,7 @@ Ungli rakh ke step by step chalo:
 
 Khali array par `a[0]` crash karega, isliye pehle length check karo. Ek element par loop nahi chalta aur wahi element best hota hai.
 
-#### 4.2 All negative, and a zero
+#### 3.2 All negative, and a zero
 
 Teesra sample `{0}` hai, jahan loop nahi chalta aur output `0` aata hai—zero ek valid subarray hai.
 
@@ -151,7 +191,7 @@ public class KadaneDemo {
 
 ## Dry run
 
-`2, 1, 3, 4` se shuru karo: prefix slots `2`, `3`, `6`, aur `10` bante hain, isliye pehli line `10` print hoti hai, aur index `1` se `3` tak ka sum `10 - 2 = 8` aata hai (jo `1 + 3 + 4` ke barabar hai). Rotate sample `1, 2, 3, 4` hai, jahan `4` bachakar peeche chalne se array `4, 1, 2, 3` ban jaata hai; program index `0`, `1`, aur `3` print karta hai isliye `4`, `1`, aur `3` dikhte hain jabki index `2` par `2` chhupa rehta hai. Kadane `{-2, 1, -3, 4, -1, 2, 1, -5, 4}` par `4 + -1 + 2 + 1 = 6` rakhta hai, `{-3, -1, -2}` par `-1` deta hai, aur `{0}` par `0` print karta hai.
+`2, 1, 3, 4` ka prefix `2, 3, 6, 10` banta hai, isliye `10` aur range `1..3` (`10 - 2 = 8`) print hote hain. Rotate `1, 2, 3, 4` ko `4, 1, 2, 3` banata hai (`4, 1, 3` print), `RotateByK` `{1, 2, 3, 4, 5}` ko `k = 2` par `[4, 5, 1, 2, 3]` banata hai, aur Kadane `6`, `-1`, aur `0` deta hai.
 
 ## Common mistakes
 
@@ -163,23 +203,23 @@ public class KadaneDemo {
 ## Summary
 
 - **Prefix.** Ek baar jodo. Range `L` se `R` ka sum `pre[R] - pre[L - 1]` hai. `L = 0` pe seedha `pre[R]` hai.
-- **Rotate.** Last value pehle bachaao. Shift end se shuru karo, taaki original value overwrite na ho.
+- **Rotate.** Ek step mein last value bacha kar end se shift karo; `k` steps ke liye `k %= length` lekar teen reverse (poora, `0..k-1`, `k..n-1`) `O(n)` time aur `O(1)` space mein karte hain.
 - **Bounds.** Index `0` pehli slot hai. Aakhri legal index `length - 1` hai. `a[length]` array ke bahar hai.
 - **Kadane.** Har index pe purana sum jodo, ya yahin se naya hissa shuru karo. `best` chhote `cur` se neeche nahi aata.
 - **Edges.** Khali array pe `a[0]` mat padhna. Sab negative ho to sabse bada number hi best hai. Akela `0` valid hai.
 
 ## Practice
 
-1. Array `2, 1, 3, 4` pe `pre[2]` kitna hai, aur woh kaun se indexes ka sum hai?
+1. Array `5, 2, 6, 1` pe `pre[2]` kitna hai, aur woh kaun se indexes ka sum hai?
 
 :::answer
-**Jawab:** `pre[2]` `6` hai. Woh indexes `0`, `1`, aur `2` ka sum hai: `2 + 1 + 3`. `a = {2, 1, 3, 4}`. `pre[0]` seedha `2` hai. `pre[1] = 2 + 1 = 3`. `pre[2] = 3 + 3 = 6`.
+**Jawab:** `pre[2]` `13` hai. Woh indexes `0`, `1`, aur `2` ka sum hai: `5 + 2 + 6`. `a = {5, 2, 6, 1}`. `pre[0]` seedha `5` hai. `pre[1] = 5 + 2 = 7`. `pre[2] = 7 + 6 = 13`.
 
 ```java Dsa02Q1.java run
 public class Dsa02Q1 {
     public static void main(String[] args) {
         // prefix at index 2 covers slots 0, 1, and 2
-        int[] a = {2, 1, 3, 4};
+        int[] a = {5, 2, 6, 1};
         int[] pre = new int[a.length];
         pre[0] = a[0];
         for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
@@ -192,21 +232,21 @@ public class Dsa02Q1 {
 **Expected output**
 
 ```output
-6
-6
+13
+13
 ```
 :::
 
-2. Indexes `1` se `3` ka sum `pre[3] - pre[0]` kyun hai? `pre[3] - pre[1]` galat kyun hai?
+2. Array `5, 2, 6, 1` par indexes `1` se `3` ka sum `pre[3] - pre[0]` kyun hai? `pre[3] - pre[1]` galat kyun hai?
 
 :::answer
-**Jawab:** `8` sahi hai. `pre[3] - pre[1]` `7` deta hai, woh galat hai. Prefix: `2, 3, 6, 10`. Range indexes `1` se `3` values `1, 3, 4` hain, seedha jod `8`. `pre[3]` poori line `10` hai.
+**Jawab:** `9` sahi hai (`2 + 6 + 1`). `pre[3] - pre[1]` `7` deta hai, woh galat hai. Prefix: `5, 7, 13, 14`. `pre[3]` poori line `14` hai, aur `pre[0] = 5` hatane par `9` milta hai, jabki `pre[1]` hatane par `2` bhi gir jaata hai.
 
 ```java Dsa02Q2.java run
 public class Dsa02Q2 {
     public static void main(String[] args) {
         // subtract the slot before the range, not the range start
-        int[] a = {2, 1, 3, 4};
+        int[] a = {5, 2, 6, 1};
         int[] pre = new int[a.length];
         pre[0] = a[0];
         for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
@@ -219,21 +259,21 @@ public class Dsa02Q2 {
 **Expected output**
 
 ```output
-8
+9
 7
 ```
 :::
 
-3. Prefix ka loop `i = 0` se kyun nahi chalna chahiye?
+3. Array `5, 2, 6, 1` par prefix ka loop `i = 0` se kyun nahi chalna chahiye?
 
 :::answer
-**Jawab:** `i = 0` se loop `pre[-1]` maangta hai, woh slot hai hi nahi. Sahi shuruaat: `pre[0] = a[0] = 2`, phir `i` `1` se. `pre[1] = 2 + 1 = 3`, `pre[2] = 3 + 3 = 6`, `pre[3] = 6 + 4 = 10`.
+**Jawab:** `i = 0` se loop `pre[-1]` maangta hai, woh slot hai hi nahi. Sahi shuruaat: `pre[0] = a[0] = 5`, phir `i` `1` se. `pre[1] = 7`, `pre[2] = 13`, `pre[3] = 14`.
 
 ```java Dsa02Q3.java run
 public class Dsa02Q3 {
     public static void main(String[] args) {
         // seed index 0 by hand, then add from index 1
-        int[] a = {2, 1, 3, 4};
+        int[] a = {5, 2, 6, 1};
         int[] pre = new int[a.length];
         pre[0] = a[0];
         for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
@@ -248,10 +288,10 @@ public class Dsa02Q3 {
 **Expected output**
 
 ```output
-2
-3
-6
-10
+5
+7
+13
+14
 ```
 :::
 
@@ -295,5 +335,5 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 2. [Rotate Array](https://leetcode.com/problems/rotate-array/) — Medium
 3. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium
 4. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) — Easy
-5. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium
+5. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium (baad me, ch10 ke baad)
 6. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) — Medium

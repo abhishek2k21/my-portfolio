@@ -30,17 +30,17 @@ Usi session ke andar `CURRVAL` woh aakhri number lautaata hai jo `NEXTVAL` ne *i
 
 `NEXTVAL` ek baar number de de to peeche nahi jaata—agar insert roll back ho jaaye, to woh number wapas nahi milta aur agli call `3` de sakti hai bhale hi `2` wali row kabhi commit na hui ho. Sequences performance ke liye memory cache mein kuch numbers pehle se reserve kar sakti hain; agar instance restart ho ya session drop ho, to bache hue cached numbers skip ho jaate hain. Interviews mein in gaps ko bug na kahein balki consumed numbers kahein, aur inhe kabhi `max(id) + 1` se bharne ki koshish na karein (primary key ko unique hona chahiye, gap-free nahi).
 
-### Identity aur AUTO_INCREMENT column par rehte hain
+### Identity, Postgres sequences, aur AUTO_INCREMENT
 
-PostgreSQL `id bigint GENERATED AS IDENTITY` (jo `serial` ka modern replacement hai) ke zariye counter ko seedhe column par rakhta hai, jisse insert mein `id` chhodne par engine khud agla number bhar deta hai. MySQL bhi `id BIGINT PRIMARY KEY AUTO_INCREMENT` ke saath yahi karta hai. Halanki Oracle 12c+ mein bhi column identity available hai, phir bhi kai Oracle teams explicit sequences aur `NEXTVAL` pasand karti hain kyunki ek hi standalone sequence ko kai tables share kar sakti hain.
+PostgreSQL mein **dono** options hain: aap Oracle ki tarah standalone `CREATE SEQUENCE card_seq` banakar `nextval('card_seq')` aur `currval('card_seq')` function call kar sakte hain, ya column par `id bigint GENERATED AS IDENTITY` (jo `serial` ka modern replacement hai aur internally ek sequence hi chalata hai) laga sakte hain taaki insert mein `id` chhodne par engine khud agla number bhar de. MySQL standalone sequences nahi rakhta—woh `id BIGINT PRIMARY KEY AUTO_INCREMENT` use karta hai. Halanki Oracle 12c+ mein bhi column identity available hai, phir bhi kai Oracle teams explicit sequences aur `NEXTVAL` pasand karti hain kyunki ek hi standalone sequence ko kai tables share kar sakti hain.
 
-| | Oracle sequence | PostgreSQL identity | MySQL AUTO_INCREMENT |
+| | Oracle sequence | PostgreSQL (`SEQUENCE` / `IDENTITY`) | MySQL AUTO_INCREMENT |
 | --- | --- | --- | --- |
-| Kya hai | Alag object agla number deta hai | Counter column par hai | Counter column par hai |
-| Syntax | `card_seq.NEXTVAL` | `GENERATED AS IDENTITY` | `AUTO_INCREMENT` |
+| Kya hai | Alag object agla number deta hai | Standalone `CREATE SEQUENCE` + `GENERATED AS IDENTITY` | Counter column par hai |
+| Syntax | `card_seq.NEXTVAL` | `nextval('card_seq')` ya `GENERATED AS IDENTITY` | `AUTO_INCREMENT` |
 | Kab use karo | Oracle insert ka id | Postgres insert ka id | MySQL insert ka id |
-| Speed ya memory | Number table ke bahar, gap ho sakta hai | Engine column bharta hai | Engine column bharta hai |
-| Common pitfall | `max(id) + 1` | `NEXTVAL` bhool kar id khud likhna | Do sessions ko ek max dena |
+| Speed ya memory | Number table ke bahar, gap ho sakta hai | Sequence/identity table ke bahar, gap ho sakta hai | Engine column bharta hai |
+| Common pitfall | `max(id) + 1` | Oracle ka `.NEXTVAL` syntax Postgres par copy karna | Do sessions ko ek max dena |
 
 Oracle par naya id `sequence_name.NEXTVAL` se lo, kyunki counter row ke andar nahi, alag sequence object mein rehta hai.
 
@@ -48,42 +48,85 @@ Yeh page in statements ko SQLite par nahi chalati.
 
 ## Example
 
-Do insert ek hi `card_seq` se id lenge. Dono rows ka id `1` hoga ya `1` phir `2`, yeh pehle guess karo.
+Neeche 5-row sample data (`Meera`, `Ravi`, `Asha`, `Kabir`, `Sara`) par 3 worked examples hain—Oracle, PostgreSQL, aur MySQL ke exact dialects ke saath.
+
+**Example 1 (Oracle — `CREATE SEQUENCE` aur `card_seq.NEXTVAL` 5 rows par):**
 
 ```sql illustrative
+-- Dialect: Oracle
 CREATE SEQUENCE card_seq START WITH 1 INCREMENT BY 1;
 INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Meera');
 INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Ravi');
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Asha');
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Kabir');
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Sara');
+SELECT id, holder FROM cards ORDER BY id;
 ```
-
-Neeche ka result sample hai.
 
 ```output
-1 Meera
-2 Ravi
+id|holder
+1|Meera
+2|Ravi
+3|Asha
+4|Kabir
+5|Sara
 ```
 
-Pehli `NEXTVAL` `1` deti hai, kyunki start `1` hai. Doosri `NEXTVAL` `2` deti hai, kyunki increment `1` hai. `Meera` aur `Ravi` alag id rakhte hain. `max(id) + 1` is sample mein hai hi nahi. Do sessions isi sequence se alag number paate hain.
-
-Postgres aur MySQL id ko column par rakhte hain. Insert id kyun nahi likhta, yeh pehle guess karo.
+**Example 2 (PostgreSQL — `CREATE SEQUENCE` + `nextval('card_seq')` aur `GENERATED AS IDENTITY`):**
 
 ```sql illustrative
+-- Dialect: PostgreSQL
+CREATE SEQUENCE card_seq START 1 INCREMENT 1;
+INSERT INTO cards (id, holder) VALUES
+  (nextval('card_seq'), 'Meera'),
+  (nextval('card_seq'), 'Ravi'),
+  (nextval('card_seq'), 'Asha'),
+  (nextval('card_seq'), 'Kabir'),
+  (nextval('card_seq'), 'Sara');
+
+-- Ya column-level identity:
 CREATE TABLE pg_cards (
   id bigint GENERATED AS IDENTITY PRIMARY KEY,
   holder text
 );
+```
+
+```output
+id|holder
+1|Meera
+2|Ravi
+3|Asha
+4|Kabir
+5|Sara
+```
+
+PostgreSQL mein standalone `CREATE SEQUENCE` aur `nextval('card_seq')` dono maujood hain; bas syntax dot-notation (`card_seq.NEXTVAL`) ke bajay function call (`nextval('card_seq')`) hai.
+
+**Example 3 (MySQL `AUTO_INCREMENT` & rollback gap across 5 attempts):**
+
+```sql illustrative
+-- Dialect: MySQL
 CREATE TABLE my_cards (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
   holder VARCHAR(40)
 );
+-- Agar id=2 (Ravi) wala insert ROLLBACK ho jaaye aur baaki 4 commit hon:
 ```
 
-Dono statements column par counter lagate hain. Insert sirf holder likhe to engine id bharta hai. Oracle wala insert `NEXTVAL` khud likhta hai, kyunki sequence alag object hai. `GENERATED AS IDENTITY` Postgres ka naam hai. `AUTO_INCREMENT` MySQL ka naam hai. Teeno ka matlab naya unique number hai. Jagah alag hai.
+```output
+id|holder
+1|Meera
+3|Asha
+4|Kabir
+5|Sara
+```
 
-Khud try karo. `Meera` wala insert roll back ho jaaye to agla `NEXTVAL` `2` kyun de sakta hai?
+`id=2` roll back hone ke baad bhi counter `2` ko wapas nahi deta; agli row `Asha` ko `3` milta hai.
+
+Khud try karo. `Ravi` wala insert roll back ho jaaye to agla `NEXTVAL` `3` kyun deta hai?
 
 :::answer
-`NEXTVAL` number de kar aage badh chuka hota hai. Roll back use sequence ko wapas nahi karta. Agla call `2` de sakta hai, chahe `1` wali row table mein na ho. Yeh gap normal hai. Use `max(id) + 1` se mat bharo, kyunki do sessions phir ek hi max padh sakte hain.
+`NEXTVAL` number `2` de kar aage badh chuka hota hai. Roll back table ki row hata deta hai, sequence ko peeche nahi karta. Isliye agli call `3` deti hai, aur `1, 3, 4, 5` ka gap bilkul normal hai.
 :::
 
 ## Common mistakes
@@ -91,15 +134,15 @@ Khud try karo. `Meera` wala insert roll back ho jaaye to agla `NEXTVAL` `2` kyun
 - `max(id) + 1` se naya id banana. Do sessions ek hi max padh kar ek hi id bana lete hain.
 - Roll back ke gap ko bug kehna. `NEXTVAL` wapas nahi aata.
 - `CURRVAL` us session mein padhna jisne `NEXTVAL` abhi tak nahi maanga.
-- Postgres par `VARCHAR2` ki tarah `NEXTVAL` har insert par copy kar dena, jab identity column khud bharti hai.
-- MySQL par alag sequence maangna, jab `AUTO_INCREMENT` column par hai.
+- Oracle ka `card_seq.NEXTVAL` syntax seedhe Postgres par copy kar dena—Postgres mein `CREATE SEQUENCE` toh hota hai, par call `nextval('card_seq')` likhte hain (ya `GENERATED AS IDENTITY` use karte hain).
+- MySQL par alag `CREATE SEQUENCE` maangna, jab wahan `AUTO_INCREMENT` column par rehta hai.
 
 ## Summary
 
 - **NEXTVAL.** `card_seq.NEXTVAL` agla number deta hai. `Meera` `1` leti hai aur `Ravi` `2`.
 - **Bahar.** Sequence table ki row nahi hai. Insert use khud likhta hai.
 - **Gap.** Roll back number wapas nahi karta. Agla id jump kar sakta hai.
-- **Identity.** PostgreSQL counter column par `GENERATED AS IDENTITY` se rakhta hai.
+- **Identity aur Postgres sequences.** PostgreSQL mein standalone `CREATE SEQUENCE` + `nextval('seq')` aur column-level `GENERATED AS IDENTITY` dono milte hain.
 - **AUTO_INCREMENT.** MySQL counter column par rakhta hai, alag sequence object roz nahi likhta.
 
 Agla chapter Oracle pagination hai, jahan pehla page `FETCH FIRST` se kata jaata hai.
@@ -135,7 +178,7 @@ CURRVAL kab kaam karta hai?
 :::qa
 PostgreSQL aur MySQL id alag kaise dete hain?
 ---
-PostgreSQL `GENERATED AS IDENTITY` column par counter rakhta hai. MySQL `AUTO_INCREMENT` column par rakhta hai. Insert id chhod sakta hai, aur engine bharta hai. Oracle insert `sequence_name.NEXTVAL` khud likhta hai, kyunki sequence alag object hai. Teeno naya unique number dete hain. Jagah aur syntax alag hain.
+PostgreSQL mein `CREATE SEQUENCE` + `nextval('card_seq')` aur column-level `GENERATED AS IDENTITY` dono options hain. MySQL `AUTO_INCREMENT` column par rakhta hai. Oracle `sequence_name.NEXTVAL` (ya 12c+ identity) use karta hai. Teeno naya unique number dete hain, bas syntax aur object model alag hain.
 :::
 
 :::qa

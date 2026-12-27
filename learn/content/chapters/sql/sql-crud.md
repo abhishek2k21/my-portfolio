@@ -13,32 +13,72 @@ Jo table kabhi nahi badalti, woh sirf ek baar padhi jaane wali static list hoti 
 
 ## Definition
 
-CRUD ek row par hone wale chaar basic operations ko kehte hain: **Create** nayi row add karta hai (`INSERT`), **Read** rows wapas laata hai (`SELECT`), **Update** matching rows ke columns badalta hai (`UPDATE`), aur **Delete** matching rows ko hataata hai (`DELETE`).
+CRUD ek row par hone wale chaar basic operations ko kehte hain: **Create** (`INSERT`), **Read** (`SELECT`), **Update** (`UPDATE`), aur **Delete** (`DELETE`). SQL commands ko chaar groups mein baanta jaata hai: **DDL** (Data Definition Language: `CREATE`, `ALTER`, `DROP`, `TRUNCATE` — table shape ke liye), **DML** (Data Manipulation Language: `INSERT`, `UPDATE`, `DELETE`, `SELECT` — rows ke liye), **DCL** (Data Control Language: `GRANT`, `REVOKE` — permissions ke liye), aur **TCL** (Transaction Control Language: `COMMIT`, `ROLLBACK` — transactions ke liye). Common data types mein integers (`INT`/`INTEGER`), decimal (`NUMERIC`/`DECIMAL`), text (`VARCHAR(n)`/`TEXT`), boolean (`BOOLEAN`), aur date/time (`DATE`/`TIMESTAMP`) aate hain.
 
-Dono scripts same menu se shuru hoti hain: `id` 1 `dosa` hai `120` par, aur `id` 2 `idli` hai `40` par. Pehli script sirf `idli` ko update karti hai, jabki doosri sirf `idli` ko delete karti hai. Kyunki build har script ko ek naye SQLite database par chalata hai, delete wali script updated `50` se nahi balki dubara `40` se shuru hoti hai.
+**DDL Portability Note:** `id INTEGER PRIMARY KEY` sirf **SQLite** mein apne aap `id` generate karta hai. **PostgreSQL** mein auto-increment ke liye `id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY` aur **MySQL** mein `id INT AUTO_INCREMENT PRIMARY KEY` likhna padta hai.
 
-`WHERE` clause un rows ko chunta hai jin par kaam karna hai—jaise `WHERE id = 2` sirf us row ko target karta hai jiski primary key `2` hai. `UPDATE` mein `WHERE` chhod dene par table ki saari rows badal jaati hain, aur `DELETE` mein `WHERE` chhod dene par saari rows delete ho jaati hain. `WHERE` ke andar `=` comparison ke liye hota hai, jabki value badalne ke liye `SET` use hota hai: `SET price = 50` matched row ke `price` column mein `50` likhta hai.
+`WHERE` clause batata hai kin rows par kaam hoga (`WHERE id = 2`). Bina `WHERE` ke `UPDATE` saari rows badal deta hai aur `DELETE` saari rows mita deta hai. **UPSERT** (`INSERT ... ON CONFLICT DO UPDATE` SQLite/Postgres mein, ya `ON DUPLICATE KEY UPDATE` MySQL mein) tab kaam aata hai jab row maujood ho to update karna ho, warna insert.
 
-Postgres aur SQLite dono mein aap `INSERT`, `UPDATE`, ya `DELETE` ke saath `RETURNING` laga kar usi statement mein modified row wapas paa sakte hain, lekin MySQL mein yeh support nahi hai. Isliye yeh scripts `RETURNING` use nahi kartin, balki change ke turant baad ek `SELECT` chalati hain jo MySQL, Postgres, aur SQLite teeno par bharosemand output deta hai.
-
-Primary key ab bhi har row ko uniquely pehchanti hai: `id` 1 ko dubara `INSERT` karne par error aayega kyunki `1` pehle se `dosa` ke paas hai. `UPDATE` nayi row nahi banata, aur `DELETE` row ko khaali price ke saath nahi chhodta balki poori row hi hata deta hai.
+`DELETE` ek-ek row hatata hai (filterable with `WHERE`, rollback possible), `TRUNCATE` poori table tez se khaali karta hai aur table structure rakhta hai (SQLite mein `TRUNCATE` nahi hota, wahan `DELETE FROM table` use hota hai), aur `DROP TABLE` poori table aur uska data dono hamesha ke liye mita deta hai.
 
 ## Example
 
-Brute force printed rows ko yaad karna hai, better step pehle input table likhta hai, aur optimal step woh query hai jo build chalati hai, output table uske neeche.
-
-Shuruat dosa 120 aur idli 40 se hoti hai. Update sirf idli ko badalta hai.
+Neeche 5-row ka sample `dish` table hai jisse hum saare CRUD aur UPSERT operations chalayenge:
 
 | id | name | price |
 | --- | --- | --- |
 | 1 | dosa | 120 |
 | 2 | idli | 40 |
+| 3 | vada | 50 |
+| 4 | poha | 45 |
+| 5 | paratha | 90 |
+
+**Dialect: SQLite** (DDL setup + Query 1: `INSERT` jahan `id` apne aap `6` generate hota hai)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
-INSERT INTO dish (id, name, price) VALUES (1, 'dosa', 120), (2, 'idli', 40);
-UPDATE dish SET price = 50 WHERE id = 2;
+-- Dialect: SQLite (PostgreSQL: GENERATED ALWAYS AS IDENTITY, MySQL: AUTO_INCREMENT)
+CREATE TABLE dish (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INTEGER NOT NULL
+);
+
+INSERT INTO dish (id, name, price) VALUES
+  (1, 'dosa', 120),
+  (2, 'idli', 40),
+  (3, 'vada', 50),
+  (4, 'poha', 45),
+  (5, 'paratha', 90);
+
+INSERT INTO dish (name, price) VALUES ('uttapam', 110);
 SELECT id, name, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price
+1|dosa|120
+2|idli|40
+3|vada|50
+4|poha|45
+5|paratha|90
+6|uttapam|110
+```
+
+`UPDATE` se pehle relevant rows:
+
+| id | name | price |
+| --- | --- | --- |
+| 1 | dosa | 120 |
+| 2 | idli | 40 |
+| 3 | vada | 50 |
+
+**Dialect: SQLite** (Query 2: `UPDATE` — sirf `id = 2` ki price badalna)
+
+```sql
+UPDATE dish SET price = 50 WHERE id = 2;
+SELECT id, name, price FROM dish WHERE id IN (1, 2, 3) ORDER BY id;
 ```
 
 **Expected output**
@@ -47,21 +87,25 @@ SELECT id, name, price FROM dish ORDER BY id;
 id|name|price
 1|dosa|120
 2|idli|50
+3|vada|50
 ```
 
-Us script ko order mein padho. CREATE khaali dish table banata hai. INSERT dono rows likhta hai. UPDATE price ko 50 karta hai sirf jahan id 2 hai. dosa 120 pe rehta hai kyunki uski id 1 hai. SELECT dono rows ko id order mein print karta hai. Doosri line 2|idli|50 hai. Pehli line ab bhi 1|dosa|120 hai.
-
-Wahi shuruati menu. DELETE id 2 hata deta hai. Output table mein sirf dosa bacha hai.
+`UPSERT` se pehle maujooda table:
 
 | id | name | price |
 | --- | --- | --- |
 | 1 | dosa | 120 |
-| 2 | idli | 40 |
+| 2 | idli | 50 |
+| 3 | vada | 50 |
+| 4 | poha | 45 |
+| 5 | paratha | 90 |
+| 6 | uttapam | 110 |
+
+**Dialect: SQLite / PostgreSQL** (Query 3: `UPSERT` — agar `id` pehle se hai to update, warna insert; MySQL mein `ON DUPLICATE KEY UPDATE` use hota hai)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
-INSERT INTO dish (id, name, price) VALUES (1, 'dosa', 120), (2, 'idli', 40);
-DELETE FROM dish WHERE id = 2;
+INSERT INTO dish (id, name, price) VALUES (2, 'idli', 55), (7, 'upma', 60)
+ON CONFLICT(id) DO UPDATE SET price = excluded.price;
 SELECT id, name, price FROM dish ORDER BY id;
 ```
 
@@ -70,97 +114,128 @@ SELECT id, name, price FROM dish ORDER BY id;
 ```output
 id|name|price
 1|dosa|120
+2|idli|55
+3|vada|50
+4|poha|45
+5|paratha|90
+6|uttapam|110
+7|upma|60
 ```
 
-Yeh doosri script agla step nahi hai. Build use khaali database deta hai, isliye INSERT phir chalta hai aur DELETE se pehle idli wapas 40 pe hai. DELETE FROM dish WHERE id = 2 usi ek row ko hataata hai. SELECT phir sirf 1|dosa|120 print karta hai. Doosri line nahi hai, kyunki row gayab hai, chhupi nahi.
+`DELETE` se pehle table:
 
-UPDATE aur DELETE khud kuch print nahi karte. Sirf SELECT print karta hai. WHERE hat jaaye to pehla output dono rows pe 50 dikhayega, aur doosra output bilkul khaali hoga. Printed tables scripts se tab milti hain jab WHERE id = 2 maujood ho.
+| id | name | price |
+| --- | --- | --- |
+| 1 | dosa | 120 |
+| 2 | idli | 55 |
+| 3 | vada | 50 |
+| 4 | poha | 45 |
+| 5 | paratha | 90 |
+| 6 | uttapam | 110 |
+| 7 | upma | 60 |
+
+**Dialect: SQLite** (Query 4: `DELETE` — `id = 4` (`poha`) hatana)
+
+```sql
+DELETE FROM dish WHERE id = 4;
+SELECT id, name, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price
+1|dosa|120
+2|idli|55
+3|vada|50
+5|paratha|90
+6|uttapam|110
+7|upma|60
+```
+
+Note: Postgres aur SQLite `INSERT`/`UPDATE`/`DELETE` ke saath `RETURNING` support karte hain, jabki MySQL nahi karta; isliye humne har write ke baad `SELECT` chalaya hai jo teeno engines par chalta hai.
 
 ## Dry run
 
-Pehli script. INSERT ke baad rows dosa 120 aur idli 40 hain. UPDATE id 2 se match karta hai aur price 50 likhta hai. id 1 match nahi hai, isliye dosa 120 rehta hai. SELECT 1|dosa|120 print karta hai, phir 2|idli|50. Doosri script, naya database. INSERT phir 120 aur 40 likhta hai. DELETE id 2 se match karta hai aur idli hataata hai. SELECT ek line print karta hai, 1|dosa|120. Pehli script ka 50 is database mein nahi hai. Agar doosre output mein idli 50 expect kiya, to aapne do scripts jod diye jin ki rows shared nahi hain.
+1. Shuruati 5 rows ke baad `INSERT INTO dish (name, price) VALUES ('uttapam', 110)` chalta hai; SQLite ka `INTEGER PRIMARY KEY` apne aap `id = 6` deta hai.
+2. `UPDATE dish SET price = 50 WHERE id = 2` sirf `idli` ki price 40 se 50 karta hai; `dosa` (120) aur `vada` (50) untouched rehte hain.
+3. `UPSERT` do rows laata hai: `id = 2` pehle se maujood hai isliye `ON CONFLICT(id) DO UPDATE` `idli` ko 55 kar deta hai, aur `id = 7` (`upma`) nayi row ban kar insert hota hai.
+4. `DELETE FROM dish WHERE id = 4` poori `poha` row ko hata deta hai—bina `WHERE` ke yeh saari 7 rows uda deta.
 
 ## Common mistakes
 
-- Output ko input se pehle padhna, aur yeh miss karna ki dono grids mein idli 40 se shuru hoti hai.
-- Doosri script ko pehli ka agla step maan lena. Har script ka apna khaali database hai.
-- WHERE hata dena. Update har price 50 kar dega, aur delete dosa ko bhi hata dega.
-- WHERE mein SET use karna, ya = ko column likhne wala sign maan lena. SET likhta hai. WHERE = compare karta hai.
-- Yeh expect karna ki MySQL nayi row INSERT se wapas bhejega jaise Postgres RETURNING karta hai. Yeh chapter baad wala SELECT use karta hai kyunki woh teeno pe chalta hai.
+- Yeh maan lena ki `id INTEGER PRIMARY KEY` Postgres ya MySQL mein bhi auto-generate karega. Sirf SQLite mein karta hai; Postgres mein `GENERATED ... AS IDENTITY` aur MySQL mein `AUTO_INCREMENT` chahiye.
+- `UPDATE` ya `DELETE` mein `WHERE` bhool jaana—poori table update ya delete ho jaati hai.
+- `DELETE`, `TRUNCATE`, aur `DROP` ko ek samajhna: `DELETE` rows hatata hai (filterable), `TRUNCATE` saari rows tez se hatata hai par table rakhta hai, aur `DROP` table ko hi mita deta hai.
+- `WHERE` mein `SET` likhna, ya `SET` aur comparison `=` ko mix karna.
+- MySQL mein `RETURNING` ya `ON CONFLICT` use karne ki koshish karna (MySQL `ON DUPLICATE KEY UPDATE` use karta hai).
 
 ## Summary
 
-- **Chaar kaam.** INSERT row jodta hai, SELECT rows padhta hai, UPDATE matched columns badalta hai, aur DELETE matched rows hataata hai.
-- **Ek row.** WHERE id = 2 idli ka naam leta hai. dosa update mein rehta hai aur delete ke baad bhi rehta hai.
-- **Nayi script.** Delete phir se idli 40 se shuru hoti hai, updated 50 se nahi.
-- **WHERE.** Missing WHERE har row badal deti hai, ya har row mita deti hai.
-- **RETURNING.** Postgres aur SQLite row wapas bhej sakte hain. MySQL nahi. Change ke baad ka SELECT shared proof hai.
+- **SQL Categories & Types.** DDL (`CREATE`/`DROP`/`TRUNCATE`), DML (`INSERT`/`SELECT`/`UPDATE`/`DELETE`), DCL (`GRANT`), TCL (`COMMIT`/`ROLLBACK`), aur basic types (`INT`, `NUMERIC`, `TEXT`/`VARCHAR`, `BOOLEAN`, `DATE`).
+- **DDL Portability.** `id INTEGER PRIMARY KEY` sirf SQLite mein auto-generate hota hai; Postgres mein `GENERATED ... AS IDENTITY` aur MySQL mein `AUTO_INCREMENT` chahiye.
+- **CRUD & UPSERT.** `INSERT` jodta hai, `UPDATE` badalta hai, `DELETE` hatata hai, aur `ON CONFLICT DO UPDATE` (UPSERT) conflict par update karta hai.
+- **DELETE vs TRUNCATE vs DROP.** `DELETE` row-by-row hatata hai (`WHERE` ke saath), `TRUNCATE` poori table tez se khaali karta hai, aur `DROP` table structure bhi mita deta hai.
+- **WHERE Safety.** Bina `WHERE` ke `UPDATE` ya `DELETE` poori table ko affect karta hai.
 
-Agle chapter mein WHERE kuch rows rakhta hai aur bachi hui rows sort hoti hain.
+Agle chapter mein hum keys aur constraints (`PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`) seekhenge.
 
 ## Practice
 
-1. Input mein idli ki price kya hai, aur update ke baad kya hai?
+1. Agar `dish` table mein `id = 2` pehle se hai, to `INSERT INTO dish (id, name, price) VALUES (2, 'idli', 55) ON CONFLICT(id) DO UPDATE SET price = excluded.price;` kya karega?
 
 :::answer
-Input price 40 hai. UPDATE price ko 50 karta hai jahan id 2 hai, isliye pehla output 2|idli|50 print karta hai. dosa upar wali line pe 120 rehta hai.
+Kyunki `id = 2` par conflict hota hai, `ON CONFLICT(id) DO UPDATE` nayi row insert karne ke bajaye maujooda row (`idli`) ka `price` `55` par update kar dega.
 :::
 
-2. Delete script idli ko 50 pe kyun nahi dikhati?
+2. PostgreSQL aur MySQL mein auto-increment primary key likhne ka sahi DDL kya hai?
 
 :::answer
-Har script naye database pe chalti hai. Delete script dosa 120 aur idli 40 phir se insert karti hai, phir id 2 hataati hai. Pehli script ka 50 is database mein nahi hai.
+PostgreSQL mein `id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY` aur MySQL mein `id INT AUTO_INCREMENT PRIMARY KEY` likha jaata hai. `id INTEGER PRIMARY KEY` sirf SQLite mein auto-generate karta hai.
 :::
 
-3. Missing WHERE update pe kya karegi?
+3. `DELETE FROM dish;`, `TRUNCATE TABLE dish;`, aur `DROP TABLE dish;` mein kya farak hai?
 
 :::answer
-UPDATE dish SET price = 50 bina WHERE ke har row ko 50 kar deta hai. dosa bhi 50 ho jaayega. Printed table nahi milegi, kyunki script id 2 ka naam leti hai.
-:::
-
-4. RETURNING kaun se engines maante hain, aur yeh chapter uski jagah kya print karta hai?
-
-:::answer
-Postgres aur SQLite write pe RETURNING maante hain. MySQL nahi maanta. Yeh scripts change ke baad SELECT print karti hain, aur woh result MySQL, Postgres, aur SQLite pe valid hai.
+`DELETE FROM dish` saari rows ek-ek karke hatata hai (aur `WHERE` ke saath filter bhi ho sakta hai). `TRUNCATE TABLE dish` (Postgres/MySQL) poore table data ko tez se khaali karta hai par table structure rakhta hai. `DROP TABLE dish` table ka data aur structure dono hamesha ke liye delete kar deta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Input table aur output table mein kya farak hai?
+DDL, DML, DCL, aur TCL mein kya farak hai?
 ---
-Input woh rows hain jo change se pehle INSERT ne likhi. Dono inputs dosa 120 aur idli 40 hain. Pehla output UPDATE ke baad ki table hai, isliye idli 50 hai. Doosra output DELETE ke baad ki table hai, isliye sirf dosa bacha hai.
+DDL (`CREATE`, `ALTER`, `DROP`, `TRUNCATE`) table aur database objects ki definition banata/badalta hai. DML (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) rows ke data par kaam karta hai. DCL (`GRANT`, `REVOKE`) access permissions control karta hai, aur TCL (`COMMIT`, `ROLLBACK`, `SAVEPOINT`) transactions manage karta hai.
 :::
 
 :::qa
-WHERE id = 2 kya bachata hai?
+`DELETE`, `TRUNCATE`, aur `DROP` mein kya difference hai?
 ---
-Woh write ko us row tak limit karta hai jiski primary key 2 hai. Update mein sirf idli ki price badalti hai. Delete mein sirf idli hat jaati hai. dosa ki id 1 hai, isliye dono writes dosa ko 120 pe chhodte hain.
+`DELETE` ek DML command hai jo `WHERE` ke saath selected rows hatata hai aur rollback ho sakta hai. `TRUNCATE` ek DDL command hai jo saari rows tez se hatata hai (table structure rehta hai; SQLite mein yeh command nahi hota). `DROP` poori table aur uska structure dono hata deta hai.
 :::
 
 :::qa
-WHERE gayab ho to kya hota hai?
+UPSERT kya hota hai aur SQLite/Postgres vs MySQL mein kaise likhte hain?
 ---
-Update har price mein 50 likh deta hai. Delete har row hata deta hai, dosa bhi. SQL guess nahi karta ki aap ek dish ki baat kar rahe the. Aapko row ka naam likhna hota hai. Yeh scripts WHERE id = 2 se naam leti hain.
+UPSERT ka matlab hai "agar row nahi hai to INSERT karo, aur agar key conflict ho to UPDATE karo". SQLite aur PostgreSQL mein `INSERT ... ON CONFLICT(col) DO UPDATE SET ...` use hota hai, jabki MySQL mein `INSERT ... ON DUPLICATE KEY UPDATE ...` likhte hain.
 :::
 
 :::qa
-SET comparison wale sign se alag kyun hai?
+Kya `id INTEGER PRIMARY KEY` har database mein auto-increment karta hai?
 ---
-SET price = 50 column mein 50 assign karta hai. WHERE id = 2 ke andar wala = poochta hai ki id 2 ke barabar hai ya nahi. In kaamon ko ulta karo to statement woh update nahi rehti jo yeh chapter chalata hai. SQL mein comparison = hai, aur column ki likhai SET hai.
+Nahi. Yeh sirf SQLite mein auto-generate karta hai. PostgreSQL mein `GENERATED ALWAYS AS IDENTITY` (ya `BY DEFAULT`) aur MySQL mein `AUTO_INCREMENT` lagana zaroori hai.
 :::
 
 :::qa
-Write pe MySQL aur Postgres kahan alag hain?
+`UPDATE` ya `DELETE` mein `WHERE` chhod dene par kya hota hai?
 ---
-Postgres RETURNING laga kar nayi ya deleted row usi statement se wapas bhej sakta hai. SQLite bhi. MySQL nahi. Identifier case aur LIKE ab bhi alag hain, aur yeh output unhe check nahi karta. Change ke baad ka SELECT woh result hai jo teeno print kar sakte hain.
+`UPDATE` bina `WHERE` ke table ki har row badal deta hai, aur `DELETE` bina `WHERE` ke saari rows mita deta hai. Isliye production mein `UPDATE` ya `DELETE` chalane se pehle hamesha `SELECT` se `WHERE` condition verify karni chahiye.
 :::
 
-:::qa
-Kya DELETE row ko khaali price ke saath chhodta hai?
----
-Nahi. DELETE matching row hata deta hai. WHERE id = 2 ke baad table mein ek row hai, 1|dosa|120. Khaali price NULL hota. Is output mein doosri line nahi hai aur NULL nahi hai. UPDATE woh statement hai jo row rakhti hai aur column badalti hai.
-:::
+### Interview me ye bolo:
+
+- "`DELETE` row-level DML hai jo rollback ho sakta hai, `TRUNCATE` poori table tez se khaali karta hai, aur `DROP` table ko hi hata deta hai."
+- "Auto-increment syntax portable nahi hai: SQLite mein `INTEGER PRIMARY KEY`, Postgres mein `GENERATED AS IDENTITY`, aur MySQL mein `AUTO_INCREMENT` hota hai."
 
 ## Problems
 

@@ -77,6 +77,8 @@ Each window of size `k` needs its largest number. The deque does not store value
 
 ### 3. Window maximum
 
+#### 3.1 Drop outside and smaller indexes
+
 First remove a front index that is `i - k` or smaller. That index is outside the window. Then remove back indexes whose value is smaller than or equal to the new `a[i]`. The new index stays in the window longer. Then `addLast` the new index.
 
 When `i >= k - 1`, the window is full. The value at the front is the maximum of that window. Print it. Do not remove the front until that index leaves the window.
@@ -119,11 +121,56 @@ public class WindowMax {
 
 > Remember this: a queue joins at the back with `addLast` and leaves from the front with `removeFirst`. That is why `10`, then `20`, then `30` come out. The window deque stores indexes. An outside index leaves from the front. A smaller value leaves from the back. The front value is the max: `3 5 5`.
 
+### 4. Circular queue
+
+Think of a clock face with `cap` seats: when `tail` reaches the last seat and seats at the front have emptied, instead of shifting everyone forward in `O(n)`, `tail = (tail + 1) % cap` wraps around to index `0` in `O(1)` time. Tracking `size` tells apart an empty queue (`size == 0`) from a full queue (`size == cap`).
+
+#### 4.1 Wrap-around with modulo
+
+```java CircularQueueDemo.java run
+public class CircularQueueDemo {
+    static class RingQueue {
+        int[] buf;
+        int head = 0, tail = 0, size = 0;
+        RingQueue(int cap) { buf = new int[cap]; }
+        boolean enqueue(int x) {
+            if (size == buf.length) return false;
+            buf[tail] = x;
+            tail = (tail + 1) % buf.length;
+            size++;
+            return true;
+        }
+        int dequeue() {
+            int val = buf[head];
+            head = (head + 1) % buf.length;
+            size--;
+            return val;
+        }
+    }
+    public static void main(String[] args) {
+        // capacity 3: enqueue 10, 20, 30; dequeue 10; enqueue 40 wraps to index 0
+        RingQueue rq = new RingQueue(3);
+        rq.enqueue(10);
+        rq.enqueue(20);
+        rq.enqueue(30);
+        System.out.println(rq.dequeue());
+        System.out.println(rq.enqueue(40));
+        System.out.println(rq.dequeue());
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+true
+20
+```
+
 ## Dry run
 
-The queue receives `10` and `20` first and prints `10` because it arrived first, then `30` joins at the back and the next two prints are `20` and `30`.
-
-For the window maximum, the deque stores indexes: index `0` (`1`) is dropped from the back when index `1` (`3`) arrives, making `3` the front of the first full window, and when `5` arrives smaller indexes drop so the next two windows both have maximum `5`, printing `3 5 5`. Note that `removeFirst` on an empty deque throws rather than returning zero, so check size first.
+The queue receives `10` and `20`, prints `10`, then `30` joins at the back and `20`, `30` print. For window max, `1` drops when `3` arrives, and `5` dominates the last two windows, printing `3 5 5`. Check size before `removeFirst` so an empty deque does not throw.
 
 ## Common mistakes
 
@@ -135,7 +182,7 @@ For the window maximum, the deque stores indexes: index `0` (`1`) is dropped fro
 ## Summary
 
 - **Queue.** `addLast` joins at the back. `removeFirst` leaves from the front. The one who came first leaves first.
-- **Sample order.** The prints are `10`, then `20`, then `30`. `30` joined at the back in the middle.
+- **Circular queue.** A fixed array wraps `head` and `tail` with `% cap` so freed front slots are reused in `O(1)`.
 - **Indexes.** The window deque does not store values. The front index is the maximum of the current window.
 - **Two removals.** An outside index falls from the front. A smaller or equal value falls from the back.
 - **Print.** The max of the three windows is one line: `3 5 5`.
@@ -144,24 +191,31 @@ The next chapter is the tree. One node can have two children.
 
 ## Practice
 
-1. After `10` and `20`, why is the first `removeFirst` not `20`? Why does `30` still leave last?
+1. On a new array `{4, 2, 1, 5}` with window size `k = 2`, what does `WindowMax` print?
 
 :::answer
-**Answer:** The first `removeFirst` returns `10`, not `20`. `30` leaves last because it joined at the back last. The front is `10`, then `20`, then `30`. A stack would have popped `20` first.
+**Answer:** It prints `4 2 5`. The three windows of size `2` are `{4, 2}` (max `4`), `{2, 1}` (max `2`), and `{1, 5}` (max `5`).
 
 ```java Dsa12Q1.java run
 import java.util.ArrayDeque;
 import java.util.Deque;
 public class Dsa12Q1 {
     public static void main(String[] args) {
-        // first in leaves first, so 30 is last even though it joins in the middle
-        Deque<Integer> q = new ArrayDeque<>();
-        q.addLast(10);
-        q.addLast(20);
-        System.out.println(q.removeFirst());
-        q.addLast(30);
-        System.out.println(q.removeFirst());
-        System.out.println(q.removeFirst());
+        // window max on {4, 2, 1, 5} with k = 2
+        int[] a = {4, 2, 1, 5};
+        int k = 2;
+        Deque<Integer> dq = new ArrayDeque<>();
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < a.length; i++) {
+            while (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.removeFirst();
+            while (!dq.isEmpty() && a[dq.peekLast()] <= a[i]) dq.removeLast();
+            dq.addLast(i);
+            if (i >= k - 1) {
+                if (out.length() > 0) out.append(' ');
+                out.append(a[dq.peekFirst()]);
+            }
+        }
+        System.out.println(out);
     }
 }
 ```
@@ -169,9 +223,7 @@ public class Dsa12Q1 {
 **Expected output**
 
 ```output
-10
-20
-30
+4 2 5
 ```
 :::
 

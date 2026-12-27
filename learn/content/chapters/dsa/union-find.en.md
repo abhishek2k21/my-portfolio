@@ -60,14 +60,18 @@ public class UnionCount {
 1
 ```
 
-`SameRoot` shows the state where only `0` and `1` are joined, so `parent` is `[0, 0, 2, 3]`. Since `2` is still its own root and `0` is its own root, `parent[0]` and `parent[2]` differ and the output is `0`—meaning different roots, not a time value or component count. Checking `parent[0] == parent[2]` works directly here only because both `0` and `2` are already roots; in general, always call `find` on both elements before comparing.
+`SameRoot` shows the state where only `0` and `1` are joined, so `parent` is `[0, 0, 2, 3]`. Since `2` is still its own root and `0` is its own root, `find(parent, 0)` and `find(parent, 2)` differ and the output is `0`—meaning different roots, not a time value or component count. Always compare `find(parent, a) == find(parent, b)` rather than `parent[a] == parent[b]` so deeper nodes are resolved to their root.
 
 ```java SameRoot.java run
 public class SameRoot {
+    static int find(int[] parent, int x) {
+        while (parent[x] != x) x = parent[x];
+        return x;
+    }
     public static void main(String[] args) {
         // only 0 and 1 are joined. desk 2 stays apart
         int[] parent = {0, 0, 2, 3};
-        System.out.println(parent[0] == parent[2] ? 1 : 0);
+        System.out.println(find(parent, 0) == find(parent, 2) ? 1 : 0);
     }
 }
 ```
@@ -78,9 +82,53 @@ public class SameRoot {
 0
 ```
 
-Path compression could shorten the walk, but in this file `parent` stays exactly as `unite` wrote it, so the walk from `3` goes `3 -> 2 -> 0`. Notice how `parent` evolves after each union: `[0, 0, 2, 3]` after `0-1`, `[0, 0, 2, 2]` after `2-3`, and `[0, 0, 0, 2]` after `1-2`. Slot `3` still points to `2`, so `find(3)` takes two steps to reach `0` (whereas path compression would rewrite `3` straight to `0` so a second `find(3)` takes only one step).
+Path compression could shorten the walk, but in the basic `UnionCount` above, `parent` stays as `unite` wrote it, so the walk from `3` goes `3 -> 2 -> 0`. Notice how `parent` evolves after each union: `[0, 0, 2, 3]` after `0-1`, `[0, 0, 2, 2]` after `2-3`, and `[0, 0, 0, 2]` after `1-2`.
 
-Also notice that `unite` calls `find` first and connects the roots rather than the raw items. Since `parent[1]` is `0`, directly setting `parent[2] = 1` without finding roots would break the tree and leave `0` detached from `2`'s side—which is why `unite` always compares and joins roots instead of raw items. In general, without path compression or union by rank, a long chain of unions can make `find` take `O(n)` steps, whereas adding both optimizations keeps each operation nearly constant time. Keeping the array simple here makes every parent update easy to trace by hand.
+Also notice that `unite` calls `find` first and connects the roots rather than the raw items. Since `parent[1]` is `0`, overwriting `parent[1] = 2` directly without finding roots would detach `1` from `0` and split the `{0, 1}` group (whereas `parent[2] = 1` still lets `find(2)` walk `2 -> 1 -> 0`, though it builds a deeper chain). Connecting roots keeps the tree valid.
+
+In the final optimized version, **path compression** (`parent[x] = find(parent, parent[x])`) and **union by rank** (attaching the shorter tree under the taller root) keep each operation in amortized `O(α(n))`—nearly constant time.
+
+```java UnionOptimized.java run
+public class UnionOptimized {
+    static int find(int[] parent, int x) {
+        if (parent[x] != x) parent[x] = find(parent, parent[x]); // path compression
+        return parent[x];
+    }
+    static int unite(int[] parent, int[] rank, int a, int b) {
+        int ra = find(parent, a);
+        int rb = find(parent, b);
+        if (ra == rb) return 0;
+        if (rank[ra] < rank[rb]) {
+            parent[ra] = rb;
+        } else if (rank[rb] < rank[ra]) {
+            parent[rb] = ra;
+        } else {
+            parent[rb] = ra;
+            rank[ra]++;
+        }
+        return 1;
+    }
+    public static void main(String[] args) {
+        int n = 4;
+        int[] parent = new int[n];
+        int[] rank = new int[n];
+        for (int i = 0; i < n; i++) parent[i] = i;
+        int parts = n;
+        parts -= unite(parent, rank, 0, 1);
+        parts -= unite(parent, rank, 2, 3);
+        parts -= unite(parent, rank, 1, 2);
+        System.out.println(parts);
+        System.out.println(find(parent, 0) == find(parent, 3) ? 1 : 0);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+1
+```
 
 ## Dry run
 
@@ -124,10 +172,10 @@ There the group and the hop are two different questions.
 No. The print is `0`. `SameRoot` shows parent `[0, 0, 2, 3]`. `2` is still its own root, and the root of `0` is `0`.
 :::
 
-3. What does a second unite on the same root do?
+3. On a new input `n = 5` with unions `0-1`, `1-2`, and `3-4`, how many components remain, and is `find(0) == find(4)` true?
 
 :::answer
-It returns `0` and the parts do not drop. Find meets one root for both items. The component count stays, because no new group was made.
+`2` components remain (`{0, 1, 2}` and `{3, 4}`), and `find(0) == find(4)` is false (`0`) because `0` and `4` are in different groups.
 :::
 
 ## Interview Q&A

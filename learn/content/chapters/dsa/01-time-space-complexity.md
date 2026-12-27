@@ -10,9 +10,7 @@ tags: [big-o, time, space]
 
 Aap loops aur arrays bana chuke ho. DSA ka pehla sawal yeh hai ki input bada hone par code kitna kaam karega—chhoti list pe program theek lagta hai, par lakh numbers pe wahi atak sakta hai.
 
-Is chapter mein teen sawal hain: ek loop aur nested loop mein step count ka farak, Big O un steps ko kaise naam deta hai, aur extra array aur in-place reverse mein memory ka kya farak hai.
-
-Hum clock nahi dekhenge, kyunki laptop tez ho ya slow, steps ka shape same rehta hai. `n` ko input size maano: `n` badalne par count kaise badalta hai, wahi complexity hai. Pehle steps haath se gino, phir output se milao, aur complexity ka naam baad mein lagao.
+Hum clock nahi dekhenge, kyunki laptop tez ho ya slow, steps ka shape same rehta hai. `n` ko input size maano: `n` badalne par step count aur extra memory kaise badalte hain, wahi complexity hai. Pehle steps haath se gino, phir output se milao, aur complexity ka naam baad mein lagao.
 
 ## Definition
 
@@ -78,13 +76,21 @@ Step count exact ho sakta hai, jabki Big O us growth ki family ka naam hai—yeh
 
 `O(n)` input ke saath seedhi badhti hai: `n` double ho to steps bhi double hote hain. Array ko ek baar padhna, copy karna, ya sum nikalna sab isi family mein aate hain.
 
-`O(log n)` binary search mein aayega; abhi teen naam kaafi hain. Ek slot padhna square nahi hota, aur do poori loops bhi linear rehti hain—naam loop ke shape se aata hai.
+`O(log n)` binary search mein aayega; abhi teen naam kaafi hain. Ek slot padhna square nahi hota, aur do alag-alag sequential loops (`O(n) + O(n) = O(2n)`) bhi `O(n)` linear hi rehte hain—naam loop ke shape se aata hai.
 
 #### 2.2 Drop constants and smaller terms
 
 Big O ka matlab zoom out karna hai: `16` aur `20` barabar nahi hain, par bade input par dono square jaise badhte hain. Chhote sample se shape samjho, aur bade `n` se Big O ka naam chuno.
 
-> Yaad rakho: Big O exact step count nahi, balki growth ka naam hai. Ek loop `O(n)` hai, poora nested loop `O(n^2)` hai, aur fixed variables `O(1)` hain.
+#### 2.3 Best, average, worst case — aur Omega / Theta
+
+Ek chhota example socho: aap `n` band dabbon ki line mein apni chaabi dhoondh rahe ho.
+- **Best case** aur **Omega (`Ω`)**: Chaabi pehle hi dabbe mein mil jaaye to sirf `1` step lagta hai. `Ω` lower bound (kam se kam kitna kaam) batata hai—yahan linear search ka best case `Ω(1)` hai.
+- **Worst case** aur **Big O (`O`)**: Chaabi aakhri dabbe mein ho ya ho hi na to saare `n` dabbe kholne padte hain. `O` upper bound (zyada se zyada kitna kaam) batata hai—yahan `O(n)`.
+- **Average case**: Chaabi beech ke kisi dabbe mein mile, lagbhag `n / 2` steps, jo phir bhi `O(n)` family hai.
+- **Theta (`Θ`)**: Jab best aur worst dono ek hi family mein hon (jaise poore array ka sum nikalna, jisme har dabba kholna hi padta hai), tab tight bound `Θ(n)` kehlata hai.
+
+> Yaad rakho: Big O upper bound hai, Omega (`Ω`) lower bound, aur Theta (`Θ`) tight bound. Ek loop `O(n)` hai, do sequential loops bhi `O(n)` hain, poora nested loop `O(n^2)` hai, aur fixed variables `O(1)` hain.
 
 ### 3. Space
 
@@ -92,9 +98,7 @@ Time steps ka count hai, jabki space extra memory ka count hai. Input ka array c
 
 #### 3.1 An extra array
 
-`copy.length` print karne se dikhta hai ki ek nayi line bani hai, aur uski value `3` hai kyunki `a` mein teen numbers the. Dhyan rahe ki `length` ek field hai, method nahi, isliye `copy.length()` mat likhna warna compile nahi hoga—Java core wala rule yahan bhi laagu hai.
-
-Copy ke slots shuru mein `0` hote hain aur loop unme `a[i]` daalta hai; bina loop ke copy sirf zeros dikhayegi. `new` size deta hai aur values aap bharte ho, isliye bada input hone par copy bhi badi banti hai aur use bharne mein time bhi lagta hai.
+`copy.length` print karne se dikhta hai ki ek nayi `3`-slot line bani hai (`length` ek field hai, method nahi). `new` slots ko `0` se banata hai aur loop unme `a[i]` bharta hai—bada input hone par copy bhi `O(n)` memory aur `O(n)` time leti hai.
 
 #### 3.2 Reverse in place
 
@@ -139,7 +143,7 @@ public class SpaceDemo {
 
 ## Dry run
 
-`n` ko `4` rakho. Single loop chaar baar `1` jodta hai, isliye pehli line `4` aati hai, jabki nested loops `4` guna `4` chalte hain, isliye doosri line `16` aati hai. `SpaceDemo` `{1, 2, 3}` ki copy banakar length `3` print karta hai. Phir in-place reverse ends ko swap karta hai jisse array `{3, 2, 1}` ban jaata hai, aur program pehle `3` phir `1` print karta hai jabki beech wala `2` ab bhi wahin rehta hai.
+`n = 4` par single loop `4` aur nested loops `4 * 4 = 16` print karte hain. `SpaceDemo` `{1, 2, 3}` ki copy banakar length `3` print karta hai, phir in-place reverse `{3, 2, 1}` banakar `3` aur `1` print karta hai (beech ka `2` wahin rehta hai).
 
 ## Common mistakes
 
@@ -154,20 +158,20 @@ public class SpaceDemo {
 - **Big O.** Yeh exact count nahi hai. Yeh growth ka naam hai jab `n` bada ho.
 - **Space.** Extra memory input ke upar hai. Copy `O(n)` hai. `left`, `right`, aur `t` `O(1)` hain.
 - **Constants.** Alag family compare karte waqt chhote terms hat jaate hain. Same family mein constant wapas matter karta hai.
-- **One slot.** Index `0` padhna `n` ke saath nahi badhta. Do poori loops linear nahi hain.
+- **One slot & sequential loops.** Index `0` padhna `n` ke saath nahi badhta (`O(1)`). Do sequential `O(n)` loops milkar bhi `O(n)` (linear) rehte hain kyunki constant `2` drop ho jaata hai; best (`Ω`), average, aur worst (`O`) cases alag ho sakte hain, aur dono milne par tight bound `Θ` banta hai.
 
 ## Practice
 
-1. `n = 4` pe single loop `4` kyun deta hai, aur nested loop `8` kyun nahi deta?
+1. `n = 6` pe single loop `6` kyun deta hai, aur nested loop `12` kyun nahi deta?
 
 :::answer
-**Jawab:** single loop `4` deta hai, nested loop `16` deta hai. `8` galat hai. `n = 4` rakho. Single counter sirf `i` pe chalta hai: `0`, phir `1`, phir `2`, phir `3`. Har value pe ek increment. Ant `4`. Nested count alag hai. Bahar wala `4` baar chalta hai, aur har baar andar wala bhi `4` baar.
+**Jawab:** single loop `6` deta hai, nested loop `36` deta hai. `12` galat hai (`6 + 6`). `n = 6` rakho. Single counter sirf `i` pe chalta hai: `0` se `5` tak, har value pe ek increment, kul `6`. Nested count alag hai: bahar wala `6` baar chalta hai, aur har baar andar wala bhi `6` baar, isliye `6 * 6 = 36`.
 
 ```java Dsa01Q1.java run
 public class Dsa01Q1 {
     public static void main(String[] args) {
         // one pass over n, then n fresh inner passes
-        int n = 4;
+        int n = 6;
         int single = 0;
         for (int i = 0; i < n; i++) single++;
         int nested = 0;
@@ -184,9 +188,9 @@ public class Dsa01Q1 {
 **Expected output**
 
 ```output
-4
-16
-8
+6
+36
+12
 ```
 :::
 
@@ -268,22 +272,22 @@ Copy wala hissa `new int[a.length]` karta hai. Slots ki ginti input jitni hai. I
 :::qa
 Constant drop karna kab galat faisla ban jaata hai?
 ---
-Jab do algorithms ek hi family mein hon. Dono `O(n)` hon to `n` aur `10n` ka farak asli machine pe dikhega. Tab constant wapas lao. Big O ne use isliye chhupaya tha kyunki hum family compare kar rahe the. Jab ek `O(n)` ho aur doosra `O(n^2)`, tab constant se faisla mat badlo.
+Jab do algorithms ek hi family mein hon: dono `O(n)` hon to `n` aur `10n` ka farak machine par dikhega. Alag families (`O(n)` vs `O(n^2)`) compare karte waqt constant drop karna sahi hai.
 :::
 
 :::qa
 Time complexity kam karne ke liye space badhana kab theek hai?
 ---
-Jab aap wohi kaam baar baar kar rahe ho aur result rakh sakte ho. Prefix sum agle chapter mein yahi karega. Ek extra array banao, phir har range ek subtraction se nikal aayegi. Extra `O(n)` space, baad ke sawal tez. Yeh tab bhi theek hai jab purana data kharab nahi karna.
+Jab aap wahi kaam baar-baar kar rahe ho aur result rakh sakte ho—jaise agle chapter ka prefix sum, jahan ek `O(n)` array har range query ko `O(1)` subtraction bana deta hai, ya jab original data safe rakhna ho.
 :::
 
 ## Problems
 
 Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.
 
-1. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) — Easy
-2. [Two Sum](https://leetcode.com/problems/two-sum/) — Easy
-3. [Valid Anagram](https://leetcode.com/problems/valid-anagram/) — Easy
-4. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium
-5. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy
-6. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) — Easy
+1. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) — Easy (baad me, ch5/ch10 ke baad)
+2. [Two Sum](https://leetcode.com/problems/two-sum/) — Easy (baad me, ch8/ch10 ke baad)
+3. [Valid Anagram](https://leetcode.com/problems/valid-anagram/) — Easy (baad me, ch3 ke baad)
+4. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium (baad me, ch2 ke baad)
+5. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (baad me, ch4/ch25 ke baad)
+6. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) — Easy (baad me, ch4/ch25 ke baad)

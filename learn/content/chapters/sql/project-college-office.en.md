@@ -1,77 +1,104 @@
 ---
-title: Project: College office
+title: "Project: College office"
 slug: project-college-office
 section: sql
-description: Java has 2 seats and fee 80. Chennai's running total is 10, then 50, then 90.
-tags: [sql, capstone, join, window]
+description: "Relational college-office schema with PK, FK, and CHECK constraints, plus 4 verified reporting queries on 5+ rows."
+tags: ["sql","capstone","join","window","constraints"]
 code: none
 ---
 
 ## Why it matters
 
-Earlier chapters covered joins, `GROUP BY`, `HAVING`, and window functions separately—this college office capstone brings them all together on one schema. The course desk wants to know which courses have collected at least 40 in fees, while the city desk wants a running fee total per city without collapsing individual student rows. In a real-world job, multiple reports often pull from the same `enroll` table: here, `Java` finishes with 2 seats and a total of `80`, `SQL` is filtered out by `HAVING` because its total is `30`, and Chennai's running total climbs `10`, `50`, `90`.
+Earlier chapters covered constraints, joins, `GROUP BY`, `HAVING`, CTEs, and window functions separately—this college-office capstone brings them together on a single normalized schema. The registrar needs course revenue totals above a threshold, a city-wise running fee ledger, each student's highest-fee course, and enrollment counts per course. In real-world backends, these same building blocks power billing dashboards while `PRIMARY KEY`, `FOREIGN KEY`, and `CHECK` constraints protect data integrity at the database layer.
 
 ## Definition
 
-This capstone joins three tables: `student` (name and city), `course` (title), and `enroll` (which student enrolled in which course and for what fee). Across the dataset there are three students, two courses, and four enrollments: Meera from Chennai is in Java (`40`) and SQL (`10`), Arun from Chennai is in Java (`40`), and Leela from Pune is in SQL (`20`).
+Think of the schema like a college ledger with three linked notebooks:
 
-The first report aggregates by course. Joining `enroll` to `course` attaches each course title, `GROUP BY c.title` collapses each course into one row, `COUNT(*)` counts seats, and `SUM(e.fee)` totals the fees—giving `Java` 2 seats and `80`, and `SQL` a total of `30`. `HAVING SUM(e.fee) >= 40` runs *after* grouping and keeps `Java` (`80`) while dropping `SQL` (`30`). (Using `WHERE` instead would filter individual rows *before* summing, whereas `HAVING` lets `10` and `20` sum to `30` first and then drops the group.)
+- **`student(id, name, city)`:** `id` is the `PRIMARY KEY`.
+- **`course(id, title, credits)`:** `id` is the `PRIMARY KEY`, `title` is `UNIQUE`, and `CHECK (credits BETWEEN 1 AND 6)` rejects invalid credit counts.
+- **`enroll(student_id, course_id, fee)`:** Uses `FOREIGN KEY` (`REFERENCES student(id)` and `REFERENCES course(id)`), `CHECK (fee > 0)` to block zero or negative fees, and a composite `PRIMARY KEY (student_id, course_id)` so a student cannot enroll in the same course twice. In SQLite, we enable `PRAGMA foreign_keys = ON;` per connection so foreign keys are enforced (PostgreSQL and MySQL InnoDB enforce them by default).
 
-The second report aggregates by city using a window function so every student row stays visible. `SUM(e.fee) OVER (PARTITION BY s.city ORDER BY e.fee, s.name)` keeps a separate running total per city in `(fee, name)` order: in Chennai, Meera's `10` gives `10`, Arun's `40` gives `50`, and Meera's `40` gives `90`; in Pune, Leela's `20` stands alone at `20`. Notice that the `ORDER BY` inside `OVER` controls the running total calculation, whereas the outer `ORDER BY s.city, e.fee, s.name` controls the display order.
+Across our 5 students, 3 courses, and 6 enrollments, four reports demonstrate how SQL clauses compose:
 
-Each script runs on a fresh SQLite database, so the second script creates and populates `student` and `enroll` on its own without needing `course`. Both Postgres and MySQL 8+ support `OVER` (older MySQL 5.7 does not), and the simple lowercase identifiers work identically across SQLite, Postgres, and MySQL.
+1. **`GROUP BY` + `HAVING`:** `HAVING SUM(e.fee) >= 40` filters *after* grouping, keeping `DSA` (`120`) and `Java` (`80`) while dropping `SQL` (`30`).
+2. **Window running total:** `SUM(e.fee) OVER (PARTITION BY s.city ORDER BY e.fee, s.name)` keeps every enrollment row visible while accumulating fees per city.
+3. **CTE + `ROW_NUMBER()`:** Finds each student's highest-fee course without collapsing ties unpredictably.
+4. **`LEFT JOIN` + `COUNT(col)`:** Counts enrollments per course safely (even if a course has zero enrollments, `COUNT(e.student_id)` returns `0` instead of `1`).
 
 ## Example
 
-Brute force memorizes the totals: 2, 80, 10, 50, 90. The better step runs two queries and adds the numbers in the app. The optimal step is one GROUP BY and one window, both inside the database. HAVING runs after the group, so the SQL course leaves with its 30. The build runs both scripts.
+A **brute-force** implementation skips foreign keys in SQL and runs separate queries in application code to join, group, and rank rows in memory. A **better** implementation enforces `PRIMARY KEY` and `FOREIGN KEY` constraints and runs `GROUP BY` in SQL. The **optimal** implementation enforces `PK`, `FK`, and `CHECK` constraints in the schema and pushes grouping, `HAVING`, window running totals, and top-N-per-student ranking into single-pass SQL queries.
 
-The first grid shows enroll with the student's name and city. The fee belongs to enroll.
+All four queries below run on 5 students, 3 courses, and these 6 `enroll` rows:
 
-| name | city | fee |
-| --- | --- | --- |
-| Meera | Chennai | 40 |
-| Meera | Chennai | 10 |
-| Arun | Chennai | 40 |
-| Leela | Pune | 20 |
+| student | city | course | fee |
+| --- | --- | --- | --- |
+| Meera | Chennai | Java | 40 |
+| Meera | Chennai | SQL | 10 |
+| Arun | Chennai | Java | 40 |
+| Leela | Pune | SQL | 20 |
+| Vikram | Pune | DSA | 60 |
+| Neha | Bengaluru | DSA | 60 |
+
+### 1. Course revenue report with `GROUP BY` and `HAVING` (Dialect: SQLite 3; compatible with PostgreSQL, MySQL)
 
 ```sql
+-- Dialect: SQLite 3 (PRAGMA is SQLite-specific; DDL/SELECT work in PostgreSQL and MySQL)
+PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL);
-CREATE TABLE enroll (student_id INTEGER NOT NULL, course_id INTEGER NOT NULL, fee INTEGER NOT NULL);
-INSERT INTO student VALUES (1, 'Meera', 'Chennai'), (2, 'Arun', 'Chennai'), (3, 'Leela', 'Pune');
-INSERT INTO course VALUES (10, 'Java'), (20, 'SQL');
-INSERT INTO enroll VALUES (1, 10, 40), (1, 20, 10), (2, 10, 40), (3, 20, 20);
+CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE enroll (
+  student_id INTEGER NOT NULL REFERENCES student(id),
+  course_id INTEGER NOT NULL REFERENCES course(id),
+  fee INTEGER NOT NULL CHECK (fee > 0),
+  PRIMARY KEY (student_id, course_id)
+);
+INSERT INTO student VALUES (1, 'Meera', 'Chennai'), (2, 'Arun', 'Chennai'), (3, 'Leela', 'Pune'), (4, 'Vikram', 'Pune'), (5, 'Neha', 'Bengaluru');
+INSERT INTO course VALUES (10, 'Java', 4), (20, 'SQL', 3), (30, 'DSA', 4);
+INSERT INTO enroll VALUES (1, 10, 40), (1, 20, 10), (2, 10, 40), (3, 20, 20), (4, 30, 60), (5, 30, 60);
 SELECT c.title, COUNT(*) AS seats, SUM(e.fee) AS total
 FROM enroll e JOIN course c ON c.id = e.course_id
 GROUP BY c.title
 HAVING SUM(e.fee) >= 40
-ORDER BY c.title;
+ORDER BY total DESC, c.title;
 ```
 
 **Expected output**
 
 ```output
 title|seats|total
+DSA|2|120
 Java|2|80
 ```
 
-Java has 2 seats and fee 80. The SQL course is absent from the output. The join brings the title with course.id = enroll.course_id. GROUP BY c.title builds two groups. COUNT(*) is the seats, a count of rows. SUM(e.fee) is the total. HAVING asks for 40. 80 stays. 30 leaves. ORDER BY title leaves one line here, Java.
+### 2. City-wise running fee total with window `SUM` (Dialect: SQLite 3; compatible with PostgreSQL, MySQL 8+)
 
-The second grid is the same four fees. The window adds them inside the city, and it keeps every row.
-
-| name | city | fee |
+| student | city | fee |
 | --- | --- | --- |
 | Meera | Chennai | 40 |
 | Meera | Chennai | 10 |
 | Arun | Chennai | 40 |
 | Leela | Pune | 20 |
+| Vikram | Pune | 60 |
+| Neha | Bengaluru | 60 |
 
 ```sql
+-- Dialect: SQLite 3 (window query also works in PostgreSQL and MySQL 8+)
+PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE enroll (student_id INTEGER NOT NULL, fee INTEGER NOT NULL);
-INSERT INTO student VALUES (1, 'Meera', 'Chennai'), (2, 'Arun', 'Chennai'), (3, 'Leela', 'Pune');
-INSERT INTO enroll VALUES (1, 40), (1, 10), (2, 40), (3, 20);
-SELECT s.name, e.fee, SUM(e.fee) OVER (PARTITION BY s.city ORDER BY e.fee, s.name) AS running
+CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE enroll (
+  student_id INTEGER NOT NULL REFERENCES student(id),
+  course_id INTEGER NOT NULL REFERENCES course(id),
+  fee INTEGER NOT NULL CHECK (fee > 0),
+  PRIMARY KEY (student_id, course_id)
+);
+INSERT INTO student VALUES (1, 'Meera', 'Chennai'), (2, 'Arun', 'Chennai'), (3, 'Leela', 'Pune'), (4, 'Vikram', 'Pune'), (5, 'Neha', 'Bengaluru');
+INSERT INTO course VALUES (10, 'Java', 4), (20, 'SQL', 3), (30, 'DSA', 4);
+INSERT INTO enroll VALUES (1, 10, 40), (1, 20, 10), (2, 10, 40), (3, 20, 20), (4, 30, 60), (5, 30, 60);
+SELECT s.city, s.name, e.fee,
+  SUM(e.fee) OVER (PARTITION BY s.city ORDER BY e.fee, s.name) AS running
 FROM student s JOIN enroll e ON e.student_id = s.id
 ORDER BY s.city, e.fee, s.name;
 ```
@@ -79,109 +106,195 @@ ORDER BY s.city, e.fee, s.name;
 **Expected output**
 
 ```output
-name|fee|running
-Meera|10|10
-Arun|40|50
-Meera|40|90
-Leela|20|20
+city|name|fee|running
+Bengaluru|Neha|60|60
+Chennai|Meera|10|10
+Chennai|Arun|40|50
+Chennai|Meera|40|90
+Pune|Leela|20|20
+Pune|Vikram|60|80
 ```
 
-Meera's smaller fee 10 comes first. Arun's 40 makes the running total 50. Meera's second 40 makes the running total 90. Leela's partition is separate, so her running total is 20. The query ORDER BY is city, fee, name. Chennai comes before Pune. Fee 10 comes before fee 40. The two fees of 40 are equal, so the name matters: Arun comes before Meera.
+### 3. Top-fee course per student using CTE + `ROW_NUMBER` (Dialect: SQLite 3; compatible with PostgreSQL, MySQL 8+)
 
-The second script does not see a course table. Each script gets a new database. The first query is the one that needs the title. The window does not need the title, so the second script is smaller. Read 90 as a fee sum. The seat count is the 2 from the first query. 90 is the sum of three Chennai fees.
+| student | city | course | fee |
+| --- | --- | --- | --- |
+| Meera | Chennai | Java | 40 |
+| Meera | Chennai | SQL | 10 |
+| Arun | Chennai | Java | 40 |
+| Leela | Pune | SQL | 20 |
+| Vikram | Pune | DSA | 60 |
+| Neha | Bengaluru | DSA | 60 |
+
+```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL 8+)
+PRAGMA foreign_keys = ON;
+CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
+CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE enroll (
+  student_id INTEGER NOT NULL REFERENCES student(id),
+  course_id INTEGER NOT NULL REFERENCES course(id),
+  fee INTEGER NOT NULL CHECK (fee > 0),
+  PRIMARY KEY (student_id, course_id)
+);
+INSERT INTO student VALUES (1, 'Meera', 'Chennai'), (2, 'Arun', 'Chennai'), (3, 'Leela', 'Pune'), (4, 'Vikram', 'Pune'), (5, 'Neha', 'Bengaluru');
+INSERT INTO course VALUES (10, 'Java', 4), (20, 'SQL', 3), (30, 'DSA', 4);
+INSERT INTO enroll VALUES (1, 10, 40), (1, 20, 10), (2, 10, 40), (3, 20, 20), (4, 30, 60), (5, 30, 60);
+WITH ranked AS (
+  SELECT s.name, c.title, e.fee,
+    ROW_NUMBER() OVER (PARTITION BY s.id ORDER BY e.fee DESC, c.title) AS rn
+  FROM student s
+  JOIN enroll e ON e.student_id = s.id
+  JOIN course c ON c.id = e.course_id
+)
+SELECT name, title, fee FROM ranked WHERE rn = 1 ORDER BY name;
+```
+
+**Expected output**
+
+```output
+name|title|fee
+Arun|Java|40
+Leela|SQL|20
+Meera|Java|40
+Neha|DSA|60
+Vikram|DSA|60
+```
+
+### 4. Enrollment count per course with `LEFT JOIN` (Dialect: SQLite 3; compatible with PostgreSQL, MySQL)
+
+| id | title | credits |
+| --- | --- | --- |
+| 10 | Java | 4 |
+| 20 | SQL | 3 |
+| 30 | DSA | 4 |
+
+```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
+PRAGMA foreign_keys = ON;
+CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
+CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE enroll (
+  student_id INTEGER NOT NULL REFERENCES student(id),
+  course_id INTEGER NOT NULL REFERENCES course(id),
+  fee INTEGER NOT NULL CHECK (fee > 0),
+  PRIMARY KEY (student_id, course_id)
+);
+INSERT INTO student VALUES (1, 'Meera', 'Chennai'), (2, 'Arun', 'Chennai'), (3, 'Leela', 'Pune'), (4, 'Vikram', 'Pune'), (5, 'Neha', 'Bengaluru');
+INSERT INTO course VALUES (10, 'Java', 4), (20, 'SQL', 3), (30, 'DSA', 4);
+INSERT INTO enroll VALUES (1, 10, 40), (1, 20, 10), (2, 10, 40), (3, 20, 20), (4, 30, 60), (5, 30, 60);
+SELECT c.title, COUNT(e.student_id) AS seats
+FROM course c
+LEFT JOIN enroll e ON e.course_id = c.id
+GROUP BY c.id, c.title
+ORDER BY seats DESC, c.title;
+```
+
+**Expected output**
+
+```output
+title|seats
+DSA|2
+Java|2
+SQL|2
+```
 
 ## Dry run
 
-The enroll rows are Meera Java 40, Meera SQL 10, Arun Java 40, and Leela SQL 20. The Java group has two rows, sum 80, and HAVING passes. The SQL group sums to 30, and HAVING fails. The window for Chennai, in fee order, is Meera 10, Arun 40, Meera 40. The running totals are 10, 50, and 90. Pune has only Leela at 20. The header separates cells with a pipe. Postgres will run this join and this window. MySQL 8 will too. MySQL 5.7 stops on the window. The pipe table above is the SQLite result from CI.
+In Query 1, `DSA` sums `60 + 60 = 120` (2 seats), `Java` sums `40 + 40 = 80` (2 seats), and `SQL` sums `10 + 20 = 30` (2 seats). `HAVING SUM(e.fee) >= 40` drops `SQL` after grouping, leaving `DSA` and `Java`.
 
-Keep those numbers in their own reports. The first query is the course. The second query is the city. Postgres and MySQL 8 both know OVER. MySQL 5.7 does not know OVER. SQLite prints the pipe lines in the expected output. If a fee changes, compute 80 and 90 again. Meera is in two courses. Arun is in one. Leela is in one. The window keeps Meera's 10 and 40 on separate rows. Arun sits in the middle, because at fee 40 the name Arun comes first. So 90 is the sum of three separate fees.
+In Query 2, Bengaluru (`Neha 60`) runs to `60`. Chennai orders `Meera 10`, `Arun 40`, `Meera 40`, producing running totals `10`, `50`, and `90`. Pune orders `Leela 20`, `Vikram 60`, producing `20` and `80`.
+
+In Query 3, Meera has two enrollments (`Java` at `40`, `SQL` at `10`). `ROW_NUMBER()` assigns `rn = 1` to `Java` (`40`), so the outer `WHERE rn = 1` keeps `Meera|Java|40`.
+
+In Query 4, `LEFT JOIN` + `COUNT(e.student_id)` counts non-null `student_id` matches per course, returning `2` seats for `DSA`, `Java`, and `SQL` (and `0` if a fourth course had no enrollments).
 
 ## Common mistakes
 
-- Looking for the SQL course in the output. HAVING removes 30.
-- Reading running 90 as a seat count. It is the city's fee sum. The seat count is 2, from the Java group.
-- Expecting OVER on MySQL 5.7. That version has no window. MySQL 8 has it.
-- Treating the two scripts as one database. Each script gets a new database. The second script does not see the course table.
+- Omitting `PRAGMA foreign_keys = ON;` in SQLite and wondering why inserting an invalid `student_id` succeeds. SQLite disables FK enforcement per connection unless enabled.
+- Putting `SUM(e.fee) >= 40` in `WHERE` instead of `HAVING`. `WHERE` filters individual rows before grouping and rejects aggregates.
+- Using `COUNT(*)` with `LEFT JOIN` when looking for zero-enrollment courses; `COUNT(*)` counts the `NULL`-padded row as `1`, whereas `COUNT(e.student_id)` returns `0`.
+- Running window functions (`OVER`) on MySQL 5.7, which lacks window support (MySQL 8+, PostgreSQL, and SQLite 3.25+ all support them).
 
 ## Summary
 
-- The join brings the course title from enroll. Without the join, the first report has no name.
-- The group gives Java 2 seats and fee 80. The SQL sum is 30, and HAVING removes it.
-- The window writes 10, 50, 90 for Chennai. Pune is 20. Every enroll row stays in the output.
-- CI is SQLite. Postgres and MySQL 8 know OVER. MySQL 5.7 stops on the window.
-- Each script gets a new database. The second script does not see the first script's course table.
+- **Integrity constraints.** `PRIMARY KEY (student_id, course_id)` prevents duplicate enrollments, `FOREIGN KEY` validates references, and `CHECK` blocks invalid `credits` or non-positive `fee`.
+- **`GROUP BY` + `HAVING`.** `DSA` (`120`) and `Java` (`80`) pass `HAVING SUM(e.fee) >= 40`, while `SQL` (`30`) is filtered out after grouping.
+- **Window running total.** `SUM(e.fee) OVER (PARTITION BY s.city ORDER BY e.fee, s.name)` computes per-city running totals (`10, 50, 90` in Chennai; `20, 80` in Pune) while keeping every row.
+- **Top-N CTE.** `WITH ranked AS (... ROW_NUMBER() ...)` isolates each student's highest-fee course cleanly.
+- **Engines.** Postgres and MySQL 8+ enforce FKs by default and support `OVER`; SQLite requires `PRAGMA foreign_keys = ON;` per connection.
 
-The next chapter is Oracle types. Sequences and pagination follow, and then JDBC.
+The next chapter covers Oracle types, followed by sequences, pagination, and JDBC.
 
 ## Practice
 
-1. What are the seats and the total for the Java group?
+1. What happens if you try to insert `(1, 10, 0)` into `enroll` with this schema?
 
 :::answer
-Seats 2, total 80. Meera and Arun are both in Java, with fees 40 and 40. HAVING keeps this group because the sum is at least 40. SQL's 30 is absent from this report.
+It fails for two reasons: `(1, 10)` violates `PRIMARY KEY (student_id, course_id)` because Meera is already enrolled in Java, and `fee = 0` violates `CHECK (fee > 0)`.
 :::
 
-2. Why is the SQL course missing from the output?
+2. Why did `SQL` (`30`) disappear in Query 1 but still appear with `2` seats in Query 4?
 
 :::answer
-Its fee is 10+20=30. HAVING asks for SUM(fee) >= 40. 30 fails. WHERE did not remove the rows first. HAVING removed the group after the sum.
+Query 1 has `HAVING SUM(e.fee) >= 40`, which drops `SQL` because `10 + 20 = 30 < 40`. Query 4 has no `HAVING` filter and counts seats across all courses.
 :::
 
-3. What is the last running line for Chennai?
+3. Why does Query 4 use `COUNT(e.student_id)` instead of `COUNT(*)`?
 
 :::answer
-Meera, fee 40, running 90. Before that, Meera 10 and Arun 40 were already added. 10+40+40=90. Arun sits in the middle because the name comes first when the fee is equal.
+With `LEFT JOIN`, an un-enrolled course still produces one row with `NULL`s on the `enroll` side. `COUNT(*)` would return `1`, while `COUNT(e.student_id)` ignores `NULL` and returns `0`.
 :::
 
-4. Why does the second script skip the course table?
+4. Why must `PRAGMA foreign_keys = ON;` be run on each SQLite connection?
 
 :::answer
-Each script gets a new database, and the window does not need the title. student and enroll are enough. The Java row from the first script is absent from the second script.
+For backward compatibility, SQLite disables foreign-key enforcement by default on new connections, whereas PostgreSQL and MySQL InnoDB enforce `FOREIGN KEY` constraints automatically.
 :::
 
 ## Interview Q&A
 
 :::qa
-Which tools sit together in this capstone?
+Why does `enroll` use a composite `PRIMARY KEY (student_id, course_id)`?
 ---
-Three tables, one join, GROUP BY, HAVING, and one window. Brute force memorizes the totals. The better plan adds two queries in the app. The optimal plan keeps both calculations inside the database. The Java group is 2 and 80. Chennai's running total reaches 90.
+It models a many-to-many relationship between `student` and `course` while guaranteeing at the database level that the same student cannot enroll in the same course twice.
 :::
 
 :::qa
-Why did HAVING remove the SQL course?
+How do `WHERE` and `HAVING` differ in Query 1?
 ---
-After GROUP BY the sum is 30. The condition is >= 40. 30 does not enter. WHERE removes rows before the group. HAVING applies to the group. Java's sum of 80 passes the condition, so the Java line stays.
+`WHERE` filters individual rows before `GROUP BY` runs (and cannot use `SUM(e.fee)`). `HAVING` runs after `GROUP BY` and filters entire groups, which is why `SQL`'s fees (`10` and `20`) sum to `30` first and then get dropped.
 :::
 
 :::qa
-How do the running totals 10, 50, and 90 get built?
+How do Chennai's running totals `10`, `50`, and `90` get computed in Query 2?
 ---
-The city is Chennai. The fee order is 10, then Arun's 40, then Meera's 40, because the name Arun comes before Meera when the fee is equal. That is 10, then 10+40=50, then 50+40=90. Pune is a separate partition, so Leela starts at 20.
+`PARTITION BY s.city` groups Chennai's three enrollments together and `ORDER BY e.fee, s.name` sorts them as `Meera (10)`, `Arun (40)`, `Meera (40)`. The running `SUM` accumulates `10`, `10+40=50`, and `50+40=90`.
 :::
 
 :::qa
-Where do MySQL and Postgres differ here?
+Why does Query 3 wrap `ROW_NUMBER()` in a `WITH` CTE?
 ---
-Both run this join and this group. OVER exists in Postgres and in MySQL 8. MySQL 5.7 does not know OVER. Postgres folds unquoted identifiers to lowercase. MySQL table-name case depends on the operating system. CI is SQLite, so the pipe table is that result.
+SQL evaluates `WHERE` before window functions. Putting `ROW_NUMBER() OVER (...) AS rn` inside `WITH ranked` lets the outer query filter `WHERE rn = 1` to keep one top course per student.
 :::
 
 :::qa
-Why does the second script not see the first table?
+What `CHECK` constraints protect data quality in this schema?
 ---
-Each script gets a new SQLite database. The second script creates student and enroll itself. It has no course table, because the window does not need the title. The Java row from the first script is absent from the second script.
+`CHECK (credits BETWEEN 1 AND 6)` prevents invalid course credit values, and `CHECK (fee > 0)` prevents zero or negative enrollment fees.
 :::
 
 :::qa
-Why are 90 and 2 different numbers?
+Where do SQLite, PostgreSQL, and MySQL differ on this schema?
 ---
-2 is the seat count from the first query, the two rows in the Java group. 90 is the running sum from the second query, Chennai's three fees 10, 40, and 40. The window keeps the rows. GROUP BY turns a course into one line. The two reports ask different questions.
+PostgreSQL and MySQL InnoDB enforce `FOREIGN KEY` constraints by default, while SQLite requires `PRAGMA foreign_keys = ON;`. All three support `PRIMARY KEY`, `CHECK` (MySQL 8.0.16+), `GROUP BY`/`HAVING`, and `OVER` window functions (MySQL 8+, not 5.7).
 :::
 
 ## Problems
 
-Open the docs. These are the pages this office stands on. There is an official page for the join, the group, and the window. MySQL 8 knows OVER on these pages.
+Read these official pages for constraints, joins, aggregates, and window functions across PostgreSQL, MySQL, and SQLite.
 
-1. [PostgreSQL create table](https://www.postgresql.org/docs/current/ddl-basics.html)
+1. [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)
 2. [PostgreSQL joins](https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-JOIN)
 3. [PostgreSQL aggregates](https://www.postgresql.org/docs/current/tutorial-agg.html)
 4. [PostgreSQL window functions](https://www.postgresql.org/docs/current/tutorial-window.html)

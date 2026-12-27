@@ -34,16 +34,21 @@ Adjacent sums `40 + 20 = 60`, `20 + 40 = 60`, aur `40 + 10 = 50` hain, isliye be
 Sorted copy `10, 20, 40, 40` par left `10` par aur right aakhri `40` par hota hai. `10 + 40 = 50` `60` se chhota hone ke kaaran left aage badh kar `20` par aata hai, jahan `20 + 40 = 60` milne par `1` print hota hai. Original unsorted order par two pointers mat chalayein kyunki right end `10` sabse bada number nahi hai aur rule toot jaata hai—isliye pehle sort karna zaroori hai. Agar sorted array par target `100` hota to sabse bada pair `40 + 40 = 80` bhi kam padta aur `0` print hota.
 
 ```java MessBoard.java run
+import java.util.HashMap;
+
 public class MessBoard {
     public static void main(String[] args) {
-        // bills 40, 20, 40, 10. forty appears twice. best adjacent sum is 60
+        // bills 40, 20, 40, 10. HashMap count for 40 is 2; sliding window (k=2) best is 60
         int[] bills = {40, 20, 40, 10};
-        int count = 0;
-        for (int bill : bills) if (bill == 40) count++;
-        int best = 0;
-        for (int i = 0; i + 1 < bills.length; i++) {
-            int sum = bills[i] + bills[i + 1];
-            if (sum > best) best = sum;
+        HashMap<Integer, Integer> freq = new HashMap<>();
+        for (int bill : bills) freq.put(bill, freq.getOrDefault(bill, 0) + 1);
+        int count = freq.getOrDefault(40, 0);
+
+        int win = bills[0] + bills[1];
+        int best = win;
+        for (int i = 2; i < bills.length; i++) {
+            win += bills[i] - bills[i - 2];
+            if (win > best) best = win;
         }
         System.out.println(count);
         System.out.println(best);
@@ -58,15 +63,18 @@ public class MessBoard {
 60
 ```
 
-`MessBoard` pehle `2` print karta hai, `40` ki ginti. Phir `60`, best adjacent sum.
+`MessBoard` pehle `HashMap` se `40` ki ginti `2` print karta hai, phir width `2` ki sliding window se best adjacent sum `60` print karta hai.
 
 ```java PairSum.java run
+import java.util.Arrays;
+
 public class PairSum {
     public static void main(String[] args) {
-        // sorted 10, 20, 40, 40. a pair sums to 60
-        int[] a = {10, 20, 40, 40};
+        // sort original bills {40, 20, 40, 10} -> {10, 20, 40, 40}, then two pointers for 60
+        int[] a = {40, 20, 40, 10};
+        Arrays.sort(a);
         int i = 0;
-        int j = 3;
+        int j = a.length - 1;
         int found = 0;
         while (i < j) {
             int sum = a[i] + a[j];
@@ -134,10 +142,10 @@ Agla chapter linked list hai. Wahan index ki jagah next ka address hota hai.
 `60`. `40 + 20` aur `20 + 40` dono `60` hain. `40 + 10` sirf `50` hai. `MessBoard` ki doosri line `60` hai.
 :::
 
-3. Sorted line pe target `60` milta hai?
+3. Naye input `{30, 50, 30, 20}` aur target `70` par `30` ki ginti, best adjacent sum, aur pair flag kya hoga?
 
 :::answer
-Haan, print `1`. `20` aur `40` judte hain. `10 + 40` pehle `50` tha, isliye left aage badha. Target `100` is line pe nahi milta, kyunki sabse bada pair `80` hai.
+`30` ki ginti `2` hogi, best adjacent sum `80` (`30 + 50` ya `50 + 30`) hoga, aur sorted `{20, 30, 30, 50}` par `20 + 50 = 70` milne se pair flag `1` hoga.
 :::
 
 ## Interview Q&A

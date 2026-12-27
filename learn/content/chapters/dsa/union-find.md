@@ -60,14 +60,18 @@ public class UnionCount {
 1
 ```
 
-`SameRoot` dikhata hai ki jab sirf `0` aur `1` jude hon to `parent` `[0, 0, 2, 3]` hota hai: `2` ab bhi apna root hai, isliye `parent[0]` aur `parent[2]` alag hain aur output `0` aata hai (yeh same-root flag hai, time nahi).
+`SameRoot` dikhata hai ki jab sirf `0` aur `1` jude hon to `parent` `[0, 0, 2, 3]` hota hai: `2` ab bhi apna root hai, isliye `find(parent, 0)` aur `find(parent, 2)` alag hain aur output `0` aata hai (hamesha `parent[a] == parent[b]` ke bajaye `find(parent, a) == find(parent, b)` compare karein).
 
 ```java SameRoot.java run
 public class SameRoot {
+    static int find(int[] parent, int x) {
+        while (parent[x] != x) x = parent[x];
+        return x;
+    }
     public static void main(String[] args) {
         // only 0 and 1 are joined. desk 2 stays apart
         int[] parent = {0, 0, 2, 3};
-        System.out.println(parent[0] == parent[2] ? 1 : 0);
+        System.out.println(find(parent, 0) == find(parent, 2) ? 1 : 0);
     }
 }
 ```
@@ -78,9 +82,53 @@ public class SameRoot {
 0
 ```
 
-Path compression is walk ko chhota kar sakti hai, lekin is file mein `parent` waisa hi rehta hai jaisa `unite` ne likha hai, isliye `3` se rasta `3 -> 2 -> 0` rehta hai. Har unite ke baad parent array aise badalta hai: `0-1` ke baad `[0, 0, 2, 3]`, `2-3` ke baad `[0, 0, 2, 2]`, aur `1-2` ke baad `[0, 0, 0, 2]`. `3` ka slot ab bhi `2` hai, isliye `find(3)` ko `0` tak jaane mein do kadam lagte hain (jabki path compression hota to `3` seedha `0` par likh jaata aur agli baar sirf ek kadam lagta).
+Path compression is walk ko chhota kar sakti hai, lekin upar wale basic `UnionCount` mein `parent` waisa hi rehta hai jaisa `unite` ne likha hai, isliye `3` se rasta `3 -> 2 -> 0` rehta hai. Har unite ke baad parent array aise badalta hai: `0-1` ke baad `[0, 0, 2, 3]`, `2-3` ke baad `[0, 0, 2, 2]`, aur `1-2` ke baad `[0, 0, 0, 2]`.
 
-Yeh bhi dhyan dein ki `unite` pehle `find` call karke roots ko jodta hai, seedha raw items ko nahi. Kyunki `1` ka parent `0` hai, agar aap bina root nikaale `1` ko `2` ka parent bana dein to `0` us group se alag reh jaayega—isliye code hamesha roots ko compare karke jodta hai. Bina path compression aur rank ke lambi chain par `find` `O(n)` tak ja sakta hai, jabki dono optimizations ke saath har operation lagbhag constant time mein ho jaata hai.
+Yeh bhi dhyan dein ki `unite` pehle `find` call karke roots ko jodta hai, seedha raw items ko nahi. Kyunki `1` ka parent `0` hai, agar aap bina root nikaale `parent[1] = 2` likh dein to `1` apne purane parent `0` se kat jaayega aur `{0, 1}` group toot jaayega (jabki `parent[2] = 1` mein `find(2)` abhi bhi `2 -> 1 -> 0` jaakar `0` dega, lekin lambi chain banegi). Isliye `unite` hamesha roots ko jodta hai.
+
+Final production version mein **path compression** (`parent[x] = find(parent, parent[x])`) aur **union by rank** (chhote tree ko bade tree ke neeche lagana) dono lagte hain, jisse har `find` aur `unite` amortized `O(α(n))` (lagbhag constant time) mein hota hai.
+
+```java UnionOptimized.java run
+public class UnionOptimized {
+    static int find(int[] parent, int x) {
+        if (parent[x] != x) parent[x] = find(parent, parent[x]); // path compression
+        return parent[x];
+    }
+    static int unite(int[] parent, int[] rank, int a, int b) {
+        int ra = find(parent, a);
+        int rb = find(parent, b);
+        if (ra == rb) return 0;
+        if (rank[ra] < rank[rb]) {
+            parent[ra] = rb;
+        } else if (rank[rb] < rank[ra]) {
+            parent[rb] = ra;
+        } else {
+            parent[rb] = ra;
+            rank[ra]++;
+        }
+        return 1;
+    }
+    public static void main(String[] args) {
+        int n = 4;
+        int[] parent = new int[n];
+        int[] rank = new int[n];
+        for (int i = 0; i < n; i++) parent[i] = i;
+        int parts = n;
+        parts -= unite(parent, rank, 0, 1);
+        parts -= unite(parent, rank, 2, 3);
+        parts -= unite(parent, rank, 1, 2);
+        System.out.println(parts);
+        System.out.println(find(parent, 0) == find(parent, 3) ? 1 : 0);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+1
+```
 
 ## Dry run
 
@@ -124,10 +172,10 @@ Wahan group aur hop do alag sawal hain.
 Nahi. Print `0` hai. `SameRoot` parent `[0, 0, 2, 3]` dikhata hai. `2` ab bhi apna root hai, aur `0` ka root `0` hai.
 :::
 
-3. Same root pe dubara unite kya karta hai?
+3. Naye input `n = 5` par unions `0-1`, `1-2`, aur `3-4` ke baad kitne components bachenge, aur kya `find(0) == find(4)` true hoga?
 
 :::answer
-`0` return karta hai aur parts nahi ghatta. Find dono ko ek hi root pe paata hai. Component count wahi rehta hai, kyunki naya group nahi bana.
+`2` components bachenge (`{0, 1, 2}` aur `{3, 4}`), aur `find(0) == find(4)` false (`0`) hoga kyunki `0` aur `4` alag groups mein hain.
 :::
 
 ## Interview Q&A

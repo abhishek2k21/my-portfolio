@@ -8,11 +8,7 @@ tags: [two-pointers, pair, palindrome]
 
 ## Why it matters
 
-Sorted line mein chhote numbers left par aur bade right par hote hain. Har pair ko jodne wala seedha tarika kaam karta hai, par same hisse ko baar-baar check karta hai—jabki two pointers is kaam ko ek single walk bana dete hain jahan `i` left se aur `j` right se beech ki taraf aate hain aur har step par ek index chhoot jaata hai.
-
-Is chapter mein teen sawal hain: sorted array par dono ends se pair sum kaise check hota hai aur kaun sa pointer hilta hai, palindrome mein wahi do ends characters par kaise lagte hain, aur unsorted data hone par yeh sum rule kab toot jaata hai.
-
-Yahan pointer ka matlab memory address nahi, balki ek index hai—`i` ek jagah dikhata hai aur `j` doosri jagah.
+Sorted line mein opposite-end two pointers (`i` left se, `j` right se) har pair ko `O(n²)` mein check karne ke bajaye `O(n)` mein pair sum aur palindrome solve karte hain. Yahan hum yeh bhi dekhenge ki unsorted data par yeh kab fail hota hai aur same-direction (`slow`/`fast`) two pointers kaise kaam karte hain.
 
 ## Definition
 
@@ -35,6 +31,10 @@ Brute matlab pehla slow tarika—yahan nested loop se har pair check karna, jo `
 ### 1. Both ends
 
 Pair sum mein dono pointers array ke opposite ends se shuru hote hain, aur beech ke indexes tab tak chhupe rehte hain jab tak koi end unki taraf na badhe.
+
+#### 1.1 Start at the edges
+
+Left pointer `i = 0` par aur right pointer `j = a.length - 1` par rakho; har step par dono mein se kam se kam ek pointer andar aata hai.
 
 #### 1.2 Which side moves
 
@@ -110,9 +110,53 @@ false
 
 Pehli line `level` ke liye `true` (jahan `l-l` aur `e-e` match hokar `v` beech mein rehta hai) aur doosri `java` ke liye `false` (`j` aur `a` pehli hi check par alag hain) print karti hai—dono `boolean` values hain, pair-sum program ki tarah.
 
+### 3. When this fails
+
+#### 3.1 Unsorted data
+
+Opposite-end pair sum sirf ek bharose par chalta hai: left par bacha hua sabse chhota hai aur right par bacha hua sabse bada. Agar array unsorted ho (jaise `{4, 1, 7, 2}` aur target `5`), to `4 + 2 = 6 > 5` dekhkar right pointer `2` ko chhod dega, jabki asli pair `4 + 1` mein `1` abhi andar hai ya `4` hi chhoot sakta hai. Unsorted data par pehle sort karo (agar index nahi chahiye) ya `HashMap` (Hashing chapter) use karo.
+
+### 4. Same-direction two pointers
+
+#### 4.1 Slow and fast scout
+
+Zaroori nahi ki do pointers hamesha opposite ends se aayein. Same-direction two pointers mein dono left se shuru hote hain: ek `fast` scout har element dekhta hai, aur ek `slow` writer batata hai ki agli valid value kahan rakhni hai—jaise sorted array se duplicates hatana bina extra array banaye.
+
+```java RemoveDupesDemo.java run
+public class RemoveDupesDemo {
+    static int removeDuplicates(int[] a) {
+        if (a.length == 0) return 0;
+        int slow = 1;
+        for (int fast = 1; fast < a.length; fast++) {
+            if (a[fast] != a[fast - 1]) {
+                a[slow] = a[fast];
+                slow++;
+            }
+        }
+        return slow;
+    }
+    public static void main(String[] args) {
+        // slow tracks where the next unique element lands
+        int[] a = {1, 1, 2, 2, 3};
+        int len = removeDuplicates(a);
+        System.out.println(len);
+        for (int i = 0; i < len; i++) System.out.println(a[i]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+1
+2
+3
+```
+
 ## Dry run
 
-Row `{1, 2, 4, 7}` par target `6` ke liye `1 + 7 = 8` bada hai to right index `4` par aata hai, phir `1 + 4 = 5` chhota hai to left index `2` par aata hai, aur `2 + 4 = 6` milne par `true` lautaata hai. Target `10` indexes ke milne se pehle barabar sum nahi banata, isliye `false` aata hai. `level` dono ends se match hokar `true` print karta hai, jabki `java` pehli check (`j` aur `a`) par fail hokar `false` print karta hai.
+`{1, 2, 4, 7}` par target `6` ke liye `1 + 7 = 8`, `1 + 4 = 5`, aur `2 + 4 = 6` (`true`); `10` par `false`. `level` `true` aur `java` `false` deta hai, jabki `RemoveDupesDemo` `{1, 1, 2, 2, 3}` ki unique length `3` (`1, 2, 3`) lautaata hai.
 
 ## Common mistakes
 
@@ -131,23 +175,20 @@ Row `{1, 2, 4, 7}` par target `6` ke liye `1 + 7 = 8` bada hai to right index `4
 
 ## Practice
 
-1. Array `1, 2, 4, 7` aur target `6` pe kaun si values milti hain, aur pointers wahan tak kaise pahunchte hain?
+1. Array `2, 3, 5, 8, 11` aur target `10` pe kaun si values milti hain, aur pointers wahan tak kaise pahunchte hain?
 
 :::answer
-**Jawab:** values `2` aur `4` milti hain. Sum `6` hai. `i` `1` pe hai, `j` `7` pe. `1 + 7 = 8`, target `6` se bada, isliye `j` `4` pe aa jaata hai.
+**Jawab:** values `2` aur `8` milti hain. Sum `10` hai. `i` `2` pe hai, `j` `11` pe. `2 + 11 = 13`, target `10` se bada, isliye `j` `8` pe aa jaata hai aur `2 + 8 = 10` hit hota hai.
 
 ```java Dsa07Q1.java run
 public class Dsa07Q1 {
     public static void main(String[] args) {
-        // 1+7 is too big, 1+4 is too small, 2+4 hits
-        int[] a = {1, 2, 4, 7};
-        int target = 6;
+        // 2+11 is too big, then 2+8 hits 10
+        int[] a = {2, 3, 5, 8, 11};
         int i = 0;
         int j = a.length - 1;
         System.out.println(a[i] + a[j]);
         j--;
-        System.out.println(a[i] + a[j]);
-        i++;
         System.out.println(a[i] + a[j]);
         System.out.println(a[i]);
         System.out.println(a[j]);
@@ -158,26 +199,25 @@ public class Dsa07Q1 {
 **Expected output**
 
 ```output
-8
-5
-6
+13
+10
 2
-4
+8
 ```
 :::
 
-2. Target `10` pe `1` ko pehle step ke baad kyun chhod dete hain, jabki `1 + 7` abhi `8` hi hai?
+2. Array `2, 3, 5, 8, 11` aur target `15` pe `2` ko pehle step ke baad kyun chhod dete hain, jabki `2 + 11` abhi `13` hi hai?
 
 :::answer
-**Jawab:** `1` isliye chhoot jaata hai kyunki uska sabse bada partner `7` hai aur `1 + 7 = 8` abhi `10` se kam hai. Pehli line `8` hai. Left pointer aage badhta hai, `1` peeche reh jaata hai.
+**Jawab:** `2` isliye chhoot jaata hai kyunki uska sabse bada partner `11` hai aur `2 + 11 = 13` abhi `15` se kam hai. Left pointer `3` par aata hai, jahan `3 + 11 = 14` milta hai.
 
 ```java Dsa07Q2.java run
 public class Dsa07Q2 {
     public static void main(String[] args) {
-        // 1+7 is 8, still short of 10, so 1 is retired
-        int[] a = {1, 2, 4, 7};
+        // 2+11 is 13, still short of 15, so 2 is retired
+        int[] a = {2, 3, 5, 8, 11};
         int i = 0;
-        int j = 3;
+        int j = 4;
         System.out.println(a[i] + a[j]);
         i++;
         System.out.println(a[0]);
@@ -189,25 +229,25 @@ public class Dsa07Q2 {
 **Expected output**
 
 ```output
-8
-1
-9
+13
+2
+14
 ```
 :::
 
-3. Sum target se bada ho to `j` kyun ghatta hai? `i` ko badhane se us sum ka kya hota, array sorted ho to?
+3. Array `2, 3, 5, 8, 11` par jab sum target `10` se bada ho to `j` kyun ghatta hai? `i` ko badhane se us sum ka kya hota, array sorted ho to?
 
 :::answer
-**Jawab:** `j` isliye ghatta hai kyunki right end bada number hai. `i` badhaoge to sum aur bada ho jaata hai. Target `6` pe `1 + 7 = 8`, yeh zyada hai. `j` ko `4` pe lao to `1 + 4 = 5`, sum neeche aata hai.
+**Jawab:** `j` isliye ghatta hai kyunki right end bada number hai. `i` badhaoge to sum aur bada ho jaata hai (`3 + 11 = 14`). `j` ko `8` pe lao to `2 + 8 = 10`, sum neeche aata hai.
 
 ```java Dsa07Q3.java run
 public class Dsa07Q3 {
     public static void main(String[] args) {
-        // growing i makes 9, shrinking j makes 5
-        int[] a = {1, 2, 4, 7};
+        // growing i makes 14, shrinking j makes 10
+        int[] a = {2, 3, 5, 8, 11};
+        System.out.println(a[0] + a[4]);
+        System.out.println(a[1] + a[4]);
         System.out.println(a[0] + a[3]);
-        System.out.println(a[1] + a[3]);
-        System.out.println(a[0] + a[2]);
     }
 }
 ```
@@ -215,9 +255,9 @@ public class Dsa07Q3 {
 **Expected output**
 
 ```output
-8
-9
-5
+13
+14
+10
 ```
 :::
 

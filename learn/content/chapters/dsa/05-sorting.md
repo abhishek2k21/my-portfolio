@@ -8,13 +8,9 @@ tags: [sorting, bubble, merge]
 
 ## Why it matters
 
-Sorting ka matlab hai numbers ko ek order mein rakhna—yahan badhte hue order mein, chhota left aur bada right. Aap loops, arrays, aur recursion ka base case pehle hi jaan chuke ho, aur sorting in teeno ko ek kaam par lagati hai.
+Sorting ka matlab hai numbers ko badhte order mein rakhna. Yahan bubble sort (`swapped` flag se `O(n)` best case), merge sort (`O(n log n)`), quick sort partition, selection/insertion sort, aur `Arrays.sort` (plus `Comparator`) ek saath aate hain.
 
-Is chapter mein teen sawal hain: bubble sort padosiyon ko swap karke sorted tail kyun chhodta hai, merge sort list ko aadha kyun todta hai aur do sorted hisse kaise jodta hai, aur `Arrays.sort` kab likhna chahiye jabki apna sort kab.
-
-Teen programs hain: bubble sort `{4, 1, 3, 2}` ko `{1, 2, 3, 4}` banakar index `0`, `1`, aur `3` (`1`, `2`, `4`) print karta hai; merge sort `{5, 1, 4, 2}` sort karke pehla `1` aur aakhri `5` print karta hai; aur `Arrays.sort` `{9, 2, 7}` par `2` aur `9` print karta hai. Beech ke numbers gayab nahi hote, bas print nahi hote, isliye poori line paper par likhkar trace karo.
-
-Chhoti list par teeno sort ek jaise tez lagenge, par farq bade `n` par dikhta hai: bubble nested loops chalata hai, merge list ko baar-baar aadha karta hai, aur jab sirf kaam khatam karna ho to library hi best hai.
+Chhoti list par sab tez lagte hain, par bade `n` par `O(n²)` aur `O(n log n)` ka farq saaf dikhta hai.
 
 ## Definition
 
@@ -38,21 +34,26 @@ a[j] = a[j + 1]
 a[j + 1] = t
 ```
 
-#### 1.2 The sorted tail
+#### 1.2 The sorted tail and early exit
+
+`swapped` flag lagane se agar ek poore pass mein koi swap na ho (array pehle se sorted ho), to loop wahin ruk jaata hai—isliye bubble sort ka **best case `O(n)`** hota hai, jabki average aur worst case `O(n²)` rehte hain.
 
 ```java BubbleSort.java run
 public class BubbleSort {
     public static void main(String[] args) {
-        // lesson sample
+        // lesson sample with early-exit swapped flag
         int[] a = {4, 1, 3, 2};
         for (int i = 0; i < a.length; i++) {
+            boolean swapped = false;
             for (int j = 0; j < a.length - 1 - i; j++) {
                 if (a[j] > a[j + 1]) {
                     int t = a[j];
                     a[j] = a[j + 1];
                     a[j + 1] = t;
+                    swapped = true;
                 }
             }
+            if (!swapped) break;
         }
         System.out.println(a[0]);
         System.out.println(a[1]);
@@ -72,6 +73,10 @@ public class BubbleSort {
 ### 2. Merge sort
 
 Merge sort padosiyon ko baar-baar nahi khinchta, balki list ko tab tak todta hai jab tak ek element na bache (jo pehle se sorted hai), aur phir do sorted hisson ko milata hai.
+
+#### 2.1 Split
+
+`{5, 1, 4, 2}` ko baar-baar aadha todne par sorted halves `1, 5` aur `2, 4` milte hain, jinhe jodkar `1, 2, 4, 5` banta hai.
 
 #### 2.2 Merge two halves
 
@@ -147,11 +152,21 @@ public class BuiltInSort {
 
 `9, 2, 7` sort hone ke baad `2, 7, 9` ban jaata hai, isliye pehli line sabse chhota (`2`) aur doosri line sabse bada (`9`) print karti hai, jabki index `1` par `7` aapke trace mein rehta hai.
 
-#### 3.2 When to write your own
+#### 3.2 Custom order with Comparator
 
-> Yaad rakho: bubble padosi swap karta hai aur tail ko chhod deta hai. Merge do sorted hisse jodta hai, isliye `tmp` chahiye. Kaam ke `int` array pe `Arrays.sort` likho.
+`Arrays.sort(int[])` primitives ko seedha badhte order mein sort karta hai. Jab aapko custom order chahiye ho—jaise `Integer[]` ko ulta sort karna ya `int[][]` pairs ko pehle column se sort karna—tab `Comparator` dete hain: `Arrays.sort(pairs, (x, y) -> Integer.compare(x[0], y[0]))`. Dhyan rahe ki `x[0] - y[0]` ke bajaye `Integer.compare` likho taaki bade numbers par overflow na ho.
+
+#### 3.3 When to write your own
+
+> Yaad rakho: bubble padosi swap karta hai aur `swapped` flag se sorted input par `O(n)` mein ruk jaata hai. Merge do sorted hisse jodta hai, isliye `tmp` chahiye. Kaam ke `int` array pe `Arrays.sort` likho.
 
 Chaar numbers ka trace band karo tab hi jab beech ke chhupe slots bhi sahi hon. Output ki kam lines aapko aadha sort na dikha dein.
+
+### 4. Quick sort
+
+#### 4.1 How partition works
+
+Quick sort ek element ko **pivot** chunta hai (yahan aakhri element `a[r]`)—jaise ek height line. Ek boundary `i` rakho jo batati hai ki `i` ke left mein sab `<= pivot` hain. `j` ko left se `r - 1` tak chalao: jab bhi `a[j] <= pivot` mile, use `a[i]` se swap karke `i` ko aage badhao. Ant mein `a[r]` (pivot) ko `a[i]` par rakh do—ab pivot apni pakki jagah par hai, left chhote aur right bade hain.
 
 #### 4.2 Average and the worst case
 
@@ -204,9 +219,16 @@ public class QuickSortDemo {
 
 > Yaad rakho: average `O(n log n)` hai jab pivot aadha kaate. Worst `O(n^2)` hai jab pivot har baar kinare pe settle ho, jaise sorted input aur last pivot. Space stack ki gehrai hai, average `O(log n)`, worst `O(n)`.
 
+### 5. Selection and Insertion sort
+
+#### 5.1 Selection vs Insertion
+
+- **Selection sort**: Har step par bache hue hisse mein se sabse chhota element dhoondhkar front par swap karta hai. Yeh hamesha `O(n²)` comparisons karta hai (best case bhi `O(n²)`), par sirf `O(n)` swaps karta hai.
+- **Insertion sort**: Taash ke patte haath mein jamaane jaisa hai—agla element uthao aur pehle se sorted left hisse mein sahi jagah tak khiskao. Lagbhag sorted array par iska best case `O(n)` hai aur yeh stable rehta hai, jabki worst case `O(n²)` hai.
+
 ## Dry run
 
-Bubble sort `{4, 1, 3, 2}` se shuru hota hai aur padosi swaps se `{1, 2, 3, 4}` banakar index `0`, `1`, aur `3` (`1`, `2`, aur `4`) print karta hai jabki index `2` par `3` chhupa rehta hai. `Arrays.sort` `{9, 2, 7}` par naye ends `2` aur `9` print karta hai, aur quick sort mixed row ke teen slots (`1 4 8`) ke saath `run` method se laute comparison counts `6` aur `4` print karta hai.
+Bubble sort `{4, 1, 3, 2}` ko `{1, 2, 3, 4}` banakar `1, 2, 4` print karta hai; merge sort `{5, 1, 4, 2}` par `1` aur `5`; `Arrays.sort` `{9, 2, 7}` par `2` aur `9`; aur quick sort `1 4 8` ke saath comparison counts `6` aur `4` print karta hai.
 
 ## Common mistakes
 
@@ -217,24 +239,24 @@ Bubble sort `{4, 1, 3, 2}` se shuru hota hai aur padosi swaps se `{1, 2, 3, 4}` 
 
 ## Summary
 
-- **1. Bubble sort.** Baaki list ki chinta is `if` ko nahi hai.
-- **2. Merge sort.** Merge sort padosi ko baar baar nahi khinchta.
-- **4. Quick sort.** Quick sort ek element ko uski final jagah pe pahunchata hai, aur baaki list ko do hisse mein baant deta hai.
-- Bubble padosi swap karta hai aur tail ko chhod deta hai, merge do sorted hisse jodta hai isliye `tmp` chahiye, aur kaam ke `int` array par `Arrays.sort` likho.
-- Average `O(n log n)` hai jab pivot aadha kaate, aur worst `O(n^2)` hai jab pivot har baar kinare par settle ho (jaise sorted input aur last pivot). Space stack ki gehrai hai: average `O(log n)`, worst `O(n)`.
+- **1. Bubble sort.** `swapped` flag se sorted input par `O(n)` best case, warna `O(n²)`.
+- **2. Merge sort.** Halves todta hai aur `tmp` buffer se `O(n log n)` mein merge karta hai.
+- **3. Library & Comparator.** Kaam ke `int` array par `Arrays.sort`, custom order ke liye `Comparator` (`Integer.compare`).
+- **4. Quick sort.** Pivot ke around partition: average `O(n log n)`, worst `O(n²)`, stack space `O(log n)` / `O(n)`.
+- **5. Selection & Insertion.** Selection hamesha `O(n²)` comparisons (`O(n)` swaps); Insertion nearly-sorted par `O(n)` best case.
 
 ## Practice
 
-1. `4, 1, 3, 2` ke pehle pass ke baad array kya hai? `4` aakhri slot pe kyun pahunchta hai?
+1. `6, 2, 5, 3` ke pehle pass ke baad array kya hai? `6` aakhri slot pe kyun pahunchta hai?
 
 :::answer
-**Jawab:** pehle pass ke baad line `1, 3, 2, 4` hai. `4` aakhri slot pe padosi swaps se pahunchta hai. `j = 0`: `4 > 1`, swap, line `1, 4, 3, 2`. `j = 1`: `4 > 3`, swap, line `1, 3, 4, 2`.
+**Jawab:** pehle pass ke baad line `2, 5, 3, 6` hai. `6` aakhri slot pe padosi swaps se pahunchta hai: `6 > 2` swap (`2, 6, 5, 3`), `6 > 5` swap (`2, 5, 6, 3`), `6 > 3` swap (`2, 5, 3, 6`).
 
 ```java Dsa05Q1.java run
 public class Dsa05Q1 {
     public static void main(String[] args) {
-        // one neighbour pass pushes 4 to the end
-        int[] a = {4, 1, 3, 2};
+        // one neighbour pass pushes 6 to the end
+        int[] a = {6, 2, 5, 3};
         for (int j = 0; j < a.length - 1; j++) {
             if (a[j] > a[j + 1]) {
                 int t = a[j];
@@ -250,17 +272,17 @@ public class Dsa05Q1 {
 **Expected output**
 
 ```output
-1
-3
 2
-4
+5
+3
+6
 ```
 :::
 
-2. Inner loop `a.length - 1 - i` tak kyun hai? `- i` hata do to sort galat hoga ya sirf slow?
+2. `{6, 2, 5, 3}` par inner loop `a.length - 1 - i` tak kyun hai? `- i` hata do to sort galat hoga ya sirf slow?
 
 :::answer
-**Jawab:** `- i` hataane se sort galat nahi hota, sirf slow hota hai. Bound wale checks `6` hain, bina bound `12`. Dono ka ant `1 ... 4` hai. `length - 1` isliye hai kyunki `j` aur `j + 1` dono padhne hain.
+**Jawab:** `- i` hataane se sort galat nahi hota, sirf slow hota hai. Bound wale checks `6` hain, bina bound `12`. Dono ka ant `2 ... 6` hai. `length - 1` isliye hai kyunki `j` aur `j + 1` dono padhne hain.
 
 ```java Dsa05Q2.java run
 public class Dsa05Q2 {
@@ -281,8 +303,8 @@ public class Dsa05Q2 {
     }
     public static void main(String[] args) {
         // both finish sorted; the tail bound only cuts checks
-        int[] withBound = {4, 1, 3, 2};
-        int[] noBound = {4, 1, 3, 2};
+        int[] withBound = {6, 2, 5, 3};
+        int[] noBound = {6, 2, 5, 3};
         System.out.println(checks(withBound, true));
         System.out.println(checks(noBound, false));
         System.out.println(withBound[0]);
@@ -298,10 +320,10 @@ public class Dsa05Q2 {
 ```output
 6
 12
-1
-4
-1
-4
+2
+6
+2
+6
 ```
 :::
 
@@ -343,25 +365,25 @@ Tail ki bachat constant ko aur chhote terms ko chhuti hai. Comparisons phir bhi 
 :::qa
 Merge sort recursion chapter se kaise judta hai?
 ---
-`sort` khud ko do chhoti ranges pe bulata hai. Base case `l >= r` hai, jahan aur todne ko kuch nahi. Har call ko bharosa hai ki chhoti range sorted wapas aayegi. Phir woh do ranges ko merge karke apna jawab banati hai. Yeh wahi "chhota sawal, phir jodo" hai. Farq shrink ka hai.
+`sort` khud ko do chhoti ranges par bulata hai jab tak base case `l >= r` na aa jaaye, phir dono sorted halves ko merge karke apna jawab banata hai.
 :::
 
 :::qa
 Barabar elements pe bubble aur merge alag kyun dikh sakte hain?
 ---
-Bubble `>` pe swap karta hai, `>=` pe nahi. Barabar padosi apni jagah rehte hain. Merge `<=` pe left wala pehle leta hai. Dono stable behaviour ki taraf hain, is chhote code mein. Do same numbers ka aapas ka order result ki value nahi badalta.
+Bubble `>` par swap karta hai (`>=` par nahi) aur merge `<=` par left wala pehle leta hai, isliye dono equal elements ka order preserve (stable) rakhte hain.
 :::
 
 :::qa
 Arrays.sort naya array kyun nahi deta?
 ---
-Yeh method `void` jaisa kaam karta hai aapke array pe. Woh andar ki values badalta hai. Variable `a` usi object ko point karta rehta hai. Naya reference nahi milta. Isliye `a = Arrays.sort(a)` mat likhna. Woh compile nahi hoga, kyunki assign karne ko koi array return nahi ho raha.
+`Arrays.sort` `void` hai aur array ko in-place sort karta hai, isliye `a = Arrays.sort(a)` compile nahi hoga.
 :::
 
 :::qa
 Interview mein bubble trace kaise dikhana chahiye?
 ---
-Poori array har swap ke baad likho, sirf ant ka order nahi. `4, 1, 3, 2` se `1, 4, 3, 2`, phir `1, 3, 4, 2`, phir `1, 3, 2, 4`. Phir dusra pass `1, 2, 3, 4`. Tail ko alag se gher lo, taaki dikhe inner loop chhota kyun hua.
+Har pass ke baad poori array dikhao (`4, 1, 3, 2` -> `1, 3, 2, 4` -> `1, 2, 3, 4`) aur sorted tail ko alag mark karo taaki inner bound samajh aaye.
 :::
 
 ## Problems
@@ -371,6 +393,6 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 1. [Sort an Array](https://leetcode.com/problems/sort-an-array/) — Medium
 2. [Sort Colors](https://leetcode.com/problems/sort-colors/) — Medium
 3. [Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/) — Easy
-4. [Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/) — Medium
+4. [Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/) — Medium (baad me, ch17 ke baad)
 5. [Largest Number](https://leetcode.com/problems/largest-number/) — Medium
 6. [Relative Sort Array](https://leetcode.com/problems/relative-sort-array/) — Easy

@@ -2,143 +2,259 @@
 title: "Subqueries and CTEs"
 slug: subqueries-cte
 section: sql
-description: "A CTE names an inner query. costly keeps dosa and drops idli."
+description: "A CTE names an inner query. Learn WITH, correlated subqueries, and the NOT IN NULL trap."
 tags: ["sql","cte","with","subquery"]
 code: none
 ---
 
 ## Why it matters
 
-Some queries are naturally two-step problems: first isolate the expensive dishes, then read from that shortlist. While you can nest the first query inside the second, a Common Table Expression (CTE) gives the inner result a clean name so the outer query reads like plain English instead of a tangle of parentheses. In a real-world job, reports often build a filtered dataset once and then sort or join it; in interviews, you will be asked whether that CTE name behaves like a real table that persists after the query finishes.
+Many SQL problems are multi-step questions: first isolate the expensive dishes, or compute each category's average price, and then compare individual rows against that result. Nesting queries inside parentheses works, but deeply nested subqueries quickly become hard to read. A Common Table Expression (`WITH`) gives the inner query a clean name up front so the outer query reads like plain English. In real-world reporting, you will also write correlated subqueries that check one row against its own group, and you must know why `NOT IN` silently returns zero rows whenever a subquery contains `NULL`.
 
 ## Definition
 
-A subquery is simply a query nested inside another query, where the inner query produces rows for the outer query to consume. A Common Table Expression—written with `WITH`—assigns a temporary name to that inner result for the remainder of that single statement; in this script, that name is `costly`.
+A **subquery** is a query nested inside another query, where the inner query produces rows or a single value for the outer query. A **Common Table Expression (CTE)**—written with `WITH`—assigns a temporary name to an inner `SELECT` for the duration of that single statement.
 
-`costly` is not a stored table. Unlike `CREATE TABLE`, `WITH` does not persist anything—as soon as the statement finishes, `costly` disappears, so the next statement cannot `SELECT` from it unless it defines it again. MySQL 8, Postgres, and SQLite all support `WITH`, whereas older MySQL 5.7 does not. (Recursive `WITH` for walking tree structures is covered later; here the CTE is just a named filter.)
+Think of a CTE like a chef's prep bowl on a kitchen counter: you chop the expensive ingredients into a bowl labeled `costly`, cook the final dish from that bowl, and wash the bowl when the dish is served. `costly` is not a stored table. Unlike `CREATE TABLE`, `WITH` persists nothing—the moment the statement finishes, `costly` disappears, so the next statement cannot `SELECT` from it unless it defines it again. PostgreSQL, MySQL 8+, and SQLite all support `WITH`, whereas older MySQL 5.7 does not.
 
-In this script, the inner query scans `dish` and keeps rows where `price >= 100`: `dosa` at `120` passes, while `idli` at `40` fails and never enters `costly`. The outer query then reads `name` and `price` from `costly` and sorts by `name`, returning `dosa|120`. You would get the exact same output from `SELECT name, price FROM dish WHERE price >= 100`, so the CTE's value here is readability—and when an inner query is referenced multiple times, naming it also avoids repeating the logic.
+A **correlated subquery** works differently: instead of running once up front, it acts like a teacher checking each student's score against *that student's own class average*. The inner query references a column from the outer row (`d2.category = d.category`), so it conceptually re-evaluates per outer row.
 
-You can also place an unnamed subquery directly inside `FROM`, or put a scalar subquery inside `WHERE` (such as `price >= (SELECT MAX(price) FROM dish)`). `WITH` simply puts the name up front, which makes multi-step queries much easier to read.
+Finally, watch out for the **`NOT IN` `NULL` trap** (see also the `NULL` handling chapter). In SQL's three-valued logic (`TRUE`, `FALSE`, `UNKNOWN`), `id NOT IN (1, 4, NULL)` expands to `id != 1 AND id != 4 AND id != NULL`. Because `id != NULL` is always `UNKNOWN`, the whole `AND` expression can never be `TRUE`—so `NOT IN` returns **zero rows** whenever the subquery yields even a single `NULL`. `NOT EXISTS` avoids this trap because it tests whether a matching row exists rather than comparing against `NULL`.
 
 ## Example
 
-Brute force is memorising the printed rows, the better step writes the input table first, and the optimal step is the query the build runs, with the output table under it.
+A **brute-force** approach fetches all rows into application code and loops in memory to filter or compute averages. A **better** approach nests an unnamed subquery inside `FROM` or `WHERE`, which runs in SQL but tangles the logic in parentheses. The **optimal** SQL style uses a named `WITH` CTE for multi-step reads, a correlated subquery when each row depends on its own group, and `NOT EXISTS` instead of `NOT IN` when `NULL`s may appear.
 
-The input menu has dosa at 120 and idli at 40. The CTE keeps rows whose price is at least 100.
+### 1. Named CTE with `WITH` (Dialect: SQLite 3; compatible with PostgreSQL, MySQL 8+)
+
+Our 6-row `dish` menu spans three categories. The CTE `costly` filters `price >= 100` first, and the outer query reads from `costly`.
+
+| id | name | category | price |
+| --- | --- | --- | --- |
+| 1 | dosa | south | 120 |
+| 2 | idli | south | 40 |
+| 3 | vada | south | 50 |
+| 4 | paneer | north | 180 |
+| 5 | roti | north | 30 |
+| 6 | chai | drink | 25 |
+
+```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL 8+)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES
+  (1, 'dosa', 'south', 120),
+  (2, 'idli', 'south', 40),
+  (3, 'vada', 'south', 50),
+  (4, 'paneer', 'north', 180),
+  (5, 'roti', 'north', 30),
+  (6, 'chai', 'drink', 25);
+WITH costly AS (
+  SELECT id, name, category, price FROM dish WHERE price >= 100
+)
+SELECT name, category, price FROM costly ORDER BY price DESC, name;
+```
+
+**Expected output**
+
+```output
+name|category|price
+paneer|north|180
+dosa|south|120
+```
+
+### 2. Correlated subquery: above-average per category (Dialect: SQLite 3; compatible with PostgreSQL, MySQL)
+
+For each dish `d`, the inner query computes the average price of `d.category` only. South averages `70` (`(120+40+50)/3`), North averages `105` (`(180+30)/2`), and Drink averages `25`.
+
+| id | name | category | price |
+| --- | --- | --- | --- |
+| 1 | dosa | south | 120 |
+| 2 | idli | south | 40 |
+| 3 | vada | south | 50 |
+| 4 | paneer | north | 180 |
+| 5 | roti | north | 30 |
+| 6 | chai | drink | 25 |
+
+```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES
+  (1, 'dosa', 'south', 120),
+  (2, 'idli', 'south', 40),
+  (3, 'vada', 'south', 50),
+  (4, 'paneer', 'north', 180),
+  (5, 'roti', 'north', 30),
+  (6, 'chai', 'drink', 25);
+SELECT d.name, d.category, d.price
+FROM dish d
+WHERE d.price > (
+  SELECT AVG(d2.price) FROM dish d2 WHERE d2.category = d.category
+)
+ORDER BY d.category, d.name;
+```
+
+**Expected output**
+
+```output
+name|category|price
+paneer|north|180
+dosa|south|120
+```
+
+### 3. The `NOT IN` `NULL` trap (Dialect: SQLite 3; same behavior in PostgreSQL and MySQL)
+
+Suppose `featured` tracks promoted `dish_id`s, and one row has `NULL`. Running `NOT IN` returns zero rows even though `idli`, `vada`, and `chai` are not featured.
 
 | id | name | price |
 | --- | --- | --- |
 | 1 | dosa | 120 |
 | 2 | idli | 40 |
+| 3 | vada | 50 |
+| 4 | paneer | 180 |
+| 5 | chai | 25 |
 
 ```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
 CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
-WITH costly AS (SELECT id, name, price FROM dish WHERE price >= 100)
-SELECT name, price FROM costly ORDER BY name;
+CREATE TABLE featured (dish_id INTEGER);
+INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40), (3, 'vada', 50), (4, 'paneer', 180), (5, 'chai', 25);
+INSERT INTO featured VALUES (1), (4), (NULL);
+SELECT name FROM dish WHERE id NOT IN (SELECT dish_id FROM featured);
+```
+
+**Expected output**
+
+```output
+name
+```
+
+### 4. Safe exclusion with `NOT EXISTS` (Dialect: SQLite 3; compatible with PostgreSQL, MySQL)
+
+Using a correlated `NOT EXISTS` subquery checks whether a matching `f.dish_id = d.id` row exists. Because `NULL = d.id` is `UNKNOWN`, the `NULL` row never matches and never poisons the result.
+
+| id | name | price |
+| --- | --- | --- |
+| 1 | dosa | 120 |
+| 2 | idli | 40 |
+| 3 | vada | 50 |
+| 4 | paneer | 180 |
+| 5 | chai | 25 |
+
+```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
+CREATE TABLE featured (dish_id INTEGER);
+INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40), (3, 'vada', 50), (4, 'paneer', 180), (5, 'chai', 25);
+INSERT INTO featured VALUES (1), (4), (NULL);
+SELECT d.name, d.price
+FROM dish d
+WHERE NOT EXISTS (
+  SELECT 1 FROM featured f WHERE f.dish_id = d.id
+)
+ORDER BY d.id;
 ```
 
 **Expected output**
 
 ```output
 name|price
-dosa|120
+idli|40
+vada|50
+chai|25
 ```
-
-Read the statement from WITH, not from the outer SELECT. costly is defined as a SELECT of id, name, and price from dish, with WHERE price >= 100. dosa has price 120, so dosa is in the set. idli has price 40, so idli is not. The outer SELECT does not look at dish again. It looks at costly. It prints name and price, ordered by name. There is one name, so the order does not swap anything. The line is dosa|120. id is in the CTE and is not in the output, because the outer list does not ask for it.
-
-The build runs this on a fresh SQLite database. dish exists only because this script creates it. costly exists only while the statement runs. If you tried to SELECT from costly in a second statement, SQLite would say the table is missing. Postgres would say the same. MySQL 8 would say the same. The name is not a table you migrate.
 
 ## Dry run
 
-Insert dosa at 120 and idli at 40. Open the CTE. Test dosa: 120 >= 100, keep it, with id 1, name dosa, price 120. Test idli: 40 >= 100 is false, drop it. The named set now has one row. The outer query reads that row, takes name and price, and sorts by name. Print the header name|price and the line dosa|120. Nothing in the output is idli. Nothing in the output is the id. If the cut were price >= 40, both dishes would enter costly and ORDER BY name would print dosa then idli. The script's cut is 100, so the second line does not exist.
+In Query 1, `costly` keeps `dosa` (`120`) and `paneer` (`180`), drops the four dishes below `100`, and orders by `price DESC` to print `paneer|north|180` then `dosa|south|120`. Once the semicolon finishes, `costly` ceases to exist.
+
+In Query 2, `chai` has price `25` and its category average is `25`, so `25 > 25` is false and `chai` is excluded. `dosa` (`120 > 70`) and `paneer` (`180 > 105`) pass their respective category averages.
+
+In Query 3, `featured` holds `(1, 4, NULL)`. For `idli` (`id = 2`), SQL evaluates `2 != 1 AND 2 != 4 AND 2 != NULL`, which becomes `TRUE AND TRUE AND UNKNOWN`, yielding `UNKNOWN`. Since `WHERE` only keeps `TRUE`, zero rows are returned. In Query 4, `NOT EXISTS` asks "is there any row in `featured` where `f.dish_id = 2`?" None of `1`, `4`, or `NULL` equals `2`, so `NOT EXISTS` is `TRUE` and `idli`, `vada`, and `chai` are returned.
 
 ## Common mistakes
 
-- Treating costly as a table that remains for the next query. It dies with the statement.
-- Looking for idli in the output. 40 failed price >= 100, so idli never entered the CTE.
-- Editing the outer WHERE and forgetting the filter is inside the CTE. The outer query has no WHERE.
-- Expecting MySQL 5.7 to run WITH. It cannot. MySQL 8, Postgres, and SQLite can.
-- Selecting a column the CTE did not produce. The outer query can use id, name, and price, because those are the inner list. It cannot use a column the inner SELECT dropped.
+- Treating a CTE like `costly` as a persistent table that survives into the next statement. It vanishes as soon as the statement completes.
+- Using `NOT IN (SELECT ...)` on a nullable column. A single `NULL` in the subquery makes the entire `WHERE` clause return zero rows; prefer `NOT EXISTS` or filter `WHERE col IS NOT NULL` inside the subquery.
+- Expecting MySQL 5.7 to parse `WITH`. CTEs require MySQL 8+, PostgreSQL, or SQLite 3.8.3+.
+- Referencing a base-table column in the outer query that the CTE's `SELECT` list omitted. The outer query only sees columns projected by the CTE.
 
 ## Summary
 
-- **Inner query.** A subquery is a query inside a query. This one keeps price >= 100.
-- **Name.** WITH costly names that result for the rest of the statement.
-- **Not stored.** costly is not a table. idli at 40 never enters it. dosa at 120 does.
-- **Outer read.** SELECT name, price FROM costly prints dosa|120 and does not read dish again.
-- **Engines.** MySQL 8, Postgres, and SQLite accept WITH. MySQL 5.7 does not. The build runs SQLite.
+- **CTE (`WITH`).** Names an inner `SELECT` for one statement so multi-step queries stay readable, then disappears when the statement ends.
+- **Correlated subquery.** References an outer column (`d2.category = d.category`) to compare each row against its own group.
+- **`NOT IN` `NULL` trap.** Any `NULL` inside `NOT IN (...)` makes `!= NULL` evaluate to `UNKNOWN`, returning zero rows.
+- **`NOT EXISTS`.** Safely excludes unmatched rows even when `NULL` values exist in the subquery table.
+- **Engines.** PostgreSQL, MySQL 8+, and SQLite all support `WITH`, correlated subqueries, and `NOT EXISTS`; MySQL 5.7 lacks `WITH`.
 
-The next chapter keeps every sale row and adds a running total beside it, instead of collapsing the city.
+The next chapter keeps every sale row intact and adds running totals, rankings, and neighbor comparisons with window functions.
 
 ## Practice
 
-1. Which input row enters costly, and which does not?
+1. Why does `chai` (`25`) not appear in Query 2's correlated subquery output?
 
 :::answer
-dosa at 120 enters, because 120 >= 100. idli at 40 does not. The output is one line, dosa|120. The id is inside the CTE and is not printed.
+`chai` is the only row in `drink`, so its category average is `25`. The condition `d.price > AVG(...)` checks `25 > 25`, which is false.
 :::
 
-2. Is costly still there after the statement?
+2. Why did Query 3 return zero rows even though `idli`, `vada`, and `chai` are not in `featured`?
 
 :::answer
-No. WITH names the result for that statement only. A later statement that selects from costly fails, on SQLite, on Postgres, and on MySQL 8. CREATE TABLE would have stored it. This script does not.
+`featured` contains a `NULL` row. `id NOT IN (1, 4, NULL)` becomes `id != 1 AND id != 4 AND id != NULL`, which evaluates to `UNKNOWN` for every row, so `WHERE` drops all rows.
 :::
 
-3. What does the outer query actually read?
+3. How does `NOT EXISTS` in Query 4 avoid the `NULL` trap?
 
 :::answer
-It reads costly, not dish. The filter already ran inside the CTE. The outer list is name and price, ordered by name. That is why the header is name|price and the only line is dosa|120.
+`NOT EXISTS` checks whether any row satisfies `f.dish_id = d.id`. Since `NULL = 2` is `UNKNOWN` (not `TRUE`), the `NULL` row does not match, so `NOT EXISTS` evaluates to `TRUE` for `idli`, `vada`, and `chai`.
 :::
 
-4. Which MySQL versions understand this script?
+4. Can a second `SELECT` statement read from `costly` after Query 1 finishes?
 
 :::answer
-MySQL 8 understands WITH. MySQL 5.7 does not. Postgres and SQLite understand it. The build runs the script on SQLite, so the fence is the SQLite result.
+No. A `WITH` CTE exists only for the single statement that defines it. To reuse a query across statements, use `CREATE VIEW` or `CREATE TABLE`.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is a subquery?
+What is a subquery, and how does a CTE differ from a nested subquery?
 ---
-A subquery is a query inside a query. The inner query produces rows or one value. The outer query uses that result. In this chapter the inner query is the SELECT inside WITH, and it keeps dishes whose price is at least 100.
+A subquery is a query nested inside another query. A CTE (`WITH name AS (...)`) is a named subquery placed at the top of a single statement. It improves readability and lets you reference the same named step multiple times without repeating its SQL, though it disappears once the statement ends.
 :::
 
 :::qa
-What is a CTE, and why is it not a table?
+What is a correlated subquery?
 ---
-A common table expression is the named form of that inner result, written with WITH. costly lives for one statement and then disappears. It is not created with CREATE TABLE, and the next statement cannot see it. The name is for reading the step, and for using the result more than once without copying the inner text.
+A correlated subquery references a column from the outer query (such as `WHERE d2.category = d.category`), so its result depends on the current outer row. Unlike a standalone subquery that runs once, a correlated subquery evaluates per outer row (unless the optimizer rewrites it into a join).
 :::
 
 :::qa
-Why does the output contain dosa and not idli?
+Why is `NOT IN (SELECT ...)` dangerous when the column can be `NULL`?
 ---
-The CTE filter is price >= 100. dosa is 120, so it stays. idli is 40, so it is dropped before the outer query runs. ORDER BY name has only one row to sort. The printed line is dosa|120.
+SQL uses three-valued logic (`TRUE`, `FALSE`, `UNKNOWN`). If the subquery returns even one `NULL`, `x NOT IN (1, NULL)` becomes `x != 1 AND x != NULL`, which is `UNKNOWN`. Because `WHERE` filters out `UNKNOWN`, the query silently returns zero rows. Use `NOT EXISTS` instead.
 :::
 
 :::qa
-How is WITH different from a subquery in FROM?
+When would you choose `NOT EXISTS` over `LEFT JOIN ... WHERE right.id IS NULL`?
 ---
-Both can feed an outer SELECT. A subquery in FROM hides the logic in parentheses. WITH names it first: costly AS (...), then SELECT ... FROM costly. The rows are the same in this lesson. The name is the difference you read.
+Both safely handle `NULL`s and express anti-joins. `NOT EXISTS` is often clearer for intent and stops scanning as soon as it finds the first match, whereas `LEFT JOIN` can duplicate rows if the right side is not unique unless you guard against it.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree on WITH?
+Where do MySQL and Postgres disagree on `WITH`?
 ---
-Postgres has had WITH for a long time, including recursive WITH. MySQL added WITH in MySQL 8. MySQL 5.7 rejects this script. SQLite accepts it, and SQLite is what the build runs. Do not promise a MySQL 5.7 server that this statement will parse.
+PostgreSQL has supported `WITH` (including recursive CTEs) for many releases. MySQL added `WITH` in MySQL 8.0, so MySQL 5.7 rejects CTE syntax. SQLite 3.8.3+ supports `WITH` as well.
 :::
 
 :::qa
-What columns can the outer query use?
+Does a CTE always run faster than a subquery or join?
 ---
-The CTE selects id, name, and price, so those three names exist on costly. The outer query asks for name and price only, which is why id is absent from the fence. A column that the inner SELECT did not list is not on costly, even if dish has it.
+Not automatically. A CTE is primarily a readability and structuring tool. Modern optimizers in PostgreSQL (12+), MySQL 8+, and SQLite can inline non-materialized CTEs into the main execution plan just like a subquery.
 :::
 
 ## Problems
 
-Read these next. They are the official pages for WITH on Postgres, MySQL, and SQLite.
+Read these official pages for `WITH`, subqueries, and `EXISTS` across PostgreSQL, MySQL, and SQLite.
 
 1. [PostgreSQL WITH](https://www.postgresql.org/docs/current/queries-with.html)
 2. [PostgreSQL SELECT](https://www.postgresql.org/docs/current/sql-select.html)

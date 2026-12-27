@@ -8,13 +8,9 @@ tags: [strings, anagram, frequency]
 
 ## Why it matters
 
-A string is a line of characters, and you already know `length` and `charAt`. Here the questions are about frequency: how many times did each letter appear, and do two words hold the same letters? You could sort and compare, but on a small alphabet a count array is cheaper—just twenty-six slots, one per letter.
+A string is a line of characters, and you already know `length()` and `charAt()`. On a fixed lowercase alphabet, a `26`-slot count array beats sorting for frequency and anagram checks—and because `String` is immutable, loops should use `StringBuilder` instead of `+`.
 
-This chapter asks three questions: how `a` through `z` map to indexes `0` through `25` for a single word, why adding one word and subtracting the other on a single array checks anagrams, and when those `26` slots break so a map becomes safer.
-
-There are two programs: the first counts `aabbc` (`a` twice, `b` twice, `c` once), and the second accepts `listen` and `silent` while rejecting `rat` and `car`. Both programs assume lowercase English letters only—do not pass an uppercase letter yet, a limit we will make clear at the end.
-
-This count will later feel close to hashing, though you do not need a `HashMap` yet. When the alphabet is fixed, a plain array is direct and fast, so learn that first.
+The programs count `aabbc`, check `listen`/`silent` vs `rat`/`car`, and close with the `26`-slot limits and `StringBuilder`.
 
 ## Definition
 
@@ -122,6 +118,38 @@ false
 
 The first pair, `listen` and `silent`, has the same letters and counts, so it is an anagram (`true`), whereas `rat` and `car` differ at `t` and `c`, so it is not (`false`).
 
+### 3. Limits
+
+#### 3.1 Beyond lowercase a-z
+
+A `26`-slot array works only when every character is lowercase `a` through `z`. If an uppercase `'A'`, digit `'5'`, space `' '`, or Unicode character arrives, `char - 'a'` falls outside `0..25` and crashes with `ArrayIndexOutOfBoundsException`. For general ASCII you can use `new int[128]`, and for arbitrary Unicode use a `HashMap` (covered in the Hashing chapter).
+
+#### 3.2 String immutability and StringBuilder
+
+In Java, a `String` is immutable—like a stone tablet you cannot edit in place. Writing `res = res + ch` inside a loop copies the entire string so far on every step, costing `1 + 2 + ... + n = O(n²)` total work.
+
+Instead, `StringBuilder` acts like a whiteboard: you `append` characters at the end and call `toString()` once when done, keeping the whole loop `O(n)`.
+
+```java StringBuildDemo.java run
+public class StringBuildDemo {
+    public static void main(String[] args) {
+        // StringBuilder avoids O(n^2) copying in loops
+        StringBuilder sb = new StringBuilder();
+        String word = "dsa";
+        for (int i = word.length() - 1; i >= 0; i--) {
+            sb.append(word.charAt(i));
+        }
+        System.out.println(sb.toString());
+    }
+}
+```
+
+**Expected output**
+
+```output
+asd
+```
+
 ## Dry run
 
 The word `aabbc` increments slot `0` twice, slot `1` twice, and slot `2` once, so the program prints `2`, `2`, and `1`. `listen` and `silent` share the exact same letter counts, so the first anagram check prints `true`, while `rat` and `car` leave non-zero slots and print `false`. Notice that the table never stores the words themselves, only their counts.
@@ -137,7 +165,7 @@ The word `aabbc` increments slot `0` twice, slot `1` twice, and slot `2` once, s
 
 - **1. A count of letters.** Remember only who arrived how many times.
 - **2. Anagrams.** An anagram means two strings hold the same letters, in the same counts, in any order.
-- **3. Limits.** If the promise breaks, the array goes to the wrong slot, or it falls outright.
+- **3. Limits.** `26` slots only cover `a..z`; other characters crash `char - 'a'`, and building strings in a loop should use `StringBuilder` (`O(n)`) instead of `+` (`O(n²)`).
 - `letter - 'a'` is only for `a` through `z`. Check the length before an anagram. After plus and minus, every slot must be zero.
 - Read the trace again, including the empty input and the one-item case.
 
@@ -169,20 +197,21 @@ public class Dsa03Q1 {
 ```
 :::
 
-2. Why is `count[2]` equal to `1` in `aabbc`, and why is `count[3]` not printed?
+2. In `"banana"`, what are `count[0]` (`'a'`) and `count[1]` (`'b'`), and why is `count[2]` (`'c'`) zero?
 
 :::answer
-**Answer:** `count[2]` is `1` because `c` appears once. `count[3]` is `0`, and the chapter program never prints it. Walk `aabbc`. Index `0` sets slot `0` (`a`) to `1`. Index `1` makes that same slot `2`. Index `2` sets slot `1` (`b`) to `1`.
+**Answer:** In `"banana"`, `count[0]` (`'a'`) is `3` and `count[1]` (`'b'`) is `1`. `count[2]` (`'c'`) is `0` because `'c'` never appears.
 
 ```java Dsa03Q2.java run
 public class Dsa03Q2 {
     public static void main(String[] args) {
-        // c is slot 2 once, d is slot 3 and stays zero
-        String s = "aabbc";
+        // banana has 3 'a', 1 'b', and 0 'c'
+        String s = "banana";
         int[] count = new int[26];
         for (int i = 0; i < s.length(); i++) count[s.charAt(i) - 'a']++;
+        System.out.println(count[0]);
+        System.out.println(count[1]);
         System.out.println(count[2]);
-        System.out.println(count[3]);
     }
 }
 ```
@@ -190,22 +219,23 @@ public class Dsa03Q2 {
 **Expected output**
 
 ```output
+3
 1
 0
 ```
 :::
 
-3. `listen` and `silent` are anagrams. Why does a different position for one letter not spoil the count?
+3. `"earth"` and `"heart"` are anagrams. Why does a different position for one letter not spoil the count?
 
 :::answer
-**Answer:** Position does not spoil the count. The result is `true`. The first characters are `l` and `s`, and the slots still return to zero. In `listen`, `l` is at index `0`. In `silent`, `l` is at index `2`.
+**Answer:** Position does not spoil the count. The result is `true`. The first characters are `e` and `h`, and the slots still return to zero. In `"earth"`, `'e'` is at index `0`. In `"heart"`, `'e'` is at index `1`.
 
 ```java Dsa03Q3.java run
 public class Dsa03Q3 {
     public static void main(String[] args) {
         // position never enters the slot math
-        String a = "listen";
-        String b = "silent";
+        String a = "earth";
+        String b = "heart";
         int[] count = new int[26];
         for (int i = 0; i < a.length(); i++) {
             count[a.charAt(i) - 'a']++;
@@ -224,8 +254,8 @@ public class Dsa03Q3 {
 
 ```output
 true
-l
-s
+e
+h
 ```
 :::
 
@@ -267,7 +297,7 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 
 1. [Valid Anagram](https://leetcode.com/problems/valid-anagram/) — Easy
 2. [First Unique Character in a String](https://leetcode.com/problems/first-unique-character-in-a-string/) — Easy
-3. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) — Medium
-4. [Group Anagrams](https://leetcode.com/problems/group-anagrams/) — Medium
-5. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy
-6. [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) — Medium
+3. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) — Medium (later, after ch9)
+4. [Group Anagrams](https://leetcode.com/problems/group-anagrams/) — Medium (later, after ch10)
+5. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy (later, after ch8)
+6. [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) — Medium (later, after ch8/ch25)

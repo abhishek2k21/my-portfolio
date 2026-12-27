@@ -32,19 +32,21 @@ Yeh syntax Oracle 12c mein aaya—isse pehle developers ko sorted query ko ek su
 
 12c se pehle ke code mein iska sahi tarika tha ki inner subquery mein sort kiya jaaye (`SELECT id, holder FROM cards ORDER BY id`) aur outer query mein `WHERE ROWNUM <= 2` lagaya jaaye. Saath hi, `ROWNUM` `1` se shuru hota hai aur tabhi badhta hai jab row `WHERE` pass kare, isliye akela `WHERE ROWNUM = 2` kuch nahi lautaata kyunki row `1` kabhi pass hi nahi hoti. `FETCH FIRST` in dono traps ko khatam kar deta hai.
 
-### DUAL aur LIMIT
+### DUAL, LIMIT, aur Keyset Pagination
 
-Oracle mein har `SELECT` ke saath `FROM` hona zaroori hai, isliye Oracle `DUAL` naam ki ek-row table deta hai taaki `SELECT 1 AS n FROM DUAL` chal sake. PostgreSQL aur MySQL mein aap bina `FROM` ke seedhe `SELECT 1` chala sakte hain.
+Oracle mein har `SELECT` ke saath `FROM` hona zaroori hai, isliye Oracle `DUAL` naam ki ek built-in ek-row table deta hai taaki `SELECT 1 AS n FROM DUAL` chal sake. **MySQL** mein bhi `DUAL` built-in hai, isliye `SELECT 1 FROM DUAL` MySQL mein bina error chalta hai (halanki MySQL aur PostgreSQL dono bina `FROM` ke seedhe `SELECT 1` bhi chala sakte hain). **PostgreSQL** mein `DUAL` nahi hota—wahan `FROM DUAL` likhne par woh `dual` naam ki real table dhoondhta hai aur error deta hai.
 
 Pagination ke liye PostgreSQL aur MySQL `ORDER BY id LIMIT 2` likhte hain. `FETCH FIRST` ki tarah `LIMIT 2` bhi tabhi reliable page deta hai jab usse pehle `ORDER BY` laga ho.
 
-| | FETCH FIRST | ROWNUM | LIMIT |
-| --- | --- | --- | --- |
-| Kya hai | 12c ki page, order ke baad | Purana number, order se pehle | Postgres aur MySQL ki page |
-| Syntax | `FETCH FIRST 2 ROWS ONLY` | Bahar `WHERE ROWNUM <= 2` | `LIMIT 2` |
-| Kab use karo | Oracle 12c aur uske baad | Purana code padhte waqt | Postgres ya MySQL |
-| Speed ya memory | Ek statement, ordered cut | Andar poori list, bahar do rows | Ordered cut, engine ke hisaab se |
-| Common pitfall | Bina `ORDER BY` ke pehli rows | Ek level par `ORDER BY` ke saath | Bina order ke `LIMIT` |
+**Keyset (cursor) pagination:** `OFFSET 10000` use karna har baar kitaab ke page 1 se 10,000 panne palatne jaisa hai—database ko pehle 10,000 rows padh kar phenkni padti hain. **Keyset pagination** ek **bookmark** ki tarah kaam karta hai: aap pichhle page ki aakhri `id` yaad rakhte hain (`WHERE id > 2 ORDER BY id FETCH FIRST 2 ROWS ONLY` ya `LIMIT 2`), jisse index seedha wahan jump karta hai aur page 500 bhi page 1 jitna tez chalta hai.
+
+| | FETCH FIRST | ROWNUM | LIMIT | Keyset (`WHERE id > :last`) |
+| --- | --- | --- | --- | --- |
+| Kya hai | 12c ki page, order ke baad | Purana number, order se pehle | Postgres aur MySQL ki page | Index-backed bookmark page |
+| Syntax | `FETCH FIRST 2 ROWS ONLY` | Bahar `WHERE ROWNUM <= 2` | `LIMIT 2` | `WHERE id > 2 ORDER BY id ...` |
+| Kab use karo | Oracle 12c aur uske baad | Purana code padhte waqt | Postgres ya MySQL | Deep pages / infinite scroll |
+| Speed ya memory | Deep `OFFSET` par slow | Andar poori list, bahar cut | Deep `OFFSET` par slow | Har page par fast (O(log N)) |
+| Common pitfall | Bina `ORDER BY` ke pehli rows | Ek level par `ORDER BY` ke saath | Bina order ke `LIMIT` | Non-unique sort key par tie miss hona |
 
 Oracle 12c aur uske baad `FETCH FIRST` chuno, kyunki `ORDER BY` aur page ek hi statement mein rehte hain.
 
@@ -52,27 +54,38 @@ Yeh page in statements ko SQLite par nahi chalati.
 
 ## Example
 
-Id ke hisaab se pehli do rows kaun si syntax rakhegi, `FETCH FIRST` ya seedha `ROWNUM`, yeh pehle guess karo.
+Neeche 5-row `cards` table par 4 worked examples hain (Oracle 12c+, Legacy Oracle, SQLite/Postgres/MySQL, aur `DUAL`).
+
+| id | holder |
+| --- | --- |
+| 1 | Meera |
+| 2 | Ravi |
+| 3 | Asha |
+| 4 | Kabir |
+| 5 | Sara |
+
+**Example 1 (Oracle 12c+ — Page 1 with `FETCH FIRST`):**
 
 ```sql illustrative
+-- Dialect: Oracle 12c+
 SELECT id, holder
 FROM cards
 ORDER BY id
 FETCH FIRST 2 ROWS ONLY;
 ```
 
-Neeche ka result sample hai, id `1` aur `2` wali do rows ka.
-
 ```output
-1 Meera
-2 Ravi
+id|holder
+1|Meera
+2|Ravi
 ```
 
-`ORDER BY id` chhote id ko pehle rakhta hai. `FETCH FIRST 2 ROWS ONLY` unme se do rakhta hai. `Meera` aur `Ravi` isi order mein hain. Bina `ORDER BY` ke yeh do naam wada nahi karte. 12c yeh cut usi statement mein karta hai.
+`ORDER BY id` pehle sort karta hai, phir `FETCH FIRST 2 ROWS ONLY` top 2 rows slice karta hai.
 
-Purana code nest kyun maangta tha, yeh pehle guess karo.
+**Example 2 (Legacy Oracle pre-12c — `ROWNUM` inside subquery):**
 
 ```sql illustrative
+-- Dialect: Oracle (pre-12c)
 SELECT id, holder
 FROM (
   SELECT id, holder
@@ -82,19 +95,46 @@ FROM (
 WHERE ROWNUM <= 2;
 ```
 
-Andar wali query order likhti hai. Bahar `ROWNUM <= 2` us ordered list ki pehli do rows rakhta hai. Seedha `WHERE ROWNUM <= 2 ORDER BY id` pehle koi do rows pakad kar unhe sort karta hai. Page tab galat ho sakti hai. Nest purane jaal ko seedha karta tha. `FETCH FIRST` ab woh nest nahi maangta.
+```output
+id|holder
+1|Meera
+2|Ravi
+```
 
-`DUAL` ek chhota example hai. `SELECT` ko row kahan se milti hai, yeh pehle guess karo.
+Inner query pehle sort karti hai aur outer `ROWNUM <= 2` pehli do rows rakhta hai. Seedhe ek level par `WHERE ROWNUM <= 2 ORDER BY id` likhne par sorting se pehle hi koi 2 rows pakad li jaati hain.
+
+**Example 3 (SQLite / PostgreSQL / MySQL — Keyset pagination on Page 2 after `id = 2`):**
+
+```sql
+-- Dialect: SQLite (same syntax in PostgreSQL and MySQL)
+CREATE TABLE cards (id INTEGER PRIMARY KEY, holder TEXT NOT NULL);
+INSERT INTO cards VALUES (1,'Meera'),(2,'Ravi'),(3,'Asha'),(4,'Kabir'),(5,'Sara');
+SELECT id, holder FROM cards WHERE id > 2 ORDER BY id LIMIT 2;
+```
+
+**Expected output**
+
+```output
+id|holder
+3|Asha
+4|Kabir
+```
+
+Oracle 12c+ par yahi keyset query `WHERE id > 2 ORDER BY id FETCH FIRST 2 ROWS ONLY` hogi—bina `OFFSET` ke seedha `id = 3` aur `4` milti hain.
+
+**Example 4 (`DUAL` in Oracle & MySQL vs `SELECT 1` in PostgreSQL):**
 
 ```sql illustrative
+-- Dialect: Oracle & MySQL (works in both; MySQL also allows SELECT 1)
 SELECT 1 AS n FROM DUAL;
 ```
 
 ```output
+n
 1
 ```
 
-`DUAL` ek row deta hai, isliye `1` return ho sakta hai. Oracle bina `FROM` ke yeh select nahi chalata. PostgreSQL aur MySQL `SELECT 1` bina `DUAL` ke chala sakte hain. Page ki query `cards` se rehti hai. `DUAL` tab hai jab koi table na ho.
+PostgreSQL mein `DUAL` built-in nahi hai, isliye wahan sirf `SELECT 1 AS n;` likha jaata hai.
 
 Khud try karo. `ORDER BY` hata kar `FETCH FIRST 2 ROWS ONLY` chhod do. Pehli do rows ka wada kyun tut jaata hai?
 
@@ -151,7 +191,13 @@ Bina order ke pehli do rows woh ho sakti hain jo storage ne us waqt nikaali. Doo
 :::qa
 DUAL kya hai?
 ---
-`DUAL` Oracle ki ek row wali table hai. `SELECT 1 AS n FROM DUAL` us row se number `1` laata hai, kyunki Oracle ka `SELECT` ko `FROM` chahiye. PostgreSQL aur MySQL `SELECT 1` bina `FROM` ke chala sakte hain. `FROM DUAL` un par `dual` naam ki table dhoondhta hai. Page ki query `cards` se aati hai. `DUAL` tab hai jab koi table na ho.
+`DUAL` Oracle ki built-in ek-row wali table hai, aur MySQL mein bhi `DUAL` built-in hai (`SELECT 1 AS n FROM DUAL` dono par chalta hai). PostgreSQL mein `DUAL` nahi hota—wahan `FROM DUAL` likhne par woh `dual` naam ki table dhoondhta hai, isliye Postgres par seedha `SELECT 1` likhte hain.
+:::
+
+:::qa
+Keyset pagination OFFSET se behtar kab hoti hai?
+---
+`OFFSET 10000` ko pehle 10,000 rows scan karke discard karni padti hain, isliye deep pages slow ho jaate hain. Keyset pagination (`WHERE id > :last_id ORDER BY id LIMIT 2` ya `FETCH FIRST 2 ROWS ONLY`) index ke zariye seedha agle record par jump karti hai, isliye har page fast rehta hai.
 :::
 
 :::qa

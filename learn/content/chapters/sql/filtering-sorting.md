@@ -25,143 +25,215 @@ Text par seedha `=` use karna alag tarah kaam karta hai. SQLite `=` ko binary co
 
 ## Example
 
-Brute force printed rows ko yaad karna hai, better step pehle input table likhta hai, aur optimal step woh query hai jo build chalati hai, output table uske neeche.
-
-Teen dishes hain. Filter un Chennai rows ko rakhta hai jinka price 50 se kam hai, sabse sasta pehle.
+Neeche 6-row ka sample `dish` table hai jisme ek row (`upma`) ki `city` missing (`NULL`) hai:
 
 | id | name | price | city |
 | --- | --- | --- | --- |
 | 1 | dosa | 120 | Bengaluru |
 | 2 | idli | 40 | Chennai |
 | 3 | vada | 30 | Chennai |
+| 4 | poha | 45 | Pune |
+| 5 | paratha | 90 | Delhi |
+| 6 | upma | 55 | NULL |
+
+**Dialect: SQLite** (DDL setup + Query 1: `IN`, `BETWEEN`, `ORDER BY ... DESC`, aur `LIMIT`)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL, city TEXT NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa', 120, 'Bengaluru'), (2, 'idli', 40, 'Chennai'), (3, 'vada', 30, 'Chennai');
-SELECT name, price FROM dish WHERE city = 'Chennai' AND price < 50 ORDER BY price, name;
+-- Dialect: SQLite (PostgreSQL: GENERATED ALWAYS AS IDENTITY, MySQL: AUTO_INCREMENT)
+CREATE TABLE dish (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INTEGER NOT NULL,
+  city TEXT
+);
+
+INSERT INTO dish (id, name, price, city) VALUES
+  (1, 'dosa', 120, 'Bengaluru'),
+  (2, 'idli', 40, 'Chennai'),
+  (3, 'vada', 30, 'Chennai'),
+  (4, 'poha', 45, 'Pune'),
+  (5, 'paratha', 90, 'Delhi'),
+  (6, 'upma', 55, NULL);
+
+SELECT name, price, city
+FROM dish
+WHERE city IN ('Chennai', 'Pune') AND price BETWEEN 30 AND 45
+ORDER BY price DESC, name
+LIMIT 2;
 ```
 
 **Expected output**
 
 ```output
-name|price
-vada|30
-idli|40
+name|price|city
+poha|45|Pune
+idli|40|Chennai
 ```
 
-Teen input rows ko chalo. dosa Bengaluru hai aur price 120 hai. City test fail hota hai, aur price test bhi fail hota hai. AND ko dono chahiye, isliye dosa bahar hai. idli Chennai hai aur price 40 hai. Dono tests pass hote hain. vada Chennai hai aur price 30 hai. Dono tests pass hote hain. ORDER BY price 30 ko 40 se pehle rakhta hai, isliye lines vada|30 aur phir idli|40 hain. Yahan names sort key nahi hain, kyunki prices alag hain. SELECT sirf name aur price print karta hai. id aur city output mein nahi hain.
+`dish` ke `city` values:
 
-Is CI run pe LIKE 'd%' SQLite hai, isliye Dosa aur dosa dono match hote hain.
+| id | name | city |
+| --- | --- | --- |
+| 1 | dosa | Bengaluru |
+| 2 | idli | Chennai |
+| 3 | vada | Chennai |
+| 4 | poha | Pune |
+| 5 | paratha | Delhi |
+| 6 | upma | NULL |
 
-| id | name |
+**Dialect: SQLite** (Query 2: `IS NULL` — missing `city` wali rows dhoondhna; `= NULL` kaam nahi karta)
+
+```sql
+SELECT id, name, price, city
+FROM dish
+WHERE city IS NULL;
+```
+
+**Expected output**
+
+```output
+id|name|price|city
+6|upma|55|NULL
+```
+
+`DISTINCT` ke liye input `city` column:
+
+| id | city |
 | --- | --- |
-| 1 | dosa |
-| 2 | Dosa |
-| 3 | idli |
+| 1 | Bengaluru |
+| 2 | Chennai |
+| 3 | Chennai |
+| 4 | Pune |
+| 5 | Delhi |
+| 6 | NULL |
+
+**Dialect: SQLite** (Query 3: `DISTINCT` — unique non-null cities alphabetical order mein)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa'), (2, 'Dosa'), (3, 'idli');
-SELECT name FROM dish WHERE name LIKE 'd%' ORDER BY name;
+SELECT DISTINCT city
+FROM dish
+WHERE city IS NOT NULL
+ORDER BY city;
 ```
 
 **Expected output**
 
 ```output
-name
-Dosa
-dosa
+city
+Bengaluru
+Chennai
+Delhi
+Pune
 ```
 
-Yeh doosri script naya database hai. Teen names dosa, Dosa, aur idli hain. LIKE 'd%' Dosa aur dosa ko rakhta hai. idli pattern pe fail hota hai. ORDER BY name phir un do matches ko sort karta hai. Is binary order mein uppercase D lowercase d se pehle aata hai, isliye lines Dosa aur phir dosa hain. Postgres LIKE 'd%' pe sirf dosa rakhta. Fence SQLite se milta hai, jo dono rakhta hai.
+`NOT IN` test ke liye input `dish` rows:
 
-Test mein text ko quotes chahiye. city = 'Chennai' text hai. price < 50 number hai, isliye 50 pe quotes nahi hain. Quote gayab ho to syntax error hai, aisi row nahi jo test pe fail hui.
+| name | city |
+| --- | --- |
+| dosa | Bengaluru |
+| idli | Chennai |
+| vada | Chennai |
+| poha | Pune |
+| paratha | Delhi |
+| upma | NULL |
+
+**Dialect: SQLite** (Query 4: `NOT IN` + `NULL` trap — jab list mein `NULL` ho to 0 rows aati hain)
+
+```sql
+SELECT name
+FROM dish
+WHERE city NOT IN ('Chennai', NULL);
+```
+
+**Expected output**
+
+```output
+(0 rows)
+```
+
+`NOT IN ('Chennai', NULL)` ka matlab hai `city != 'Chennai' AND city != NULL`. SQL mein `city != NULL` hamesha `UNKNOWN` deta hai (`TRUE` kabhi nahi), isliye poori condition fail hoti hai aur **0 rows** return hoti hain!
 
 ## Dry run
 
-Pehli query, teen rows andar. dosa city pe fail hota hai aur price pe fail hota hai. idli dono pass karta hai. vada dono pass karta hai. Bache hue ko price se sort karo: 30 phir 40. vada|30 print karo, phir idli|40. Doosri query, nayi table. dosa 'd%' se milta hai. SQLite pe Dosa bhi milta hai. idli nahi milta. Matches ko name se sort karo aur Dosa print karo, phir dosa. Agar LIKE 'D%' hota to SQLite phir bhi dono match karta, kyunki yeh ASCII LIKE case ignore karta hai. Postgres LIKE 'D%' Dosa match karta aur dosa nahi karta. MySQL aam case-insensitive collation pe dono match karta. Printed pair SQLite ka pair hai.
+1. Query 1 mein `city IN ('Chennai', 'Pune')` teen rows (`idli`, `vada`, `poha`) rakhta hai; `price BETWEEN 30 AND 45` (inclusive) teeno ko pass karta hai; `ORDER BY price DESC` unhe 45, 40, 30 par rakhta hai, aur `LIMIT 2` sirf `poha` aur `idli` print karta hai.
+2. Query 2 `city IS NULL` se `upma` (`id = 6`) nikaalta hai; agar `city = NULL` likhte to 0 rows miltin.
+3. Query 3 `city IS NOT NULL` ke baad `DISTINCT city` chalata hai, isliye `'Chennai'` do baar hone ke bawajood sirf ek baar print hota hai.
+4. Query 4 `NOT IN ('Chennai', NULL)` har row ke liye `UNKNOWN` evaluate karta hai aur 0 rows print karta hai.
 
 ## Common mistakes
 
-- AND ki ek taraf hata dena aur phir yeh sochna ki dosa 120 ab bhi kyun hai. Dono tests zaroori hain.
-- Yeh expect karna ki output mein id aur city hon. SELECT list name aur price hai.
-- Is LIKE result ko Postgres ka result maan lena. Postgres LIKE 'd%' sirf dosa lautaata hai.
-- Dimag mein input order se sort karna. Pehla output price follow karta hai, isliye vada idli se pehle hai chahe idli pehle insert hua ho.
-- Prefix ke liye = likhna. = 'd' sirf exact text d se milta hai. LIKE 'd%' us name se milta hai jo d se shuru ho.
+- `WHERE city = NULL` likhna; missing values ke liye hamesha `IS NULL` ya `IS NOT NULL` use karo.
+- `NOT IN (subquery)` mein `NULL` values bhool jaana—agar list ya subquery mein ek bhi `NULL` aa gaya to `NOT IN` **0 rows** return karega (`NOT EXISTS` zyada safe hai).
+- `BETWEEN 30 AND 45` ko exclusive samajhna; SQL mein `BETWEEN` dono endpoints (`30` aur `45`) ko include karta hai.
+- `LIMIT` lagana bina `ORDER BY` ke—bina sort ke kaun si rows katengi yeh unpredictable hota hai.
+- Postgres `LIKE` ko SQLite/MySQL ki tarah case-insensitive maan lena; Postgres `LIKE` case-sensitive hai (`ILIKE` case-insensitive hai).
 
 ## Summary
 
-- **WHERE.** Row tab rehti hai jab test true ho. dosa Chennai pe fail hota hai aur price < 50 pe bhi.
-- **AND.** Dono taraf pass honi chahiye. idli aur vada pass hote hain. dosa nahi.
-- **ORDER BY.** price, name vada 30 ko idli 40 se pehle print karta hai.
-- **LIKE.** Is SQLite run pe 'd%' Dosa aur dosa rakhta hai. Postgres LIKE sirf dosa rakhta hai.
-- **Engines.** MySQL ki aam collation case ignore karti hai. Postgres LIKE nahi karta. Fence SQLite hai.
+- **WHERE Operators.** `IN` list match karta hai, `BETWEEN` inclusive range check karta hai, aur `IS NULL` missing values dhoondhta hai.
+- **NOT IN + NULL Trap.** Agar `NOT IN (...)` ki list mein `NULL` ho to query 0 rows return karti hai kyunki `x != NULL` `UNKNOWN` hota hai.
+- **DISTINCT.** Duplicate values hata kar sirf unique values return karta hai.
+- **ORDER BY & LIMIT.** `DESC` bade se chhota sort karta hai aur `LIMIT` top rows chhaant-ta hai.
+- **LIKE across Engines.** SQLite ASCII `LIKE` aur MySQL default collation case-insensitive hain, jabki Postgres `LIKE` case-sensitive hai (`ILIKE` use karo).
 
-Agle chapter mein Chennai ki quantities ek total mein judti hain, aur total ke baad ek city hat jaati hai.
+Agle chapter mein hum `JOIN` ke saath multiple tables ko jodna aur accidental Cartesian product se bachna seekhenge.
 
 ## Practice
 
-1. Pehle output mein dosa kyun nahi hai?
+1. Query 1 mein `vada` (price 30, Chennai) kyun print nahi hua?
 
 :::answer
-dosa Bengaluru mein hai, aur uski price 120 hai. WHERE Chennai maangta hai aur 50 se kam price maangta hai. AND ko dono chahiye. dosa dono tests pe fail hota hai, isliye output mein sirf vada aur idli hain.
+`vada` `IN ('Chennai', 'Pune')` aur `BETWEEN 30 AND 45` dono pass karta hai, lekin `ORDER BY price DESC` mein woh teesre number par aata hai (45, 40, 30), isliye `LIMIT 2` use kaat deta hai.
 :::
 
-2. vada idli se pehle kyun print hota hai?
+2. `SELECT name FROM dish WHERE city NOT IN ('Chennai', NULL);` 0 rows kyun return karta hai?
 
 :::answer
-ORDER BY price, name pehle price se sort karta hai. vada 30 hai aur idli 40 hai, isliye vada pehli line hai. Names tab matter karte jab do prices barabar hon.
+SQL `NOT IN ('Chennai', NULL)` ko `city != 'Chennai' AND city != NULL` ki tarah evaluate karta hai. Kyunki kisi bhi value ka `!= NULL` hamesha `UNKNOWN` hota hai, poori `WHERE` condition kabhi `TRUE` nahi hoti aur 0 rows milti hain.
 :::
 
-3. Is SQLite run mein LIKE 'd%' kaun se names rakhta hai?
+3. Agar `BETWEEN 30 AND 45` chalayein to kya price `30` aur `45` include honge?
 
 :::answer
-Dosa aur dosa. idli d se shuru nahi hota, isliye woh bahar hai. Output order Dosa phir dosa hai, kyunki ORDER BY name uppercase D ko lowercase d se pehle rakhta hai.
-:::
-
-4. Wahi LIKE pe Postgres kya print karega?
-
-:::answer
-Postgres LIKE case-sensitive hai, isliye LIKE 'd%' dosa lautaata hai aur Dosa nahi lautaata. ILIKE case-insensitive form hai. Is chapter ki fence SQLite ka result hai, jisme dono spellings hain.
+Haan. SQL mein `BETWEEN a AND b` inclusive hota hai (`price >= 30 AND price <= 45`), isliye `vada` (30) aur `poha` (45) dono range mein aate hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-WHERE aur ORDER BY mein kya farak hai?
+`NOT IN` ke saath `NULL` aane par 0 rows kyun milti hain?
 ---
-WHERE decide karta hai kaun si rows rehti hain. ORDER BY un rows ka order decide karta hai jo reh gayi. Pehli query mein WHERE dosa hataata hai. ORDER BY price vada ko idli se pehle rakhta hai. Sort row nahi hataata, aur filter print order nahi chunta.
+`x NOT IN (a, NULL)` ka matlab `x != a AND x != NULL` hota hai. SQL three-valued logic mein `x != NULL` hamesha `UNKNOWN` deta hai, isliye `AND` kabhi `TRUE` nahi hota aur query 0 rows return karti hai. Isse bachne ke liye `NOT EXISTS` ya `WHERE col IS NOT NULL` use karein.
 :::
 
 :::qa
-Dono Chennai rows kyun rehti hain aur dosa kyun nahi?
+`= NULL` aur `IS NULL` mein kya farak hai?
 ---
-Test hai city = 'Chennai' AND price < 50. idli Chennai hai, 40 pe. vada Chennai hai, 30 pe. Dono taraf un dono ke liye pass hoti hain. dosa Bengaluru hai, 120 pe, isliye dono taraf fail hoti hain. AND us row ko nahi rakhta jo sirf ek taraf pass kare.
+SQL mein `NULL` koi value nahi balki missing/unknown state hai, isliye `col = NULL` hamesha `UNKNOWN` deta hai aur 0 rows laata hai. Missing values check karne ke liye `IS NULL` ya `IS NOT NULL` hi sahi tareeka hai.
 :::
 
 :::qa
-Doosra output Dosa aur dosa kyun dikhata hai?
+`BETWEEN`, `IN`, aur `DISTINCT` kya karte hain?
 ---
-Build SQLite chalata hai. SQLite ka ASCII LIKE case-insensitive hai, isliye LIKE 'd%' Dosa aur dosa se milta hai. ORDER BY name phir Dosa pehle print karta hai, kyunki is binary order mein uppercase D lowercase d se pehle aata hai. idli pattern se kabhi nahi milta.
+`IN` column ko values ki list se match karta hai (`city IN ('Chennai', 'Pune')`). `BETWEEN` inclusive range check karta hai (`price BETWEEN 30 AND 45`). `DISTINCT` result mein se duplicate values hata kar unique rows rakhta hai.
 :::
 
 :::qa
-Is pattern pe MySQL aur Postgres kahan alag hain?
+`LIKE` case-sensitivity par SQLite, MySQL, aur Postgres mein kya farak hai?
 ---
-Postgres LIKE case-sensitive hai, isliye LIKE 'd%' sirf dosa lautaata hai. ILIKE case ignore karta hai. MySQL column collation use karta hai. Aam utf8mb4 collation case-insensitive hai aur dono spellings se milti hai. Binary collation nahi milti. SQLite fence ko Postgres ke jawab mein mat chipkao.
+Postgres mein `LIKE` case-sensitive hai (`ILIKE` case-insensitive ke liye). SQLite mein ASCII `LIKE` case-insensitive hai, aur MySQL ki default `utf8mb4` collation bhi case-insensitive hoti hai.
 :::
 
 :::qa
-= LIKE se alag kaise hai?
+`LIMIT` ke saath `ORDER BY` lagana kyun zaroori hai?
 ---
-= poori value maangta hai. city = 'Chennai' sirf wahi city rakhta hai. LIKE 'd%' prefix maangta hai, aur % baaki hissa hai. = 'd' dosa nahi rakhega, kyunki dosa ek letter d nahi hai. SQLite pe = bhi case-sensitive hai, jabki yeh ASCII LIKE nahi hai.
+Bina `ORDER BY` ke database rows ko kisi bhi order mein lauta sakta hai, isliye `LIMIT 2` har baar alag rows de sakta hai. Hamesha `ORDER BY` se deterministic order set karne ke baad hi `LIMIT` lagayein.
 :::
 
-:::qa
-Pehli query mein OR kya badlega?
----
-OR row ko rakhta hai jab ek taraf pass ho. city = 'Chennai' OR price < 50 har Chennai row rakhega, aur doosri city ki sasti dish bhi rakh lega. dosa phir bhi dono taraf fail hoga. Script AND use karti hai, isliye row ko city aur price dono chahiye.
-:::
+### Interview me ye bolo:
+
+- "`NOT IN` list mein ek bhi `NULL` ho to poori query 0 rows return karti hai kyunki `x != NULL` `UNKNOWN` hota hai—isliye `NOT EXISTS` ya `IS NOT NULL` filter lagana zaroori hai."
+- "`BETWEEN` endpoints ko include karta hai, missing values ke liye `IS NULL` use hota hai, aur `LIMIT` hamesha `ORDER BY` ke saath lagana chahiye."
 
 ## Problems
 

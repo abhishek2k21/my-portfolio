@@ -2,156 +2,250 @@
 title: "Views aur Procedures"
 slug: views-stored-procedures
 section: sql
-description: "View ek saved SELECT hai. costly dosa 120 rakhta hai. idli 40 bahar rehti hai."
-tags: ["sql","view","procedure"]
+description: "Regular views vs materialized views, aur MySQL tatha PostgreSQL mein asli CREATE PROCEDURE syntax."
+tags: ["sql","view","materialized-view","procedure"]
 code: none
 ---
 
 ## Why it matters
 
-Har query mein wahi `price >= 100` filter baar-baar likhna galti ko dawat deta hai—kabhi na kabhi koi `100` ki jagah `80` likh hi dega. **View** us `SELECT` query ko ek reusable naam de deta hai. Real-world job mein reports, UI screens, aur doosri teams usi view ke naam se data padhti hain, bina base table ke saare columns dekhe; interviews mein poochha jaata hai ki kya view rows ki copy store karta hai aur MySQL aur Postgres mein stored procedure ka header alag kyun hota hai.
+Darjanon queries mein wahi `price >= 100` filter ya multi-table aggregation baar-baar likhne se galtiyan hoti hain—kabhi na kabhi koi `100` ki jagah `80` likh hi dega. **View** us `SELECT` ko ek reusable naam deta hai, jabki **materialized view** bhaari query ke result ko tez reads ke liye disk par cache kar leta hai. Wahin **stored procedures** multi-step write logic ko database engine ke andar pack karte hain. Interviews mein regular vs materialized view aur MySQL vs PostgreSQL `CREATE PROCEDURE` syntax zaroor poochha jaata hai.
 
 ## Definition
 
-**View** ek saved `SELECT` query hai, rows ki alag copy nahi. Jab bhi aap view ka naam query karte hain, engine uske andar ki `SELECT` chalata hai aur live rows wapas deta hai—isliye agar aap base table update karein, to agla read turant nayi value dikhayega na ki purani `120`.
+**Regular view** (`CREATE VIEW`) ko sadak par khuli ek saaf khidki ki tarah samjhein: yeh khud koi gaadi store nahi karti—jab bhi aap jhaankte hain, aapko live traffic dikhta hai. Jab bhi aap regular view query karte hain, engine uski `SELECT` chalata hai, isliye base table ke updates turant dikhte hain.
 
-Is lesson ka view `costly` `dish` table se `name` aur `price` leta hai jahan `price >= 100` ho. Isse `120` par `dosa` andar aata hai aur `40` par `idli` bahar rehti hai, aur output `dosa|120` aata hai. `CREATE VIEW` SQLite, Postgres, aur MySQL teeno mein ek hi tarah kaam karta hai (`CREATE VIEW name AS SELECT ...`), aur aap ise `FROM` clause mein bilkul ek table ki tarah use kar sakte hain.
+**Materialized view** (PostgreSQL mein `CREATE MATERIALIZED VIEW`) us sadak ki ek photo ki tarah hai: yeh calculated rows ko disk par store kar leta hai taaki mehnge joins aur aggregations turant padhe ja sakein. Iske badle data purana ho sakta hai—jab tak aap `REFRESH MATERIALIZED VIEW` nahi chalate, base table ke naye writes is snapshot mein nahi dikhte. (MySQL aur SQLite mein native `CREATE MATERIALIZED VIEW` nahi hota; wahan summary tables ya triggers use kiye jaate hain.)
 
-**Stored procedure** database engine ke andar store kiya gaya SQL statements ka ek named block hai, jisse app ek hi call mein kai steps chala sakti hai. Kyunki SQLite mein `CREATE PROCEDURE` nahi hota, isliye CI build sirf view wali script chalata hai.
+**Stored procedure** database mein save kiya gaya SQL statements ka ek named block hai jo ek call mein kai steps chala sakta hai. SQLite mein `CREATE PROCEDURE` nahi hota, isliye hamari runnable SQLite examples views dikhati hain, aur procedure tatha materialized view blocks apne exact dialect ke saath illustrative hain:
 
-MySQL mein procedure `CREATE PROCEDURE` se banta hai, jiski body `BEGIN` aur `END` ke beech hoti hai, ise `CALL` se chalaya jaata hai, aur parameters `IN`, `OUT`, ya `INOUT` ho sakte hain (`OUT` caller ko value wapas bhejta hai). Postgres mein aam tarika `plpgsql` language ke saath `CREATE FUNCTION` likhna hai, jise `SELECT` ke andar `SELECT cheap_count()` ki tarah call karte hain—halanki Postgres 11 ke baad `CALL` ke saath `CREATE PROCEDURE` bhi available hai. Kyunki delimiters, `BEGIN/END`, aur parameter modes alag hote hain, aap MySQL ka procedure header seedha Postgres mein paste nahi kar sakte.
-
-Dono ka farak seedha hai: view ek read-only sawal (saved `SELECT`) hai, jabki procedure ek kaam hai jo writes bhi kar sakta hai. Halanki bina `GROUP BY` wala simple single-table view kabhi-kabhi Postgres aur MySQL mein updatable hota hai, lekin `costly` jaise filtered view par `INSERT` karne se aisi row aa sakti hai jise view khud hi chhupa de (jab tak `WITH CHECK OPTION` na laga ho). Isliye hamesha view se sirf padhein aur writes seedhe base table par karein.
-
-Production mein views ka use sensitive columns chhupane ke liye bhi hota hai—jaise aap `name` aur `price` wale view par `SELECT` permission de dein aur base table ke `cost` column ko chhupa dein. Stored procedures tab kaam aate hain jab kai writes ko ek hi transaction mein fix order se chalana ho. MySQL aur Postgres views par agree karte hain, procedure headers par nahi, aur SQLite sirf view chalata hai jise yeh build check karta hai.
+- **MySQL:** `DELIMITER //`, `CREATE PROCEDURE name(IN ..., OUT ...)`, `BEGIN ... END`, aur `CALL name(...)` use karta hai.
+- **PostgreSQL:** `CREATE PROCEDURE name(...) LANGUAGE plpgsql AS $$ BEGIN ... END; $$;` aur `CALL name(...)` use karta hai (PostgreSQL 11+ se; purana code `SELECT` se chalne wala `CREATE FUNCTION` use karta tha).
 
 ## Example
 
-Brute force sirf dosa yaad kar leta hai, bina WHERE ke. Better step har query mein `price >= 100` khud likhta hai. Optimal step us SELECT ko view `costly` bana deta hai, aur view se padhta hai. Filter ek jagah rehta hai. Build yahi script chalati hai.
+**Brute-force** tareeqa har query mein wahi `WHERE` ya `GROUP BY` copy-paste karta hai. **Better** tareeqa us query ko regular `VIEW` bana deta hai taaki logic ek jagah rahe. **Optimal** architecture live halke filters aur column hiding ke liye regular views, bhaari dashboards ke liye materialized views (PostgreSQL), aur atomic multi-step writes ke liye stored procedures use karta hai.
 
-Menu mein dosa 120 hai aur idli 40. View un rows ko rakhta hai jinka price kam se kam 100 hai.
+Queries 1–3 is 6-row `dish` table par chalti hain:
 
-| id | name | price |
-| --- | --- | --- |
-| 1 | dosa | 120 |
-| 2 | idli | 40 |
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
+
+### 1. View banana aur query karna (Dialect: SQLite 3; PostgreSQL, MySQL compatible)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'south', 'dosa', 120), (2, 'south', 'idli', 40), (3, 'south', 'vada', 50), (4, 'north', 'paneer', 180), (5, 'north', 'roti', 30), (6, 'drink', 'chai', 25);
+CREATE VIEW costly AS SELECT name, category, price FROM dish WHERE price >= 100;
+SELECT name, category, price FROM costly ORDER BY price DESC;
+```
+
+**Expected output**
+
+```output
+name|category|price
+paneer|north|180
+dosa|south|120
+```
+
+### 2. Views base-table updates ko live dikhate hain (Dialect: SQLite 3; PostgreSQL, MySQL compatible)
+
+`dosa` ko `90` aur `vada` ko `110` karne par bina view dubara banaye `costly` ka result turant badal jaata hai.
+
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
+
+```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'south', 'dosa', 120), (2, 'south', 'idli', 40), (3, 'south', 'vada', 50), (4, 'north', 'paneer', 180), (5, 'north', 'roti', 30), (6, 'drink', 'chai', 25);
 CREATE VIEW costly AS SELECT name, price FROM dish WHERE price >= 100;
-SELECT name, price FROM costly;
+UPDATE dish SET price = 90 WHERE name = 'dosa';
+UPDATE dish SET price = 110 WHERE name = 'vada';
+SELECT name, price FROM costly ORDER BY price DESC;
 ```
 
 **Expected output**
 
 ```output
 name|price
-dosa|120
+paneer|180
+vada|110
 ```
 
-CREATE TABLE dish banata hai. id primary key hai. name aur price khali nahi ho sakte. INSERT dosa 120 aur idli 40 daalta hai. CREATE VIEW costly andar ka SELECT save karta hai. SELECT name, price FROM costly us saved SELECT ko chalata hai. 120 shart paar karta hai. 40 fail hota hai. Output ek row hai.
+### 3. Reporting ke liye aggregation view (Dialect: SQLite 3; PostgreSQL, MySQL compatible)
 
-View ne row copy nahi ki. dish ki price badlo, agla SELECT FROM costly naya number dikhayega. 120 ko 90 karo. costly khali ho jaayega, kyunki 90, 100 se chhota hai. Idli pehle se bahar thi.
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
 
-Yeh script procedure nahi banati. SQLite us statement ko nahi jaanta. MySQL pe aap CREATE PROCEDURE likhoge aur CALL karoge. Postgres pe aap CREATE FUNCTION likhoge aur SELECT se call karoge. Dono views yahan same kaam karte hain: costly dosa rakhta hai.
+```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'south', 'dosa', 120), (2, 'south', 'idli', 40), (3, 'south', 'vada', 50), (4, 'north', 'paneer', 180), (5, 'north', 'roti', 30), (6, 'drink', 'chai', 25);
+CREATE VIEW cat_summary AS SELECT category, COUNT(*) AS items, AVG(price) AS avg_price FROM dish GROUP BY category;
+SELECT category, items, ROUND(avg_price, 1) AS avg_price FROM cat_summary ORDER BY avg_price DESC;
+```
+
+**Expected output**
+
+```output
+category|items|avg_price
+north|2|105
+south|3|70
+drink|1|25
+```
+
+### 4. Materialized view (Dialect: PostgreSQL)
+
+```sql illustrative
+-- Dialect: PostgreSQL (not supported in SQLite or MySQL)
+CREATE MATERIALIZED VIEW mv_cat_summary AS
+SELECT category, COUNT(*) AS items, AVG(price) AS avg_price
+FROM dish
+GROUP BY category;
+
+-- Dishes insert ya update karne ke baad stored snapshot refresh karein:
+REFRESH MATERIALIZED VIEW mv_cat_summary;
+```
+
+### 5. MySQL aur PostgreSQL mein stored procedures (Dialects: MySQL 8+ aur PostgreSQL 11+)
+
+```sql illustrative
+-- Dialect: MySQL 8+
+DELIMITER //
+CREATE PROCEDURE raise_price(IN p_category VARCHAR(30), IN p_delta INT)
+BEGIN
+  UPDATE dish SET price = price + p_delta WHERE category = p_category;
+END //
+DELIMITER ;
+CALL raise_price('south', 10);
+
+-- Dialect: PostgreSQL 11+
+CREATE PROCEDURE raise_price(p_category TEXT, p_delta INT)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  UPDATE dish SET price = price + p_delta WHERE category = p_category;
+END;
+$$;
+CALL raise_price('south', 10);
+```
 
 ## Dry run
 
-Rows: id 1 dosa 120, id 2 idli 40. View ka WHERE `price >= 100` hai. 120 andar. 40 bahar. SELECT name aur price maangta hai, id nahi. Output header name|price hai. Ek line: dosa|120.
+Query 1 mein `costly` `price >= 100` filter karta hai, jisse `paneer` (`180`) aur `dosa` (`120`) aate hain aur baaki chaar sasti dishes chhup jaati hain.
 
-Ab dosa ki price 90 karo, view ko chhue bina. Agla read costly ka khali hai. View ne 120 store nahi kiya tha. Usne shart save ki thi. Idli ki 40 pehle bhi fail thi, ab bhi fail hai.
+Query 2 mein `UPDATE dish` `dosa` ko `90` aur `vada` ko `110` karta hai. `costly` ko padhne par turant `paneer|180` aur `vada|110` milta hai, jo saabit karta hai ki view rows ki copy nahi balki query definition store karta hai.
 
-MySQL aur Postgres yeh CREATE VIEW chala lete hain. SQLite bhi, aur CI ka pipe table yahi hai. Procedure is file mein nahi hai, kyunki SQLite CREATE PROCEDURE pe error deta hai. Header ka farak docs mein hai: MySQL CALL, Postgres function SELECT ke saath.
+Query 3 mein `cat_summary` 6 dishes ko `north` (`2` items, avg `105`), `south` (`3` items, avg `70`), aur `drink` (`1` item, avg `25`) mein group karta hai. PostgreSQL mein `cat_summary` ko `MATERIALIZED VIEW` banane par yeh 3 summary rows disk par cache ho jaati hain jab tak `REFRESH MATERIALIZED VIEW` na chale.
 
 ## Common mistakes
 
-- View ko rows ki copy samajhna. Price badalne pe purana dosa view mein atka rehta hai, yeh galat ummeed hai. Agla read naya price dekhta hai.
-- MySQL ka CREATE PROCEDURE Postgres mein paste kar dena. Header, delimiter, aur call ka shabd same nahi hai.
-- `costly` mein idli dhoondhna. 40 shart fail karta hai. View use chhupa deta hai.
-- View pe INSERT karke sochna ki har row dish mein safe hai. WHERE wali view update ke liye kamzor jagah hai. Likho base table pe.
+- Regular view ko cached snapshot samajhna. Regular views har read par apni `SELECT` dubara chalate hain; sirf materialized views disk par rows store karte hain.
+- PostgreSQL mein base-table writes ke baad `REFRESH MATERIALIZED VIEW` chalana bhoolna, jisse dashboards purane numbers dikhate rehte hain.
+- MySQL ka `DELIMITER // ... BEGIN ... END //` procedure syntax PostgreSQL mein paste karna (jahan `LANGUAGE plpgsql AS $$ ... $$` chalta hai).
+- `costly` jaise filtered view par `WITH CHECK OPTION` ke bina `INSERT` karna, jisse insert hui row view se hi gayab ho jaati hai. Writes seedhe base table par karein.
 
 ## Summary
 
-- View ek saved SELECT hai. Woh rows ki doosri copy nahi hai. Padhte waqt SELECT chalta hai.
-- `costly` price 100 ya usse zyada rakhta hai. Dosa 120 andar hai. Idli 40 bahar hai.
-- CREATE VIEW SQLite, Postgres, aur MySQL pe chalta hai. Yahi hissa build check karti hai.
-- Procedure kai statements ka naam hai. SQLite mein CREATE PROCEDURE nahi hai, isliye CI use nahi chalata.
-- MySQL CALL use karta hai. Postgres aam taur pe function use karta hai, plpgsql ke saath. Header copy mat karo.
+- **Regular view (`CREATE VIEW`).** Ek saved `SELECT` jo rows store nahi karta; har read par live base-table data dikhata hai (SQLite, PostgreSQL, MySQL mein).
+- **Materialized view.** Fast reads ke liye query result disk par store karta hai (PostgreSQL), aur fresh rakhne ke liye `REFRESH MATERIALIZED VIEW` chahiye.
+- **Column hiding.** Views se aap sensitive base-table columns chhupakar sirf safe columns par `SELECT` access de sakte hain.
+- **Stored procedures.** Engine ke andar multi-step SQL pack karte hain; MySQL `DELIMITER // ... BEGIN ... END` aur PostgreSQL `LANGUAGE plpgsql AS $$ ... $$` va `CALL` use karta hai.
+- **SQLite limit.** SQLite `CREATE VIEW` chalata hai, par usmein `CREATE PROCEDURE` ya `CREATE MATERIALIZED VIEW` nahi hota (Postgres ke ulta).
 
-Agla chapter query optimization hai. Wahan plan batata hai ki lookup search hai ya scan.
+Agla chapter query optimization aur PostgreSQL, MySQL, tatha SQLite mein asli `EXPLAIN` plans padhne par hai.
 
 ## Practice
 
-1. `costly` se kaun si row aati hai, aur idli kyun nahi?
+1. Query 2 mein `ALTER VIEW` chalaye bina `UPDATE dish` ke baad `vada` `costly` mein kyun dikhne laga?
 
 :::answer
-Dosa, price 120. Shart price >= 100 hai. Idli ki 40 is shart se chhoti hai, isliye view use nahi rakhta. Output ek line hai.
+Regular view rows ki copy nahi balki sirf `SELECT` query store karta hai. `vada` ko `110` karne par agli read mein woh `price >= 100` shart poori kar deta hai.
 :::
 
-2. Dosa ki price 90 kar do aur view ko mat chhedo. Agla read kya dikhata hai?
+2. PostgreSQL mein kisi reporting view ko `MATERIALIZED VIEW` mein kab badalna chahiye?
 
 :::answer
-costly khali hai. View ne 120 copy nahi kiya tha. Usne WHERE save kiya tha. 90 shart fail karta hai, isliye koi row nahi aati.
+Jab underlying query badi tables par mehnge joins ya aggregations karti ho aur callers `REFRESH MATERIALIZED VIEW` ke beech thoda purana data dekh sakein.
 :::
 
-3. Is build mein procedure kyun nahi chalta?
+3. Section 5 ka `CREATE PROCEDURE` example SQLite par kyun fail hoga?
 
 :::answer
-CI SQLite hai. SQLite mein CREATE PROCEDURE nahi hai. Script sirf CREATE VIEW chalati hai. MySQL aur Postgres procedure alag header se banate hain, aur woh header is file mein nahi hai.
+SQLite ek embedded library hai aur `CREATE PROCEDURE` ya procedural blocks (`plpgsql`/MySQL `DELIMITER`) implement nahi karta.
 :::
 
-4. View aur procedure mein kaun sa kaam kis ka hai?
+4. Agar aap `costly` view ke zariye `price = 30` wali dish `INSERT` karein to kya hoga?
 
 :::answer
-View ek sawal hai: costly rows kaun si hain. Procedure ek kaam hai, kai statements ke saath, jo table badal sakta hai. Chhota filter view mein rakho. Likhai dish table pe rakho.
+Jab tak view par `WITH CHECK OPTION` na laga ho, row `dish` mein insert hokar turant `costly` se gayab ho jaayegi kyunki `30 < 100`. Writes hamesha seedhe base table par karein.
 :::
 
 ## Interview Q&A
 
 :::qa
-View copy hai ya saved SELECT?
+Regular view aur materialized view mein kya farak hai?
 ---
-View ek saved SELECT hai. Woh rows ki doosri copy nahi hai. SELECT FROM costly andar wala WHERE chala deta hai. dish ki price badlo, agla read naya number dikhata hai. Purani 120 view ke andar atki nahi rehti.
+Regular view ek saved `SELECT` query hai jo koi data store nahi karti aur hamesha live base-table changes dikhati hai. Materialized view (PostgreSQL mein native) tez reads ke liye query result disk par store karta hai, par use `REFRESH MATERIALIZED VIEW` se update karna padta hai.
 :::
 
 :::qa
-Is script ka output idli kyun chhodta hai?
+Views security mein kaise madad karte hain?
 ---
-View ki shart price >= 100 hai. Dosa 120 paas hai. Idli 40 fail hai. SELECT name aur price maangta hai, isliye id column output mein nahi aata. Ek line bachi: dosa aur 120.
+Aap sirf non-sensitive columns (jaise `name` aur `price`, bina `supplier_cost` ke) select karne wala view bana sakte hain aur base table ka direct access band karke sirf view par `SELECT` permission de sakte hain.
 :::
 
 :::qa
-MySQL aur Postgres procedure pe kahan alag hain?
+Stored procedure syntax par MySQL aur PostgreSQL kaise alag hain?
 ---
-MySQL CREATE PROCEDURE likhta hai, body BEGIN aur END ke beech, aur CALL se chalata hai. Postgres aam taur pe CREATE FUNCTION likhta hai, language plpgsql, aur SELECT se call karta hai. Postgres 11 ke baad procedure bhi hai. MySQL ka header Postgres mein paste mat karo.
+MySQL statement delimiter (`DELIMITER //`) badalta hai, `IN`/`OUT`/`INOUT` parameters leta hai, aur body ko `BEGIN ... END` mein rakhta hai. PostgreSQL 11+ `CREATE PROCEDURE ... LANGUAGE plpgsql AS $$ BEGIN ... END; $$;` use karta hai. Dono `CALL` se chalte hain.
 :::
 
 :::qa
-SQLite is chapter mein kya chala sakta hai?
+Kya aap kisi view par index bana sakte hain?
 ---
-SQLite CREATE VIEW chala leta hai, isliye costly CI mein chalta hai. SQLite mein CREATE PROCEDURE nahi hai, isliye procedure wali line is build mein nahi hai. Pipe table dosa|120 SQLite ka result hai.
+PostgreSQL, MySQL, ya SQLite mein standard view par index nahi ban sakta kyunki usmein rows store nahi hotin. PostgreSQL mein aap `MATERIALIZED VIEW` par index bana sakte hain kyunki uski rows disk par save hoti hain.
 :::
 
 :::qa
-View pe INSERT kyun kamzor hai?
+Query 3 ka `cat_summary` view updatable kyun nahi hai?
 ---
-`costly` pe WHERE hai. Aisi row jo shart fail kare, view mein dikhti nahi, chahe dish mein aa gayi ho. Is course mein padho view se aur likho dish pe. WITH CHECK OPTION kuch engines pe row ko view se bahar jaane se rokta hai.
+Jin views mein `GROUP BY`, `DISTINCT`, aggregates (`COUNT`, `AVG`), ya `JOIN`s hon, unmein `INSERT`/`UPDATE` ko kisi ek base-table row par map nahi kiya ja sakta, isliye engines unpar writes reject kar dete hain.
 :::
 
 :::qa
-View se column kaise chhupta hai?
+PostgreSQL mein `REFRESH MATERIALIZED VIEW CONCURRENTLY` kya karta hai?
 ---
-Base table mein extra column ho sakta hai. View sirf name aur price select karta hai. Doosri team ko view pe SELECT do, table pe nahi. Unhe woh extra column dikhta hi nahi. Filter bhi view ke andar ek jagah rehta hai.
+Normal `REFRESH MATERIALIZED VIEW` rebuild ke dauran reads ko lock kar deta hai. `CONCURRENTLY` (jiske liye materialized view par unique index chahiye) readers ko purana snapshot padhne deta hai jabki PostgreSQL peeche naya data swap karta hai.
 :::
 
 ## Problems
 
-Yeh pages view aur procedure ke official syntax hain. SQLite sirf view ka page hai, kyunki usme procedure nahi hai. MySQL aur Postgres ke headers alag hain. Dono ko saath padho.
+PostgreSQL, MySQL, aur SQLite par views, materialized views, aur stored procedures ke liye yeh official pages padhein.
 
 1. [PostgreSQL CREATE VIEW](https://www.postgresql.org/docs/current/sql-createview.html)
-2. [PostgreSQL CREATE FUNCTION](https://www.postgresql.org/docs/current/sql-createfunction.html)
-3. [PostgreSQL PL/pgSQL](https://www.postgresql.org/docs/current/plpgsql.html)
+2. [PostgreSQL CREATE MATERIALIZED VIEW](https://www.postgresql.org/docs/current/sql-creatematerializedview.html)
+3. [PostgreSQL CREATE PROCEDURE](https://www.postgresql.org/docs/current/sql-createprocedure.html)
 4. [MySQL CREATE VIEW](https://dev.mysql.com/doc/refman/8.4/en/create-view.html)
 5. [MySQL CREATE PROCEDURE](https://dev.mysql.com/doc/refman/8.4/en/create-procedure.html)
 6. [SQLite CREATE VIEW](https://www.sqlite.org/lang_createview.html)

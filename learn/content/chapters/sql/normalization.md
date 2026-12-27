@@ -13,65 +13,70 @@ Maan lijiye `dosa` ki price 120 rupaye hai, aur aapka menu table is `120` ko do 
 
 ## Definition
 
-Normalization ka matlab hai ki har fact sirf ek hi jagah store hona chahiye. Yahan `dosa` ki price `120` hai yeh ek fact hai, aur `dosa` kis city mein milta hai yeh ek alag fact hai. Jab dono facts ek hi row mein chipak jaate hain, to price har city ke saath repeat hone lagti hai.
+Normalization ek design process hai jo duplication hatata hai aur teen anomalies rokta hai—ise ek shared spreadsheet ki tarah samjho jahan ek hi price 10 jagah likhi ho:
+- **Update anomaly:** `dosa` ki price 120 se 130 karne par agar ek city row update ho aur doosri chhoot jaaye, to data contradict karta hai.
+- **Insertion anomaly:** Agar `dish` aur `city` ek hi table mein hon (`city NOT NULL`), to aap nayi dish bina kisi city ke add nahi kar sakte.
+- **Deletion anomaly:** Agar kisi dish ki akhri city row delete ho jaaye, to us dish ki price ka record bhi hamesha ke liye gayab ho jaata hai.
 
-Pehli table mein teen rows hain: Bengaluru mein `dosa` `120` par, Chennai mein `dosa` `120` par, aur Chennai mein `idli` `40` par. Har cell mein ek hi value hai, jo First Normal Form (1NF) ki basic shart poori karta hai. Cells mein koi dikkat nahi hai—asli problem yeh hai ki `120` do jagah likha hua hai.
+Normal Forms step-by-step inhe theek karte hain:
+- **1NF (First Normal Form):** Har cell mein atomic (single) value ho, koi repeating group/array na ho, aur table mein ek primary key ho taaki duplicate rows na ban sakein.
+- **2NF (Second Normal Form):** 1NF + koi **partial dependency** na ho—har non-key column poori primary key par depend kare, uske sirf ek hisse par nahi.
+- **3NF (Third Normal Form):** 2NF + koi **transitive dependency** na ho—non-key column kisi doosre non-key column par depend na kare (`A -> B -> C` todein).
+- **BCNF (Boyce-Codd Normal Form):** Har determinant (`X -> Y`) ek **superkey** hona chahiye; yeh 3NF ka stricter form hai jo overlapping candidate keys ki anomalies bhi khatam karta hai.
 
-Agar hum `(dish, city)` ko key maanein, to price sirf `dish` par depend karti hai; city badalne se price nahi badalti. Kyunki price key ke sirf ek hisse par depend karti hai, ise **partial dependency** kehte hain. Second Normal Form (2NF) kehti hai ki jo fact poori key par depend na kare, use apni alag table mein le jaana chahiye.
-
-Third Normal Form (3NF) isi idea ko ek kadam aage le jaati hai: jo fact dish par depend karta hai aur city par nahi, woh dish ke saath hi rehna chahiye. Isliye price `dish` table mein ek baar rehti hai, jabki har city doosri table mein rehti hai aur `dish.id` ki taraf point karti hai.
-
-Normalized design mein `dish` table mein `dosa` (`id` 1, price `120`) aur `idli` (`id` 2, price `40`) hote hain, aur `served` table mein teen rows hoti hain: `(1, 'Bengaluru')`, `(1, 'Chennai')`, aur `(2, 'Chennai')`. Dono ko join karne par bilkul wahi teen lines wapas mil jaati hain, bas ab price edit karne ki jagah sirf ek hai.
-
-Bina extra table ke 3NF ko samajhne ke liye ek student, uska department, aur us department ke head ka example lein. Head department par depend karta hai, student par nahi. Agar aap head ka naam har student row par likh denge, to ek head badalne par kai student rows update karni padengi. Head ko department row par rakhein aur student mein sirf `department_id` rakhein—yahi **transitive dependency** ko todna hai, aur yahi 3NF karta hai.
-
-MySQL aur Postgres aapke liye tables normalize nahi karte—schema aap khud design karte hain aur engine bas join chala deta hai, bina yeh bataye ki `120` ko do baar likhna galat hai. Foreign key `served.dish_id` ko `dish.id` se jodti hai, jise Postgres aur MySQL InnoDB by default enforce karte hain, jabki SQLite `REFERENCES` syntax accept kar leta hai aur use sirf tab enforce karta hai jab `PRAGMA foreign_keys = ON` ho. Kyunki is script mein saari IDs valid hain, teeno engines wahi teen lines print karte hain; agar aap galat ID daalein to Postgres aur MySQL InnoDB error denge, jabki SQLite bina pragma on kiye us row ko accept kar lega.
-
-Aap ek price ko do jagah kab rakhte hain? Sirf tab jab aapne production mein join ki cost measure ki ho aur prove kiya ho ki denormalized copy ke bina report time par nahi aa rahi. Tab tak ek fact ko ek hi jagah rakhein—copy purani ho sakti hai, lekin join hamesha live row padhta hai.
+Har normalized table ke paas ek `PRIMARY KEY` honi chahiye taaki duplicate rows kabhi na aayein.
 
 ## Example
 
-Brute force teen lines yaad kar leta hai, aur 120 ko do rows mein alag-alag sambhalta hai. Better step dekh leta hai ki 120 do baar likha hai, phir bhi dono rows ko haath se milata hai. Optimal step price ko dish pe ek baar rakhta hai, city ko doosri table mein rakhta hai, aur join se teen lines wapas banata hai. Build yahi doosri script chalati hai.
+### 1) 2NF Decomposition: Menu Split (`dish` + `served`)
 
-Pehle wala menu price ko har city ke saath rakhta hai.
+Unnormalized `menu(dish, city, price)` mein composite key `(dish, city)` hai, lekin `price` sirf `dish` par depend karti hai (partial dependency). Ise 2NF mein laane ke liye do tables banayein—dono apni `PRIMARY KEY` ke saath:
 
-| dish | city | price |
+| id | name | price |
 | --- | --- | --- |
-| dosa | Bengaluru | 120 |
-| dosa | Chennai | 120 |
-| idli | Chennai | 40 |
+| 1 | dosa | 120 |
+| 2 | idli | 40 |
+| 3 | vada | 50 |
+| 4 | poha | 45 |
+| 5 | paratha | 90 |
+
+**Dialect: SQLite** (DDL setup + Query 1: 2NF join jo 6-row menu wapas banata hai)
 
 ```sql
-CREATE TABLE menu (dish TEXT NOT NULL, city TEXT NOT NULL, price INTEGER NOT NULL);
-INSERT INTO menu VALUES ('dosa', 'Bengaluru', 120), ('dosa', 'Chennai', 120), ('idli', 'Chennai', 40);
-SELECT dish, city, price FROM menu ORDER BY dish, city;
-```
+-- Dialect: SQLite (PostgreSQL: GENERATED ALWAYS AS IDENTITY, MySQL: AUTO_INCREMENT)
+PRAGMA foreign_keys = ON;
 
-**Expected output**
+CREATE TABLE dish (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INTEGER NOT NULL
+);
 
-```output
-dish|city|price
-dosa|Bengaluru|120
-dosa|Chennai|120
-idli|Chennai|40
-```
+CREATE TABLE served (
+  dish_id INTEGER NOT NULL REFERENCES dish(id),
+  city TEXT NOT NULL,
+  PRIMARY KEY (dish_id, city)
+);
 
-Yeh output input ki copy hai. Query sirf order lagati hai. Dosa ki 120 do lines pe hai. Bengaluru ki line badlo aur Chennai ki line chhod do, to dono cities alag price bolengi. Table khud yeh farak nahi pakadti.
+INSERT INTO dish VALUES
+  (1, 'dosa', 120),
+  (2, 'idli', 40),
+  (3, 'vada', 50),
+  (4, 'poha', 45),
+  (5, 'paratha', 90);
 
-Split ke baad price dish pe rehti hai. City list sirf dish id ki taraf point karti hai.
+INSERT INTO served VALUES
+  (1, 'Bengaluru'),
+  (1, 'Chennai'),
+  (2, 'Chennai'),
+  (3, 'Chennai'),
+  (4, 'Pune'),
+  (5, 'Delhi');
 
-| name | city | price |
-| --- | --- | --- |
-| dosa | Bengaluru | 120 |
-| dosa | Chennai | 120 |
-| idli | Chennai | 40 |
-
-```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
-CREATE TABLE served (dish_id INTEGER NOT NULL REFERENCES dish(id), city TEXT NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
-INSERT INTO served VALUES (1, 'Bengaluru'), (1, 'Chennai'), (2, 'Chennai');
-SELECT dish.name, served.city, dish.price FROM dish JOIN served ON served.dish_id = dish.id ORDER BY dish.name, served.city;
+SELECT d.name, s.city, d.price
+FROM dish d
+JOIN served s ON s.dish_id = d.id
+ORDER BY d.name, s.city;
 ```
 
 **Expected output**
@@ -81,102 +86,201 @@ name|city|price
 dosa|Bengaluru|120
 dosa|Chennai|120
 idli|Chennai|40
+paratha|Delhi|90
+poha|Pune|45
+vada|Chennai|50
 ```
 
-dish pe do rows hain. served pe teen rows hain. JOIN tab row banata hai jab served.dish_id dish.id ke barabar ho. Dosa ki id 1 hai, isliye Bengaluru aur Chennai dono 120 uthate hain. Idli ki id 2 hai, isliye Chennai 40 uthata hai. ORDER BY name, phir city. Output pehli script jaisa hai: dosa Bengaluru, dosa Chennai, idli Chennai.
+`dish` aur `served` ki current rows:
 
-120 ab ek cell hai. Use 130 karo. Dono cities agle join pe 130 dikhengi. Doosri copy update karne ki zaroorat nahi. Yahi is chapter ka kaam hai.
+| dish_id | city |
+| --- | --- |
+| 1 | Bengaluru |
+| 1 | Chennai |
 
-Build har script ko naya database deta hai. Doosri script pehli table nahi dekhti. Woh dish aur served khud banati hai.
+**Dialect: SQLite** (Query 2: Update anomaly khatam — `dish` 1 update karne par dono cities mein 130 dikhta hai)
+
+```sql
+UPDATE dish SET price = 130 WHERE id = 1;
+
+SELECT d.name, s.city, d.price
+FROM dish d
+JOIN served s ON s.dish_id = d.id
+WHERE d.id = 1
+ORDER BY s.city;
+```
+
+**Expected output**
+
+```output
+name|city|price
+dosa|Bengaluru|130
+dosa|Chennai|130
+```
+
+### 2) 3NF Decomposition: Transitive Dependency (`student` -> `department` -> `head_name`)
+
+Agar ek `student_flat(id, name, dept_name, head_name)` table ho, to `id -> dept_name` aur `dept_name -> head_name` ek **transitive dependency** hai (`head_name` student par nahi, department par depend karta hai). 3NF ise do tables mein todta hai:
+
+| id | name | dept_id |
+| --- | --- | --- |
+| 101 | Asha | 1 |
+| 102 | Ravi | 1 |
+| 103 | Meera | 2 |
+| 104 | Kabir | 2 |
+| 105 | Neha | 3 |
+
+**Dialect: SQLite** (Query 3: 3NF join — 5 students aur 3 departments)
+
+```sql
+CREATE TABLE department (
+  id INTEGER PRIMARY KEY,
+  dept_name TEXT NOT NULL,
+  head_name TEXT NOT NULL
+);
+
+CREATE TABLE student (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  dept_id INTEGER NOT NULL REFERENCES department(id)
+);
+
+INSERT INTO department VALUES
+  (1, 'Computer Science', 'Dr. Rao'),
+  (2, 'Electronics', 'Dr. Iyer'),
+  (3, 'Mechanical', 'Dr. Nair');
+
+INSERT INTO student VALUES
+  (101, 'Asha', 1),
+  (102, 'Ravi', 1),
+  (103, 'Meera', 2),
+  (104, 'Kabir', 2),
+  (105, 'Neha', 3);
+
+SELECT st.id, st.name, dp.dept_name, dp.head_name
+FROM student st
+JOIN department dp ON dp.id = st.dept_id
+ORDER BY st.id;
+```
+
+**Expected output**
+
+```output
+id|name|dept_name|head_name
+101|Asha|Computer Science|Dr. Rao
+102|Ravi|Computer Science|Dr. Rao
+103|Meera|Electronics|Dr. Iyer
+104|Kabir|Electronics|Dr. Iyer
+105|Neha|Mechanical|Dr. Nair
+```
+
+`department` table update se pehle:
+
+| id | dept_name | head_name |
+| --- | --- | --- |
+| 1 | Computer Science | Dr. Rao |
+| 2 | Electronics | Dr. Iyer |
+| 3 | Mechanical | Dr. Nair |
+
+**Dialect: SQLite** (Query 4: Ek `UPDATE` se poore department ka head badal jaata hai)
+
+```sql
+UPDATE department SET head_name = 'Dr. Sen' WHERE id = 1;
+
+SELECT st.name, dp.dept_name, dp.head_name
+FROM student st
+JOIN department dp ON dp.id = st.dept_id
+WHERE dp.id = 1
+ORDER BY st.id;
+```
+
+**Expected output**
+
+```output
+name|dept_name|head_name
+Asha|Computer Science|Dr. Sen
+Ravi|Computer Science|Dr. Sen
+```
 
 ## Dry run
 
-Pehli table ki rows: dosa Bengaluru 120, dosa Chennai 120, idli Chennai 40. Price column dish ke saath dohra raha hai. Bengaluru wali 120 ko 130 karo aur Chennai wali 120 ko chhod do. Ab ek hi dish ki do prices hain. Menu jhoot hai.
-
-Doosri shape mein dish id 1 ka price ek baar 120 hai. served sirf city rakhti hai. Join id 1 ko Bengaluru se milata hai aur 120 lagata hai. Phir id 1 ko Chennai se milata hai aur wahi 120 lagata hai. Phir id 2 ko Chennai se milata hai aur 40 lagata hai. Teen lines wapas aa jaati hain. 120 ko 130 karna ab ek UPDATE hai, dish id 1 pe.
-
-MySQL aur Postgres yeh split khud nahi karte. Aap tables chunte ho. Foreign key galat dish id rok sakti hai. SQLite pe woh rok tab chalti hai jab pragma on ho.
+1. **2NF Split:** `dish` har dish ki price ek baar rakhta hai (`id` PK), aur `served` `(dish_id, city)` composite PK rakhta hai taaki duplicate pairs na aayein. Query 2 mein `dish` 1 ko 130 karne par Bengaluru aur Chennai dono turant 130 dikhate hain.
+2. **3NF Split:** `student` mein sirf `dept_id` foreign key hai, aur `head_name` `department` table mein ek baar rehta hai. Query 4 mein `department` 1 ka head `'Dr. Sen'` karne par Asha aur Ravi dono ke liye naya head dikhta hai.
+3. **BCNF:** Agar kisi table mein ek non-superkey column kisi candidate key ke hisse ko determine kare, to BCNF us dependency ko alag table mein tod deta hai.
 
 ## Common mistakes
 
-- Price ko har city row pe chhod dena. Ek UPDATE ek city ko chhod deta hai, aur menu do prices bolne lagta hai.
-- Join ko doosri copy samajhna. Join padhte waqt lines banata hai. Woh dish ki price ko alag se store nahi karta.
-- Engine se normalize karne ki ummeed. MySQL aur Postgres tables aapke design pe chalte hain.
-- SQLite pe REFERENCES dekh kar sochna ki galat id hamesha rukegi. Pragma off ho to reference sirf likha hua hota hai.
+- `menu(dish, city, price)` split ko 3NF kehna—yeh **2NF** fix hai kyunki `price` composite key `(dish, city)` ke ek hisse `dish` par partially dependent tha.
+- Normalized tables mein `PRIMARY KEY` bhool jaana (jaise `served` mein `PRIMARY KEY (dish_id, city)` na lagana), jisse duplicate rows aa sakti hain.
+- 1NF mein multi-valued cells (jaise `'Bengaluru, Chennai'`) rakhna; har cell atomic hona chahiye.
+- Engines se automatic normalization ki ummeed karna—MySQL, Postgres, aur SQLite sirf aapka diya hua schema aur foreign keys chalate hain.
 
 ## Summary
 
-- Normalization ka matlab hai ek fact ek hi jagah rehta hai. Dosa ki price dish pe ek baar hai.
-- Pehli table 120 ko do cities pe dohrati hai. Ek row badlo, doosri purani reh jaati hai.
-- Doosri normal form partial dependency todti hai. Price poori (dish, city) key pe depend nahi karti.
-- Teesri normal form dish wala fact dish ke saath rakhti hai. Join teen lines wapas banata hai.
-- Postgres aur MySQL InnoDB foreign key enforce karte hain. SQLite pragma on ho tab enforce karta hai.
+- **Anomalies.** Unnormalized tables mein insertion, update, aur deletion anomalies aati hain.
+- **1NF & 2NF.** 1NF atomic values aur PK ensure karta hai; 2NF partial dependency hatata hai (`dish` + `served`).
+- **3NF & BCNF.** 3NF transitive dependency hatata hai (`student` -> `department` -> `head_name`); BCNF ensure karta hai har determinant superkey ho.
+- **Primary Keys.** Har normalized table mein explicit `PRIMARY KEY` honi chahiye taaki duplicate rows na rahein.
+- **Denormalization.** Sirf tab denormalize karein jab measured read latency ke liye proven zaroorat ho.
 
-Agla chapter views aur procedures hai. Wahan ek SELECT ka naam hota hai.
+Agle chapter mein hum views aur stored procedures dekhenge.
 
 ## Practice
 
-1. Pehli table mein dosa ki 120 kitni baar likhi hai?
+1. `menu(dish, city, price)` ko `dish(id, name, price)` aur `served(dish_id, city)` mein todna kis normal form ka example hai, aur `served` ki primary key kya honi chahiye?
 
 :::answer
-Do baar. Ek baar Bengaluru ke saath, ek baar Chennai ke saath. Idli ki 40 ek baar hai, kyunki idli ek hi city mein hai.
+Yeh **2NF** (Second Normal Form) ka example hai kyunki `price` composite key `(dish, city)` ke sirf `dish` hisse par partially dependent thi. `served` ki primary key composite `(dish_id, city)` honi chahiye taaki duplicate rows na ban sakein.
 :::
 
-2. dish id 1 ki price 130 kar do. Join pe Bengaluru aur Chennai kya dikhenge?
+2. `student(id, name, dept_name, head_name)` kis normal form ko todta hai aur kyun?
 
 :::answer
-Dono cities 130 dikhengi. Price dish pe ek hi cell hai. served sirf id 1 ki taraf point karti hai, apni price nahi rakhti.
+Yeh **3NF** ko todta hai kyunki isme transitive dependency hai: `id -> dept_name -> head_name`. `head_name` non-key column `dept_name` par depend karta hai, student `id` par nahi.
 :::
 
-3. (dish, city) key ho to price 2NF kyun todti hai?
+3. Update, insertion, aur deletion anomalies kya hoti hain?
 
 :::answer
-Price sirf dish pe depend karti hai. City badalne se price nahi badalti. Fact key ke ek hissa pe hai, poori key pe nahi. Use dish table mein le jaate hain.
-:::
-
-4. SQLite aur Postgres foreign key pe kya farak hai?
-
-:::answer
-Postgres REFERENCES ko enforce karta hai. MySQL InnoDB bhi. SQLite clause likh leta hai aur enforce tab karta hai jab foreign_keys pragma on ho. Is script ki ids sahi hain, isliye output teenon pe milta hai.
+Update anomaly tab hoti hai jab ek fact multiple rows mein ho aur ek row update hokar baaki purani reh jaayein. Insertion anomaly tab hoti hai jab ek entity ko doosri entity ke bina insert na kar sakein. Deletion anomaly tab hoti hai jab ek row delete karne par zaroori related fact bhi kho jaaye.
 :::
 
 ## Interview Q&A
 
 :::qa
-Normalization ka seedha matlab kya hai?
+1NF, 2NF, 3NF, aur BCNF mein kya farak hai?
 ---
-Normalization ka matlab hai ek fact ek hi jagah rehta hai. Dosa ki price 120 dish pe ek baar rehti hai. City alag table mein rehti hai aur dish id ki taraf point karti hai. Join report ki teen lines wapas bana deta hai.
+**1NF:** Atomic cells, no repeating groups, table has a PK. **2NF:** 1NF + no partial dependency on part of a composite key. **3NF:** 2NF + no transitive dependency between non-key columns. **BCNF:** Har determinant ek superkey hona chahiye.
 :::
 
 :::qa
-120 ko do rows mein rakhne se report kya bolti hai?
+Insertion, Update, aur Deletion anomalies kya hoti hain?
 ---
-Ek row ki 120 badal jaati hai aur doosri purani reh jaati hai. Bengaluru 130 bolta hai aur Chennai 120. Dono ek hi dish hain. Table is farak ko khud nahi pakadti, kyunki har row apni price rakhti hai.
+**Update anomaly:** Repeated fact ki ek copy update ho aur doosri purani reh jaaye. **Insertion anomaly:** Nayi dish insert na kar paana jab tak uski city na ho. **Deletion anomaly:** Akhri city delete karne par dish ki price bhi delete ho jaana.
 :::
 
 :::qa
-Is menu mein 2NF aur 3NF kya kehte hain?
+3NF ka ek real example dein.
 ---
-Key (dish, city) ho to price sirf dish pe depend karti hai. Woh partial dependency hai, aur 2NF use alag table mein le jaati hai. 3NF kehti hai ki dish wala fact dish ke saath rahe, city ke saath nahi. Head ka example bhi yahi hai: head department pe rehta hai, har student pe nahi.
+Agar `student(id, name, dept_name, head_name)` mein `head_name` `dept_name` par depend karta hai (`id -> dept_name -> head_name`), to yeh transitive dependency hai. Ise `department(id PK, dept_name, head_name)` aur `student(id PK, name, dept_id FK)` mein todna 3NF hai.
 :::
 
 :::qa
-Join purani copy kyun nahi banata?
+Kya har normalized table mein Primary Key hona zaroori hai?
 ---
-Join padhte waqt chalta hai. Woh dish ki current price uthata hai aur city ke saath chipka deta hai. Price badlo, agla join naya number dikhata hai. Koi doosri stored price update karne ko nahi bachi.
+Haan. Bina `PRIMARY KEY` ke table mein duplicate rows aa sakti hain aur foreign keys uski taraf point nahi kar saktin—jaise `served` table mein `PRIMARY KEY (dish_id, city)` zaroori hai.
 :::
 
 :::qa
-MySQL aur Postgres yahan kya nahi karte?
+Denormalization kab karna chahiye?
 ---
-Dono aapke liye normalize nahi karte. Aap tables chunte ho. Dono foreign key enforce karte hain jab engine InnoDB ya Postgres ho. SQLite REFERENCES tab enforce karta hai jab pragma on ho. Is lesson ka split aapka kaam hai.
+Hamesha pehle 3NF/BCNF design se shuru karein taaki data consistent rahe. Denormalization sirf tab karein jab aapne production mein read latency measure ki ho aur prove kiya ho ki join cost ki wajah se query slow hai.
 :::
 
-:::qa
-Transitive dependency is chapter mein kya hai?
----
-Student row pe department ka head likh doge, to head student pe nahi, department pe depend karta hai. Ek head badalne pe kai student rows chhooni padengi. Head ko department row pe rakho. Student sirf department id rakhe.
-:::
+### Interview me ye bolo:
+
+- "1NF atomic cells aur PK rakhta hai, 2NF partial dependency todta hai, 3NF transitive dependency todta hai, aur BCNF har determinant ko superkey banata hai."
+- "Normalization insertion, update, aur deletion anomalies khatam karta hai—aur har normalized table mein explicit `PRIMARY KEY` honi chahiye."
 
 ## Problems
 

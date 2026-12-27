@@ -117,33 +117,40 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 23 of 28</p>
       <p class="lede">Activity selection by earliest finish, and coin change with 10, 5, and 1.</p>
       <ul class="meta">
-        <li>9 min read</li>
+        <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=greedy">greedy</a> <a class="tag" href="../../../search/?tag=activity">activity</a> <a class="tag" href="../../../search/?tag=coins">coins</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Greedy ek local rule hai: abhi ki best choice lo aur us par wapas mat jaao. Yeh tabhi kaam karta hai jab local choice baad ka best jawab kharab na kare, isliye har problem ka rule alag hota hai.</p>
-<p>Is chapter mein do programs hain. Pehla end time par sorted meetings <code>(1,3)</code>, <code>(2,4)</code>, <code>(3,5)</code>, aur <code>(5,7)</code> schedule karta hai: sabse pehle khatam hone wali meeting lo, phir agli jo uske baad shuru ho, jisse <code>3</code> meetings fit hoti hain. Doosra <code>10</code>, <code>5</code>, aur <code>1</code> coins se amount <code>16</code> banata hai, sabse bada coin pehle lekar—teen coins (<code>10 + 5 + 1</code>) lagte hain aur <code>0</code> bachta hai.</p>
+<p>Is chapter mein do programs hain. Pehla unsorted meetings <code>(2,4)</code>, <code>(5,7)</code>, <code>(1,3)</code>, aur <code>(3,5)</code> ko end time par sort karke schedule karta hai: sabse pehle khatam hone wali meeting lo, phir agli jo uske baad shuru ho, jisse <code>3</code> meetings fit hoti hain. Doosra <code>10</code>, <code>5</code>, aur <code>1</code> coins se amount <code>16</code> banata hai, sabse bada coin pehle lekar—teen coins (<code>10 + 5 + 1</code>) lagte hain aur <code>0</code> bachta hai.</p>
 <p>Asli kaam mein shared slot par jo kaam pehle khatam ho use lo, aur baad mein swap mat karo.</p>
 <h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Greedy bina backtrack kiye best local choice leta hai, jise greedy choice kehte hain. Activity selection finishing time ke hisaab se chalta hai, jahan agla start pichhle finish ke barabar ya uske baad ho sakta hai. Is coin set par algorithm sabse bade coin ki jitni copies ban sakein utni leta hai; <code>16</code> ke liye ek <code>10</code>, ek <code>5</code>, aur ek <code>1</code> kaafi hain.</p>
 <h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
 <p>Brute force har subset try karta hai—chahe woh meetings ke subsets hon ya coins ke combinations—jo bade input par bahut slow ho jaata hai.</p>
-<p>Better tarika activities ko start time ya lambai ke bajaye end time se sort karta hai, jiske baad ek scan kaafi hoti hai.</p>
-<p>Optimal scan pehli meeting leta hai aur phir har non-overlapping meeting ko chunta hai. In coins par optimal count greedy count ke barabar hai kyunki har bada coin agle coin ka multiple hai (<code>10</code> paanch ka double hai, aur <code>5</code> ek ka paanch guna). Yeh har coin set par sach nahi hota, isliye greedy ko proof chahiye, sirf aadat nahi.</p>
-<h4 id="hi-12-the-rule-must-be-safe"><a href="#hi-12-the-rule-must-be-safe" tabindex="-1">1.2 The rule must be safe</a></h4>
+<p>Better tarika activities ko start time ya lambai ke bajaye end time se sort karta hai (<code>O(n log n)</code>), jiske baad ek <code>O(n)</code> scan kaafi hoti hai—kul time <code>O(n log n)</code> aur extra space <code>O(1)</code> (sort stack ko chhodkar).</p>
+<p>Optimal scan pehli meeting leta hai aur phir har non-overlapping meeting ko chunta hai. In coins par optimal count greedy count ke barabar hai (<code>O(k)</code> time, <code>k</code> coin denominations ke liye) kyunki har bada coin agle coin ka multiple hai (<code>10</code> paanch ka double hai, aur <code>5</code> ek ka paanch guna). Yeh har coin set par sach nahi hota, isliye greedy ko proof chahiye, sirf aadat nahi.</p>
+<h4 id="hi-11-the-rule-must-be-safe"><a href="#hi-11-the-rule-must-be-safe" tabindex="-1">1.1 The rule must be safe</a></h4>
 <blockquote class="note"><p>Yaad rakho: greedy local rule hai. Choice wapas nahi khulti. Rule tabhi rakho jab best jawab kharab na ho. Jaldi shuru hone wali meeting unsafe ho sakti hai. Har coin set bhi unsafe ho sakta hai. Is chapter ke do rules apne data pe safe hain.</p></blockquote>
 <h4 id="hi-21-sort-by-end-time"><a href="#hi-21-sort-by-end-time" tabindex="-1">2.1 Sort by end time</a></h4>
-<p>Pehli meeting <code>(1,3)</code> sort ke baad sabse jaldi khatam hoti hai, isliye code ise pehle leta hai. <code>(2,4)</code> baad mein khatam hoti hai; agar aap use pehle uthaayein to room <code>4</code> tak busy rahega aur <code>(3,5)</code> usse takra jaayegi. Jaldi khatam hone wali choice baaki do ke liye jagah chhodti hai, jabki earliest start yahan safe nahi hai kyunki jaldi shuru hone wali meeting der tak chal sakti hai.</p>
+<p>Input <code>{(2,4), (5,7), (1,3), (3,5)}</code> unsorted aata hai, isliye code pehle empty input guard (<code>a.length == 0</code> par <code>0</code>) check karta hai aur phir <code>Arrays.sort</code> se end time par sort karta hai. Sort ke baad pehli meeting <code>(1,3)</code> sabse jaldi khatam hoti hai, isliye code ise pehle leta hai. <code>(2,4)</code> baad mein khatam hoti hai; agar aap use pehle uthaayein to room <code>4</code> tak busy rahega aur <code>(3,5)</code> usse takra jaayegi. Jaldi khatam hone wali choice baaki do ke liye jagah chhodti hai, jabki earliest start yahan safe nahi hai kyunki jaldi shuru hone wali meeting der tak chal sakti hai.</p>
 <h4 id="hi-22-next-start"><a href="#hi-22-next-start" tabindex="-1">2.2 Next start</a></h4>
 <p>Loop se pehle hi <code>(1,3)</code> chun li jaati hai, isliye <code>count = 1</code> aur <code>end = 3</code> set hote hain.</p>
 <p>Agli meeting <code>(2,4)</code> ka start <code>2</code> hai; <code>2 &gt;= 3</code> false hai kyunki yeh pehli meeting ke dauraan shuru hoti hai, isliye ise chhod dete hain aur <code>end</code> <code>3</code> hi rehta hai.</p>
 <p>Phir <code>(3,5)</code> ka start <code>3</code> hai; <code>3 &gt;= 3</code> true hone par ise lete hain, jisse <code>count</code> <code>2</code> aur <code>end</code> <code>5</code> ho jaata hai.</p>
 <p>Aakhir mein <code>(5,7)</code> ka start <code>5</code> hai; <code>5 &gt;= 5</code> true hone par ise bhi lete hain, aur <code>count</code> <code>3</code> tatha <code>end</code> <code>7</code> ho jaata hai. Yahan <code>&gt;=</code> us meeting ko allow karta hai jo pichhle end par hi shuru ho, jabki <code>&gt;</code> lagane se <code>(3,5)</code> chhoot jaati.</p>
-<figure class="code"><figcaption><span>ActivityPick.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ActivityPick {
+<figure class="code"><figcaption><span>ActivityPick.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ActivityPick {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson sample</span>
-        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-c">// lesson sample (unsorted input, sorted by end time)</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}};
+        <span class="tok-k">if</span> (a.length == <span class="tok-n">0</span>) {
+            System.out.println(<span class="tok-n">0</span>);
+            <span class="tok-k">return</span>;
+        }
+        Arrays.sort(a, (x, y) -&gt; Integer.compare(x[<span class="tok-n">1</span>], y[<span class="tok-n">1</span>]));
         <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
         <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
         <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
@@ -180,12 +187,15 @@
 0</code></pre></figure>
 <p>Activities mein jaldi finish pehli choice hai, jabki coins mein bada coin pehli choice hai—rule ka direction khud problem batati hai.</p>
 <p>Coins <code>4</code>, <code>3</code>, aur <code>1</code> par amount <code>6</code> dekhein: largest-first ek <code>4</code> aur do <code>1</code> (kul teen coins) leta hai, jabki sirf do <code>3</code> ke coins behtar hain. <code>10</code>, <code>5</code>, aur <code>1</code> par aisa farak nahi padta kyunki har bada coin agle ka multiple hai, isliye yahan greedy count hi optimal count hai.</p>
+<h4 id="hi-41-fractional-knapsack-and-interval-variants"><a href="#hi-41-fractional-knapsack-and-interval-variants" tabindex="-1">4.1 Fractional knapsack and interval variants</a></h4>
+<p>Fractional knapsack ko aise samjhein jaise bori mein daal ya chawal bharna ho—aap sabse mehnga daana (<code>value / weight</code> ratio) pehle bharte hain aur aakhir mein jagah kam ho to daane ka ek hissa (fraction) bhi le sakte hain, isliye <code>value / weight</code> par sort karke greedy <code>O(n log n)</code> mein optimal jawab deta hai. Iske ulte 0/1 knapsack mein poora item lena ya chhodna padta hai, jiske liye DP lagti hai (baad me, ch25 ke baad).</p>
+<p>Interval problems mein bhi rule sawal ke saath badalta hai: max non-overlapping meetings end time par sort karti hain, merge intervals start time par sort karta hai, aur minimum meeting rooms mein start/end events ya min-heap (ch17) se ek saath chalne wali meetings ginte hain.</p>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
-<p>Activities <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, aur <code>{5, 7}</code> hain. Yeh pehle se end order mein hain. <code>{1, 3}</code> lo. <code>{2, 4}</code> start <code>2</code> hai, jo <code>3</code> se pehle hai, isliye chhodo. <code>{3, 5}</code> finish pe shuru hoti hai, isliye lo. <code>{5, 7}</code> us naye finish pe shuru hoti hai, isliye lo. Count <code>3</code> hai. Coins <code>{10, 5, 1}</code> amount <code>16</code> ke liye ek <code>10</code>, ek <code>5</code>, aur ek <code>1</code> lete hain. Program <code>3</code> print karta hai. Phir bacha hua <code>0</code> print karta hai.</p>
+<p>Unsorted activities <code>{2, 4}</code>, <code>{5, 7}</code>, <code>{1, 3}</code>, <code>{3, 5}</code> hain. Empty check pass hota hai aur end time sort order <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, <code>{5, 7}</code> deta hai. <code>{1, 3}</code> lo. <code>{2, 4}</code> start <code>2</code> hai, jo <code>3</code> se pehle hai, isliye chhodo. <code>{3, 5}</code> finish pe shuru hoti hai, isliye lo. <code>{5, 7}</code> us naye finish pe shuru hoti hai, isliye lo. Count <code>3</code> hai. Coins <code>{10, 5, 1}</code> amount <code>16</code> ke liye ek <code>10</code>, ek <code>5</code>, aur ek <code>1</code> lete hain. Program <code>3</code> print karta hai. Phir bacha hua <code>0</code> print karta hai.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Activities ko start time se sort karna. Proof earliest finish use karti hai. Lambai se sort bhi galat hai.</li><li>Problem padhe bina <code>&gt;=</code> aur <code>&gt;</code> mein se ek chunna. Yeh sample previous end ke barabar start ko free maanta hai.</li><li>Coin greedy ko <code>4</code>, <code>3</code>, aur <code>1</code> jaise coins pe amount <code>6</code> ke liye lagaana. Do <code>3</code> ek <code>4</code> plus do <code>1</code> se behtar hain.</li><li>Kisi code ko greedy kehna kyunki woh simple dikhta hai. Local rule ka naam lo. Bolo woh safe kyun hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Local choice.</strong> Greedy best local choice leta hai aur us choice pe wapas nahi jaata.</li><li><strong>Activities.</strong> End time se sort ke baad <code>(1,3)</code>, <code>(3,5)</code>, aur <code>(5,7)</code> fit hoti hain, print <code>3</code> hai.</li><li><strong>Coins.</strong> Amount <code>16</code> coins <code>10</code>, <code>5</code>, aur <code>1</code> se teen coins mein banta hai, leftover <code>0</code> hai.</li><li><strong>Safe rule.</strong> Earliest finish activities pe safe hai. Largest coin har set pe safe nahi hota.</li><li><strong>Back to back.</strong> <code>&gt;=</code> us meeting ko leta hai jo previous end pe hi shuru hoti hai.</li></ul>
+<ul><li><strong>Local choice.</strong> Greedy best local choice leta hai aur us choice pe wapas nahi jaata.</li><li><strong>Activities.</strong> End time se sort (<code>O(n log n)</code>) ke baad <code>(1,3)</code>, <code>(3,5)</code>, aur <code>(5,7)</code> fit hoti hain, print <code>3</code> hai; khali input par <code>0</code> return hota hai.</li><li><strong>Coins.</strong> Amount <code>16</code> coins <code>10</code>, <code>5</code>, aur <code>1</code> se teen coins mein banta hai (<code>O(k)</code>), leftover <code>0</code> hai.</li><li><strong>Safe rule.</strong> Earliest finish activities pe safe hai. Largest coin har set pe safe nahi hota.</li><li><strong>Back to back.</strong> <code>&gt;=</code> us meeting ko leta hai jo previous end pe hi shuru hoti hai.</li></ul>
 <p>Agla chapter backtracking hai. Wahan aap choice try karte ho, aur phir use undo karte ho.</p>
 <h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>(2,4)</code> skip kyun hoti hai jab <code>(3,5)</code> chun li jaati hai?</li></ol>
@@ -218,29 +228,33 @@ true</code></pre></figure></div></details>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 3</code></pre></figure></div></details>
-<ol start="3"><li><code>&gt;=</code> ki jagah <code>&gt;</code> karoge to kaun si meetings girengi?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>(3,5)</code> girti hai. Count <code>3</code> se <code>2</code> ho jaata hai. <code>&gt;</code> pe <code>(2,4)</code> pehle jaisi skip rehti hai, kyunki start <code>2</code> end <code>3</code> se chhota hai. <code>(3,5)</code> ka start end ke barabar hai, aur <code>3 &gt; 3</code> false hai.</p>
-<figure class="code"><figcaption><span>Dsa18Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q3 {
+<ol start="3"><li>Naye input <code>{(4,6), (1,2), (2,4), (3,5)}</code> par end-time sort ke baad kitni meetings fit hongi, aur agar <code>&gt;=</code> ki jagah <code>&gt;</code> rakhein to kitni bachen?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Sort ke baad order <code>(1,2)</code>, <code>(2,4)</code>, <code>(3,5)</code>, <code>(4,6)</code> hota hai. <code>&gt;=</code> ke saath <code>(1,2)</code>, <code>(2,4)</code>, aur <code>(4,6)</code> fit hoti hain—kul <code>3</code> meetings. Strict <code>&gt;</code> ke saath <code>(2,4)</code> aur <code>(4,6)</code> skip ho jaati hain (kyunki <code>2 &gt; 2</code> aur <code>4 &gt; 4</code> false hain), aur <code>(1,2)</code> ke baad <code>(3,5)</code> chunti hai—kul <code>2</code> meetings.</p>
+<figure class="code"><figcaption><span>Dsa18Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q3 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// strict &gt; rejects the meeting that starts exactly at the end</span>
-        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
-        <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
-        String fell = <span class="tok-s">&quot;&quot;</span>;
+        <span class="tok-c">// new input: sorted by end time, &gt;= picks 3 while strict &gt; picks 2</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">4</span>, <span class="tok-n">6</span>}, {<span class="tok-n">1</span>, <span class="tok-n">2</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}};
+        Arrays.sort(a, (x, y) -&gt; Integer.compare(x[<span class="tok-n">1</span>], y[<span class="tok-n">1</span>]));
+        <span class="tok-k">int</span> countGe = <span class="tok-n">1</span>, endGe = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        <span class="tok-k">int</span> countGt = <span class="tok-n">1</span>, endGt = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
         <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
-            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &gt; end) {
-                count++;
-                end = a[i][<span class="tok-n">1</span>];
-            } <span class="tok-k">else</span> <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] == end) {
-                fell = a[i][<span class="tok-n">0</span>] + <span class="tok-s">&quot;,&quot;</span> + a[i][<span class="tok-n">1</span>];
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &gt;= endGe) {
+                countGe++;
+                endGe = a[i][<span class="tok-n">1</span>];
+            }
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &gt; endGt) {
+                countGt++;
+                endGt = a[i][<span class="tok-n">1</span>];
             }
         }
-        System.out.println(fell);
-        System.out.println(count);
+        System.out.println(countGe);
+        System.out.println(countGt);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3,5
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 2</code></pre></figure></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Greedy choice wapas kyun nahi badalti?</summary><div class="qa__a prose"><p>Greedy ka matlab yahi hai ki abhi ki choice final hai. Activities mein ek baar meeting chun li to use hata kar doosri pehli meeting nahi try karte. Coins mein ek baar <code>10</code> le liya to use tod kar do <code>5</code> nahi try karte. Wapas jaana brute force ka kaam hai.</p></div></details>
@@ -258,34 +272,41 @@ true</code></pre></figure></div></details>
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 23 of 28</p>
       <p class="lede">Activity selection by earliest finish, and coin change with 10, 5, and 1.</p>
       <ul class="meta">
-        <li>9 min read</li>
+        <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=greedy">greedy</a> <a class="tag" href="../../../search/?tag=activity">activity</a> <a class="tag" href="../../../search/?tag=coins">coins</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Greedy is a local rule: you take the best choice right now and never go back to change it, applying the same rule at the next step. This works only when the local choice does not spoil the optimal answer later. Each problem has its own rule, so &quot;always take the largest&quot; is not the whole meaning of greedy.</p>
-<p>This chapter has two programs. The first schedules meetings that are already sorted by end time: <code>(1,3)</code>, <code>(2,4)</code>, <code>(3,5)</code>, and <code>(5,7)</code>. You take the meeting that finishes first, then the next one that starts at or after that end time, which fits three meetings and prints <code>3</code>.</p>
+<p>This chapter has two programs. The first sorts unsorted meetings <code>(2,4)</code>, <code>(5,7)</code>, <code>(1,3)</code>, and <code>(3,5)</code> by end time: you take the meeting that finishes first, then the next one that starts at or after that end time, which fits three meetings and prints <code>3</code>.</p>
 <p>The second program builds amount <code>16</code> from coins <code>10</code>, <code>5</code>, and <code>1</code>, picking the largest coin first. It uses three coins (<code>10 + 5 + 1</code>) and leaves <code>0</code>.</p>
 <p>Where you'll see this in a real job: pick the task that frees a shared resource earliest, and do not swap that choice later.</p>
 <h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>Greedy picks the best local choice without backtracking—known as the greedy choice property. Activity selection walks in finishing-time order, where the next start may equal or follow the previous finish. On this coin set, the algorithm takes as many of the largest coin as possible; for amount <code>16</code>, one <code>10</code>, one <code>5</code>, and one <code>1</code> are enough.</p>
 <h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
 <p>Brute force tries every subset of meetings or every combination of coins, which blows up on large inputs.</p>
-<p>A better approach sorts activities by end time rather than start time or length, so one scan is enough afterward.</p>
-<p>The optimal scan takes the first meeting and then each non-overlapping meeting after it. On these coins, the optimal count matches the greedy count because each larger coin is a multiple of the next (<code>10</code> is a multiple of <code>5</code>, and <code>5</code> is a multiple of <code>1</code>). That property does not hold for every coin set, which is why greedy requires a proof, not just a habit.</p>
-<h4 id="en-12-the-rule-must-be-safe"><a href="#en-12-the-rule-must-be-safe" tabindex="-1">1.2 The rule must be safe</a></h4>
+<p>A better approach sorts activities by end time (<code>O(n log n)</code>) rather than start time or length, so one <code>O(n)</code> scan is enough afterward—giving <code>O(n log n)</code> total time and <code>O(1)</code> extra space beyond the sort stack.</p>
+<p>The optimal scan takes the first meeting and then each non-overlapping meeting after it. On these coins, the optimal count matches the greedy count (<code>O(k)</code> time for <code>k</code> coin denominations) because each larger coin is a multiple of the next (<code>10</code> is a multiple of <code>5</code>, and <code>5</code> is a multiple of <code>1</code>). That property does not hold for every coin set, which is why greedy requires a proof, not just a habit.</p>
+<h4 id="en-11-the-rule-must-be-safe"><a href="#en-11-the-rule-must-be-safe" tabindex="-1">1.1 The rule must be safe</a></h4>
 <blockquote class="note"><p>Keep this: greedy is a local rule. The choice does not open again. Keep a rule only when it does not spoil the best answer. A meeting that starts early can be unsafe. An arbitrary coin set can be unsafe too. The two rules in this chapter are safe on their own data.</p></blockquote>
 <h4 id="en-21-sort-by-end-time"><a href="#en-21-sort-by-end-time" tabindex="-1">2.1 Sort by end time</a></h4>
-<p>The first meeting <code>(1,3)</code> finishes earliest after sorting, so the code picks it first. <code>(2,4)</code> finishes later; picking it would keep the room busy until <code>4</code> and collide with <code>(3,5)</code>. Picking the earliest finish leaves room for the other two, whereas earliest start is unsafe because a meeting can start early and run for a long time.</p>
+<p>The input <code>{(2,4), (5,7), (1,3), (3,5)}</code> arrives unsorted, so the code first checks an empty-array guard (printing <code>0</code> if <code>a.length == 0</code>) and then calls <code>Arrays.sort</code> by end time. After sorting, <code>(1,3)</code> finishes earliest, so the code picks it first. <code>(2,4)</code> finishes later; picking it would keep the room busy until <code>4</code> and collide with <code>(3,5)</code>. Picking the earliest finish leaves room for the other two, whereas earliest start is unsafe because a meeting can start early and run for a long time.</p>
 <h4 id="en-22-next-start"><a href="#en-22-next-start" tabindex="-1">2.2 Next start</a></h4>
 <p>Before the loop starts, the first meeting <code>(1,3)</code> is chosen, so <code>count = 1</code> and <code>end = 3</code>.</p>
 <p>Next, <code>(2,4)</code> starts at <code>2</code>; since <code>2 &gt;= 3</code> is false, it overlaps with the first meeting, so we skip it and <code>end</code> stays <code>3</code>.</p>
 <p>Then <code>(3,5)</code> starts at <code>3</code>; <code>3 &gt;= 3</code> is true, so we take it, updating <code>count</code> to <code>2</code> and <code>end</code> to <code>5</code>.</p>
 <p>Finally, <code>(5,7)</code> starts at <code>5</code>; <code>5 &gt;= 5</code> is true, so we take it as well, making <code>count</code> <code>3</code> and <code>end</code> <code>7</code>. Using <code>&gt;=</code> accepts a meeting that starts right when the previous one ends, whereas <code>&gt;</code> would drop <code>(3,5)</code>.</p>
-<figure class="code"><figcaption><span>ActivityPick.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ActivityPick {
+<figure class="code"><figcaption><span>ActivityPick.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ActivityPick {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson sample</span>
-        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-c">// lesson sample (unsorted input, sorted by end time)</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}};
+        <span class="tok-k">if</span> (a.length == <span class="tok-n">0</span>) {
+            System.out.println(<span class="tok-n">0</span>);
+            <span class="tok-k">return</span>;
+        }
+        Arrays.sort(a, (x, y) -&gt; Integer.compare(x[<span class="tok-n">1</span>], y[<span class="tok-n">1</span>]));
         <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
         <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
         <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
@@ -323,12 +344,15 @@ true</code></pre></figure></div></details>
 0</code></pre></figure>
 <p>In activities, the earliest finish comes first; in coins, the largest coin comes first—the problem itself tells you which direction the rule takes.</p>
 <p>Consider coins <code>4</code>, <code>3</code>, and <code>1</code> for amount <code>6</code>: largest-first picks one <code>4</code> and two <code>1</code> coins, even though two <code>3</code> coins are better. That gap does not happen on <code>10</code>, <code>5</code>, and <code>1</code> because each larger coin is a multiple of the next, making the greedy count optimal here.</p>
+<h4 id="en-41-fractional-knapsack-and-interval-variants"><a href="#en-41-fractional-knapsack-and-interval-variants" tabindex="-1">4.1 Fractional knapsack and interval variants</a></h4>
+<p>Think of fractional knapsack like filling a sack with grain or spices: you pour the highest value-per-kg item (<code>value / weight</code>) first and take a fraction of the last item if only part of the sack remains, so sorting by <code>value / weight</code> gives the optimal answer greedily in <code>O(n log n)</code>. In contrast, 0/1 knapsack forces whole items and requires DP (later, after ch25).</p>
+<p>Interval variants also change the rule with the question: max non-overlapping meetings sorts by end time, merge intervals sorts by start time, and minimum meeting rooms tracks concurrent overlaps using start/end events or a min-heap (ch17).</p>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
-<p>The activities are <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, and <code>{5, 7}</code>. They are already in end order. Take <code>{1, 3}</code>. <code>{2, 4}</code> starts at <code>2</code>, which is before <code>3</code>, so skip it. <code>{3, 5}</code> starts at the finish, so take it. <code>{5, 7}</code> starts at that new finish, so take it. The count is <code>3</code>. Coins <code>{10, 5, 1}</code> for amount <code>16</code> take one <code>10</code>, one <code>5</code>, and one <code>1</code>. The program prints <code>3</code>. Then it prints the leftover <code>0</code>.</p>
+<p>The unsorted activities are <code>{2, 4}</code>, <code>{5, 7}</code>, <code>{1, 3}</code>, and <code>{3, 5}</code>. The empty guard passes, and sorting by end time gives <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, and <code>{5, 7}</code>. Take <code>{1, 3}</code>. <code>{2, 4}</code> starts at <code>2</code>, which is before <code>3</code>, so skip it. <code>{3, 5}</code> starts at the finish, so take it. <code>{5, 7}</code> starts at that new finish, so take it. The count is <code>3</code>. Coins <code>{10, 5, 1}</code> for amount <code>16</code> take one <code>10</code>, one <code>5</code>, and one <code>1</code>. The program prints <code>3</code>. Then it prints the leftover <code>0</code>.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Sorting activities by start time. The proof uses the earliest finish. A sort by length is wrong too.</li><li>Picking <code>&gt;=</code> or <code>&gt;</code> before you read the problem. This sample treats a start equal to the previous end as free.</li><li>Applying coin greedy to coins such as <code>4</code>, <code>3</code>, and <code>1</code> for amount <code>6</code>. Two <code>3</code> coins beat one <code>4</code> plus two <code>1</code> coins.</li><li>Calling code greedy because it looks simple. Name the local rule. Say why that rule is safe.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Local choice.</strong> Greedy picks the best local choice and does not go back on it.</li><li><strong>Activities.</strong> After the end-time sort, <code>(1,3)</code>, <code>(3,5)</code>, and <code>(5,7)</code> fit, and the print is <code>3</code>.</li><li><strong>Coins.</strong> Amount <code>16</code> is built from coins <code>10</code>, <code>5</code>, and <code>1</code> with three coins, and the leftover is <code>0</code>.</li><li><strong>Safe rule.</strong> Earliest finish is safe for activities. The largest coin is not safe on every set.</li><li><strong>Back to back.</strong> <code>&gt;=</code> takes the meeting that starts exactly at the previous end.</li></ul>
+<ul><li><strong>Local choice.</strong> Greedy picks the best local choice and does not go back on it.</li><li><strong>Activities.</strong> After the end-time sort (<code>O(n log n)</code>), <code>(1,3)</code>, <code>(3,5)</code>, and <code>(5,7)</code> fit, and the print is <code>3</code>; an empty input prints <code>0</code>.</li><li><strong>Coins.</strong> Amount <code>16</code> is built from coins <code>10</code>, <code>5</code>, and <code>1</code> with three coins (<code>O(k)</code>), and the leftover is <code>0</code>.</li><li><strong>Safe rule.</strong> Earliest finish is safe for activities. The largest coin is not safe on every set.</li><li><strong>Back to back.</strong> <code>&gt;=</code> takes the meeting that starts exactly at the previous end.</li></ul>
 <p>The next chapter is backtracking. There you try a choice, and then you undo it.</p>
 <h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Why is <code>(2,4)</code> skipped when <code>(3,5)</code> is chosen?</li></ol>
@@ -361,29 +385,33 @@ true</code></pre></figure></div></details>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 3</code></pre></figure></div></details>
-<ol start="3"><li>If you replace <code>&gt;=</code> with <code>&gt;</code>, which meetings fall out?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>(3,5)</code> falls out. The count drops from <code>3</code> to <code>2</code>. Under <code>&gt;</code>, <code>(2,4)</code> is still skipped, because start <code>2</code> is smaller than end <code>3</code>. The start of <code>(3,5)</code> equals the end, and <code>3 &gt; 3</code> is false.</p>
-<figure class="code"><figcaption><span>Dsa18Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q3 {
+<ol start="3"><li>On a new input <code>{(4,6), (1,2), (2,4), (3,5)}</code>, how many meetings fit after sorting by end time with <code>&gt;=</code>, and how many remain if you use strict <code>&gt;</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After sorting by end time, the order is <code>(1,2)</code>, <code>(2,4)</code>, <code>(3,5)</code>, <code>(4,6)</code>. With <code>&gt;=</code>, <code>(1,2)</code>, <code>(2,4)</code>, and <code>(4,6)</code> fit—<code>3</code> meetings total. With strict <code>&gt;</code>, <code>(2,4)</code> and <code>(4,6)</code> are rejected (since <code>2 &gt; 2</code> and <code>4 &gt; 4</code> are false), and <code>(3,5)</code> is chosen after <code>(1,2)</code>—<code>2</code> meetings total.</p>
+<figure class="code"><figcaption><span>Dsa18Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q3 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// strict &gt; rejects the meeting that starts exactly at the end</span>
-        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
-        <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
-        String fell = <span class="tok-s">&quot;&quot;</span>;
+        <span class="tok-c">// new input: sorted by end time, &gt;= picks 3 while strict &gt; picks 2</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">4</span>, <span class="tok-n">6</span>}, {<span class="tok-n">1</span>, <span class="tok-n">2</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}};
+        Arrays.sort(a, (x, y) -&gt; Integer.compare(x[<span class="tok-n">1</span>], y[<span class="tok-n">1</span>]));
+        <span class="tok-k">int</span> countGe = <span class="tok-n">1</span>, endGe = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        <span class="tok-k">int</span> countGt = <span class="tok-n">1</span>, endGt = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
         <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
-            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &gt; end) {
-                count++;
-                end = a[i][<span class="tok-n">1</span>];
-            } <span class="tok-k">else</span> <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] == end) {
-                fell = a[i][<span class="tok-n">0</span>] + <span class="tok-s">&quot;,&quot;</span> + a[i][<span class="tok-n">1</span>];
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &gt;= endGe) {
+                countGe++;
+                endGe = a[i][<span class="tok-n">1</span>];
+            }
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &gt; endGt) {
+                countGt++;
+                endGt = a[i][<span class="tok-n">1</span>];
             }
         }
-        System.out.println(fell);
-        System.out.println(count);
+        System.out.println(countGe);
+        System.out.println(countGt);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3,5
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 2</code></pre></figure></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>Why does a greedy choice not change again?</summary><div class="qa__a prose"><p>The method of greedy is that the choice now is final. In activities, once a meeting is chosen, you do not remove it and try a different first meeting. In coins, once a <code>10</code> is taken, you do not break it into two <code>5</code> coins. Going back is the work of brute force.</p></div></details>

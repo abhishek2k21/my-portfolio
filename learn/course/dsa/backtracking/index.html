@@ -117,7 +117,7 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 24 of 28</p>
       <p class="lede">Subsets by take-or-skip, and permutations with a used flag.</p>
       <ul class="meta">
-        <li>8 min read</li>
+        <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=backtracking">backtracking</a> <a class="tag" href="../../../search/?tag=subsets">subsets</a> <a class="tag" href="../../../search/?tag=permutations">permutations</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
@@ -132,7 +132,7 @@
 <p>Brute force ko nested loops ki tarah bhi likha ja sakta hai—har position par ek loop—lekin yeh tabhi chalta hai jab length fixed aur chhoti ho.</p>
 <p>Better tarika recursive choose, explore, undo hai: choose ek option pakadta hai, explore uske saath aage badhta hai, aur undo us choice ko hataata hai taaki agli choice saaf state se shuru ho.</p>
 <p>Subsets aur permutations ke liye yahi recursion optimal enumeration hai: har jawab ek baar banta hai aur fail hui branch store nahi hoti. Time phir bhi answers ki ginti guna ek copy ke kaam ke barabar rehta hai, kyunki <code>n</code> ke saare subsets <code>O(2^n)</code> outputs se kam mein nahi nikaale ja sakte.</p>
-<h4 id="hi-12-why-undo"><a href="#hi-12-why-undo" tabindex="-1">1.2 Why undo</a></h4>
+<h4 id="hi-11-why-undo"><a href="#hi-11-why-undo" tabindex="-1">1.1 Why undo</a></h4>
 <blockquote class="note"><p>Yaad rakho: choose, explore, undo. Shared <code>used</code> array pe <code>false</code> likhna undo hai. Naya <code>String</code> banane pe caller ka path khud waisa hi rehta hai.</p></blockquote>
 <p>Subset wale program mein bhi wahi teen steps hain, jahan skip aur take do calls hain aur path copy ki tarah aage badhta hai. Is order ko yaad rakho, kyunki print isi sequence mein banta hai.</p>
 <h4 id="hi-21-skip-then-take"><a href="#hi-21-skip-then-take" tabindex="-1">2.1 Skip then take</a></h4>
@@ -161,7 +161,7 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-|2|1|1,2</code></pre></figure>
 <h4 id="hi-22-how-to-read-the-print"><a href="#hi-22-how-to-read-the-print" tabindex="-1">2.2 How to read the print</a></h4>
 <p><code>-</code> khali subset hai jahan dono numbers skip hue; ise dash se dikhaya gaya hai kyunki khali string print mein dikhai nahi deti. <code>2</code> mein <code>1</code> skip aur <code>2</code> take hua, <code>1</code> skip call return hone ke baad aaya, aur <code>1,2</code> mein dono liye gaye.</p>
-<h4 id="hi-32-put-the-choice-back"><a href="#hi-32-put-the-choice-back" tabindex="-1">3.2 Put the choice back</a></h4>
+<h4 id="hi-31-put-the-choice-back"><a href="#hi-31-put-the-choice-back" tabindex="-1">3.1 Put the choice back</a></h4>
 <p><code>A</code> aur <code>B</code> par dono <code>used</code> flags <code>false</code> se shuru hote hain. Pehle index <code>0</code> (<code>A</code>) lekar <code>used[0] = true</code> karte hain; andar <code>A</code> skip hokar <code>B</code> milta hai aur <code>AB</code> print hota hai, phir lautne par <code>used[1]</code> aur <code>used[0]</code> <code>false</code> ho jaate hain.</p>
 <p>Phir index <code>1</code> (<code>B</code>) lekar <code>used[1] = true</code> karte hain; andar <code>A</code> free milne par <code>BA</code> print hota hai, aur undo dono ko free kar deta hai.</p>
 <figure class="code"><figcaption><span>PermDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PermDemo {
@@ -188,12 +188,36 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>AB BA</code></pre></figure>
 <p><code>continue</code> method ko khatam kiye bina us index ko chhod deta hai, taaki aap used letter ko explore karne ke bajaye agle free index par ja sakein. Agar aap <code>used[i] = false</code> bhool jaayein to <code>A</code> used hi reh jaata hai aur <code>BA</code> kabhi shuru nahi hota.</p>
+<h4 id="hi-41-duplicates-and-pruning-n-queens"><a href="#hi-41-duplicates-and-pruning-n-queens" tabindex="-1">4.1 Duplicates and pruning (N-Queens)</a></h4>
+<p>Duplicates handling ko aise samjhein jaise aapke paas do bilkul ek jaisi safed shirts hon—pehle kapde sort karein taaki ek jaise items saath aa jaayein, phir ek hi level par doosri safed shirt tabhi chhod dein jab pehli ko abhi skip kiya gaya ho. Subsets mein <code>Arrays.sort(a)</code> ke baad <code>if (i &gt; start &amp;&amp; a[i] == a[i - 1]) continue;</code> duplicate subsets rokta hai, aur permutations mein <code>if (i &gt; 0 &amp;&amp; a[i] == a[i - 1] &amp;&amp; !used[i - 1]) continue;</code> duplicate branches rokta hai.</p>
+<p>Pruning ka matlab hai galat raaste ko poora bharne se pehle hi kaat dena, jaise N-Queens mein do queens ko ek column ya diagonal par rakhte hi aage ki rows try hi na karna. <code>col[c]</code>, <code>diag1[r - c + n]</code>, aur <code>diag2[r + c]</code> arrays se har check <code>O(1)</code> mein hota hai; <code>n = 4</code> par poora <code>4^4 = 256</code> boards banane ke bajaye pruning sirf <code>2</code> valid solutions ginti hai.</p>
+<figure class="code"><figcaption><span>NQueensCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NQueensCount {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> solve(<span class="tok-k">int</span> r, <span class="tok-k">int</span> n, <span class="tok-k">boolean</span>[] col, <span class="tok-k">boolean</span>[] d1, <span class="tok-k">boolean</span>[] d2) {
+        <span class="tok-k">if</span> (r == n) <span class="tok-k">return</span> <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> ways = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; n; c++) {
+            <span class="tok-k">int</span> id1 = r - c + n;
+            <span class="tok-k">int</span> id2 = r + c;
+            <span class="tok-k">if</span> (col[c] || d1[id1] || d2[id2]) <span class="tok-k">continue</span>; <span class="tok-c">// prune attacked square</span>
+            col[c] = d1[id1] = d2[id2] = <span class="tok-l">true</span>;
+            ways += solve(r + <span class="tok-n">1</span>, n, col, d1, d2);
+            col[c] = d1[id1] = d2[id2] = <span class="tok-l">false</span>;
+        }
+        <span class="tok-k">return</span> ways;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> n = <span class="tok-n">4</span>;
+        System.out.println(solve(<span class="tok-n">0</span>, n, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[n], <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span> * n], <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span> * n]));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
 <p><code>{1, 2}</code> ke subsets <code>-|2|1|1,2</code> print hote hain. Dash khali subset hai. Phir woh branch jo sirf <code>2</code> leti hai. Phir woh jo sirf <code>1</code> leti hai. Phir woh jo <code>1</code> ke baad <code>2</code> leti hai. <code>A</code> aur <code>B</code> ke permutations <code>AB BA</code> print hote hain. Har path ek letter jodta hai. Undo doosre letter ko woh slot deta hai. Undo bhool gaye to doosra permutation shuru hi nahi hota.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Undo bhoolna. Used mark ya path ganda rehta hai, aur baad ki branches galat hoti hain.</li><li>Take aur skip ko aise order mein karna jo aap samjha na sako. Yeh subset code pehle skip karta hai, phir take, isliye printed order fixed hai.</li><li>Path ko har node pe copy karna, sirf leaf pe nahi. Answers nahi badalte, kaam barbaad hota hai.</li><li>Saare subsets ke liye polynomial time expect karna. Woh <code>2^n</code> hote hain.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Choose, explore, undo.</strong> Ek choice try karo, aage jao, phir use hatao taaki agli choice saaf ho.</li><li><strong>Subsets.</strong> <code>{1, 2}</code> skip-first order mein <code>-|2|1|1,2</code> print karta hai, aur dash khali subset hai.</li><li><strong>Permutations.</strong> <code>A</code> aur <code>B</code> pe pehle <code>AB</code> banta hai, undo ke baad <code>BA</code> banta hai.</li><li><strong>Used flag.</strong> Permutation mein flag chahiye, kyunki agla letter kahin se bhi aa sakta hai.</li><li><strong>Index.</strong> Subset index sirf aage badhta hai, isliye wahi number dobara nahi aata.</li></ul>
+<ul><li><strong>Choose, explore, undo.</strong> Ek choice try karo, aage jao, phir use hatao taaki agli choice saaf ho.</li><li><strong>Subsets.</strong> <code>{1, 2}</code> skip-first order mein <code>-|2|1|1,2</code> print karta hai, aur dash khali subset hai.</li><li><strong>Permutations.</strong> <code>A</code> aur <code>B</code> pe pehle <code>AB</code> banta hai, undo ke baad <code>BA</code> banta hai.</li><li><strong>Used flag.</strong> Permutation mein flag chahiye, kyunki agla letter kahin se bhi aa sakta hai.</li><li><strong>Duplicates and pruning.</strong> Sort karke same-level duplicates skip karo, aur N-Queens jaisi problems mein invalid branch turant prune karo (<code>n = 4</code> par <code>2</code> solutions).</li></ul>
 <p>Agla chapter dynamic programming hai. Wahan chhota jawab store hota hai, taaki aap use dobara na gino.</p>
 <h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>{1, 2}</code> pe skip-first order mein chaar subsets kaun se hain, aur khali subset screen pe kaise dikhta hai?</li></ol>
@@ -240,21 +264,28 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-|2|1|1,2</code></pre></figure></div></details>
-<ol start="3"><li><code>path + &quot;,&quot; + a[i]</code> tab hi comma kyun lagata hai jab path pehle se khali nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> comma tab lagta hai jab path pehle se khali nahi hai. Khali path pe sirf <code>1</code> banta hai. Path <code>1</code> pe <code>1,2</code> banta hai. Pehle number ke aage comma lagoge to <code>,1</code> ban jaayega, jo subset nahi dikhta.</p>
-<figure class="code"><figcaption><span>Dsa19Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q3 {
-    <span class="tok-k">static</span> String next(String path, <span class="tok-k">int</span> value) {
-        <span class="tok-k">return</span> path.isEmpty() ? Integer.toString(value) : path + <span class="tok-s">&quot;,&quot;</span> + value;
+<ol start="3"><li>Naye input <code>{1, 2, 2}</code> par bina duplicate wale kitne unique subsets bante hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>6</code> unique subsets bante hain: <code>[]</code>, <code>[1]</code>, <code>[1,2]</code>, <code>[1,2,2]</code>, <code>[2]</code>, aur <code>[2,2]</code>. Sort karne ke baad jab ek hi level par <code>i &gt; start &amp;&amp; a[i] == a[i - 1]</code> ho to doosra <code>2</code> skip ho jaata hai, isliye <code>[1,2]</code> aur <code>[2]</code> do baar nahi bante.</p>
+<figure class="code"><figcaption><span>Dsa19Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q3 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> countUnique(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> start) {
+        <span class="tok-k">int</span> total = <span class="tok-n">1</span>; <span class="tok-c">// count current subset</span>
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = start; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (i &gt; start &amp;&amp; a[i] == a[i - <span class="tok-n">1</span>]) <span class="tok-k">continue</span>;
+            total += countUnique(a, i + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">return</span> total;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a comma is only a separator between two numbers already chosen</span>
-        System.out.println(next(<span class="tok-s">&quot;&quot;</span>, <span class="tok-n">1</span>));
-        System.out.println(next(<span class="tok-s">&quot;1&quot;</span>, <span class="tok-n">2</span>));
+        <span class="tok-c">// new input with duplicates: sort first, then skip same-level repeats</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>};
+        Arrays.sort(a);
+        System.out.println(countUnique(a, <span class="tok-n">0</span>));
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-1,2</code></pre></figure></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6</code></pre></figure></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Backtracking aur recursion ka farak aap interview mein kaise bataoge?</summary><div class="qa__a prose"><p>Recursion ka matlab hai method khud ko call karti hai, aur base case pe rukti hai. Factorial jaisa recursion ek hi raasta niche jaata hai aur ek number lekar upar aata hai. Wahan choice ki list nahi hoti. Backtracking tab hota hai jab har level pe kai choices hon, aur call ke baad undo ho.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>SubsetDemo khali subset ko dash kyun banata hai?</summary><div class="qa__a prose"><p>Khali path ek sahi subset hai. Dono numbers skip hue, aur base case phir bhi chalta hai. Agar code khali string ko seedha append kare, to print mein woh hissa dikhai nahi dega. Padhne wala sochega ki teen subsets hain. Dash ek nishaan hai, number nahi.</p></div></details>
@@ -286,7 +317,7 @@
 <p>Brute force can also be written as nested loops—one loop per position—but that works only when the length is fixed and tiny.</p>
 <p>A better pattern is recursive choose, explore, undo: choose picks an option, explore moves forward with it, and undo removes it so the next option starts clean.</p>
 <p>For subsets and permutations, that recursion is optimal enumeration: each answer is built once, and failed branches are never stored. The time still equals the number of answers times the work to copy each one, since you cannot list all subsets of <code>n</code> in fewer than <code>O(2^n)</code> outputs.</p>
-<h4 id="en-12-why-undo"><a href="#en-12-why-undo" tabindex="-1">1.2 Why undo</a></h4>
+<h4 id="en-11-why-undo"><a href="#en-11-why-undo" tabindex="-1">1.1 Why undo</a></h4>
 <blockquote class="note"><p>Keep this: choose, explore, undo. Writing <code>false</code> on the shared <code>used</code> array is the undo. When a new <code>String</code> is built, the caller's path stays as it was.</p></blockquote>
 <p>The subset program uses the same three steps with two calls, skip and take, passing the path forward as a copy. Keep this order in mind, because the output is built in that exact sequence.</p>
 <h4 id="en-21-skip-then-take"><a href="#en-21-skip-then-take" tabindex="-1">2.1 Skip then take</a></h4>
@@ -316,7 +347,7 @@
 <h4 id="en-22-how-to-read-the-print"><a href="#en-22-how-to-read-the-print" tabindex="-1">2.2 How to read the print</a></h4>
 <p><code>-</code> represents the empty subset where both numbers were skipped. It is a valid subset, and forgetting the empty group is a common mistake; the code prints a dash because an empty string would be invisible.</p>
 <p><code>2</code> is the subset where <code>1</code> was skipped and <code>2</code> was taken. <code>1</code> appears later because the take call for <code>1</code> runs after its skip call returns, and <code>1,2</code> comes last with both numbers taken (adding a comma only when the path is already <code>&quot;1&quot;</code>).</p>
-<h4 id="en-32-put-the-choice-back"><a href="#en-32-put-the-choice-back" tabindex="-1">3.2 Put the choice back</a></h4>
+<h4 id="en-31-put-the-choice-back"><a href="#en-31-put-the-choice-back" tabindex="-1">3.1 Put the choice back</a></h4>
 <p>For <code>A</code> and <code>B</code>, both <code>used</code> flags start as <code>false</code> with an empty path. First, we take index <code>0</code> (<code>A</code>), set <code>used[0] = true</code>, and build path <code>A</code>. Inside the call, <code>A</code> is already used so <code>continue</code> skips it, leaving <code>B</code> free to form <code>AB</code>; once full length is reached, <code>AB</code> is printed, and on return <code>used[1]</code> and <code>used[0]</code> are reset to <code>false</code>.</p>
 <p>Next, we take index <code>1</code> (<code>B</code>) with <code>used[1] = true</code> and path <code>B</code>. Now <code>A</code> is free, so <code>BA</code> is printed, and undoing frees <code>A</code> and then <code>B</code>.</p>
 <figure class="code"><figcaption><span>PermDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PermDemo {
@@ -343,12 +374,36 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>AB BA</code></pre></figure>
 <p><code>continue</code> skips that index without ending the method, so you avoid exploring an already-used letter and move on to the next free index. If you forget <code>used[i] = false</code>, <code>A</code> stays marked as used and <code>BA</code> never starts.</p>
+<h4 id="en-41-duplicates-and-pruning-n-queens"><a href="#en-41-duplicates-and-pruning-n-queens" tabindex="-1">4.1 Duplicates and pruning (N-Queens)</a></h4>
+<p>Think of handling duplicates like packing two identical white shirts—sort the array first so identical items sit side by side, then skip the second white shirt at the same decision level whenever the first was just skipped. For subsets, sorting and checking <code>if (i &gt; start &amp;&amp; a[i] == a[i - 1]) continue;</code> avoids duplicate subsets; for permutations, <code>if (i &gt; 0 &amp;&amp; a[i] == a[i - 1] &amp;&amp; !used[i - 1]) continue;</code> avoids duplicate branches.</p>
+<p>Pruning means cutting off a doomed branch before filling the rest of it, like N-Queens: the moment a queen shares a column or diagonal with an earlier queen, stop exploring that branch. Using <code>col[c]</code>, <code>diag1[r - c + n]</code>, and <code>diag2[r + c]</code> makes each safety check <code>O(1)</code>; on <code>n = 4</code>, pruning finds the <code>2</code> valid boards without testing all <code>256</code> placements.</p>
+<figure class="code"><figcaption><span>NQueensCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NQueensCount {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> solve(<span class="tok-k">int</span> r, <span class="tok-k">int</span> n, <span class="tok-k">boolean</span>[] col, <span class="tok-k">boolean</span>[] d1, <span class="tok-k">boolean</span>[] d2) {
+        <span class="tok-k">if</span> (r == n) <span class="tok-k">return</span> <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> ways = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; n; c++) {
+            <span class="tok-k">int</span> id1 = r - c + n;
+            <span class="tok-k">int</span> id2 = r + c;
+            <span class="tok-k">if</span> (col[c] || d1[id1] || d2[id2]) <span class="tok-k">continue</span>; <span class="tok-c">// prune attacked square</span>
+            col[c] = d1[id1] = d2[id2] = <span class="tok-l">true</span>;
+            ways += solve(r + <span class="tok-n">1</span>, n, col, d1, d2);
+            col[c] = d1[id1] = d2[id2] = <span class="tok-l">false</span>;
+        }
+        <span class="tok-k">return</span> ways;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> n = <span class="tok-n">4</span>;
+        System.out.println(solve(<span class="tok-n">0</span>, n, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[n], <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span> * n], <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span> * n]));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
 <p>Subsets of <code>{1, 2}</code> print <code>-|2|1|1,2</code>. The dash is the empty subset. Then the branch that takes only <code>2</code>. Then the branch that takes only <code>1</code>. Then the branch that takes <code>1</code> and then <code>2</code>. Permutations of <code>A</code> and <code>B</code> print <code>AB BA</code>. Each path adds a letter. The undo lets the other letter use that slot. If you forget the undo, the second permutation never starts.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Forgetting to undo. The used mark or the path stays dirty, and later branches are wrong.</li><li>Taking and skipping in an order you cannot explain. This subset code skips first, then takes, so the printed order is fixed.</li><li>Copying the path at every node instead of only at a leaf. The answers do not change, and the work is wasted.</li><li>Expecting a polynomial time for all subsets. There are <code>2^n</code> of them.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Choose, explore, undo.</strong> Try one choice, move forward, then remove it so the next choice is clean.</li><li><strong>Subsets.</strong> <code>{1, 2}</code> in skip-first order prints <code>-|2|1|1,2</code>, and the dash is the empty subset.</li><li><strong>Permutations.</strong> On <code>A</code> and <code>B</code>, <code>AB</code> is built first, and <code>BA</code> is built after the undo.</li><li><strong>Used flag.</strong> A permutation needs the flag, because the next letter can come from anywhere.</li><li><strong>Index.</strong> A subset index only moves forward, so the same number does not come back.</li></ul>
+<ul><li><strong>Choose, explore, undo.</strong> Try one choice, move forward, then remove it so the next choice is clean.</li><li><strong>Subsets.</strong> <code>{1, 2}</code> in skip-first order prints <code>-|2|1|1,2</code>, and the dash is the empty subset.</li><li><strong>Permutations.</strong> On <code>A</code> and <code>B</code>, <code>AB</code> is built first, and <code>BA</code> is built after the undo.</li><li><strong>Used flag.</strong> A permutation needs the flag, because the next letter can come from anywhere.</li><li><strong>Duplicates and pruning.</strong> Sort and skip same-level duplicates, and prune invalid branches early as in N-Queens (<code>2</code> solutions for <code>n = 4</code>).</li></ul>
 <p>The next chapter is dynamic programming. There a smaller answer is stored, so you do not count it again.</p>
 <h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>On <code>{1, 2}</code>, in skip-first order, which four subsets appear, and how does the empty subset show on the screen?</li></ol>
@@ -395,21 +450,28 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-|2|1|1,2</code></pre></figure></div></details>
-<ol start="3"><li>Why does <code>path + &quot;,&quot; + a[i]</code> add a comma only when the path is not already empty?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The comma is added only when the path is already non-empty. An empty path becomes <code>1</code>. Path <code>1</code> becomes <code>1,2</code>. A comma in front of the first number would make <code>,1</code>, which does not look like the subset.</p>
-<figure class="code"><figcaption><span>Dsa19Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q3 {
-    <span class="tok-k">static</span> String next(String path, <span class="tok-k">int</span> value) {
-        <span class="tok-k">return</span> path.isEmpty() ? Integer.toString(value) : path + <span class="tok-s">&quot;,&quot;</span> + value;
+<ol start="3"><li>On a new input <code>{1, 2, 2}</code>, how many unique subsets exist without duplicates?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> There are <code>6</code> unique subsets: <code>[]</code>, <code>[1]</code>, <code>[1,2]</code>, <code>[1,2,2]</code>, <code>[2]</code>, and <code>[2,2]</code>. After sorting, skipping <code>i &gt; start &amp;&amp; a[i] == a[i - 1]</code> at the same level prevents <code>[1,2]</code> and <code>[2]</code> from being generated twice.</p>
+<figure class="code"><figcaption><span>Dsa19Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q3 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> countUnique(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> start) {
+        <span class="tok-k">int</span> total = <span class="tok-n">1</span>; <span class="tok-c">// count current subset</span>
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = start; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (i &gt; start &amp;&amp; a[i] == a[i - <span class="tok-n">1</span>]) <span class="tok-k">continue</span>;
+            total += countUnique(a, i + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">return</span> total;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a comma is only a separator between two numbers already chosen</span>
-        System.out.println(next(<span class="tok-s">&quot;&quot;</span>, <span class="tok-n">1</span>));
-        System.out.println(next(<span class="tok-s">&quot;1&quot;</span>, <span class="tok-n">2</span>));
+        <span class="tok-c">// new input with duplicates: sort first, then skip same-level repeats</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>};
+        Arrays.sort(a);
+        System.out.println(countUnique(a, <span class="tok-n">0</span>));
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-1,2</code></pre></figure></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6</code></pre></figure></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>How would you explain the difference between backtracking and recursion in an interview?</summary><div class="qa__a prose"><p>Recursion means a method calls itself and stops at a base case. Recursion such as factorial goes down one path and comes back with one number. There is no list of choices there. Backtracking is the case where each level has several choices, and the call is followed by an undo.</p></div></details>
 <details class="note qa" id="en-q2"><summary>Why does SubsetDemo turn the empty subset into a dash?</summary><div class="qa__a prose"><p>An empty path is a real subset. Both numbers were skipped, and the base case still runs. If the code appends the empty string directly, that part will not be visible in the print. A reader will think there are three subsets. The dash is a marker, not a number.</p></div></details>

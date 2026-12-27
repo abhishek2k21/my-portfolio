@@ -30,13 +30,20 @@ Pehle indegree array banayein: `0` par koi edge nahi aati (indegree `0`), `1` pa
 Agar `2`, `1` se pehle queue mein aata to order `0 2 1 3` hota. Dono orders valid hain kyunki topological order ka unique hona zaroori nahi hai; yeh bas is edge list ka order hai.
 
 ```java TopoOrder.java run
+import java.util.*;
+
 public class TopoOrder {
     public static void main(String[] args) {
-        // edges 0->1, 0->2, 1->3, 2->3. Kahn prints 0 1 2 3
+        // edges 0->1, 0->2, 1->3, 2->3. Adjacency list + Kahn prints 0 1 2 3 in O(n + e)
         int n = 4;
-        int[] indeg = new int[n];
         int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
-        for (int[] e : edges) indeg[e[1]]++;
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        int[] indeg = new int[n];
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            indeg[e[1]]++;
+        }
         int[] q = new int[n];
         int head = 0, tail = 0;
         for (int i = 0; i < n; i++) if (indeg[i] == 0) q[tail++] = i;
@@ -46,10 +53,9 @@ public class TopoOrder {
             if (seen > 0) System.out.print(" ");
             System.out.print(u);
             seen++;
-            for (int[] e : edges) {
-                if (e[0] != u) continue;
-                indeg[e[1]]--;
-                if (indeg[e[1]] == 0) q[tail++] = e[1];
+            for (int v : adj.get(u)) {
+                indeg[v]--;
+                if (indeg[v] == 0) q[tail++] = v;
             }
         }
         System.out.println();
@@ -65,16 +71,36 @@ public class TopoOrder {
 4
 ```
 
-`CycleSeen` cycle `0->1` aur `1->0` ko dikhata hai, jahan dono ki indegree `1` hai aur kisi bhi node ki indegree `0` nahi hai. Queue khali rehti hai aur `0` nodes place hote hain, kyunki cycle mein aisa koi order nahi ho sakta jahan har edge aage ki taraf jaaye.
+`CycleSeen` cycle `0->1` aur `1->0` par poora Kahn algorithm chalata hai: dono ki indegree `1` hone se queue khali rehti hai, `0` nodes place hote hain, aur `placed < n` (`true`) cycle detect kar leta hai.
 
 ```java CycleSeen.java run
+import java.util.*;
+
 public class CycleSeen {
     public static void main(String[] args) {
-        // 0->1 and 1->0. both indegrees are 1, so nothing is placed
-        int[] indeg = {1, 1};
+        // 0->1 and 1->0: run Kahn's loop and detect cycle when placed < n
+        int n = 2;
+        int[][] edges = {{0, 1}, {1, 0}};
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        int[] indeg = new int[n];
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            indeg[e[1]]++;
+        }
+        int[] q = new int[n];
+        int head = 0, tail = 0;
+        for (int i = 0; i < n; i++) if (indeg[i] == 0) q[tail++] = i;
         int placed = 0;
-        for (int d : indeg) if (d == 0) placed++;
+        while (head < tail) {
+            int u = q[head++];
+            placed++;
+            for (int v : adj.get(u)) {
+                if (--indeg[v] == 0) q[tail++] = v;
+            }
+        }
         System.out.println(placed);
+        System.out.println(placed < n);
     }
 }
 ```
@@ -83,7 +109,10 @@ public class CycleSeen {
 
 ```output
 0
+true
 ```
+
+**Edge-direction warning:** Course Schedule jaise problems mein pair `[a, b]` ka matlab aksar "`b` pehle aana chahiye (`b -> a`)" hota hai, na ki `a -> b`. Edge ki disha ulta likhne se poora topological order ulta ho jaata hai, isliye hamesha input format check karein.
 
 Agar aap `3` ko tab nikaal dein jab uski indegree abhi `1` hai, to `3` us edge se pehle aa jaayega jo abhi use maangti hai—yahi wajah hai ki Kahn indegree `0` hone ka intezaar karta hai.
 
@@ -101,8 +130,8 @@ Cycle `0->1`, `1->0` pe pehli nikaasi bhi nahi hoti, isliye print `0` hai.
 
 ## Common mistakes
 
-- Undirected edge ko yahan laga dena. Topological order direction maangta hai.
-- Cycle pe bhi `4` expect karna. Cycle mein place hue nodes `0` ho sakte hain.
+- Undirected edge ko yahan laga dena, ya prerequisite pair `[a, b]` ki edge disha (`b -> a` vs `a -> b`) ulta le lena.
+- Cycle pe bhi `4` expect karna. Cycle mein `placed < n` hota hai.
 - `0 1 2 3` ko har graph ka order maan lena. Doosra valid order `0 2 1 3` hai.
 - Indegree ghatana bhoolna. Phir queue ruk jaati hai aur count `n` tak nahi pahunchta.
 
@@ -131,10 +160,10 @@ Wahan group ka sawal hai, order ka nahi.
 `0`. Dono ki indegree `1` hai, isliye queue khali rehti hai. `CycleSeen` yahi print karta hai. Poora order cycle mein nahi banta, kyunki koi node pehle nahi aa sakta.
 :::
 
-3. `1` aur `2` ka order badal sakta hai?
+3. Naye input `n = 3` aur edges `0->1`, `1->2`, `2->1` par Kahn kitne nodes place karega aur kya cycle detect hoga?
 
 :::answer
-Haan. Agar queue mein `2` pehle `1` se aaye to order `0 2 1 3` hota hai. Dono orders valid hain. Is program ka print `0 1 2 3` isliye hai kyunki edges `1` ko pehle queue mein daalte hain.
+Sirf `0` place hoga (`placed = 1`), aur `1` tatha `2` cycle mein atak jaayenge. Kyunki `1 < 3`, Kahn cycle detect kar leta hai.
 :::
 
 ## Interview Q&A

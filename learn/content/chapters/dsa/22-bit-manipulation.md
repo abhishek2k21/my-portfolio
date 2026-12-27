@@ -26,9 +26,21 @@ Brute force number ko binary string bana kar characters ginta hai. Better loop n
 
 Left se right place values `4`, `2`, aur `1` hain, isliye `5` `1 0 1` aur `3` `0 1 1` hai. AND sirf us column mein `1` rakhta hai jahan dono `1` hon (aakhri column), jisse `001` (`1`) milta hai. OR wahan `1` rakhta hai jahan koi ek bhi `1` ho, jisse `111` (`7`) banta hai. XOR alag columns rakhta hai—pehle se `4`, beech se `2`, aakhri se `0`—jisse `4 + 2 = 6` milta hai.
 
-#### 1.2 A left shift
+#### 1.2 A left shift and core bit ops
 
 Left shift bit ko higher place par le jaati hai: `1` se teen moves `2`, `4`, phir `8` par jaate hain, isliye `1 << 3` `8` hota hai. `main` `5 & 3`, `5 | 3`, `5 ^ 3`, aur `1 << 3` print karta hai.
+
+| Operator | Naam | Kaam |
+|---|---|---|
+| `&` | AND | Dono `1` hon to `1` |
+| `\|` | OR | Koi ek `1` ho to `1` |
+| `^` | XOR | Dono alag hon to `1` (`x ^ x = 0`, `x ^ 0 = x`) |
+| `~` | NOT | Har bit palat deta hai |
+| `<<` | Left shift | Bits left sarkata hai, right mein `0` |
+| `>>` | Signed right shift | Right sarkata hai, left mein sign bit rakhta hai |
+| `>>>` | Unsigned right shift | Right sarkata hai, left mein hamesha `0` bharta hai |
+
+XOR identities (`x ^ x = 0`, `x ^ 0 = x`, aur order ka farak na padna) pairs ko cancel karke akela number nikaalne mein kaam aati hain.
 
 ```java BitOps.java run
 public class BitOps {
@@ -51,9 +63,9 @@ public class BitOps {
 8
 ```
 
-#### 2.2 Shift right
+#### 2.1 Unsigned shift right (`>>>`)
 
-Loop tab tak chalta hai jab tak `n > 0`: har step mein aakhri bit (`n & 1`) count mein judta hai aur phir `n` right shift hota hai, jab tak `n` zero na ho jaaye.
+Loop tab tak chalta hai jab tak `n != 0`: har step mein aakhri bit (`n & 1`) count mein judta hai aur phir `n` unsigned right shift (`n >>>= 1`) hota hai, jo left mein hamesha `0` bharta hai. Agar `>>` use karte to negative number par sign bit `1` baar-baar aata aur loop kabhi nahi rukta; `>>>` se `-1` ke saare `32` bits ginkar `32` milta hai (yahi "Number of 1 Bits" problem maangta hai).
 
 `13` (`1101`) par `13 & 1 = 1` (count `1`, `n = 6`), `6 & 1 = 0` (count `1`, `n = 3`), `3 & 1 = 1` (count `2`, `n = 1`), aur `1 & 1 = 1` (count `3`, `n = 0`) hokar loop `3` set bits ke saath rukta hai. Zero par loop chalta hi nahi.
 
@@ -69,9 +81,9 @@ Loop tab tak chalta hai jab tak `n > 0`: har step mein aakhri bit (`n & 1`) coun
 public class BitCount {
     static int bits(int n) {
         int c = 0;
-        while (n > 0) {
+        while (n != 0) {
             c += n & 1;
-            n >>= 1;
+            n >>>= 1;
         }
         return c;
     }
@@ -81,6 +93,7 @@ public class BitCount {
     public static void main(String[] args) {
         // lesson sample
         System.out.println(bits(13));
+        System.out.println(bits(-1));
         System.out.println(powerOfTwo(8));
         System.out.println(powerOfTwo(6));
     }
@@ -91,6 +104,7 @@ public class BitCount {
 
 ```output
 3
+32
 true
 false
 ```
@@ -102,7 +116,7 @@ AND aakhri `1` rakhta hai, isliye `5 & 3` print `1` hai.
 OR har `1` rakhta hai, isliye `5 | 3` print `7` hai.
 XOR alag columns rakhta hai, isliye `5 ^ 3` print `6` hai.
 `1 << 3` ki value `8` hai.
-`bits(13)` `1101` ke ones ginta hai, jo `3` hain.
+`bits(13)` `1101` ke ones ginta hai, jo `3` hain, aur `bits(-1)` unsigned shift `>>>` se `32` deta hai.
 `8` hai `1000`, ek bit, isliye power test true print karta hai.
 `6` hai `110`, do bits, isliye test false print karta hai.
 
@@ -111,13 +125,13 @@ XOR alag columns rakhta hai, isliye `5 ^ 3` print `6` hai.
 - `&&` likhna jab bit operator `&` chahiye tha. Yeh alag operations hain.
 - `0` ko power of two kehna. Test `n > 0` maangta hai.
 - `1` ko sign bit mein shift karke result ko simple positive multiply maan lena.
-- Negative int pe bina plan ke `while (n != 0)` chalana. Is chapter ka bit count `while (n > 0)` chalta hai, isliye woh non-negative values ke liye hai.
+- Negative `int` par `>>` ke saath `while (n != 0)` chalana, jisse infinite loop banta hai; 32-bit bit count ke liye hamesha unsigned `>>>` use karein.
 
 ## Summary
 
-- **AND, OR, XOR.** `5` aur `3` pe jawab `1`, `7`, aur `6` hain, kyunki columns alag rule se judte hain.
-- **Shift.** `1 << 3` teen left moves hai: `2`, phir `4`, phir `8`.
-- **Set bits.** `13` ki bits `1101` hain, places `8`, `4`, aur `1` on hain, count `3` hai.
+- **AND, OR, XOR.** `5` aur `3` pe jawab `1`, `7`, aur `6` hain, aur XOR identities `x ^ x = 0`, `x ^ 0 = x` pairs cancel karti hain.
+- **Shift.** `1 << 3` teen left moves hai (`8`), aur `>>>` left mein hamesha `0` bharta hai.
+- **Set bits.** `bits(13)` `3` deta hai aur `bits(-1)` `>>>` ke saath `32` deta hai.
 - **Power of two.** Positive number mein ek hi bit `1` ho to `n & (n - 1)` zero hota hai.
 - **Zero.** `0` power of two nahi hai, aur uspe bit-count loop chalti hi nahi.
 
@@ -182,22 +196,29 @@ public class Dsa22Q2 {
 ```
 :::
 
-3. `13` ki bits `1101` kyun hain? Kaun se place values on hain?
+3. Naye inputs `25` aur `-2` mein kitne set bits hain, aur `{4, 1, 2, 1, 2}` par XOR se akela number kya milta hai?
 
 :::answer
-**Jawab:** `13` ki bits `1101` hain kyunki `8 + 4 + 1 = 13`. On places `8`, `4`, aur `1` hain. `2` off hai. Teen `1` hain. `2` wala column `0` hai, isliye `13` odd hai.
+**Jawab:** `25` (`11001`) mein `3` set bits hain, aur `-2` (32-bit two's complement mein sirf aakhri bit `0`, baaki `31` bits `1`) mein `31` set bits hain. XOR identities se `1 ^ 1 = 0`, `2 ^ 2 = 0`, aur `0 ^ 4 = 4` milta hai.
 
 ```java Dsa22Q3.java run
 public class Dsa22Q3 {
+    static int bits(int n) {
+        int c = 0;
+        while (n != 0) {
+            c += n & 1;
+            n >>>= 1;
+        }
+        return c;
+    }
     public static void main(String[] args) {
-        // 1101 means 8, 4, and 1 are on; 2 is off
-        int place8 = 8;
-        int place4 = 4;
-        int place1 = 1;
-        System.out.println(place8);
-        System.out.println(place4);
-        System.out.println(place1);
-        System.out.println(place8 + place4 + place1);
+        // test new inputs and XOR single-number cancellation
+        System.out.println(bits(25));
+        System.out.println(bits(-2));
+        int[] nums = {4, 1, 2, 1, 2};
+        int single = 0;
+        for (int x : nums) single ^= x;
+        System.out.println(single);
     }
 }
 ```
@@ -205,10 +226,9 @@ public class Dsa22Q3 {
 **Expected output**
 
 ```output
-8
+3
+31
 4
-1
-13
 ```
 :::
 
@@ -229,7 +249,7 @@ Left shift har bit ko ek higher place pe le jaati hai. Place value `1`, `2`, `4`
 :::qa
 Set bits ginte waqt last bit aur right shift saath kyun chalte hain?
 ---
-`n & 1` number ki sirf aakhri bit nikaalta hai. `13 & 1` ki value `1` hai. Usse count badhta hai. Agli bit abhi aakhri jagah pe nahi hai. Use aakhri jagah pe laane ke liye `n >>= 1` hota hai. `1101` ban ke `110`, decimal `6`. Phir wahi do kaam, jab tak `n` zero na ho.
+`n & 1` number ki sirf aakhri bit nikaalta hai. `13 & 1` ki value `1` hai. Usse count badhta hai. Agli bit abhi aakhri jagah pe nahi hai. Use aakhri jagah pe laane ke liye `n >>>= 1` hota hai. `1101` ban ke `110`, decimal `6`. Phir wahi do kaam, jab tak `n != 0` na ho—`>>>` left mein `0` bharta hai isliye negative numbers par bhi `32` bits ginkar loop rukta hai.
 :::
 
 :::qa

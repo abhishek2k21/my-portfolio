@@ -10,7 +10,7 @@ tags: [greedy, activity, coins]
 
 Greedy is a local rule: you take the best choice right now and never go back to change it, applying the same rule at the next step. This works only when the local choice does not spoil the optimal answer later. Each problem has its own rule, so "always take the largest" is not the whole meaning of greedy.
 
-This chapter has two programs. The first schedules meetings that are already sorted by end time: `(1,3)`, `(2,4)`, `(3,5)`, and `(5,7)`. You take the meeting that finishes first, then the next one that starts at or after that end time, which fits three meetings and prints `3`.
+This chapter has two programs. The first sorts unsorted meetings `(2,4)`, `(5,7)`, `(1,3)`, and `(3,5)` by end time: you take the meeting that finishes first, then the next one that starts at or after that end time, which fits three meetings and prints `3`.
 
 The second program builds amount `16` from coins `10`, `5`, and `1`, picking the largest coin first. It uses three coins (`10 + 5 + 1`) and leaves `0`.
 
@@ -24,17 +24,17 @@ Greedy picks the best local choice without backtracking—known as the greedy ch
 
 Brute force tries every subset of meetings or every combination of coins, which blows up on large inputs.
 
-A better approach sorts activities by end time rather than start time or length, so one scan is enough afterward.
+A better approach sorts activities by end time (`O(n log n)`) rather than start time or length, so one `O(n)` scan is enough afterward—giving `O(n log n)` total time and `O(1)` extra space beyond the sort stack.
 
-The optimal scan takes the first meeting and then each non-overlapping meeting after it. On these coins, the optimal count matches the greedy count because each larger coin is a multiple of the next (`10` is a multiple of `5`, and `5` is a multiple of `1`). That property does not hold for every coin set, which is why greedy requires a proof, not just a habit.
+The optimal scan takes the first meeting and then each non-overlapping meeting after it. On these coins, the optimal count matches the greedy count (`O(k)` time for `k` coin denominations) because each larger coin is a multiple of the next (`10` is a multiple of `5`, and `5` is a multiple of `1`). That property does not hold for every coin set, which is why greedy requires a proof, not just a habit.
 
-#### 1.2 The rule must be safe
+#### 1.1 The rule must be safe
 
 > Keep this: greedy is a local rule. The choice does not open again. Keep a rule only when it does not spoil the best answer. A meeting that starts early can be unsafe. An arbitrary coin set can be unsafe too. The two rules in this chapter are safe on their own data.
 
 #### 2.1 Sort by end time
 
-The first meeting `(1,3)` finishes earliest after sorting, so the code picks it first. `(2,4)` finishes later; picking it would keep the room busy until `4` and collide with `(3,5)`. Picking the earliest finish leaves room for the other two, whereas earliest start is unsafe because a meeting can start early and run for a long time.
+The input `{(2,4), (5,7), (1,3), (3,5)}` arrives unsorted, so the code first checks an empty-array guard (printing `0` if `a.length == 0`) and then calls `Arrays.sort` by end time. After sorting, `(1,3)` finishes earliest, so the code picks it first. `(2,4)` finishes later; picking it would keep the room busy until `4` and collide with `(3,5)`. Picking the earliest finish leaves room for the other two, whereas earliest start is unsafe because a meeting can start early and run for a long time.
 
 #### 2.2 Next start
 
@@ -47,10 +47,17 @@ Then `(3,5)` starts at `3`; `3 >= 3` is true, so we take it, updating `count` to
 Finally, `(5,7)` starts at `5`; `5 >= 5` is true, so we take it as well, making `count` `3` and `end` `7`. Using `>=` accepts a meeting that starts right when the previous one ends, whereas `>` would drop `(3,5)`.
 
 ```java ActivityPick.java run
+import java.util.Arrays;
+
 public class ActivityPick {
     public static void main(String[] args) {
-        // lesson sample
-        int[][] a = {{1, 3}, {2, 4}, {3, 5}, {5, 7}};
+        // lesson sample (unsorted input, sorted by end time)
+        int[][] a = {{2, 4}, {5, 7}, {1, 3}, {3, 5}};
+        if (a.length == 0) {
+            System.out.println(0);
+            return;
+        }
+        Arrays.sort(a, (x, y) -> Integer.compare(x[1], y[1]));
         int count = 1;
         int end = a[0][1];
         for (int i = 1; i < a.length; i++) {
@@ -108,10 +115,16 @@ In activities, the earliest finish comes first; in coins, the largest coin comes
 
 Consider coins `4`, `3`, and `1` for amount `6`: largest-first picks one `4` and two `1` coins, even though two `3` coins are better. That gap does not happen on `10`, `5`, and `1` because each larger coin is a multiple of the next, making the greedy count optimal here.
 
+#### 4.1 Fractional knapsack and interval variants
+
+Think of fractional knapsack like filling a sack with grain or spices: you pour the highest value-per-kg item (`value / weight`) first and take a fraction of the last item if only part of the sack remains, so sorting by `value / weight` gives the optimal answer greedily in `O(n log n)`. In contrast, 0/1 knapsack forces whole items and requires DP (later, after ch25).
+
+Interval variants also change the rule with the question: max non-overlapping meetings sorts by end time, merge intervals sorts by start time, and minimum meeting rooms tracks concurrent overlaps using start/end events or a min-heap (ch17).
+
 ## Dry run
 
-The activities are `{1, 3}`, `{2, 4}`, `{3, 5}`, and `{5, 7}`.
-They are already in end order.
+The unsorted activities are `{2, 4}`, `{5, 7}`, `{1, 3}`, and `{3, 5}`.
+The empty guard passes, and sorting by end time gives `{1, 3}`, `{2, 4}`, `{3, 5}`, and `{5, 7}`.
 Take `{1, 3}`.
 `{2, 4}` starts at `2`, which is before `3`, so skip it.
 `{3, 5}` starts at the finish, so take it.
@@ -131,8 +144,8 @@ Then it prints the leftover `0`.
 ## Summary
 
 - **Local choice.** Greedy picks the best local choice and does not go back on it.
-- **Activities.** After the end-time sort, `(1,3)`, `(3,5)`, and `(5,7)` fit, and the print is `3`.
-- **Coins.** Amount `16` is built from coins `10`, `5`, and `1` with three coins, and the leftover is `0`.
+- **Activities.** After the end-time sort (`O(n log n)`), `(1,3)`, `(3,5)`, and `(5,7)` fit, and the print is `3`; an empty input prints `0`.
+- **Coins.** Amount `16` is built from coins `10`, `5`, and `1` with three coins (`O(k)`), and the leftover is `0`.
 - **Safe rule.** Earliest finish is safe for activities. The largest coin is not safe on every set.
 - **Back to back.** `>=` takes the meeting that starts exactly at the previous end.
 
@@ -193,29 +206,33 @@ public class Dsa18Q2 {
 ```
 :::
 
-3. If you replace `>=` with `>`, which meetings fall out?
+3. On a new input `{(4,6), (1,2), (2,4), (3,5)}`, how many meetings fit after sorting by end time with `>=`, and how many remain if you use strict `>`?
 
 :::answer
-**Answer:** `(3,5)` falls out. The count drops from `3` to `2`. Under `>`, `(2,4)` is still skipped, because start `2` is smaller than end `3`. The start of `(3,5)` equals the end, and `3 > 3` is false.
+**Answer:** After sorting by end time, the order is `(1,2)`, `(2,4)`, `(3,5)`, `(4,6)`. With `>=`, `(1,2)`, `(2,4)`, and `(4,6)` fit—`3` meetings total. With strict `>`, `(2,4)` and `(4,6)` are rejected (since `2 > 2` and `4 > 4` are false), and `(3,5)` is chosen after `(1,2)`—`2` meetings total.
 
 ```java Dsa18Q3.java run
+import java.util.Arrays;
+
 public class Dsa18Q3 {
     public static void main(String[] args) {
-        // strict > rejects the meeting that starts exactly at the end
-        int[][] a = {{1, 3}, {2, 4}, {3, 5}, {5, 7}};
-        int count = 1;
-        int end = a[0][1];
-        String fell = "";
+        // new input: sorted by end time, >= picks 3 while strict > picks 2
+        int[][] a = {{4, 6}, {1, 2}, {2, 4}, {3, 5}};
+        Arrays.sort(a, (x, y) -> Integer.compare(x[1], y[1]));
+        int countGe = 1, endGe = a[0][1];
+        int countGt = 1, endGt = a[0][1];
         for (int i = 1; i < a.length; i++) {
-            if (a[i][0] > end) {
-                count++;
-                end = a[i][1];
-            } else if (a[i][0] == end) {
-                fell = a[i][0] + "," + a[i][1];
+            if (a[i][0] >= endGe) {
+                countGe++;
+                endGe = a[i][1];
+            }
+            if (a[i][0] > endGt) {
+                countGt++;
+                endGt = a[i][1];
             }
         }
-        System.out.println(fell);
-        System.out.println(count);
+        System.out.println(countGe);
+        System.out.println(countGt);
     }
 }
 ```
@@ -223,7 +240,7 @@ public class Dsa18Q3 {
 **Expected output**
 
 ```output
-3,5
+3
 2
 ```
 :::

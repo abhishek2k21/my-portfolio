@@ -42,6 +42,8 @@ Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow 
 
 Brute bina visited mark ke har vertex se search restart karta hai, jisse cycle kabhi khatam nahi hoti. Better vertex ko pehli baar dekhte hi record karta hai. Optimal traversals DFS aur BFS hain, dono O(n + e) mein n vertices aur e edges par. Har vertex aur neighbour reference constant baar handle hota hai. BFS level by level chalta hai, jabki DFS pehle branch khatam karta hai.
 
+### 1. Adjacency list
+
 #### 1.1 Nodes and edges
 
 ```text
@@ -60,6 +62,8 @@ Undirected edge dono lists mein likhi jaati hai, warna wapas aane ka rasta toot 
 `Integer::compareTo` list ko natural order mein sort karta hai taaki chhota number pehle aaye. Is edge array par lists pehle se `1, 2` hain, lekin agar insertion order `2, 0` hota to bina sort ke `0` ki list `2 1` ban jaati. Sort use `1 2` kar deta hai, aur walk usi order ko follow karti hai.
 
 > Yaad rakho: undirected edge dono lists mein likha hai. Neighbours sort hain, taaki chhota number pehle aaye. Walk usi order ko follow karti hai.
+
+### 2. Depth-first search (DFS)
 
 #### 2.1 Go deep
 
@@ -105,6 +109,8 @@ public class DfsDemo {
 ```
 
 Ek hi line hai. `javac DfsDemo.java` ke baad `java DfsDemo` chalao.
+
+### 3. Breadth-first search (BFS)
 
 #### 3.1 A queue
 
@@ -166,9 +172,53 @@ public class BfsDemo {
 
 Visit order yahin rukta hai. Kitne edges door hai, woh number is output mein nahi. Woh hop count shortest-path chapter ka `dist` array hai.
 
+### 4. Disconnected, directed, and grid graphs
+
+#### 4.1 Components, one-way edges, and 2D grids
+
+- **Disconnected graphs:** Alag-alag islands jinke beech koi pul nahi—akela `dfs(0)` doosre islands tak nahi pahunchta, isliye `for (int i = 0; i < n; i++)` chalakar har `!seen[i]` par naya traversal start karo.
+- **Directed graphs:** One-way sadkon jaisa—sirf `g.get(u).add(v)` jodo, reverse edge nahi (directed cycle detection aur ordering baad me, ch18 ke baad, ch19 topological sort mein aayega).
+- **Grid graphs:** 2D matrix ek implicit graph hai jahan har cell `(r, c)` ke 4 neighbours `dr = {-1, 1, 0, 0}` aur `dc = {0, 0, -1, 1}` se milte hain—step lene se pehle bounds check karo.
+
+```java GridAndComponents.java run
+public class GridAndComponents {
+    static final int[] DR = {-1, 1, 0, 0};
+    static final int[] DC = {0, 0, -1, 1};
+    static void sink(int[][] grid, int r, int c) {
+        if (r < 0 || c < 0 || r >= grid.length || c >= grid[0].length || grid[r][c] == 0) return;
+        grid[r][c] = 0;
+        for (int d = 0; d < 4; d++) sink(grid, r + DR[d], c + DC[d]);
+    }
+    public static void main(String[] args) {
+        // count islands in a 2D grid (each island is a connected component)
+        int[][] grid = {
+            {1, 1, 0},
+            {0, 0, 0},
+            {0, 1, 1}
+        };
+        int islands = 0;
+        for (int r = 0; r < grid.length; r++) {
+            for (int c = 0; c < grid[0].length; c++) {
+                if (grid[r][c] == 1) {
+                    islands++;
+                    sink(grid, r, c);
+                }
+            }
+        }
+        System.out.println(islands);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
 ## Dry run
 
-Vertices `0`, `1`, `2`, aur `3` hain. Edges `0-1`, `0-2`, `1-3`, aur `2-3` hain. DFS `0` se `0 1 3 2` print karta hai. Woh `0` se `1` se `3` jaata hai, phir `2` pe backtrack karta hai. BFS `0 1 2 3` print karta hai. Woh `0` ke dono neighbours khatam karta hai, phir `3` milta hai. `3` pe visited mark na ho to do paths use do baar mil sakte hain.
+Vertices `0`, `1`, `2`, `3` aur edges `0-1`, `0-2`, `1-3`, `2-3` par DFS `0` se `1`, `3`, `2` chalkar `0 1 3 2` print karta hai, aur BFS queue se `0 1 2 3` print karta hai; bina `seen` ke cycle `0-1-3-2-0` kabhi nahi rukta.
 
 ## Common mistakes
 
@@ -179,37 +229,48 @@ Vertices `0`, `1`, `2`, aur `3` hain. Edges `0-1`, `0-2`, `1-3`, aur `2-3` hain.
 
 ## Summary
 
-- **List.** Har node ke neighbours ki list hoti hai. Undirected edge dono lists mein likha jaata hai.
+- **List.** Har node ke neighbours ki list hoti hai. Undirected edge dono lists mein aur directed edge ek mein likhi jaati hai.
 - **Sort.** Chhota neighbour pehle aata hai, isliye DFS aur BFS ki lines is sample pe fixed hain.
-- **DFS.** `seen` entry pe true hota hai. Line `0 1 3 2` hai, kyunki pehli branch `1` phir `3` phir `2` hai.
-- **BFS.** Queue paas wale pehle nikalta hai. Line `0 1 2 3` hai.
+- **DFS aur BFS.** DFS recursion se gehra jaata hai (`0 1 3 2`); BFS queue se paas-se-door chalta hai (`0 1 2 3`).
+- **Disconnected aur grids.** Disconnected components ke liye sabhi nodes par loop chalao, aur 2D grids par 4-direction offsets use karo.
 - **Cycle.** Bina `seen` ke `0-1-3-2-0` kabhi nahi rukta. Null child yahan ant nahi hai.
 
 Distance shortest-path chapter mein likha jaayega. Yahan sirf visit order hai.
 
 ## Practice
 
-1. Node `0` ki neighbour list kya hai, aur node `3` ki kya hai?
+1. Naye 5-node disconnected graph mein edges `0-1` aur `2-3` (aur akela node `4`) hain, to kitne connected components hain?
 
 :::answer
-**Jawab:** node `0` ke neighbours `1 2` hain. Node `3` ke neighbours `1 2` hain. `0` seedha `1` aur `2` se juda hai. `3` seedha `1` aur `2` se juda hai. `0` aur `3` ek dusre ki list mein nahi.
+**Jawab:** `3` connected components hain: `{0, 1}`, `{2, 3}`, aur `{4}`. Sabhi `5` nodes par loop DFS ko `3` baar start karta hai.
 
 ```java Dsa16Q1.java run
 import java.util.ArrayList;
 import java.util.List;
 public class Dsa16Q1 {
+    static void dfs(List<List<Integer>> g, int u, boolean[] seen) {
+        seen[u] = true;
+        for (int v : g.get(u)) if (!seen[v]) dfs(g, v, seen);
+    }
     public static void main(String[] args) {
-        // 0 touches 1 and 2, 3 touches 1 and 2
+        // 5 nodes with edges 0-1 and 2-3, plus isolated node 4
+        int n = 5;
         List<List<Integer>> g = new ArrayList<>();
-        for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
-        int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
+        for (int i = 0; i < n; i++) g.add(new ArrayList<>());
+        int[][] edges = {{0, 1}, {2, 3}};
         for (int[] e : edges) {
             g.get(e[0]).add(e[1]);
             g.get(e[1]).add(e[0]);
         }
-        for (List<Integer> nbrs : g) nbrs.sort(Integer::compareTo);
-        System.out.println(g.get(0).get(0) + " " + g.get(0).get(1));
-        System.out.println(g.get(3).get(0) + " " + g.get(3).get(1));
+        boolean[] seen = new boolean[n];
+        int components = 0;
+        for (int i = 0; i < n; i++) {
+            if (!seen[i]) {
+                components++;
+                dfs(g, i, seen);
+            }
+        }
+        System.out.println(components);
     }
 }
 ```
@@ -217,8 +278,7 @@ public class Dsa16Q1 {
 **Expected output**
 
 ```output
-1 2
-1 2
+3
 ```
 :::
 
@@ -252,32 +312,19 @@ true
 ```
 :::
 
-3. Sort hataoge to is particular edge array pe lists badlengi ya nahi? Sort phir bhi kyun hai?
+3. Directed graph mein sirf `0 -> 1` ho to `g.get(1).contains(0)` kya deta hai?
 
 :::answer
-**Jawab:** is edge array pe lists nahi badalti. `0` pehle se `1` phir `2` hai. Sort isliye hai taaki doosra add order bhi `1 2` rakhe. `{{2,0},{0,1}}` bina sort `0` ki list `2 1` bana deta hai. Sort use `1 2` kar deta.
+**Jawab:** `false`, kyunki directed edge sirf `g.get(0)` mein jodi jaati hai.
 
 ```java Dsa16Q3.java run
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 public class Dsa16Q3 {
-    static String line(List<Integer> nbrs) {
-        return nbrs.get(0) + " " + nbrs.get(1);
-    }
     public static void main(String[] args) {
-        // this edge order is already sorted, a reversed add is not
-        List<List<Integer>> chapter = new ArrayList<>();
-        for (int i = 0; i < 4; i++) chapter.add(new ArrayList<>());
-        int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
-        for (int[] e : edges) {
-            chapter.get(e[0]).add(e[1]);
-            chapter.get(e[1]).add(e[0]);
-        }
-        List<Integer> other = new ArrayList<>();
-        other.add(2);
-        other.add(1);
-        System.out.println(line(chapter.get(0)));
-        System.out.println(line(other));
+        // directed edge 0 -> 1 has no reverse edge
+        List<List<Integer>> g = Arrays.asList(new ArrayList<>(), new ArrayList<>());
+        g.get(0).add(1);
+        System.out.println(g.get(1).contains(0));
     }
 }
 ```
@@ -285,8 +332,7 @@ public class Dsa16Q3 {
 **Expected output**
 
 ```output
-1 2
-2 1
+false
 ```
 :::
 
@@ -295,13 +341,13 @@ public class Dsa16Q3 {
 :::qa
 Adjacency list kya rakhti hai?
 ---
-Bahar wali list ka index node hai. Andar wali list us node ke neighbours hai. Is graph mein `g.get(0)` mein `1` aur `2` hain, aur `g.get(3)` mein `1` aur `2` hain. Node ka alag object nahi banta. Node ka number hi uski pehchaan hai, `0` se `3` tak.
+Bahar ka index `u` vertex hai aur `g.get(u)` uske neighbours (`0` ke liye `1` aur `2`) rakhta hai.
 :::
 
 :::qa
 Neighbours ko sort kyun karte hain?
 ---
-Walk neighbour list ke order ko follow karti hai. Sort chhote number ko pehle rakhta hai. DFS pehle chhote unseen neighbour mein jaati hai. BFS pehle chhote neighbour ko queue mein daalti hai. Is sample ki lines `0 1 3 2` aur `0 1 2 3` usi order se banti hain.
+Sort chhote neighbour ko pehle rakhta hai taaki DFS (`0 1 3 2`) aur BFS (`0 1 2 3`) ka order fixed rahe.
 :::
 
 :::qa

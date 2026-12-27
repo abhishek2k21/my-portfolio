@@ -21,22 +21,29 @@ Unlike a relational table, a MongoDB collection does not enforce foreign keys on
 
 Choose a document when you typically read the whole object by ID and its shape varies from record to record. Embed data that is always loaded together (like a dosa's sizes), and keep a reference for shared data (like a city name used across many menus)—because copying the city name into every document creates the same stale-update drift that normalization warns against.
 
-Choose a relational table when you filter on `price`, join to `city`, and need `price` to live in one authoritative place. Writing a single MongoDB document is atomic (the whole object lands or nothing does); multi-document transactions exist since MongoDB 4.0, but they carry heavier locking and are a separate tool from everyday single-row or short Postgres transactions. Because MongoDB does not enforce a schema upfront, your application must validate field types itself—giving you flexibility at the cost of extra responsibility.
+Choose a relational table when you filter on `price`, join to `city`, and need `price` to live in one authoritative place. Writing a single MongoDB document is atomic (the whole object lands or nothing does); multi-document transactions exist since MongoDB 4.0, but they carry heavier locking and are a separate tool from everyday single-row or short Postgres transactions. By default MongoDB is schema-flexible, **but** MongoDB also supports server-side **`$jsonSchema` validation** (`validator: { $jsonSchema: ... }`)—so you can enforce required fields and types at the database level rather than relying solely on application code.
+
+Core MongoDB (`mongosh`) operations work like a recipe-card box: `insertOne(...)` adds a card, `find({ ... })` queries matching cards, `updateOne({ ... }, { $set: { ... } })` updates fields in place, `createIndex({ category: 1, price: 1 })` avoids full collection scans (`COLLSCAN`), and the **aggregation pipeline** (`aggregate([ { $match }, { $group }, { $sort } ])`) transforms documents stage by stage like an assembly line.
 
 ## Example
 
-Brute force writes dosa into one JSON file and scans the whole file every time. The better step makes a column for every field, even when the next document brings a new field and the column sits empty. The optimal step looks at the question. When you need the whole object by id, use a document. When you need a join and a constraint, use this SQL row. The build runs the row.
+Choosing the right store depends on the access pattern: use a document when you load whole objects by ID, and use a relational table when you need joins and strict foreign keys. Below are 4 worked examples on 5 dishes (`dosa`, `idli`, `vada`, `thali`, `upma`): the first runs on SQLite, and the next three show MongoDB (`mongosh`).
 
-The relational row for the same dish a document would store.
+**Example 1 (SQLite — 5-row `dish` table):**
 
-| id | name | price |
-| --- | --- | --- |
-| 1 | dosa | 120 |
+| id | name | category | price |
+| --- | --- | --- | --- |
+| 1 | dosa | south | 120 |
+| 2 | idli | south | 80 |
+| 3 | vada | snack | 60 |
+| 4 | thali | meal | 220 |
+| 5 | upma | south | 70 |
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa', 120);
-SELECT id, name, price FROM dish WHERE id = 1;
+-- Dialect: SQLite
+CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1,'dosa','south',120),(2,'idli','south',80),(3,'vada','snack',60),(4,'thali','meal',220),(5,'upma','south',70);
+SELECT id, name, price FROM dish WHERE category = 'south' AND price >= 80 ORDER BY id;
 ```
 
 **Expected output**
@@ -44,9 +51,56 @@ SELECT id, name, price FROM dish WHERE id = 1;
 ```output
 id|name|price
 1|dosa|120
+2|idli|80
 ```
 
-CREATE TABLE builds dish. id is the primary key. name and price are required. INSERT stores one row, dosa at 120. SELECT asks for id 1. The output is one line. The same facts can sit in a document as `{ "name": "dosa", "price": 120 }`. That JSON query does not run in this file, because there is no server. The SQL row is what gets checked.
+**Example 2 (MongoDB `mongosh` — `insertOne`, `find`, `updateOne` on 5 documents):**
+
+```javascript
+// Engine: MongoDB (mongosh)
+db.dishes.insertOne({ _id: 1, name: "dosa", category: "south", price: 120, sizes: ["regular", "masala"] });
+db.dishes.find({ category: "south", price: { $gte: 80 } }, { name: 1, price: 1 });
+db.dishes.updateOne({ _id: 1 }, { $set: { price: 130 } });
+```
+
+```output
+{ "_id": 1, "name": "dosa", "price": 120 }
+{ "_id": 2, "name": "idli", "price": 80 }
+```
+
+**Example 3 (MongoDB `mongosh` — Aggregation pipeline on the 5 dishes):**
+
+```javascript
+// Engine: MongoDB (mongosh)
+db.dishes.aggregate([
+  { $match: { price: { $gte: 70 } } },
+  { $group: { _id: "$category", totalDishes: { $sum: 1 }, avgPrice: { $avg: "$price" } } },
+  { $sort: { avgPrice: -1 } }
+]);
+```
+
+```output
+{ "_id": "meal", "totalDishes": 1, "avgPrice": 220 }
+{ "_id": "south", "totalDishes": 3, "avgPrice": 90 }
+```
+
+**Example 4 (MongoDB `mongosh` — Index & server-side `$jsonSchema` validation):**
+
+```javascript
+// Engine: MongoDB (mongosh)
+db.dishes.createIndex({ category: 1, price: 1 });
+db.createCollection("dishes", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["name", "price"],
+      properties: { price: { bsonType: "int", minimum: 1 } }
+    }
+  }
+});
+```
+
+The index prevents `COLLSCAN` on `category` + `price` queries, and `$jsonSchema` rejects invalid `price` values (such as strings or `0`) right on the server.
 
 The price 120 is one cell. Do not build a second row for another city that stores 120 again. The normalization chapter already covered that repeat. Inside a document, keep the price in one place too. Sizes can be embedded, because they belong to this dosa. Keep the city name, which many dishes share, somewhere else.
 
@@ -127,6 +181,12 @@ A write of one document is atomic. The whole object lands, or it does not. A tra
 What do MySQL and Postgres do with JSON?
 ---
 Postgres stores `jsonb`, and you can index it. MySQL's JSON type stores an object. Both want columns for a join and a constraint. JSON is for the extra field. Take a full reporting table when you ask questions about the pieces.
+:::
+
+:::qa
+How do schema validation, indexes, and the aggregation pipeline work in MongoDB?
+---
+MongoDB supports server-side `$jsonSchema` validation to enforce required fields and types on the database. `createIndex({ category: 1, price: 1 })` avoids full collection scans (`COLLSCAN`), and `aggregate([$match, $group, $sort])` processes documents stage by stage to compute summaries.
 :::
 
 :::qa

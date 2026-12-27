@@ -20,7 +20,7 @@ An interview pattern is the shape of the input, not a costume from the last prob
 
 Brute force tries whatever pattern you remember and hopes the sample passes. A better step restates the clue in one line—sorted, window, prefix, hops, or overlapping subproblems—and the optimal step picks the tool that matches that clue with a time and space complexity you can defend. `PatternPick` and `PatternMap` show that naming before writing any longer solution.
 
-#### 2.2 Fixed window
+#### 1.1 Fixed window
 
 On `{1, 2, 4, 7}` with target `6`, `1+7` is too big and `1+4` is too small, so `2+4` stops at indexes `1` and `2`; the output `1+2` shows those indexes, while the values are `2` and `4`. The sliding window on `{2, 1, 5, 1, 3}` with width `3` moves through sums `8`, `7`, and `9`, adding only the new right value and dropping the old left value.
 
@@ -58,7 +58,7 @@ two-pointers 1+2
 sliding-window 9
 ```
 
-#### 3.1 Four clues
+#### 2.1 Four clues
 
 `PatternMap` knows four clues: `sorted-pair` maps to two pointers, `k-window` to a sliding window, `prefix-word` to a trie, and `shortest-hops` to bfs. On an unknown clue, the method returns `restate the clue`, and `main` prints three of these clues.
 
@@ -88,9 +88,23 @@ trie
 bfs
 ```
 
-#### 3.2 What to do when the clue is new
+#### 2.2 Capstone clue-to-tool decision table
 
-Always name the clue before picking the tool: a sorted pair uses two pointers, a fixed `k` uses a sliding window, a prefix uses a trie, the shortest hops use BFS, and repeated smaller answers use dynamic programming.
+Always name the clue before picking the tool. This decision table maps each interview clue to its tool and chapter:
+
+| Signal words / Clue | Tool | One-line why | Chapter |
+|---|---|---|---|
+| Cycle, middle node, duplicate in linked list | Fast & slow pointers | Two speeds (`1x` and `2x`) detect loops or midpoints in `O(1)` space | [Linked List (ch12)](../linked-list/) |
+| Overlapping time slots, meeting ranges | Merge intervals | Sorting by start time merges overlaps in a single pass | [Sorting (ch5)](../sorting/) |
+| Top K, Kth largest/smallest, stream median | Heap (Priority Queue) | A size-`K` heap tracks extremes in `O(n log K)` | [Heap/Priority Queue (ch17)](../heap-priority-queue/) |
+| Next greater/smaller, histogram, spans | Monotonic stack | Popping dominated items visits each element once (`O(n)`) | [Stack (ch13)](../stack/) |
+| Numbers `1..n` or `0..n`, missing/duplicate | Cyclic sort | Placing `x` at index `x - 1` runs in `O(n)` time, `O(1)` space | [Arrays (ch2)](../arrays/) |
+| Pair/subarray sum `k`, frequency count | Hashing / Prefix sum | A map or prefix array looks up prior sums in `O(1)` | [Hashing (ch10)](../hashing/) |
+| Sorted pair, palindrome, partition | Two pointers | Left and right ends walk inward in `O(n)` | [Two Pointers (ch8)](../two-pointers/) |
+| Contiguous subarray/substring of size `k` or constraint | Sliding window | Expanding right and shrinking left runs in `O(n)` | [Sliding Window (ch9)](../sliding-window/) |
+| Minimize max / maximize min, monotonic feasibility | Binary search on answer | Binary searching the answer space with `check(mid)` takes `O(log R * n)` | [Binary Search on Answer (ch7)](../binary-search-on-answer/) |
+| Shortest unweighted path, grid islands, components | BFS / DFS | BFS gives shortest hops level by level; DFS explores full components | [Graphs BFS/DFS (ch18)](../graphs-bfs-dfs/) |
+| Overlapping subproblems, count ways, min/max cost | Dynamic Programming | Smaller subproblems are solved once and reused from a table | [Dynamic Programming (ch25)](../dynamic-programming/) |
 
 ## Dry run
 
@@ -192,24 +206,31 @@ public class Dsa23Q2 {
 ```
 :::
 
-3. What are the sums of the windows `2, 1, 5`, then `1, 5, 1`, then `5, 1, 3`? Which window is the best `9`?
+3. On a new input `{3, 1, 4, 1, 5}` with `k = 2`, what is the best sliding-window sum, and on `{1, 3, 5, 8}` with target `9`, where do the two pointers stop?
 
 :::answer
-**Answer:** The sums are `8`, then `7`, then `9`. The best `9` is the window `5, 1, 3`. Each slide adds the new right value and drops the old left value.
+**Answer:** On `{3, 1, 4, 1, 5}` with `k = 2`, the window sums are `4`, `5`, `5`, and `6`, so the best sum is `6` (`1 + 5`). On sorted `{1, 3, 5, 8}` with target `9`, `1 + 8 = 9` matches on the first step at indexes `0` and `3`.
 
 ```java Dsa23Q3.java run
 public class Dsa23Q3 {
     public static void main(String[] args) {
-        // the best 9 is the last window, 5 + 1 + 3
-        int[] b = {2, 1, 5, 1, 3};
-        int k = 3;
-        int sum = b[0] + b[1] + b[2];
-        System.out.println(sum);
-        sum += b[3] - b[0];
-        System.out.println(sum);
-        sum += b[4] - b[1];
-        System.out.println(sum);
-        System.out.println(b[2] + "," + b[3] + "," + b[4]);
+        // new input: k=2 window on {3,1,4,1,5} and two-pointers on {1,3,5,8} target 9
+        int[] b = {3, 1, 4, 1, 5};
+        int sum = b[0] + b[1];
+        int best = sum;
+        for (int t = 2; t < b.length; t++) {
+            sum += b[t] - b[t - 2];
+            if (sum > best) best = sum;
+        }
+        System.out.println(best);
+        int[] a = {1, 3, 5, 8};
+        int i = 0, j = a.length - 1;
+        while (i < j) {
+            int s = a[i] + a[j];
+            if (s == 9) { System.out.println(i + "+" + j); break; }
+            if (s < 9) i++;
+            else j--;
+        }
     }
 }
 ```
@@ -217,10 +238,8 @@ public class Dsa23Q3 {
 **Expected output**
 
 ```output
-8
-7
-9
-5,1,3
+6
+0+3
 ```
 :::
 

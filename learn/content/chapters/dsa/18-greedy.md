@@ -10,7 +10,7 @@ tags: [greedy, activity, coins]
 
 Greedy ek local rule hai: abhi ki best choice lo aur us par wapas mat jaao. Yeh tabhi kaam karta hai jab local choice baad ka best jawab kharab na kare, isliye har problem ka rule alag hota hai.
 
-Is chapter mein do programs hain. Pehla end time par sorted meetings `(1,3)`, `(2,4)`, `(3,5)`, aur `(5,7)` schedule karta hai: sabse pehle khatam hone wali meeting lo, phir agli jo uske baad shuru ho, jisse `3` meetings fit hoti hain. Doosra `10`, `5`, aur `1` coins se amount `16` banata hai, sabse bada coin pehle lekar—teen coins (`10 + 5 + 1`) lagte hain aur `0` bachta hai.
+Is chapter mein do programs hain. Pehla unsorted meetings `(2,4)`, `(5,7)`, `(1,3)`, aur `(3,5)` ko end time par sort karke schedule karta hai: sabse pehle khatam hone wali meeting lo, phir agli jo uske baad shuru ho, jisse `3` meetings fit hoti hain. Doosra `10`, `5`, aur `1` coins se amount `16` banata hai, sabse bada coin pehle lekar—teen coins (`10 + 5 + 1`) lagte hain aur `0` bachta hai.
 
 Asli kaam mein shared slot par jo kaam pehle khatam ho use lo, aur baad mein swap mat karo.
 
@@ -22,17 +22,17 @@ Greedy bina backtrack kiye best local choice leta hai, jise greedy choice kehte 
 
 Brute force har subset try karta hai—chahe woh meetings ke subsets hon ya coins ke combinations—jo bade input par bahut slow ho jaata hai.
 
-Better tarika activities ko start time ya lambai ke bajaye end time se sort karta hai, jiske baad ek scan kaafi hoti hai.
+Better tarika activities ko start time ya lambai ke bajaye end time se sort karta hai (`O(n log n)`), jiske baad ek `O(n)` scan kaafi hoti hai—kul time `O(n log n)` aur extra space `O(1)` (sort stack ko chhodkar).
 
-Optimal scan pehli meeting leta hai aur phir har non-overlapping meeting ko chunta hai. In coins par optimal count greedy count ke barabar hai kyunki har bada coin agle coin ka multiple hai (`10` paanch ka double hai, aur `5` ek ka paanch guna). Yeh har coin set par sach nahi hota, isliye greedy ko proof chahiye, sirf aadat nahi.
+Optimal scan pehli meeting leta hai aur phir har non-overlapping meeting ko chunta hai. In coins par optimal count greedy count ke barabar hai (`O(k)` time, `k` coin denominations ke liye) kyunki har bada coin agle coin ka multiple hai (`10` paanch ka double hai, aur `5` ek ka paanch guna). Yeh har coin set par sach nahi hota, isliye greedy ko proof chahiye, sirf aadat nahi.
 
-#### 1.2 The rule must be safe
+#### 1.1 The rule must be safe
 
 > Yaad rakho: greedy local rule hai. Choice wapas nahi khulti. Rule tabhi rakho jab best jawab kharab na ho. Jaldi shuru hone wali meeting unsafe ho sakti hai. Har coin set bhi unsafe ho sakta hai. Is chapter ke do rules apne data pe safe hain.
 
 #### 2.1 Sort by end time
 
-Pehli meeting `(1,3)` sort ke baad sabse jaldi khatam hoti hai, isliye code ise pehle leta hai. `(2,4)` baad mein khatam hoti hai; agar aap use pehle uthaayein to room `4` tak busy rahega aur `(3,5)` usse takra jaayegi. Jaldi khatam hone wali choice baaki do ke liye jagah chhodti hai, jabki earliest start yahan safe nahi hai kyunki jaldi shuru hone wali meeting der tak chal sakti hai.
+Input `{(2,4), (5,7), (1,3), (3,5)}` unsorted aata hai, isliye code pehle empty input guard (`a.length == 0` par `0`) check karta hai aur phir `Arrays.sort` se end time par sort karta hai. Sort ke baad pehli meeting `(1,3)` sabse jaldi khatam hoti hai, isliye code ise pehle leta hai. `(2,4)` baad mein khatam hoti hai; agar aap use pehle uthaayein to room `4` tak busy rahega aur `(3,5)` usse takra jaayegi. Jaldi khatam hone wali choice baaki do ke liye jagah chhodti hai, jabki earliest start yahan safe nahi hai kyunki jaldi shuru hone wali meeting der tak chal sakti hai.
 
 #### 2.2 Next start
 
@@ -45,10 +45,17 @@ Phir `(3,5)` ka start `3` hai; `3 >= 3` true hone par ise lete hain, jisse `coun
 Aakhir mein `(5,7)` ka start `5` hai; `5 >= 5` true hone par ise bhi lete hain, aur `count` `3` tatha `end` `7` ho jaata hai. Yahan `>=` us meeting ko allow karta hai jo pichhle end par hi shuru ho, jabki `>` lagane se `(3,5)` chhoot jaati.
 
 ```java ActivityPick.java run
+import java.util.Arrays;
+
 public class ActivityPick {
     public static void main(String[] args) {
-        // lesson sample
-        int[][] a = {{1, 3}, {2, 4}, {3, 5}, {5, 7}};
+        // lesson sample (unsorted input, sorted by end time)
+        int[][] a = {{2, 4}, {5, 7}, {1, 3}, {3, 5}};
+        if (a.length == 0) {
+            System.out.println(0);
+            return;
+        }
+        Arrays.sort(a, (x, y) -> Integer.compare(x[1], y[1]));
         int count = 1;
         int end = a[0][1];
         for (int i = 1; i < a.length; i++) {
@@ -104,10 +111,16 @@ Activities mein jaldi finish pehli choice hai, jabki coins mein bada coin pehli 
 
 Coins `4`, `3`, aur `1` par amount `6` dekhein: largest-first ek `4` aur do `1` (kul teen coins) leta hai, jabki sirf do `3` ke coins behtar hain. `10`, `5`, aur `1` par aisa farak nahi padta kyunki har bada coin agle ka multiple hai, isliye yahan greedy count hi optimal count hai.
 
+#### 4.1 Fractional knapsack and interval variants
+
+Fractional knapsack ko aise samjhein jaise bori mein daal ya chawal bharna ho—aap sabse mehnga daana (`value / weight` ratio) pehle bharte hain aur aakhir mein jagah kam ho to daane ka ek hissa (fraction) bhi le sakte hain, isliye `value / weight` par sort karke greedy `O(n log n)` mein optimal jawab deta hai. Iske ulte 0/1 knapsack mein poora item lena ya chhodna padta hai, jiske liye DP lagti hai (baad me, ch25 ke baad).
+
+Interval problems mein bhi rule sawal ke saath badalta hai: max non-overlapping meetings end time par sort karti hain, merge intervals start time par sort karta hai, aur minimum meeting rooms mein start/end events ya min-heap (ch17) se ek saath chalne wali meetings ginte hain.
+
 ## Dry run
 
-Activities `{1, 3}`, `{2, 4}`, `{3, 5}`, aur `{5, 7}` hain.
-Yeh pehle se end order mein hain.
+Unsorted activities `{2, 4}`, `{5, 7}`, `{1, 3}`, `{3, 5}` hain.
+Empty check pass hota hai aur end time sort order `{1, 3}`, `{2, 4}`, `{3, 5}`, `{5, 7}` deta hai.
 `{1, 3}` lo.
 `{2, 4}` start `2` hai, jo `3` se pehle hai, isliye chhodo.
 `{3, 5}` finish pe shuru hoti hai, isliye lo.
@@ -127,8 +140,8 @@ Phir bacha hua `0` print karta hai.
 ## Summary
 
 - **Local choice.** Greedy best local choice leta hai aur us choice pe wapas nahi jaata.
-- **Activities.** End time se sort ke baad `(1,3)`, `(3,5)`, aur `(5,7)` fit hoti hain, print `3` hai.
-- **Coins.** Amount `16` coins `10`, `5`, aur `1` se teen coins mein banta hai, leftover `0` hai.
+- **Activities.** End time se sort (`O(n log n)`) ke baad `(1,3)`, `(3,5)`, aur `(5,7)` fit hoti hain, print `3` hai; khali input par `0` return hota hai.
+- **Coins.** Amount `16` coins `10`, `5`, aur `1` se teen coins mein banta hai (`O(k)`), leftover `0` hai.
 - **Safe rule.** Earliest finish activities pe safe hai. Largest coin har set pe safe nahi hota.
 - **Back to back.** `>=` us meeting ko leta hai jo previous end pe hi shuru hoti hai.
 
@@ -189,29 +202,33 @@ public class Dsa18Q2 {
 ```
 :::
 
-3. `>=` ki jagah `>` karoge to kaun si meetings girengi?
+3. Naye input `{(4,6), (1,2), (2,4), (3,5)}` par end-time sort ke baad kitni meetings fit hongi, aur agar `>=` ki jagah `>` rakhein to kitni bachen?
 
 :::answer
-**Jawab:** `(3,5)` girti hai. Count `3` se `2` ho jaata hai. `>` pe `(2,4)` pehle jaisi skip rehti hai, kyunki start `2` end `3` se chhota hai. `(3,5)` ka start end ke barabar hai, aur `3 > 3` false hai.
+**Jawab:** Sort ke baad order `(1,2)`, `(2,4)`, `(3,5)`, `(4,6)` hota hai. `>=` ke saath `(1,2)`, `(2,4)`, aur `(4,6)` fit hoti hain—kul `3` meetings. Strict `>` ke saath `(2,4)` aur `(4,6)` skip ho jaati hain (kyunki `2 > 2` aur `4 > 4` false hain), aur `(1,2)` ke baad `(3,5)` chunti hai—kul `2` meetings.
 
 ```java Dsa18Q3.java run
+import java.util.Arrays;
+
 public class Dsa18Q3 {
     public static void main(String[] args) {
-        // strict > rejects the meeting that starts exactly at the end
-        int[][] a = {{1, 3}, {2, 4}, {3, 5}, {5, 7}};
-        int count = 1;
-        int end = a[0][1];
-        String fell = "";
+        // new input: sorted by end time, >= picks 3 while strict > picks 2
+        int[][] a = {{4, 6}, {1, 2}, {2, 4}, {3, 5}};
+        Arrays.sort(a, (x, y) -> Integer.compare(x[1], y[1]));
+        int countGe = 1, endGe = a[0][1];
+        int countGt = 1, endGt = a[0][1];
         for (int i = 1; i < a.length; i++) {
-            if (a[i][0] > end) {
-                count++;
-                end = a[i][1];
-            } else if (a[i][0] == end) {
-                fell = a[i][0] + "," + a[i][1];
+            if (a[i][0] >= endGe) {
+                countGe++;
+                endGe = a[i][1];
+            }
+            if (a[i][0] > endGt) {
+                countGt++;
+                endGt = a[i][1];
             }
         }
-        System.out.println(fell);
-        System.out.println(count);
+        System.out.println(countGe);
+        System.out.println(countGt);
     }
 }
 ```
@@ -219,7 +236,7 @@ public class Dsa18Q3 {
 **Expected output**
 
 ```output
-3,5
+3
 2
 ```
 :::

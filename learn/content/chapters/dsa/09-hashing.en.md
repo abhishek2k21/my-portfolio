@@ -37,7 +37,7 @@ Brute means the first slow approach—here, checking every pair in Two Sum for `
 
 The Two Sum problem asks for two different indexes whose numbers add up to the target. Because the array is not guaranteed to be sorted, two pointers from opposite ends will not work directly, whereas a map remembers the original indexes.
 
-#### 1.2 Two sum
+#### 1.1 Two sum
 
 ```java TwoSum.java run
 import java.util.HashMap;
@@ -71,7 +71,7 @@ none
 
 The unique-character question is different from two sum. There is no partner to find. The work is to count how many times each letter appeared, then to choose, from the left, the first letter that appeared only once.
 
-#### 2.2 First unique
+#### 2.1 First unique
 
 ```java FirstUnique.java run
 import java.util.HashMap;
@@ -109,9 +109,17 @@ The output is a single character without quotes: in `aabbc`, `a` and `b` each ap
 
 A map feels fast because you avoid walking the list again, yet that speed costs memory—so understand both space and order limits before choosing a hash.
 
-#### 3.2 Extra memory
+#### 3.1 Extra memory
 
 > Remember this: do not print a HashMap directly, because the order is not stable. Two sum looks for the partner first, then stores the current number, and prints indexes in the shape `0,1`. First unique finishes the count first, then chooses the first count of `1` in the order of the string.
+
+### 4. Collisions, load factor, and resize
+
+A hash does not promise that every key gets its own bucket; when two keys ask for the same bucket, that is a collision, handled by chaining or open addressing.
+
+#### 4.1 Chaining and open addressing
+
+In a table of length `4`, the bucket is `key % 4`, so keys `1`, `5`, and `9` all land in bucket `1`—that is a collision.
 
 #### 4.2 Load factor and how Java's HashMap resizes
 
@@ -149,14 +157,45 @@ public class CollisionDemo {
 
 > Keep this: a collision is two keys asking for one bucket. Chaining keeps a list. Open addressing looks for the next free slot, and a delete needs a tombstone. At a load factor of `0.75` the table doubles. Average `O(1)`, worst `O(n)`, and the resize is amortized.
 
+### 5. HashSet and equals/hashCode
+
+A `HashSet` is like a club guest list: you only ask whether a value is inside (`contains`) without attaching a second value to it. Under the hood, `HashSet` is backed by a `HashMap`, so `add` and `contains` also run in expected `O(1)` time.
+
+#### 5.1 The equals and hashCode contract
+
+Think of `hashCode()` as the building floor and `equals()` as checking the exact apartment door. If two keys are equal according to `equals()`, they **must** return the same `hashCode()`; otherwise `HashMap` and `HashSet` look in the wrong bucket and fail to find an equal key. (When overriding one on a custom class, always override both.)
+
+```java HashSetDemo.java run
+import java.util.HashSet;
+import java.util.Set;
+public class HashSetDemo {
+    public static void main(String[] args) {
+        // HashSet tracks unique values in expected O(1) time
+        Set<Integer> seen = new HashSet<>();
+        seen.add(3);
+        seen.add(7);
+        seen.add(3);
+        System.out.println(seen.size());
+        System.out.println(seen.contains(7));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+true
+```
+
 ## Dry run
 
-On `{2, 7, 11, 15}` with target `9`, index `0` stores `2`, and at index `1` the needed `2` is already in the map at index `0`, so the program prints `0,1`. On `{1, 2, 3}` with target `7`, no needed partner is found, so the second line prints `none`. The collision demo prints the chain length (`3`), the open-addressing index (`2`), and the resized capacity (`8`)—verify those three lines against the inserts in that file rather than guessing buckets.
+On `{2, 7, 11, 15}` with target `9`, index `0` stores `2`, and at index `1` the needed `2` is already in the map at index `0`, printing `0,1`. On `{1, 2, 3}` with target `7`, no partner is found, printing `none`. The collision demo prints chain length (`3`), open-addressing index (`2`), and resized capacity (`8`).
 
 ## Common mistakes
 
 - Printing the whole map. Its order is not part of the answer and is not stable.
-- Storing the index after the lookup in two sum, which can pair a value with itself.
+- Storing the index before the lookup in two sum, which can pair a value with itself (always store it after the lookup).
 - Using a count table and then assuming key order is the string order. Scan the string for the first unique.
 - Treating a collision as a wrong answer. The chain exists so the right key is still found.
 
@@ -166,25 +205,24 @@ On `{2, 7, 11, 15}` with target `9`, index `0` stores `2`, and at index `1` the 
 - **2. Count then scan.** The unique-character question is different from two sum.
 - **3. The trade.** A map feels fast because you do not walk the whole list again.
 - **4. Collisions, load factor, and resize.** A hash does not promise that every key gets its own bucket.
-- A collision is two keys asking for one bucket: chaining keeps a list, open addressing probes for the next free slot (and delete needs a tombstone), and at a load factor of `0.75` the table doubles. Lookup is `O(1)` on average, `O(n)` worst case, and resizing is amortized.
+- **5. HashSet and contract.** `HashSet` checks membership in expected `O(1)` time, and equal keys must share the same `hashCode`.
 
 ## Practice
 
-1. On `2, 7, 11, 15` and target `9`, whose `need` becomes `7` first, and when is the answer `0,1` returned?
+1. On a new array `{3, 2, 4}` with target `6`, what does Two Sum return, and why does `3` not pair with itself?
 
 :::answer
-**Answer:** The first `need` is `7`, for the number `2`. The answer `0,1` is returned when `7` arrives at index `1`. On `2, 7, 11, 15` with target `9`, `i = 0` and `9 - 2 = 7`.
+**Answer:** It returns `1,2` (values `2` and `4`). When `3` arrives at index `0`, the map is empty so `need = 3` misses, and only then is `3 -> 0` stored; later `2` and `4` form `6`.
 
 ```java Dsa09Q1.java run
 import java.util.HashMap;
 import java.util.Map;
 public class Dsa09Q1 {
     public static void main(String[] args) {
-        // first need is 7, the hit is the pair 0,1
-        int[] a = {2, 7, 11, 15};
-        int target = 9;
+        // 3 does not self-pair; 2 and 4 at indexes 1 and 2 sum to 6
+        int[] a = {3, 2, 4};
+        int target = 6;
         Map<Integer, Integer> seen = new HashMap<>();
-        int firstNeed = target - a[0];
         String answer = "none";
         for (int i = 0; i < a.length; i++) {
             int need = target - a[i];
@@ -194,7 +232,6 @@ public class Dsa09Q1 {
             }
             seen.put(a[i], i);
         }
-        System.out.println(firstNeed);
         System.out.println(answer);
     }
 }
@@ -203,8 +240,7 @@ public class Dsa09Q1 {
 **Expected output**
 
 ```output
-7
-0,1
+1,2
 ```
 :::
 
@@ -284,31 +320,31 @@ none
 :::qa
 Why does the map in two sum remember a number by its index?
 ---
-The question is a sum of values, but the print asks for indexes. The sum of `2` and `7` is `9`, and the program writes `0,1`. The key of the map is the number, and the value of the map is the place of that number. The partner is `target - a[i]`.
+The sum checks values, while the output asks for indexes. `2 + 7 = 9` prints `0,1`. The key is the number, the value is its index, and the partner is `target - a[i]`.
 :::
 
 :::qa
 What breaks if you put before containsKey?
 ---
-The current number enters the map, and then you search for that same number as a partner. If the target is double that number, `need` is the current number itself. The map says yes, but there is no second place. A lone `5` with target `10` becomes a false pair.
+The current number enters the map first, so if `target` is double that number, `need` matches itself. A lone `5` with target `10` falsely becomes `0,0`.
 :::
 
 :::qa
 Why does the string run twice for the first unique?
 ---
-The first time you count. When the first `a` arrives, another `a` is still ahead. Calling it unique is too early. Once the full count exists, the value of `a` is `2`, the value of `b` is `2`, and the value of `c` is `1`. Only then is the meaning of "once" certain.
+The first pass counts frequencies; only after the full count exists do we know which letter appeared once, and the second pass picks the earliest one in string order.
 :::
 
 :::qa
 Why does getOrDefault take 0 here?
 ---
-The first time a letter arrives, its key is not in the map at all. `get` returns `null` for it. Adding `1` to `null` is a crash, because `null` is not a number. `getOrDefault(c, 0)` treats a missing key as `0`. `0 + 1` makes the first count `1`.
+A missing key returns `null` from `get`, and `null + 1` crashes. `getOrDefault(c, 0)` treats a missing key as `0`, making the first count `1`.
 :::
 
 :::qa
 Why does printing a HashMap directly shake the answer?
 ---
-A `HashMap` does not promise to walk its keys in one fixed order. One run can show one order and the next run can show another. Even when the logic is correct, the line of expected output will not match. Both programs refuse to `println` the map for that reason.
+`HashMap` does not guarantee key order, so `println(map)` can vary across runs and fail exact output checks.
 :::
 
 ## Problems

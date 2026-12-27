@@ -14,15 +14,15 @@ Plates ka dher bhi yahi rule dikhata hai—nayi plate upar rakho aur plate usi u
 
 `push` upar value rakhta hai, `pop` upar se hatata hai, aur `peek` upar dekhta hai bina hataye.
 
-Teen sawal yeh hain: parentheses mein `(` push aur `)` pop kyun hota hai, next greater right se scan kyun karta hai aur chhote candidates kyun girte hain, aur khali stack dono programs mein do alag matlab kyun rakhta hai.
+Teen sawal yeh hain: mixed openers `(`, `[`, `{` push aur closers `)`, `]`, `}` top se match kyun hone chahiye, next greater right se scan kyun karta hai aur chhote candidates kyun girte hain, aur khali stack dono programs mein do alag matlab kyun rakhta hai.
 
-`(())` mein har open ko close milta hai aur ant mein stack khali rehta hai isliye `true` print hota hai, jabki `(()` mein ek `(` bach jaata hai isliye `false` aata hai. Array `2, 1, 3` ke answers `3`, `3`, aur `-1` hain.
+`({[]})` mein har closer top opener se match hota hai aur ant mein stack khali rehta hai isliye `true` print hota hai, jabki `(]` mein `]` `(` se match nahi hota isliye `false` aata hai. Array `2, 1, 3` ke answers `3`, `3`, aur `-1` hain.
 
 ## Definition
 
 Stack last in, first out hai. Push nayi cheez usi end pe jodta hai jahan se pop hatata hai. Beech seedha nahi nikalta.
 
-Parentheses tab theek hain jab har closer ko top pe ek opener mile, aur ant mein stack khali ho. Is file mein sirf `(` push hota hai. Koi aur character closer ki tarah pop maangta hai.
+Parentheses tab theek hain jab har closer `)`, `]`, `}` ko top par apna matching opener `(`, `[`, `{` mile, aur ant mein stack khali ho. Sirf `(` push karke kisi bhi aur character par pop karne se `(]` galat tarike se `true` de dega.
 
 Next greater un numbers ko rakhta hai jinhe apne right mein ek bada number chahiye. Na mile to jawab `-1` hai.
 
@@ -42,13 +42,13 @@ Ek hi bracket kind par counter kaam kar sakta hai, par mixed kinds ke liye opene
 
 ### 1. Last in first out
 
-Upar wali cheez pehle nikalti hai. Sabse baad wala `(` sabse pehle `)` se milna chahiye.
+Upar wali cheez pehle nikalti hai. Sabse naya opener agle closer se match hona chahiye.
 
-#### 1.2 Parentheses
+#### 1.1 Parentheses
 
-`(())` mein pehla aur doosra `(` push hota hai jisse naya opener top par rehta hai; phir pehla `)` aur doosra `)` dono ko pop karte hain aur `isEmpty` `true` deta hai.
+`({[]})` mein `(`, `{`, `[` push hote hain, aur har closer top opener se match hokar pop karta hai, jisse `isEmpty` `true` deta hai.
 
-`(()` do push se shuru hota hai aur ek `)` ek pop karta hai, jisse string khatam hone par ek `(` bach jaata hai aur `isEmpty` `false` aata hai—beech mein crash nahi hua kyunki close ke liye open maujood tha, galti ant mein bacha hua open hai.
+Iske ulat `(]` mein `(` push hota hai, par `]` top par `[` ki jagah `(` dekhkar turant `false` return karta hai—agar sirf `(` push karke har doosre char par pop karein to `(]` galat tarike se `true` de dega. Isi tarah `(()` mein ant mein ek `(` bach jaata hai, isliye `isEmpty` `false` aata hai.
 
 ```java ValidParens.java run
 import java.util.ArrayDeque;
@@ -58,17 +58,24 @@ public class ValidParens {
         Deque<Character> stack = new ArrayDeque<>();
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
-            if (c == '(') stack.push(c);
-            else {
+            if (c == '(' || c == '[' || c == '{') {
+                stack.push(c);
+            } else {
                 if (stack.isEmpty()) return false;
-                stack.pop();
+                char top = stack.pop();
+                if ((c == ')' && top != '(')
+                        || (c == ']' && top != '[')
+                        || (c == '}' && top != '{')) {
+                    return false;
+                }
             }
         }
         return stack.isEmpty();
     }
     public static void main(String[] args) {
-        // lesson sample
-        System.out.println(ok("(())"));
+        // valid mixed brackets, mismatched closer (], and leftover opener (()
+        System.out.println(ok("({[]})"));
+        System.out.println(ok("(]"));
         System.out.println(ok("(()"));
     }
 }
@@ -79,9 +86,10 @@ public class ValidParens {
 ```output
 true
 false
+false
 ```
 
-Pehli line `(())` hai, `true`. Doosri line `(()` hai, `false`. `true` aur `false` quotes ke bina print hote hain.
+Pehli line `({[]})` hai, `true`. Doosri line `(]` hai, `false`. Teesri line `(()` hai, `false`. `true` aur `false` quotes ke bina print hote hain.
 
 Khali string pe loop chalta hi nahi. `isEmpty` `true` hai. Ek akela `)` khali stack dekhta hai aur `pop` se pehle `false` return karta hai.
 
@@ -128,50 +136,60 @@ public class NextGreater {
 
 `ans[0]` `3` hai. `ans[1]` `3` hai. `ans[2]` `-1` hai. `int` mein `null` nahi jaata. "Nahi mila" ko `-1` se likha jaata hai.
 
+### 3. Monotonic stack variants
+
+Buildings ki line socho: ek oonchi building apne peeche ki sab chhoti buildings ko chhupa deti hai, isliye stack par sirf decreasing heights bachti hain. Comparison palat dene (`<=` ki jagah `>=`) se **next smaller element** milta hai, aur values ki jagah **indexes** rakhne se `j - i` jaisi dooriyan (Daily Temperatures) nikal aati hain.
+
 ## Dry run
 
-`(())` par opener push aur closer pop hota hai, aur ant mein stack khali hone se pehli line `true` aati hai, jabki `(()` ek `(` chhodkar khatam hota hai isliye doosri line `false` aati hai.
-
-Next greater `2, 1, 3` par right se chalta hai: `3` ka jawab `-1` hai, `1` ko `3` milta hai, aur `2` se pehle chhota `1` pop hokar `3` uska bhi jawab banta hai—isliye `3`, `3`, `-1` print hote hain. Khali stack par `pop` failure hai, zero nahi.
+`({[]})` par har opener push aur closer match hokar pop hota hai, isliye `true` aata hai; `(]` match check par aur `(()` bache hue `(` par `false` deta hai. Next greater `2, 1, 3` par right se `3`, `3`, `-1` print karta hai. Khali stack par `pop` failure hai, zero nahi.
 
 ## Common mistakes
 
 - Khali stack pe `pop`. `pop` se pehle `isEmpty` dekho.
-- Aakhri empty check bhoolna. Bacha hua `(` matlab brackets valid nahi.
-- Values rakhna jab next greater ko wahi number chahiye jo `peek` dega, ya index rakhna jab code value maangta hai. Baad mein jo padhna hai, wahi rakho.
+- Bina pair match kiye har non-`(` char ko valid closer maan lena (`(]` par `false` aana chahiye).
+- Aakhri empty check bhoolna. Bacha hua opener matlab brackets valid nahi.
+- Index distance (jaise Daily Temperatures) chahiye ho tab value store karna, ya monotonic stack mein chhote candidates hatane se pehle push kar dena.
 - Yahan queue use karna. Sabse naya opener wahi hai jo pehle close hona chahiye.
 
 ## Summary
 
 - **Same end.** Push aur pop ek hi upar wale end se hote hain. Beech seedha nahi nikalta.
-- **Parentheses.** `(` push hota hai. Doosra character pop maangta hai. End pe stack khali hona chahiye.
+- **Parentheses.** Openers `(`, `[`, `{` push hote hain; har closer ko top opener se match hona chahiye aur end par stack khali ho.
 - **Next greater.** Right se scan hota hai. Chhota ya barabar candidate pop hota hai. Bada `peek` jawab hai.
-- **Khali stack.** Close aate waqt khali stack `false` hai. Next greater mein khali stack ka matlab `-1` hai.
-- **Sample.** `(())` `true` hai. `(()` `false` hai. `2, 1, 3` ke jawab `3`, `3`, `-1` hain.
+- **Monotonic variants.** `<=` ko `>=` karne se next smaller milta hai, aur indexes rakhne se doori (`j - i`) milti hai.
+- **Sample.** `({[]})` `true` hai, `(]` aur `(()` `false` hain, aur `2, 1, 3` ke jawab `3`, `3`, `-1` hain.
 
 Agla chapter queue hai. Wahan jo pehle aaya, woh pehle nikalta hai.
 
 ## Practice
 
-1. `(())` mein push aur pop kis order mein hote hain, aur end pe stack khali kyun hai?
+1. Naye input `"{[()]}"` aur `"(]"` mein pehla `true` aur doosra `false` kyun deta hai?
 
 :::answer
-**Jawab:** order push, push, pop, pop hai. End pe stack khali hai, isliye `true`. Pehla `(` push. Doosra `(` push. Pehla `)` andar wala open hatata hai. Doosra `)` bahar wala open hatata hai. Size `0` hai.
+**Jawab:** `"{[()]}"` mein `{`, `[`, `(` push hote hain aur har closer top opener se match hokar pop karta hai, jisse ant mein stack khali (`true`) rehta hai. `"(]"` mein `(` push hota hai, par `]` usse match nahi hota isliye turant `false` aata hai.
 
 ```java Dsa11Q1.java run
 import java.util.ArrayDeque;
 import java.util.Deque;
 public class Dsa11Q1 {
-    public static void main(String[] args) {
-        // two pushes then two pops leave the stack empty
-        String s = "(())";
+    static boolean ok(String s) {
         Deque<Character> stack = new ArrayDeque<>();
         for (int i = 0; i < s.length(); i++) {
-            if (s.charAt(i) == '(') stack.push('(');
-            else stack.pop();
+            char c = s.charAt(i);
+            if (c == '(' || c == '[' || c == '{') stack.push(c);
+            else {
+                if (stack.isEmpty()) return false;
+                char top = stack.pop();
+                if ((c == ')' && top != '(') || (c == ']' && top != '[') || (c == '}' && top != '{')) return false;
+            }
         }
-        System.out.println(stack.isEmpty());
-        System.out.println(stack.size());
+        return stack.isEmpty();
+    }
+    public static void main(String[] args) {
+        // matching mixed brackets vs mismatched (]
+        System.out.println(ok("{[()]}"));
+        System.out.println(ok("(]"));
     }
 }
 ```
@@ -180,7 +198,7 @@ public class Dsa11Q1 {
 
 ```output
 true
-0
+false
 ```
 :::
 
@@ -256,9 +274,9 @@ Stack last in first out kaise rakhta hai?
 :::
 
 :::qa
-(()) valid kyun hai aur (() kyun nahi?
+({[]}) valid kyun hai aur (] kyun nahi?
 ---
-`(())` do baar push karta hai, phir do baar pop. Har close ke waqt stack pe ek `(` pada hota hai. End pe koi `(` nahi bachta, isliye `isEmpty` true hai. `(()` do push aur ek pop ke baad ek `(` chhodta hai, isliye `false` hai.
+`({[]})` mein `(`, `{`, `[` push hote hain aur har closer top opener se match karta hai, jisse ant mein stack khali rehta hai. `(]` mein `]` `(` ko pop karta hai, mismatch milta hai, aur turant `false` return hota hai.
 :::
 
 :::qa

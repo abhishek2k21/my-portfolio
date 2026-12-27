@@ -26,9 +26,21 @@ Brute force converts the number into a binary string and counts characters. A be
 
 From left to right, the place values are `4`, `2`, and `1`, so `5` is `1 0 1` and `3` is `0 1 1`. AND keeps `1` only where both columns are `1` (the last column), giving `001` (`1`). OR keeps `1` where either side has `1`, making all three columns `111` (`7`). XOR keeps columns that differ—`4` from the first, `2` from the middle, and `0` from the last—for `4 + 2 = 6`.
 
-#### 1.2 A left shift
+#### 1.2 A left shift and core bit ops
 
 A left shift moves each bit to a higher place: three moves from `1` go to `2`, then `4`, then `8`, which is why `1 << 3` equals `8`. `main` prints `5 & 3`, `5 | 3`, `5 ^ 3`, and `1 << 3`.
+
+| Operator | Name | Effect |
+|---|---|---|
+| `&` | AND | `1` only when both bits are `1` |
+| `\|` | OR | `1` when either bit is `1` |
+| `^` | XOR | `1` when bits differ (`x ^ x = 0`, `x ^ 0 = x`) |
+| `~` | NOT | Flips every bit |
+| `<<` | Left shift | Shifts left, fills right with `0` |
+| `>>` | Signed right shift | Shifts right, keeps sign bit on left |
+| `>>>` | Unsigned right shift | Shifts right, always fills left with `0` |
+
+XOR identities (`x ^ x = 0`, `x ^ 0 = x`, and order independence) cancel pairs to isolate a single unique number.
 
 ```java BitOps.java run
 public class BitOps {
@@ -51,9 +63,9 @@ public class BitOps {
 8
 ```
 
-#### 2.2 Shift right
+#### 2.1 Unsigned shift right (`>>>`)
 
-The loop runs while `n > 0`: each step adds the last bit (`n & 1`) to the count and shifts `n` right until `n` reaches zero.
+The loop runs while `n != 0`: each step adds the last bit (`n & 1`) to the count and shifts `n` right with unsigned shift (`n >>>= 1`), which always fills the left with `0`. Using `>>` on a negative number would copy the `1` sign bit forever and loop infinitely; `>>>` counts all `32` bits so `-1` returns `32`, matching the "Number of 1 Bits" problem.
 
 For `13` (`1101`), `13 & 1 = 1` (count `1`, `n = 6`), `6 & 1 = 0` (count `1`, `n = 3`), `3 & 1 = 1` (count `2`, `n = 1`), and `1 & 1 = 1` (count `3`, `n = 0`), stopping with `3` set bits. On `0`, the loop never runs.
 
@@ -69,9 +81,9 @@ Subtracting `1` flips the rightmost `1` to `0`, so if another `1` remains to the
 public class BitCount {
     static int bits(int n) {
         int c = 0;
-        while (n > 0) {
+        while (n != 0) {
             c += n & 1;
-            n >>= 1;
+            n >>>= 1;
         }
         return c;
     }
@@ -81,6 +93,7 @@ public class BitCount {
     public static void main(String[] args) {
         // lesson sample
         System.out.println(bits(13));
+        System.out.println(bits(-1));
         System.out.println(powerOfTwo(8));
         System.out.println(powerOfTwo(6));
     }
@@ -91,6 +104,7 @@ public class BitCount {
 
 ```output
 3
+32
 true
 false
 ```
@@ -102,7 +116,7 @@ AND keeps the last `1`, so `5 & 3` prints `1`.
 OR keeps every `1`, so `5 | 3` prints `7`.
 XOR keeps the columns that differ, so `5 ^ 3` prints `6`.
 `1 << 3` is `8`.
-`bits(13)` counts the ones in `1101`, which is `3`.
+`bits(13)` counts the ones in `1101`, which is `3`, and `bits(-1)` with `>>>` gives `32`.
 `8` is `1000`, a single bit, so the power test prints true.
 `6` is `110`, two bits, so the test prints false.
 
@@ -111,13 +125,13 @@ XOR keeps the columns that differ, so `5 ^ 3` prints `6`.
 - Writing `&&` when you meant the bit operator `&`. They are different operations.
 - Calling `0` a power of two. The test requires `n > 0`.
 - Shifting a `1` into the sign bit and then treating the result as a simple positive multiply.
-- Looping `while (n != 0)` on a negative int without a plan. This chapter's bit count loops while `n > 0`, so it is for non-negative values.
+- Looping `while (n != 0)` with `>>` on a negative `int`, which loops forever; always use unsigned `>>>` for 32-bit bit counting.
 
 ## Summary
 
-- **AND, OR, XOR.** On `5` and `3` the answers are `1`, `7`, and `6`, because each column uses a different rule.
-- **Shift.** `1 << 3` is three left moves: `2`, then `4`, then `8`.
-- **Set bits.** The bits of `13` are `1101`, the places `8`, `4`, and `1` are on, and the count is `3`.
+- **AND, OR, XOR.** On `5` and `3` the answers are `1`, `7`, and `6`, and XOR identities `x ^ x = 0`, `x ^ 0 = x` cancel pairs.
+- **Shift.** `1 << 3` is three left moves (`8`), and `>>>` always fills the left with `0`.
+- **Set bits.** `bits(13)` is `3` and `bits(-1)` with `>>>` is `32`.
 - **Power of two.** When a positive number has a single `1` bit, `n & (n - 1)` is zero.
 - **Zero.** `0` is not a power of two, and the bit-count loop does not run on it.
 
@@ -182,22 +196,29 @@ public class Dsa22Q2 {
 ```
 :::
 
-3. Why are the bits of `13` equal to `1101`? Which place values are on?
+3. On new inputs `25` and `-2`, how many set bits are there, and what does XORing `{4, 1, 2, 1, 2}` return?
 
 :::answer
-**Answer:** The bits of `13` are `1101` because `8 + 4 + 1 = 13`. The places that are on are `8`, `4`, and `1`. `2` is off. There are three `1` bits. The `2` column is `0`, so `13` is odd.
+**Answer:** `25` (`11001`) has `3` set bits, and `-2` (32-bit two's complement with only the lowest bit `0` and the other `31` bits `1`) has `31` set bits. By XOR identities, `1 ^ 1 = 0`, `2 ^ 2 = 0`, and `0 ^ 4 = 4`.
 
 ```java Dsa22Q3.java run
 public class Dsa22Q3 {
+    static int bits(int n) {
+        int c = 0;
+        while (n != 0) {
+            c += n & 1;
+            n >>>= 1;
+        }
+        return c;
+    }
     public static void main(String[] args) {
-        // 1101 means 8, 4, and 1 are on; 2 is off
-        int place8 = 8;
-        int place4 = 4;
-        int place1 = 1;
-        System.out.println(place8);
-        System.out.println(place4);
-        System.out.println(place1);
-        System.out.println(place8 + place4 + place1);
+        // test new inputs and XOR single-number cancellation
+        System.out.println(bits(25));
+        System.out.println(bits(-2));
+        int[] nums = {4, 1, 2, 1, 2};
+        int single = 0;
+        for (int x : nums) single ^= x;
+        System.out.println(single);
     }
 }
 ```
@@ -205,10 +226,9 @@ public class Dsa22Q3 {
 **Expected output**
 
 ```output
-8
+3
+31
 4
-1
-13
 ```
 :::
 
@@ -229,7 +249,7 @@ A left shift takes each bit to a higher place. The place values are `1`, `2`, `4
 :::qa
 Why do the last bit and the right shift run together while counting set bits?
 ---
-`n & 1` pulls out only the last bit of the number. The value of `13 & 1` is `1`. The count grows from it. The next bit is not in the last place yet. `n >>= 1` brings it into the last place. `1101` becomes `110`, decimal `6`. The same two jobs repeat until `n` is zero.
+`n & 1` pulls out only the last bit of the number. The value of `13 & 1` is `1`. The count grows from it. The next bit is not in the last place yet. `n >>>= 1` brings it into the last place while filling `0` on the left so negative numbers still terminate after 32 bits. `1101` becomes `110`, decimal `6`. The same two jobs repeat until `n != 0` is false.
 :::
 
 :::qa

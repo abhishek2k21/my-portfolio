@@ -13,31 +13,52 @@ Dishes live in one table and sales live in another, so answering any question ab
 
 ## Definition
 
-A join builds each output row by pairing a row from the left table with a row from the right table whenever a match condition holds—here, `sale.dish_id = dish.id`. `dish.id` is the primary key that identifies one dish, and `sale.dish_id` stores that same ID to point back to it.
+A join pairs a row from the left table with a row from the right table whenever a match condition holds (such as `sale.dish_id = dish.id`). `INNER JOIN` keeps only matching pairs, whereas `LEFT JOIN` keeps every row from the left table and fills unmatched right columns with `NULL` (`RIGHT JOIN` is its mirror). Postgres also supports `FULL OUTER JOIN`, while MySQL does not.
 
-`INNER JOIN` keeps a dish only when at least one sale points to it: a dish with two sales appears twice (once per sale), while a dish with no sales disappears completely. `LEFT JOIN` keeps every row from the left table; when no sale matches, the right-hand `sale` columns are filled with `NULL`, meaning the sale row was missing—not `0` and not an empty string.
+**Accidental Cartesian Product (Cross Join):** In MySQL and SQLite, `INNER JOIN` without `ON` is **not** a syntax error—it is valid SQL and silently becomes a **CROSS JOIN** (Cartesian product), pairing every left row with every right row (e.g. 1,000 × 1,000 = 1,000,000 rows). In Postgres, comma joins (`FROM a, b`) or explicit `CROSS JOIN` produce a Cartesian product (Postgres `INNER JOIN` requires `ON` or `USING`).
 
-`RIGHT JOIN` is the mirror image that keeps every row from the right table and fills unmatched left columns with `NULL` (you can always swap the table order and write `LEFT JOIN` instead). These scripts stick to `INNER JOIN` and `LEFT JOIN`, which Postgres, MySQL, and SQLite all support; Postgres also supports `FULL OUTER JOIN` to keep unmatched rows from both sides, whereas MySQL does not.
-
-The `ON` clause defines the join condition and is required here—omitting `ON` is a syntax error, not an optional style choice. Note that `WHERE` runs *after* the join, so putting a filter on the right table inside `WHERE` can accidentally discard the `NULL` rows that a `LEFT JOIN` just preserved, turning it into an `INNER JOIN` in disguise. This script avoids that trap.
+**Self Join, Anti-Join, and Fan-out Trap:**
+- **Self Join:** Joining a table to itself using aliases (such as `staff e LEFT JOIN staff m ON e.manager_id = m.id` to pair employees with their managers).
+- **Anti-Join:** Finding rows in the left table with no match in the right table (`LEFT JOIN ... WHERE right.id IS NULL`).
+- **Fan-out Double-Count Trap:** Joining a 1-to-many parent table (`orders`) to a child table (`order_item`) duplicates each parent row once per child, causing `SUM(o.total)` to overcount.
 
 ## Example
 
-Brute force is memorising the printed rows, the better step writes the input table first, and the optimal step is the query the build runs, with the output table under it.
+Below are 5-row `dish` and 5-row `sale` tables:
 
-dosa has two sales. idli has none. INNER JOIN keeps only dosa.
-
-| dish.id | dish.name | sale.qty |
+| id | name | price |
 | --- | --- | --- |
-| 1 | dosa | 2 |
-| 1 | dosa | 1 |
+| 1 | dosa | 120 |
+| 2 | idli | 40 |
+| 3 | vada | 50 |
+| 4 | poha | 45 |
+| 5 | paratha | 90 |
+
+**Dialect: SQLite** (DDL setup + Query 1: `LEFT JOIN` — shows all 5 dishes, with `paratha` having `qty = NULL`)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+-- Dialect: SQLite (PostgreSQL: GENERATED ALWAYS AS IDENTITY, MySQL: AUTO_INCREMENT)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
 CREATE TABLE sale (id INTEGER PRIMARY KEY, dish_id INTEGER NOT NULL, qty INTEGER NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa'), (2, 'idli');
-INSERT INTO sale VALUES (1, 1, 2), (2, 1, 1);
-SELECT dish.name, sale.qty FROM dish INNER JOIN sale ON sale.dish_id = dish.id ORDER BY sale.id;
+
+INSERT INTO dish VALUES
+  (1, 'dosa', 120),
+  (2, 'idli', 40),
+  (3, 'vada', 50),
+  (4, 'poha', 45),
+  (5, 'paratha', 90);
+
+INSERT INTO sale VALUES
+  (1, 1, 2),
+  (2, 1, 1),
+  (3, 2, 3),
+  (4, 4, 2),
+  (5, 3, 1);
+
+SELECT dish.name, sale.qty
+FROM dish
+LEFT JOIN sale ON sale.dish_id = dish.id
+ORDER BY dish.id, sale.id;
 ```
 
 **Expected output**
@@ -46,120 +67,211 @@ SELECT dish.name, sale.qty FROM dish INNER JOIN sale ON sale.dish_id = dish.id O
 name|qty
 dosa|2
 dosa|1
+idli|3
+vada|1
+poha|2
+paratha|NULL
 ```
 
-The dish table has dosa as id 1 and idli as id 2. The sale table has two rows, and both use dish_id 1. The first sale has qty 2. The second has qty 1. INNER JOIN walks each sale to the dish whose id equals dish_id. Both sales find dosa. idli is never found, so idli is not in the output. ORDER BY sale.id prints the qty 2 line first and the qty 1 line second. dosa is repeated because one dish matched two sales. That repeat is the join working, not a duplicated insert of the dish.
+The `sale` rows being matched:
 
-The same dishes, and only one sale. LEFT JOIN keeps idli. qty is NULL.
+| id | dish_id | qty |
+| --- | --- | --- |
+| 1 | 1 | 2 |
+| 2 | 1 | 1 |
+| 3 | 2 | 3 |
+| 4 | 4 | 2 |
+| 5 | 3 | 1 |
 
-| name | qty |
-| --- | --- |
-| dosa | 2 |
-| idli | NULL |
+**Dialect: SQLite** (Query 2: Anti-Join — dishes that have zero sales so far)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
-CREATE TABLE sale (id INTEGER PRIMARY KEY, dish_id INTEGER NOT NULL, qty INTEGER NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa'), (2, 'idli');
-INSERT INTO sale VALUES (1, 1, 2);
-SELECT dish.name, sale.qty FROM dish LEFT JOIN sale ON sale.dish_id = dish.id ORDER BY dish.id;
+SELECT dish.id, dish.name
+FROM dish
+LEFT JOIN sale ON sale.dish_id = dish.id
+WHERE sale.id IS NULL;
 ```
 
 **Expected output**
 
 ```output
-name|qty
-dosa|2
-idli|NULL
+id|name
+5|paratha
 ```
 
-This script is a new database. There is one sale, dish_id 1, qty 2. LEFT JOIN starts from dish, the left table. dosa finds that sale, so the first line is dosa|2. idli finds no sale, so the engine still emits idli and fills qty with NULL. The runner prints the word NULL. ORDER BY dish.id puts dosa before idli because 1 is before 2. If this were an INNER JOIN, the idli line would be gone.
+Subsets of main and side dishes:
+
+| main_dish | side_dish |
+| --- | --- |
+| dosa | vada |
+| idli | poha |
+
+**Dialect: SQLite** (Query 3: `CROSS JOIN` — pairs every main dish with every side dish; `INNER JOIN` without `ON` does this silently in SQLite/MySQL)
+
+```sql
+SELECT d1.name AS main_dish, d2.name AS side_dish
+FROM (SELECT name FROM dish WHERE id IN (1, 2)) d1
+CROSS JOIN (SELECT name FROM dish WHERE id IN (3, 4)) d2
+ORDER BY d1.name, d2.name;
+```
+
+**Expected output**
+
+```output
+main_dish|side_dish
+dosa|poha
+dosa|vada
+idli|poha
+idli|vada
+```
+
+Input `staff` table:
+
+| id | name | manager_id |
+| --- | --- | --- |
+| 1 | Asha | NULL |
+| 2 | Ravi | 1 |
+| 3 | Meera | 1 |
+| 4 | Kabir | 2 |
+| 5 | Neha | 2 |
+
+**Dialect: SQLite** (Query 4: Self Join — pairing each employee with their manager in a 5-row `staff` table)
+
+```sql
+CREATE TABLE staff (id INTEGER PRIMARY KEY, name TEXT NOT NULL, manager_id INTEGER);
+INSERT INTO staff VALUES
+  (1, 'Asha', NULL),
+  (2, 'Ravi', 1),
+  (3, 'Meera', 1),
+  (4, 'Kabir', 2),
+  (5, 'Neha', 2);
+
+SELECT e.name AS employee, m.name AS manager
+FROM staff e
+LEFT JOIN staff m ON e.manager_id = m.id
+ORDER BY e.id;
+```
+
+**Expected output**
+
+```output
+employee|manager
+Asha|NULL
+Ravi|Asha
+Meera|Asha
+Kabir|Ravi
+Neha|Ravi
+```
+
+Input `orders` rows:
+
+| id | total |
+| --- | --- |
+| 1 | 200 |
+| 2 | 150 |
+
+**Dialect: SQLite** (Query 5: Join Fan-out Double-Count Trap — joining `orders` to `order_item` inflates `SUM(o.total)` to 750 instead of 350)
+
+```sql
+CREATE TABLE orders (id INTEGER PRIMARY KEY, total INTEGER NOT NULL);
+CREATE TABLE order_item (id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL, item TEXT NOT NULL);
+INSERT INTO orders VALUES (1, 200), (2, 150);
+INSERT INTO order_item VALUES (1, 1, 'dosa'), (2, 1, 'idli'), (3, 1, 'tea'), (4, 2, 'poha');
+
+SELECT SUM(o.total) AS wrong_fanout_sum
+FROM orders o
+JOIN order_item oi ON oi.order_id = o.id;
+```
+
+**Expected output**
+
+```output
+wrong_fanout_sum
+750
+```
 
 ## Dry run
 
-First script. Dishes: dosa 1, idli 2. Sales: sale 1 points at dish 1 with qty 2, sale 2 points at dish 1 with qty 1. Inner match keeps both sales and drops idli. Print dosa|2, then dosa|1. Second script, new database. One sale points at dosa with qty 2. Left join starts at dosa, matches, prints dosa|2. It then starts at idli, finds no sale, and prints idli|NULL. The NULL is the missing sale, not a quantity of zero. Add the two output quantities and the NULL does not become 0. SUM skips NULL. This query does not sum. It prints the word.
+1. In Query 1, `dosa` has 2 sales so it prints twice, while `paratha` has 0 sales so it prints `paratha|NULL`.
+2. In Query 2, `WHERE sale.id IS NULL` isolates the unmatched `paratha` row (anti-join).
+3. In Query 3, 2 main dishes × 2 side dishes produce 4 pairs (`CROSS JOIN`).
+4. Query 4 joins `staff` to itself using aliases `e` and `m`; `Asha` has `manager_id = NULL`, so `LEFT JOIN` keeps her with `manager = NULL`.
+5. In Query 5, order 1 (`200`) has 3 items, so the join repeats `200` three times (`200 × 3 + 150 = 750`, instead of `350`).
 
 ## Common mistakes
 
-- Expecting INNER JOIN to keep idli. No matching sale means no result row.
-- Reading dosa|2 and dosa|1 as two dishes. The dish row exists once. Two sales repeated it.
-- Replacing NULL with 0 in your head. The fence says NULL because the sale was missing.
-- Putting a right-table test in WHERE after LEFT JOIN. The NULL row fails that test and the left-only dish disappears.
-- Forgetting ON. These engines reject the join as a syntax error. They do not invent the match.
+- Thinking `INNER JOIN` without `ON` is always a syntax error. In SQLite and MySQL it is legal and silently creates a Cartesian product (`CROSS JOIN`), multiplying row counts.
+- Filtering the right table in `WHERE` after a `LEFT JOIN` (e.g., `WHERE sale.qty > 0`), which drops the `NULL` rows and turns `LEFT JOIN` into an `INNER JOIN`.
+- Running `SUM()` or `COUNT()` on parent columns after a 1-to-many join (the fan-out double-count trap); pre-aggregate in a CTE/subquery instead.
+- Forgetting distinct table aliases (`e` and `m`) in a self join, causing ambiguous column errors.
+- Treating `NULL` as `0`—`paratha|NULL` means no sale occurred, not a sale of quantity 0.
 
 ## Summary
 
-- **Match.** A join brings rows together when sale.dish_id equals dish.id.
-- **Inner.** Two sales of dosa make two lines. idli has no sale, so the inner join drops it.
-- **Left.** Every dish stays. idli's qty is NULL, which means the sale was missing.
-- **Repeat.** One dish with two sales is two result rows. The dish was not inserted twice.
-- **Engines.** Postgres and MySQL both have INNER and LEFT. Postgres has FULL OUTER JOIN. MySQL does not. SQLite runs these two scripts.
+- **INNER vs LEFT JOIN.** `INNER JOIN` keeps only matches; `LEFT JOIN` keeps all left rows and fills unmatched right columns with `NULL`.
+- **Accidental Cartesian Product.** In MySQL and SQLite, `INNER JOIN` without `ON` becomes a cross join; always write `CROSS JOIN` explicitly when intended and verify every `ON` clause.
+- **Self Join & Anti-Join.** A self join joins a table to itself via aliases; an anti-join (`LEFT JOIN ... WHERE right.id IS NULL`) finds unmatched rows.
+- **Fan-out Double-Count Trap.** Joining 1-to-many tables duplicates parent rows, inflating `SUM(parent.amount)`.
+- **Engines.** `INNER` and `LEFT` work across all three engines; MySQL lacks `FULL OUTER JOIN`.
 
-The next chapter names an inner query with WITH, and the name lives only for that statement.
+The next chapter covers `GROUP BY`, `HAVING`, and aggregates (`COUNT`, `SUM`, `AVG`).
 
 ## Practice
 
-1. Why does the first output contain dosa twice?
+1. What happens in MySQL or SQLite if you run `SELECT * FROM dish INNER JOIN sale;` without an `ON` clause?
 
 :::answer
-Both sales use dish_id 1, which is dosa. INNER JOIN emits one result row per match. qty 2 and qty 1 are two sales, so dosa is printed twice. idli has no sale and is absent.
+It does not throw a syntax error! Both engines treat it as a `CROSS JOIN` (Cartesian product), pairing every row of `dish` with every row of `sale` (5 × 5 = 25 rows).
 :::
 
-2. Why is idli's qty NULL in the second output?
+2. Which `WHERE` condition do you pair with `LEFT JOIN` to write an anti-join?
 
 :::answer
-LEFT JOIN keeps every dish. The only sale points at dosa. idli has no match, so the sale side is missing and the runner prints NULL. That is not the number 0.
+`WHERE right_table.id IS NULL` (such as `WHERE sale.id IS NULL`). This keeps only the left-table rows that had no match in the right table.
 :::
 
-3. What does ON sale.dish_id = dish.id decide?
+3. Why did `SUM(o.total)` return `750` instead of `350` in Query 5?
 
 :::answer
-It is the match. A sale joins the dish whose id equals dish_id. Without ON, the statement is a syntax error on these engines. The match is not optional style.
-:::
-
-4. Why does the second script not show the second sale from the first script?
-
-:::answer
-Each script runs on a new database. The second script inserts only one sale, qty 2 for dish 1. The sale with qty 1 belongs to the first script and is not in this database.
+Order 1 (`total = 200`) has 3 rows in `order_item`. Joining them duplicates Order 1 three times, so `200` is summed three times (`600 + 150 = 750`). This is the join fan-out double-count trap.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is a join?
+What happens if you omit `ON` in an `INNER JOIN`?
 ---
-A join brings matching rows from two tables together. The match in these scripts is sale.dish_id = dish.id. The result row holds the dish name and the sale quantity. Rows that do not match are kept or dropped according to the kind of join.
+In MySQL and SQLite, omitting `ON` in an `INNER JOIN` is legal SQL and silently produces a Cartesian product (`CROSS JOIN`), multiplying rows to `N × M`. (PostgreSQL requires `ON` or `USING` on `INNER JOIN`, while comma joins `FROM a, b` produce a cross join).
 :::
 
 :::qa
-How is INNER JOIN different from LEFT JOIN on this menu?
+What is the join fan-out double-count trap and how do you avoid it?
 ---
-INNER JOIN keeps dosa only, and it keeps dosa once per sale. idli disappears because no sale points at id 2. LEFT JOIN keeps idli as well and prints NULL for the missing quantity. The left table here is dish, so every dish survives the left join.
+Joining a 1-to-many parent table (`orders`) to a child table (`order_item`) duplicates the parent row once per child, inflating `SUM(orders.total)`. Avoid it by aggregating the child table in a CTE or subquery before joining, or by querying them separately.
 :::
 
 :::qa
-Why is NULL not the same as zero?
+When do you use a self join vs an anti-join?
 ---
-NULL means the right-hand row was not there. Zero would mean a sale whose quantity is 0. The second output prints the word NULL on idli's line. A later SUM would skip that NULL. It would not add a zero.
+Use a self join when a table references itself (such as `staff.manager_id` -> `staff.id`). Use an anti-join (`LEFT JOIN ... WHERE right.id IS NULL` or `NOT EXISTS`) when you want rows from one table that have no matching row in another (such as dishes with no sales).
 :::
 
 :::qa
-Where do MySQL and Postgres disagree on joins?
+What goes wrong when you filter the right table in `WHERE` after a `LEFT JOIN`?
 ---
-Both have INNER JOIN and LEFT JOIN, and both require ON for those forms. Postgres has FULL OUTER JOIN, which keeps unmatched rows from both tables. MySQL does not have FULL OUTER JOIN. These scripts use INNER and LEFT, and SQLite runs them. Do not describe a MySQL FULL OUTER JOIN as if the engine had one.
+`LEFT JOIN` fills unmatched right columns with `NULL`. A `WHERE right.col = ...` filter rejects those `NULL` rows, silently turning the `LEFT JOIN` into an `INNER JOIN`. Put right-table filters inside the `ON` clause instead.
 :::
 
 :::qa
-What does a WHERE on the right table do after a LEFT JOIN?
+What is the core difference between `INNER JOIN` and `LEFT JOIN`?
 ---
-The left join first keeps the unmatched dish and fills the sale side with NULL. A WHERE test that requires a sale column to equal something then rejects that NULL. The unmatched dish disappears, and the result looks like an inner join. Filter the right table in the ON when you still want the left rows.
+`INNER JOIN` keeps only rows where both tables match on the `ON` condition. `LEFT JOIN` keeps every row from the left table and fills unmatched right-table columns with `NULL`.
 :::
 
-:::qa
-Why does ORDER BY change between the two scripts?
----
-The first script orders by sale.id, so the sale with qty 2 comes before the sale with qty 1. The second script orders by dish.id, so dosa comes before idli. The sort is not part of the match. ON decides the pair. ORDER BY decides the print order of the pairs.
-:::
+### Say this in the interview:
+
+- "In MySQL and SQLite, omitting `ON` on an `INNER JOIN` is not a syntax error—it silently becomes a Cartesian product (`CROSS JOIN`)."
+- "A 1-to-many join fans out parent rows, so summing a parent column after joining causes double-counting."
 
 ## Problems
 

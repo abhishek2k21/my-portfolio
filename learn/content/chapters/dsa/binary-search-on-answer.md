@@ -27,7 +27,9 @@ Brute force `4` se `10` tak har capacity ke liye din ginta hai, jabki better usi
 
 `days` load jodta hai, aur jab `load + x` capacity se bada ho jaata hai to naya din shuru hokar load zero se us item ke saath phir bharta hai.
 
-`low = 4` aur `high = 10` se shuru karne par `mid = (4 + 10) / 2 = 7` aata hai. Capacity `7` par `1 + 2 + 3` pehle din aur `4` agle din jaata hai, yani `2` din (`<= 3`), isliye `high = 7` ho jaata hai. Phir `mid = (4 + 7) / 2 = 5` par `1 + 2`, `3`, aur `4` teen din lete hain, to `high = 5` hota hai. Aakhir mein `mid = (4 + 5) / 2 = 4` par bhi `3` din lagte hain, isliye `high = 4` hokar `low` se mil jaata hai aur output `4`, phir `3` aata hai.
+`low = 4` (sabse bhaari box `max(w)`) aur `high = 10` (kul load `sum(w)`) se shuru karne par pehla `mid = 4 + (10 - 4) / 2 = 7` aata hai (`low + (high - low) / 2` likhte hain taaki bade numbers par `low + high` overflow na ho). Capacity `7` par `1 + 2 + 3` pehle din aur `4` agle din jaata hai, yani `2` din (`<= 3`), isliye `high = 7` ho jaata hai. Phir `mid = 4 + (7 - 4) / 2 = 5` par `1 + 2`, `3`, aur `4` teen din lete hain, to `high = 5` hota hai. Aakhir mein `mid = 4 + (5 - 4) / 2 = 4` par bhi `3` din lagte hain, isliye `high = 4` hokar `low` se mil jaata hai aur output `4`, phir `3` aata hai.
+
+Bounds ka logic ek truck ki tarah samjho: truck ki capacity kam se kam sabse bhaari akele box (`max(w)`) jitni honi hi chahiye warna woh box kabhi load hi nahi hoga, aur zyada se zyada saare boxes ke total (`sum(w)`) jitni kaafi hai kyunki tab saara load `1` din mein chala jaata hai. Real code mein `low` aur `high` array par loop chala kar nikaalte hain.
 
 Capacity `6` par search nahi rukti kyunki woh `2` din leti hai—feasible zaroor hai, lekin minimum nahi. Monotonic rule ke kaaran aap chhote jawab ke liye left side search karte ho, jahan weights ki line wahi rehti hai aur sirf capacity ki line aadhi hoti hai.
 
@@ -39,7 +41,7 @@ public class ShipDays {
         int low = 4;
         int high = 10;
         while (low < high) {
-            int mid = (low + high) / 2;
+            int mid = low + (high - low) / 2;
             if (days(w, mid) <= 3) high = mid;
             else low = mid + 1;
         }
@@ -131,22 +133,22 @@ Agla chapter two pointers hai. Wahan sorted line ke do ends ek saath chalte hain
 
 ## Practice
 
-1. Capacity `6` pe kitne din lagte hain?
+1. Naye weights `{2, 3, 5, 7}` aur limit `2` din par capacity `9` kitne din leti hai?
 
 :::answer
-`2` din. `1 + 2 + 3` capacity `6` mein samaate hain, aur `4` agle din jaata hai. `CheckCap` yahi pehli line print karta hai. Yeh capacity nahi hai. Yeh din ki ginti hai.
+`3` din. Pehle din `2 + 3 = 5` (`5 + 5 = 10 > 9` isliye `5` agle din), doosre din `5`, aur teesre din `7`. Limit `2` din hai, isliye `9` fail hoti hai aur search `low = mid + 1` karke `10` ki taraf badhti hai.
 :::
 
-2. Low `4` kyun hai, `1` kyun nahi?
+2. Weights `{2, 3, 5, 7}` par `low` `7` aur `high` `17` kyun hain, `1` aur `7` kyun nahi?
 
 :::answer
-Sabse bhaari item `4` hai. Capacity `3` us item ko kisi din nahi rakh sakti. Isliye search `4` se shuru hoti hai. High `10` isliye hai kyunki ek din mein poora sum rakhna hamesha feasible hai.
+Sabse bhaari item `7` hai—capacity `6` item `7` ko kisi bhi din nahi utha sakti, isliye `low = 7`. Sabka total `2 + 3 + 5 + 7 = 17` hai, jo `1` din mein poora load bhej deta hai, isliye `high = 17`.
 :::
 
-3. Capacity `10` pe din kitne hain?
+3. Weights `{2, 3, 5, 7}` aur limit `2` din ke liye sabse chhoti valid capacity kya hai?
 
 :::answer
-`1`. Saara load ek din mein samaata hai. `CheckCap` ki doosri line yahi hai. Optimal capacity phir bhi `4` hai, kyunki sawal teen din ke andar sabse chhoti capacity ka hai.
+`10`. Pehle din `2 + 3 + 5 = 10` aur doosre din `7`, kul `2` din. Kyunki `9` par `3` din lagte hain, `10` minimum valid capacity hai.
 :::
 
 ## Interview Q&A

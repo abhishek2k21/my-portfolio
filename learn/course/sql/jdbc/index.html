@@ -117,7 +117,7 @@
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 18 of 20</p>
       <p class="lede">JDBC woh Java library hai jo SQL database ko bhejti hai. Prepared statement quote ko value maanti hai.</p>
       <ul class="meta">
-        <li>8 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=jdbc">jdbc</a> <a class="tag" href="../../../search/?tag=prepared-statement">prepared-statement</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
@@ -128,20 +128,41 @@
 <p><code>Connection</code> ek JDBC URL se banta hai. Is chapter mein in-memory H2 database (<code>jdbc:h2:mem:...</code>) use hua hai jo process band hote hi mit jaata hai, jabki MySQL ka URL <code>jdbc:mysql://host/db</code> (<code>com.mysql.cj.jdbc.Driver</code>) aur Postgres ka <code>jdbc:postgresql://host/db</code> (<code>org.postgresql.Driver</code>) hota hai. Sirf JAR aur URL badalte hain; <code>PreparedStatement</code> ke calls jaise <code>setString</code> aur <code>executeQuery</code> teeno engines par bilkul same rehte hain.</p>
 <p>Placeholders (<code>?</code>) 1 se shuru hote hain (0 se nahi), isliye <code>setString(1, name)</code> pehle <code>?</code> mein value daalta hai. Driver value ko SQL string mein quotes laga kar nahi jodta, balki alag se bhejta hai taaki database use sirf data maane, command nahi. Unsafe version mein <code>x' OR '1'='1</code> jodne par SQL <code>WHERE name = 'x' OR '1'='1'</code> ban jaati hai, jahan pehla quote jaldi band ho jaata hai aur <code>OR '1'='1'</code> har row ke liye true hokar Asha aur Rahul dono ko lauta deta hai. <code>PreparedStatement</code> mein wahi string ek literal naam ki tarah jaati hai, jisse koi student match nahi hota aur count <code>0</code> aata hai.</p>
 <p>Java mein auto-commit by default on hota hai, jisse har statement apna alag transaction hota hai. <code>setAutoCommit(false)</code> call karke aap kai statements—jaise do <code>UPDATE</code>s—ko ek hi transaction mein daal sakte hain, jahan <code>rollback()</code> dono ko hata kar <code>100</code> aur <code>40</code> wapas laata hai (jabki <code>commit()</code> unhe save kar deta). Kyunki H2 ek hi transaction mein DDL ko bhi roll back kar sakta hai, isliye <code>CREATE</code> aur <code>INSERT</code> pehle auto-commit on rehte hue chalte hain, aur uske baad <code>setAutoCommit(false)</code> update transaction shuru karta hai.</p>
-<p><code>ResultSet</code> par <code>next()</code> agli row par jaata hai aur <code>getString</code>/<code>getInt</code> 1-indexed columns padhte hain. Resources ko <code>try-with-resources</code> mein rakhne se block khatam hote hi <code>Connection</code> aur statements apne aap close ho jaate hain (jisse pooled apps mein connection leak nahi hota). <code>SQLException</code> ek checked exception hai—demo mein <code>throws Exception</code> likha hai, lekin production code ise catch karke safely handle karta hai aur user ko raw SQL nahi dikhata. Yaad rakhein ki JDBC sirf aapki SQL ko database tak pahunchata hai, isliye MySQL aur Postgres ke differences (identifier case, <code>LIKE</code>, default isolation) ab bhi laagu rehte hain.</p>
+<p><code>ResultSet</code> par <code>next()</code> agli row par jaata hai aur <code>getString</code>/<code>getInt</code> 1-indexed columns padhte hain. Resources ko <code>try-with-resources</code> mein rakhne se <strong>us block ke khatam hote hi</strong> <code>Connection</code> aur statements apne aap close ho jaate hain. <code>SQLException</code> ek checked exception hai—demo mein <code>throws Exception</code> likha hai, lekin production code ise catch karke safely handle karta hai aur user ko raw SQL nahi dikhata. Yaad rakhein ki JDBC sirf aapki SQL ko database tak pahunchata hai, isliye MySQL aur Postgres ke differences (identifier case, <code>LIKE</code>, default isolation) ab bhi laagu rehte hain.</p>
+<p>Production apps mein chaar aur patterns bahut zaroori hain:</p>
+<ul><li><strong>Connection pooling (HikariCP):</strong> Har request par naya DB connection kholna har dish ke liye naya waiter hire karne jaisa hai—slow aur mehanga. Connection pool pehle se open <code>Connection</code> objects ka ek reusable set rakhta hai; jab <code>try-with-resources</code> block khatam hota hai, to connection close nahi hota balki pool mein wapas chala jaata hai.</li><li><strong>N+1 query problem:</strong> Pehle <code>1</code> query se 5 students laana aur phir loop mein har student ke liye <code>5</code> alag queries chalana (<code>1 + N = 6</code> round-trips) performance gira deta hai. Iska fix hai ek hi <code>JOIN</code> ya <code>WHERE student_id IN (...)</code> query chalana.</li><li><strong>Batch updates:</strong> 500 rows insert karne ke liye 500 baar <code>executeUpdate()</code> chalane ke bajay <code>ps.addBatch()</code> aur <code>ps.executeBatch()</code> (with <code>setAutoCommit(false)</code>) ek hi network trip mein saari rows bhej dete hain.</li><li><strong>Generated keys:</strong> Auto-increment/identity ID wapas paane ke liye <code>c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)</code> chalakar <code>ps.getGeneratedKeys()</code> se naya ID padhte hain.</li></ul>
 <h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
-<p>Brute force naam ko SQL string mein jod deta hai. Better step quote ko haath se escape karta hai, aur ek naya character chhoot jaata hai. Optimal step PreparedStatement hai, <code>?</code> ke saath, aur <code>setString</code>. Build pehle SQL script chalati hai, phir do Java programs.</p>
-<p>Input table woh student list hai jo Java program banata hai: Asha aur Rahul.</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">id</th><th scope="col">name</th></tr></thead><tbody><tr><th scope="row">1</th><td>Asha</td></tr><tr><th scope="row">2</th><td>Rahul</td></tr></tbody></table></div>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
-INSERT INTO student VALUES (1, 'Asha'), (2, 'Rahul');
-SELECT id, name FROM student ORDER BY id;</code></pre></figure>
+<p>SQL string mein user input seedhe <code>+</code> se jodna unsafe hai, aur quotes ko haath se escape karna bhi adhura rehta hai. Sahi tarika hai <code>PreparedStatement</code> with <code>?</code> placeholders aur <code>setString</code>. Neeche 4 worked examples hain: pehle 2 SQLite par 5-row sample data dikhate hain (N+1 fix aur batch/filter), aur agle 2 Java JDBC (<code>H2</code> in-memory, <code>// concept-model</code>) par injection safety, transactions, batch updates, aur generated keys dikhate hain.</p>
+<p><strong>Example 1 (SQLite — 5-row student table &amp; safe filter):</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">fee</th></tr></thead><tbody><tr><th scope="row">1</th><td>Asha</td><td>500</td></tr><tr><th scope="row">2</th><td>Rahul</td><td>600</td></tr><tr><th scope="row">3</th><td>Meera</td><td>550</td></tr><tr><th scope="row">4</th><td>Kabir</td><td>700</td></tr><tr><th scope="row">5</th><td>Sara</td><td>650</td></tr></tbody></table></div>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, fee INTEGER NOT NULL);
+INSERT INTO student VALUES (1, 'Asha', 500), (2, 'Rahul', 600), (3, 'Meera', 550), (4, 'Kabir', 700), (5, 'Sara', 650);
+SELECT id, name, fee FROM student WHERE fee &gt;= 600 ORDER BY id;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
-1|Asha
-2|Rahul</code></pre></figure>
-<p>CREATE student banata hai. INSERT Asha ko 1 deta hai aur Rahul ko 2. SELECT id ke order se dono naam dikhata hai. Yahi do rows InjectDemo bhi daalta hai. SQL box SQLite pe chalta hai. Java box H2 pe chalta hai. Numbers same hain. Engine alag hai.</p>
-<figure class="code"><figcaption><span>InjectDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|fee
+2|Rahul|600
+4|Kabir|700
+5|Sara|650</code></pre></figure>
+<p><strong>Example 2 (SQLite — N+1 fix via single JOIN across 5 students &amp; 5 payments):</strong></p>
+<p>Har student ke liye loop mein alag <code>SELECT</code> chalane ke bajay ek hi <code>JOIN</code> query 5 students aur unke payments ek trip mein laati hai.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">amount</th></tr></thead><tbody><tr><th scope="row">1</th><td>Asha</td><td>500</td></tr><tr><th scope="row">2</th><td>Rahul</td><td>600</td></tr><tr><th scope="row">3</th><td>Meera</td><td>550</td></tr><tr><th scope="row">4</th><td>Kabir</td><td>700</td></tr><tr><th scope="row">5</th><td>Sara</td><td>650</td></tr></tbody></table></div>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE student2 (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE payment (id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL, amount INTEGER NOT NULL);
+INSERT INTO student2 VALUES (1,'Asha'),(2,'Rahul'),(3,'Meera'),(4,'Kabir'),(5,'Sara');
+INSERT INTO payment VALUES (10,1,500),(11,2,600),(12,3,550),(13,4,700),(14,5,650);
+SELECT s.id, s.name, p.amount
+FROM student2 s
+JOIN payment p ON p.student_id = s.id
+ORDER BY s.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|amount
+1|Asha|500
+2|Rahul|600
+3|Meera|550
+4|Kabir|700
+5|Sara|650</code></pre></figure>
+<p><strong>Example 3 (Java JDBC on H2 — SQL injection vs <code>PreparedStatement</code> on 5 students):</strong></p>
+<figure class="code"><figcaption><span>InjectDemo.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
 <span class="tok-k">import</span> java.sql.DriverManager;
 <span class="tok-k">import</span> java.sql.PreparedStatement;
 <span class="tok-k">import</span> java.sql.ResultSet;
@@ -149,11 +170,11 @@ SELECT id, name FROM student ORDER BY id;</code></pre></figure>
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> InjectDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// Local H2 only. The bad string is a lesson, not a live attack.</span>
+        <span class="tok-c">// concept-model: requires H2 JDBC driver jar at runtime</span>
         <span class="tok-k">try</span> (Connection c = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:inj&quot;</span>);
              Statement st = c.createStatement()) {
             st.execute(<span class="tok-s">&quot;CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(40))&quot;</span>);
-            st.execute(<span class="tok-s">&quot;INSERT INTO student VALUES (1,'Asha'),(2,'Rahul')&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO student VALUES (1,'Asha'),(2,'Rahul'),(3,'Meera'),(4,'Kabir'),(5,'Sara')&quot;</span>);
             String badName = <span class="tok-s">&quot;x' OR '1'='1&quot;</span>;
             String badSql = <span class="tok-s">&quot;SELECT name FROM student WHERE name = '&quot;</span> + badName + <span class="tok-s">&quot;' ORDER BY id&quot;</span>;
             System.out.println(<span class="tok-s">&quot;bad&quot;</span>);
@@ -175,23 +196,35 @@ SELECT id, name FROM student ORDER BY id;</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>bad
 Asha
 Rahul
+Meera
+Kabir
+Sara
 safe
 0</code></pre></figure>
-<p>Program pehle table banata hai aur do students daalta hai. <code>bad</code> wala hissa naam ko quotes ke beech jodta hai. <code>x' OR '1'='1</code> SQL ka hissa ban jaata hai. Dono naam print hote hain: Asha, phir Rahul. <code>safe</code> wala hissa <code>COUNT(*)</code> aur <code>?</code> use karta hai. <code>setString</code> poora naam value banata hai. Koi row nahi milti. Print 0 hai.</p>
-<figure class="code"><figcaption><span>JdbcTx.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<p>Unsafe string concatenation <code>OR '1'='1'</code> ko SQL command bana kar paanchon students lauta deta hai, jabki <code>PreparedStatement</code> us poori string ko ek literal naam maan kar <code>0</code> count deta hai.</p>
+<p><strong>Example 4 (Java JDBC on H2 — Transaction rollback, batch insert &amp; generated keys):</strong></p>
+<figure class="code"><figcaption><span>JdbcTx.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
 <span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
 <span class="tok-k">import</span> java.sql.ResultSet;
 <span class="tok-k">import</span> java.sql.Statement;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> JdbcTx {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// Create the rows first. H2 can roll DDL back if it sits in the same transaction.</span>
+        <span class="tok-c">// concept-model: requires H2 JDBC driver jar at runtime</span>
         <span class="tok-k">try</span> (Connection c = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:tx&quot;</span>)) {
             <span class="tok-k">try</span> (Statement st = c.createStatement()) {
-                st.execute(<span class="tok-s">&quot;CREATE TABLE acc (id INT PRIMARY KEY, bal INT)&quot;</span>);
-                st.execute(<span class="tok-s">&quot;INSERT INTO acc VALUES (1,100),(2,40)&quot;</span>);
+                st.execute(<span class="tok-s">&quot;CREATE TABLE acc (id INT AUTO_INCREMENT PRIMARY KEY, bal INT)&quot;</span>);
             }
             c.setAutoCommit(<span class="tok-l">false</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO acc (bal) VALUES (?)&quot;</span>, Statement.RETURN_GENERATED_KEYS)) {
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> b : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">100</span>, <span class="tok-n">40</span>, <span class="tok-n">80</span>, <span class="tok-n">60</span>, <span class="tok-n">20</span>}) {
+                    ps.setInt(<span class="tok-n">1</span>, b);
+                    ps.addBatch();
+                }
+                ps.executeBatch();
+                c.commit();
+            }
             <span class="tok-k">try</span> (Statement st = c.createStatement()) {
                 st.execute(<span class="tok-s">&quot;UPDATE acc SET bal = bal - 30 WHERE id = 1&quot;</span>);
                 st.execute(<span class="tok-s">&quot;UPDATE acc SET bal = bal + 30 WHERE id = 2&quot;</span>);
@@ -205,8 +238,10 @@ safe
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
-40</code></pre></figure>
-<p>JdbcTx pehle table aur 100, 40 commit karta hai, kyunki auto-commit abhi on hai. Phir auto-commit band hota hai. Ek UPDATE 30 ghataata hai. Doosra 30 jodta hai. <code>rollback()</code> dono hata deta hai. SELECT 100 phir 40 print karta hai. Group adhura nahi rehta. Yahi transaction chapter wala rule hai, ab Java call ke saath.</p>
+40
+80
+60
+20</code></pre></figure>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
 <p>Students: id 1 Asha, id 2 Rahul. Buri string <code>x' OR '1'='1</code> hai. Jodi hui query mein quote jaldi band hota hai, aur <code>OR '1'='1'</code> har row ko rakh leta hai. Output Asha aur Rahul hai. Prepared statement mein wahi characters ek naam hain. Table mein woh naam nahi hai. COUNT 0 hai.</p>
 <p>Transfer: id 1 pe 100, id 2 pe 40. Group ke andar 100 se 30 ghata, 40 mein 30 joda. Rollback dono writes hataata hai. Print 100, phir 40. CREATE is group mein nahi tha, isliye table rollback ke baad bhi maujood hai. MySQL aur Postgres pe bhi <code>setAutoCommit(false)</code> aur <code>rollback()</code> isi shape mein chalenge. URL aur driver class badlenge.</p>
@@ -230,7 +265,9 @@ safe
 <details class="note qa" id="hi-q3"><summary><code>setString</code> ka pehla number 1 kyun hai?</summary><div class="qa__a prose"><p>JDBC parameters 1 se ginta hai. Pehla <code>?</code> index 1 hai. Index 0 error hai. Do <code>?</code> hon to doosra index 2 hai. Order query mein <code>?</code> ke order jaisa hai.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Is transfer program mein 100 aur 40 kyun wapas aate hain?</summary><div class="qa__a prose"><p>Auto-commit band hai. Do UPDATE ek group hain. <code>rollback()</code> group hata deta hai. CREATE pehle commit ho chuka tha, isliye table rehti hai. Balances 100 aur 40 hain, transfer se pehle jaise.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>H2, MySQL, aur Postgres pe Java code kahan milta hai?</summary><div class="qa__a prose"><p><code>Connection</code>, <code>PreparedStatement</code>, <code>setString</code>, <code>setAutoCommit</code>, aur <code>rollback</code> teeno pe same shape ke hain. URL badalta hai. Driver ka jar badalta hai. SQL ke apne farak, jaise isolation ka default, JDBC chhupata nahi. Galat SQL pe driver error laata hai.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>try-with-resources yahan kya band karta hai?</summary><div class="qa__a prose"><p>Connection aur statement method ke end pe band hote hain, chahe beech mein exception aaye. Khula connection baad ki request ke liye ruk jaata hai. Is lesson mein ek connection hai. Pool wali app mein bhi close zaroori hai, warna pool khali ho jaata hai.</p></div></details>
+<details class="note qa" id="hi-q6"><summary>try-with-resources yahan kya band karta hai?</summary><div class="qa__a prose"><p><code>Connection</code> aur statement <code>try-with-resources</code> block ke end pe apne aap band hote hain, chahe beech mein exception aaye. Khula connection pool mein wapas nahi jaata aur baad ki requests ko block kar sakta hai. Connection pool (jaise HikariCP) mein <code>close()</code> connection ko todne ke bajay pool ko return kar deta hai.</p></div></details>
+<details class="note qa" id="hi-q7"><summary>N+1 query problem aur batch updates kya hote hain?</summary><div class="qa__a prose"><p>N+1 tab hota hai jab aap 1 query se N parent rows laakar loop mein har row ke liye 1 alag child query chalate hain—ise <code>JOIN</code> ya <code>IN (...)</code> se 1 query mein badla jaata hai. Batch updates (<code>addBatch()</code> + <code>executeBatch()</code>) kai writes ko ek hi network round-trip mein bhej kar latency kam karte hain.</p></div></details>
+<details class="note qa" id="hi-q8"><summary>Connection pooling aur <code>RETURN_GENERATED_KEYS</code> kyun zaroori hain?</summary><div class="qa__a prose"><p>Connection pool (jaise HikariCP) open connections ko reuse karta hai taaki har request par naya TCP/auth handshake na ho. Auto-increment/identity IDs insert ke baad turant padhne ke liye <code>prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)</code> aur <code>getGeneratedKeys()</code> use hote hain.</p></div></details>
 <h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Yeh pages SQL transaction aur prepared statement ke hain, kyunki JDBC unhi ko bhejta hai. MySQL connector ka page driver ke calls dikhata hai. Postgres aur SQLite apna SQL side batate hain.</p>
 <ol><li><a href="https://www.postgresql.org/docs/current/tutorial-transactions.html" rel="noopener noreferrer" target="_blank">PostgreSQL transactions</a></li><li><a href="https://www.postgresql.org/docs/current/sql-prepare.html" rel="noopener noreferrer" target="_blank">PostgreSQL PREPARE</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/sql-prepared-statements.html" rel="noopener noreferrer" target="_blank">MySQL prepared statements</a></li><li><a href="https://dev.mysql.com/doc/connector-j/en/connector-j-usagenotes-basic.html" rel="noopener noreferrer" target="_blank">MySQL Connector/J</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/commit.html" rel="noopener noreferrer" target="_blank">MySQL COMMIT</a></li><li><a href="https://www.sqlite.org/lang_transaction.html" rel="noopener noreferrer" target="_blank">SQLite transactions</a></li></ol></div>
@@ -241,7 +278,7 @@ safe
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 18 of 20</p>
       <p class="lede">JDBC is the Java library that sends SQL to a database. A prepared statement treats the quote as a value.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=jdbc">jdbc</a> <a class="tag" href="../../../search/?tag=prepared-statement">prepared-statement</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
@@ -252,20 +289,41 @@ safe
 <p>A <code>Connection</code> is opened from a JDBC URL. This chapter uses an in-memory H2 database (<code>jdbc:h2:mem:...</code>) that vanishes when the process exits, whereas MySQL uses <code>jdbc:mysql://host/db</code> (<code>com.mysql.cj.jdbc.Driver</code>) and Postgres uses <code>jdbc:postgresql://host/db</code> (<code>org.postgresql.Driver</code>). Only the JAR and URL change; <code>PreparedStatement</code> calls like <code>setString</code> and <code>executeQuery</code> stay identical across all three engines.</p>
 <p>Placeholders (<code>?</code>) are 1-indexed (not 0-indexed), so <code>setString(1, name)</code> binds <code>name</code> to the first <code>?</code>. Instead of splicing the string into SQL with quotes, the driver sends the bound value separately so the database treats it strictly as data. In the unsafe version, concatenating <code>x' OR '1'='1</code> produces <code>WHERE name = 'x' OR '1'='1'</code>, closing the quote early and making <code>OR '1'='1'</code> true for every row—returning both Asha and Rahul. With <code>PreparedStatement</code>, that entire string is treated as a literal name, matching zero students and returning a count of <code>0</code>.</p>
 <p>Auto-commit is enabled by default in Java, making each statement its own transaction. Calling <code>setAutoCommit(false)</code> groups multiple statements—such as two <code>UPDATE</code>s—into one transaction so <code>rollback()</code> undoes both (restoring <code>100</code> and <code>40</code>), whereas <code>commit()</code> would save them. Because H2 can also roll back DDL inside a transaction, <code>CREATE</code> and <code>INSERT</code> run first while auto-commit is still on, before <code>setAutoCommit(false)</code> starts the update transaction.</p>
-<p>On a <code>ResultSet</code>, <code>next()</code> advances to the next row, and <code>getString</code>/<code>getInt</code> read 1-indexed columns. Wrapping resources in <code>try-with-resources</code> ensures the <code>Connection</code> and statements close automatically when the block ends (preventing connection leaks in pooled apps). <code>SQLException</code> is a checked exception—while these demos declare <code>throws Exception</code> for brevity, production code catches it, logs details safely, and never leaks raw SQL to the user. Finally, remember that JDBC simply transports your SQL: MySQL and Postgres differences (identifier case, <code>LIKE</code>, default isolation) still apply.</p>
+<p>On a <code>ResultSet</code>, <code>next()</code> advances to the next row, and <code>getString</code>/<code>getInt</code> read 1-indexed columns. Wrapping resources in <code>try-with-resources</code> ensures the <code>Connection</code> and statements close automatically <strong>when that block ends</strong>. <code>SQLException</code> is a checked exception—while these demos declare <code>throws Exception</code> for brevity, production code catches it, logs details safely, and never leaks raw SQL to the user. Finally, remember that JDBC simply transports your SQL: MySQL and Postgres differences (identifier case, <code>LIKE</code>, default isolation) still apply.</p>
+<p>Four more patterns matter in production JDBC apps:</p>
+<ul><li><strong>Connection pooling (HikariCP):</strong> Opening a fresh database connection per request is like hiring and firing a waiter for every single dish—slow and expensive. A connection pool keeps reusable <code>Connection</code> objects open; exiting <code>try-with-resources</code> returns the connection to the pool instead of tearing it down.</li><li><strong>N+1 query problem:</strong> Fetching 5 students in <code>1</code> query and then looping to run <code>5</code> separate queries for their payments (<code>1 + N = 6</code> round-trips) kills throughput. Fix it with one <code>JOIN</code> or <code>WHERE student_id IN (...)</code> query.</li><li><strong>Batch updates:</strong> Instead of 500 separate <code>executeUpdate()</code> round-trips, <code>ps.addBatch()</code> and <code>ps.executeBatch()</code> (with <code>setAutoCommit(false)</code>) send all writes in one batch.</li><li><strong>Generated keys:</strong> Pass <code>Statement.RETURN_GENERATED_KEYS</code> to <code>prepareStatement</code> and call <code>ps.getGeneratedKeys()</code> to read auto-increment/identity IDs created by the database.</li></ul>
 <h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
-<p>Brute force glues the name into the SQL string. The better step escapes quotes by hand, and a new character still slips through. The optimal step is a PreparedStatement, with <code>?</code>, and <code>setString</code>. The build runs the SQL script first, then two Java programs.</p>
-<p>The input table is the student list the Java program creates: Asha and Rahul.</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">id</th><th scope="col">name</th></tr></thead><tbody><tr><th scope="row">1</th><td>Asha</td></tr><tr><th scope="row">2</th><td>Rahul</td></tr></tbody></table></div>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
-INSERT INTO student VALUES (1, 'Asha'), (2, 'Rahul');
-SELECT id, name FROM student ORDER BY id;</code></pre></figure>
+<p>Concatenating user input directly into a SQL string is unsafe, and manual quote escaping still misses edge cases. The right approach is <code>PreparedStatement</code> with <code>?</code> placeholders and <code>setString</code>. Below are 4 worked examples: the first two run on SQLite with 5-row sample data (filtering and fixing N+1), and the next two show Java JDBC (<code>H2</code> in-memory, <code>// concept-model</code>) for injection safety, transactions, batch inserts, and generated keys.</p>
+<p><strong>Example 1 (SQLite — 5-row student table &amp; safe filter):</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">fee</th></tr></thead><tbody><tr><th scope="row">1</th><td>Asha</td><td>500</td></tr><tr><th scope="row">2</th><td>Rahul</td><td>600</td></tr><tr><th scope="row">3</th><td>Meera</td><td>550</td></tr><tr><th scope="row">4</th><td>Kabir</td><td>700</td></tr><tr><th scope="row">5</th><td>Sara</td><td>650</td></tr></tbody></table></div>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, fee INTEGER NOT NULL);
+INSERT INTO student VALUES (1, 'Asha', 500), (2, 'Rahul', 600), (3, 'Meera', 550), (4, 'Kabir', 700), (5, 'Sara', 650);
+SELECT id, name, fee FROM student WHERE fee &gt;= 600 ORDER BY id;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
-1|Asha
-2|Rahul</code></pre></figure>
-<p>CREATE builds student. INSERT gives Asha 1 and Rahul 2. SELECT shows both names in id order. InjectDemo inserts these same two rows. The SQL box runs on SQLite. The Java box runs on H2. The numbers match. The engines differ.</p>
-<figure class="code"><figcaption><span>InjectDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|fee
+2|Rahul|600
+4|Kabir|700
+5|Sara|650</code></pre></figure>
+<p><strong>Example 2 (SQLite — fixing N+1 with one JOIN across 5 students &amp; 5 payments):</strong></p>
+<p>Instead of running a separate <code>SELECT</code> inside a loop for each student, a single <code>JOIN</code> fetches all 5 students and their payments in one round-trip.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">amount</th></tr></thead><tbody><tr><th scope="row">1</th><td>Asha</td><td>500</td></tr><tr><th scope="row">2</th><td>Rahul</td><td>600</td></tr><tr><th scope="row">3</th><td>Meera</td><td>550</td></tr><tr><th scope="row">4</th><td>Kabir</td><td>700</td></tr><tr><th scope="row">5</th><td>Sara</td><td>650</td></tr></tbody></table></div>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE student2 (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE payment (id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL, amount INTEGER NOT NULL);
+INSERT INTO student2 VALUES (1,'Asha'),(2,'Rahul'),(3,'Meera'),(4,'Kabir'),(5,'Sara');
+INSERT INTO payment VALUES (10,1,500),(11,2,600),(12,3,550),(13,4,700),(14,5,650);
+SELECT s.id, s.name, p.amount
+FROM student2 s
+JOIN payment p ON p.student_id = s.id
+ORDER BY s.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|amount
+1|Asha|500
+2|Rahul|600
+3|Meera|550
+4|Kabir|700
+5|Sara|650</code></pre></figure>
+<p><strong>Example 3 (Java JDBC on H2 — SQL injection vs <code>PreparedStatement</code> on 5 students):</strong></p>
+<figure class="code"><figcaption><span>InjectDemo.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
 <span class="tok-k">import</span> java.sql.DriverManager;
 <span class="tok-k">import</span> java.sql.PreparedStatement;
 <span class="tok-k">import</span> java.sql.ResultSet;
@@ -273,11 +331,11 @@ SELECT id, name FROM student ORDER BY id;</code></pre></figure>
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> InjectDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// Local H2 only. The bad string is a lesson, not a live attack.</span>
+        <span class="tok-c">// concept-model: requires H2 JDBC driver jar at runtime</span>
         <span class="tok-k">try</span> (Connection c = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:inj&quot;</span>);
              Statement st = c.createStatement()) {
             st.execute(<span class="tok-s">&quot;CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(40))&quot;</span>);
-            st.execute(<span class="tok-s">&quot;INSERT INTO student VALUES (1,'Asha'),(2,'Rahul')&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO student VALUES (1,'Asha'),(2,'Rahul'),(3,'Meera'),(4,'Kabir'),(5,'Sara')&quot;</span>);
             String badName = <span class="tok-s">&quot;x' OR '1'='1&quot;</span>;
             String badSql = <span class="tok-s">&quot;SELECT name FROM student WHERE name = '&quot;</span> + badName + <span class="tok-s">&quot;' ORDER BY id&quot;</span>;
             System.out.println(<span class="tok-s">&quot;bad&quot;</span>);
@@ -299,23 +357,35 @@ SELECT id, name FROM student ORDER BY id;</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>bad
 Asha
 Rahul
+Meera
+Kabir
+Sara
 safe
 0</code></pre></figure>
-<p>The program builds the table and inserts two students. The <code>bad</code> section glues the name between quotes. <code>x' OR '1'='1</code> becomes part of the SQL. Both names print: Asha, then Rahul. The <code>safe</code> section uses <code>COUNT(*)</code> and <code>?</code>. <code>setString</code> makes the whole name a value. No row matches. The print is 0.</p>
-<figure class="code"><figcaption><span>JdbcTx.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<p>Unsafe string concatenation turns <code>OR '1'='1'</code> into SQL syntax and returns all 5 students, while <code>PreparedStatement</code> treats the whole string as a literal name and returns <code>0</code>.</p>
+<p><strong>Example 4 (Java JDBC on H2 — Transaction rollback, batch insert &amp; generated keys):</strong></p>
+<figure class="code"><figcaption><span>JdbcTx.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
 <span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
 <span class="tok-k">import</span> java.sql.ResultSet;
 <span class="tok-k">import</span> java.sql.Statement;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> JdbcTx {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// Create the rows first. H2 can roll DDL back if it sits in the same transaction.</span>
+        <span class="tok-c">// concept-model: requires H2 JDBC driver jar at runtime</span>
         <span class="tok-k">try</span> (Connection c = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:tx&quot;</span>)) {
             <span class="tok-k">try</span> (Statement st = c.createStatement()) {
-                st.execute(<span class="tok-s">&quot;CREATE TABLE acc (id INT PRIMARY KEY, bal INT)&quot;</span>);
-                st.execute(<span class="tok-s">&quot;INSERT INTO acc VALUES (1,100),(2,40)&quot;</span>);
+                st.execute(<span class="tok-s">&quot;CREATE TABLE acc (id INT AUTO_INCREMENT PRIMARY KEY, bal INT)&quot;</span>);
             }
             c.setAutoCommit(<span class="tok-l">false</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO acc (bal) VALUES (?)&quot;</span>, Statement.RETURN_GENERATED_KEYS)) {
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> b : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">100</span>, <span class="tok-n">40</span>, <span class="tok-n">80</span>, <span class="tok-n">60</span>, <span class="tok-n">20</span>}) {
+                    ps.setInt(<span class="tok-n">1</span>, b);
+                    ps.addBatch();
+                }
+                ps.executeBatch();
+                c.commit();
+            }
             <span class="tok-k">try</span> (Statement st = c.createStatement()) {
                 st.execute(<span class="tok-s">&quot;UPDATE acc SET bal = bal - 30 WHERE id = 1&quot;</span>);
                 st.execute(<span class="tok-s">&quot;UPDATE acc SET bal = bal + 30 WHERE id = 2&quot;</span>);
@@ -329,8 +399,10 @@ safe
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
-40</code></pre></figure>
-<p>JdbcTx commits the table and the balances 100 and 40 first, because auto-commit is still on. Then auto-commit turns off. One UPDATE subtracts 30. The other adds 30. <code>rollback()</code> removes both. The SELECT prints 100, then 40. The group does not stay half-finished. That is the rule from the transaction chapter, now with a Java call.</p>
+40
+80
+60
+20</code></pre></figure>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
 <p>The students are id 1 Asha and id 2 Rahul. The bad string is <code>x' OR '1'='1</code>. In the glued query the quote closes early, and <code>OR '1'='1'</code> keeps every row. The output is Asha and Rahul. Inside the prepared statement those same characters are one name. The table has no such name. The count is 0.</p>
 <p>The transfer: id 1 holds 100, id 2 holds 40. Inside the group, 30 leaves 100 and 30 joins 40. Rollback removes both writes. The print is 100, then 40. CREATE was outside this group, so the table is still there after rollback. On MySQL and on Postgres, <code>setAutoCommit(false)</code> and <code>rollback()</code> run in this same shape. The URL and the driver class change.</p>
@@ -354,7 +426,9 @@ safe
 <details class="note qa" id="en-q3"><summary>Why is the first number in <code>setString</code> 1?</summary><div class="qa__a prose"><p>JDBC counts parameters from 1. The first <code>?</code> is index 1. Index 0 is an error. With two <code>?</code> marks, the second is index 2. The order follows the order of <code>?</code> in the query.</p></div></details>
 <details class="note qa" id="en-q4"><summary>Why do 100 and 40 come back in this transfer program?</summary><div class="qa__a prose"><p>Auto-commit is off. The two UPDATE statements are one group. <code>rollback()</code> removes the group. CREATE had already committed, so the table remains. The balances are 100 and 40, as they were before the transfer.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Where does the Java code match on H2, MySQL, and Postgres?</summary><div class="qa__a prose"><p><code>Connection</code>, <code>PreparedStatement</code>, <code>setString</code>, <code>setAutoCommit</code>, and <code>rollback</code> have the same shape on all three. The URL changes. The driver jar changes. SQL differences, such as the default isolation, stay visible. JDBC does not hide them. Bad SQL comes back as a driver error.</p></div></details>
-<details class="note qa" id="en-q6"><summary>What does try-with-resources close here?</summary><div class="qa__a prose"><p>The connection and the statement close at the end of the method, even when an exception happens in the middle. A connection left open waits there and blocks a later request. This lesson has one connection. A pooled app still needs the close, or the pool runs empty.</p></div></details>
+<details class="note qa" id="en-q6"><summary>What does try-with-resources close here?</summary><div class="qa__a prose"><p>The <code>Connection</code> and the statement close automatically at the end of the <code>try-with-resources</code> block, even when an exception happens. In a connection pool (like HikariCP), closing returns the connection to the pool instead of leaving it leaked and starving later requests.</p></div></details>
+<details class="note qa" id="en-q7"><summary>What are the N+1 problem and batch updates in JDBC?</summary><div class="qa__a prose"><p>The N+1 problem happens when 1 query loads N parent rows and a loop runs N separate child queries; fix it with a single <code>JOIN</code> or <code>IN (...)</code> query. Batch updates (<code>addBatch()</code> + <code>executeBatch()</code>) send many writes in one network round-trip to cut latency.</p></div></details>
+<details class="note qa" id="en-q8"><summary>Why do production apps use connection pooling and <code>RETURN_GENERATED_KEYS</code>?</summary><div class="qa__a prose"><p>A connection pool (such as HikariCP) reuses open <code>Connection</code> objects so requests avoid repeated TCP/auth handshakes. Passing <code>Statement.RETURN_GENERATED_KEYS</code> to <code>prepareStatement</code> and calling <code>getGeneratedKeys()</code> lets you read database-generated auto-increment IDs right after insert.</p></div></details>
 <h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>These pages cover the SQL transaction and the prepared statement, because JDBC sends those. The MySQL connector page shows the driver calls. Postgres and SQLite state their SQL side.</p>
 <ol><li><a href="https://www.postgresql.org/docs/current/tutorial-transactions.html" rel="noopener noreferrer" target="_blank">PostgreSQL transactions</a></li><li><a href="https://www.postgresql.org/docs/current/sql-prepare.html" rel="noopener noreferrer" target="_blank">PostgreSQL PREPARE</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/sql-prepared-statements.html" rel="noopener noreferrer" target="_blank">MySQL prepared statements</a></li><li><a href="https://dev.mysql.com/doc/connector-j/en/connector-j-usagenotes-basic.html" rel="noopener noreferrer" target="_blank">MySQL Connector/J</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/commit.html" rel="noopener noreferrer" target="_blank">MySQL COMMIT</a></li><li><a href="https://www.sqlite.org/lang_transaction.html" rel="noopener noreferrer" target="_blank">SQLite transactions</a></li></ol></div>

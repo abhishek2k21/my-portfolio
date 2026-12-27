@@ -13,130 +13,253 @@ A sale referencing a dish that does not exist is a broken record, and a second d
 
 ## Definition
 
-A primary key uniquely identifies each row in a table. In `dish`, `id` is the primary key: `id` 1 belongs to `dosa`, and no other row can reuse `1`. A primary key is always unique and never null, where `NOT NULL` is the rule requiring a cell to hold a value—for example, `name TEXT NOT NULL` ensures every dish has a name, and `qty INTEGER NOT NULL` ensures every sale has a quantity.
+A **primary key** uniquely identifies every row in a table (`NOT NULL` + unique, and only one primary key per table). A **candidate key** is any column or set of columns that can uniquely identify each row (for example, both `id` and `code` if `code` is `NOT NULL UNIQUE`); one candidate key is chosen as the primary key. When two or more columns together form the primary key, it is called a **composite key** (such as `PRIMARY KEY (combo_id, dish_id)`).
 
-A foreign key points to a primary key in another table. Declaring `sale.dish_id REFERENCES dish(id)` means the number in `dish_id` must already exist as an `id` in `dish`—the sale points at the dish, not the other way around. `UNIQUE` is a close cousin of the primary key that also forbids duplicate values, and while a table can have multiple `UNIQUE` constraints, it can still have only one primary key.
+A **foreign key** points to a primary (or unique) key in another table (`sale.dish_id REFERENCES dish(id)`). What happens when a parent row is deleted is controlled by the **ON DELETE** action: `RESTRICT` / `NO ACTION` blocks the delete, `CASCADE` deletes matching child rows too, and `SET NULL` sets the child's foreign key to `NULL`.
 
-The build runner executes SQLite with foreign keys enabled. An insert with `dish_id` 9 would fail because no dish has `id` 9, and since a failed statement stops the build, this script omits the failing insert and only runs the valid row. Postgres and MySQL InnoDB both enforce foreign keys by default (unlike legacy MyISAM storage), while SQLite leaves them off unless the connection explicitly enables them with `PRAGMA foreign_keys = ON`, which this runner does.
+**UNIQUE** forbids duplicate non-null values, and in PostgreSQL, MySQL, and SQLite a `UNIQUE` column allows **multiple `NULL`s** (because `NULL != NULL` in SQL). **CHECK** enforces a boolean rule on column values (such as `CHECK (price > 0)`), and `NOT NULL` forbids missing values.
 
-Deleting `dosa` while a sale still points to it is also rejected when foreign keys are enforced. Rather than deleting, this script inserts `dosa`, records one sale for dish `1` with quantity `2`, and joins both tables so you can see the linked pair.
+**DDL Portability Note:** `id INTEGER PRIMARY KEY` auto-generates IDs only in **SQLite**; **PostgreSQL** requires `GENERATED ALWAYS AS IDENTITY` and **MySQL** requires `AUTO_INCREMENT`. SQLite also requires `PRAGMA foreign_keys = ON` per connection, whereas Postgres and MySQL InnoDB enforce foreign keys by default.
 
 ## Example
 
-Brute force is memorising the printed rows, the better step writes the input table first, and the optimal step is the query the build runs, with the output table under it.
+Below are 5-row `dish` and 5-row `sale` tables demonstrating `UNIQUE`, `CHECK`, and `ON DELETE CASCADE`:
 
-dish has a primary key. sale.dish_id is a foreign key. The sale points at dosa.
+| id | code | name | price |
+| --- | --- | --- | --- |
+| 1 | D01 | dosa | 120 |
+| 2 | NULL | idli | 40 |
+| 3 | NULL | vada | 50 |
+| 4 | P01 | poha | 45 |
+| 5 | R01 | paratha | 90 |
 
-| sale.id | dish.name | qty |
-| --- | --- | --- |
-| 1 | dosa | 2 |
+**Dialect: SQLite** (DDL setup + Query 1: `UNIQUE` column `code` allows multiple `NULL`s)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
-CREATE TABLE sale (id INTEGER PRIMARY KEY, dish_id INTEGER NOT NULL REFERENCES dish(id), qty INTEGER NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa');
-INSERT INTO sale VALUES (1, 1, 2);
-SELECT sale.id, dish.name, sale.qty FROM sale JOIN dish ON dish.id = sale.dish_id;
+-- Dialect: SQLite (PostgreSQL: GENERATED ALWAYS AS IDENTITY, MySQL: AUTO_INCREMENT)
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE dish (
+  id INTEGER PRIMARY KEY,
+  code TEXT UNIQUE,
+  name TEXT NOT NULL,
+  price INTEGER NOT NULL CHECK (price > 0)
+);
+
+CREATE TABLE sale (
+  id INTEGER PRIMARY KEY,
+  dish_id INTEGER NOT NULL REFERENCES dish(id) ON DELETE CASCADE,
+  qty INTEGER NOT NULL CHECK (qty > 0)
+);
+
+INSERT INTO dish (id, code, name, price) VALUES
+  (1, 'D01', 'dosa', 120),
+  (2, NULL, 'idli', 40),
+  (3, NULL, 'vada', 50),
+  (4, 'P01', 'poha', 45),
+  (5, 'R01', 'paratha', 90);
+
+INSERT INTO sale (id, dish_id, qty) VALUES
+  (1, 1, 2),
+  (2, 2, 3),
+  (3, 1, 1),
+  (4, 4, 2),
+  (5, 5, 1);
+
+SELECT id, code, name, price FROM dish ORDER BY id;
 ```
 
 **Expected output**
 
 ```output
-id|name|qty
-1|dosa|2
+id|code|name|price
+1|D01|dosa|120
+2|NULL|idli|40
+3|NULL|vada|50
+4|P01|poha|45
+5|R01|paratha|90
 ```
 
-Read the two CREATE statements before the inserts. dish.id is INTEGER PRIMARY KEY, so it identifies one dish. sale.id is its own primary key, so it identifies one sale. sale.dish_id is INTEGER NOT NULL and REFERENCES dish(id). The NOT NULL means the sale must name a dish. The REFERENCES means that name must already exist. INSERT INTO dish writes dosa as id 1. INSERT INTO sale writes sale 1 with dish_id 1 and qty 2. That dish_id matches, so the insert succeeds.
+Input `sale` rows:
 
-The SELECT joins sale to dish on the key. The output is one line, 1|dosa|2. The 1 is sale.id, not a second copy of the dish id. The name dosa comes from dish. The 2 is the quantity. There is no second line, because there is one sale and one dish.
+| id | dish_id | qty |
+| --- | --- | --- |
+| 1 | 1 | 2 |
+| 2 | 2 | 3 |
+| 3 | 1 | 1 |
+| 4 | 4 | 2 |
+| 5 | 5 | 1 |
 
-If the sale insert used dish_id 9, SQLite would reject it on this runner, and Postgres would reject it, and MySQL InnoDB would reject it. You would see an error instead of a pipe table. The chapter does not print that error, because the build treats a failed statement as a broken script. Remember the rule from the successful row: the foreign key value is a primary key that is already there.
+**Dialect: SQLite** (Query 2: join `sale` and `dish` on the foreign key to compute totals)
+
+```sql
+SELECT sale.id, dish.name, sale.qty, dish.price * sale.qty AS total
+FROM sale
+JOIN dish ON dish.id = sale.dish_id
+ORDER BY sale.id;
+```
+
+**Expected output**
+
+```output
+id|name|qty|total
+1|dosa|2|240
+2|idli|3|120
+3|dosa|1|120
+4|poha|2|90
+5|paratha|1|90
+```
+
+The `sale` table before the delete:
+
+| id | dish_id | qty |
+| --- | --- | --- |
+| 1 | 1 | 2 |
+| 2 | 2 | 3 |
+| 3 | 1 | 1 |
+| 4 | 4 | 2 |
+| 5 | 5 | 1 |
+
+**Dialect: SQLite** (Query 3: `ON DELETE CASCADE` — deleting `dish` 4 (`poha`) automatically deletes `sale` 4)
+
+```sql
+DELETE FROM dish WHERE id = 4;
+SELECT id, dish_id, qty FROM sale ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|dish_id|qty
+1|1|2
+2|2|3
+3|1|1
+5|5|1
+```
+
+Input rows for `combo_item`:
+
+| combo_id | dish_id | qty |
+| --- | --- | --- |
+| 101 | 1 | 1 |
+| 101 | 2 | 2 |
+| 102 | 1 | 1 |
+| 102 | 3 | 2 |
+| 103 | 5 | 1 |
+
+**Dialect: SQLite** (Query 4: Composite primary key `(combo_id, dish_id)` — prevents the same dish twice in one combo)
+
+```sql
+-- Dialect: SQLite (composite PK syntax is portable across SQLite, PostgreSQL, MySQL)
+CREATE TABLE combo_item (
+  combo_id INTEGER NOT NULL,
+  dish_id INTEGER NOT NULL REFERENCES dish(id),
+  qty INTEGER NOT NULL CHECK (qty > 0),
+  PRIMARY KEY (combo_id, dish_id)
+);
+
+INSERT INTO combo_item VALUES
+  (101, 1, 1),
+  (101, 2, 2),
+  (102, 1, 1),
+  (102, 3, 2),
+  (103, 5, 1);
+
+SELECT combo_id, dish_id, qty FROM combo_item ORDER BY combo_id, dish_id;
+```
+
+**Expected output**
+
+```output
+combo_id|dish_id|qty
+101|1|1
+101|2|2
+102|1|1
+102|3|2
+103|5|1
+```
 
 ## Dry run
 
-Start empty. Insert dish id 1, name dosa. The primary key 1 now identifies that row. Insert sale id 1, dish_id 1, qty 2. The foreign key looks up dish id 1, finds dosa, and allows the insert. Join sale to dish where the ids match. Print id|name|qty and then 1|dosa|2. A second dish insert with id 1 would fail on the primary key, before any sale is involved. A sale insert with dish_id 9 would fail on the foreign key, because 9 identifies no row. Neither failure is in the fence. The fence is the one pair that passed both keys.
+1. Query 1 shows both `idli` and `vada` inserted with `code = NULL` even though `code` is `UNIQUE`, because SQLite/Postgres/MySQL allow multiple `NULL`s in `UNIQUE` columns.
+2. Query 2 matches `sale.dish_id` with `dish.id` and calculates `qty * price` for each of the 5 sales.
+3. Query 3 deletes `dish` 4 (`poha`); because of `ON DELETE CASCADE`, `sale` 4 (`dish_id = 4`) is automatically deleted as well.
+4. Query 4 allows `(101, 1)` and `(101, 2)` because each pair is unique, while inserting `(101, 1)` again would violate the composite primary key.
 
 ## Common mistakes
 
-- Calling the foreign key the thing that identifies the dish. dish.id identifies the dish. sale.dish_id only points at it.
-- Expecting the script to print the rejected insert. The runner stops on the error, so the shown script inserts a valid dish_id.
-- Assuming every SQLite connection checks foreign keys. The default is off. This build turns them on. Postgres checks them without that extra switch. MySQL InnoDB checks them. MyISAM did not.
-- Leaving dish_id nullable and then being surprised by a sale with no dish. This column is NOT NULL, so the sale must name one.
-- Using the same id number as if sale.id and dish.id were one key. Each table has its own primary key. They match here only because dish_id copied dish.id.
+- Claiming a `UNIQUE` column allows only one `NULL`. PostgreSQL, MySQL, and SQLite all allow multiple `NULL`s in a `UNIQUE` column.
+- Assuming SQLite enforces foreign keys by default; every connection must run `PRAGMA foreign_keys = ON`.
+- Assuming `id INTEGER PRIMARY KEY` auto-increments in Postgres or MySQL (Postgres uses `GENERATED ... AS IDENTITY`, MySQL uses `AUTO_INCREMENT`).
+- Adding a foreign key without choosing an `ON DELETE` action—default `RESTRICT`/`NO ACTION` rejects parent deletes when child rows exist.
+- Misunderstanding composite keys: `(101, 1)` and `(102, 1)` are distinct pairs, whereas `(101, 1)` cannot appear twice.
 
 ## Summary
 
-- **Primary key.** It identifies one row. dish id 1 is dosa, and a second row cannot use 1.
-- **Foreign key.** sale.dish_id points at dish.id. The sale points at the dish. The dish does not point at itself.
-- **Passed row.** The insert of dish_id 1 succeeds, and the join prints 1|dosa|2.
-- **Rejected row.** dish_id 9 would fail on this runner. The script does not include that failure, because a failed statement stops the build.
-- **Engines.** Postgres and MySQL InnoDB enforce the foreign key. SQLite enforces it here because the runner turns foreign keys on.
+- **Primary, Candidate, Composite Keys.** A primary key identifies each row (`NOT NULL` + unique); candidate keys are all valid unique identifiers; a composite key spans multiple columns.
+- **Foreign Key & ON DELETE.** A foreign key points to a parent row; `ON DELETE CASCADE`, `RESTRICT`, or `SET NULL` defines what happens when the parent is deleted.
+- **UNIQUE & NULL.** PostgreSQL, MySQL, and SQLite allow multiple `NULL`s in a `UNIQUE` column.
+- **CHECK & NOT NULL.** `CHECK (price > 0)` rejects invalid values and `NOT NULL` forbids missing cells.
+- **DDL Portability.** `id INTEGER PRIMARY KEY` auto-increments only in SQLite; SQLite also needs `PRAGMA foreign_keys = ON`.
 
-The next chapter is the extra structure that makes a lookup of id 2 faster, and the plan that shows the jump.
+The next chapter filters and sorts rows with `WHERE`, `IN`, `BETWEEN`, `IS NULL`, `DISTINCT`, `ORDER BY`, and `LIMIT`.
 
 ## Practice
 
-1. Which column identifies the dish, and which column only points at it?
+1. If `dish` has `code TEXT UNIQUE` and you insert two rows with `code = NULL`, what happens in PostgreSQL, MySQL, and SQLite?
 
 :::answer
-dish.id is the primary key, so it identifies dosa. sale.dish_id is the foreign key. It stores 1, which is dosa's id. sale.id identifies the sale, and that 1 in the output is the sale id.
+The inserts succeed in all three engines (PostgreSQL, MySQL, and SQLite) because `NULL` is never equal to `NULL` in SQL—so a `UNIQUE` column allows multiple `NULL`s.
 :::
 
-2. Why does the sale insert succeed?
+2. What is the difference between `ON DELETE CASCADE` and `ON DELETE RESTRICT`?
 
 :::answer
-dish_id is 1, and dish already has id 1. REFERENCES dish(id) finds that row. NOT NULL is also satisfied. The join then prints 1|dosa|2.
+`ON DELETE RESTRICT` (or `NO ACTION`) blocks deleting a parent row if any child row references it. `ON DELETE CASCADE` automatically deletes all referencing child rows when the parent row is deleted.
 :::
 
-3. What would dish_id 9 do on this runner?
+3. What does `PRIMARY KEY (combo_id, dish_id)` enforce in `combo_item`?
 
 :::answer
-The runner has foreign keys on. No dish has id 9, so the insert fails. Postgres and MySQL InnoDB would also reject it. The script does not run that insert, because a failure stops the build.
-:::
-
-4. Why is a second dish with id 1 illegal even before the sale?
-
-:::answer
-The primary key identifies one row. id 1 is already dosa. Another row with id 1 fails the primary key. That check does not need a foreign key. It is the rule on dish itself.
+It defines a composite primary key: `combo_id` can repeat and `dish_id` can repeat, but the pair `(combo_id, dish_id)` must be unique and neither column can be `NULL`.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is a primary key?
+Can a `UNIQUE` column contain more than one `NULL`?
 ---
-A primary key identifies one row. In dish, id is that key. The value 1 names dosa, it cannot be null, and a second row cannot use it. sale has its own primary key, also named id, which identifies the sale rather than the dish.
+Yes. In PostgreSQL (by default), MySQL, and SQLite, a `UNIQUE` column allows multiple `NULL`s because `NULL != NULL` in SQL. A `PRIMARY KEY`, by contrast, can never be `NULL`.
 :::
 
 :::qa
-What is a foreign key?
+What is the difference between a candidate key, a primary key, and a composite key?
 ---
-A foreign key points at a primary key in another table. sale.dish_id REFERENCES dish(id), so every sale must store a dish id that already exists. The sale points at the dish. The dish does not point at the sale. A primary key is not itself a foreign key.
+A candidate key is any column or set of columns that can uniquely identify every row. The one chosen as the table's main identifier is the primary key. When a key combines two or more columns (such as `(combo_id, dish_id)`), it is a composite key.
 :::
 
 :::qa
-Why does the output show one row, 1|dosa|2?
+What `ON DELETE` actions can a foreign key use?
 ---
-The script inserts dosa as dish 1, then one sale with dish_id 1 and qty 2. The join matches those keys. The printed 1 is sale.id. dosa is the dish name. 2 is the quantity. There is no second sale, so there is no second line.
+The main actions are `RESTRICT` / `NO ACTION` (blocks parent delete if children exist), `CASCADE` (deletes child rows when the parent is deleted), and `SET NULL` (sets the child foreign key to `NULL`).
 :::
 
 :::qa
-Why is the failing insert not in the script?
+What does a `CHECK` constraint do?
 ---
-The build runs each statement and treats an error as a broken chapter. Inserting dish_id 9 would fail, because foreign keys are on and no dish has id 9. The script shows the insert that passes, and you remember the rejection as the rule, not as a printed pipe table.
+A `CHECK` constraint validates a boolean condition on every write, such as `CHECK (price > 0)` or `CHECK (qty > 0)`. If the condition evaluates to false, the `INSERT` or `UPDATE` is rejected.
 :::
 
 :::qa
-Where do MySQL, Postgres, and SQLite disagree on foreign keys?
+Why are foreign keys disabled by default in SQLite?
 ---
-Postgres enforces REFERENCES. MySQL enforces it on InnoDB and did not enforce it on old MyISAM tables. SQLite accepts the REFERENCES syntax and ignores it until the connection runs PRAGMA foreign_keys = ON. This build runs that pragma, so a bad dish_id fails here the way it fails on Postgres.
+For backward compatibility, SQLite defaults `PRAGMA foreign_keys` to `OFF`. Each connection must run `PRAGMA foreign_keys = ON;` to enforce foreign key checks and `ON DELETE` actions, whereas PostgreSQL and MySQL InnoDB enforce them automatically by default.
 :::
 
-:::qa
-How is UNIQUE different from a primary key?
----
-UNIQUE also refuses repeated values. A table can have several UNIQUE constraints, and a UNIQUE column may allow a single NULL, depending on the engine. A primary key identifies the row, it is NOT NULL, and there is one of them. This dish table uses the primary key on id and does not add a separate UNIQUE.
-:::
+### Say this in the interview:
+
+- "PostgreSQL, MySQL, and SQLite all allow multiple `NULL`s in a `UNIQUE` column, whereas a `PRIMARY KEY` can never be `NULL`."
+- "A composite key enforces uniqueness across a combination of columns, and `ON DELETE CASCADE`/`RESTRICT`/`SET NULL` controls child behavior on parent deletes."
 
 ## Problems
 

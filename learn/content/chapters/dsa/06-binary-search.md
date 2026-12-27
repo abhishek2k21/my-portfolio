@@ -8,11 +8,7 @@ tags: [binary-search, lower-bound]
 
 ## Why it matters
 
-Sorted list ko slot-slot padhna `O(n)` leta hai, jabki binary search beech se poochkar aadha hissa phenk deta hai—isliye badi list par bhi bahut kam checks lagte hain.
-
-Is chapter mein teen sawal hain: aadha hissa phenkna sirf sorted array par hi sach kyun hai, `lo`, `mid`, aur `hi` window ko kaise chhota karte hain, aur lower bound exact match se alag kyun hai jahan `hi` length se shuru hota hai.
-
-`1, 3, 5, 7, 9` mein target `7` index `3` par milta hai aur `4` par `-1` aata hai; jabki `1, 2, 2, 4` mein `2` ka lower bound index `1` aur `3` ka index `3` (`4`) hai.
+Sorted array par linear scan `O(n)` leta hai, jabki binary search beech se aadha hissa phenk kar `O(log n)` mein kaam karta hai. Yahan exact search (`lo <= hi`), lower bound (`>= target`), aur upper bound (`> target`) se first/last occurrence seekhenge.
 
 ## Definition
 
@@ -37,6 +33,10 @@ Brute matlab pehla slow tarika—yahan sorted row ko left se tab tak padhna jab 
 
 Har step window ko lagbhag aadha kar deta hai, aur window mein sirf wahi indexes bachte hain jahan jawab abhi ho sakta hai—bahar wale indexes ko sorted order pehle hi mana kar chuka hota hai.
 
+#### 1.1 Sorted only
+
+`lo`, `mid`, aur `hi` active window banate hain, aur aadha hissa phenkna sirf tabhi sahi hai jab array pehle se sorted ho.
+
 #### 1.2 lo mid hi
 
 ```text
@@ -46,6 +46,10 @@ mid = lo + (hi - lo) / 2
 ### 2. Find the value
 
 Exact search ka kaam hai: yeh value kis index pe hai? Kahin nahi hai to aisa number do jo index ho hi na sake.
+
+#### 2.1 Equal
+
+Row `1, 3, 5, 7, 9` hai. Beech se chal kar exact match par index return karo—yahan `7` index `3` par milta hai.
 
 #### 2.2 Missing
 
@@ -122,13 +126,61 @@ public class LowerBound {
 
 Pehli line target `2` ki pehli fit (index `1`) hai aur doosri line target `3` ki pehli fit (index `3`, yaani `4`) hai—`3` array mein nahi hai, phir bhi jawab valid index hai.
 
-> Yaad rakho: binary search sirf sorted array par sach bolta hai. Exact miss `-1` hai, aur lower bound mein `hi` length se shuru hota hai kyunki fit ant ke baad bhi ho sakti hai.
+#### 3.3 Upper bound and first/last occurrence
+
+Socho ek sorted shelf par ek hi book ki kai copies rakhi hain: `{1, 2, 2, 2, 4}`.
+- **Lower bound** (`a[mid] < target`): pehla index jahan value `>= target` ho (yahan `2` ke liye index `1`).
+- **Upper bound** (`a[mid] <= target`): pehla index jahan value `> target` ho (yahan `2` ke liye index `4`, jahan `4` rakha hai).
+- **First & last occurrence**: `first = lower(a, target)` aur `last = upper(a, target) - 1` (agar `first == a.length` ya `a[first] != target`, to value array mein hai hi nahi).
+
+```java UpperBoundDemo.java run
+public class UpperBoundDemo {
+    static int lower(int[] a, int target) {
+        int lo = 0, hi = a.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    static int upper(int[] a, int target) {
+        int lo = 0, hi = a.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] <= target) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    public static void main(String[] args) {
+        // first and last occurrence of 2 in {1, 2, 2, 2, 4}
+        int[] a = {1, 2, 2, 2, 4};
+        int first = lower(a, 2);
+        int up = upper(a, 2);
+        int last = up - 1;
+        System.out.println(up);
+        System.out.println(first);
+        System.out.println(last);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+1
+3
+```
+
+> Yaad rakho: binary search sirf sorted array par sach bolta hai. Exact miss `-1` hai, aur lower/upper bound mein `hi` length se shuru hota hai kyunki fit ant ke baad bhi ho sakti hai.
 
 Dono programs ko ek template mat bana lena, kyunki `hi` aur loop condition alag hain—yahan `mid - 1` pehli fit ko mita sakta hai.
 
 ## Dry run
 
-Row `{1, 3, 5, 7, 9}` hai aur target `7` hai: pehla `mid` index `2` (value `5`) chhota hai isliye `lo` `3` ban jaata hai, aur agla `mid` index `3` (value `7`) milne par method `3` lautaata hai. Gayab target ke liye loop tab tak chalta hai jab tak `lo`, `hi` ke aage na nikal jaaye aur phir `-1` deta hai. `{1, 2, 2, 4}` par target `2` ka lower bound `1` (pehla `2`) aata hai, jabki target `3` `2` aur `4` ke beech girta hai isliye `3` (`4` ka index) milta hai.
+`{1, 3, 5, 7, 9}` par `7` index `3` par milta hai aur `4` par `-1` aata hai. `{1, 2, 2, 4}` mein `2` ka lower bound `1` aur `3` ka `3` hai; `{1, 2, 2, 2, 4}` mein `2` ka upper bound `4`, first `1`, aur last `3` hai.
 
 ## Common mistakes
 
@@ -147,19 +199,29 @@ Row `{1, 3, 5, 7, 9}` hai aur target `7` hai: pehla `mid` index `2` (value `5`) 
 
 ## Practice
 
-1. Array unsorted ho to beech se left phenkna galat kyun ho sakta hai? Ek chhota counterexample do.
+1. Array unsorted ho to beech se right phenkna galat kyun ho sakta hai? Ek chhota counterexample do.
 
 :::answer
-**Jawab:** haan, galat ho sakta hai. Counterexample: `7, 1, 9, 3, 5` mein beech `9` hai, aur target `1` uske left pe hai. Index `2` ki value `9` hai. Left phenk doge to indexes `0` aur `1` jaate hain, unme `1` pada hai.
+**Jawab:** haan, galat ho sakta hai. Counterexample: `7, 1, 9, 3, 5` mein beech `9` hai, aur target `5` uske right pe hai. Kyunki `5 < 9`, binary search right half (`3, 5`) ko phenk kar left (`7, 1`) mein dhoondhta hai aur `-1` de deta hai, jabki `5` index `4` par maujood hai.
 
 ```java Dsa06Q1.java run
 public class Dsa06Q1 {
+    static int search(int[] a, int target) {
+        int lo = 0, hi = a.length - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] == target) return mid;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid - 1;
+        }
+        return -1;
+    }
     public static void main(String[] args) {
-        // middle is 9, and 1 sits on its left
+        // middle is 9, target 5 < 9 so binary search drops the right half and misses 5
         int[] a = {7, 1, 9, 3, 5};
-        int mid = a.length / 2;
-        System.out.println(a[mid]);
-        System.out.println(a[1]);
+        System.out.println(a[a.length / 2]);
+        System.out.println(a[4]);
+        System.out.println(search(a, 5));
     }
 }
 ```
@@ -168,7 +230,8 @@ public class Dsa06Q1 {
 
 ```output
 9
-1
+5
+-1
 ```
 :::
 
@@ -203,16 +266,16 @@ public class Dsa06Q2 {
 ```
 :::
 
-3. Target `7` pe pehla `mid` `5` kyun dekhta hai, aur `lo` uske baad `3` kyun hota hai?
+3. Array `2, 4, 6, 8, 10` par target `8` ke liye pehla `mid` `6` kyun dekhta hai, aur `lo` uske baad `3` kyun hota hai?
 
 :::answer
-**Jawab:** pehla `mid` index `2` hai, value `5`. `5 < 7` hai, isliye `lo` `mid + 1` ban ke `3` hota hai. Array `1, 3, 5, 7, 9`. `lo = 0`, `hi = 4`. `mid = 0 + (4 - 0) / 2 = 2`.
+**Jawab:** pehla `mid` index `2` hai, value `6`. `6 < 8` hai, isliye `lo` `mid + 1` ban ke `3` hota hai. Array `2, 4, 6, 8, 10`. `lo = 0`, `hi = 4`. `mid = 0 + (4 - 0) / 2 = 2`.
 
 ```java Dsa06Q3.java run
 public class Dsa06Q3 {
     public static void main(String[] args) {
-        // first mid is index 2, value 5, so lo jumps to 3
-        int[] a = {1, 3, 5, 7, 9};
+        // first mid is index 2, value 6, so lo jumps to 3
+        int[] a = {2, 4, 6, 8, 10};
         int lo = 0;
         int hi = 4;
         int mid = lo + (hi - lo) / 2;
@@ -227,7 +290,7 @@ public class Dsa06Q3 {
 **Expected output**
 
 ```output
-5
+6
 2
 3
 ```
@@ -250,19 +313,19 @@ Agla `mid` usi `lo` aur `hi` se nikalta hai. Agar dono pointer nahi badle, to `m
 :::qa
 Return index aur return value mein farak kya hai?
 ---
-Index bataata hai value kahan hai. Value woh hai jo aapne dhundi. `7` index `3` pe hai. Method `3` deta hai. `7` dena caller ko uski hi cheez wapas dena hai, aur woh number ek kharab index bhi lag sakta hai. Missing pe value hoti hi nahi. Index wala signal `-1` hai.
+Index jagah batata hai (`7` index `3` par hai) aur missing par `-1` deta hai, jabki value caller ke paas pehle se hoti hai.
 :::
 
 :::qa
 Lower bound duplicates pe exact search se behtar jawab kab deta hai?
 ---
-Jab aapko run ki shuruaat chahiye ho. Array `1, 2, 2, 4` mein pehla `2` index `1` par hai, par exact search `mid` ke hisaab se index `2` bhi de sakta hai kyunki dono par `2` hi hai. "Pehli baar kahan aaya" ka sawal sirf ek hi sahi index maanta hai.
+Jab aapko run ki shuruaat chahiye ho. `{1, 2, 2, 4}` mein pehla `2` index `1` par hai, par exact search `mid` ke hisaab se index `2` bhi de sakta hai.
 :::
 
 :::qa
 hi = a.length wali jagah ko padhna kyun nahi chahiye?
 ---
-Woh index array ke bahar hai. `a[a.length]` crash karta hai. `hi` wahan ek kinara hai, slot nahi. Loop `lo < hi` isi liye hai taaki `mid` us kinare tak na pahunche jab window khali ho rahi ho. Jab `lo == hi == length`, aap return kar dete ho. Padhte nahi.
+`a[a.length]` array ke bahar hai aur crash karega. `hi` ek half-open edge hai, isliye `lo < hi` par loop rukte hi return karte hain, padhte nahi.
 :::
 
 ## Problems
@@ -273,5 +336,5 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 2. [Search Insert Position](https://leetcode.com/problems/search-insert-position/) — Easy
 3. [Find First and Last Position of Element in Sorted Array](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/) — Medium
 4. [Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/) — Medium
-5. [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/) — Medium
+5. [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/) — Medium (baad me, ch7 ke baad)
 6. [Sqrt(x)](https://leetcode.com/problems/sqrtx/) — Easy

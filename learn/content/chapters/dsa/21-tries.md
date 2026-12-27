@@ -30,13 +30,13 @@ node: r | r | a
 
 ## Example
 
-Brute force har query ke liye words ki list scan karta hai, jiski cost har batch par `O(words * length)` hoti hai. Better structure trie hai: insert mein word ki length ek baar lagti hai aur har baad ki search mein sirf query ki length lagti hai, jo fixed dictionary par prefix sawaalon ke liye optimal hai. Poore words ka hash set exact search to bata deta hai, lekin bina scan ke "ca se kya shuru hota hai" nahi bata sakta. Trie stored path ke har character ke liye ek node ki memory lekar `O(length)` prefix walk deta hai.
+Brute force har query ke liye words ki list scan karta hai, jiski cost har batch par `O(words * length)` hoti hai. Better structure trie hai: insert mein word ki length ek baar lagti hai aur `search` tatha `starts` mein sirf `O(length)` lagta hai, jo fixed dictionary par prefix sawaalon ke liye optimal hai. Poore words ka hash set exact search to bata deta hai, lekin bina scan ke "ca se kya shuru hota hai" nahi bata sakta. Memory mein har node ek `TrieNode[26]` reference array aur ek `boolean` rakhta hai, isliye kul memory `O(nodes * 26)` pointers hoti hai.
 
-#### 1.2 The end mark
+#### 1.1 The end mark
 
 Root ke neeche `c` hai aur `c` ke neeche `a` hai, jiska `end` false hai. `a` ke neeche `t` (`end` true, yani `cat`) aur `r` (`end` true, yani `car`) hain. Root kisi letter par nahi khada hota; array ka index hi letter batata hai, jahan `'a'` slot `0` aur `'c'` slot `2` (`'c' - 'a'`) hai.
 
-#### 2.2 A prefix can stop early
+#### 2.1 A prefix can stop early
 
 `search("cat")` true hai kyunki `t` par end mark hai, jabki `search("ca")` false hai kyunki `a` ka end false hai—sirf nodes maujood hone se word nahi ban jaata. `starts("ca")` true hai kyunki prefix ke liye path kaafi hai, lekin `starts("dog")` pehle hi letter par false ho jaata hai kyunki root par `d` ka child nahi hai. Sirf `insert` hi naye nodes banata hai; `search` aur `starts` kabhi node nahi banate.
 
@@ -97,9 +97,9 @@ false
 
 `TrieNode` public nahi hai; public class `TrieDemo` hai, isliye file ka naam `TrieDemo.java` hai. `insert` do baar (`cat`, phir `car`) ek hi `root` mein chalta hai, kyunki naya root banane se tree khali ho jaayega.
 
-#### 3.2 Count end marks below
+#### 3.1 Count end marks below
 
-Doosri file `cat`, `car`, aur `dog` daalti hai, jahan `c` branch mein `cat` aur `car` hain aur `d` branch mein `dog`. `withPrefix` pehle prefix ke letters par chalta hai aur beech mein `null` milne par `0` return karta hai—`z` ke saath yahi hota hai. Agar letters mil jaayein to `countEnds` us node se neeche jaata hai, apna `end` true hone par `1` (warna `0`) jodta hai aur har child ka count mila kar `ca` ke liye `2`, `d` ke liye `1`, aur `z` ke liye `0` deta hai.
+Doosri file `cat`, `car`, aur `dog` daalti hai, jahan `c` branch mein `cat` aur `car` hain aur `d` branch mein `dog`. `withPrefix` pehle prefix ke letters par `O(length)` mein chalta hai aur beech mein `null` milne par `0` return karta hai—`z` ke saath yahi hota hai. Agar letters mil jaayein to `countEnds` us node se poora subtree traverse karta hai, jiska time `O(26 * subtree nodes)` hota hai (`O(length)` nahi, jab tak har node par alag se `prefixCount` store na kiya jaaye). `countEnds` apna `end` true hone par `1` (warna `0`) jodta hai aur har child ka count mila kar `ca` ke liye `2`, `d` ke liye `1`, aur `z` ke liye `0` deta hai.
 
 Agar `ca` khud stored word hota, to `a.end` true hota aur count `1` se shuru hokar `cat` aur `car` ke saath kul `3` banta; is demo mein `ca` insert nahi hua, isliye shuruaat `0` se hoti hai.
 
@@ -154,6 +154,10 @@ public class PrefixCount {
 0
 ```
 
+#### 4.1 Delete, wildcard, and autocomplete
+
+Trie ko ek shared sadak ke signboard ki tarah samjhein: **delete** karne par hum word ke aakhri node par `end = false` karte hain aur sirf tab nodes hataate hain jab unke neeche koi aur word na bacha ho. **Wildcard** (`.` jaise joker card) milne par search ek slot ke bajaye sabhi non-null `26` children par branch karti hai, aur **autocomplete** prefix node par ruk kar uske subtree se words (ya top suggestions) ikattha karta hai.
+
 ## Dry run
 
 `cat` insert karo.
@@ -175,8 +179,8 @@ Prefix counter `ca` ke liye `2`, `d` ke liye `1`, aur `z` ke liye `0` print kart
 ## Summary
 
 - **Tree of prefixes.** Har kadam ek letter hai, aur `cat` aur `car` `c` aur `a` share karte hain.
-- **End mark.** Search end mark maangta hai. Prefix walk sirf path maangti hai.
-- **Index.** `'a'` slot `0` hai aur `'c'` slot `2` hai, kyunki index `char - 'a'` hai.
+- **End mark.** Search end mark maangta hai (`O(length)`). Prefix walk (`starts`) bhi `O(length)` hai, jabki `withPrefix` subtree traverse karke `O(26 * subtree nodes)` leta hai.
+- **Memory.** Har node mein `TrieNode[26]` array aur ek boolean hota hai, isliye space `O(nodes * 26)` pointers hai.
 - **Count.** `ca` ke neeche `2` words hain, `d` ke neeche `1`, aur `z` pe walk `0` return karti hai.
 - **Shared path.** Doosra word naya node tabhi banata hai jab letter pehle se na ho.
 
@@ -255,10 +259,10 @@ public class Dsa21Q2 {
 ```
 :::
 
-3. `search("ca")` false kyun hai jab `c` aur `a` dono nodes maujood hain?
+3. Naye inputs `bat`, `ball`, aur `band` insert karne par `withPrefix(root, "ba")` aur `search(root, "ba")` kya return karenge?
 
 :::answer
-**Jawab:** `search("ca")` false hai kyunki `a` ka `end` false hai. Nodes maujood hone se word nahi ban jaata. Walk `c` milta hai, `a` milta hai, loop khatam. Return `cur.end` hai, jo false hai. `ca` kabhi insert nahi hua.
+**Jawab:** `withPrefix(root, "ba")` `3` return karega kyunki teeno words `"ba"` prefix ke neeche hain, jabki `search(root, "ba")` `false` return karega kyunki `"ba"` khud word ke roop mein insert nahi hua (`end` false hai).
 
 ```java Dsa21Q3.java run
 public class Dsa21Q3 {
@@ -284,14 +288,29 @@ public class Dsa21Q3 {
         }
         return cur.end;
     }
+    static int countEnds(Node n) {
+        if (n == null) return 0;
+        int c = n.end ? 1 : 0;
+        for (Node child : n.next) c += countEnds(child);
+        return c;
+    }
+    static int withPrefix(Node root, String prefix) {
+        Node cur = root;
+        for (int i = 0; i < prefix.length(); i++) {
+            int c = prefix.charAt(i) - 'a';
+            if (cur.next[c] == null) return 0;
+            cur = cur.next[c];
+        }
+        return countEnds(cur);
+    }
     public static void main(String[] args) {
-        // the path exists, but the node for a is not a stored word
+        // new input: bat, ball, band under prefix "ba"
         Node root = new Node();
-        insert(root, "cat");
-        insert(root, "car");
-        Node a = root.next['c' - 'a'].next['a' - 'a'];
-        System.out.println(search(root, "ca"));
-        System.out.println(a.end);
+        insert(root, "bat");
+        insert(root, "ball");
+        insert(root, "band");
+        System.out.println(withPrefix(root, "ba"));
+        System.out.println(search(root, "ba"));
     }
 }
 ```
@@ -299,7 +318,7 @@ public class Dsa21Q3 {
 **Expected output**
 
 ```output
-false
+3
 false
 ```
 :::

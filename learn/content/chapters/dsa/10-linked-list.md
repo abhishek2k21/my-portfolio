@@ -2,7 +2,7 @@
 title: Linked List
 slug: linked-list
 section: dsa
-description: Reverse a singly linked list, aur find the middle with slow and fast.
+description: Reverse, insert/delete with dummy node, middle and cycle with slow/fast, aur merge two sorted lists.
 tags: [linked-list, reverse, two-pointers]
 ---
 
@@ -32,7 +32,7 @@ lane: head | 10 | 20 | 30 | null
 
 Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le—reverse ka brute values ko array mein copy karke ulta karta hai aur `O(n)` extra space mein nayi list banata hai. Better aur optimal reverse `prev`, `cur`, aur `nxt` se in-place `O(n)` time aur `O(1)` extra space mein chalta hai. Isi tarah middle ka brute pehle length ginta hai, jabki optimal slow aur fast ek hi pass mein middle nikalte hain.
 
-### 1. Nodes
+### 1. Nodes, insert, and delete
 
 Node ek chhota object hai. Array ki tarah uske slots ka number pehle se fixed nahi hota.
 
@@ -41,6 +41,51 @@ Nayi node `new` se banti hai. Purani node ke `next` mein us nayi node ka address
 #### 1.1 value and next
 
 Helper class `public` nahi hai. File ki public class `ReverseList` ya `MiddleNode` hai, isliye file ka naam usi se milta hai. Helper same file mein rehti hai. Har program akela compile hota hai.
+
+#### 1.2 Insert, delete, and dummy node
+
+Linked list ko train ke dibbon ki tarah samjho: `cur` ke baad naya dibba jodne ke liye pehle `newNode.next = cur.next` aur phir `cur.next = newNode` karo; `cur.next` delete karne ke liye `cur.next = cur.next.next` se bypass kar do.
+
+**Dummy node** `head` se pehle ek nakli anchor (`dummy.next = head`) hota hai. Isse head par insert ya delete bhi bilkul beech ke node jaisa ho jaata hai, aur ant mein bas `dummy.next` return kar dete hain.
+
+```java InsertDeleteDemo.java run
+class DNode {
+    int value;
+    DNode next;
+    DNode(int value) { this.value = value; }
+}
+public class InsertDeleteDemo {
+    static DNode deleteValue(DNode head, int target) {
+        DNode dummy = new DNode(0);
+        dummy.next = head;
+        DNode cur = dummy;
+        while (cur.next != null) {
+            if (cur.next.value == target) {
+                cur.next = cur.next.next;
+                break;
+            }
+            cur = cur.next;
+        }
+        return dummy.next;
+    }
+    public static void main(String[] args) {
+        // insert 15 after 10, then delete head 10 using a dummy node
+        DNode head = new DNode(10);
+        head.next = new DNode(20);
+        DNode inserted = new DNode(15);
+        inserted.next = head.next;
+        head.next = inserted;
+        head = deleteValue(head, 10);
+        System.out.println(head.value + " " + head.next.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+15 20
+```
 
 ### 2. Reverse
 
@@ -107,7 +152,7 @@ Beech nikalne ke liye do pointers hain. Dono ek hi node se chalte hain. Ek slow 
 
 Fast do kadam leta hai. Jab fast aage nahi badh sakta, slow beech mein hota hai.
 
-#### 3.2 Fast takes two steps
+#### 3.1 Middle node
 
 ```java MiddleNode.java run
 class ListNode {
@@ -145,26 +190,114 @@ List `1-2-3-4-5` hai. `slow` node `3` pe rukta hai jab `fast` node `5` pe pahunc
 
 > Yaad rakho: reverse se pehle agla node `nxt` mein bacha lo. Naya head `prev` hai, purana head nahi. Middle pe slow ek kadam leta hai aur fast do. `fast.next` tabhi padho jab `fast` null na ho.
 
+#### 3.2 Cycle detection
+
+Do runners ko track par daudte hue socho: agar track seedhi line hai, to tez runner (`2` steps) ant (`null`) par ruk jaayega. Agar track gol ghoom kar cycle banata hai, to tez runner aakhirkar slow runner (`1` step) ko pakad kar usi node par mil jaayega.
+
+```java CycleDemo.java run
+class CNode {
+    int value;
+    CNode next;
+    CNode(int value) { this.value = value; }
+}
+public class CycleDemo {
+    static boolean hasCycle(CNode head) {
+        CNode slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) return true;
+        }
+        return false;
+    }
+    public static void main(String[] args) {
+        // 1 -> 2 -> 3 -> 2 forms a cycle
+        CNode head = new CNode(1);
+        head.next = new CNode(2);
+        head.next.next = new CNode(3);
+        head.next.next.next = head.next;
+        System.out.println(hasCycle(head));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+### 4. Merge two sorted lists
+
+Do sorted ticket lines ko zip karne jaisa socho: aage ek `dummy` node aur `tail` pointer rakho, `a` aur `b` mein se jo chhota front node hai use `tail.next` par jodo, aur us list ko aage badhao jab tak ek khatam na ho jaaye, phir bachi hui chain jod do.
+
+#### 4.1 Zipping with a dummy node
+
+```java MergeSortedLists.java run
+class MNode {
+    int value;
+    MNode next;
+    MNode(int value) { this.value = value; }
+}
+public class MergeSortedLists {
+    static MNode merge(MNode a, MNode b) {
+        MNode dummy = new MNode(0);
+        MNode tail = dummy;
+        while (a != null && b != null) {
+            if (a.value <= b.value) {
+                tail.next = a;
+                a = a.next;
+            } else {
+                tail.next = b;
+                b = b.next;
+            }
+            tail = tail.next;
+        }
+        tail.next = (a != null) ? a : b;
+        return dummy.next;
+    }
+    public static void main(String[] args) {
+        // merge 1 -> 3 and 2 -> 4
+        MNode a = new MNode(1);
+        a.next = new MNode(3);
+        MNode b = new MNode(2);
+        b.next = new MNode(4);
+        MNode m = merge(a, b);
+        StringBuilder sb = new StringBuilder();
+        while (m != null) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(m.value);
+            m = m.next;
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 3 4
+```
+
 ## Dry run
 
-Reverse `1-2-3` par chalta hai: pehle node `1` `null` ki taraf mudta hai jabki `nxt` node `2` ko pakde rehta hai, phir node `2` node `1` ki taraf aur node `3` node `2` ki taraf mudta hai, jisse naye head `rev` se `3`, `2`, aur `1` print hote hain.
-
-Middle `1-2-3-4-5` par chalta hai: pehle `slow` `2` aur `fast` `3` par, phir `slow` `3` aur `fast` `5` par pahunchta hai, jahan `fast.next` `null` hone par loop rukta hai aur `3` print hota hai. `null` head `null` rehta hai, aur ek akela node wahi rehta hai.
+Reverse `1-2-3` par `prev`, `cur`, aur `nxt` se `3, 2, 1` print karta hai. Middle `1-2-3-4-5` par `slow` (`1` step) aur `fast` (`2` steps) se `3` par rukta hai. Cycle `slow == fast` check karta hai, aur `merge` `1->3` aur `2->4` ko `1 2 3 4` banata hai.
 
 ## Common mistakes
 
-- Baaki chain ka address khona. `node.next` ko overwrite karne se pehle `nxt` mein save karo.
-- Purana head return karna. Reverse ke baad purana head tail hai. Naya head `prev` hai.
-- `fast` aur `fast.next` check kiye bina fast ko do step badhana. Null pe agla step nahi hota.
-- Index use karna. Node ke paas `next` hai. Node ke paas `a[i]` nahi hai.
+- Baaki chain ka address khona; pehle `node.next` ko `nxt` mein save karo.
+- Reverse ke baad `prev` ki jagah purana `head` return karna.
+- `fast != null && fast.next != null` check kiye bina `fast` ko do step badhana.
+- Node par `next` ke bajaye `a[i]` index use karna.
 
 ## Summary
 
-- **Node.** Har node ek value rakhta hai aur agle node ka address rakhta hai. Ant pe woh address `null` hota hai.
-- **Reverse.** `prev`, `cur`, aur `nxt` teen addresses hain. Naya head `prev` hai, purana head nahi.
-- **Middle.** Slow ek kadam leta hai aur fast do kadam leta hai. Fast rukte hi slow middle pe hota hai.
-- **Null check.** `fast.next` tabhi padho jab `fast` null na ho. `&&` pehli false pe aage nahi padhta.
-- **Chhote cases.** Khali list ka head `null` rehta hai, aur ek akela node reverse ke baad wahi node rehta hai.
+- **Node aur dummy.** `dummy` node se head insert/delete aur merge ek jaise ho jaate hain.
+- **Reverse.** `prev`, `cur`, `nxt` se reverse karo; naya head `prev` hai.
+- **Slow aur fast.** Slow `1` aur fast `2` step chalta hai—middle aur cycle (`slow == fast`) dono nikalta hai.
+- **Merge sorted.** `dummy` tail se chhota front node jodo aur bachi hui chain laga do.
+- **Null check.** `fast.next` tabhi padho jab `fast` null na ho.
 
 Agla chapter stack hai. Wahan add aur remove ek hi end se hote hain.
 
@@ -199,10 +332,10 @@ true
 ```
 :::
 
-2. `head[2]` linked list pe kyun nahi likh sakte? Teesri node tak aap kaise pahunchte ho?
+2. Do nayi sorted lists `1 -> 4` aur `2 -> 3 -> 5` ko merge karne par kya order milta hai?
 
 :::answer
-**Jawab:** `head[2]` likhne ki jagah nahi hai. Teesri node `head.next.next` hai. Uski value `3` hai. List `1 → 2 → 3` hai. Head node `1` hai. Ek `next` node `2` hai. Doosra `next` node `3` hai. Index slot nahi hota. Isliye seedha teesre node pe jump nahi hota. Do addresses follow karne padte hain.
+**Jawab:** `1 2 3 4 5` milta hai. Har step par chhota front node `tail.next` par judta hai, aur `1 -> 4` khatam hone par bacha hua `5` aakhir mein jud jaata hai.
 
 ```java Dsa10Q2.java run
 public class Dsa10Q2 {
@@ -212,11 +345,25 @@ public class Dsa10Q2 {
         Node(int value) { this.value = value; }
     }
     public static void main(String[] args) {
-        // two next hops reach the third node
-        Node head = new Node(1);
-        head.next = new Node(2);
-        head.next.next = new Node(3);
-        System.out.println(head.next.next.value);
+        // zip 1->4 and 2->3->5 using a dummy node
+        Node a = new Node(1);
+        a.next = new Node(4);
+        Node b = new Node(2);
+        b.next = new Node(3);
+        b.next.next = new Node(5);
+        Node dummy = new Node(0), tail = dummy;
+        while (a != null && b != null) {
+            if (a.value <= b.value) { tail.next = a; a = a.next; }
+            else { tail.next = b; b = b.next; }
+            tail = tail.next;
+        }
+        tail.next = (a != null) ? a : b;
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = dummy.next; cur != null; cur = cur.next) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(cur.value);
+        }
+        System.out.println(sb);
     }
 }
 ```
@@ -224,33 +371,23 @@ public class Dsa10Q2 {
 **Expected output**
 
 ```output
-3
+1 2 3 4 5
 ```
 :::
 
-3. Reverse mein `nxt` bachaye bina `cur.next = prev` karne se baaki list kyun kho jaati hai?
+3. Cycle `1 -> 2 -> 3 -> 2` mein `slow == fast` aakhirkar kyun milta hai?
 
 :::answer
-**Jawab:** `nxt` node `2` ka address bacha leta hai. Bina uske `cur.next = prev` node `1` se node `2` ka rasta mita deta hai. List `1 → 2 → 3` hai. `prev` `null` hai. `cur` node `1` hai. Pehle `nxt = cur.next` karo. Yeh node `2` hai. Phir node `1` ka next `null` ho jaata hai. Node `2` ab bhi node `3` ko dikhata hai.
+**Jawab:** Loop ke andar `fast` har step par `1` node ka gap kam karta hai, isliye woh `slow` par zaroor milta hai.
 
 ```java Dsa10Q3.java run
 public class Dsa10Q3 {
-    static class Node {
-        int value;
-        Node next;
-        Node(int value) { this.value = value; }
-    }
+    static class Node { int v; Node next; Node(int v) { this.v = v; } }
     public static void main(String[] args) {
-        // nxt still points at 2 after node 1 turns toward null
-        Node cur = new Node(1);
-        cur.next = new Node(2);
-        cur.next.next = new Node(3);
-        Node prev = null;
-        Node nxt = cur.next;
-        cur.next = prev;
-        System.out.println(nxt.value);
-        System.out.println(cur.next == null);
-        System.out.println(nxt.next.value);
+        // fast catches slow inside the cycle
+        Node a = new Node(1); a.next = new Node(2); a.next.next = new Node(3); a.next.next.next = a.next;
+        Node s = a, f = a;
+        while (f != null && f.next != null) { s = s.next; f = f.next.next; if (s == f) { System.out.println(s.v); break; } }
     }
 }
 ```
@@ -258,8 +395,6 @@ public class Dsa10Q3 {
 **Expected output**
 
 ```output
-2
-true
 3
 ```
 :::
@@ -269,31 +404,31 @@ true
 :::qa
 Linked list mein array jaisa index kyun nahi hota?
 ---
-Har node sirf apna number aur agle node ka address jaanta hai. Slots ki line nahi hoti, isliye `head[2]` likhne ki jagah nahi hai. Teesri node ke liye head se `next` do baar follow karo.
+Har node sirf apna number aur `next` rakhta hai, koi contiguous slot nahi, isliye `head` se `next` follow karna padta hai (`head.next.next` teesra node hai).
 :::
 
 :::qa
 Reverse mein teen references kyun hain?
 ---
-`prev` palta hua hissa hai, aur shuru mein `null` hota hai. `cur` is chakkar ki node hai. `nxt` agle node ka address hai, aur `cur.next` badalne se pehle use pakadna chahiye.
+`prev` palta hua hissa hai (`null` se shuru), `cur` current node hai, aur `nxt` `cur.next` badalne se pehle agla address bachata hai.
 :::
 
 :::qa
 Naya head purana head kyun nahi rehta?
 ---
-Purana head node `1` ko dikhata rehta hai. Reverse ke baad node `1` tail hai, aur uska `next` `null` hai. Baaki nodes `3` se `2` aur `2` se `1` judi hain. Method `prev` return karta hai, purana head nahi.
+Reverse ke baad purana head tail bankar `null` ko point karta hai, jabki `prev` naye front (`1-2-3` mein `3`) ko point karta hai.
 :::
 
 :::qa
 Slow aur fast middle kaise nikalte hain?
 ---
-Dono head se saath chalte hain. Har chakkar mein slow ek `next` leta hai aur fast do `next` leta hai. Fast jab aage nahi badh pata, tab tak slow ne lagbhag aadhe kadam liye hote hain. `1-2-3-4-5` mein fast pehle `3` pe jaata hai, phir `5` pe. Slow pehle `2` pe jaata hai, phir `3` pe. Print `3` hai.
+Slow ek `next` aur fast do `next` leta hai; fast rukne par slow middle (`3`) par hota hai.
 :::
 
 :::qa
 fast.next.next crash se kaise bachta hai?
 ---
-Do kadam tabhi lete hain jab `fast` khud null na ho aur `fast.next` bhi null na ho. `&&` pehli condition false hone pe doosri condition padhta hi nahi. Isliye null pe `.next` nahi chalta. Node `5` pe `fast` null nahi hai, lekin uska next null hai. Loop rukta hai. `fast.next.next` likha nahi jaata.
+`fast != null && fast.next != null` check se `null` par `.next` kabhi nahi chalta.
 :::
 
 ## Problems

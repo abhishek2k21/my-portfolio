@@ -81,11 +81,11 @@ Agli window ke liye koi fixed `k` nahi diya jaata, balki rule yeh hai ki substri
 import java.util.Arrays;
 public class UniqueWindow {
     static int longest(String s) {
-        int[] last = new int[26];
+        int[] last = new int[128];
         Arrays.fill(last, -1);
         int start = 0, best = 0;
         for (int i = 0; i < s.length(); i++) {
-            int c = s.charAt(i) - 'a';
+            int c = s.charAt(i);
             if (last[c] >= start) start = last[c] + 1;
             last[c] = i;
             int len = i - start + 1;
@@ -94,9 +94,10 @@ public class UniqueWindow {
         return best;
     }
     public static void main(String[] args) {
-        // lesson sample
+        // lesson sample (handles mixed case like "abA" via 128 ASCII slots)
         System.out.println(longest("abca"));
         System.out.println(longest("bbbb"));
+        System.out.println(longest("abA"));
     }
 }
 ```
@@ -106,13 +107,30 @@ public class UniqueWindow {
 ```output
 3
 1
+3
 ```
 
-Pehli line `abca` hai. Sabse lambi unique window ki length `3` hai. Doosri line `bbbb` hai. Wahan length `1` hai. Program substring print nahi karta. `abc` aur `bca` dono `3` hain, isliye sirf number kaafi hai. `best` chhoti window ke saath neeche nahi aata, isliye `bbbb` ke beech mein length `1` hi rehti hai aur wahi print hoti hai.
+Pehli line `abca` hai (`3`), doosri `bbbb` (`1`), aur teesri `abA` (`3`—kyunki `'A'` aur `'a'` alag ASCII codes hain, isliye `128` slots wala table bina crash kiye mixed-case aur ASCII characters sambhal leta hai; poora Unicode ho to `HashMap` use karte hain). `best` chhoti window ke saath neeche nahi aata.
 
 ### 3. Name the difference
 
 Dono programs ek line pe chalte hain. Dono mein right edge aage badhti hai. Farq width ka hai, aur us cheez ka hai jo aap extra variables mein rakhte ho.
+
+#### 3.1 Generic shrink template
+
+Variable-size window ek illi (caterpillar) ki tarah chalti hai: uska sar (`right`) ek-ek kadam aage badhta hai, aur jab bhi window ka rule toote (ya target poora ho), poochh (`left`) `while` loop mein tab tak aage aati hai jab tak window phir valid na ho jaaye.
+
+```text
+int left = 0;
+for (int right = 0; right < n; right++) {
+    // 1. a[right] ko window mein jodo
+    while (/* window invalid hai */) {
+        // 2. a[left] ko window se hatao
+        left++;
+    }
+    // 3. best answer update karo
+}
+```
 
 #### 3.2 What you store
 
@@ -139,17 +157,16 @@ Row `{2, 1, 5, 1, 3}` par `k = 3` ke saath pehli window `2 + 1 + 5 = 8` banti ha
 
 ## Practice
 
-1. Array `2, 1, 5, 1, 3` aur `k = 3` pe teeno windows ka sum kya hai, aur `best` pehle `8` kyun banta hai?
+1. Array `4, 2, 1, 7, 8` aur `k = 3` pe teeno windows ka sum kya hai, aur `best` pehle `7` kyun banta hai?
 
 :::answer
-**Jawab:** teen sums `8`, `7`, aur `9` hain. `best` pehle `8` banta hai kyunki pehli window hi shuruaat hai. Indexes `0..2`: `2 + 1 + 5 = 8`. Slide: `8 + 1 - 2 = 7`, window `1, 5, 1`.
+**Jawab:** teen sums `7`, `10`, aur `16` hain. `best` pehle `7` banta hai kyunki pehli window hi shuruaat hai. Indexes `0..2`: `4 + 2 + 1 = 7`. Slide: `7 + 7 - 4 = 10`, phir `10 + 8 - 2 = 16`.
 
 ```java Dsa08Q1.java run
 public class Dsa08Q1 {
     public static void main(String[] args) {
-        // first window seeds best, later windows are 7 then 9
-        int[] a = {2, 1, 5, 1, 3};
-        int k = 3;
+        // first window seeds best, later windows are 10 then 16
+        int[] a = {4, 2, 1, 7, 8};
         int sum = a[0] + a[1] + a[2];
         System.out.println(sum);
         sum += a[3] - a[0];
@@ -163,22 +180,22 @@ public class Dsa08Q1 {
 **Expected output**
 
 ```output
-8
 7
-9
+10
+16
 ```
 :::
 
-2. `i = 4` pe sum mein se `a[1]` kyun ghatta hai? `a[2]` us waqt window ke andar kyun rehta hai?
+2. Array `4, 2, 1, 7, 8` par `i = 4` aur `k = 3` ke liye sum mein se `a[1]` (`2`) kyun ghatta hai? `a[2]` (`1`) us waqt window ke andar kyun rehta hai?
 
 :::answer
-**Jawab:** `a[1]` isliye ghatta hai kyunki `i - k = 1`, woh slot ab window se bahar hai. `a[2]` andar rehta hai kyunki nayi window ka start `i - k + 1 = 2` hai. `i = 4`, `k = 3`.
+**Jawab:** `a[1]` (`2`) isliye ghatta hai kyunki `i - k = 1`, woh slot ab window se bahar hai. `a[2]` (`1`) andar rehta hai kyunki nayi window ka start `i - k + 1 = 2` hai.
 
 ```java Dsa08Q2.java run
 public class Dsa08Q2 {
     public static void main(String[] args) {
         // i-k leaves, i-k+1 is the new start and stays
-        int[] a = {2, 1, 5, 1, 3};
+        int[] a = {4, 2, 1, 7, 8};
         int i = 4;
         int k = 3;
         System.out.println(i - k);
@@ -194,8 +211,8 @@ public class Dsa08Q2 {
 ```output
 1
 2
+2
 1
-5
 ```
 :::
 

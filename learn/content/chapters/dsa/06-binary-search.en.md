@@ -8,11 +8,7 @@ tags: [binary-search, lower-bound]
 
 ## Why it matters
 
-Finding a number in a sorted array by checking every slot takes `O(n)` time, whereas binary search checks the middle and throws away half, repeating the same question on what remains so even a long list takes very few checks.
-
-This chapter asks three questions: why throwing away half works only on a sorted array, how `lo`, `mid`, and `hi` shrink the window (returning the index on a hit or `-1` on a miss), and how a lower bound differs from an exact match—including why its `hi` starts at the array length.
-
-There are two programs: on `1, 3, 5, 7, 9`, target `7` is at index `3` and missing target `4` returns `-1`; on `1, 2, 2, 4`, the first index not smaller than `2` is `1`, and the first index not smaller than `3` is `3` (holding `4`). Do not treat both as exact search—the second one looks for the first fit.
+Linear scan on a sorted array takes `O(n)` time, whereas binary search discards half the range per step to run in `O(log n)`. Here we cover exact search (`lo <= hi`), lower bound (`>= target`), and upper bound (`> target`) for first/last occurrence.
 
 ## Definition
 
@@ -126,10 +122,58 @@ public class LowerBound {
 3
 ```
 
-> Remember: binary search tells the truth only on a sorted array. An exact miss is `-1`. In a lower bound, `hi` starts at the length, because the fit can also sit after the end.
+#### 3.3 Upper bound and first/last occurrence
+
+Picture a sorted shelf with duplicate copies of the same book: `{1, 2, 2, 2, 4}`.
+- **Lower bound** (`a[mid] < target`): first index where `a[i] >= target` (for `2`, index `1`).
+- **Upper bound** (`a[mid] <= target`): first index where `a[i] > target` (for `2`, index `4`, holding `4`).
+- **First & last occurrence**: `first = lower(a, target)` and `last = upper(a, target) - 1` (if `first == a.length` or `a[first] != target`, the target is not present).
+
+```java UpperBoundDemo.java run
+public class UpperBoundDemo {
+    static int lower(int[] a, int target) {
+        int lo = 0, hi = a.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    static int upper(int[] a, int target) {
+        int lo = 0, hi = a.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] <= target) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    public static void main(String[] args) {
+        // first and last occurrence of 2 in {1, 2, 2, 2, 4}
+        int[] a = {1, 2, 2, 2, 4};
+        int first = lower(a, 2);
+        int up = upper(a, 2);
+        int last = up - 1;
+        System.out.println(up);
+        System.out.println(first);
+        System.out.println(last);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+1
+3
+```
+
+> Remember: binary search tells the truth only on a sorted array. An exact miss is `-1`. In lower and upper bounds, `hi` starts at the length, because the fit can also sit after the end.
 ## Dry run
 
-The row is `{1, 3, 5, 7, 9}` and the target is `7`: the first `mid` is index `2` (value `5`), which is too small so `lo` becomes `3`, and the next `mid` is index `3` (value `7`), returning `3`. For a missing target, the loop runs until `lo` passes `hi` and returns `-1`. Lower bound on `{1, 2, 2, 4}` for target `2` returns `1` (the first `2`), while target `3` lands between `2` and `4` and returns `3` (the index of `4`).
+On `{1, 3, 5, 7, 9}`, target `7` hits index `3` and `4` returns `-1`. On `{1, 2, 2, 4}`, lower bound gives `1` for `2` and `3` for `3`; on `{1, 2, 2, 2, 4}`, upper bound for `2` is `4`, first is `1`, and last is `3`.
 
 ## Common mistakes
 
@@ -148,19 +192,29 @@ The row is `{1, 3, 5, 7, 9}` and the target is `7`: the first `mid` is index `2`
 
 ## Practice
 
-1. If the array is unsorted, why can throwing away the left from the middle be wrong? Give one small counterexample.
+1. If the array is unsorted, why can throwing away the right from the middle be wrong? Give one small counterexample.
 
 :::answer
-**Answer:** Yes, it can be wrong. Counterexample: in `7, 1, 9, 3, 5` the middle is `9`, and target `1` sits on its left. Index `2` holds `9`. Throw away the left and indexes `0` and `1` go with it, including the `1`.
+**Answer:** Yes, it can be wrong. Counterexample: in `7, 1, 9, 3, 5` the middle is `9`, and target `5` sits on its right. Because `5 < 9`, binary search throws away the right half (`3, 5`), searches `{7, 1}`, and returns `-1` even though `5` is at index `4`.
 
 ```java Dsa06Q1.java run
 public class Dsa06Q1 {
+    static int search(int[] a, int target) {
+        int lo = 0, hi = a.length - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] == target) return mid;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid - 1;
+        }
+        return -1;
+    }
     public static void main(String[] args) {
-        // middle is 9, and 1 sits on its left
+        // middle is 9, target 5 < 9 so binary search drops the right half and misses 5
         int[] a = {7, 1, 9, 3, 5};
-        int mid = a.length / 2;
-        System.out.println(a[mid]);
-        System.out.println(a[1]);
+        System.out.println(a[a.length / 2]);
+        System.out.println(a[4]);
+        System.out.println(search(a, 5));
     }
 }
 ```
@@ -169,7 +223,8 @@ public class Dsa06Q1 {
 
 ```output
 9
-1
+5
+-1
 ```
 :::
 
@@ -204,16 +259,16 @@ public class Dsa06Q2 {
 ```
 :::
 
-3. On target `7`, why does the first `mid` see `5`, and why is `lo` equal to `3` after that?
+3. On `2, 4, 6, 8, 10` with target `8`, why does the first `mid` see `6`, and why is `lo` equal to `3` after that?
 
 :::answer
-**Answer:** The first `mid` is index `2`, value `5`. `5 < 7`, so `lo` becomes `mid + 1`, which is `3`. The row is `1, 3, 5, 7, 9`. `lo = 0` and `hi = 4`. `mid = 0 + (4 - 0) / 2 = 2`.
+**Answer:** The first `mid` is index `2`, value `6`. `6 < 8`, so `lo` becomes `mid + 1`, which is `3`. The row is `2, 4, 6, 8, 10`. `lo = 0` and `hi = 4`. `mid = 0 + (4 - 0) / 2 = 2`.
 
 ```java Dsa06Q3.java run
 public class Dsa06Q3 {
     public static void main(String[] args) {
-        // first mid is index 2, value 5, so lo jumps to 3
-        int[] a = {1, 3, 5, 7, 9};
+        // first mid is index 2, value 6, so lo jumps to 3
+        int[] a = {2, 4, 6, 8, 10};
         int lo = 0;
         int hi = 4;
         int mid = lo + (hi - lo) / 2;
@@ -228,7 +283,7 @@ public class Dsa06Q3 {
 **Expected output**
 
 ```output
-5
+6
 2
 3
 ```
@@ -274,5 +329,5 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 2. [Search Insert Position](https://leetcode.com/problems/search-insert-position/) — Easy
 3. [Find First and Last Position of Element in Sorted Array](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/) — Medium
 4. [Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/) — Medium
-5. [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/) — Medium
+5. [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/) — Medium (later, after ch7)
 6. [Sqrt(x)](https://leetcode.com/problems/sqrtx/) — Easy

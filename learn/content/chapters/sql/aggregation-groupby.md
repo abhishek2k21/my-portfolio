@@ -13,130 +13,232 @@ Sales ki raw list aksar final jawab nahi hoti—aapko har city ka ek summary num
 
 ## Definition
 
-Aggregate function kai rows par calculation karke ek single value lautaata hai: `SUM(qty)` `qty` column ko jodta hai, `COUNT(*)` rows ginta hai, aur `AVG(qty)` average nikaalta hai. Yeh query teen input rows par `SUM` chalati hai: Chennai (`2`), Chennai (`3`), aur Bengaluru (`1`).
+Aggregate function kai rows ko milakar ek summary value lautaata hai:
+- **`COUNT(*)` vs `COUNT(col)`:** `COUNT(*)` group ki saari rows ginta hai (`NULL` rows bhi), jabki `COUNT(qty)` sirf un rows ko ginta hai jahan `qty` `NULL` nahi hai.
+- **`AVG(col)` aur `SUM(col)`:** Dono `NULL` values ko ignore karte hain. Isliye `AVG(qty)` sum ko sirf non-null rows ki ginti se divide karta hai, total rows se nahi.
+- **`WHERE` vs `HAVING`:** `WHERE` grouping se *pehle* individual rows filter karta hai; `HAVING` `GROUP BY` ke *baad* groups ko filter karta hai.
+- **`DISTINCT` misuse:** `GROUP BY` ke saath `SELECT DISTINCT` lagana redundant hai, aur `SUM(DISTINCT qty)` real duplicate quantities ko hata kar galat total deta hai—`COUNT(DISTINCT col)` sirf tab use karo jab unique items ginne hon.
 
-`GROUP BY city` har alag city ka ek group banata hai—Chennai ke group mein `2` aur `3` aate hain, jabki Bengaluru ke group mein `1` aata hai. Grouping ke baad aapke paas teen rows ki jagah do groups hote hain, jahan Chennai ka `SUM(qty)` `5` hai aur Bengaluru ka `1` hai.
-
-`HAVING` groups ko aggregation ke *baad* filter karta hai: `HAVING SUM(qty) >= 3` Chennai ko rakhta hai kyunki `5` kam se kam `3` hai, aur Bengaluru ko hata deta hai kyunki `1` chhota hai. Iske ulta, `WHERE` individual rows ko grouping se *pehle* filter karta hai. Is script mein `WHERE` nahi hai; agar `WHERE qty >= 3` hota, to Chennai ki `2` wali row sum hone se pehle hi hatt jaati (jisse Chennai ka total `3` banta, jo `HAVING` phir bhi pass karta) aur Bengaluru ka `1` bhi hatt jaata—jo pehle sum karne aur phir chhote group ko hataane se alag calculation hai.
-
-`plates` alias output column ka naam set karta hai, isliye header mein `SUM(qty)` expression ki jagah `city|plates` print hota hai. `ORDER BY city` un groups ko sort karta hai jo `HAVING` ke baad bachte hain, halanki yahan sirf Chennai bacha hai.
-
-Postgres kisi bhi aise column ko select karne se mana kar deta hai jo na `GROUP BY` mein ho aur na kisi aggregate function ke andar, aur MySQL bhi `ONLY_FULL_GROUP_BY` mode on hone par yahi rule lagata hai (purana MySQL is mode ke off hone par, aur SQLite, group se koi bhi random value utha sakte hain). Yahan `SELECT` sirf `city` maangta hai—jo khud `GROUP BY` key hai—isliye yeh query MySQL, Postgres, aur SQLite teeno par valid hai. Yaad rakhein ki `SUM` `NULL` values ko skip kar deta hai, halanki yahan koi quantity `NULL` nahi hai.
+**Functional Dependency (`GROUP BY` Primary Key):** Postgres aur MySQL (`ONLY_FULL_GROUP_BY` on hone par) kisi arbitrary ungrouped column ko reject karte hain, **lekin** agar aap table ki **primary key** par `GROUP BY` karein (jaise `GROUP BY d.id`), to us table ke functionally dependent columns (`d.name`, `d.price`) `SELECT` mein bina aggregate ke bhi allowed hote hain!
 
 ## Example
 
-Brute force printed rows ko yaad karna hai, better step pehle input table likhta hai, aur optimal step woh query hai jo build chalati hai, output table uske neeche.
+Neeche 6-row ka sample `sale` table hai jisme ek row (`id = 3`) ki `qty` `NULL` hai:
 
-Teen sale rows hain. Chennai ke paas 2 aur 3 hain. Bengaluru ke paas 1 hai.
+| id | city | dish_name | qty |
+| --- | --- | --- | --- |
+| 1 | Chennai | dosa | 2 |
+| 2 | Chennai | idli | 3 |
+| 3 | Chennai | dosa | NULL |
+| 4 | Bengaluru | dosa | 4 |
+| 5 | Bengaluru | vada | 2 |
+| 6 | Pune | poha | 1 |
 
-| city | qty |
-| --- | --- |
-| Chennai | 2 |
-| Chennai | 3 |
-| Bengaluru | 1 |
+**Dialect: SQLite** (DDL setup + Query 1: `COUNT(*)` vs `COUNT(qty)` aur `AVG(qty)` jo `NULL` ignore karta hai)
 
 ```sql
-CREATE TABLE sale (city TEXT NOT NULL, qty INTEGER NOT NULL);
-INSERT INTO sale VALUES ('Chennai', 2), ('Chennai', 3), ('Bengaluru', 1);
-SELECT city, SUM(qty) AS plates FROM sale GROUP BY city HAVING SUM(qty) >= 3 ORDER BY city;
+-- Dialect: SQLite (PostgreSQL: GENERATED ALWAYS AS IDENTITY, MySQL: AUTO_INCREMENT)
+CREATE TABLE sale (
+  id INTEGER PRIMARY KEY,
+  city TEXT NOT NULL,
+  dish_name TEXT NOT NULL,
+  qty INTEGER
+);
+
+INSERT INTO sale VALUES
+  (1, 'Chennai', 'dosa', 2),
+  (2, 'Chennai', 'idli', 3),
+  (3, 'Chennai', 'dosa', NULL),
+  (4, 'Bengaluru', 'dosa', 4),
+  (5, 'Bengaluru', 'vada', 2),
+  (6, 'Pune', 'poha', 1);
+
+SELECT city,
+       COUNT(*) AS total_rows,
+       COUNT(qty) AS non_null_rows,
+       SUM(qty) AS plates,
+       ROUND(AVG(qty), 2) AS avg_qty
+FROM sale
+GROUP BY city
+ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|total_rows|non_null_rows|plates|avg_qty
+Bengaluru|2|2|6|3.0
+Chennai|3|2|5|2.5
+Pune|1|1|1|1.0
+```
+
+Dosa sales filter karne ke liye input rows:
+
+| id | city | dish_name | qty |
+| --- | --- | --- | --- |
+| 1 | Chennai | dosa | 2 |
+| 3 | Chennai | dosa | NULL |
+| 4 | Bengaluru | dosa | 4 |
+
+**Dialect: SQLite** (Query 2: `WHERE` grouping se pehle filter karta hai, `HAVING` grouping ke baad)
+
+```sql
+SELECT city, SUM(qty) AS plates
+FROM sale
+WHERE dish_name = 'dosa'
+GROUP BY city
+HAVING SUM(qty) >= 2
+ORDER BY city;
 ```
 
 **Expected output**
 
 ```output
 city|plates
-Chennai|5
+Bengaluru|4
+Chennai|2
 ```
 
-Total se pehle input padho. Pehli Chennai row 2 deti hai. Doosri 3 deti hai. Jod pe woh group 5 hai. Bengaluru 1 deta hai, aur woh group 1 hai. HAVING un totals ko 3 se compare karta hai. 5 rehta hai. 1 jaata hai. Output mein ek line hai, Chennai|5. plates naam AS plates se aata hai. Bengaluru ki line nahi hai, aur alag 2 aur 3 dikhane wali line bhi nahi hai. GROUP BY ne detail rows mita di. Baad ka window function un rows ko rakh sakta hai aur total bhi dikha sakta hai. Yeh query woh nahi karti.
+Unique dishes ginne ke liye `sale` rows:
 
-Build isko naye SQLite database pe chalata hai. CREATE aur INSERT kuch print nahi karte. SELECT us ek group ko print karta hai jo bacha. HAVING hatao to wahi sums Chennai 5 aur Bengaluru 1 hain, aur ORDER BY city Bengaluru ko pehle print karega kyunki B, C se pehle aata hai. Fence mein HAVING hai, isliye Bengaluru gayab hai.
+| id | city | dish_name |
+| --- | --- | --- |
+| 1 | Chennai | dosa |
+| 2 | Chennai | idli |
+| 3 | Chennai | dosa |
+| 4 | Bengaluru | dosa |
+| 5 | Bengaluru | vada |
+| 6 | Pune | poha |
+
+**Dialect: SQLite** (Query 3: `COUNT(dish_name)` vs `COUNT(DISTINCT dish_name)`)
+
+```sql
+SELECT city,
+       COUNT(dish_name) AS total_orders,
+       COUNT(DISTINCT dish_name) AS unique_dishes
+FROM sale
+GROUP BY city
+ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|total_orders|unique_dishes
+Bengaluru|2|2
+Chennai|3|2
+Pune|1|1
+```
+
+`dish` table jiski primary key `id` par group hoga:
+
+| id | name | price |
+| --- | --- | --- |
+| 1 | dosa | 120 |
+| 2 | idli | 40 |
+
+**Dialect: SQLite** (Query 4: `GROUP BY` primary key `d.id` — `d.name` aur `d.price` functionally dependent hain, isliye Postgres, MySQL, aur SQLite teeno mein valid hai)
+
+```sql
+CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
+
+SELECT d.id, d.name, d.price, COUNT(s.id) AS order_count
+FROM dish d
+LEFT JOIN sale s ON s.dish_name = d.name
+GROUP BY d.id
+ORDER BY d.id;
+```
+
+**Expected output**
+
+```output
+id|name|price|order_count
+1|dosa|120|3
+2|idli|40|1
+```
 
 ## Dry run
 
-Teen rows se shuru karo: Chennai 2, Chennai 3, Bengaluru 1. City se group karo. Chennai ki bucket ko 2 milta hai, phir 3. Uska sum 5 hai. Bengaluru ki bucket ko 1 milta hai. Uska sum 1 hai. HAVING poochta hai ki sum kam se kam 3 hai ya nahi. Chennai pass karta hai. Bengaluru fail karta hai aur nikal jaata hai. ORDER BY city ke paas sirf Chennai bacha hai, isliye print city|plates hai aur phir Chennai|5. 2 aur 3 alag output lines nahi hain. Woh sirf sum ke andar hain. Dono cities chahiye hon to HAVING wali line hatani hai, aur result is fence se nahi milega.
+1. Query 1 mein Chennai ki 3 rows hain (`2`, `3`, `NULL`), isliye `COUNT(*) = 3`, `COUNT(qty) = 2`, `SUM(qty) = 5`, aur `AVG(qty)` `(2 + 3) / 2 = 2.5` aata hai (`5 / 3` nahi!).
+2. Query 2 mein `WHERE dish_name = 'dosa'` pehle sirf dosa rows rakhta hai (Bengaluru 4, Chennai 2 + NULL), aur `HAVING SUM(qty) >= 2` dono groups ko pass karta hai.
+3. Query 3 dikhata hai ki Chennai mein 3 orders hain par `COUNT(DISTINCT dish_name)` 2 hai (`dosa`, `idli`).
+4. Query 4 `dish.id` par group karta hai; kyunki `d.name` aur `d.price` `d.id` par functionally dependent hain, yeh query Postgres aur MySQL (`ONLY_FULL_GROUP_BY`) mein bhi valid hai.
 
 ## Common mistakes
 
-- Yeh samajhna ki HAVING add se pehle chalta hai. Woh 5 aur 1 dekhta hai, original teen rows nahi.
-- city ke saath qty select karna, bina SUM ya GROUP BY ke. Postgres use mana karta hai. MySQL use mana karta hai jab ONLY_FULL_GROUP_BY on ho.
-- plates ko stored column maan lena. Woh SUM(qty) ka alias hai. Table mein city aur qty hain.
-- WHERE SUM(qty) >= 3 likhna. WHERE aggregate nahi dekh sakti. Total pe filter HAVING hai.
-- COUNT aur SUM ko same number maan lena. Chennai ki rows ka COUNT 2 hai. Quantities ka SUM 5 hai.
+- Yeh maan lena ki `AVG(qty)` `NULL` ko `0` maanta hai—`AVG` `NULL` ko ignore karta hai aur sirf non-null rows se divide karta hai.
+- `COUNT(*)` aur `COUNT(col)` ko same samajhna; `COUNT(col)` `NULL` values ko skip karta hai.
+- `WHERE SUM(qty) >= 3` likhna; `WHERE` aggregates nahi dekh sakta, group filter ke liye `HAVING` chahiye.
+- `GROUP BY` ke saath `SELECT DISTINCT` ya `SUM(DISTINCT qty)` ka galat istemaal karna (jisse valid duplicate values drop ho jaati hain).
+- Yeh kehna ki Postgres `GROUP BY` mein har extra column reject karta hai—agar aap primary key par `GROUP BY` karein to usi table ke functionally dependent columns allowed hote hain.
 
 ## Summary
 
-- **Groups.** GROUP BY city ek Chennai group aur ek Bengaluru group banata hai.
-- **SUM.** Chennai 2 plus 3 hai, matlab 5. Bengaluru 1 hai.
-- **HAVING.** Test sum ke baad chalta hai aur Bengaluru ko hataata hai kyunki 1, 3 se kam hai.
-- **WHERE.** WHERE sum se pehle rows hataati. Yeh script use nahi karti.
-- **Engines.** Postgres nange extra column ko hamesha mana karta hai. MySQL bhi karta hai jab ONLY_FULL_GROUP_BY on ho. city legal hai kyunki woh group key hai.
+- **`COUNT(*)` vs `COUNT(col)`.** `COUNT(*)` saari rows ginta hai; `COUNT(col)` `NULL` rows ko chhod deta hai.
+- **`AVG` & `NULL`.** `AVG(col)` `NULL` values ko ignore karta hai aur sirf non-null count se divide karta hai (`(2+3)/2 = 2.5`).
+- **`WHERE` vs `HAVING`.** `WHERE` grouping se pehle rows filter karta hai; `HAVING` aggregation ke baad groups filter karta hai.
+- **`DISTINCT` Misuse.** `GROUP BY` ke saath `SELECT DISTINCT` redundant hai aur `SUM(DISTINCT col)` duplicate sales ko galat tarah se hata deta hai.
+- **Engines & Functional Dependency.** Postgres aur MySQL (`ONLY_FULL_GROUP_BY`) arbitrary ungrouped columns mana karte hain, par `GROUP BY` primary key karne par functionally dependent columns allow karte hain.
 
-Agle chapter mein dish ki row aur sale ki row tab judti hain jab ids match karein.
+Agle chapter mein hum normalization (1NF, 2NF, 3NF, BCNF) aur anomalies seekhenge.
 
 ## Practice
 
-1. Chennai ka total kya hai, aur kaun si input rows use banati hain?
+1. Chennai ki teen rows (`2`, `3`, `NULL`) par `COUNT(*)`, `COUNT(qty)`, aur `AVG(qty)` kya values denge?
 
 :::answer
-Total 5 hai. Input rows Chennai 2 aur Chennai 3 hain. SUM un quantities ko jodta hai. Us sum ka output naam plates hai, isliye line Chennai|5 hai.
+`COUNT(*)` `3` dega (saari rows), `COUNT(qty)` `2` dega (`NULL` chhod kar), aur `AVG(qty)` `2.5` dega kyunki `AVG` `NULL` ko ignore karke `(2 + 3) / 2` nikaalta hai.
 :::
 
-2. Output mein Bengaluru kyun nahi hai?
+2. `WHERE` aur `HAVING` mein mukhya farak kya hai?
 
 :::answer
-Bengaluru ka group 1 pe sum hota hai. HAVING SUM(qty) >= 3 group ke baad chalta hai aur 3 se kam total ko hataata hai. Row insert hui thi. Group baad ke test pe fail hua.
+`WHERE` `GROUP BY` se pehle individual rows par chalta hai aur aggregates use nahi kar sakta. `HAVING` `GROUP BY` ke baad aggregated groups par chalta hai (jaise `HAVING SUM(qty) >= 2`).
 :::
 
-3. Yahan WHERE aur HAVING mein kya farak hai?
+3. Kya PostgreSQL mein `SELECT d.id, d.name, COUNT(s.id) FROM dish d LEFT JOIN sale s ON ... GROUP BY d.id;` error dega?
 
 :::answer
-WHERE GROUP BY se pehle rows filter karti hai. HAVING SUM ke baad groups filter karta hai. Is script mein WHERE nahi hai, isliye dono Chennai quantities sum mein jaati hain. HAVING phir Bengaluru ka total 1 hata deta hai.
-:::
-
-4. city select karna legal kyun hai?
-
-:::answer
-city GROUP BY key hai, isliye har output row ka ek city hai. Nangi qty Postgres pe legal nahi hogi, aur MySQL pe bhi nahi jab ONLY_FULL_GROUP_BY on ho, kyunki ek group mein do quantities ho sakti hain. SUM(qty) un do ko ek value banane ka legal tarika hai.
+Nahi. Kyunki `d.id` `dish` table ki primary key hai, `d.name` us par functionally dependent hai—isliye PostgreSQL aur MySQL (`ONLY_FULL_GROUP_BY`) dono is query ko allow karte hain.
 :::
 
 ## Interview Q&A
 
 :::qa
-GROUP BY teen rows ke baare mein kya badalta hai?
+`COUNT(*)` aur `COUNT(column)` mein kya farak hai?
 ---
-Woh unhe har city ki ek row mein jod deta hai. Chennai ki do sales ek group ban jaati hain. Bengaluru ki ek sale doosra group ban jaati hai. Uske baad SUM har group ka ek number de sakta hai. Original teen lines output ki shape nahi hain.
+`COUNT(*)` group ki har row ko ginta hai, chahe columns mein `NULL` ho. `COUNT(column)` sirf un rows ko ginta hai jahan woh specific column `NULL` nahi hai.
 :::
 
 :::qa
-Output Chennai|5 kyun hai, do Chennai lines kyun nahi?
+`AVG(qty)` `NULL` values ko kaise handle karta hai?
 ---
-SUM(qty) Chennai group ke andar 2 aur 3 jodta hai aur 5 ek baar lautaata hai. AS plates us value ka naam header mein rakhta hai. GROUP BY har sale ki line nahi rakhta. Har sale aur uske saath total chahiye to woh window hai, aur yeh chapter collapse hai.
+`AVG` `NULL` values ko zero nahi maanta, balki poori tarah ignore karta hai. Agar group mein `2`, `3`, aur `NULL` hain, to `AVG(qty)` `(2 + 3) / 2 = 2.5` dega, na ki `5 / 3`.
 :::
 
 :::qa
-HAVING Bengaluru ko kyun hataata hai aur Chennai ko kyun rakhta hai?
+`WHERE` aur `HAVING` ek saath kaise kaam karte hain?
 ---
-HAVING sums dekhta hai, jo 5 aur 1 hain. Test hai SUM(qty) >= 3. 5 pass hota hai aur 1 fail hota hai. Bengaluru asli input row thi. Woh aggregate ke baad haari, isliye nahi ki INSERT ne use chhoda.
+Pehle `WHERE` raw rows ko filter karta hai, phir `GROUP BY` bachi hui rows ke groups banata hai, aur aakhir mein `HAVING` aggregate values (jaise `SUM(qty) >= 2`) ke basis par groups ko filter karta hai.
 :::
 
 :::qa
-GROUP BY pe MySQL aur Postgres kahan alag hain?
+Kya `GROUP BY` mein har `SELECT` column ko likhna zaroori hota hai?
 ---
-Postgres us column ko mana karta hai jo na grouped ho aur na aggregated. MySQL wahi karta hai jab ONLY_FULL_GROUP_BY on ho, jo modern default hai. Mode off ho to purana MySQL nange column ki koi bhi value de sakta hai. Yeh query city select karti hai, jo group key hai, isliye dono engines use accept karte hain.
+Arbitrary columns ke liye haan (Postgres aur MySQL `ONLY_FULL_GROUP_BY` mein). Lekin agar aap table ki primary key par `GROUP BY` karein (jaise `GROUP BY d.id`), to usi table ke functionally dependent columns (`d.name`, `d.price`) bina `GROUP BY` mein likhe bhi select kiye ja sakte hain.
 :::
 
 :::qa
-Is table pe COUNT SUM se alag kaise hoga?
+`GROUP BY` ke saath `SELECT DISTINCT` ya `SUM(DISTINCT ...)` use karna kyun galat ho sakta hai?
 ---
-COUNT(*) group ki rows ginta hai. Chennai ki do rows hain, isliye count 2 hai. SUM(qty) quantities jodta hai, 2 plus 3, isliye sum 5 hai. AVG 2.5 hota. Script sum maangti hai, aur printed number plates ke neeche 5 hai.
+`GROUP BY city` pehle hi har city ki ek unique row banata hai, isliye `SELECT DISTINCT` lagana redundant hai. Aur `SUM(DISTINCT qty)` real duplicate quantities (jaise do alag orders mein `qty = 2`) ko ek baar ginkar galat total nikaal deta hai. `DISTINCT` sirf `COUNT(DISTINCT col)` mein use karein jab unique items ginne hon.
 :::
 
-:::qa
-HAVING hat jaaye to ORDER BY city kya karega?
----
-Dono groups reh jaayenge: Bengaluru 1 ke saath aur Chennai 5 ke saath. ORDER BY city names sort karta hai, isliye Bengaluru pehli line hogi aur Chennai doosri. Fence mein HAVING hai, isliye woh Bengaluru line checked output ka hissa nahi hai.
-:::
+### Interview me ye bolo:
+
+- "`COUNT(*)` saari rows ginta hai, `COUNT(col)` aur `AVG(col)` `NULL` values ko ignore karte hain."
+- "`WHERE` grouping se pehle rows filter karta hai, `HAVING` grouping ke baad groups filter karta hai; aur `GROUP BY` primary key karne par Postgres/MySQL functionally dependent columns allow karte hain."
 
 ## Problems
 

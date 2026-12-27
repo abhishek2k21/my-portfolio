@@ -2,7 +2,7 @@
 title: Project: Campus paths
 slug: project-campus-paths
 section: dsa
-description: Four buildings. Two unions leave two parts. The hop from 0 to 3 is 2.
+description: Four buildings. On the same graph (0-1, 1-3), 2 parts remain and 0 to 3 is 2 hops.
 tags: [capstone, union-find, bfs]
 code: java
 ---
@@ -11,7 +11,7 @@ code: java
 
 Graphs, union-find, and shortest path were separate chapters, and this project brings them together on four buildings numbered `0`, `1`, `2`, and `3`. It asks two separate questions: how many separate groups exist, and how many hops one building is from another.
 
-Uniting `0-1` and `2-3` leaves `2` parts, while the hop edges `0-1` and `1-3` give a distance of `2` from `0` to `3`. Both programs print `2`—the number matches, even though the questions do not.
+Edges `0-1` and `1-3` define one campus graph: uniting them leaves `2` parts (`{0, 1, 3}` and isolated `{2}`), and on that exact same graph the distance from `0` to `3` is `2` hops. Both programs print `2`—the number matches, even though the questions do not.
 
 Where you'll see this in a real job: a gate-to-lab query often splits into two separate questions—how many disconnected pieces exist, and how many hops a path takes—so keep the units separate.
 
@@ -23,22 +23,22 @@ This capstone combines two graph tools: union-find tells which buildings share a
 
 There are three ways to solve graph problems like this: brute force checks every pair directly even when it is slow, a better approach avoids repeated scans, and the optimal split uses the right tool for each question. Brute force scans the whole graph from every building to every other building. Better BFS records distances in one pass, and union-find shrinks the component count as edges arrive. The optimal split uses union-find for connectivity and BFS for hop count. Dijkstra is only needed when edge weights differ; here every edge is one hop, and negative weights do not apply to BFS.
 
-In the union file, `0` and `1` form one part and `2` and `3` form the other, with no union between them, so two successful unions on four buildings leave `4 - 2 = 2` parts.
+Both files run on the same graph (`0-1` and `1-3`). In the union file, `0`, `1`, and `3` form one connected part and building `2` stays alone, so two successful unions on four buildings leave `4 - 2 = 2` parts.
 
-The hop file uses different edges: `0-1` is one hop and `1-3` is the second, forming the path `0 -> 1 -> 3` with no direct `0-3` edge. Building `2` never enters the queue, so `dist[2]` stays `-1` (meaning unvisited, not `0`), and the program prints only `dist[3]`, which is `2`.
+The hop file builds an adjacency list from those same edges: `0-1` is one hop and `1-3` is the second, forming the path `0 -> 1 -> 3` with no direct `0-3` edge. Because building `2` is in a separate component, it never enters the queue, so `dist[2]` stays `-1` (meaning unvisited, not `0`), and the program prints only `dist[3]`, which is `2`.
 
-If a direct edge `0-3` existed, the hop count would drop to `1`, making the old `2` wrong for that graph, while the component count could stay `2` if the union edges stayed the same. The hop count changed, and the group count did not. Always keep the two edge lists and their units distinct when explaining both outputs.
+If a direct edge `0-3` existed, the hop count would drop to `1`, making the old `2` wrong for that graph, while the component count would stay `2` since `0` and `3` are already in the same component. The hop count changed, and the group count did not.
 
 ```java CampusParts.java run
 public class CampusParts {
     public static void main(String[] args) {
-        // four buildings. unions 0-1 and 2-3 leave two parts
+        // four buildings, same graph edges 0-1 and 1-3 leave two parts: {0,1,3} and {2}
         int n = 4;
+        int[][] edges = {{0, 1}, {1, 3}};
         int[] parent = new int[n];
         for (int i = 0; i < n; i++) parent[i] = i;
         int parts = n;
-        parts -= unite(parent, 0, 1);
-        parts -= unite(parent, 2, 3);
+        for (int[] e : edges) parts -= unite(parent, e[0], e[1]);
         System.out.println(parts);
     }
     static int find(int[] parent, int x) {
@@ -65,23 +65,28 @@ public class CampusParts {
 That is parts, not hops.
 
 ```java CampusHops.java run
+import java.util.*;
+
 public class CampusHops {
     public static void main(String[] args) {
-        // undirected hops 0-1 and 1-3. distance from 0 to 3 is 2
+        // same graph edges 0-1 and 1-3; BFS with adjacency list in O(n + e)
+        int n = 4;
         int[][] edges = {{0, 1}, {1, 3}};
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            adj.get(e[1]).add(e[0]);
+        }
         int[] dist = {-1, -1, -1, -1};
-        int[] q = new int[4];
-        int head = 0;
-        int tail = 0;
+        int[] q = new int[n];
+        int head = 0, tail = 0;
         dist[0] = 0;
         q[tail++] = 0;
         while (head < tail) {
             int u = q[head++];
-            for (int[] edge : edges) {
-                int v = -1;
-                if (edge[0] == u) v = edge[1];
-                else if (edge[1] == u) v = edge[0];
-                if (v >= 0 && dist[v] < 0) {
+            for (int v : adj.get(u)) {
+                if (dist[v] < 0) {
                     dist[v] = dist[u] + 1;
                     q[tail++] = v;
                 }
@@ -98,9 +103,9 @@ public class CampusHops {
 2
 ```
 
-`CampusHops` prints `2`—a hop count, not a component count—because the two files do not share the same graph. In an interview, always state which file answers which question: building `2` shares a group with `3`, even though `2` is not on the hop path.
+`CampusHops` prints `2`—a hop count, not a component count—and both files operate on the same graph (`0-1`, `1-3`). Building `2` is in its own component, so `dist[2]` stays `-1`.
 
-Tracing the union parent array on its own: it starts as `[0, 1, 2, 3]`, becomes `[0, 0, 2, 3]` (`3` parts) after `0-1`, and becomes `[0, 0, 2, 2]` (`2` parts) after `2-3`. Because `find(1)` returns `0` and `find(3)` returns `2`, there are two separate groups with no third union.
+Tracing the union parent array on its own: it starts as `[0, 1, 2, 3]`, becomes `[0, 0, 2, 3]` (`3` parts) after `0-1`, and becomes `[0, 0, 2, 0]` (`2` parts) after `1-3`. Because `find(0) = find(1) = find(3) = 0` and `find(2) = 2`, there are two separate groups (`{0, 1, 3}` and `{2}`).
 
 Meanwhile, in the hop file, `dist` starts as `-1, -1, -1, -1` with `dist[0] = 0` and `0` in the queue. When `0` leaves, edge `0-1` sets `dist[1] = 1` and enqueues `1`. When `1` leaves, edge `1-3` sets `dist[3] = 2` and enqueues `3`. When `3` leaves, no new buildings are reachable, and `2` never enters the queue, leaving `dist` as `0, 1, -1, 2`. Only the last cell is printed; adding the `2` from parts to this `2` would mix two different units (groups vs. hops), so always state the unit alongside the number.
 
@@ -108,8 +113,7 @@ Meanwhile, in the hop file, `dist` starts as `-1, -1, -1, -1` with `dist[0] = 0`
 
 The parent starts as `[0, 1, 2, 3]`, and the parts are `4`.
 Unite `0-1` makes the parts `3`.
-Unite `2-3` makes the parts `2`.
-There is no unite between the groups.
+Unite `1-3` makes the parts `2` (`{0, 1, 3}` and `{2}`).
 The hop queue starts at `0`, with distance `0`.
 Edge `0-1` gives building `1` distance `1`.
 Edge `1-3` gives building `3` distance `2`.
@@ -125,9 +129,9 @@ The print is `2`, and that number is hops.
 
 ## Summary
 
-- **Parts.** The unions `0-1` and `2-3` leave two groups, and `CampusParts` prints `2`.
-- **Hops.** The path `0-1-3` is two hops, and `CampusHops` prints `2`.
-- **Two files.** The group edges and the hop edges are not one graph.
+- **Parts.** The unions `0-1` and `1-3` leave two groups (`{0, 1, 3}` and `{2}`), and `CampusParts` prints `2`.
+- **Hops.** On the same graph, `0-1-3` is two hops, and adjacency-list BFS prints `2` in `O(n + e)`.
+- **Same graph.** Both files share the exact same edge list `{{0, 1}, {1, 3}}`.
 - **Visit.** Building `2` is not on the hop path, so `dist[2]` stays `-1`.
 - **Tool.** There is no weight, so BFS is enough. Union-find is only for the group.
 
@@ -139,19 +143,19 @@ There the best local choice is final, and you do not go back.
 1. How many parts remain?
 
 :::answer
-`2`. Two successful unions on four buildings leave two parts. `CampusParts` prints that `2`. It is not a hop count. `0-1` is one group and `2-3` is the other.
+`2`. Uniting `0-1` and `1-3` on four buildings leaves `{0, 1, 3}` as one group and `{2}` as the second group. `CampusParts` prints that `2`.
 :::
 
 2. How many hops is `3` from `0`?
 
 :::answer
-`2`. The path is `0-1-3`. `CampusHops` prints that `2`. There is no direct edge `0-3`. Each edge is one hop.
+`2`. The path is `0-1-3`. `CampusHops` prints `2` using adjacency-list BFS. There is no direct edge `0-3`.
 :::
 
-3. Why is building `2` not on the hop path?
+3. If a new edge `2-3` is added to this same graph, how many parts remain and what is `dist[2]` from `0`?
 
 :::answer
-The hop edges are only `0-1` and `1-3`. `2` is not joined to them. `dist[2]` stays `-1`. In the union file, `2` is in the other part, with `3`.
+`1` part remains because all four buildings are now connected, and `dist[2]` is `3` hops (`0 -> 1 -> 3 -> 2`).
 :::
 
 ## Interview Q&A
@@ -159,7 +163,7 @@ The hop edges are only `0-1` and `1-3`. `2` is not joined to them. `dist[2]` sta
 :::qa
 Why do both programs print 2?
 ---
-`CampusParts` counts components. `0-1` is one part and `2-3` is the other, so the print is `2`. `CampusHops` counts unweighted distance. `0-1-3` is two hops, so the print is `2`. The number matches and the question does not. Say the unit.
+`CampusParts` counts components: `0-1` and `1-3` form `{0, 1, 3}` as one part and `{2}` as the other, so the print is `2`. `CampusHops` counts unweighted distance on the same graph: `0-1-3` is two hops, so the print is `2`. The number matches and the question does not. Say the unit.
 :::
 
 :::qa

@@ -2,70 +2,157 @@
 title: "Transactions aur ACID"
 slug: transactions-acid
 section: sql
-description: "Transaction ek group of writes hai. Saare safal, ya ROLLBACK. READ COMMITTED dirty read rokta hai."
-tags: ["sql","transaction","acid","isolation"]
+description: "ACID transactions, isolation-level matrix, SELECT ... FOR UPDATE, aur deadlocks SQLite aur H2 ke saath samjhein."
+tags: ["sql","transaction","acid","isolation","deadlock"]
 code: java
 ---
 
 ## Why it matters
 
-Jab aap do accounts ke beech paise transfer karte hain, to ek write 30 ghataata hai aur doosra write 30 jodta hai—dono ek hi unit ka hissa hone chahiye. Agar process beech mein ruk jaaye, to adhura balance table mein nahi rehna chahiye, aur isi liye database aapko transactions deta hai. Real-world job mein money transfers, seat bookings, aur inventory updates sab isi par tikte hain; interviews mein aksar poochha jaata hai ki dirty read kya hota hai aur `READ COMMITTED` use kaise rokta hai.
+Do accounts ke beech paise transfer karte waqt ek se 30 ghatana aur doosre mein 30 jodna ek hi atomic unit hona chahiye. Agar beech mein server crash ho jaaye, to adhura transfer table mein nahi rehna chahiye. Production backends mein money transfers, seat bookings, aur inventory updates transactions par tikte hain—aur interviews mein isolation-level matrix, `SELECT ... FOR UPDATE`, aur deadlocks zaroor poochhe jaate hain.
 
 ## Definition
 
-**Transaction** writes ka ek group hai jo ya to poora saath mein commit hota hai ya poora roll back hota hai, taaki adhura state kabhi save na ho. **ACID** un chaar guarantees ka naam hai jo har transaction deta hai:
+**Transaction** SQL statements ka ek group hai jo ya to poora saath mein commit hota hai ya poora roll back hota hai. **ACID** chaar guarantees ka naam hai:
 
-- **Atomicity (A):** Poora group ya to chalega ya bilkul nahi. Is script mein `id` 1 se 30 nikalta hai aur `id` 2 mein 30 judta hai, aur `ROLLBACK` dono updates ko hata deta hai.
-- **Consistency (C):** Commit ke baad bhi table ke saare rules aur constraints valid rehte hain; agar koi check fail ho, to commit nahi hota.
-- **Isolation (I):** Ek saath chalne wale transactions `READ COMMITTED` par ek-doosre ka adhura kaam nahi dekhte. Kisi doosre transaction ka uncommitted write padh lena jo baad mein roll back ho jaaye, **dirty read** kehlata hai.
-- **Durability (D):** `COMMIT` ke baad change permanently record ho jaata hai aur process restart hone par bhi bana rehta hai.
+- **Atomicity (A):** Ya to sab chalega ya kuch nahi (`COMMIT` sab save karta hai; `ROLLBACK` sab hataata hai; `SAVEPOINT` transaction ka sirf ek hissa undo karta hai).
+- **Consistency (C):** Commit ke baad bhi constraints (`CHECK`, `PRIMARY KEY`, `FOREIGN KEY`) valid rehte hain.
+- **Isolation (I):** Concurrent transactions **isolation level** ke hisaab se ek-doosre ke adhoore ya badalte kaam se bachte hain:
 
-Isolation levels decide karte hain ki concurrent transactions kya dekh sakte hain: `READ UNCOMMITTED` dirty reads allow kar sakta hai, `READ COMMITTED` sirf committed rows dikhata hai (dirty read rokta hai), `REPEATABLE READ` transaction ko ek consistent snapshot deta hai taaki ek hi row ko dubara padhne par purani value mile, aur `SERIALIZABLE` transactions ko aise chalata hai jaise woh ek ke baad ek chal rahe hon.
+| Isolation level | Dirty read | Non-repeatable read | Phantom read | Engine note |
+| --- | --- | --- | --- | --- |
+| `READ UNCOMMITTED` | Possible | Possible | Possible | Postgres ise `READ COMMITTED` maanta hai |
+| `READ COMMITTED` | Blocked | Possible | Possible | **PostgreSQL default** |
+| `REPEATABLE READ` | Blocked | Blocked | SQL std mein possible | **MySQL InnoDB default** (gap locks phantoms rokte hain) |
+| `SERIALIZABLE` | Blocked | Blocked | Blocked | Sabse strict; serialization failure par abort ho sakta hai |
 
-Postgres aur MySQL ke defaults yahan alag hain. Postgres ka default `READ COMMITTED` hai aur yeh `READ UNCOMMITTED` ko bhi `READ COMMITTED` ki tarah treat karta hai, isliye woh uncommitted `40` nahi balki last committed `100` dikhata hai. MySQL InnoDB ka default `REPEATABLE READ` hai, isliye MySQL par dirty read sirf tab ho sakta hai jab aap explicitly `READ UNCOMMITTED` set karein. Neeche diye Java example mein H2 do connections kholta hai aur `READ UNCOMMITTED` par dirty `40` dikha sakta hai—use H2 ka `READ UNCOMMITTED` behavior samjhein, Postgres ka nahi.
-
-Is SQLite script mein sirf ek connection hai jahan `SELECT` `ROLLBACK` ke baad chalta hai; dirty read dikhane ke liye transaction ke beech ek doosre connection ki zaroorat hoti hai, jo H2 Java program mein dikhaya gaya hai.
+- **Durability (D):** `COMMIT` safal hone ke baad changes crash aur restart ke baad bhi bache rehte hain.
 
 :::diagram
 title: READ COMMITTED blocks a dirty read
-caption: The writer has set bal to 40 and has not committed. On H2, READ UNCOMMITTED can return 40. READ COMMITTED returns the last commit, 100, so the dirty read is blocked. PostgreSQL treats READ UNCOMMITTED as READ COMMITTED, so it also returns 100.
+caption: Writer ne bal ko 40 set kiya hai aur commit nahi kiya. H2 par READ UNCOMMITTED 40 dikha sakta hai. READ COMMITTED aakhiri commit 100 dikhata hai, isliye dirty read ruk jaata hai. PostgreSQL READ UNCOMMITTED ko bhi READ COMMITTED maanta hai, isliye woh bhi 100 dikhata hai.
 lane: Writer | bal = 40 | no COMMIT
 lane: READ UNCOMMITTED | can see 40 | dirty read
 lane: READ COMMITTED | sees 100 | dirty read blocked
 :::
 
-`BEGIN` transaction shuru karta hai, `COMMIT` saare changes save karta hai, aur `ROLLBACK` unhe hata deta hai. Jab auto-commit on ho, to har statement apna ek chhota transaction hota hai. Java mein auto-commit by default on rehta hai, isliye `setAutoCommit(false)` call karke aap ek multi-statement transaction shuru karte hain—yeh aap JDBC chapter mein dubara dekhenge.
+**Pessimistic locking (`SELECT ... FOR UPDATE`):** Sochiye do cashiers ek hi balance (`100`) padh kar apna-apna amount ghataate hain—jo baad mein likhega woh pehle wale ko overwrite kar dega (**lost update**). PostgreSQL aur MySQL mein `SELECT bal FROM acc WHERE id = 1 FOR UPDATE` us row ko `COMMIT` ya `ROLLBACK` tak lock kar deta hai, taaki doosra transaction purani value padhne ke bajay intezar kare.
+
+**Deadlocks:** Sochiye do log ek table par ek-ek chopstick utha kar doosre ki chopstick ka intezar kar rahe hain—koi bhi khana nahi kha sakta. SQL mein agar Transaction A row 1 lock karke row 2 maange aur Transaction B row 2 lock karke row 1 maange, to dono atak jaate hain. Database is cycle ko pakad kar ek transaction ko abort (rollback) kar deta hai taaki doosra poora ho sake. Deadlock se bachne ke liye rows ko hamesha ek fix order mein lock karein (jaise chhoti `id` pehle).
 
 ## Example
 
-Brute force output `100` aur `40` yaad kar leta hai, bina yeh dekhe ki ROLLBACK ne kya phenka. Better step pehle dono balances likhta hai, phir `30` ghataata hai, phir `30` jodta hai, phir yaad karta hai ki ROLLBACK woh dono writes hata deta hai. Optimal step woh script hai jo build chalati hai. Aap input se output khud bana sakte ho.
+**Brute-force** tareeqa app code mein alag-alag auto-commit updates chalata hai, jisme aadha transfer hone ka khatra rehta hai. **Better** tareeqa updates ko `BEGIN ... COMMIT` / `ROLLBACK` mein rakhta hai taaki failure par sab undo ho jaaye. **Optimal** concurrent design lost updates aur deadlocks rokne ke liye `SELECT ... FOR UPDATE` se fix order mein row locks leta hai (ya atomic `bal = bal - 30` deltas use karta hai).
 
-Do accounts hain. Id 1 pe 100 hai. Id 2 pe 40 hai.
+Neeche teeno SQLite scripts is 5-row `acc` table par chalti hain jisme `CHECK (bal >= 0)` hai:
 
-| id | bal |
-| --- | --- |
-| 1 | 100 |
-| 2 | 40 |
+| id | owner | bal |
+| --- | --- | --- |
+| 1 | Asha | 100 |
+| 2 | Bala | 40 |
+| 3 | Chitra | 250 |
+| 4 | Deepa | 80 |
+| 5 | Esha | 15 |
+
+### 1. Atomic transfer jo roll back hua (Dialect: SQLite 3; PostgreSQL, MySQL compatible)
 
 ```sql
-CREATE TABLE acc (id INTEGER PRIMARY KEY, bal INTEGER NOT NULL);
-INSERT INTO acc VALUES (1, 100), (2, 40);
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
+CREATE TABLE acc (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, bal INTEGER NOT NULL CHECK (bal >= 0));
+INSERT INTO acc VALUES (1, 'Asha', 100), (2, 'Bala', 40), (3, 'Chitra', 250), (4, 'Deepa', 80), (5, 'Esha', 15);
 BEGIN;
 UPDATE acc SET bal = bal - 30 WHERE id = 1;
 UPDATE acc SET bal = bal + 30 WHERE id = 2;
 ROLLBACK;
-SELECT id, bal FROM acc ORDER BY id;
+SELECT id, owner, bal FROM acc ORDER BY id;
 ```
 
 **Expected output**
 
 ```output
-id|bal
-1|100
-2|40
+id|owner|bal
+1|Asha|100
+2|Bala|40
+3|Chitra|250
+4|Deepa|80
+5|Esha|15
 ```
 
-CREATE table banata hai. INSERT 100 aur 40 daalta hai. BEGIN group kholta hai. Pehla UPDATE 100 ko 70 karta hai. Doosra UPDATE 40 ko 70 karta hai. ROLLBACK dono writes hata deta hai. SELECT phir 100 aur 40 dikhata hai. Yeh SELECT rollback ke baad hai, isliye yeh dirty read nahi hai. Output ki pehli line column names hain. Pipe cells ke beech hai.
+### 2. Atomic transfer jo commit hua (Dialect: SQLite 3; PostgreSQL, MySQL compatible)
+
+| id | owner | bal |
+| --- | --- | --- |
+| 1 | Asha | 100 |
+| 2 | Bala | 40 |
+| 3 | Chitra | 250 |
+| 4 | Deepa | 80 |
+| 5 | Esha | 15 |
+
+```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
+CREATE TABLE acc (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, bal INTEGER NOT NULL CHECK (bal >= 0));
+INSERT INTO acc VALUES (1, 'Asha', 100), (2, 'Bala', 40), (3, 'Chitra', 250), (4, 'Deepa', 80), (5, 'Esha', 15);
+BEGIN;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+COMMIT;
+SELECT id, owner, bal FROM acc ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|owner|bal
+1|Asha|70
+2|Bala|70
+3|Chitra|250
+4|Deepa|80
+5|Esha|15
+```
+
+### 3. `SAVEPOINT` se partial undo (Dialect: SQLite 3; PostgreSQL, MySQL compatible)
+
+| id | owner | bal |
+| --- | --- | --- |
+| 3 | Chitra | 250 |
+| 5 | Esha | 15 |
+
+```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
+CREATE TABLE acc (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, bal INTEGER NOT NULL CHECK (bal >= 0));
+INSERT INTO acc VALUES (1, 'Asha', 100), (2, 'Bala', 40), (3, 'Chitra', 250), (4, 'Deepa', 80), (5, 'Esha', 15);
+BEGIN;
+UPDATE acc SET bal = bal + 50 WHERE id = 3;
+SAVEPOINT sp1;
+UPDATE acc SET bal = bal - 10 WHERE id = 5;
+ROLLBACK TO sp1;
+COMMIT;
+SELECT id, owner, bal FROM acc WHERE id IN (3, 5) ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|owner|bal
+3|Chitra|300
+5|Esha|15
+```
+
+### 4. `SELECT ... FOR UPDATE` se locking aur deadlock se bachav (Dialect: PostgreSQL / MySQL InnoDB)
+
+SQLite row-level `FOR UPDATE` ke bajay database-level write lock use karta hai. PostgreSQL aur MySQL InnoDB mein rows ko ascending `id` order mein lock karein:
+
+```sql illustrative
+-- Dialect: PostgreSQL / MySQL InnoDB (not supported in SQLite)
+BEGIN;
+SELECT bal FROM acc WHERE id = 1 FOR UPDATE;
+SELECT bal FROM acc WHERE id = 2 FOR UPDATE;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+COMMIT;
+```
+
+### 5. H2 ke saath Java mein concurrent anomalies
 
 ```java IsoLesson.java run
 import java.sql.Connection;
@@ -151,12 +238,6 @@ lost
 90
 ```
 
-Dirty hissa 40 phir 100 hai. Writer ne 40 commit nahi kiya. Reader READ UNCOMMITTED pe 40 dekh leta hai. ROLLBACK ke baad 100 bacha hai. READ COMMITTED woh 40 rokta hai.
-
-Nonrepeatable hissa 100 phir 70 hai. Dono READ COMMITTED pe hain. Beech mein doosri transaction 70 commit karti hai. Phantom hissa 1 phir 2 hai, kyunki beech mein nayi row aayi. Lost hissa 100 phir 90 hai. Dono ne 100 padha. Pehla 70 commit karta hai. Doosra purane 100 se 90 likh kar 70 ko overwrite kar deta hai.
-
-Doosra program `bal = bal - 30` likhta hai, phir ROLLBACK. Print 100 phir 40 hai.
-
 ```java Balances.java run
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -189,100 +270,98 @@ public class Balances {
 
 ## Dry run
 
-Id 1 pe 100 hai. Id 2 pe 40 hai. BEGIN ke baad pehla write 100 ko 70 karta hai. Doosra write 40 ko 70 karta hai. Abhi tak COMMIT nahi hua. ROLLBACK aata hai. Dono writes hat jaate hain. SELECT 100 aur 40 dikhata hai. Group ya to poora rehta, ya poora jaata hai. Yahi atomicity hai.
+Query 1 mein `ROLLBACK` `-30` aur `+30` dono ko hata kar Asha ko `100` aur Bala ko `40` par wapas laata hai. Query 2 mein `COMMIT` transfer ko save karta hai jisse Asha `70` aur Bala `70` ho jaate hain. Query 3 mein Chitra ka `+50` `SAVEPOINT sp1` se pehle chalta hai, jabki Esha ka `-10` `sp1` ke baad; `ROLLBACK TO sp1` Esha ka update (`15`) hata deta hai par Chitra ka (`300`) rakhta hai, aur `COMMIT` `300` save karta hai.
 
-H2 dirty line pe 40 aata hai, phir rollback ke baad 100. READ UNCOMMITTED ne adhura write dekh liya. READ COMMITTED woh 40 nahi deta. Woh last commit 100 deta hai. Postgres READ UNCOMMITTED ko bhi isi tarah chalata hai, isliye Postgres bhi 100 deta hai. MySQL InnoDB dirty 40 sirf READ UNCOMMITTED pe de sakta hai.
-
-Nonrepeatable lines 100 phir 70 hain. Phantom lines 1 phir 2 hain. Lost lines 100 phir 90 hain. 90 isliye hai kyunki doosra writer purane 100 pe minus 10 laga kar cell ko overwrite karta hai. Pehle writer ka minus 30 us overwrite mein kho jaata hai. Sahi write `bal = bal - 10` hota hai, taaki engine current row pe delta lagaye.
+`IsoLesson.java` mein H2 chaar concurrency anomalies dikhata hai: dirty read (`40` phir `100`), non-repeatable read (`100` phir `70`), phantom read (`1` phir `2`), aur lost update (`100` overwrite hokar `90`, jab do transactions `FOR UPDATE` ya atomic `bal = bal - 10` ke bina purani read se naya balance likh dete hain).
 
 ## Common mistakes
 
-- ROLLBACK ke baad wale SELECT ko dirty read keh dena. Rollback ho chuka hota hai. Aap committed 100 aur 40 dekh rahe ho.
-- H2 ka uncommitted 40 Postgres pe copy kar dena. Postgres READ COMMITTED ki tarah chalta hai aur woh 40 rok deta hai.
-- App mein balance padh kar naya number likh dena. Doosri transaction ka delta kho jaata hai. Is program mein final 90 yahi galti hai.
-- Java mein auto-commit on chhod dena, phir sochna ki do UPDATE ek group hain. Group ke liye `setAutoCommit(false)` chahiye, phir COMMIT ya ROLLBACK.
+- Yeh samajhna ki PostgreSQL ka `READ UNCOMMITTED` H2 ke `40` ki tarah dirty read dikhayega. PostgreSQL `READ UNCOMMITTED` ko `READ COMMITTED` maanta hai aur dirty read rokta hai.
+- App memory mein read-modify-write karna bina `SELECT ... FOR UPDATE` ke, jisse lost update hota hai (`IsoLesson.java` mein `90`).
+- Do transactions mein alag-alag order mein rows lock karna (A `id=1` phir `id=2`; B `id=2` phir `id=1`), jisse deadlock ho jaata hai.
+- JDBC mein auto-commit on chhod kar do alag `UPDATE` calls ke saath roll back hone ki ummeed rakhna. Hamesha `setAutoCommit(false)` call karein.
 
 ## Summary
 
-- Transaction ek group of writes hai. Saare writes safal hote hain, ya saare roll back ho jaate hain.
-- ACID chaar promises ka naam hai: atomicity, consistency, isolation, durability.
-- Dirty read doosri transaction ka woh write hai jo baad mein roll back ho jaata hai. READ COMMITTED use rokta hai.
-- Is script ka ROLLBACK balances 100 aur 40 pe wapas le aata hai. SELECT uske baad chalta hai.
-- H2 ka lost update 90 pe khatam hota hai, kyunki doosra writer purane 100 se naya number likhta hai.
+- **ACID.** Transactions Atomicity (`COMMIT`/`ROLLBACK`), Consistency, Isolation, aur Durability ki guarantee dete hain.
+- **Isolation matrix.** High isolation levels dirty reads (`READ COMMITTED`), non-repeatable reads (`REPEATABLE READ`), aur phantom reads (`SERIALIZABLE`) rokte hain.
+- **Engine defaults.** PostgreSQL ka default `READ COMMITTED` hai; MySQL InnoDB ka default `REPEATABLE READ` hai.
+- **`SELECT ... FOR UPDATE`.** PostgreSQL/MySQL mein selected rows ko commit tak lock karta hai taaki concurrent writers purani reads overwrite na karein.
+- **Deadlocks.** Cyclic lock wait ki wajah se hote hain; fix order mein locks le kar inse bachein, aur victim abort hone par retry karein.
 
-Agla chapter normalization hai. Wahan ek fact ek hi jagah rehta hai.
+Agla chapter views, materialized views, aur stored procedures ke baare mein hai.
 
 ## Practice
 
-1. ROLLBACK ke baad id 1 aur id 2 ka balance kya hai?
+1. Query 3 mein Chitra ka balance `300` kaise hua jabki Esha ka `15` hi raha?
 
 :::answer
-Id 1 pe 100 hai aur id 2 pe 40 hai. BEGIN ke baad 30 move hua tha, phir ROLLBACK ne dono writes hata diye. SELECT committed rows dikhata hai.
+Chitra ka update `SAVEPOINT sp1` se pehle chala tha, jabki Esha ka update `sp1` ke baad. `ROLLBACK TO sp1` ne sirf savepoint ke baad ka kaam undo kiya, aur `COMMIT` ne Chitra ka `300` save kar diya.
 :::
 
-2. H2 ke dirty hissa mein pehli line kya hai, aur rollback ke baad kya hai?
+2. `SELECT ... FOR UPDATE` `IsoLesson.java` mein dikhaye gaye lost update ko kaise rokta hai?
 
 :::answer
-Pehli line 40 hai. Writer ne commit nahi kiya tha, aur reader READ UNCOMMITTED pe tha. ROLLBACK ke baad line 100 hai. 40 woh value thi jo roll back ho gayi.
+Jab Transaction A `SELECT bal FROM acc WHERE id = 1 FOR UPDATE` chalata hai, to use exclusive row lock milta hai. Transaction B ka `FOR UPDATE` A ke `70` commit karne tak rukta hai, isliye B purane `100` ke bajay `70` padhta hai.
 :::
 
-3. Nonrepeatable hissa 100 phir 70 kyun dikhata hai?
+3. Do transactions deadlock kaise banate hain, aur usse kaise bachte hain?
 
 :::answer
-Dono READ COMMITTED pe hain. Pehli read 100 hai. Doosri transaction 70 commit karti hai. Usi open transaction ki doosri read 70 dekhti hai. Row wahi hai, committed value badal gayi hai.
+Transaction A row 1 lock karke row 2 ka intezar karta hai, aur Transaction B row 2 lock karke row 1 ka intezar karta hai. Hamesha ek fix order mein (jaise ascending `id`) locks le kar deadlock se bachte hain.
 :::
 
-4. Lost update ka final 90 kyun hai?
+4. PostgreSQL aur MySQL InnoDB ke default isolation levels kya hain?
 
 :::answer
-Dono ne 100 padha. Pehla writer 70 commit karta hai. Doosra writer purane 100 mein se 10 ghata kar 90 likhta hai. 70 overwrite ho jaata hai. Delta wala UPDATE yeh loss rokta hai.
+PostgreSQL ka default `READ COMMITTED` hai (aur yeh `READ UNCOMMITTED` ko bhi `READ COMMITTED` maanta hai). MySQL InnoDB ka default `REPEATABLE READ` hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Transaction kya hota hai?
+ACID kaun si chaar guarantees deta hai?
 ---
-Transaction ek group of writes hai. Saare writes safal hote hain, ya saare roll back ho jaate hain. Is script mein 30 ek account se nikalta hai aur doosre mein judta hai. ROLLBACK dono writes hata deta hai, isliye balances 100 aur 40 rehte hain.
+Atomicity transaction ko all-or-nothing banati hai (`COMMIT` ya `ROLLBACK`). Consistency commit ke baad constraints valid rakhti hai. Isolation concurrent transactions ko ek-doosre ke adhoore kaam se bachati hai. Durability committed data ko crash ke baad bhi safe rakhti hai.
 :::
 
 :::qa
-ACID kaun se chaar promises hain?
+Dirty read, non-repeatable read, aur phantom read kya hain?
 ---
-ACID chaar promises ka naam hai. Atomicity group ko poora rakhti hai ya poora hata deti hai. Consistency rules ko commit ke baad bhi true rakhti hai. Isolation doosre ka adhura write chhupati hai. Durability committed change ko restart ke baad bhi rakhti hai.
+Dirty read doosre transaction ka uncommitted write dekhna hai jo baad mein roll back ho sakta hai. Non-repeatable read mein ek hi row dubara padhne par alag committed value milti hai. Phantom read mein range query mein kisi doosre committed transaction ki nayi inserted rows dikh jaati hain.
 :::
 
 :::qa
-Dirty read kya hai, aur READ COMMITTED kya karta hai?
+`READ COMMITTED` aur `REPEATABLE READ` mein kya farak hai?
 ---
-Dirty read ka matlab hai aap doosri transaction ka write dekh lete ho, aur woh write baad mein roll back ho jaata hai. READ COMMITTED last commit dikhata hai. H2 pe uncommitted 40 dirty read hai. READ COMMITTED uski jagah 100 deta hai. Postgres bhi woh 40 nahi deta.
+`READ COMMITTED` (PostgreSQL ka default) har statement ko committed data ka naya snapshot deta hai, jisse non-repeatable reads ho sakte hain. `REPEATABLE READ` (MySQL InnoDB ka default) poore transaction ke liye ek snapshot rakhta hai taaki row dubara padhne par wahi value mile.
 :::
 
 :::qa
-Is H2 program mein non-repeatable read kahan hai?
+`SELECT ... FOR UPDATE` kab use karte hain?
 ---
-READ COMMITTED pe pehli read 100 hai. Doosri transaction 70 commit karti hai. Usi transaction ki doosri read 70 hai. Wahi row, naya committed value. MySQL InnoDB ka default REPEATABLE READ hai, isliye wahan snapshot aksar purana 100 dikhata rehta hai.
+PostgreSQL ya MySQL mein jab aapko ek hi transaction ke andar koi row padh kar check karni ho aur phir update karni ho, taaki beech mein koi doosra transaction us row ko badal na de (lost update rokne ke liye).
 :::
 
 :::qa
-Lost update 90 kaise banta hai?
+Deadlock kya hai aur database ise kaise handle karta hai?
 ---
-Dono readers 100 dekhte hain. Pehla 70 commit karta hai. Doosra purane 100 se 10 ghata kar 90 likhta hai aur commit karta hai. Pehla delta overwrite ho jaata hai. `SET bal = bal - 10` current row pe lagta hai, isliye woh yeh loss nahi karta.
+Deadlock tab hota hai jab do ya zyada transactions ek cycle mein ek-doosre ke locks ka intezar karte hain. Database ka deadlock detector ek victim transaction ko abort aur roll back karke cycle todta hai taaki doosra transaction poora ho sake.
 :::
 
 :::qa
-MySQL aur Postgres isolation pe kahan alag hain?
+Transaction ke andar `SAVEPOINT` kya karta hai?
 ---
-Postgres ka default READ COMMITTED hai, aur woh READ UNCOMMITTED ko bhi READ COMMITTED ki tarah chalata hai. MySQL InnoDB ka default REPEATABLE READ hai. Dono READ COMMITTED pe dirty read rokte hain. H2 ka uncommitted 40 sirf us demo ka hai jahan level READ UNCOMMITTED hai.
+`SAVEPOINT name` chal rahe transaction mein ek checkpoint banata hai taaki `ROLLBACK TO name` poora transaction abort kiye bina sirf us point ke baad ke statements ko undo kar sake.
 :::
 
 ## Problems
 
-Yeh official pages transaction aur isolation ke liye hain. SQLite woh engine hai jise yeh build chalata hai. MySQL aur Postgres ke pages unka apna default batate hain.
+PostgreSQL, MySQL, aur SQLite par transactions, isolation levels, `FOR UPDATE`, aur deadlocks ke liye yeh official pages padhein.
 
 1. [PostgreSQL transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html)
 2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
-3. [PostgreSQL BEGIN](https://www.postgresql.org/docs/current/sql-begin.html)
+3. [PostgreSQL explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html)
 4. [MySQL COMMIT](https://dev.mysql.com/doc/refman/8.4/en/commit.html)
-5. [MySQL isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
+5. [MySQL InnoDB isolation levels](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
 6. [SQLite transactions](https://www.sqlite.org/lang_transaction.html)

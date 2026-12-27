@@ -20,7 +20,7 @@ Interview pattern input ki shape hai, na ki pichhle problem ka costume. Sorted p
 
 Brute force wahi pattern try karta hai jo yaad ho aur ummeed karta hai ki sample pass ho jaaye. Better step clue ko ek line mein dobara kehta hai—sorted, window, prefix, hops, ya overlapping subproblems—aur optimal step us clue se match karne wala tool chunta hai jiski time aur space complexity aap defend kar sakein. `PatternPick` aur `PatternMap` kisi lambe solution se pehle yahi naming dikhate hain.
 
-#### 2.2 Fixed window
+#### 1.1 Fixed window
 
 Array `{1, 2, 4, 7}` aur target `6` par `i` left aur `j` right par rehta hai: pehle `1 + 7 = 8` bada hone se `j` ghatta hai, phir `1 + 4 = 5` chhota hone se `i` badhta hai, aur aakhir mein `2 + 4 = 6` milta hai. Print `1+2` indexes hain, jabki values `2` aur `4` hain.
 
@@ -60,7 +60,7 @@ two-pointers 1+2
 sliding-window 9
 ```
 
-#### 3.1 Four clues
+#### 2.1 Four clues
 
 `PatternMap` chaar clues jaanta hai: `sorted-pair` ke liye two pointers, `k-window` ke liye sliding window, `prefix-word` ke liye trie, aur `shortest-hops` ke liye bfs. Anjaan clue par method `restate the clue` return karta hai, aur `main` teen clues print karta hai.
 
@@ -90,9 +90,23 @@ trie
 bfs
 ```
 
-#### 3.2 What to do when the clue is new
+#### 2.2 Capstone clue-to-tool decision table
 
-Hamesha tool se pehle clue ka naam lo: sorted pair par two pointers, fixed `k` par sliding window, prefix par trie, shortest hops par BFS, aur jab chhota jawab baar-baar aaye to dynamic programming.
+Hamesha tool se pehle clue ka naam lo. Yeh poora decision table har interview clue ko sahi tool aur chapter se jodta hai:
+
+| Signal words / Clue | Tool | Ek line mein kyun | Chapter |
+|---|---|---|---|
+| Cycle, middle node, duplicate in linked list | Fast & slow pointers | Do speeds (`1x` aur `2x`) bina extra memory ke loop ya middle pakadti hain | [Linked List (ch12)](../linked-list/) |
+| Overlapping time slots, meeting ranges | Merge intervals | Start time par sort karke ek pass mein overlaps merge hote hain | [Sorting (ch5)](../sorting/) |
+| Top K, Kth largest/smallest, stream median | Heap (Priority Queue) | Size `K` ka heap `O(n log K)` mein extremes rakhta hai | [Heap/Priority Queue (ch17)](../heap-priority-queue/) |
+| Next greater/smaller, histogram, spans | Monotonic stack | Chhote/bade elements pop karke har item ek hi baar stack mein jaata hai (`O(n)`) | [Stack (ch13)](../stack/) |
+| Numbers `1..n` or `0..n`, missing/duplicate | Cyclic sort | Har value `x` ko uske index `x - 1` par swap karke `O(n)` aur `O(1)` space milta hai | [Arrays (ch2)](../arrays/) |
+| Pair/subarray sum `k`, frequency count | Hashing / Prefix sum | Map ya prefix sum pichhle sums `O(1)` mein lookup karta hai | [Hashing (ch10)](../hashing/) |
+| Sorted pair, palindrome, partition | Two pointers | Left aur right ends `O(n)` mein ek-doosre ki taraf chalte hain | [Two Pointers (ch8)](../two-pointers/) |
+| Contiguous subarray/substring of size `k` or constraint | Sliding window | Window right badha kar aur left ghata kar `O(n)` mein chalti hai | [Sliding Window (ch9)](../sliding-window/) |
+| Minimize max / maximize min, monotonic feasibility | Binary search on answer | Answer space par `check(mid)` se `O(log R * n)` mein search hoti hai | [Binary Search on Answer (ch7)](../binary-search-on-answer/) |
+| Shortest unweighted path, grid islands, components | BFS / DFS | BFS level-by-level shortest hops deta hai; DFS poora component explore karta hai | [Graphs BFS/DFS (ch18)](../graphs-bfs-dfs/) |
+| Overlapping subproblems, count ways, min/max cost | Dynamic Programming | Chhote states ek baar solve karke table mein reuse hote hain | [Dynamic Programming (ch25)](../dynamic-programming/) |
 
 ## Dry run
 
@@ -195,24 +209,31 @@ public class Dsa23Q2 {
 ```
 :::
 
-3. Window `2, 1, 5`, phir `1, 5, 1`, phir `5, 1, 3` ke sums kya hain? Best `9` kaun si window hai?
+3. Naye input `{3, 1, 4, 1, 5}` aur `k = 2` par sliding window ka best sum kya hai, aur agar `{1, 3, 5, 8}` par target `9` ho to two pointers kahan rukenge?
 
 :::answer
-**Jawab:** sums `8`, `7`, aur `9` hain. Best `9` window `5, 1, 3` hai. `2+1+5 = 8`. Slide `8+1-2 = 7`. Slide `7+3-1 = 9`. `9` teeno mein sabse bada hai.
+**Jawab:** `{3, 1, 4, 1, 5}` par `k = 2` windows ke sums `4`, `5`, `5`, aur `6` hain, isliye best sum `6` (`1 + 5`) hai. Sorted `{1, 3, 5, 8}` par target `9` ke liye `1 + 8 = 9` pehle hi step par indexes `0` aur `3` par mil jaata hai.
 
 ```java Dsa23Q3.java run
 public class Dsa23Q3 {
     public static void main(String[] args) {
-        // the best 9 is the last window, 5 + 1 + 3
-        int[] b = {2, 1, 5, 1, 3};
-        int k = 3;
-        int sum = b[0] + b[1] + b[2];
-        System.out.println(sum);
-        sum += b[3] - b[0];
-        System.out.println(sum);
-        sum += b[4] - b[1];
-        System.out.println(sum);
-        System.out.println(b[2] + "," + b[3] + "," + b[4]);
+        // new input: k=2 window on {3,1,4,1,5} and two-pointers on {1,3,5,8} target 9
+        int[] b = {3, 1, 4, 1, 5};
+        int sum = b[0] + b[1];
+        int best = sum;
+        for (int t = 2; t < b.length; t++) {
+            sum += b[t] - b[t - 2];
+            if (sum > best) best = sum;
+        }
+        System.out.println(best);
+        int[] a = {1, 3, 5, 8};
+        int i = 0, j = a.length - 1;
+        while (i < j) {
+            int s = a[i] + a[j];
+            if (s == 9) { System.out.println(i + "+" + j); break; }
+            if (s < 9) i++;
+            else j--;
+        }
     }
 }
 ```
@@ -220,10 +241,8 @@ public class Dsa23Q3 {
 **Expected output**
 
 ```output
-8
-7
-9
-5,1,3
+6
+0+3
 ```
 :::
 

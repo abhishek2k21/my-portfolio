@@ -8,11 +8,7 @@ tags: [two-pointers, pair, palindrome]
 
 ## Why it matters
 
-Two numbers sit on a sorted line, small on the left and large on the right. Adding every pair works, yet it repeats work—whereas two pointers walk from opposite ends toward the middle, retiring one index at each step.
-
-This chapter asks three questions: how a pair sum is checked from both ends on a sorted array and which pointer moves, how those ends compare characters in a palindrome, and when the sum rule breaks if the data is not sorted.
-
-Here a pointer is simply an index rather than a memory address: `i` marks one position and `j` marks the other.
+On a sorted line, opposite-end two pointers (`i` from the left, `j` from the right) solve pair sum and palindrome checks in `O(n)` instead of `O(n²)`. We also cover when unsorted data breaks this rule and how same-direction (`slow`/`fast`) two pointers work.
 
 ## Definition
 
@@ -35,6 +31,10 @@ Brute means the first slow approach—here, checking every pair in a nested loop
 ### 1. Both ends
 
 In a pair sum, both pointers start at opposite ends of the array, leaving the middle indexes untouched until one of the ends walks toward them.
+
+#### 1.1 Start at the edges
+
+Place the left pointer at `i = 0` and the right pointer at `j = a.length - 1`; at each step at least one pointer steps inward.
 
 #### 1.2 Which side moves
 
@@ -112,9 +112,53 @@ false
 
 The first line is `true` for `level` (matching `l` with `l` and `e` with `e`, leaving `v` in the middle) and the second is `false` for `java` (where `j` and `a` differ on the first check). Both lines print `boolean` values just like the pair-sum program—the question changed, not the output type.
 
+### 3. When this fails
+
+#### 3.1 Unsorted data
+
+Opposite-end pair sum relies on one invariant: the smallest remaining value is on the left and the largest is on the right. On an unsorted array (such as `{4, 1, 7, 2}` with target `5`), seeing `4 + 2 = 6 > 5` moves the right pointer off `2` or drops the wrong end while missing a valid pair inside. Sort first (when original indexes are not needed) or use a `HashMap` (in the Hashing chapter).
+
+### 4. Same-direction two pointers
+
+#### 4.1 Slow and fast scout
+
+Two pointers do not always start at opposite ends. In same-direction two pointers, both start on the left: a `fast` scout inspects every element while a `slow` writer marks where the next valid element should land—for example, removing duplicates from a sorted array in-place without extra memory.
+
+```java RemoveDupesDemo.java run
+public class RemoveDupesDemo {
+    static int removeDuplicates(int[] a) {
+        if (a.length == 0) return 0;
+        int slow = 1;
+        for (int fast = 1; fast < a.length; fast++) {
+            if (a[fast] != a[fast - 1]) {
+                a[slow] = a[fast];
+                slow++;
+            }
+        }
+        return slow;
+    }
+    public static void main(String[] args) {
+        // slow tracks where the next unique element lands
+        int[] a = {1, 1, 2, 2, 3};
+        int len = removeDuplicates(a);
+        System.out.println(len);
+        for (int i = 0; i < len; i++) System.out.println(a[i]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+1
+2
+3
+```
+
 ## Dry run
 
-On `{1, 2, 4, 7}` with target `6`, the sum starts at `1 + 7 = 8` (too big, so `j` steps left to `4`), then `1 + 4 = 5` (too small, so `i` steps right to `2`), and finally `2 + 4 = 6`, returning `true`. Target `10` never finds an equal sum before the indexes meet, returning `false`. Meanwhile `level` matches from both ends and prints `true`, while `java` fails on the first check (`j` vs `a`) and prints `false`.
+On `{1, 2, 4, 7}`, target `6` walks `1 + 7 = 8`, `1 + 4 = 5`, `2 + 4 = 6` (`true`), while `10` returns `false`. `level` prints `true`, `java` prints `false`, and `RemoveDupesDemo` returns length `3` (`1, 2, 3`) for `{1, 1, 2, 2, 3}`.
 
 ## Common mistakes
 
@@ -133,23 +177,20 @@ On `{1, 2, 4, 7}` with target `6`, the sum starts at `1 + 7 = 8` (too big, so `j
 
 ## Practice
 
-1. On the array `1, 2, 4, 7` and target `6`, which values meet, and how do the pointers reach them?
+1. On the array `2, 3, 5, 8, 11` and target `10`, which values meet, and how do the pointers reach them?
 
 :::answer
-**Answer:** The values are `2` and `4`. Their sum is `6`. `i` starts on `1` and `j` starts on `7`. `1 + 7 = 8`, which is above target `6`, so `j` moves to `4`.
+**Answer:** The values are `2` and `8`. Their sum is `10`. `i` starts on `2` and `j` starts on `11`. `2 + 11 = 13`, which is above target `10`, so `j` moves to `8` and `2 + 8 = 10` hits.
 
 ```java Dsa07Q1.java run
 public class Dsa07Q1 {
     public static void main(String[] args) {
-        // 1+7 is too big, 1+4 is too small, 2+4 hits
-        int[] a = {1, 2, 4, 7};
-        int target = 6;
+        // 2+11 is too big, then 2+8 hits 10
+        int[] a = {2, 3, 5, 8, 11};
         int i = 0;
         int j = a.length - 1;
         System.out.println(a[i] + a[j]);
         j--;
-        System.out.println(a[i] + a[j]);
-        i++;
         System.out.println(a[i] + a[j]);
         System.out.println(a[i]);
         System.out.println(a[j]);
@@ -160,26 +201,25 @@ public class Dsa07Q1 {
 **Expected output**
 
 ```output
-8
-5
-6
+13
+10
 2
-4
+8
 ```
 :::
 
-2. On target `10`, why is `1` left behind after the first step, even though `1 + 7` is still only `8`?
+2. On `2, 3, 5, 8, 11` with target `15`, why is `2` left behind after the first step, even though `2 + 11` is still only `13`?
 
 :::answer
-**Answer:** `1` is left behind because its largest partner is `7`, and `1 + 7 = 8` is still short of `10`. The first sum is `8`. The left pointer moves forward and `1` stays behind.
+**Answer:** `2` is left behind because its largest partner is `11`, and `2 + 11 = 13` is still short of `15`. The left pointer moves forward to `3`, giving `3 + 11 = 14`.
 
 ```java Dsa07Q2.java run
 public class Dsa07Q2 {
     public static void main(String[] args) {
-        // 1+7 is 8, still short of 10, so 1 is retired
-        int[] a = {1, 2, 4, 7};
+        // 2+11 is 13, still short of 15, so 2 is retired
+        int[] a = {2, 3, 5, 8, 11};
         int i = 0;
-        int j = 3;
+        int j = 4;
         System.out.println(a[i] + a[j]);
         i++;
         System.out.println(a[0]);
@@ -191,25 +231,25 @@ public class Dsa07Q2 {
 **Expected output**
 
 ```output
-8
-1
-9
+13
+2
+14
 ```
 :::
 
-3. When the sum is larger than the target, why does `j` shrink? If the array is sorted, what happens to that sum if you grow `i` instead?
+3. On `2, 3, 5, 8, 11`, when the sum is larger than target `10`, why does `j` shrink? If the array is sorted, what happens to that sum if you grow `i` instead?
 
 :::answer
-**Answer:** `j` shrinks because the right end is the large number. Growing `i` makes the sum larger. On target `6`, `1 + 7 = 8`, which is too big. Move `j` to `4` and `1 + 4 = 5`, so the sum falls.
+**Answer:** `j` shrinks because the right end is the large number. Growing `i` makes the sum larger (`3 + 11 = 14`). Move `j` to `8` and `2 + 8 = 10`, so the sum falls.
 
 ```java Dsa07Q3.java run
 public class Dsa07Q3 {
     public static void main(String[] args) {
-        // growing i makes 9, shrinking j makes 5
-        int[] a = {1, 2, 4, 7};
+        // growing i makes 14, shrinking j makes 10
+        int[] a = {2, 3, 5, 8, 11};
+        System.out.println(a[0] + a[4]);
+        System.out.println(a[1] + a[4]);
         System.out.println(a[0] + a[3]);
-        System.out.println(a[1] + a[3]);
-        System.out.println(a[0] + a[2]);
     }
 }
 ```
@@ -217,9 +257,9 @@ public class Dsa07Q3 {
 **Expected output**
 
 ```output
-8
-9
-5
+13
+14
+10
 ```
 :::
 

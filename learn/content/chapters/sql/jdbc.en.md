@@ -21,34 +21,78 @@ Placeholders (`?`) are 1-indexed (not 0-indexed), so `setString(1, name)` binds 
 
 Auto-commit is enabled by default in Java, making each statement its own transaction. Calling `setAutoCommit(false)` groups multiple statements—such as two `UPDATE`s—into one transaction so `rollback()` undoes both (restoring `100` and `40`), whereas `commit()` would save them. Because H2 can also roll back DDL inside a transaction, `CREATE` and `INSERT` run first while auto-commit is still on, before `setAutoCommit(false)` starts the update transaction.
 
-On a `ResultSet`, `next()` advances to the next row, and `getString`/`getInt` read 1-indexed columns. Wrapping resources in `try-with-resources` ensures the `Connection` and statements close automatically when the block ends (preventing connection leaks in pooled apps). `SQLException` is a checked exception—while these demos declare `throws Exception` for brevity, production code catches it, logs details safely, and never leaks raw SQL to the user. Finally, remember that JDBC simply transports your SQL: MySQL and Postgres differences (identifier case, `LIKE`, default isolation) still apply.
+On a `ResultSet`, `next()` advances to the next row, and `getString`/`getInt` read 1-indexed columns. Wrapping resources in `try-with-resources` ensures the `Connection` and statements close automatically **when that block ends**. `SQLException` is a checked exception—while these demos declare `throws Exception` for brevity, production code catches it, logs details safely, and never leaks raw SQL to the user. Finally, remember that JDBC simply transports your SQL: MySQL and Postgres differences (identifier case, `LIKE`, default isolation) still apply.
+
+Four more patterns matter in production JDBC apps:
+- **Connection pooling (HikariCP):** Opening a fresh database connection per request is like hiring and firing a waiter for every single dish—slow and expensive. A connection pool keeps reusable `Connection` objects open; exiting `try-with-resources` returns the connection to the pool instead of tearing it down.
+- **N+1 query problem:** Fetching 5 students in `1` query and then looping to run `5` separate queries for their payments (`1 + N = 6` round-trips) kills throughput. Fix it with one `JOIN` or `WHERE student_id IN (...)` query.
+- **Batch updates:** Instead of 500 separate `executeUpdate()` round-trips, `ps.addBatch()` and `ps.executeBatch()` (with `setAutoCommit(false)`) send all writes in one batch.
+- **Generated keys:** Pass `Statement.RETURN_GENERATED_KEYS` to `prepareStatement` and call `ps.getGeneratedKeys()` to read auto-increment/identity IDs created by the database.
 
 ## Example
 
-Brute force glues the name into the SQL string. The better step escapes quotes by hand, and a new character still slips through. The optimal step is a PreparedStatement, with `?`, and `setString`. The build runs the SQL script first, then two Java programs.
+Concatenating user input directly into a SQL string is unsafe, and manual quote escaping still misses edge cases. The right approach is `PreparedStatement` with `?` placeholders and `setString`. Below are 4 worked examples: the first two run on SQLite with 5-row sample data (filtering and fixing N+1), and the next two show Java JDBC (`H2` in-memory, `// concept-model`) for injection safety, transactions, batch inserts, and generated keys.
 
-The input table is the student list the Java program creates: Asha and Rahul.
+**Example 1 (SQLite — 5-row student table & safe filter):**
 
-| id | name |
-| --- | --- |
-| 1 | Asha |
-| 2 | Rahul |
+| id | name | fee |
+| --- | --- | --- |
+| 1 | Asha | 500 |
+| 2 | Rahul | 600 |
+| 3 | Meera | 550 |
+| 4 | Kabir | 700 |
+| 5 | Sara | 650 |
 
 ```sql
-CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
-INSERT INTO student VALUES (1, 'Asha'), (2, 'Rahul');
-SELECT id, name FROM student ORDER BY id;
+CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, fee INTEGER NOT NULL);
+INSERT INTO student VALUES (1, 'Asha', 500), (2, 'Rahul', 600), (3, 'Meera', 550), (4, 'Kabir', 700), (5, 'Sara', 650);
+SELECT id, name, fee FROM student WHERE fee >= 600 ORDER BY id;
 ```
 
 **Expected output**
 
 ```output
-id|name
-1|Asha
-2|Rahul
+id|name|fee
+2|Rahul|600
+4|Kabir|700
+5|Sara|650
 ```
 
-CREATE builds student. INSERT gives Asha 1 and Rahul 2. SELECT shows both names in id order. InjectDemo inserts these same two rows. The SQL box runs on SQLite. The Java box runs on H2. The numbers match. The engines differ.
+**Example 2 (SQLite — fixing N+1 with one JOIN across 5 students & 5 payments):**
+
+Instead of running a separate `SELECT` inside a loop for each student, a single `JOIN` fetches all 5 students and their payments in one round-trip.
+
+| id | name | amount |
+| --- | --- | --- |
+| 1 | Asha | 500 |
+| 2 | Rahul | 600 |
+| 3 | Meera | 550 |
+| 4 | Kabir | 700 |
+| 5 | Sara | 650 |
+
+```sql
+CREATE TABLE student2 (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE payment (id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL, amount INTEGER NOT NULL);
+INSERT INTO student2 VALUES (1,'Asha'),(2,'Rahul'),(3,'Meera'),(4,'Kabir'),(5,'Sara');
+INSERT INTO payment VALUES (10,1,500),(11,2,600),(12,3,550),(13,4,700),(14,5,650);
+SELECT s.id, s.name, p.amount
+FROM student2 s
+JOIN payment p ON p.student_id = s.id
+ORDER BY s.id;
+```
+
+**Expected output**
+
+```output
+id|name|amount
+1|Asha|500
+2|Rahul|600
+3|Meera|550
+4|Kabir|700
+5|Sara|650
+```
+
+**Example 3 (Java JDBC on H2 — SQL injection vs `PreparedStatement` on 5 students):**
 
 ```java InjectDemo.java run
 import java.sql.Connection;
@@ -59,11 +103,11 @@ import java.sql.Statement;
 
 public class InjectDemo {
     public static void main(String[] args) throws Exception {
-        // Local H2 only. The bad string is a lesson, not a live attack.
+        // concept-model: requires H2 JDBC driver jar at runtime
         try (Connection c = DriverManager.getConnection("jdbc:h2:mem:inj");
              Statement st = c.createStatement()) {
             st.execute("CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(40))");
-            st.execute("INSERT INTO student VALUES (1,'Asha'),(2,'Rahul')");
+            st.execute("INSERT INTO student VALUES (1,'Asha'),(2,'Rahul'),(3,'Meera'),(4,'Kabir'),(5,'Sara')");
             String badName = "x' OR '1'='1";
             String badSql = "SELECT name FROM student WHERE name = '" + badName + "' ORDER BY id";
             System.out.println("bad");
@@ -89,27 +133,40 @@ public class InjectDemo {
 bad
 Asha
 Rahul
+Meera
+Kabir
+Sara
 safe
 0
 ```
 
-The program builds the table and inserts two students. The `bad` section glues the name between quotes. `x' OR '1'='1` becomes part of the SQL. Both names print: Asha, then Rahul. The `safe` section uses `COUNT(*)` and `?`. `setString` makes the whole name a value. No row matches. The print is 0.
+Unsafe string concatenation turns `OR '1'='1'` into SQL syntax and returns all 5 students, while `PreparedStatement` treats the whole string as a literal name and returns `0`.
+
+**Example 4 (Java JDBC on H2 — Transaction rollback, batch insert & generated keys):**
 
 ```java JdbcTx.java run
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 
 public class JdbcTx {
     public static void main(String[] args) throws Exception {
-        // Create the rows first. H2 can roll DDL back if it sits in the same transaction.
+        // concept-model: requires H2 JDBC driver jar at runtime
         try (Connection c = DriverManager.getConnection("jdbc:h2:mem:tx")) {
             try (Statement st = c.createStatement()) {
-                st.execute("CREATE TABLE acc (id INT PRIMARY KEY, bal INT)");
-                st.execute("INSERT INTO acc VALUES (1,100),(2,40)");
+                st.execute("CREATE TABLE acc (id INT AUTO_INCREMENT PRIMARY KEY, bal INT)");
             }
             c.setAutoCommit(false);
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO acc (bal) VALUES (?)", Statement.RETURN_GENERATED_KEYS)) {
+                for (int b : new int[]{100, 40, 80, 60, 20}) {
+                    ps.setInt(1, b);
+                    ps.addBatch();
+                }
+                ps.executeBatch();
+                c.commit();
+            }
             try (Statement st = c.createStatement()) {
                 st.execute("UPDATE acc SET bal = bal - 30 WHERE id = 1");
                 st.execute("UPDATE acc SET bal = bal + 30 WHERE id = 2");
@@ -128,9 +185,10 @@ public class JdbcTx {
 ```output
 100
 40
+80
+60
+20
 ```
-
-JdbcTx commits the table and the balances 100 and 40 first, because auto-commit is still on. Then auto-commit turns off. One UPDATE subtracts 30. The other adds 30. `rollback()` removes both. The SELECT prints 100, then 40. The group does not stay half-finished. That is the rule from the transaction chapter, now with a Java call.
 
 ## Dry run
 
@@ -216,7 +274,19 @@ Where does the Java code match on H2, MySQL, and Postgres?
 :::qa
 What does try-with-resources close here?
 ---
-The connection and the statement close at the end of the method, even when an exception happens in the middle. A connection left open waits there and blocks a later request. This lesson has one connection. A pooled app still needs the close, or the pool runs empty.
+The `Connection` and the statement close automatically at the end of the `try-with-resources` block, even when an exception happens. In a connection pool (like HikariCP), closing returns the connection to the pool instead of leaving it leaked and starving later requests.
+:::
+
+:::qa
+What are the N+1 problem and batch updates in JDBC?
+---
+The N+1 problem happens when 1 query loads N parent rows and a loop runs N separate child queries; fix it with a single `JOIN` or `IN (...)` query. Batch updates (`addBatch()` + `executeBatch()`) send many writes in one network round-trip to cut latency.
+:::
+
+:::qa
+Why do production apps use connection pooling and `RETURN_GENERATED_KEYS`?
+---
+A connection pool (such as HikariCP) reuses open `Connection` objects so requests avoid repeated TCP/auth handshakes. Passing `Statement.RETURN_GENERATED_KEYS` to `prepareStatement` and calling `getGeneratedKeys()` lets you read database-generated auto-increment IDs right after insert.
 :::
 
 ## Problems

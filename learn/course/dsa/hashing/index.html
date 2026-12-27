@@ -120,7 +120,7 @@
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=hashmap">hashmap</a> <a class="tag" href="../../../search/?tag=two-sum">two-sum</a> <a class="tag" href="../../../search/?tag=frequency">frequency</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-remember-what-you-saw">1. Remember what you saw</a></li><li><a href="#hi-2-count-then-scan">2. Count then scan</a></li><li><a href="#hi-3-the-trade">3. The trade</a></li><li><a href="#hi-4-collisions-load-factor-and-resize">4. Collisions, load factor, and resize</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-remember-what-you-saw">1. Remember what you saw</a></li><li><a href="#hi-2-count-then-scan">2. Count then scan</a></li><li><a href="#hi-3-the-trade">3. The trade</a></li><li><a href="#hi-4-collisions-load-factor-and-resize">4. Collisions, load factor, and resize</a></li><li><a href="#hi-5-hashset-and-equalshashcode">5. HashSet and equals/hashCode</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Array mein kisi number ko dhoondhne ke liye har naye sawal par shuru se chalna kaam dohrana hai. Hashing ise yaad se badal deti hai: jo cheez dekh li uska key bana do, aur agli baar map se value pooch lo. Java mein <code>HashMap</code> yeh kaam <code>put</code>, <code>get</code>, aur <code>containsKey</code> se karta hai.</p>
 <p>Is chapter mein teen sawal hain: Two Sum mein index kaise yaad rakhte hain, frequency count ke baad pehla unique character kaise milta hai, aur extra memory kyun dete hain jabki map ko seedha print nahi karte.</p>
@@ -133,7 +133,7 @@
 <p>Brute matlab pehla slow tarika—yahan Two Sum ke liye har pair check karna, jo <code>O(n²)</code> time aur <code>O(1)</code> extra space leta hai. Better matlab steps ginna: seen values ko map mein rakho taaki har index ek lookup aur ek insert kare. Optimal matlab tight family ka naam bolna, jaise expected <code>O(n)</code> time aur map ke liye <code>O(n)</code> extra space—yahi doosre loop ko chhodne ki keemat hai. First Unique Character mein bhi yahi trade hai: ek pass mein count karo, phir pehli count <code>1</code> ke liye scan karo.</p>
 <h3 id="hi-1-remember-what-you-saw"><a href="#hi-1-remember-what-you-saw" tabindex="-1">1. Remember what you saw</a></h3>
 <p>Two Sum ka sawal yeh hai: do alag indexes dhoondo jin par numbers ka sum target ke barabar ho. Kyunki array sorted hone ka koi wada nahi hai, dono ends wale pointers yahan seedha nahi chalenge—map original order mein indexes yaad rakhta hai.</p>
-<h4 id="hi-12-two-sum"><a href="#hi-12-two-sum" tabindex="-1">1.2 Two sum</a></h4>
+<h4 id="hi-11-two-sum"><a href="#hi-11-two-sum" tabindex="-1">1.1 Two sum</a></h4>
 <figure class="code"><figcaption><span>TwoSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
 <span class="tok-k">import</span> java.util.Map;
 <span class="tok-k">public</span> <span class="tok-k">class</span> TwoSum {
@@ -157,7 +157,7 @@
 none</code></pre></figure>
 <h3 id="hi-2-count-then-scan"><a href="#hi-2-count-then-scan" tabindex="-1">2. Count then scan</a></h3>
 <p>Unique character ka sawal two sum se alag hai. Yahan partner nahi dhoondh rahe. Yahan ginna hai ki har letter kitni baar aaya, phir left se woh pehla letter chunna hai jo sirf ek baar aaya.</p>
-<h4 id="hi-22-first-unique"><a href="#hi-22-first-unique" tabindex="-1">2.2 First unique</a></h4>
+<h4 id="hi-21-first-unique"><a href="#hi-21-first-unique" tabindex="-1">2.1 First unique</a></h4>
 <figure class="code"><figcaption><span>FirstUnique.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
 <span class="tok-k">import</span> java.util.Map;
 <span class="tok-k">public</span> <span class="tok-k">class</span> FirstUnique {
@@ -183,7 +183,7 @@ none</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>c</code></pre></figure>
 <h3 id="hi-3-the-trade"><a href="#hi-3-the-trade" tabindex="-1">3. The trade</a></h3>
 <p>Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte. Us tez ke badle jagah lagti hai. Jagah aur order dono ki seema jaan lo, tab hash choose karo.</p>
-<h4 id="hi-32-extra-memory"><a href="#hi-32-extra-memory" tabindex="-1">3.2 Extra memory</a></h4>
+<h4 id="hi-31-extra-memory"><a href="#hi-31-extra-memory" tabindex="-1">3.1 Extra memory</a></h4>
 <blockquote class="note"><p>Yaad rakho: HashMap ko seedha print mat karna, order stable nahi hota. Two sum pehle partner dhoondhta hai, phir current number store karta hai, aur indexes <code>0,1</code> ki tarah print karta hai. First unique pehle ginti poori karta hai, phir string ke order mein pehla count <code>1</code> chunta hai.</p></blockquote>
 <h3 id="hi-4-collisions-load-factor-and-resize"><a href="#hi-4-collisions-load-factor-and-resize" tabindex="-1">4. Collisions, load factor, and resize</a></h3>
 <p>Hash ka wada yeh nahi ki har key ko alag bucket milega; jab do keys ek hi bucket maangein to use collision kehte hain, jise chaining aur open addressing se sambhalte hain.</p>
@@ -216,24 +216,43 @@ none</code></pre></figure>
 2
 8</code></pre></figure>
 <blockquote class="note"><p>Yaad rakho: collision do keys ka ek bucket hai. Chaining list rakhti hai. Open addressing agla khali slot dhundhti hai, aur delete pe tombstone chahiye. Load factor <code>0.75</code> pe table double hota hai. Average <code>O(1)</code>, worst <code>O(n)</code>, resize amortized.</p></blockquote>
+<h3 id="hi-5-hashset-and-equalshashcode"><a href="#hi-5-hashset-and-equalshashcode" tabindex="-1">5. HashSet and equals/hashCode</a></h3>
+<p><code>HashSet</code> ek guest list jaisa hai: aap sirf yeh poochte ho ki koi value andar hai ya nahi (<code>contains</code>), uske saath koi doosri value nahi jodte. Andar se <code>HashSet</code> ek <code>HashMap</code> hi use karta hai, isliye <code>add</code> aur <code>contains</code> expected <code>O(1)</code> time mein chalte hain.</p>
+<h4 id="hi-51-the-equals-and-hashcode-contract"><a href="#hi-51-the-equals-and-hashcode-contract" tabindex="-1">5.1 The equals and hashCode contract</a></h4>
+<p><code>hashCode()</code> ko building ka floor samjho aur <code>equals()</code> ko exact flat ka darwaza. Agar do keys <code>equals()</code> se barabar hain, to unka <code>hashCode()</code> <strong>zaroor</strong> same hona chahiye—warna <code>HashMap</code> aur <code>HashSet</code> galat bucket mein dhoondhenge aur barabar key ko miss kar denge. (Custom class par ek override karo to dono saath override karo.)</p>
+<figure class="code"><figcaption><span>HashSetDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+<span class="tok-k">public</span> <span class="tok-k">class</span> HashSetDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// HashSet tracks unique values in expected O(1) time</span>
+        Set&lt;Integer&gt; seen = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        seen.add(<span class="tok-n">3</span>);
+        seen.add(<span class="tok-n">7</span>);
+        seen.add(<span class="tok-n">3</span>);
+        System.out.println(seen.size());
+        System.out.println(seen.contains(<span class="tok-n">7</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+true</code></pre></figure>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
-<p><code>{2, 7, 11, 15}</code> aur target <code>9</code> par index <code>0</code> par <code>2</code> store hota hai, aur index <code>1</code> par need <code>2</code> pehle se map mein index <code>0</code> par maujood hai, isliye program <code>0,1</code> print karta hai. <code>{1, 2, 3}</code> aur target <code>7</code> par koi need nahi milti, isliye doosri line <code>none</code> aati hai. Collision demo pehle apni chain ki length (<code>3</code>), phir open addressing se mila index (<code>2</code>), aur phir resize ke baad capacity (<code>8</code>) print karta hai—in teeno lines ko file ke inserts se milao, andaaze se nahi.</p>
+<p><code>{2, 7, 11, 15}</code> aur target <code>9</code> par index <code>0</code> par <code>2</code> store hota hai, aur index <code>1</code> par need <code>2</code> index <code>0</code> par mil jaati hai, isliye <code>0,1</code> print hota hai. <code>{1, 2, 3}</code> aur target <code>7</code> par <code>none</code> aata hai. Collision demo chain length (<code>3</code>), open addressing index (<code>2</code>), aur resized capacity (<code>8</code>) print karta hai.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Poora map print karna. Uska order jawab ka hissa nahi hai aur stable bhi nahi hai.</li><li>Two sum mein lookup ke baad index store karna, jo value ko khud se pair kar sakta hai.</li><li>Count table ke baad yeh maan lena ki key order string order hai. First unique ke liye string ko scan karo.</li><li>Collision ko galat jawab samajhna. Chain isliye hai taaki sahi key phir bhi mile.</li></ul>
+<ul><li>Poora map print karna. Uska order jawab ka hissa nahi hai aur stable bhi nahi hai.</li><li>Two sum mein lookup se pehle index store karna, jo value ko khud se pair kar sakta hai (index hamesha lookup ke baad store karo).</li><li>Count table ke baad yeh maan lena ki key order string order hai. First unique ke liye string ko scan karo.</li><li>Collision ko galat jawab samajhna. Chain isliye hai taaki sahi key phir bhi mile.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>1. Remember what you saw.</strong> Two sum ka sawal yeh hai: do alag indexes dhoondo jinpe numbers ka sum target ho.</li><li><strong>2. Count then scan.</strong> Unique character ka sawal two sum se alag hai.</li><li><strong>3. The trade.</strong> Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte.</li><li><strong>4. Collisions, load factor, and resize.</strong> Hash ka wada yeh nahi hai ki har key ka bucket alag hoga.</li><li>HashMap ko seedha print mat karna, order stable nahi hota. Two sum pehle partner dhoondhta hai, phir current number store karta hai, aur indexes <code>0,1</code> ki tarah print karta hai. First unique pehle ginti poori karta hai, phir string ke order mein pehla count <code>1</code> chunta hai.</li></ul>
+<ul><li><strong>1. Remember what you saw.</strong> Two sum ka sawal yeh hai: do alag indexes dhoondo jinpe numbers ka sum target ho.</li><li><strong>2. Count then scan.</strong> Unique character ka sawal two sum se alag hai.</li><li><strong>3. The trade.</strong> Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte.</li><li><strong>4. Collisions, load factor, and resize.</strong> Hash ka wada yeh nahi hai ki har key ka bucket alag hoga.</li><li><strong>5. HashSet aur contract.</strong> <code>HashSet</code> expected <code>O(1)</code> mein membership check karta hai, aur barabar keys ka <code>hashCode</code> same hona chahiye.</li></ul>
 <h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
-<ol><li><code>2, 7, 11, 15</code> aur target <code>9</code> pe <code>need</code> pehle kiska <code>7</code> banta hai, aur answer <code>0,1</code> kab return hota hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehla <code>need</code> <code>7</code> hai, number <code>2</code> ka. Answer <code>0,1</code> tab return hota hai jab index <code>1</code> pe <code>7</code> aata hai. <code>2, 7, 11, 15</code>, target <code>9</code>. <code>i = 0</code>, <code>9 - 2 = 7</code>.</p>
+<ol><li>Naye array <code>{3, 2, 4}</code> aur target <code>6</code> par Two Sum kya return karta hai, aur <code>3</code> khud se pair kyun nahi hota?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> jawab <code>1,2</code> aata hai (<code>2</code> aur <code>4</code>). Index <code>0</code> par <code>3</code> aate waqt map khali hota hai isliye <code>need = 3</code> miss hota hai, aur uske baad <code>3 -&gt; 0</code> store hota hai; baad mein <code>2</code> aur <code>4</code> milkar <code>6</code> banate hain.</p>
 <figure class="code"><figcaption><span>Dsa09Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
 <span class="tok-k">import</span> java.util.Map;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q1 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// first need is 7, the hit is the pair 0,1</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
-        <span class="tok-k">int</span> target = <span class="tok-n">9</span>;
+        <span class="tok-c">// 3 does not self-pair; 2 and 4 at indexes 1 and 2 sum to 6</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">6</span>;
         Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
-        <span class="tok-k">int</span> firstNeed = target - a[<span class="tok-n">0</span>];
         String answer = <span class="tok-s">&quot;none&quot;</span>;
         <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
             <span class="tok-k">int</span> need = target - a[i];
@@ -243,13 +262,11 @@ none</code></pre></figure>
             }
             seen.put(a[i], i);
         }
-        System.out.println(firstNeed);
         System.out.println(answer);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
-0,1</code></pre></figure></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1,2</code></pre></figure></div></details>
 <ol start="2"><li><code>put</code> se pehle <code>containsKey</code> kyun hai? Sirf <code>5</code> aur target <code>10</code> pe ulta order same index ko pair kyun bana deta?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> check pehle isliye hai taaki current number khud ko partner na maan le. Ulta order akela <code>5</code> target <code>10</code> pe index <code>0,0</code> bana deta hai. Sahi order: <code>need</code> <code>5</code> poocho jab map khali hai, phir <code>5</code> store karo. Doosra <code>5</code> hai hi nahi, jawab <code>none</code>.</p>
 <figure class="code"><figcaption><span>Dsa09Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
@@ -318,7 +335,7 @@ none</code></pre></figure>
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=hashmap">hashmap</a> <a class="tag" href="../../../search/?tag=two-sum">two-sum</a> <a class="tag" href="../../../search/?tag=frequency">frequency</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-1-remember-what-you-saw">1. Remember what you saw</a></li><li><a href="#en-2-count-then-scan">2. Count then scan</a></li><li><a href="#en-3-the-trade">3. The trade</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-1-remember-what-you-saw">1. Remember what you saw</a></li><li><a href="#en-2-count-then-scan">2. Count then scan</a></li><li><a href="#en-3-the-trade">3. The trade</a></li><li><a href="#en-4-collisions-load-factor-and-resize">4. Collisions, load factor, and resize</a></li><li><a href="#en-5-hashset-and-equalshashcode">5. HashSet and equals/hashCode</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>To find a number in an array, you can walk from start to end, yet every new question repeats that same walk. Hashing replaces that repetition with memory: turn what you see into a key, and next time ask the map whether that key is present along with its stored value. In Java, <code>HashMap</code> handles this for you—no need to write a hash function yourself, just use <code>put</code>, <code>get</code>, and <code>containsKey</code>.</p>
 <p>This chapter asks three questions: in Two Sum, how do you remember each number's index and check whether its partner has already appeared; after counting frequencies, how do you find the first unique character; and why do you trade extra memory for fast lookup without printing the map directly?</p>
@@ -331,7 +348,7 @@ none</code></pre></figure>
 <p>Brute means the first slow approach—here, checking every pair in Two Sum for <code>O(n²)</code> time and <code>O(1)</code> extra space. Better means counting the steps by storing seen values in a map so each index does one lookup and one insert. Optimal means naming the tight family: expected <code>O(n)</code> time and <code>O(n)</code> extra space for the map, which is the price of skipping the second loop. First Unique Character makes the same trade—count in one pass, then scan for the first count of <code>1</code>.</p>
 <h3 id="en-1-remember-what-you-saw"><a href="#en-1-remember-what-you-saw" tabindex="-1">1. Remember what you saw</a></h3>
 <p>The Two Sum problem asks for two different indexes whose numbers add up to the target. Because the array is not guaranteed to be sorted, two pointers from opposite ends will not work directly, whereas a map remembers the original indexes.</p>
-<h4 id="en-12-two-sum"><a href="#en-12-two-sum" tabindex="-1">1.2 Two sum</a></h4>
+<h4 id="en-11-two-sum"><a href="#en-11-two-sum" tabindex="-1">1.1 Two sum</a></h4>
 <figure class="code"><figcaption><span>TwoSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
 <span class="tok-k">import</span> java.util.Map;
 <span class="tok-k">public</span> <span class="tok-k">class</span> TwoSum {
@@ -355,7 +372,7 @@ none</code></pre></figure>
 none</code></pre></figure>
 <h3 id="en-2-count-then-scan"><a href="#en-2-count-then-scan" tabindex="-1">2. Count then scan</a></h3>
 <p>The unique-character question is different from two sum. There is no partner to find. The work is to count how many times each letter appeared, then to choose, from the left, the first letter that appeared only once.</p>
-<h4 id="en-22-first-unique"><a href="#en-22-first-unique" tabindex="-1">2.2 First unique</a></h4>
+<h4 id="en-21-first-unique"><a href="#en-21-first-unique" tabindex="-1">2.1 First unique</a></h4>
 <figure class="code"><figcaption><span>FirstUnique.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
 <span class="tok-k">import</span> java.util.Map;
 <span class="tok-k">public</span> <span class="tok-k">class</span> FirstUnique {
@@ -382,8 +399,12 @@ none</code></pre></figure>
 <p>The output is a single character without quotes: in <code>aabbc</code>, <code>a</code> and <code>b</code> each appear twice while <code>c</code> appears once, so <code>c</code> is the first unique letter from the left. The map itself is not printed, and <code>?</code> is not printed because a unique letter was found.</p>
 <h3 id="en-3-the-trade"><a href="#en-3-the-trade" tabindex="-1">3. The trade</a></h3>
 <p>A map feels fast because you avoid walking the list again, yet that speed costs memory—so understand both space and order limits before choosing a hash.</p>
-<h4 id="en-32-extra-memory"><a href="#en-32-extra-memory" tabindex="-1">3.2 Extra memory</a></h4>
+<h4 id="en-31-extra-memory"><a href="#en-31-extra-memory" tabindex="-1">3.1 Extra memory</a></h4>
 <blockquote class="note"><p>Remember this: do not print a HashMap directly, because the order is not stable. Two sum looks for the partner first, then stores the current number, and prints indexes in the shape <code>0,1</code>. First unique finishes the count first, then chooses the first count of <code>1</code> in the order of the string.</p></blockquote>
+<h3 id="en-4-collisions-load-factor-and-resize"><a href="#en-4-collisions-load-factor-and-resize" tabindex="-1">4. Collisions, load factor, and resize</a></h3>
+<p>A hash does not promise that every key gets its own bucket; when two keys ask for the same bucket, that is a collision, handled by chaining or open addressing.</p>
+<h4 id="en-41-chaining-and-open-addressing"><a href="#en-41-chaining-and-open-addressing" tabindex="-1">4.1 Chaining and open addressing</a></h4>
+<p>In a table of length <code>4</code>, the bucket is <code>key % 4</code>, so keys <code>1</code>, <code>5</code>, and <code>9</code> all land in bucket <code>1</code>—that is a collision.</p>
 <h4 id="en-42-load-factor-and-how-javas-hashmap-resizes"><a href="#en-42-load-factor-and-how-javas-hashmap-resizes" tabindex="-1">4.2 Load factor and how Java's HashMap resizes</a></h4>
 <figure class="code"><figcaption><span>CollisionDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CollisionDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -411,24 +432,43 @@ none</code></pre></figure>
 2
 8</code></pre></figure>
 <blockquote class="note"><p>Keep this: a collision is two keys asking for one bucket. Chaining keeps a list. Open addressing looks for the next free slot, and a delete needs a tombstone. At a load factor of <code>0.75</code> the table doubles. Average <code>O(1)</code>, worst <code>O(n)</code>, and the resize is amortized.</p></blockquote>
+<h3 id="en-5-hashset-and-equalshashcode"><a href="#en-5-hashset-and-equalshashcode" tabindex="-1">5. HashSet and equals/hashCode</a></h3>
+<p>A <code>HashSet</code> is like a club guest list: you only ask whether a value is inside (<code>contains</code>) without attaching a second value to it. Under the hood, <code>HashSet</code> is backed by a <code>HashMap</code>, so <code>add</code> and <code>contains</code> also run in expected <code>O(1)</code> time.</p>
+<h4 id="en-51-the-equals-and-hashcode-contract"><a href="#en-51-the-equals-and-hashcode-contract" tabindex="-1">5.1 The equals and hashCode contract</a></h4>
+<p>Think of <code>hashCode()</code> as the building floor and <code>equals()</code> as checking the exact apartment door. If two keys are equal according to <code>equals()</code>, they <strong>must</strong> return the same <code>hashCode()</code>; otherwise <code>HashMap</code> and <code>HashSet</code> look in the wrong bucket and fail to find an equal key. (When overriding one on a custom class, always override both.)</p>
+<figure class="code"><figcaption><span>HashSetDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+<span class="tok-k">public</span> <span class="tok-k">class</span> HashSetDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// HashSet tracks unique values in expected O(1) time</span>
+        Set&lt;Integer&gt; seen = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        seen.add(<span class="tok-n">3</span>);
+        seen.add(<span class="tok-n">7</span>);
+        seen.add(<span class="tok-n">3</span>);
+        System.out.println(seen.size());
+        System.out.println(seen.contains(<span class="tok-n">7</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+true</code></pre></figure>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
-<p>On <code>{2, 7, 11, 15}</code> with target <code>9</code>, index <code>0</code> stores <code>2</code>, and at index <code>1</code> the needed <code>2</code> is already in the map at index <code>0</code>, so the program prints <code>0,1</code>. On <code>{1, 2, 3}</code> with target <code>7</code>, no needed partner is found, so the second line prints <code>none</code>. The collision demo prints the chain length (<code>3</code>), the open-addressing index (<code>2</code>), and the resized capacity (<code>8</code>)—verify those three lines against the inserts in that file rather than guessing buckets.</p>
+<p>On <code>{2, 7, 11, 15}</code> with target <code>9</code>, index <code>0</code> stores <code>2</code>, and at index <code>1</code> the needed <code>2</code> is already in the map at index <code>0</code>, printing <code>0,1</code>. On <code>{1, 2, 3}</code> with target <code>7</code>, no partner is found, printing <code>none</code>. The collision demo prints chain length (<code>3</code>), open-addressing index (<code>2</code>), and resized capacity (<code>8</code>).</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Printing the whole map. Its order is not part of the answer and is not stable.</li><li>Storing the index after the lookup in two sum, which can pair a value with itself.</li><li>Using a count table and then assuming key order is the string order. Scan the string for the first unique.</li><li>Treating a collision as a wrong answer. The chain exists so the right key is still found.</li></ul>
+<ul><li>Printing the whole map. Its order is not part of the answer and is not stable.</li><li>Storing the index before the lookup in two sum, which can pair a value with itself (always store it after the lookup).</li><li>Using a count table and then assuming key order is the string order. Scan the string for the first unique.</li><li>Treating a collision as a wrong answer. The chain exists so the right key is still found.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>1. Remember what you saw.</strong> The two-sum question is this: find two different indexes whose numbers add up to the target.</li><li><strong>2. Count then scan.</strong> The unique-character question is different from two sum.</li><li><strong>3. The trade.</strong> A map feels fast because you do not walk the whole list again.</li><li><strong>4. Collisions, load factor, and resize.</strong> A hash does not promise that every key gets its own bucket.</li><li>A collision is two keys asking for one bucket: chaining keeps a list, open addressing probes for the next free slot (and delete needs a tombstone), and at a load factor of <code>0.75</code> the table doubles. Lookup is <code>O(1)</code> on average, <code>O(n)</code> worst case, and resizing is amortized.</li></ul>
+<ul><li><strong>1. Remember what you saw.</strong> The two-sum question is this: find two different indexes whose numbers add up to the target.</li><li><strong>2. Count then scan.</strong> The unique-character question is different from two sum.</li><li><strong>3. The trade.</strong> A map feels fast because you do not walk the whole list again.</li><li><strong>4. Collisions, load factor, and resize.</strong> A hash does not promise that every key gets its own bucket.</li><li><strong>5. HashSet and contract.</strong> <code>HashSet</code> checks membership in expected <code>O(1)</code> time, and equal keys must share the same <code>hashCode</code>.</li></ul>
 <h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
-<ol><li>On <code>2, 7, 11, 15</code> and target <code>9</code>, whose <code>need</code> becomes <code>7</code> first, and when is the answer <code>0,1</code> returned?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first <code>need</code> is <code>7</code>, for the number <code>2</code>. The answer <code>0,1</code> is returned when <code>7</code> arrives at index <code>1</code>. On <code>2, 7, 11, 15</code> with target <code>9</code>, <code>i = 0</code> and <code>9 - 2 = 7</code>.</p>
+<ol><li>On a new array <code>{3, 2, 4}</code> with target <code>6</code>, what does Two Sum return, and why does <code>3</code> not pair with itself?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It returns <code>1,2</code> (values <code>2</code> and <code>4</code>). When <code>3</code> arrives at index <code>0</code>, the map is empty so <code>need = 3</code> misses, and only then is <code>3 -&gt; 0</code> stored; later <code>2</code> and <code>4</code> form <code>6</code>.</p>
 <figure class="code"><figcaption><span>Dsa09Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
 <span class="tok-k">import</span> java.util.Map;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa09Q1 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// first need is 7, the hit is the pair 0,1</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
-        <span class="tok-k">int</span> target = <span class="tok-n">9</span>;
+        <span class="tok-c">// 3 does not self-pair; 2 and 4 at indexes 1 and 2 sum to 6</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">6</span>;
         Map&lt;Integer, Integer&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
-        <span class="tok-k">int</span> firstNeed = target - a[<span class="tok-n">0</span>];
         String answer = <span class="tok-s">&quot;none&quot;</span>;
         <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
             <span class="tok-k">int</span> need = target - a[i];
@@ -438,13 +478,11 @@ none</code></pre></figure>
             }
             seen.put(a[i], i);
         }
-        System.out.println(firstNeed);
         System.out.println(answer);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
-0,1</code></pre></figure></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1,2</code></pre></figure></div></details>
 <ol start="2"><li>Why is <code>containsKey</code> before <code>put</code>? On a lone <code>5</code> and target <code>10</code>, why does the reverse order turn the same index into a pair?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The check comes first so the current number does not accept itself as the partner. The reverse order turns a lone <code>5</code> with target <code>10</code> into the indexes <code>0,0</code>. Correct order: ask for <code>need</code> <code>5</code> while the map is empty, then store <code>5</code>.</p>
 <figure class="code"><figcaption><span>Dsa09Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashMap;
@@ -495,11 +533,11 @@ none</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>none
 6</code></pre></figure></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>Why does the map in two sum remember a number by its index?</summary><div class="qa__a prose"><p>The question is a sum of values, but the print asks for indexes. The sum of <code>2</code> and <code>7</code> is <code>9</code>, and the program writes <code>0,1</code>. The key of the map is the number, and the value of the map is the place of that number. The partner is <code>target - a[i]</code>.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What breaks if you put before containsKey?</summary><div class="qa__a prose"><p>The current number enters the map, and then you search for that same number as a partner. If the target is double that number, <code>need</code> is the current number itself. The map says yes, but there is no second place. A lone <code>5</code> with target <code>10</code> becomes a false pair.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why does the string run twice for the first unique?</summary><div class="qa__a prose"><p>The first time you count. When the first <code>a</code> arrives, another <code>a</code> is still ahead. Calling it unique is too early. Once the full count exists, the value of <code>a</code> is <code>2</code>, the value of <code>b</code> is <code>2</code>, and the value of <code>c</code> is <code>1</code>. Only then is the meaning of &quot;once&quot; certain.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why does getOrDefault take 0 here?</summary><div class="qa__a prose"><p>The first time a letter arrives, its key is not in the map at all. <code>get</code> returns <code>null</code> for it. Adding <code>1</code> to <code>null</code> is a crash, because <code>null</code> is not a number. <code>getOrDefault(c, 0)</code> treats a missing key as <code>0</code>. <code>0 + 1</code> makes the first count <code>1</code>.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why does printing a HashMap directly shake the answer?</summary><div class="qa__a prose"><p>A <code>HashMap</code> does not promise to walk its keys in one fixed order. One run can show one order and the next run can show another. Even when the logic is correct, the line of expected output will not match. Both programs refuse to <code>println</code> the map for that reason.</p></div></details>
+<details class="note qa" id="en-q1"><summary>Why does the map in two sum remember a number by its index?</summary><div class="qa__a prose"><p>The sum checks values, while the output asks for indexes. <code>2 + 7 = 9</code> prints <code>0,1</code>. The key is the number, the value is its index, and the partner is <code>target - a[i]</code>.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What breaks if you put before containsKey?</summary><div class="qa__a prose"><p>The current number enters the map first, so if <code>target</code> is double that number, <code>need</code> matches itself. A lone <code>5</code> with target <code>10</code> falsely becomes <code>0,0</code>.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why does the string run twice for the first unique?</summary><div class="qa__a prose"><p>The first pass counts frequencies; only after the full count exists do we know which letter appeared once, and the second pass picks the earliest one in string order.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why does getOrDefault take 0 here?</summary><div class="qa__a prose"><p>A missing key returns <code>null</code> from <code>get</code>, and <code>null + 1</code> crashes. <code>getOrDefault(c, 0)</code> treats a missing key as <code>0</code>, making the first count <code>1</code>.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why does printing a HashMap directly shake the answer?</summary><div class="qa__a prose"><p><code>HashMap</code> does not guarantee key order, so <code>println(map)</code> can vary across runs and fail exact output checks.</p></div></details>
 <h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
 <ol><li><a href="https://leetcode.com/problems/two-sum/" rel="noopener noreferrer" target="_blank">Two Sum</a> — Easy</li><li><a href="https://leetcode.com/problems/group-anagrams/" rel="noopener noreferrer" target="_blank">Group Anagrams</a> — Medium</li><li><a href="https://leetcode.com/problems/first-unique-character-in-a-string/" rel="noopener noreferrer" target="_blank">First Unique Character in a String</a> — Easy</li><li><a href="https://leetcode.com/problems/contains-duplicate/" rel="noopener noreferrer" target="_blank">Contains Duplicate</a> — Easy</li><li><a href="https://leetcode.com/problems/top-k-frequent-elements/" rel="noopener noreferrer" target="_blank">Top K Frequent Elements</a> — Medium</li><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a> — Medium</li></ol></div>

@@ -158,18 +158,58 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 1</code></pre></figure>
-<p><code>SameRoot</code> dikhata hai ki jab sirf <code>0</code> aur <code>1</code> jude hon to <code>parent</code> <code>[0, 0, 2, 3]</code> hota hai: <code>2</code> ab bhi apna root hai, isliye <code>parent[0]</code> aur <code>parent[2]</code> alag hain aur output <code>0</code> aata hai (yeh same-root flag hai, time nahi).</p>
+<p><code>SameRoot</code> dikhata hai ki jab sirf <code>0</code> aur <code>1</code> jude hon to <code>parent</code> <code>[0, 0, 2, 3]</code> hota hai: <code>2</code> ab bhi apna root hai, isliye <code>find(parent, 0)</code> aur <code>find(parent, 2)</code> alag hain aur output <code>0</code> aata hai (hamesha <code>parent[a] == parent[b]</code> ke bajaye <code>find(parent, a) == find(parent, b)</code> compare karein).</p>
 <figure class="code"><figcaption><span>SameRoot.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SameRoot {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> find(<span class="tok-k">int</span>[] parent, <span class="tok-k">int</span> x) {
+        <span class="tok-k">while</span> (parent[x] != x) x = parent[x];
+        <span class="tok-k">return</span> x;
+    }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// only 0 and 1 are joined. desk 2 stays apart</span>
         <span class="tok-k">int</span>[] parent = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
-        System.out.println(parent[<span class="tok-n">0</span>] == parent[<span class="tok-n">2</span>] ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+        System.out.println(find(parent, <span class="tok-n">0</span>) == find(parent, <span class="tok-n">2</span>) ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure>
-<p>Path compression is walk ko chhota kar sakti hai, lekin is file mein <code>parent</code> waisa hi rehta hai jaisa <code>unite</code> ne likha hai, isliye <code>3</code> se rasta <code>3 -&gt; 2 -&gt; 0</code> rehta hai. Har unite ke baad parent array aise badalta hai: <code>0-1</code> ke baad <code>[0, 0, 2, 3]</code>, <code>2-3</code> ke baad <code>[0, 0, 2, 2]</code>, aur <code>1-2</code> ke baad <code>[0, 0, 0, 2]</code>. <code>3</code> ka slot ab bhi <code>2</code> hai, isliye <code>find(3)</code> ko <code>0</code> tak jaane mein do kadam lagte hain (jabki path compression hota to <code>3</code> seedha <code>0</code> par likh jaata aur agli baar sirf ek kadam lagta).</p>
-<p>Yeh bhi dhyan dein ki <code>unite</code> pehle <code>find</code> call karke roots ko jodta hai, seedha raw items ko nahi. Kyunki <code>1</code> ka parent <code>0</code> hai, agar aap bina root nikaale <code>1</code> ko <code>2</code> ka parent bana dein to <code>0</code> us group se alag reh jaayega—isliye code hamesha roots ko compare karke jodta hai. Bina path compression aur rank ke lambi chain par <code>find</code> <code>O(n)</code> tak ja sakta hai, jabki dono optimizations ke saath har operation lagbhag constant time mein ho jaata hai.</p>
+<p>Path compression is walk ko chhota kar sakti hai, lekin upar wale basic <code>UnionCount</code> mein <code>parent</code> waisa hi rehta hai jaisa <code>unite</code> ne likha hai, isliye <code>3</code> se rasta <code>3 -&gt; 2 -&gt; 0</code> rehta hai. Har unite ke baad parent array aise badalta hai: <code>0-1</code> ke baad <code>[0, 0, 2, 3]</code>, <code>2-3</code> ke baad <code>[0, 0, 2, 2]</code>, aur <code>1-2</code> ke baad <code>[0, 0, 0, 2]</code>.</p>
+<p>Yeh bhi dhyan dein ki <code>unite</code> pehle <code>find</code> call karke roots ko jodta hai, seedha raw items ko nahi. Kyunki <code>1</code> ka parent <code>0</code> hai, agar aap bina root nikaale <code>parent[1] = 2</code> likh dein to <code>1</code> apne purane parent <code>0</code> se kat jaayega aur <code>{0, 1}</code> group toot jaayega (jabki <code>parent[2] = 1</code> mein <code>find(2)</code> abhi bhi <code>2 -&gt; 1 -&gt; 0</code> jaakar <code>0</code> dega, lekin lambi chain banegi). Isliye <code>unite</code> hamesha roots ko jodta hai.</p>
+<p>Final production version mein <strong>path compression</strong> (<code>parent[x] = find(parent, parent[x])</code>) aur <strong>union by rank</strong> (chhote tree ko bade tree ke neeche lagana) dono lagte hain, jisse har <code>find</code> aur <code>unite</code> amortized <code>O(α(n))</code> (lagbhag constant time) mein hota hai.</p>
+<figure class="code"><figcaption><span>UnionOptimized.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> UnionOptimized {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> find(<span class="tok-k">int</span>[] parent, <span class="tok-k">int</span> x) {
+        <span class="tok-k">if</span> (parent[x] != x) parent[x] = find(parent, parent[x]); <span class="tok-c">// path compression</span>
+        <span class="tok-k">return</span> parent[x];
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> unite(<span class="tok-k">int</span>[] parent, <span class="tok-k">int</span>[] rank, <span class="tok-k">int</span> a, <span class="tok-k">int</span> b) {
+        <span class="tok-k">int</span> ra = find(parent, a);
+        <span class="tok-k">int</span> rb = find(parent, b);
+        <span class="tok-k">if</span> (ra == rb) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">if</span> (rank[ra] &lt; rank[rb]) {
+            parent[ra] = rb;
+        } <span class="tok-k">else</span> <span class="tok-k">if</span> (rank[rb] &lt; rank[ra]) {
+            parent[rb] = ra;
+        } <span class="tok-k">else</span> {
+            parent[rb] = ra;
+            rank[ra]++;
+        }
+        <span class="tok-k">return</span> <span class="tok-n">1</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> n = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span>[] parent = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        <span class="tok-k">int</span>[] rank = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) parent[i] = i;
+        <span class="tok-k">int</span> parts = n;
+        parts -= unite(parent, rank, <span class="tok-n">0</span>, <span class="tok-n">1</span>);
+        parts -= unite(parent, rank, <span class="tok-n">2</span>, <span class="tok-n">3</span>);
+        parts -= unite(parent, rank, <span class="tok-n">1</span>, <span class="tok-n">2</span>);
+        System.out.println(parts);
+        System.out.println(find(parent, <span class="tok-n">0</span>) == find(parent, <span class="tok-n">3</span>) ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+1</code></pre></figure>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
 <p>Parent shuru <code>[0, 1, 2, 3]</code> hai, parts <code>4</code>. <code>0-1</code> ke baad parent of <code>1</code> <code>0</code> hai, parts <code>3</code>. <code>2-3</code> ke baad parent of <code>3</code> <code>2</code> hai, parts <code>2</code>. <code>1-2</code> ke baad find <code>1</code> ko <code>0</code> pe le jaata hai aur parent of <code>2</code> <code>0</code> ban jaata hai, parts <code>1</code>. Find <code>3</code> ab <code>2</code> se <code>0</code> tak chalta hai. Doosri line <code>1</code> hai. <code>SameRoot</code> parent <code>[0, 0, 2, 3]</code> pe <code>0</code> print karta hai, kyunki <code>2</code> alag root hai.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
@@ -182,8 +222,8 @@
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>1</code>. Chaar items shuru hote hain. Har alag-root unite ek component hataata hai. <code>0-1</code>, <code>2-3</code>, aur <code>1-2</code> teen hatate hain. <code>4 - 3 = 1</code>.</p></div></details>
 <ol start="2"><li>Sirf <code>0</code> aur <code>1</code> jude hon to <code>0</code> aur <code>2</code> same root hain?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Nahi. Print <code>0</code> hai. <code>SameRoot</code> parent <code>[0, 0, 2, 3]</code> dikhata hai. <code>2</code> ab bhi apna root hai, aur <code>0</code> ka root <code>0</code> hai.</p></div></details>
-<ol start="3"><li>Same root pe dubara unite kya karta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>0</code> return karta hai aur parts nahi ghatta. Find dono ko ek hi root pe paata hai. Component count wahi rehta hai, kyunki naya group nahi bana.</p></div></details>
+<ol start="3"><li>Naye input <code>n = 5</code> par unions <code>0-1</code>, <code>1-2</code>, aur <code>3-4</code> ke baad kitne components bachenge, aur kya <code>find(0) == find(4)</code> true hoga?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>2</code> components bachenge (<code>{0, 1, 2}</code> aur <code>{3, 4}</code>), aur <code>find(0) == find(4)</code> false (<code>0</code>) hoga kyunki <code>0</code> aur <code>4</code> alag groups mein hain.</p></div></details>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>Union-find BFS se alag kab hai?</summary><div class="qa__a prose"><p>Jab poora graph ek baar ghoomna ho, BFS theek hai. Jab edges ek ek karke aati hain aur har baar poochna hai ki do items jud chuke hain, union-find sasta hai. Is lesson mein teen unions ke baad ek component bachta hai. Order ki zaroorat nahi hai.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>UnionCount kya print karta hai?</summary><div class="qa__a prose"><p>Pehli line <code>1</code> hai, bache hue components. Doosri line <code>1</code> hai, kyunki find <code>0</code> aur find <code>3</code> ek hi root pe milte hain. Items <code>4</code> the. Har successful unite ek component hataata hai. Yeh group count hai, time nahi.</p></div></details>
@@ -241,18 +281,58 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 1</code></pre></figure>
-<p><code>SameRoot</code> shows the state where only <code>0</code> and <code>1</code> are joined, so <code>parent</code> is <code>[0, 0, 2, 3]</code>. Since <code>2</code> is still its own root and <code>0</code> is its own root, <code>parent[0]</code> and <code>parent[2]</code> differ and the output is <code>0</code>—meaning different roots, not a time value or component count. Checking <code>parent[0] == parent[2]</code> works directly here only because both <code>0</code> and <code>2</code> are already roots; in general, always call <code>find</code> on both elements before comparing.</p>
+<p><code>SameRoot</code> shows the state where only <code>0</code> and <code>1</code> are joined, so <code>parent</code> is <code>[0, 0, 2, 3]</code>. Since <code>2</code> is still its own root and <code>0</code> is its own root, <code>find(parent, 0)</code> and <code>find(parent, 2)</code> differ and the output is <code>0</code>—meaning different roots, not a time value or component count. Always compare <code>find(parent, a) == find(parent, b)</code> rather than <code>parent[a] == parent[b]</code> so deeper nodes are resolved to their root.</p>
 <figure class="code"><figcaption><span>SameRoot.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SameRoot {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> find(<span class="tok-k">int</span>[] parent, <span class="tok-k">int</span> x) {
+        <span class="tok-k">while</span> (parent[x] != x) x = parent[x];
+        <span class="tok-k">return</span> x;
+    }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// only 0 and 1 are joined. desk 2 stays apart</span>
         <span class="tok-k">int</span>[] parent = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
-        System.out.println(parent[<span class="tok-n">0</span>] == parent[<span class="tok-n">2</span>] ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+        System.out.println(find(parent, <span class="tok-n">0</span>) == find(parent, <span class="tok-n">2</span>) ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure>
-<p>Path compression could shorten the walk, but in this file <code>parent</code> stays exactly as <code>unite</code> wrote it, so the walk from <code>3</code> goes <code>3 -&gt; 2 -&gt; 0</code>. Notice how <code>parent</code> evolves after each union: <code>[0, 0, 2, 3]</code> after <code>0-1</code>, <code>[0, 0, 2, 2]</code> after <code>2-3</code>, and <code>[0, 0, 0, 2]</code> after <code>1-2</code>. Slot <code>3</code> still points to <code>2</code>, so <code>find(3)</code> takes two steps to reach <code>0</code> (whereas path compression would rewrite <code>3</code> straight to <code>0</code> so a second <code>find(3)</code> takes only one step).</p>
-<p>Also notice that <code>unite</code> calls <code>find</code> first and connects the roots rather than the raw items. Since <code>parent[1]</code> is <code>0</code>, directly setting <code>parent[2] = 1</code> without finding roots would break the tree and leave <code>0</code> detached from <code>2</code>'s side—which is why <code>unite</code> always compares and joins roots instead of raw items. In general, without path compression or union by rank, a long chain of unions can make <code>find</code> take <code>O(n)</code> steps, whereas adding both optimizations keeps each operation nearly constant time. Keeping the array simple here makes every parent update easy to trace by hand.</p>
+<p>Path compression could shorten the walk, but in the basic <code>UnionCount</code> above, <code>parent</code> stays as <code>unite</code> wrote it, so the walk from <code>3</code> goes <code>3 -&gt; 2 -&gt; 0</code>. Notice how <code>parent</code> evolves after each union: <code>[0, 0, 2, 3]</code> after <code>0-1</code>, <code>[0, 0, 2, 2]</code> after <code>2-3</code>, and <code>[0, 0, 0, 2]</code> after <code>1-2</code>.</p>
+<p>Also notice that <code>unite</code> calls <code>find</code> first and connects the roots rather than the raw items. Since <code>parent[1]</code> is <code>0</code>, overwriting <code>parent[1] = 2</code> directly without finding roots would detach <code>1</code> from <code>0</code> and split the <code>{0, 1}</code> group (whereas <code>parent[2] = 1</code> still lets <code>find(2)</code> walk <code>2 -&gt; 1 -&gt; 0</code>, though it builds a deeper chain). Connecting roots keeps the tree valid.</p>
+<p>In the final optimized version, <strong>path compression</strong> (<code>parent[x] = find(parent, parent[x])</code>) and <strong>union by rank</strong> (attaching the shorter tree under the taller root) keep each operation in amortized <code>O(α(n))</code>—nearly constant time.</p>
+<figure class="code"><figcaption><span>UnionOptimized.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> UnionOptimized {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> find(<span class="tok-k">int</span>[] parent, <span class="tok-k">int</span> x) {
+        <span class="tok-k">if</span> (parent[x] != x) parent[x] = find(parent, parent[x]); <span class="tok-c">// path compression</span>
+        <span class="tok-k">return</span> parent[x];
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> unite(<span class="tok-k">int</span>[] parent, <span class="tok-k">int</span>[] rank, <span class="tok-k">int</span> a, <span class="tok-k">int</span> b) {
+        <span class="tok-k">int</span> ra = find(parent, a);
+        <span class="tok-k">int</span> rb = find(parent, b);
+        <span class="tok-k">if</span> (ra == rb) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">if</span> (rank[ra] &lt; rank[rb]) {
+            parent[ra] = rb;
+        } <span class="tok-k">else</span> <span class="tok-k">if</span> (rank[rb] &lt; rank[ra]) {
+            parent[rb] = ra;
+        } <span class="tok-k">else</span> {
+            parent[rb] = ra;
+            rank[ra]++;
+        }
+        <span class="tok-k">return</span> <span class="tok-n">1</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> n = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span>[] parent = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        <span class="tok-k">int</span>[] rank = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) parent[i] = i;
+        <span class="tok-k">int</span> parts = n;
+        parts -= unite(parent, rank, <span class="tok-n">0</span>, <span class="tok-n">1</span>);
+        parts -= unite(parent, rank, <span class="tok-n">2</span>, <span class="tok-n">3</span>);
+        parts -= unite(parent, rank, <span class="tok-n">1</span>, <span class="tok-n">2</span>);
+        System.out.println(parts);
+        System.out.println(find(parent, <span class="tok-n">0</span>) == find(parent, <span class="tok-n">3</span>) ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+1</code></pre></figure>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
 <p>The parent starts as <code>[0, 1, 2, 3]</code>, and the parts are <code>4</code>. After <code>0-1</code> the parent of <code>1</code> is <code>0</code>, and the parts are <code>3</code>. After <code>2-3</code> the parent of <code>3</code> is <code>2</code>, and the parts are <code>2</code>. After <code>1-2</code>, find walks <code>1</code> to <code>0</code> and the parent of <code>2</code> becomes <code>0</code>, so the parts are <code>1</code>. Find on <code>3</code> now walks from <code>2</code> to <code>0</code>. The second line is <code>1</code>. <code>SameRoot</code> prints <code>0</code> on parent <code>[0, 0, 2, 3]</code>, because <code>2</code> is a different root.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
@@ -265,8 +345,8 @@
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>1</code>. Four items start. Each unite of different roots removes one component. <code>0-1</code>, <code>2-3</code>, and <code>1-2</code> remove three. <code>4 - 3 = 1</code>.</p></div></details>
 <ol start="2"><li>If only <code>0</code> and <code>1</code> are joined, do <code>0</code> and <code>2</code> share a root?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>No. The print is <code>0</code>. <code>SameRoot</code> shows parent <code>[0, 0, 2, 3]</code>. <code>2</code> is still its own root, and the root of <code>0</code> is <code>0</code>.</p></div></details>
-<ol start="3"><li>What does a second unite on the same root do?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It returns <code>0</code> and the parts do not drop. Find meets one root for both items. The component count stays, because no new group was made.</p></div></details>
+<ol start="3"><li>On a new input <code>n = 5</code> with unions <code>0-1</code>, <code>1-2</code>, and <code>3-4</code>, how many components remain, and is <code>find(0) == find(4)</code> true?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>2</code> components remain (<code>{0, 1, 2}</code> and <code>{3, 4}</code>), and <code>find(0) == find(4)</code> is false (<code>0</code>) because <code>0</code> and <code>4</code> are in different groups.</p></div></details>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>When is union-find different from BFS?</summary><div class="qa__a prose"><p>When you walk the whole graph once, BFS is enough. When edges arrive one by one and each question asks whether two items are already joined, union-find is cheaper. In this lesson three unions leave one component. No order is required.</p></div></details>
 <details class="note qa" id="en-q2"><summary>What does UnionCount print?</summary><div class="qa__a prose"><p>The first line is <code>1</code>, the remaining components. The second line is <code>1</code>, because find on <code>0</code> and find on <code>3</code> meet at one root. There were <code>4</code> items. Each successful unite removes one component. The number is a group count, not a time.</p></div></details>

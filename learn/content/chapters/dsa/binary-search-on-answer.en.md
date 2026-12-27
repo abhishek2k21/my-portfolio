@@ -27,7 +27,9 @@ Brute force counts the days for every capacity from `4` through `10`, while bett
 
 `days` accumulates the load, and whenever `load + x` exceeds capacity, it starts a new day and resets the load to that item.
 
-Starting with `low = 4` and `high = 10`, `mid = (4 + 10) / 2 = 7`. At capacity `7`, `1 + 2 + 3` fit on day 1 and `4` goes on day 2, taking `2` days (`<= 3`), so `high` becomes `7`. Next, `mid = (4 + 7) / 2 = 5`, where `1 + 2`, `3`, and `4` take `3` days (matching the limit), so `high` becomes `5`. Finally, `mid = (4 + 5) / 2 = 4`, which also takes `3` days, so `high` becomes `4` and meets `low`. The program prints `4`, then `3`.
+Starting with `low = 4` (the heaviest box `max(w)`) and `high = 10` (the total load `sum(w)`), the first `mid = 4 + (10 - 4) / 2 = 7` (using `low + (high - low) / 2` so `low + high` cannot overflow on large values). At capacity `7`, `1 + 2 + 3` fit on day 1 and `4` goes on day 2, taking `2` days (`<= 3`), so `high` becomes `7`. Next, `mid = 4 + (7 - 4) / 2 = 5`, where `1 + 2`, `3`, and `4` take `3` days (matching the limit), so `high` becomes `5`. Finally, `mid = 4 + (5 - 4) / 2 = 4`, which also takes `3` days, so `high` becomes `4` and meets `low`. The program prints `4`, then `3`.
+
+Think of the bounds like loading boxes onto a truck: the truck must hold at least the heaviest single box (`max(w)`) or that box can never ship, and it never needs more than the sum of all boxes (`sum(w)`) because that ships everything in `1` day. In general code, compute `low` and `high` by scanning the array.
 
 Capacity `6` is not where this search stops: it takes `2` days, so it is feasible, just not the minimum. Because of monotonicity, if one capacity works, larger ones work too, so you search left for the smallest answer—cutting the capacity line in half while leaving the weight array untouched.
 
@@ -39,7 +41,7 @@ public class ShipDays {
         int low = 4;
         int high = 10;
         while (low < high) {
-            int mid = (low + high) / 2;
+            int mid = low + (high - low) / 2;
             if (days(w, mid) <= 3) high = mid;
             else low = mid + 1;
         }
@@ -131,22 +133,22 @@ The next chapter is two pointers. There, the two ends of a sorted line move toge
 
 ## Practice
 
-1. How many days does capacity `6` take?
+1. On new weights `{2, 3, 5, 7}` with a `2`-day limit, how many days does capacity `9` take?
 
 :::answer
-`2` days. `1 + 2 + 3` fit in capacity `6`, and `4` goes on the next day. `CheckCap` prints this as the first line. This is not the capacity. This is the day count.
+`3` days. Day 1 takes `2 + 3 = 5` (`5 + 5 = 10 > 9`, so `5` waits), day 2 takes `5`, and day 3 takes `7`. Since the limit is `2` days, `9` fails and the search moves right (`low = mid + 1`).
 :::
 
-2. Why is low `4`, and not `1`?
+2. On `{2, 3, 5, 7}`, why are `low = 7` and `high = 17` instead of `1` and `7`?
 
 :::answer
-The heaviest item is `4`. Capacity `3` cannot hold that item on any day. That is why the search starts at `4`. High is `10` because holding the full sum in one day is always feasible.
+The heaviest item is `7`, so capacity `6` cannot carry `7` on any day (`low = 7`). The total sum is `2 + 3 + 5 + 7 = 17`, which ships everything in `1` day (`high = 17`).
 :::
 
-3. How many days does capacity `10` take?
+3. On `{2, 3, 5, 7}` with a `2`-day limit, what is the smallest valid capacity?
 
 :::answer
-`1`. The whole load fits in one day. That is the second line of `CheckCap`. The optimal capacity is still `4`, because the question asks for the smallest capacity within three days.
+`10`. Day 1 carries `2 + 3 + 5 = 10` and day 2 carries `7`, taking `2` days. Since `9` takes `3` days, `10` is the minimum valid capacity.
 :::
 
 ## Interview Q&A

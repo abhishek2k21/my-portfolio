@@ -16,9 +16,9 @@ The first program adds `5`, `1`, and `3`, then polls twice: `1` comes out first,
 
 ## Definition
 
-A min-heap keeps the smallest value on top because every parent is smaller than or equal to its children, which guarantees the root is the smallest value in the entire heap.
+A min-heap is a **complete binary tree** (every level is filled left to right with no gaps) where every parent is smaller than or equal to its children, guaranteeing the root is the minimum.
 
-Both `offer` and `poll` run in O(log n) time, while `peek` is O(1). A max-heap flips this rule and keeps the largest value on top. To find the top K of n values, you can maintain a heap of size K instead of sorting the entire array.
+Because a complete binary tree of `n` nodes always has height `O(log n)`, both `offer` (sift-up) and `poll` (sift-down) walk at most one root-to-leaf path in `O(log n)` time, while `peek` is `O(1)`. A max-heap flips this rule using a comparator. To find the top K of n values, maintain a min-heap of size K.
 
 :::diagram
 title: Min-heap: a parent is never larger
@@ -34,6 +34,8 @@ node: 5 | 5 | 3
 There are three ways. Brute means the direct way that still gives the right answer, even when it is slow or uses extra memory. Better means a cheaper step toward that same answer. Optimal means the cheapest correct way for this problem.
 
 Brute sorts the whole array in O(n log n) time. The better and optimal min-heap, once built, polls the smallest element in O(log n). Building it with n offers also takes O(n log n), just like a sort, so the heap wins when you only need a few polls or a running top K. The optimal top K approach caps the heap at size K, so each new value takes O(log K) time and uses O(K) extra space instead of O(n).
+
+### 1. Min-heap basics
 
 #### 1.1 Smallest comes out first
 
@@ -68,6 +70,8 @@ public class MinHeapDemo {
 ```
 
 The first line is the first poll, and the second line is the second poll. If the output were `1` then `5`, `poll` would not be reading a min-heap, since `5` is larger than `3` and `3` should leave first. Compile with `javac MinHeapDemo.java` and run `java MinHeapDemo`.
+
+### 2. Top K largest
 
 #### 2.1 Keep only K
 
@@ -107,9 +111,51 @@ public class TopK {
 7
 ```
 
-#### 3.2 The heap is not a sorted print
+### 3. Array layout, index math, and max-heap
+
+#### 3.1 The heap is not a sorted print
 
 Calling `toString` on a `PriorityQueue` reveals its internal array layout, which after adding `5, 1, 3` is `[1, 5, 3]`. The root `1` is in the right place, but `5` and `3` are not in sorted order because only the top of the heap is guaranteed to be the minimum.
+
+#### 3.2 Index math, heapify, and max-heap comparator
+
+Think of the complete binary tree packed into a `0`-indexed array without pointers: for any node at index `i`, its `parent` is `(i - 1) / 2`, its `left` child is `2 * i + 1`, and its `right` child is `2 * i + 2`.
+
+- **Heapify (`O(n)`):** Sifting down from the last non-leaf `(n / 2) - 1` back to `0` builds a heap in `O(n)` time because most nodes sit near the bottom and move at most a step or two.
+- **Max-heap:** Pass `Collections.reverseOrder()` (or `(a, b) -> Integer.compare(b, a)`) to `PriorityQueue` so `poll` removes the largest element first.
+
+```java HeapArrayDemo.java run
+import java.util.Collections;
+import java.util.PriorityQueue;
+public class HeapArrayDemo {
+    static void siftDown(int[] a, int n, int i) {
+        while (true) {
+            int best = i, l = 2 * i + 1, r = 2 * i + 2;
+            if (l < n && a[l] < a[best]) best = l;
+            if (r < n && a[r] < a[best]) best = r;
+            if (best == i) break;
+            int t = a[i]; a[i] = a[best]; a[best] = t;
+            i = best;
+        }
+    }
+    public static void main(String[] args) {
+        // bottom-up heapify in O(n), plus max-heap comparator
+        int[] a = {9, 4, 7, 1, 3};
+        for (int i = a.length / 2 - 1; i >= 0; i--) siftDown(a, a.length, i);
+        System.out.println(a[0] + " " + a[2 * 0 + 1] + " " + a[2 * 0 + 2]);
+        PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+        for (int v : new int[]{3, 8, 2}) maxHeap.add(v);
+        System.out.println(maxHeap.poll());
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 3 7
+8
+```
 
 > Remember this: `PriorityQueue` is a min-heap for integers. `poll` removes the smallest. For the top K largest, keep size K and throw away the current smallest when an extra value arrives. A direct print of the heap is not a sorted line.
 
@@ -128,31 +174,31 @@ Top K prints `4`, then `7`. `4` is the smaller boundary of the size-K heap. `1` 
 
 ## Summary
 
-- **Min-heap.** A parent is smaller than or equal to its children. `poll` removes the root, which is the smallest.
-- **Sample.** The two polls of `5, 1, 3` are `1` then `3`. `5` stays inside.
+- **Complete binary tree.** Every level fills left to right, keeping height `O(log n)` so `offer` and `poll` take `O(log n)` time.
+- **Index math and heapify.** In a `0`-indexed array, `parent = (i - 1) / 2`, `left = 2 * i + 1`, `right = 2 * i + 2`, and bottom-up heapify takes `O(n)`.
+- **Max-heap.** `PriorityQueue` defaults to min-heap; pass `Collections.reverseOrder()` for a max-heap.
 - **Top K.** Keep size K. When an extra value arrives, throw away the current smallest. `4, 1, 7, 3` gives `4` then `7`.
 - **Layout.** A direct print is not a sorted line. The layout of `5, 1, 3` is `[1, 5, 3]`.
-- **When.** A few polls, or a running top K, ask for a heap. A full sorted line is a sort.
 
 The next chapter is the graph. Nodes join by edges, and a cycle is allowed.
 
 ## Practice
 
-1. Why is the first poll of `5, 1, 3` equal to `1`, when `5` was added first?
+1. On a new input `{3, 8, 2, 10}`, what do the first two `poll()` calls return from a max-heap (`Collections.reverseOrder()`)?
 
 :::answer
-**Answer:** The first poll is `1`. `5` was added first, but a min-heap keeps the smallest at the root. `1` becomes the root. `3` stays a child. Poll does not follow arrival order.
+**Answer:** They return `10` then `8`, because the comparator flips `PriorityQueue` to keep the largest value at the root.
 
 ```java Dsa15Q1.java run
+import java.util.Collections;
 import java.util.PriorityQueue;
 public class Dsa15Q1 {
     public static void main(String[] args) {
-        // the smallest value is polled, not the value that arrived first
-        PriorityQueue<Integer> heap = new PriorityQueue<>();
-        heap.add(5);
-        heap.add(1);
-        heap.add(3);
-        System.out.println(heap.poll());
+        // max-heap polls largest first: 10 then 8
+        PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+        for (int v : new int[]{3, 8, 2, 10}) maxHeap.add(v);
+        System.out.println(maxHeap.poll());
+        System.out.println(maxHeap.poll());
     }
 }
 ```
@@ -160,7 +206,8 @@ public class Dsa15Q1 {
 **Expected output**
 
 ```output
-1
+10
+8
 ```
 :::
 
@@ -193,28 +240,17 @@ public class Dsa15Q2 {
 ```
 :::
 
-3. In the top K trace, when is `1` polled, and when is `3` polled?
+3. In a `0`-indexed heap array `[1, 3, 7, 9, 4]`, what are the left and right child indexes of index `1` (`3`)?
 
 :::answer
-**Answer:** `1` is polled when `7` arrives. `3` is polled when `3` itself arrives. `4` makes size `1`. `1` makes size `2`, so there is no poll yet. `7` makes size `3` and polls `1`. `3` makes size `3` and polls `3`. What remains is `4` and `7`.
+**Answer:** Left child is `2 * 1 + 1 = 3` (`9`) and right child is `2 * 1 + 2 = 4` (`4`).
 
 ```java Dsa15Q3.java run
-import java.util.PriorityQueue;
 public class Dsa15Q3 {
     public static void main(String[] args) {
-        // 1 leaves when 7 arrives, 3 leaves in the same step it arrives
-        int[] a = {4, 1, 7, 3};
-        PriorityQueue<Integer> heap = new PriorityQueue<>();
-        StringBuilder dropped = new StringBuilder();
-        for (int v : a) {
-            heap.add(v);
-            if (heap.size() > 2) {
-                int gone = heap.poll();
-                if (dropped.length() > 0) dropped.append(' ');
-                dropped.append(gone);
-            }
-        }
-        System.out.println(dropped);
+        // left and right children of index 1
+        int[] h = {1, 3, 7, 9, 4};
+        System.out.println(h[2 * 1 + 1] + " " + h[2 * 1 + 2]);
     }
 }
 ```
@@ -222,7 +258,7 @@ public class Dsa15Q3 {
 **Expected output**
 
 ```output
-1 3
+9 4
 ```
 :::
 
@@ -231,25 +267,25 @@ public class Dsa15Q3 {
 :::qa
 Why does a min-heap remove the smallest first?
 ---
-In a min-heap a parent is smaller than or equal to its children. The root is therefore the smallest value in the heap. `poll` removes that root. `PriorityQueue<Integer>` with no comparator keeps this natural order. `1` is smaller than both `5` and `3`, so the first line is `1`.
+Every parent is smaller than or equal to its children, so the root is always the minimum and `poll` removes the root.
 :::
 
 :::qa
 Why keep a min-heap of size 2 for the top 2 largest?
 ---
-We want the two largest, but the one to remove is the weakest in that group. The weakest is the smallest. A min-heap keeps that small value at the root, so `poll` removes it. When the size grows past `2`, that is the removal. The two that remain are the large numbers at that moment.
+To keep the 2 largest, you drop the smallest candidate whenever size exceeds `2`, and a min-heap exposes that smallest candidate at its root.
 :::
 
 :::qa
 Why do 1 and 3 not appear in the TopK output?
 ---
-`1` leaves when `7` arrives. The heap then holds `1`, `4`, and `7`, the size is `3`, and poll throws away the smallest, which is `1`. `3` leaves when it is added itself. At that moment `4` and `7` are already seated. The final polls are `4` then `7`.
+`1` is polled when `7` pushes size to `3`, and `3` is polled immediately when `3` pushes size to `3`, leaving `4` and `7`.
 :::
 
 :::qa
 Why is a direct print of the heap not a sorted line?
 ---
-`toString` on a `PriorityQueue` shows the inner layout. After adding `5, 1, 3` it is `[1, 5, 3]`. The root `1` is correct, because it is the smallest. The other numbers follow the parent-child rule, not a sorted row. `5` and `3` are not in increasing order.
+`toString` prints the internal array (`[1, 5, 3]`), which satisfies the parent-child heap rule rather than full sorted order.
 :::
 
 :::qa

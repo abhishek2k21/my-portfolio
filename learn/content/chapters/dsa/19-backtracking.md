@@ -28,7 +28,7 @@ Better tarika recursive choose, explore, undo hai: choose ek option pakadta hai,
 
 Subsets aur permutations ke liye yahi recursion optimal enumeration hai: har jawab ek baar banta hai aur fail hui branch store nahi hoti. Time phir bhi answers ki ginti guna ek copy ke kaam ke barabar rehta hai, kyunki `n` ke saare subsets `O(2^n)` outputs se kam mein nahi nikaale ja sakte.
 
-#### 1.2 Why undo
+#### 1.1 Why undo
 
 > Yaad rakho: choose, explore, undo. Shared `used` array pe `false` likhna undo hai. Naya `String` banane pe caller ka path khud waisa hi rehta hai.
 
@@ -73,7 +73,7 @@ public class SubsetDemo {
 
 `-` khali subset hai jahan dono numbers skip hue; ise dash se dikhaya gaya hai kyunki khali string print mein dikhai nahi deti. `2` mein `1` skip aur `2` take hua, `1` skip call return hone ke baad aaya, aur `1,2` mein dono liye gaye.
 
-#### 3.2 Put the choice back
+#### 3.1 Put the choice back
 
 `A` aur `B` par dono `used` flags `false` se shuru hote hain. Pehle index `0` (`A`) lekar `used[0] = true` karte hain; andar `A` skip hokar `B` milta hai aur `AB` print hota hai, phir lautne par `used[1]` aur `used[0]` `false` ho jaate hain.
 
@@ -111,6 +111,40 @@ AB BA
 
 `continue` method ko khatam kiye bina us index ko chhod deta hai, taaki aap used letter ko explore karne ke bajaye agle free index par ja sakein. Agar aap `used[i] = false` bhool jaayein to `A` used hi reh jaata hai aur `BA` kabhi shuru nahi hota.
 
+#### 4.1 Duplicates and pruning (N-Queens)
+
+Duplicates handling ko aise samjhein jaise aapke paas do bilkul ek jaisi safed shirts hon—pehle kapde sort karein taaki ek jaise items saath aa jaayein, phir ek hi level par doosri safed shirt tabhi chhod dein jab pehli ko abhi skip kiya gaya ho. Subsets mein `Arrays.sort(a)` ke baad `if (i > start && a[i] == a[i - 1]) continue;` duplicate subsets rokta hai, aur permutations mein `if (i > 0 && a[i] == a[i - 1] && !used[i - 1]) continue;` duplicate branches rokta hai.
+
+Pruning ka matlab hai galat raaste ko poora bharne se pehle hi kaat dena, jaise N-Queens mein do queens ko ek column ya diagonal par rakhte hi aage ki rows try hi na karna. `col[c]`, `diag1[r - c + n]`, aur `diag2[r + c]` arrays se har check `O(1)` mein hota hai; `n = 4` par poora `4^4 = 256` boards banane ke bajaye pruning sirf `2` valid solutions ginti hai.
+
+```java NQueensCount.java run
+public class NQueensCount {
+    static int solve(int r, int n, boolean[] col, boolean[] d1, boolean[] d2) {
+        if (r == n) return 1;
+        int ways = 0;
+        for (int c = 0; c < n; c++) {
+            int id1 = r - c + n;
+            int id2 = r + c;
+            if (col[c] || d1[id1] || d2[id2]) continue; // prune attacked square
+            col[c] = d1[id1] = d2[id2] = true;
+            ways += solve(r + 1, n, col, d1, d2);
+            col[c] = d1[id1] = d2[id2] = false;
+        }
+        return ways;
+    }
+    public static void main(String[] args) {
+        int n = 4;
+        System.out.println(solve(0, n, new boolean[n], new boolean[2 * n], new boolean[2 * n]));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
 ## Dry run
 
 `{1, 2}` ke subsets `-|2|1|1,2` print hote hain.
@@ -136,7 +170,7 @@ Undo bhool gaye to doosra permutation shuru hi nahi hota.
 - **Subsets.** `{1, 2}` skip-first order mein `-|2|1|1,2` print karta hai, aur dash khali subset hai.
 - **Permutations.** `A` aur `B` pe pehle `AB` banta hai, undo ke baad `BA` banta hai.
 - **Used flag.** Permutation mein flag chahiye, kyunki agla letter kahin se bhi aa sakta hai.
-- **Index.** Subset index sirf aage badhta hai, isliye wahi number dobara nahi aata.
+- **Duplicates and pruning.** Sort karke same-level duplicates skip karo, aur N-Queens jaisi problems mein invalid branch turant prune karo (`n = 4` par `2` solutions).
 
 Agla chapter dynamic programming hai.
 Wahan chhota jawab store hota hai, taaki aap use dobara na gino.
@@ -209,20 +243,28 @@ public class Dsa19Q2 {
 ```
 :::
 
-3. `path + "," + a[i]` tab hi comma kyun lagata hai jab path pehle se khali nahi hai?
+3. Naye input `{1, 2, 2}` par bina duplicate wale kitne unique subsets bante hain?
 
 :::answer
-**Jawab:** comma tab lagta hai jab path pehle se khali nahi hai. Khali path pe sirf `1` banta hai. Path `1` pe `1,2` banta hai. Pehle number ke aage comma lagoge to `,1` ban jaayega, jo subset nahi dikhta.
+**Jawab:** `6` unique subsets bante hain: `[]`, `[1]`, `[1,2]`, `[1,2,2]`, `[2]`, aur `[2,2]`. Sort karne ke baad jab ek hi level par `i > start && a[i] == a[i - 1]` ho to doosra `2` skip ho jaata hai, isliye `[1,2]` aur `[2]` do baar nahi bante.
 
 ```java Dsa19Q3.java run
+import java.util.Arrays;
+
 public class Dsa19Q3 {
-    static String next(String path, int value) {
-        return path.isEmpty() ? Integer.toString(value) : path + "," + value;
+    static int countUnique(int[] a, int start) {
+        int total = 1; // count current subset
+        for (int i = start; i < a.length; i++) {
+            if (i > start && a[i] == a[i - 1]) continue;
+            total += countUnique(a, i + 1);
+        }
+        return total;
     }
     public static void main(String[] args) {
-        // a comma is only a separator between two numbers already chosen
-        System.out.println(next("", 1));
-        System.out.println(next("1", 2));
+        // new input with duplicates: sort first, then skip same-level repeats
+        int[] a = {2, 1, 2};
+        Arrays.sort(a);
+        System.out.println(countUnique(a, 0));
     }
 }
 ```
@@ -230,8 +272,7 @@ public class Dsa19Q3 {
 **Expected output**
 
 ```output
-1
-1,2
+6
 ```
 :::
 

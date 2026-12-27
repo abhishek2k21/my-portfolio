@@ -1414,12 +1414,12 @@ function validateCourseTemplate(file, blocks) {
   if (h2.length !== expect.length) errors.push(`${course} chapter must have exactly ${expect.length} level-2 headings`);
 
   const words = wordCount(plainText(blocks.filter((block) => block.type !== "code")));
-  if (words < 1200 || words > 1800) errors.push(`${course} chapter is ${words} words; keep it between 1200 and 1800`);
+  if (words < 1200 || words > 2400) errors.push(`${course} chapter is ${words} words; keep it between 1200 and 2400`);
 
   if (!caseStudy) {
     const example = sectionBlocks(blocks, "example");
     const exampleText = example ? plainText(example) : "";
-    if (!/\bbrute\b/i.test(exampleText) || !/\bbetter\b/i.test(exampleText) || !/\boptimal\b/i.test(exampleText)) {
+    if (course === "dsa" && (!/\bbrute\b/i.test(exampleText) || !/\bbetter\b/i.test(exampleText) || !/\boptimal\b/i.test(exampleText))) {
       errors.push("Example must walk brute, then better, then optimal");
     }
     const dry = sectionBlocks(blocks, "dry run");

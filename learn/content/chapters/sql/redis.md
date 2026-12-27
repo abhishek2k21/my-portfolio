@@ -17,47 +17,103 @@ Agar har request seedhe `users` table ko padhe, to database jaldi bottleneck ban
 
 Kyunki is build mein Redis server nahi hai, isliye checked query ek SQL `cache` table use karti hai jahan `key` primary key hai aur `value` stored string. Bilkul jaise Redis mein `SET` nayi duplicate row jodne ke bajay existing key ki value replace karta hai (unlike `INSERT`), yahan bhi har key ke liye sirf ek hi row hoti hai.
 
-Jab app cache se `user:7` maangti hai aur woh key nahi milti, to use **cache miss** kehte hain. Tab app `users` table se row padhti hai, use cache mein store karti hai, aur wapas lautaati hai. Cache kabhi bhi database table ki jagah nahi leta—MySQL ya Postgres hi source of truth rehte hain, aur Redis sirf unki tez copy hai.
+Jab app cache se `user:7` maangti hai aur woh key nahi milti, to use **cache miss** kehte hain. Tab app `users` table se row padhti hai, use cache mein store karti hai, aur wapas lautaati hai. Jab Redis **cache layer** ke roop mein use hota hai, tab MySQL ya Postgres hi source of truth rehte hain; halanki RDB snapshots aur AOF persistence ke saath Redis specialized workloads (jaise sessions, rate limiters, ya real-time leaderboards) ke liye primary store bhi ban sakta hai.
 
-Jab table mein data badal jaaye lekin cache mein purani value padi ho, to use **stale** cache kehte hain. Table update ke baad key ko `DEL` ya nayi value `SET` karni hoti hai, warna `GET` purana data dikhata rahega. `EXPIRE` se key par **TTL** (time-to-live) lagane par kuch seconds baad key khud mit jaati hai aur agla request fresh data laata hai. Is course mein asli source relational table hi hai.
+Jab table mein data badal jaaye lekin cache mein purani value padi ho, to use **stale** cache kehte hain. Table update ke baad key ko `DEL` ya nayi value `SET` karni hoti hai, warna `GET` purana data dikhata rahega. `EXPIRE` se key par **TTL** (time-to-live) lagane par kuch seconds baad key khud mit jaati hai aur agla request fresh data laata hai.
+
+Redis sirf plain strings nahi rakhta—iske 5 core **data structures** hain: `STRING` (`SET menu:1 dosa`), `HASH` (`HSET user:7 name Asha`), `LIST` (queue/feed ke liye `LPUSH`/`RPOP`), `SET` (unique tags ke liye `SADD`), aur **`ZSET` (Sorted Set)**—jo ek **live leaderboard** ki tarah har member ko uske numeric score ke hisaab se automatically sorted rakhta hai (`ZADD`, `ZRANGE ... REV WITHSCORES`). Jab RAM (`maxmemory`) bhar jaati hai, to **eviction policies** decide karti hain ki kya hatega: `allkeys-lru` sabse kam use hui keys hatata hai, `volatile-ttl` jiska TTL sabse kam bacha ho use hatata hai, aur `noeviction` nayi writes par error deta hai.
 
 :::diagram
 title: Cache first, table on a miss
-caption: The app asks the cache for user:7 first. On a miss it reads the users table, stores that row in the cache, and returns the row. The cache does not replace the table.
+caption: The app asks the cache for user:7 first. On a miss it reads the users table, stores that row in the cache, and returns the row. As a cache, Redis backs the table rather than replacing it.
 lane: app | cache user:7 | miss
 lane: app | users table | fill cache | return row
 :::
 
-Redis ke core commands seedhe hain—`SET`, `GET`, `DEL`, aur `EXPIRE`—aur checked query `GET` ko SQL lookup ki tarah dikhati hai.
+Redis ke core commands seedhe hain—`SET`, `GET`, `DEL`, `EXPIRE`, `HSET`, aur `ZADD`—aur checked query `GET` ko SQL lookup ki tarah dikhati hai.
 
 ## Example
 
-Brute force har request pe users table padhta hai. Better step value ko ek process ke variable mein yaad rakhta hai. Woh variable process ke saath mar jaata hai, aur doosra process use nahi dekhta. Optimal step shared in-memory store hai: ek key, ek value, aur miss pe table. Build jo chalati hai woh SQL lookup hai, `menu:1` se `dosa`.
+Har request par DB padhne ya ek hi process ke local variable mein data rakhne (jo doosre server ko nahi dikhta) ke bajay shared in-memory Redis store sabhi app servers ko ek hi tez copy deta hai. Neeche 5-item menu/leaderboard data par 4 worked examples hain (SQLite aur Redis CLI).
 
-Cache row jise SQL runner check kar sakta hai. Key menu:1 hai aur value dosa hai.
+**Example 1 (SQLite — 5-row `cache` table & `INSERT OR REPLACE`):**
 
 | key | value |
 | --- | --- |
 | menu:1 | dosa |
+| menu:2 | idli |
+| menu:3 | vada |
+| menu:4 | thali |
+| menu:5 | upma |
 
 ```sql
+-- Dialect: SQLite
 CREATE TABLE cache (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-INSERT INTO cache VALUES ('menu:1', 'dosa');
-SELECT key, value FROM cache WHERE key = 'menu:1';
+INSERT INTO cache VALUES ('menu:1','dosa'),('menu:2','idli'),('menu:3','vada'),('menu:4','thali'),('menu:5','upma');
+INSERT OR REPLACE INTO cache VALUES ('menu:1', 'masala-dosa');
+SELECT key, value FROM cache WHERE key IN ('menu:1', 'menu:2', 'menu:4') ORDER BY key;
 ```
 
 **Expected output**
 
 ```output
 key|value
-menu:1|dosa
+menu:1|masala-dosa
+menu:2|idli
+menu:4|thali
 ```
 
-CREATE TABLE cache banata hai. key primary key hai. value zaroori hai. INSERT `menu:1` aur `dosa` daalta hai. SELECT usi key se padhta hai. Output ek line hai. Redis server pe GET `menu:1` yahi `dosa` lautaata. Yahan server nahi hai, isliye pipe table proof hai.
+`INSERT OR REPLACE` SQL mein Redis ke `SET` ki tarah kaam karta hai: duplicate key par error dene ke bajay `menu:1` ki value overwrite kar deta hai.
 
-Doosri SET `menu:1` ko `idli` kar degi. Primary key nayi row nahi banne deti. Value replace hoti hai. SELECT phir ek hi line dikhata, `idli`. INSERT same key pe error hai, kyunki key pehle se hai. SET error nahi deti. Woh likh deti hai.
+**Example 2 (Redis CLI — `STRING` & `HASH` on 5 keys):**
 
-Miss pe yeh row hoti hi nahi. App table padhti hai, phir INSERT ya SET se cache bharti hai. Diagram `user:7` ke liye yahi raasta dikhata hai. Cache hit pe table chup rehti hai. Hit tab hai jab key maujood ho aur value abhi bhi sach ho.
+```bash
+# Engine: Redis CLI
+SET menu:1 "dosa"
+HSET user:7 name "Asha" role "pro" city "Pune"
+GET menu:1
+HGETALL user:7
+```
+
+```output
+"dosa"
+1) "name"
+2) "Asha"
+3) "role"
+4) "pro"
+5) "city"
+6) "Pune"
+```
+
+**Example 3 (Redis CLI — `ZSET` Sorted Set leaderboard across 5 players):**
+
+```bash
+# Engine: Redis CLI
+ZADD leaderboard 120 "Asha" 95 "Rahul" 150 "Meera" 80 "Kabir" 135 "Sara"
+ZRANGE leaderboard 0 2 REV WITHSCORES
+```
+
+```output
+1) "Meera"
+2) "150"
+3) "Sara"
+4) "135"
+5) "Asha"
+6) "120"
+```
+
+`ZSET` har player ko score ke hisaab se sorted rakhta hai, isliye top-3 leaderboard query bina table scan ke turant result deti hai.
+
+**Example 4 (Redis CLI — `EXPIRE` TTL & `allkeys-lru` eviction):**
+
+```bash
+# Engine: Redis CLI
+SET session:42 "active" EX 300
+CONFIG SET maxmemory 256mb
+CONFIG SET maxmemory-policy allkeys-lru
+```
+
+`EX 300` key ko 300 seconds baad auto-delete kar deta hai, aur `allkeys-lru` RAM bharne par sabse kam recently used keys ko evict karta hai.
 
 ## Dry run
 
@@ -78,7 +134,7 @@ MySQL aur Postgres woh users table hain jise aap bharosa karte ho. Redis unki te
 
 - Redis ek in-memory store hai. Key ke neeche value rehti hai. GET `menu:1` dosa lautaata.
 - Is build mein server nahi hai. Checked query usi pair ki SQL lookup hai.
-- Miss pe app table padhti hai, cache bharti hai, aur row lautaati hai. Cache table ki jagah nahi leti.
+- Miss pe app table padhti hai, cache bharti hai, aur row lautaati hai. Cache layer ke roop mein Redis table ki jagah nahi leta (halanki RDB/AOF ke saath specialized workloads ke liye primary store ho sakta hai).
 - Doosri SET value replace karti hai. INSERT ki tarah nayi row nahi jodti.
 - Table badalne pe key DEL karo. MySQL aur Postgres source hain. Redis tez copy hai.
 
@@ -113,99 +169,93 @@ GET purana naam bolega. Value stale hai. DEL key hata deta hai, ya SET naya naam
 ## Interview Q&A
 
 :::qa
-Redis kya hai?
----
-Redis ek in-memory store hai. Data RAM mein rehta hai, key ke neeche. Is lesson mein key menu:1 hai aur value dosa hai. GET us value ko lautaata hai. Table ab bhi source hai.
-:::
-
-:::qa
 GET menu:1 kya lautaata hai?
 ---
-dosa. SQL lookup bhi wahi line dikhati hai, key menu:1 aur value dosa. Redis server is build mein nahi hai, isliye checked result pipe table hai. Server hota to GET wahi string deta.
+`GET menu:1` `dosa` lautaata hai. SQLite `cache` table lookup bhi wahi row (`menu:1|dosa`) dikhati hai, kyunki CI mein Redis server nahi hai.
 :::
 
 :::qa
-Build SQL kyun chalati hai?
+Doosri SET aur INSERT mein farak kya hai?
 ---
-Is machine pe Redis server nahi hai. Jo pair server pe hota, wahi pair cache table mein hai. Build us SELECT ko check karti hai. GET ka matlab samajh aata hai, bina server ke.
+`INSERT` duplicate key par error deta hai, jabki `SET` usi key ki value overwrite karta hai.
 :::
 
 :::qa
-user:7 pe miss kya hai?
+user:7 par cache miss kya hai?
 ---
-App pehle cache se user:7 maangti hai. Key nahi milti. App users table padhti hai, row cache mein rakhti hai, aur row lautaati hai. Cache table ko replace nahi karti. Diagram yahi raasta dikhata hai.
+Key cache mein nahi milti, isliye app `users` table padh kar cache bharti hai aur row lautaati hai.
 :::
 
 :::qa
-Doosri SET kya karti hai?
+Stale value kya hoti hai?
 ---
-Wahi key pe naya value likhti hai. Purana value hat jaata hai. Doosri row nahi banti, kyunki key primary hai. menu:1 dosa tha. SET idli kare to ab idli hai, ek hi row.
+Jab table update ho jaaye aur cache mein purani value atki rahe, to use stale kehte hain.
 :::
 
 :::qa
-SET aur INSERT mein farak kya hai?
+DEL aur EXPIRE mein farak kya hai?
 ---
-INSERT nayi row jodta hai. Same primary key pe INSERT error deta hai. SET usi key ki value replace karti hai aur error nahi deti. Cache mein replace chahiye, doosri copy nahi.
+`DEL` key turant hatata hai, jabki `EXPIRE` seconds ka TTL lagakar key ko baad mein auto-delete karta hai.
 :::
 
 :::qa
-Table source kyun rehti hai?
+Redis mein STRING aur HASH kab use karte hain?
 ---
-Cache copy hai. Woh khali ho sakti hai, purani ho sakti hai, aur crash pe jaa sakti hai. MySQL aur Postgres woh table hain jisme row pehle likhi gayi. Redis tez padhai hai. Bina table ke sach ka pata nahi.
+`STRING` single value (`menu:1`) ke liye aur `HASH` object fields (`user:7` ke `name`, `role`) ke liye use hota hai.
 :::
 
 :::qa
-MySQL aur Postgres is picture mein kahan hain?
+LIST aur SET mein farak kya hai?
 ---
-Dono source ho sakte hain. App unse row padhti hai jab cache miss ho. Redis unki jagah nahi leta. URL aur SQL unka hai. Cache key alag store mein hai. Dono ko ek database mat banao.
+`LIST` ordered queue/feed (`LPUSH`/`RPOP`) rakhti hai, jabki `SET` unordered unique items (`SADD`) rakhta hai.
 :::
 
 :::qa
-TTL kya karta hai?
+ZSET (Sorted Set) kab kaam aata hai?
 ---
-EXPIRE key ko seconds deta hai. Samay poora hote hi key gayab ho jaati hai. Agla GET kuch nahi lautaata. App table padhti hai aur cache phir bharti hai. Bina TTL ke purani value tab tak rehti hai jab tak DEL na ho.
+`ZSET` har member ko score ke hisaab se sorted rakhta hai, jo live leaderboards (`ZADD`, `ZRANGE ... REV WITHSCORES`) ke liye ideal hai.
 :::
 
 :::qa
-Table badli aur key reh gayi to kya hota hai?
+Eviction policies kya karti hain?
 ---
-GET purani value deta hai. Use stale kehte hain. Update ke baad DEL karo, ya naya SET karo. Bhool gaye to screen purana naam dikhati hai, jab table naya naam rakh chuki ho.
+`maxmemory` bharne par `allkeys-lru` kam use hui keys hatata hai, `volatile-ttl` jald expire hone wali keys hatata hai, aur `noeviction` error deta hai.
 :::
 
 :::qa
-DEL kya karta hai?
+Crash par kya kho sakta hai?
 ---
-DEL key hata deta hai. Agla GET miss hai. App table se row laati hai. SET naya value likhta hai. DEL tab sahi hai jab aap naya value abhi nahi rakhna chahte, sirf purana hatana chahte ho.
+Sirf RAM mein rakha data kho sakta hai; RDB snapshots aur AOF logs disk persistence dete hain.
 :::
 
 :::qa
-Crash pe kya kho sakta hai?
+MySQL aur Postgres is architecture mein kahan hain?
 ---
-Sirf memory wali value kho sakti hai. RDB aur AOF disk pe likhte hain, phir bhi is course mein source table hai. Cache jaldi bhar sakti hai. App ko table se sach milta hai jab key na ho.
+Cache pattern mein woh source of truth rehte hain jinhe app cache miss par padhti hai.
 :::
 
 :::qa
-Stale value kya hai?
+SQL cache table mein key primary key kyun hai?
 ---
-Stale woh value hai jo cache mein hai aur table mein ab nahi hai. Naam badal gaya, key purana naam rakhe. GET jhoot bolta hai. DEL ya naya SET use sach karta hai. Miss alag hai: miss pe key hoti hi nahi.
+Taaki har key ke liye sirf ek row rahe, bilkul Redis key-value pair ki tarah; duplicate `INSERT` error deta hai jabki `INSERT OR REPLACE` value overwrite karta hai.
 :::
 
 :::qa
-SQL key primary key kyun hai?
+Build SQLite query kyun chalati hai?
 ---
-Ek key ki ek row honi chahiye, jaise Redis mein ek key ki ek value. Doosri INSERT error degi. SET jaisa replace SQL mein UPDATE hai. Primary key do dosa rows ek hi menu:1 pe nahi rehne deti.
+CI runner mein Redis server nahi hai, isliye SQL lookup `GET` ka behavior model karta hai.
 :::
 
 :::qa
-Miss pe app ko kya karna chahiye?
+Kya Redis database ki jagah le sakta hai?
 ---
-Table padho. Row cache mein rakho. Row caller ko do. Khali cache ko sach mat banao. Agla request GET se chal sakta hai, jab tak value stale na ho jaye ya TTL khatam na ho.
+Cache layer ke roop mein MySQL/Postgres source rehte hain, lekin RDB/AOF ke saath Redis sessions, rate limiters, ya leaderboards ke liye primary store bhi ban sakta hai.
 :::
 
 :::qa
-Kya Redis is course mein database ki jagah le sakta hai?
+Miss par app ko kya karna chahiye?
 ---
-Nahi. Redis tez copy hai. MySQL aur Postgres source hain. Diagram kehta hai cache table ki jagah nahi leta. Miss pe table padhi jaati hai. Cache akeli reh gayi to row ka koi pukka ghar nahi.
+Relational table padho, result ko cache mein TTL ke saath likho, aur caller ko wapas karo taaki agla request seedha cache hit ho.
 :::
 
 ## Problems

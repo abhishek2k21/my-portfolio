@@ -21,22 +21,29 @@ Relational table ke ulta, MongoDB collection apne aap foreign keys enforce nahi 
 
 Document tab chunein jab aap aksar ID se poora object padhte hain aur har record ka shape alag ho sakta hai. Jo hissa hamesha saath load hota hai (jaise dosa ke sizes) use document ke andar embed karein, aur jo data kai documents share karte hain (jaise city ka naam) uske liye reference rakhein—kyunki har document mein city copy karne par wahi stale-data drift aata hai jo normalization mein dikha tha.
 
-Relational table tab chunein jab aapko `price` par filter karna ho, `city` se join karna ho, aur `price` ko ek hi authoritative jagah rakhna ho. MongoDB mein ek document ka write atomic hota hai (poora object save hoga ya bilkul nahi); MongoDB 4.0 ke baad multi-document transactions bhi aaye hain, lekin woh heavy locking ke saath aate hain aur rozmarra ke chhote Postgres transactions se alag tool hain. Kyunki MongoDB pehle se schema enforce nahi karta, galat types ko pakadne ki zimmedari aapki application ki hoti hai—yahi iski flexibility bhi hai aur risk bhi.
+Relational table tab chunein jab aapko `price` par filter karna ho, `city` se join karna ho, aur `price` ko ek hi authoritative jagah rakhna ho. MongoDB mein ek document ka write atomic hota hai (poora object save hoga ya bilkul nahi); MongoDB 4.0 ke baad multi-document transactions bhi aaye hain, lekin woh heavy locking ke saath aate hain aur rozmarra ke chhote Postgres transactions se alag tool hain. By default MongoDB schema-flexible hota hai, lekin agar aapko server par hi required fields aur types enforce karne hon to MongoDB **`$jsonSchema` validation** (`validator: { $jsonSchema: ... }`) support karta hai—matlab validation sirf application ke bharose nahi rehta, aap collection par bhi rules laga sakte hain.
+
+Core MongoDB (`mongosh`) operations ek menu-card box ki tarah kaam karte hain: `insertOne(...)` ek naya card daalta hai, `find({ ... })` matching cards nikaalta hai, `updateOne({ ... }, { $set: { ... } })` ek card badalta hai, `createIndex({ category: 1, price: 1 })` bina poori collection scan kiye (`COLLSCAN`) tez lookup deta hai, aur **aggregation pipeline** (`aggregate([ { $match }, { $group }, { $sort } ])`) ek assembly line ki tarah documents ko stage-by-stage filter aur summarize karti hai.
 
 ## Example
 
-Brute force ek JSON file mein dosa likh deta hai aur har baar poori file scan karta hai. Better step har field ko column bana deta hai, chahe agla document naya field le aaye aur column khali pade. Optimal step sawal dekhta hai. Poora object id se chahiye, to document. Join aur constraint chahiye, to yeh SQL row. Build row chalati hai.
+Sahi store chunnane ka matlab hai workload dekhna: poora object ID se chahiye to document, aur join ya strict foreign-key constraint chahiye to relational table. Neeche 5 dishes (`dosa`, `idli`, `vada`, `thali`, `upma`) par 4 worked examples hain: pehla SQLite par aur agle teen MongoDB (`mongosh`) par.
 
-Yeh relational row usi dish ki hai jise document store karta.
+**Example 1 (SQLite — 5-row `dish` table):**
 
-| id | name | price |
-| --- | --- | --- |
-| 1 | dosa | 120 |
+| id | name | category | price |
+| --- | --- | --- | --- |
+| 1 | dosa | south | 120 |
+| 2 | idli | south | 80 |
+| 3 | vada | snack | 60 |
+| 4 | thali | meal | 220 |
+| 5 | upma | south | 70 |
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa', 120);
-SELECT id, name, price FROM dish WHERE id = 1;
+-- Dialect: SQLite
+CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1,'dosa','south',120),(2,'idli','south',80),(3,'vada','snack',60),(4,'thali','meal',220),(5,'upma','south',70);
+SELECT id, name, price FROM dish WHERE category = 'south' AND price >= 80 ORDER BY id;
 ```
 
 **Expected output**
@@ -44,9 +51,56 @@ SELECT id, name, price FROM dish WHERE id = 1;
 ```output
 id|name|price
 1|dosa|120
+2|idli|80
 ```
 
-CREATE TABLE dish banata hai. id primary key hai. name aur price zaroori hain. INSERT ek row daalta hai, dosa 120. SELECT id 1 maangta hai. Output ek line hai. Yahi facts ek document mein `{ "name": "dosa", "price": 120 }` ho sakte hain. Is file mein woh JSON query nahi chalti, kyunki server nahi hai. SQL row check hoti hai.
+**Example 2 (MongoDB `mongosh` — `insertOne`, `find`, `updateOne` on 5 documents):**
+
+```javascript
+// Engine: MongoDB (mongosh)
+db.dishes.insertOne({ _id: 1, name: "dosa", category: "south", price: 120, sizes: ["regular", "masala"] });
+db.dishes.find({ category: "south", price: { $gte: 80 } }, { name: 1, price: 1 });
+db.dishes.updateOne({ _id: 1 }, { $set: { price: 130 } });
+```
+
+```output
+{ "_id": 1, "name": "dosa", "price": 120 }
+{ "_id": 2, "name": "idli", "price": 80 }
+```
+
+**Example 3 (MongoDB `mongosh` — Aggregation pipeline on the 5 dishes):**
+
+```javascript
+// Engine: MongoDB (mongosh)
+db.dishes.aggregate([
+  { $match: { price: { $gte: 70 } } },
+  { $group: { _id: "$category", totalDishes: { $sum: 1 }, avgPrice: { $avg: "$price" } } },
+  { $sort: { avgPrice: -1 } }
+]);
+```
+
+```output
+{ "_id": "meal", "totalDishes": 1, "avgPrice": 220 }
+{ "_id": "south", "totalDishes": 3, "avgPrice": 90 }
+```
+
+**Example 4 (MongoDB `mongosh` — Index & server-side `$jsonSchema` validation):**
+
+```javascript
+// Engine: MongoDB (mongosh)
+db.dishes.createIndex({ category: 1, price: 1 });
+db.createCollection("dishes", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["name", "price"],
+      properties: { price: { bsonType: "int", minimum: 1 } }
+    }
+  }
+});
+```
+
+Index `category` + `price` queries ko `COLLSCAN` se bachata hai, aur `$jsonSchema` server par hi galat `price` (jaise string ya `0`) ko reject kar deta hai.
 
 Price 120 ek cell hai. Doosri city ke liye doosri row mat banao jisme 120 phir se ho, jab tak aapne normalization chapter na bhoola ho. Document mein bhi price ek jagah rakho. Sizes andar embed ho sakte hain, kyunki woh isi dosa ke hain. City ka naam, jo kai dishes share karti hai, alag se rakho.
 
@@ -127,6 +181,12 @@ Ek document ka write atomic hai. Poora object lagta hai, ya nahi lagta. Kai docu
 MySQL aur Postgres JSON ke saath kya karte hain?
 ---
 Postgres `jsonb` rakhta hai aur uspe index ban sakta hai. MySQL JSON type object rakhta hai. Dono join aur constraint ke liye columns chahte hain. JSON extra field ke liye hai. Poori reporting table ki jagah tab lo jab aap tukdon pe sawal poochte ho.
+:::
+
+:::qa
+MongoDB mein schema validation, indexes, aur aggregation pipeline kaise kaam karte hain?
+---
+MongoDB server-side `$jsonSchema` validation support karta hai taaki required fields aur types DB par hi check hon. `createIndex({ category: 1, price: 1 })` queries ko full collection scan (`COLLSCAN`) se bachata hai, aur `aggregate([$match, $group, $sort])` documents ko stage-by-stage summarize karta hai.
 :::
 
 :::qa

@@ -18,24 +18,30 @@ Doosri file directed hai: `0` se `1` ka weight `1`, `1` se `3` ka weight `1`, `0
 
 Unweighted graph par shortest path sabse kam edges hai, jise BFS nikalta hai kyunki pehli visit sabse kam hops se hoti hai.
 
-Positive weights par shortest path weights ka sabse chhota sum hai, jise Dijkstra priority queue se nikalta hai. Negative weight yeh rule tod deta hai kyunki settle ho chuke node ka cost baad mein kam nahi hona chahiye.
+Non-negative weights (jismein `0` bhi allowed hai) par shortest path weights ka sabse chhota sum hai, jise Dijkstra priority queue se nikalta hai. Negative weight yeh rule tod deta hai kyunki settle ho chuke node ka cost baad mein kam nahi hona chahiye.
 
 :::diagram
-title: Hops aur weight alag hain
-caption: A-B-D do hops hai aur weight 1+2=3. A-C-D bhi do hops hai aur weight 4+1=5. Unweighted graph pe BFS hops ginata hai, edge ke numbers nahi.
-node: A | A
-node: B | B | A
-node: C | C | A
-node: D | D | B
-link: A | B | 1
-link: B | D | 2
-link: A | C | 4
-link: C | D | 1
+title: Code graph par hops aur weights
+caption: BFS mein 0-1-3 aur 0-2-3 dono 2 hops ke hain. Weights ke saath 0-1-3 ka cost 1+1=2 aur 0-2-3 ka 4+1=5 hai, isliye Dijkstra 0-1-3 chunta hai.
+node: 0 | 0
+node: 1 | 1 | 0
+node: 2 | 2 | 0
+node: 3 | 3 | 1
+link: 0 | 1 | 1
+link: 1 | 3 | 1
+link: 0 | 2 | 4
+link: 2 | 3 | 1
 :::
 
 ## Example
 
-Brute har path try karta hai aur sabse chhota sum rakhta hai, jisse path count jaldi badhta hai. Better unweighted jawab BFS hai, O(n + e). Optimal positive-weight jawab Dijkstra hai, jo binary heap ke saath O((n + e) log n) leta hai. Negative weight hone par Bellman-Ford use hota hai, jo mehnga hai.
+Brute har path try karta hai aur sabse chhota sum rakhta hai, jisse path count jaldi badhta hai. Better unweighted jawab BFS hai, O(n + e). Optimal non-negative-weight (`w >= 0`) jawab Dijkstra hai, jo binary heap ke saath O((n + e) log n) leta hai. Negative weight hone par Bellman-Ford use hota hai, jo `O(n * e)` leta hai.
+
+### 1. Unweighted BFS distance
+
+#### 1.1 Sentinel `-1` and unit hops
+
+Shuru mein `dist` ka har slot `-1` (abhi unreachable) aur `dist[0] = 0` hota hai. Har unweighted edge `1` hop jodti hai.
 
 #### 1.2 First visit is the shortest
 
@@ -84,7 +90,9 @@ public class BfsDistance {
 1
 ```
 
-#### 2.1 Dijkstra
+### 2. Dijkstra on non-negative weights
+
+#### 2.1 Graph and priority queue
 
 Graph directed hai, isliye loop sirf `g.get(e[0])` mein `{e[1], e[2]}` daalta hai jahan `e[2]` weight hai, aur wapas aane wali koi edge nahi banti—aap `3` se `0` ya `2` se `0` nahi ja sakte.
 
@@ -137,8 +145,8 @@ public class DijkstraDemo {
                 }
             }
         }
-        System.out.println(dist[3]);
-        System.out.println(dist[2]);
+        System.out.println(dist[3] == Integer.MAX_VALUE ? -1 : dist[3]);
+        System.out.println(dist[2] == Integer.MAX_VALUE ? -1 : dist[2]);
     }
 }
 ```
@@ -148,6 +156,54 @@ public class DijkstraDemo {
 ```output
 2
 4
+```
+
+### 3. Bellman-Ford and path reconstruction
+
+#### 3.1 Negative edges and parent pointers
+
+Bellman-Ford ko `n - 1` hops tak failti hui price-drop afwahon ki tarah samjho: sabse sasta node greedily lock karne ki jagah, **saare** `e` edges ko `n - 1` baar relax karo (`O(n * e)`), jo negative weights par bhi kaam karta hai (aur agar `n`-th pass mein bhi koi distance kam ho to negative cycle pakad leta hai).
+
+Asli path wapas banane ke liye `int[] parent` ko `-1` se start karo, jab bhi `u -> v` `dist[v]` sudhare to `parent[v] = u` likho, aur target se source tak peeche chalo. Unreachable nodes ke liye andar `Integer.MAX_VALUE` rakhne ke baad print karte waqt hamesha `-1` mein badlo taaki `2147483647` print na ho.
+
+```java BellmanFordPath.java run
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+public class BellmanFordPath {
+    public static void main(String[] args) {
+        // directed graph with a negative edge: 0->1 (4), 0->2 (5), 2->1 (-3)
+        int n = 3;
+        int[][] edges = {{0, 1, 4}, {0, 2, 5}, {2, 1, -3}};
+        int[] dist = new int[n];
+        int[] parent = new int[n];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        Arrays.fill(parent, -1);
+        dist[0] = 0;
+        for (int i = 0; i < n - 1; i++) {
+            for (int[] e : edges) {
+                int u = e[0], v = e[1], w = e[2];
+                if (dist[u] != Integer.MAX_VALUE && dist[u] + w < dist[v]) {
+                    dist[v] = dist[u] + w;
+                    parent[v] = u;
+                }
+            }
+        }
+        List<Integer> path = new ArrayList<>();
+        for (int cur = 1; cur != -1; cur = parent[cur]) path.add(cur);
+        Collections.reverse(path);
+        System.out.println(dist[1] == Integer.MAX_VALUE ? -1 : dist[1]);
+        System.out.println(path);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+[0, 2, 1]
 ```
 
 ## Dry run
@@ -161,7 +217,7 @@ Weighted edges hain `0` se `1` cost `1`, `1` se `3` cost `1`, `0` se `2` cost `4
 - Fewest hops ke liye DFS. DFS ek path dhoondhta hai, shortest hop count nahi.
 - Negative weight ke saath Dijkstra. Pehli baar vertex settle karna ab final nahi rehta.
 - Distance update karke nayi distance ko priority queue mein push karna bhoolna.
-- Unreachable vertex ko distance `0` maan lena. Use sentinel rehne do, aur wahi sentinel print karo jo program ne chuna. Yahan sentinel `-1` hai.
+- Unreachable vertex ko distance `0` maan lena ya seedha `Integer.MAX_VALUE` (`2147483647`) print kar dena. Andar comparisons ke liye `Integer.MAX_VALUE` rakho aur print karte waqt BFS ki tarah `-1` mein badlo.
 
 ## Summary
 
@@ -169,24 +225,33 @@ Weighted edges hain `0` se `1` cost `1`, `1` se `3` cost `1`, `0` se `2` cost `4
 - **Pehli visit.** BFS pehle kam hop wale nodes nikalta hai. Pehli likhi hui value hi chhoti hoti hai. Doosri visit `dist[3]` nahi badalti.
 - **Weights.** `0-1-3` ka sum `2` hai. `0-2-3` ka sum `5` hai. `2` tak seedha cost `4` hai.
 - **Relax.** Naya total tabhi likho jab woh purane `dist` se chhota ho. Chhota distance pehle queue se nikalta hai.
-- **Negative.** Yeh Dijkstra tab seedha hai jab weights negative na hon. Negative edge ke liye yeh code nahi hai.
+- **Negative aur paths.** Dijkstra non-negative weights (`0` allowed) par chalta hai; negative edges ke liye Bellman-Ford, path ke liye `parent[]`, aur unreachable ke liye `Integer.MAX_VALUE` ko `-1` mein badlo.
 
 ## Practice
 
-1. Unweighted graph mein `0` se `3` ke do raaste kaun se hain, aur dono ke hop kitne hain?
+1. Naye weighted graph `0 -> 1 (5)`, `0 -> 2 (2)`, aur `2 -> 1 (-1)` par Bellman-Ford node `1` tak distance `1` aur path `[0, 2, 1]` kaise nikaalta hai?
 
 :::answer
-**Jawab:** raaste `0-1-3` aur `0-2-3` hain. Dono ke `2` hop hain. Seedha edge nahi hai. Pehle path mein do edges hain, isliye hop `2`. Doosre path mein bhi do edges hain.
+**Jawab:** Seedha `0 -> 1` ka cost `5` hai, jabki `0 -> 2 -> 1` ka cost `2 + (-1) = 1` hai. Kyunki `2 -> 1` ka weight negative hai, Bellman-Ford saare edges ko `n - 1` baar relax karta hai aur `parent[1] = 2`, `parent[2] = 0` record karta hai.
 
 ```java Dsa17Q1.java run
+import java.util.Arrays;
 public class Dsa17Q1 {
-    static int hops(int[] nodes) { return nodes.length - 1; }
     public static void main(String[] args) {
-        // each edge in the listed path is one hop
-        int[] first = {0, 1, 3};
-        int[] second = {0, 2, 3};
-        System.out.println("0-1-3 " + hops(first));
-        System.out.println("0-2-3 " + hops(second));
+        // 0->2 (2) then 2->1 (-1) beats direct 0->1 (5)
+        int n = 3;
+        int[][] edges = {{0, 1, 5}, {0, 2, 2}, {2, 1, -1}};
+        int[] dist = new int[n];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[0] = 0;
+        for (int i = 0; i < n - 1; i++) {
+            for (int[] e : edges) {
+                if (dist[e[0]] != Integer.MAX_VALUE && dist[e[0]] + e[2] < dist[e[1]]) {
+                    dist[e[1]] = dist[e[0]] + e[2];
+                }
+            }
+        }
+        System.out.println(dist[1]);
     }
 }
 ```
@@ -194,8 +259,7 @@ public class Dsa17Q1 {
 **Expected output**
 
 ```output
-0-1-3 2
-0-2-3 2
+1
 ```
 :::
 
@@ -251,46 +315,17 @@ public class Dsa17Q2 {
 ```
 :::
 
-3. Doosri baar `2` se `3` dikhe to code distance kyun nahi badalta?
+3. Jab kisi edge ka weight `0` ho tab bhi Dijkstra kyun kaam karta hai?
 
 :::answer
-**Jawab:** doosri baar bhi distance `2` rehta hai. `1` se pehli visit `dist[3] = 2` likh chuki hoti hai. Jab `2` nikalta hai, `dist[3]` ab `-1` nahi hai. Check fail hota hai. `+ 1` dobara nahi chalta.
+**Jawab:** `0` jodne se path ka total kabhi ghatta nahi hai, isliye priority queue se sabse chhota `dist` nikaalne ka greedy rule sahi rehta hai.
 
 ```java Dsa17Q3.java run
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 public class Dsa17Q3 {
     public static void main(String[] args) {
-        // second sight of 3 fails the -1 check, so 2 stays
-        List<List<Integer>> g = new ArrayList<>();
-        for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
-        int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
-        for (int[] e : edges) {
-            g.get(e[0]).add(e[1]);
-            g.get(e[1]).add(e[0]);
-        }
-        int[] dist = new int[4];
-        Arrays.fill(dist, -1);
-        ArrayDeque<Integer> q = new ArrayDeque<>();
-        q.add(0);
-        dist[0] = 0;
-        int first = -1;
-        int second = -1;
-        while (!q.isEmpty()) {
-            int u = q.removeFirst();
-            for (int v : g.get(u)) {
-                if (v == 3 && dist[v] != -1 && second == -1) second = dist[v];
-                if (dist[v] == -1) {
-                    dist[v] = dist[u] + 1;
-                    if (v == 3) first = dist[v];
-                    q.addLast(v);
-                }
-            }
-        }
-        System.out.println(first);
-        System.out.println(second);
+        // adding 0 never decreases the path cost
+        int d = 2, w = 0;
+        System.out.println(d + w >= d);
     }
 }
 ```
@@ -298,8 +333,7 @@ public class Dsa17Q3 {
 **Expected output**
 
 ```output
-2
-2
+true
 ```
 :::
 
@@ -308,19 +342,19 @@ public class Dsa17Q3 {
 :::qa
 Unweighted distance hop kyun hai?
 ---
-Is graph mein edge ka alag price nahi hai. Ek edge paar karna ek hop hai. `0` se `1` ek edge hai, isliye distance `1` hai. `0` se `3` ke dono raaste do edges ke hain, isliye distance `2` hai. Code woh `+ 1` `dist[u]` pe jod kar likhta hai.
+Har edge ka cost `1` hai, isliye BFS edges ginta hai (`1` tak `1` hop, `3` tak `2` hops).
 :::
 
 :::qa
 Pehli visit shortest kyun hoti hai?
 ---
-BFS pehle un nodes ko nikalati hai jo kam hop pe discover hue. Unse jo naya neighbour milta hai, uska hop `dist[u] + 1` hota hai. Baad ka koi raasta kam se kam itne hi hops ka hoga, kyunki har edge ek hop jodta hai. Isliye pehli likhi hui value hi chhoti hoti hai. `2` se dobara `3` milne pe update nahi hota.
+BFS kam hop wale nodes pehle nikaalta hai, isliye kisi node par pehli baar pahunchna sabse kam edges ki guarantee deta hai.
 :::
 
 :::qa
 Dijkstra node 3 tak 2 kyun likhta hai?
 ---
-`0` se `1` ka weight `1` hai, aur `1` se `3` ka weight `1` hai. Dono ka jod `2` hai. Jab node `1` queue se nikalta hai, uske paas distance `1` hota hai, aur relax `dist[3]` ko `2` likh deta hai. `0` se `2` se `3` ka jod `4 + 1 = 5` hai, jo `2` se bada hai.
+`0 -> 1 -> 3` ka sum `1 + 1 = 2` hai, jo `0 -> 2 -> 3` (`4 + 1 = 5`) se chhota hai.
 :::
 
 :::qa

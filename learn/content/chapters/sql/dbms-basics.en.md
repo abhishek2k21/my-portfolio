@@ -15,132 +15,212 @@ Multiple programs often need access to the same menu data at the same time. Whil
 
 A table is organized into rows and columns, where each row represents a single record and each column holds one specific fact about that record. The software that manages the table is called a database management system (DBMS), and the language you use to interact with it is SQL.
 
-In this example, the table is named `dish` with three columns: `id` and `price` as integers, and `name` as text. One row stores `dosa` at 120 rupees, while the second row stores `idli` at 40 rupees. A primary key uniquely identifies each row; here `id` is the primary key, so the value `1` belongs exclusively to `dosa` and cannot be reused by another row.
+In this example, the table is named `dish` with four columns: `id` and `price` as integers, and `name` and `category` as text. Each row stores one dish and its price. A primary key uniquely identifies each row; here `id` is the primary key, so the value `1` belongs exclusively to `dosa` and cannot be reused by another row.
 
-The structure of the table is called the **schema**, and the rows inside it are the **data**. You use `CREATE` to define the schema, `INSERT` to add rows, and `SELECT` to read them back—a read operation like `SELECT` is called a **query**. Because this script has no filter, it returns both rows.
+One important distinction: the layout of a table's columns and data types is its **table definition**. People casually refer to it as a "table schema," but in SQL a **schema** means something different. Think of folders inside a filing cabinet: in **PostgreSQL**, a **schema** is a **namespace** inside a database that groups tables, views, and functions (such as `public.dish` or `billing.invoice`). In **MySQL**, `SCHEMA` is a synonym for `DATABASE` (`CREATE SCHEMA` and `CREATE DATABASE` do the same thing).
 
-The build runner executes the script against a fresh SQLite database. Statements that only create tables or insert rows produce no output, whereas `SELECT` prints the column headers followed by one line per row, with pipes (`|`) separating the cells. Any missing cell is printed as `NULL`, though this script has none.
+`CREATE TABLE` defines the table, `INSERT` adds rows, and `SELECT` reads them back—a read operation like `SELECT` is called a **query**. Any missing cell is shown as `NULL` (not zero), though this script has none.
 
-MySQL and Postgres agree on the core table model, but they differ on several important rules. Postgres folds unquoted identifiers to lowercase, meaning `Dish` and `dish` refer to the same table unless you quote them, whereas MySQL table-name case sensitivity depends on the operating system and the `lower_case_table_names` setting. String concatenation uses `||` in Postgres and SQLite, while MySQL requires `CONCAT` unless `PIPES_AS_CONCAT` is enabled. Similarly, Postgres `LIKE` is case-sensitive, whereas MySQL's default `utf8mb4` collation is case-insensitive—a difference you will run into when filtering text in later chapters.
+MySQL, Postgres, and SQLite agree on the core table model, but they differ on several important rules. Postgres folds unquoted identifiers to lowercase (`Dish` and `dish` refer to the same table), whereas MySQL table-name case sensitivity depends on the operating system and `lower_case_table_names`. String concatenation uses `||` in Postgres and SQLite, while MySQL requires `CONCAT` unless `PIPES_AS_CONCAT` is enabled. Similarly, Postgres `LIKE` is case-sensitive, whereas MySQL's default `utf8mb4` collation is case-insensitive.
 
-Transaction isolation is covered in its own chapter, so one key rule is enough for now: Postgres uses `READ COMMITTED` by default and treats `READ UNCOMMITTED` the same way, meaning a query never sees uncommitted rows from another transaction. MySQL InnoDB defaults to `REPEATABLE READ`, so you should never take an uncommitted read behavior from another engine and assume Postgres works the same way.
+Transaction isolation is covered in its own chapter, so one key rule is enough for now: Postgres uses `READ COMMITTED` by default and treats `READ UNCOMMITTED` the same way, meaning a query never sees uncommitted rows from another transaction. MySQL InnoDB defaults to `REPEATABLE READ`, so never assume another engine's uncommitted read behavior applies to Postgres.
 
 ## Example
 
-Brute force is memorising the printed rows, the better step writes the input table first, and the optimal step is the query the build runs, with the output table under it.
+Below is the 5-row sample `dish` table before running our queries:
 
-The input table is the menu before the query. Two rows sit in dish.
+| id | name | category | price |
+| --- | --- | --- | --- |
+| 1 | dosa | South Indian | 120 |
+| 2 | idli | South Indian | 40 |
+| 3 | vada | South Indian | 50 |
+| 4 | poha | Maharashtrian | 45 |
+| 5 | paratha | North Indian | 90 |
 
-| id | name | price |
-| --- | --- | --- |
-| 1 | dosa | 120 |
-| 2 | idli | 40 |
+**Dialect: SQLite** (table setup + Query 1: read the full menu ordered by `id`)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
-INSERT INTO dish (id, name, price) VALUES (1, 'dosa', 120), (2, 'idli', 40);
-SELECT id, name, price FROM dish ORDER BY id;
+CREATE TABLE dish (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  price INTEGER NOT NULL
+);
+
+INSERT INTO dish (id, name, category, price) VALUES
+  (1, 'dosa', 'South Indian', 120),
+  (2, 'idli', 'South Indian', 40),
+  (3, 'vada', 'South Indian', 50),
+  (4, 'poha', 'Maharashtrian', 45),
+  (5, 'paratha', 'North Indian', 90);
+
+SELECT id, name, category, price FROM dish ORDER BY id;
 ```
 
 **Expected output**
 
 ```output
-id|name|price
-1|dosa|120
-2|idli|40
+id|name|category|price
+1|dosa|South Indian|120
+2|idli|South Indian|40
+3|vada|South Indian|50
+4|poha|Maharashtrian|45
+5|paratha|North Indian|90
 ```
 
-Read the script from the top. CREATE TABLE dish makes an empty table with three columns. INTEGER PRIMARY KEY on id means each id identifies one row. TEXT NOT NULL means name must be text and must be present. INTEGER NOT NULL means price must be a whole number of rupees. INSERT writes dosa at 120 and idli at 40. SELECT lists id, name, and price. ORDER BY id asks for id 1 before id 2.
+Current `dish` rows:
 
-The output header is id|name|price. The next line is 1|dosa|120. The last line is 2|idli|40. A pipe is the border between cells. The build compares this text with the fence, so a swapped row is a wrong result.
+| id | name | price |
+| --- | --- | --- |
+| 1 | dosa | 120 |
+| 2 | idli | 40 |
+| 3 | vada | 50 |
+| 4 | poha | 45 |
+| 5 | paratha | 90 |
 
-The script starts on an empty database. If you forget CREATE, the INSERT is an error, not an empty table. If you forget ORDER BY, the cells can be right and the order can still change. Postgres does not promise an order without ORDER BY. MySQL does not promise one either. SQLite often follows the insert, and you still should not trust that.
+**Dialect: SQLite** (Query 2: dishes priced at 50 or more, most expensive first)
+
+```sql
+SELECT name, price FROM dish WHERE price >= 50 ORDER BY price DESC;
+```
+
+**Expected output**
+
+```output
+name|price
+dosa|120
+paratha|90
+vada|50
+```
+
+Input `category` and `id` values:
+
+| id | name | category |
+| --- | --- | --- |
+| 1 | dosa | South Indian |
+| 2 | idli | South Indian |
+| 3 | vada | South Indian |
+| 4 | poha | Maharashtrian |
+| 5 | paratha | North Indian |
+
+**Dialect: SQLite** (Query 3: South Indian dishes ordered by `id`)
+
+```sql
+SELECT id, name FROM dish WHERE category = 'South Indian' ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name
+1|dosa
+2|idli
+3|vada
+```
+
+All 5 `price` values for the summary:
+
+| id | name | price |
+| --- | --- | --- |
+| 1 | dosa | 120 |
+| 2 | idli | 40 |
+| 3 | vada | 50 |
+| 4 | poha | 45 |
+| 5 | paratha | 90 |
+
+**Dialect: SQLite** (Query 4: total count, cheapest price, and costliest price)
+
+```sql
+SELECT COUNT(*) AS total_dishes, MIN(price) AS cheapest, MAX(price) AS costliest FROM dish;
+```
+
+**Expected output**
+
+```output
+total_dishes|cheapest|costliest
+5|40|120
+```
+
+Read the script from the top. `CREATE TABLE dish` builds an empty table with four columns. `INTEGER PRIMARY KEY` on `id` ensures every row has a unique identifier. `TEXT NOT NULL` and `INTEGER NOT NULL` prevent missing (`NULL`) values. `ORDER BY` is essential because neither Postgres nor MySQL guarantees row order without it.
 
 ## Dry run
 
-Start with no rows. The INSERT adds dosa as id 1 with price 120. It adds idli as id 2 with price 40. The SELECT has no WHERE, so both rows stay. ORDER BY id puts dosa on the first line and idli on the second. The prices on those lines are 120 and 40. Nothing is filtered out. Nothing is updated. If you wanted only idli, this query is the wrong tool, because it prints the whole table. The chapter is done when you can write those two lines from the input without looking at the output fence.
+Start with an empty table. `INSERT` writes 5 rows (`dosa`, `idli`, `vada`, `poha`, `paratha`). Query 1 has no `WHERE` clause, so all 5 rows return in `id` order 1 through 5. Query 2 filters with `price >= 50`, excluding `idli` (40) and `poha` (45), and `ORDER BY price DESC` orders the remaining 3 rows as 120, 90, 50. Query 3 filters `category = 'South Indian'` to return the first three rows. Query 4 summarizes the entire table into one row: 5 dishes, min 40, max 120.
 
 ## Common mistakes
 
-- Reading the output grid before the input grid.
-- Writing == in SQL. Comparison is =. Assignment, in a later update, is SET.
-- Expecting Postgres LIKE to treat Dosa and dosa as the same text. It does not.
-- Calling a missing cell zero. A missing cell is NULL, and this script does not print one.
-- Copying an uncommitted row from another engine onto Postgres. Postgres blocks that read.
+- Calling a table's column layout its "schema"; in PostgreSQL a schema is a namespace, and in MySQL it is a synonym for `DATABASE`.
+- Writing `==` in SQL. Comparison is `=`; assignment in a later `UPDATE` is `SET`.
+- Expecting Postgres `LIKE` to treat `Dosa` and `dosa` as identical. It is case-sensitive.
+- Calling a missing cell zero. A missing cell is `NULL`, whereas zero is a valid number.
+- Relying on row order without `ORDER BY`. Postgres and MySQL do not guarantee order without it.
 
 ## Summary
 
-- **Table.** A table is rows and columns. dish has two rows and three columns.
-- **Key.** A primary key identifies one row. id 1 is dosa, and id 2 is idli.
-- **Script.** CREATE makes the shape, INSERT writes the rows, and SELECT reads them.
-- **Order.** ORDER BY id prints dosa before idli. Without it, MySQL and Postgres may not.
-- **Engines.** SQLite runs the script. MySQL and Postgres share the shape and differ on names, LIKE, and ||.
+- **Table.** A table is rows (records) and columns (facts); our `dish` table has 5 rows and 4 columns.
+- **Schema vs table definition.** Columns and types form the table definition; in PostgreSQL a schema is a namespace, and in MySQL it is a database synonym.
+- **Primary key.** `id` uniquely identifies each row—`id` 1 belongs exclusively to `dosa`.
+- **Queries.** `CREATE TABLE` defines the table, `INSERT` writes rows, and `SELECT` (with `WHERE`, `ORDER BY`, and aggregates) reads them.
+- **Engines.** SQLite runs the scripts here; MySQL and Postgres differ on identifier case, `LIKE` sensitivity, and `||` vs `CONCAT`.
 
-The next chapter changes a row with UPDATE and removes a row with DELETE.
+The next chapter changes a row with `UPDATE` and removes a row with `DELETE`.
 
 ## Practice
 
-1. What is the first row of the input table?
+1. Why were `idli` and `poha` excluded from Query 2 (`WHERE price >= 50 ORDER BY price DESC`)?
 
 :::answer
-The first row is id 1, name dosa, price 120. The second row is id 2, name idli, price 40. Read that grid before you read the SELECT.
+Because `idli` costs 40 and `poha` costs 45—both fail the `price >= 50` condition. Only `dosa` (120), `paratha` (90), and `vada` (50) pass the filter.
 :::
 
-2. Which engine runs the script, and which engines are named for the differences?
+2. If an interviewer asks "What is a schema in SQL?", how do PostgreSQL and MySQL differ?
 
 :::answer
-SQLite runs the script on a fresh database. MySQL and Postgres are the engines whose rules differ on names, on LIKE, and on || versus CONCAT. The pipe table under the script is the SQLite result.
+In PostgreSQL, a schema is a namespace inside a database that groups tables, views, and functions (such as `public.dish`). In MySQL, `SCHEMA` and `DATABASE` are synonyms. A table's columns and types are its table definition.
 :::
 
-3. Why is dosa printed before idli?
+3. What happens if a second insert uses `id` 1?
 
 :::answer
-ORDER BY id sorts by the primary key. id 1 is dosa and id 2 is idli, so dosa is the first output line. The prices are 120 and then 40.
-:::
-
-4. What happens if a second insert uses id 1?
-
-:::answer
-The primary key identifies one row. id 1 is already dosa. A second insert with id 1 fails. The table still has the original two rows when that insert is rejected.
+The primary key uniquely identifies each row. Because `id` 1 already belongs to `dosa`, a second insert with `id` 1 fails and the table keeps its original 5 rows.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is a table?
+What is the difference between a table, a row, and a column?
 ---
-A table is rows and columns. Each row is one record, and each column is one fact about that record. In this chapter the rows are dosa at 120 and idli at 40. The columns are id, name, and price.
+A table is a grid of rows and columns. Each row is one complete record (such as `1|dosa|South Indian|120`), and each column holds one specific fact about that record (`id`, `name`, `category`, `price`).
 :::
 
 :::qa
-What is a primary key?
+What does "schema" actually mean in SQL?
 ---
-A primary key identifies one row. In dish the primary key is id. The value 1 names dosa, and a second row cannot use 1. A foreign key is a later idea: it points at a primary key in another table.
+In PostgreSQL, a schema is a namespace that organizes tables and views inside a database (default `public`). In MySQL, `SCHEMA` is a synonym for `DATABASE`. A table's columns and data types are its table definition, not the schema.
 :::
 
 :::qa
-Why is a DBMS more than a file of commas?
+What does a primary key do?
 ---
-A file can hold the same two dishes. It does not check that id 1 stays unique when two programs write, and it does not give those programs one shared answer. The DBMS stores the table and checks the key.
+A primary key uniquely identifies every row in a table and rejects duplicate or `NULL` values. In `dish`, `id` is the primary key, so value `1` can belong only to `dosa`.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree in this lesson?
+Why is a DBMS better than a CSV file?
 ---
-Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive. Text joining with || is Postgres and SQLite, and MySQL wants CONCAT unless PIPES_AS_CONCAT is on. The script you can rerun here is the SQLite one.
+A CSV file can store rows, but when multiple programs write concurrently it cannot enforce key uniqueness, data types, safe concurrent access, or transactional consistency. A DBMS enforces all of those.
 :::
 
 :::qa
-What does the output fence actually check?
+What are the beginner-level syntax differences between PostgreSQL and MySQL?
 ---
-It checks the text the SELECT prints. The header is the column names joined by a pipe. Each later line is one row. This result is id|name|price, then 1|dosa|120, then 2|idli|40. CREATE and INSERT print nothing.
+Postgres folds unquoted identifiers to lowercase, keeps `LIKE` case-sensitive, and concatenates strings with `||`. MySQL table-name case depends on the OS/setting, default `LIKE` is case-insensitive, and string concatenation requires `CONCAT()`.
 :::
 
-:::qa
-What does READ COMMITTED refuse?
----
-It refuses a dirty read, which means a row another transaction has not committed. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is its default. MySQL InnoDB defaults to REPEATABLE READ. Do not take an uncommitted value from a different engine and call it a Postgres result. The transactions chapter walks that read.
-:::
+### Say this in the interview:
+
+- "A table's columns and types are its table definition; in PostgreSQL a schema is a namespace, and in MySQL it is a synonym for database."
+- "A primary key uniquely identifies each row, and no RDBMS guarantees row order without `ORDER BY`."
 
 ## Problems
 

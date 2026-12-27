@@ -2,44 +2,48 @@
 title: "Query Optimization"
 slug: query-optimization
 section: sql
-description: "The plan for id 1 is SEARCH on the integer primary key. SELECT * is not the plan."
-tags: ["sql","explain","index"]
+description: "Read EXPLAIN and EXPLAIN ANALYZE in PostgreSQL, MySQL, and SQLite, refresh stats with ANALYZE TABLE t, and avoid index-breaking expressions."
+tags: ["sql","explain","index","analyze","optimization"]
 code: none
 ---
 
 ## Why it matters
 
-A query can return the exact right rows and still be painfully slow. On a two-row table, that inefficiency stays hidden; on a large production table, the same execution plan can freeze an entire screen. Always read the query plan before rewriting the query or adding indexes. In a real-world job, the very first step on a slow report is running `EXPLAIN` rather than guessing an index; in interviews, you will be asked why a primary-key lookup is a search instead of a scan and why `SELECT *` adds unnecessary cost.
+A query can return the exact right rows and still bring a production server to its knees. On six rows, a full table scan finishes in microseconds; on ten million rows, that same plan saturates disk I/O and stalls every API request. In real-world engineering, the first move on a slow endpoint is reading `EXPLAIN`, not guessing indexes; in interviews, you will be asked how to read `EXPLAIN` output in PostgreSQL and MySQL, why wrapping an indexed column in a function breaks index usage, and how refreshing planner statistics differs across engines.
 
 ## Definition
 
-Query optimization means helping the database engine reach the right rows with as little work as possible. Correctness is one question; speed is the focus of this chapter, and the **query plan** tells you which path the engine chooses.
+Think of a query planner like a GPS route chooser: it estimates the cost of each road using table statistics (row counts and value distributions) and picks the cheapest path—either jumping straight to a row via an index or scanning the whole table.
 
-In this script, the table holds `dosa` at `id` 1 and `idli` at `id` 2, and the query asks for the `name` of `id` 1. SQLite prints `SEARCH dish USING INTEGER PRIMARY KEY (rowid=?)`, meaning the engine jumps straight to `id` 1 without reading `idli` first. In SQLite, an `INTEGER PRIMARY KEY` *is* the `rowid`—the internal address of the row—so the lookup goes directly to that address instead of walking the table.
-
-By contrast, filtering on `name` without an index produces a full table scan (`SCAN dish`), where the engine inspects every row's `name` until it finds `'dosa'`. That is cheap on two rows and expensive on millions. Meanwhile, `SELECT *` pulls every column off disk and over the network even when the caller only needs `name`—the rows are still correct, but you pay an avoidable I/O and network cost that you can eliminate by listing only the columns you need.
-
-An index is a sorted side structure pointing to rows, and the primary key is already indexed—which is why `id = 1` is a `SEARCH`. Only add new indexes when you know the exact `WHERE` clause and column they serve, because every extra index makes `INSERT` and `UPDATE` do more work. Also watch out for wrapping an indexed column in a function: `lower(name) = 'dosa'` skips a plain index on `name` because `name` and `lower(name)` are different expressions (unless you build an expression index on `lower(name)`).
-
-On tiny tables, a planner may choose a scan anyway because reading two rows can be cheaper than traversing an index, though here SQLite still chooses `SEARCH` for the integer primary key—always trust the printed plan over a guess. Planners also rely on table statistics to estimate row counts; `ANALYZE` refreshes those statistics, whereas `EXPLAIN ANALYZE` actually executes the query and measures real runtime. (The CI line in this chapter only prints the plan, with no timings.)
-
-Postgres `EXPLAIN` and MySQL `EXPLAIN` print more columns than SQLite's single-line output: Postgres reports `Index Scan` or `Seq Scan`, while MySQL shows `const` or `ref` in its `type` column (and `ALL` for a full scan), and both Postgres and MySQL 8 support `EXPLAIN ANALYZE`. The exact terminology differs, but the core decision is identical across all three engines: a fast key search versus a full-table scan.
+- **Refreshing statistics (`ANALYZE` vs `ANALYZE TABLE t`):** PostgreSQL and SQLite let you run bare `ANALYZE` (or `ANALYZE dish`) to refresh planner statistics. **Bare `ANALYZE` does not run in MySQL**—MySQL requires `ANALYZE TABLE dish;`.
+- **Plan vs execution (`EXPLAIN` vs `EXPLAIN ANALYZE`):** `EXPLAIN` shows the *estimated* plan without running the query (or use `EXPLAIN QUERY PLAN` in SQLite). `EXPLAIN ANALYZE` (supported in PostgreSQL and MySQL 8+) actually executes the query and prints real row counts and timings.
+- **Reading PostgreSQL `EXPLAIN`:** Look at the scan node (`Seq Scan` = full table scan; `Index Scan` / `Index Only Scan` = uses index), `cost=startup..total`, and `rows=...`.
+- **Reading MySQL `EXPLAIN`:** Look at `type` (`ALL` = full table scan; `const` = primary/unique key lookup; `ref` = non-unique index lookup; `range` = index range), `key` (chosen index), `rows` (estimated rows examined), and `Extra` (`Using index` = covering index; `Using filesort` / `Using temporary` = extra sort/temp work).
+- **Avoid `SELECT *` and index-breaking functions:** `SELECT *` pulls unneeded columns across disk and network. Wrapping an indexed column like `LOWER(name) = 'dosa'` skips a plain `name` index unless you create an expression index on `LOWER(name)`.
 
 ## Example
 
-Brute force assumes the engine reads both dosa and idli, because both rows sit in the table. The better step guesses that id is fast, because it is the primary key, and stops before reading the plan. The optimal step reads EXPLAIN QUERY PLAN. The line says SEARCH. The guess is now evidence. The build runs this script.
+A **brute-force** habit guesses which index to add without checking the plan. A **better** habit runs `EXPLAIN` to confirm whether the engine chose a `SCAN` or an index `SEARCH`. The **optimal** workflow pairs `EXPLAIN` / `EXPLAIN ANALYZE` with targeted indexes, expression indexes when needed, and narrow column projections.
 
-The table holds dosa and idli. The query asks for the name of id 1.
+Queries 1–3 run on this 6-row `dish` table:
 
-| id | name |
-| --- | --- |
-| 1 | dosa |
-| 2 | idli |
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
+
+### 1. Primary key search vs unindexed scan (Dialect: SQLite 3)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa'), (2, 'idli');
+-- Dialect: SQLite 3
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'south', 'dosa', 120), (2, 'south', 'idli', 40), (3, 'south', 'vada', 50), (4, 'north', 'paneer', 180), (5, 'north', 'roti', 30), (6, 'drink', 'chai', 25);
 EXPLAIN QUERY PLAN SELECT name FROM dish WHERE id = 1;
+EXPLAIN QUERY PLAN SELECT name FROM dish WHERE name = 'dosa';
 ```
 
 **Expected output**
@@ -47,110 +51,184 @@ EXPLAIN QUERY PLAN SELECT name FROM dish WHERE id = 1;
 ```output
 plan
 SEARCH dish USING INTEGER PRIMARY KEY (rowid=?)
+
+plan
+SCAN dish
 ```
 
-CREATE TABLE builds dish. id is an integer primary key. INSERT gives dosa 1 and idli 2. EXPLAIN QUERY PLAN writes the road without returning the name. In this build the first output line is plan, then the detail. The detail says SEARCH, INTEGER PRIMARY KEY, rowid. The address of id 1 is direct. The row for id 2 is outside this lookup.
+### 2. Why `LOWER(name)` skips a plain `name` index (Dialect: SQLite 3)
 
-If the WHERE were name = 'dosa', and name had no index, the detail would be SCAN. That script is not here. This script's WHERE is id = 1, so the line is SEARCH. The SELECT list is name, not a star. The caller needs name. The plan does not change correctness. It shows the amount of work.
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
 
-On Postgres ask the same question with EXPLAIN. On MySQL use EXPLAIN too. Their report is longer. Look for the road: id through an index, or the whole table. SQLite's short line gives that decision in one row.
+```sql
+-- Dialect: SQLite 3
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'south', 'dosa', 120), (2, 'south', 'idli', 40), (3, 'south', 'vada', 50), (4, 'north', 'paneer', 180), (5, 'north', 'roti', 30), (6, 'drink', 'chai', 25);
+CREATE INDEX idx_dish_name ON dish(name);
+EXPLAIN QUERY PLAN SELECT price FROM dish WHERE name = 'dosa';
+EXPLAIN QUERY PLAN SELECT price FROM dish WHERE LOWER(name) = 'dosa';
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH dish USING INDEX idx_dish_name (name=?)
+
+plan
+SCAN dish
+```
+
+### 3. Fixing it with an expression index (Dialect: SQLite 3; also supported in PostgreSQL and MySQL 8+)
+
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
+
+```sql
+-- Dialect: SQLite 3 (expression indexes also work in PostgreSQL and MySQL 8+)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'south', 'dosa', 120), (2, 'south', 'idli', 40), (3, 'south', 'vada', 50), (4, 'north', 'paneer', 180), (5, 'north', 'roti', 30), (6, 'drink', 'chai', 25);
+CREATE INDEX idx_dish_lower_name ON dish(LOWER(name));
+EXPLAIN QUERY PLAN SELECT name, price FROM dish WHERE LOWER(name) = 'dosa';
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH dish USING INDEX idx_dish_lower_name (<expr>=?)
+```
+
+### 4. Reading real `EXPLAIN` output in PostgreSQL and MySQL (Dialects: PostgreSQL, MySQL 8+)
+
+```sql illustrative
+-- Dialect: PostgreSQL
+ANALYZE dish;
+EXPLAIN ANALYZE SELECT name FROM dish WHERE id = 1;
+-- Typical output:
+-- Index Scan using dish_pkey on dish  (cost=0.15..8.17 rows=1 width=11) (actual time=0.014..0.015 rows=1 loops=1)
+--   Index Cond: (id = 1)
+
+-- Dialect: MySQL 8+ (bare ANALYZE fails in MySQL; use ANALYZE TABLE)
+ANALYZE TABLE dish;
+EXPLAIN SELECT name FROM dish WHERE id = 1;
+-- Typical output columns:
+-- id | select_type | table | type  | possible_keys | key     | rows | Extra
+-- 1  | SIMPLE      | dish  | const | PRIMARY       | PRIMARY | 1    | NULL
+```
 
 ## Dry run
 
-The input is two rows. Id 1 is dosa. Id 2 is idli. The query asks for name where id is 1. The planner sees the primary key. The key is an integer, so the rowid is known. The plan says SEARCH. The engine does not stop on id 2. The name dosa does not appear in this EXPLAIN output. EXPLAIN returns the road. It does not return the data rows. When you want the rows, drop EXPLAIN and run SELECT name. One line comes back: dosa.
+In Query 1, `WHERE id = 1` hits SQLite's `INTEGER PRIMARY KEY` (`SEARCH ... rowid=?`), while `WHERE name = 'dosa'` has no index and prints `SCAN dish`.
 
-A filter on name with no index plans as SCAN. Every row's name is compared. On two rows the gap is small. The same SCAN on a large table is expensive on every request. SELECT * adds more columns on top of that scan. The id search can skip columns that are absent from the SELECT list.
+In Query 2, adding `idx_dish_name` turns `WHERE name = 'dosa'` into `SEARCH dish USING INDEX idx_dish_name (name=?)`. However, `WHERE LOWER(name) = 'dosa'` still prints `SCAN dish` because `idx_dish_name` stores raw `name` values, not `LOWER(name)`.
 
-Postgres can call this lookup an Index Scan. MySQL can call it const or ref. MySQL's ALL is the whole table. SQLite's SCAN is the whole table too. On all three, an id with a primary key is a search. The CI line is SEARCH dish USING INTEGER PRIMARY KEY. Keep that line, with no timings attached.
+In Query 3, creating `idx_dish_lower_name ON dish(LOWER(name))` matches the expression in `WHERE`, turning the plan back into `SEARCH dish USING INDEX idx_dish_lower_name (<expr>=?)`.
+
+In Section 4, PostgreSQL's `EXPLAIN ANALYZE` shows `Index Scan` with both estimated `cost`/`rows` and `actual time`/`rows=1`, while MySQL's `EXPLAIN` shows `type: const` on `key: PRIMARY` with `rows: 1`.
 
 ## Common mistakes
 
-- Adding an index before you read the plan. You cannot name the query, and every INSERT gets heavier.
-- Treating SELECT * as a correctness question. The rows can be right. The extra columns are cost.
-- Treating EXPLAIN ANALYZE and ANALYZE as one command. ANALYZE refreshes statistics. EXPLAIN ANALYZE runs the query and writes the time.
-- Writing lower(name) and assuming the index on name still applies. The expression is different. The index has to match that expression.
+- Running bare `ANALYZE;` in MySQL. MySQL rejects bare `ANALYZE` and requires `ANALYZE TABLE t;`, whereas PostgreSQL and SQLite accept `ANALYZE` or `ANALYZE t;`.
+- Confusing `ANALYZE TABLE` / `ANALYZE` (which refreshes planner statistics) with `EXPLAIN ANALYZE` (which executes a query to measure actual runtime).
+- Wrapping an indexed column in a function (`LOWER(name)`, `YEAR(created_at)`) and assuming the plain column index still applies.
+- Ignoring `type = ALL` in MySQL or `Seq Scan` in PostgreSQL on large tables while blaming network latency instead of reading the plan.
 
 ## Summary
 
-- This plan's line is SEARCH, by the integer primary key. Id 1 is found directly. Id 2 is not the first row read.
-- A name filter with no index is a SCAN. The engine looks at every row's name.
-- SELECT * pulls extra columns when the caller needs name. That is cost, and the row can still be right.
-- Postgres and MySQL EXPLAIN print a longer report. The decision is the same: a search, or the whole table.
-- ANALYZE refreshes statistics. EXPLAIN ANALYZE measures time. They are different commands.
+- **Read the plan first.** Use `EXPLAIN` (Postgres/MySQL) or `EXPLAIN QUERY PLAN` (SQLite) to verify `Index Scan` / `const` / `SEARCH` vs `Seq Scan` / `ALL` / `SCAN`.
+- **Statistics syntax.** PostgreSQL and SQLite accept `ANALYZE` (or `ANALYZE t`); MySQL requires `ANALYZE TABLE t` (bare `ANALYZE` fails in MySQL).
+- **`EXPLAIN ANALYZE`.** Executes the query in PostgreSQL and MySQL 8+ to show real row counts and timings alongside estimates.
+- **Sargable predicates.** Avoid wrapping indexed columns in functions like `LOWER(name)` unless you build a matching expression index.
+- **Narrow projections.** Replace `SELECT *` with needed columns so you avoid unnecessary I/O and enable covering index scans.
 
-The next chapter is the college office project. A join, a group, and a window run together there.
+The next chapter brings joins, `GROUP BY`, `HAVING`, constraints, and window functions together in the College Office capstone project.
 
 ## Practice
 
-1. What does this script's plan line say?
+1. Why does `EXPLAIN QUERY PLAN SELECT price FROM dish WHERE LOWER(name) = 'dosa'` print `SCAN dish` in Query 2 even though `idx_dish_name` exists?
 
 :::answer
-SEARCH dish USING INTEGER PRIMARY KEY (rowid=?). The engine finds the row for id 1 directly. It does not read idli first. The first line of the output is plan.
+`idx_dish_name` indexes raw `name`, not `LOWER(name)`. Because the predicate transforms the column, the B-tree order of `name` cannot be used, forcing `SCAN dish`.
 :::
 
-2. Why would WHERE name = 'dosa' with no index change the plan?
+2. What happens if you run bare `ANALYZE;` in MySQL vs PostgreSQL?
 
 :::answer
-There is no index on name, so the planner picks SCAN. Every row's name is compared. A WHERE on id uses the primary key, so that line stays SEARCH.
+PostgreSQL refreshes statistics for all accessible tables. MySQL throws a syntax error because MySQL requires `ANALYZE TABLE table_name;`.
 :::
 
-3. Why do you remove SELECT * even when it does not make the rows wrong?
+3. In MySQL `EXPLAIN`, which `type` values indicate a fast key lookup vs a full table scan?
 
 :::answer
-A star can still return the right rows. It pulls every column, even when the caller needs name. Extra bytes move on disk and on the network. List the column you need.
+`const` (single-row primary/unique lookup), `ref` (non-unique index lookup), and `range` (index range scan) are fast; `ALL` means a full table scan.
 :::
 
-4. What is the difference between ANALYZE and EXPLAIN ANALYZE?
+4. How do `ANALYZE` (or `ANALYZE TABLE t`) and `EXPLAIN ANALYZE` differ?
 
 :::answer
-ANALYZE refreshes statistics so the planner knows the row count. EXPLAIN ANALYZE runs the query and records real time. This chapter's CI line is the SQLite plan, with no timings.
+`ANALYZE` / `ANALYZE TABLE t` updates table statistics used by the query planner. `EXPLAIN ANALYZE` runs a specific query and reports its actual execution plan, row counts, and timings.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is a primary-key lookup not a scan?
+How do you read `EXPLAIN` output in PostgreSQL vs MySQL?
 ---
-id is an integer primary key. SQLite treats it as the rowid. The plan says SEARCH, which is a direct address. The row for id 2 is not read for this lookup. Even with two rows, the output is that SEARCH line.
+In PostgreSQL, check the scan node (`Seq Scan` vs `Index Scan` / `Index Only Scan`), estimated `cost` and `rows`, and with `EXPLAIN ANALYZE`, compare `actual time` and `actual rows`. In MySQL, check `type` (`ALL` vs `const`/`ref`/`range`), `key`, `rows`, and `Extra` (`Using index` for covering, `Using filesort` for extra sorting).
 :::
 
 :::qa
-Why is SELECT * not called a bug here?
+Why does bare `ANALYZE` fail in MySQL, and what should you run instead?
 ---
-The rows in the result can be right. A bug is the wrong row. A star brings extra columns. Disk and network do more work. The caller needed name. SELECT name does that job with fewer bytes.
+MySQL's syntax requires the `TABLE` keyword and table name (`ANALYZE TABLE dish;`). Bare `ANALYZE;` only works in engines like PostgreSQL and SQLite.
 :::
 
 :::qa
-Why not add an index on every column?
+Why does `WHERE LOWER(name) = 'dosa'` skip a regular index on `name`?
 ---
-An index can speed a read when the WHERE uses that column. Every INSERT and UPDATE also writes the index. An index with no query makes writes heavier. Name the query first, then add the index.
+A B-tree on `name` sorts the raw stored strings. Applying `LOWER()` changes the expression, so the planner cannot look up `'dosa'` directly in that B-tree unless you create an expression index on `LOWER(name)`.
 :::
 
 :::qa
-How do MySQL and Postgres write this plan?
+Why is `SELECT *` discouraged in production queries?
 ---
-Both run EXPLAIN, and both print more columns than SQLite. Postgres says Index Scan or Seq Scan. MySQL says const, ref, or ALL. ALL and Seq Scan are the whole table. An id with a primary key is a search on all three.
+Even when it returns the right rows, `SELECT *` reads and transfers unneeded columns over disk and network, and it prevents covering index scans (`Index Only Scan` / `Using index`) when the index doesn't contain every column.
 :::
 
 :::qa
-Why can a function on a column skip an index?
+When might a query planner intentionally choose a full table scan over an index?
 ---
-lower(name) = 'dosa' is a different expression from the stored name. A plain index was built on name, not on the expression. The planner can skip it and pick a scan. The index applies when it was built on that same expression.
+On very small tables or queries that match a large percentage of rows (low selectivity), reading pages sequentially is faster than jumping back and forth between an index and table rows.
 :::
 
 :::qa
-Why read the plan on a table this small?
+What is the difference between `EXPLAIN` and `EXPLAIN ANALYZE`?
 ---
-On two rows a scan and a search are both cheap. A feeling can assume SCAN. This script's line is SEARCH. On a large table that feeling gets expensive. Read the plan line on the small table too, so the habit is right.
+`EXPLAIN` plans the query using statistics without executing it. `EXPLAIN ANALYZE` (in PostgreSQL and MySQL 8+) executes the query and reports actual timings and row counts—so be careful running it on `INSERT`/`UPDATE`/`DELETE` unless wrapped in a `BEGIN ... ROLLBACK` block.
 :::
 
 ## Problems
 
-These pages cover EXPLAIN and indexes. The SQLite line is the checked plan in this chapter. Postgres and MySQL explain their longer reports on these pages.
+Read these official pages for `EXPLAIN`, `ANALYZE`, and index optimization across PostgreSQL, MySQL, and SQLite.
 
 1. [PostgreSQL EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)
-2. [PostgreSQL indexes](https://www.postgresql.org/docs/current/indexes.html)
-3. [MySQL EXPLAIN](https://dev.mysql.com/doc/refman/8.4/en/explain.html)
-4. [MySQL index optimization](https://dev.mysql.com/doc/refman/8.4/en/optimization-indexes.html)
-5. [SQLite query plan](https://www.sqlite.org/eqp.html)
-6. [SQLite query planner](https://www.sqlite.org/queryplanner.html)
+2. [PostgreSQL ANALYZE](https://www.postgresql.org/docs/current/sql-analyze.html)
+3. [PostgreSQL expression indexes](https://www.postgresql.org/docs/current/indexes-expressional.html)
+4. [MySQL EXPLAIN](https://dev.mysql.com/doc/refman/8.4/en/explain.html)
+5. [MySQL ANALYZE TABLE](https://dev.mysql.com/doc/refman/8.4/en/analyze-table.html)
+6. [SQLite query plan](https://www.sqlite.org/eqp.html)
+7. [SQLite query planner](https://www.sqlite.org/queryplanner.html)

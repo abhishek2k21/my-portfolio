@@ -2,156 +2,250 @@
 title: "Views and Procedures"
 slug: views-stored-procedures
 section: sql
-description: "A view is a saved SELECT. costly keeps dosa at 120. idli at 40 stays out."
-tags: ["sql","view","procedure"]
+description: "Regular views vs materialized views, plus real CREATE PROCEDURE syntax in MySQL and PostgreSQL."
+tags: ["sql","view","materialized-view","procedure"]
 code: none
 ---
 
 ## Why it matters
 
-Repeating the same `price >= 100` filter across dozens of queries is error-prone—sooner or later someone types `80` instead of `100`. A **view** gives that `SELECT` query a reusable name. In a real-world job, multiple reports, UI screens, and teams query that named view without needing access to every column of the underlying table; in interviews, you will be asked whether a view stores a copy of the rows and why stored procedure headers differ between MySQL and Postgres.
+Repeating the same `price >= 100` filter or multi-table aggregation across dozens of queries invites bugs—sooner or later someone types `80` instead of `100`. A **view** gives that `SELECT` a reusable name, while a **materialized view** caches heavy query results on disk for fast reads. Meanwhile, **stored procedures** package multi-step write logic inside the database engine. In interviews, you will be asked how a regular view differs from a materialized view and how `CREATE PROCEDURE` syntax differs between MySQL and PostgreSQL.
 
 ## Definition
 
-A **view** is a saved `SELECT` query, not a separate copy of the rows. Whenever you query the view's name, the database runs the underlying `SELECT` and returns the live rows—so if you update the base table, the next read through the view immediately reflects the new value instead of freezing the old `120`.
+Think of a **regular view** (`CREATE VIEW`) like a clean window looking onto a busy street: it stores no cars of its own—every time you look through it, you see live traffic. Whenever you query a regular view, the engine runs the underlying `SELECT`, so updates to the base table appear immediately.
 
-In this lesson, the view `costly` selects `name` and `price` from `dish` where `price >= 100`. That keeps `dosa` at `120` and excludes `idli` at `40`, returning `dosa|120`. `CREATE VIEW` works the same way across SQLite, Postgres, and MySQL (`CREATE VIEW name AS SELECT ...`), and you query it in a `FROM` clause just like a regular table.
+Think of a **materialized view** (`CREATE MATERIALIZED VIEW` in PostgreSQL) like a photograph of that street: it actually stores the computed rows on disk so expensive joins and aggregations read instantaneously. The trade-off is staleness—the snapshot does not reflect new base-table writes until you run `REFRESH MATERIALIZED VIEW`. (MySQL and SQLite do not have native `CREATE MATERIALIZED VIEW`; teams simulate them with summary tables or triggers.)
 
-A **stored procedure** is a named block of SQL statements stored inside the database engine so an application can run multiple steps in a single call. Because SQLite has no `CREATE PROCEDURE` support, this CI build only executes the view script.
+A **stored procedure** is a named block of SQL statements saved in the database so callers can execute multi-step logic in one round trip. SQLite has no `CREATE PROCEDURE` support, so our runnable SQLite examples cover views, while the procedure and materialized view blocks below are marked illustrative with their exact dialects:
 
-In MySQL, you create a procedure with `CREATE PROCEDURE`, wrap its body in `BEGIN ... END`, invoke it with `CALL`, and mark parameters as `IN`, `OUT`, or `INOUT` (where `OUT` returns a value to the caller). In Postgres, the traditional approach is `CREATE FUNCTION` using `plpgsql`, invoked inside a `SELECT` like `SELECT cheap_count()`—though since Postgres 11, `CREATE PROCEDURE` with `CALL` is also supported. Because delimiters, `BEGIN/END` blocks, and parameter modes differ, you cannot copy a MySQL procedure header straight into Postgres.
-
-The core distinction is simple: a view is a read-only question (a saved `SELECT`), whereas a procedure is an action that can perform writes. While a simple single-table view without `GROUP BY` is sometimes updatable in Postgres and MySQL, inserting through a filtered view like `costly` can insert rows that the view itself immediately hides (unless guarded by `WITH CHECK OPTION`). As a rule, read from views and write directly to the base table.
-
-In production, views are also used for column-level access control—for instance, granting `SELECT` on a view with `name` and `price` while hiding a sensitive `cost` column on the base table. Stored procedures shine when multiple writes must share one transaction in a fixed order across different apps. MySQL and Postgres agree on views, disagree on procedure headers, and SQLite runs only the view checked by this build.
+- **MySQL:** Uses `DELIMITER //`, `CREATE PROCEDURE name(IN ..., OUT ...)`, `BEGIN ... END`, and `CALL name(...)`.
+- **PostgreSQL:** Uses `CREATE PROCEDURE name(...) LANGUAGE plpgsql AS $$ BEGIN ... END; $$;` and `CALL name(...)` (supported since PostgreSQL 11; older code often uses `CREATE FUNCTION ... RETURNS ...` called via `SELECT`).
 
 ## Example
 
-Brute force remembers dosa and skips the WHERE. The better step writes `price >= 100` by hand on every query. The optimal step saves that SELECT as the view `costly` and reads the view. The filter lives in one place. The build runs this script.
+A **brute-force** approach copy-pastes the same `WHERE` or `GROUP BY` across every query. A **better** approach saves the query as a regular `VIEW` so the logic lives in one place. The **optimal** architecture uses regular views for live lightweight filters and column hiding, materialized views for heavy dashboards (PostgreSQL), and stored procedures when multi-step writes must execute atomically inside the database.
 
-The menu is dosa at 120 and idli at 40. The view keeps rows whose price is at least 100.
+Queries 1–3 run on this 6-row `dish` table:
 
-| id | name | price |
-| --- | --- | --- |
-| 1 | dosa | 120 |
-| 2 | idli | 40 |
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
+
+### 1. Creating and querying a view (Dialect: SQLite 3; compatible with PostgreSQL, MySQL)
 
 ```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'south', 'dosa', 120), (2, 'south', 'idli', 40), (3, 'south', 'vada', 50), (4, 'north', 'paneer', 180), (5, 'north', 'roti', 30), (6, 'drink', 'chai', 25);
+CREATE VIEW costly AS SELECT name, category, price FROM dish WHERE price >= 100;
+SELECT name, category, price FROM costly ORDER BY price DESC;
+```
+
+**Expected output**
+
+```output
+name|category|price
+paneer|north|180
+dosa|south|120
+```
+
+### 2. Views reflect base-table updates live (Dialect: SQLite 3; compatible with PostgreSQL, MySQL)
+
+Lowering `dosa` to `90` and raising `vada` to `110` immediately changes what `costly` returns without recreating the view.
+
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
+
+```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'south', 'dosa', 120), (2, 'south', 'idli', 40), (3, 'south', 'vada', 50), (4, 'north', 'paneer', 180), (5, 'north', 'roti', 30), (6, 'drink', 'chai', 25);
 CREATE VIEW costly AS SELECT name, price FROM dish WHERE price >= 100;
-SELECT name, price FROM costly;
+UPDATE dish SET price = 90 WHERE name = 'dosa';
+UPDATE dish SET price = 110 WHERE name = 'vada';
+SELECT name, price FROM costly ORDER BY price DESC;
 ```
 
 **Expected output**
 
 ```output
 name|price
-dosa|120
+paneer|180
+vada|110
 ```
 
-CREATE TABLE builds dish. id is the primary key. name and price are required. INSERT stores dosa at 120 and idli at 40. CREATE VIEW costly saves the inner SELECT. SELECT name, price FROM costly runs that saved SELECT. 120 passes the test. 40 fails. The output is one row.
+### 3. Aggregation view for reporting (Dialect: SQLite 3; compatible with PostgreSQL, MySQL)
 
-The view did not copy the row. Change the price on dish, and the next SELECT FROM costly shows the new number. Set 120 to 90. costly comes back empty, because 90 is below 100. Idli was already out.
+| id | category | name | price |
+| --- | --- | --- | --- |
+| 1 | south | dosa | 120 |
+| 2 | south | idli | 40 |
+| 3 | south | vada | 50 |
+| 4 | north | paneer | 180 |
+| 5 | north | roti | 30 |
+| 6 | drink | chai | 25 |
 
-This script does not create a procedure. SQLite does not know that statement. On MySQL you write CREATE PROCEDURE and CALL it. On Postgres you write CREATE FUNCTION and call it from SELECT. Both products do the same work for this view: costly keeps dosa.
+```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
+CREATE TABLE dish (id INTEGER PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'south', 'dosa', 120), (2, 'south', 'idli', 40), (3, 'south', 'vada', 50), (4, 'north', 'paneer', 180), (5, 'north', 'roti', 30), (6, 'drink', 'chai', 25);
+CREATE VIEW cat_summary AS SELECT category, COUNT(*) AS items, AVG(price) AS avg_price FROM dish GROUP BY category;
+SELECT category, items, ROUND(avg_price, 1) AS avg_price FROM cat_summary ORDER BY avg_price DESC;
+```
+
+**Expected output**
+
+```output
+category|items|avg_price
+north|2|105
+south|3|70
+drink|1|25
+```
+
+### 4. Materialized view (Dialect: PostgreSQL)
+
+```sql illustrative
+-- Dialect: PostgreSQL (not supported in SQLite or MySQL)
+CREATE MATERIALIZED VIEW mv_cat_summary AS
+SELECT category, COUNT(*) AS items, AVG(price) AS avg_price
+FROM dish
+GROUP BY category;
+
+-- After inserting or updating dishes, refresh the stored snapshot:
+REFRESH MATERIALIZED VIEW mv_cat_summary;
+```
+
+### 5. Stored procedures in MySQL and PostgreSQL (Dialects: MySQL 8+ and PostgreSQL 11+)
+
+```sql illustrative
+-- Dialect: MySQL 8+
+DELIMITER //
+CREATE PROCEDURE raise_price(IN p_category VARCHAR(30), IN p_delta INT)
+BEGIN
+  UPDATE dish SET price = price + p_delta WHERE category = p_category;
+END //
+DELIMITER ;
+CALL raise_price('south', 10);
+
+-- Dialect: PostgreSQL 11+
+CREATE PROCEDURE raise_price(p_category TEXT, p_delta INT)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  UPDATE dish SET price = price + p_delta WHERE category = p_category;
+END;
+$$;
+CALL raise_price('south', 10);
+```
 
 ## Dry run
 
-The rows are id 1 dosa 120 and id 2 idli 40. The view's WHERE is `price >= 100`. 120 is in. 40 is out. The SELECT asks for name and price, and it leaves id behind. The output header is name|price. One line: dosa|120.
+In Query 1, `costly` filters `price >= 100`, keeping `paneer` (`180`) and `dosa` (`120`) and hiding the four cheaper dishes.
 
-Now set the dosa price to 90, and leave the view untouched. The next read of costly is empty. The view had not stored 120. It had stored the test. Idli's 40 failed before, and it still fails.
+In Query 2, `UPDATE dish` changes `dosa` from `120` to `90` and `vada` from `50` to `110`. Reading `costly` immediately returns `paneer|180` and `vada|110`, proving the view stores the query definition rather than a frozen copy of the rows.
 
-MySQL and Postgres both run this CREATE VIEW. SQLite does too, and the CI pipe table is the one above. A procedure is absent from this file, because SQLite errors on CREATE PROCEDURE. The header difference is in the docs: MySQL uses CALL, and a Postgres function is used with SELECT.
+In Query 3, `cat_summary` groups the 6 dishes into `north` (`2` items, avg `105`), `south` (`3` items, avg `70`), and `drink` (`1` item, avg `25`). In PostgreSQL, turning `cat_summary` into a `MATERIALIZED VIEW` caches those 3 summary rows on disk until `REFRESH MATERIALIZED VIEW` runs.
 
 ## Common mistakes
 
-- Treating the view as a copy of the rows. Expecting the old dosa to stick in the view after a price change is the wrong picture. The next read sees the new price.
-- Pasting a MySQL CREATE PROCEDURE into Postgres. The header, the delimiter, and the call word do not match.
-- Looking for idli inside `costly`. 40 fails the test. The view hides that row.
-- Inserting through the view and assuming every row is safe on dish. A view with WHERE is a weak place to write. Write the base table.
+- Treating a regular view as a cached snapshot. Regular views re-run their `SELECT` on every read; only materialized views store rows on disk.
+- Forgetting to run `REFRESH MATERIALIZED VIEW` in PostgreSQL after base-table writes, causing dashboards to serve stale numbers.
+- Pasting MySQL `DELIMITER // ... BEGIN ... END //` procedure syntax into PostgreSQL (which uses `LANGUAGE plpgsql AS $$ ... $$`).
+- Inserting through a filtered view like `costly` without `WITH CHECK OPTION`, which can insert rows that vanish from the view itself. Write directly to the base table.
 
 ## Summary
 
-- A view is a saved SELECT. It is not a second copy of the rows. The SELECT runs when you read it.
-- `costly` keeps a price of 100 or more. Dosa at 120 is in. Idli at 40 is out.
-- CREATE VIEW runs on SQLite, Postgres, and MySQL. That is the piece the build checks.
-- A procedure is a name for several statements. SQLite has no CREATE PROCEDURE, so CI does not run one.
-- MySQL uses CALL. Postgres usually uses a function, with plpgsql. Do not copy the header across.
+- **Regular view (`CREATE VIEW`).** A saved `SELECT` with no stored rows; every read sees live base-table data across SQLite, PostgreSQL, and MySQL.
+- **Materialized view.** Stores computed query results on disk (PostgreSQL) for fast reads, requiring `REFRESH MATERIALIZED VIEW` to stay fresh.
+- **Column hiding.** Views let you grant `SELECT` on safe columns while hiding sensitive base-table columns.
+- **Stored procedures.** Package multi-step SQL inside the engine; MySQL uses `DELIMITER // ... BEGIN ... END`, while PostgreSQL uses `LANGUAGE plpgsql AS $$ ... $$` and `CALL`.
+- **SQLite boundary.** SQLite supports `CREATE VIEW`, but has no `CREATE PROCEDURE` or `CREATE MATERIALIZED VIEW` (unlike Postgres).
 
-The next chapter is query optimization. The plan says whether a lookup is a search or a scan.
+The next chapter explains query optimization and how to read real `EXPLAIN` plans in PostgreSQL, MySQL, and SQLite.
 
 ## Practice
 
-1. Which row comes back from `costly`, and why is idli missing?
+1. In Query 2, why did `vada` appear in `costly` after `UPDATE dish` even though we never ran `ALTER VIEW`?
 
 :::answer
-Dosa, at price 120. The test is price >= 100. Idli's 40 is below that test, so the view does not keep it. The output is one line.
+A regular view stores only the `SELECT` query, not a copy of the rows. Updating `vada` to `110` made it satisfy `price >= 100` on the next read of `costly`.
 :::
 
-2. Set the dosa price to 90 and leave the view alone. What does the next read show?
+2. When would you switch a reporting view in PostgreSQL to a `MATERIALIZED VIEW`?
 
 :::answer
-costly is empty. The view had not copied 120. It had saved the WHERE. 90 fails the test, so no row comes back.
+When the underlying query performs expensive joins or aggregations over large tables and callers can tolerate slightly stale data between `REFRESH MATERIALIZED VIEW` runs.
 :::
 
-3. Why does a procedure not run in this build?
+3. Why does the `CREATE PROCEDURE` example in Section 5 fail if run on SQLite?
 
 :::answer
-CI is SQLite. SQLite has no CREATE PROCEDURE. The script runs CREATE VIEW only. MySQL and Postgres build a procedure with different headers, and that header is not in this file.
+SQLite is an embedded library and does not implement `CREATE PROCEDURE` or procedural blocks (`plpgsql`/MySQL `DELIMITER`).
 :::
 
-4. Which job belongs to the view, and which job belongs to the procedure?
+4. What happens if you `INSERT` a dish with `price = 30` through the `costly` view?
 
 :::answer
-The view is a question: which rows are costly. The procedure is a piece of work, with several statements, and it can change the table. Keep a small filter in the view. Keep the write on the dish table.
+Unless the view is defined with `WITH CHECK OPTION`, the row lands in `dish` and immediately disappears from `costly` because `30 < 100`. Write directly to the base table instead.
 :::
 
 ## Interview Q&A
 
 :::qa
-Is a view a copy, or a saved SELECT?
+What is the difference between a view and a materialized view?
 ---
-A view is a saved SELECT. It is not a second copy of the rows. SELECT FROM costly runs the inner WHERE. Change the price on dish, and the next read shows the new number. The old 120 does not stick inside the view.
+A regular view is a saved `SELECT` query that stores no data and always reflects live base-table changes. A materialized view (supported natively in PostgreSQL) stores the query result on disk for fast reads, but must be updated with `REFRESH MATERIALIZED VIEW`.
 :::
 
 :::qa
-Why does this script's output leave idli out?
+How do views help with security?
 ---
-The view's test is price >= 100. Dosa at 120 passes. Idli at 40 fails. The SELECT asks for name and price, so the id column is absent from the output. One line remains: dosa and 120.
+You can create a view selecting only non-sensitive columns (such as `name` and `price`, omitting `supplier_cost`) and grant `SELECT` on the view while revoking direct access to the base table.
 :::
 
 :::qa
-Where do MySQL and Postgres differ on procedures?
+How do MySQL and PostgreSQL differ on stored procedure syntax?
 ---
-MySQL writes CREATE PROCEDURE, puts the body between BEGIN and END, and runs it with CALL. Postgres usually writes CREATE FUNCTION, sets the language to plpgsql, and calls it from SELECT. From Postgres 11 a procedure exists too. Do not paste a MySQL header into Postgres.
+MySQL changes the statement delimiter (`DELIMITER //`), declares `IN`/`OUT`/`INOUT` parameters, and wraps the body in `BEGIN ... END`. PostgreSQL 11+ uses `CREATE PROCEDURE ... LANGUAGE plpgsql AS $$ BEGIN ... END; $$;`. Both invoke procedures with `CALL`.
 :::
 
 :::qa
-What can SQLite run in this chapter?
+Can you index a view?
 ---
-SQLite runs CREATE VIEW, so costly runs in CI. SQLite has no CREATE PROCEDURE, so a procedure line is absent from this build. The pipe table dosa|120 is the SQLite result.
+You cannot index a standard view in PostgreSQL, MySQL, or SQLite because it stores no rows. In PostgreSQL, you *can* create indexes on a `MATERIALIZED VIEW` because its rows are stored on disk.
 :::
 
 :::qa
-Why is INSERT through the view a weak idea?
+Why is `cat_summary` in Query 3 not updatable?
 ---
-`costly` has a WHERE. A row that fails the test stays hidden from the view, even after it lands on dish. In this course, read from the view and write to dish. WITH CHECK OPTION, on some engines, stops a row from leaving the view.
+Views containing `GROUP BY`, `DISTINCT`, aggregates (`COUNT`, `AVG`), or `JOIN`s cannot map an `INSERT`/`UPDATE` back to a single base-table row unambiguously, so engines reject writes through them.
 :::
 
 :::qa
-How does a view hide a column?
+What does `REFRESH MATERIALIZED VIEW CONCURRENTLY` do in PostgreSQL?
 ---
-The base table can hold an extra column. The view selects only name and price. Grant the other team SELECT on the view, and withhold it on the table. They never see that extra column. The filter also lives in one place, inside the view.
+A standard `REFRESH MATERIALIZED VIEW` locks the view against reads while rebuilding. Adding `CONCURRENTLY` (which requires a unique index on the materialized view) lets readers query the old snapshot while PostgreSQL computes and swaps in the new rows.
 :::
 
 ## Problems
 
-These pages are the official syntax for a view and a procedure. The SQLite page is only the view, because SQLite has no procedure. The MySQL and Postgres headers differ. Read them side by side.
+Read these official pages for views, materialized views, and stored procedures across PostgreSQL, MySQL, and SQLite.
 
 1. [PostgreSQL CREATE VIEW](https://www.postgresql.org/docs/current/sql-createview.html)
-2. [PostgreSQL CREATE FUNCTION](https://www.postgresql.org/docs/current/sql-createfunction.html)
-3. [PostgreSQL PL/pgSQL](https://www.postgresql.org/docs/current/plpgsql.html)
+2. [PostgreSQL CREATE MATERIALIZED VIEW](https://www.postgresql.org/docs/current/sql-creatematerializedview.html)
+3. [PostgreSQL CREATE PROCEDURE](https://www.postgresql.org/docs/current/sql-createprocedure.html)
 4. [MySQL CREATE VIEW](https://dev.mysql.com/doc/refman/8.4/en/create-view.html)
 5. [MySQL CREATE PROCEDURE](https://dev.mysql.com/doc/refman/8.4/en/create-procedure.html)
 6. [SQLite CREATE VIEW](https://www.sqlite.org/lang_createview.html)

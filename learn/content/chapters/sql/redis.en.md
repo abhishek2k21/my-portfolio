@@ -17,43 +17,103 @@ If every incoming request hits the `users` table directly, the database quickly 
 
 Because this build has no Redis server, the checked query uses a SQL `cache` table with `key` as the primary key and `value` as the stored string. Just like Redis `SET` replaces an existing key's value rather than adding a duplicate row (unlike `INSERT`), each key maps to at most one entry.
 
-When the app checks the cache for `user:7` and the key is absent, that is a **cache miss**. The app falls back to the `users` table, writes the fetched row into the cache, and returns it. The cache never replaces the database table—MySQL or Postgres remains the source of truth, and Redis is simply the fast copy.
+When the app checks the cache for `user:7` and the key is absent, that is a **cache miss**. The app falls back to the `users` table, writes the fetched row into the cache, and returns it. When used as a **cache layer**, Redis backs MySQL or Postgres rather than replacing the relational source of truth—though with RDB snapshots and AOF persistence, teams also use Redis as a primary store for specialized workloads like sessions, rate limiters, and real-time leaderboards.
 
-A cached value becomes **stale** when the table changes while the cache still holds the old string. After updating the table, you must either `DEL` the key or `SET` the updated value, or future `GET` calls will serve outdated data. You can also set a **TTL** (time-to-live) with `EXPIRE` so the key automatically vanishes after a number of seconds, forcing the next request to refresh from the table. While Redis supports disk persistence via RDB and AOF, the relational table remains the authoritative source here.
+A cached value becomes **stale** when the table changes while the cache still holds the old string. After updating the table, you must either `DEL` the key or `SET` the updated value, or future `GET` calls will serve outdated data. You can also set a **TTL** (time-to-live) with `EXPIRE` so the key automatically vanishes after a number of seconds, forcing the next request to refresh from the table.
+
+Redis supports five core **data structures** beyond plain strings: `STRING` (`SET menu:1 dosa`), `HASH` (`HSET user:7 name Asha`), `LIST` (`LPUSH`/`RPOP` for queues), `SET` (`SADD` for unique tags), and **`ZSET` (Sorted Set)**—which works like a **live leaderboard**, keeping members sorted by numeric score (`ZADD`, `ZRANGE ... REV WITHSCORES`). When RAM fills up (`maxmemory`), **eviction policies** decide what to drop: `allkeys-lru` evicts least recently used keys, `volatile-ttl` drops keys closest to expiring, and `noeviction` returns errors on new writes.
 
 :::diagram
 title: Cache first, table on a miss
-caption: The app asks the cache for user:7 first. On a miss it reads the users table, stores that row in the cache, and returns the row. The cache does not replace the table.
+caption: The app asks the cache for user:7 first. On a miss it reads the users table, stores that row in the cache, and returns the row. As a cache, Redis backs the table rather than replacing it.
 lane: app | cache user:7 | miss
 lane: app | users table | fill cache | return row
 :::
 
-The core commands are concise—`SET key value`, `GET key`, `DEL key`, and `EXPIRE key seconds`—and the checked query in this chapter mirrors `GET` as a simple SQL lookup.
+The core commands are concise—`SET`, `GET`, `DEL`, `EXPIRE`, `HSET`, and `ZADD`—and the checked query in this chapter mirrors `GET` as a simple SQL lookup.
 
 ## Example
 
-Brute force reads the users table on every request. The better step remembers the value in a variable inside one process. That variable dies with the process, and a second process cannot see it. The optimal step is a shared in-memory store: one key, one value, and the table on a miss. What the build runs is the SQL lookup, from `menu:1` to `dosa`.
+Instead of hitting the database on every request or caching in a single-process variable (which other app servers cannot see), a shared in-memory Redis store gives every server the same fast copy. Below are 4 worked examples on 5-item menu and leaderboard data (SQLite and Redis CLI).
 
-The cache row the SQL runner can check. The key is menu:1 and the value is dosa.
+**Example 1 (SQLite — 5-row `cache` table & `INSERT OR REPLACE`):**
 
 | key | value |
 | --- | --- |
 | menu:1 | dosa |
+| menu:2 | idli |
+| menu:3 | vada |
+| menu:4 | thali |
+| menu:5 | upma |
 
 ```sql
+-- Dialect: SQLite
 CREATE TABLE cache (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-INSERT INTO cache VALUES ('menu:1', 'dosa');
-SELECT key, value FROM cache WHERE key = 'menu:1';
+INSERT INTO cache VALUES ('menu:1','dosa'),('menu:2','idli'),('menu:3','vada'),('menu:4','thali'),('menu:5','upma');
+INSERT OR REPLACE INTO cache VALUES ('menu:1', 'masala-dosa');
+SELECT key, value FROM cache WHERE key IN ('menu:1', 'menu:2', 'menu:4') ORDER BY key;
 ```
 
 **Expected output**
 
 ```output
 key|value
-menu:1|dosa
+menu:1|masala-dosa
+menu:2|idli
+menu:4|thali
 ```
 
-CREATE TABLE builds `cache`. INSERT stores `menu:1` and `dosa`. SELECT reads that key, and the pipe table is the proof. There is no Redis server here. A second SET would replace `dosa` with `idli` in that same row. INSERT on the same key errors. On a miss the row is absent, the app reads the users table, and then it fills the cache. The diagram shows that road for `user:7`.
+`INSERT OR REPLACE` mirrors Redis `SET` in SQL: instead of failing on a duplicate key, it overwrites `menu:1`.
+
+**Example 2 (Redis CLI — `STRING` & `HASH` across 5 keys):**
+
+```bash
+# Engine: Redis CLI
+SET menu:1 "dosa"
+HSET user:7 name "Asha" role "pro" city "Pune"
+GET menu:1
+HGETALL user:7
+```
+
+```output
+"dosa"
+1) "name"
+2) "Asha"
+3) "role"
+4) "pro"
+5) "city"
+6) "Pune"
+```
+
+**Example 3 (Redis CLI — `ZSET` Sorted Set leaderboard across 5 players):**
+
+```bash
+# Engine: Redis CLI
+ZADD leaderboard 120 "Asha" 95 "Rahul" 150 "Meera" 80 "Kabir" 135 "Sara"
+ZRANGE leaderboard 0 2 REV WITHSCORES
+```
+
+```output
+1) "Meera"
+2) "150"
+3) "Sara"
+4) "135"
+5) "Asha"
+6) "120"
+```
+
+`ZSET` keeps all 5 players sorted by score automatically, so top-3 queries return immediately without a table scan.
+
+**Example 4 (Redis CLI — `EXPIRE` TTL & `allkeys-lru` eviction):**
+
+```bash
+# Engine: Redis CLI
+SET session:42 "active" EX 300
+CONFIG SET maxmemory 256mb
+CONFIG SET maxmemory-policy allkeys-lru
+```
+
+`EX 300` auto-deletes the key after 300 seconds, and `allkeys-lru` evicts the least recently used keys when RAM hits `maxmemory`.
 
 ## Dry run
 
@@ -74,7 +134,7 @@ MySQL and Postgres are the users table you trust. Redis is their fast copy. SQLi
 
 - Redis is an in-memory store. A value lives under a key. GET `menu:1` returns dosa.
 - This build has no server. The checked query is the SQL lookup of that same pair.
-- On a miss the app reads the table, fills the cache, and returns the row. The cache does not take the table's place.
+- On a miss the app reads the table, fills the cache, and returns the row. As a cache layer, Redis does not take the table's place (though with RDB/AOF it can serve as a primary store for specialized workloads).
 - A second SET replaces the value. It does not add a new row the way INSERT does.
 - DEL the key after the table changes. MySQL and Postgres are the source. Redis is the fast copy.
 
@@ -109,99 +169,93 @@ GET says the old name. The value is stale. DEL removes the key, or SET writes th
 ## Interview Q&A
 
 :::qa
-What is Redis?
----
-Redis is an in-memory store. The data lives in RAM under a key. In this lesson menu:1 holds dosa, and the table is still the source.
-:::
-
-:::qa
 What does GET menu:1 return?
 ---
-It returns dosa. The SQL lookup shows the same line. This build has no Redis server, so the checked result is the pipe table.
+`GET menu:1` returns `dosa`, and the SQLite `cache` table lookup mirrors that exact row (`menu:1|dosa`) since CI has no Redis server.
 :::
 
 :::qa
-Why does the build run SQL?
+How do SET and INSERT differ?
 ---
-There is no Redis server here. The pair that would live on the server lives in the cache table, and the build checks that SELECT.
+`INSERT` fails on a duplicate primary key, whereas `SET` overwrites the existing key's value.
 :::
 
 :::qa
-What is a miss on user:7?
+What is a cache miss on user:7?
 ---
-The app asks the cache first and the key is absent. It reads the users table, stores the row, and returns it. The cache does not replace the table.
-:::
-
-:::qa
-What does a second SET do?
----
-It writes a new value on the same key. menu:1 was dosa. After SET idli it is idli, still one row, because the key is primary.
-:::
-
-:::qa
-What is the difference between SET and INSERT?
----
-INSERT adds a row and errors on a duplicate primary key. SET replaces the value of that key. A cache wants the replace.
-:::
-
-:::qa
-Why does the table stay the source?
----
-The cache can be empty, old, or lost in a crash. MySQL and Postgres hold the row that was written first. Redis is the fast read.
-:::
-
-:::qa
-Where do MySQL and Postgres sit in this picture?
----
-Either one can be the source the app reads on a miss. Redis does not take their place. The cache key lives in a separate store.
-:::
-
-:::qa
-What does TTL do?
----
-EXPIRE gives the key a number of seconds. When the time is up, the key is gone and the next GET returns nothing. The app reads the table again.
-:::
-
-:::qa
-What happens when the table changes and the key remains?
----
-GET returns the old value, so the value is stale. After the update, DEL the key or SET the new name. Otherwise the screen shows the old name.
-:::
-
-:::qa
-What does DEL do?
----
-DEL removes the key. The next GET is a miss, and the app loads the row from the table. SET is the call that writes a new value instead.
-:::
-
-:::qa
-What can a crash lose?
----
-A value that lives only in memory can disappear. RDB and AOF write to disk, and in this course the source is still the table.
+The key is absent from cache, so the app reads the `users` table, fills the cache, and returns the row.
 :::
 
 :::qa
 What is a stale value?
 ---
-A stale value sits in the cache after the table has moved on. The name changed and the key still holds the old name. A miss is a key that is absent.
+A value left in cache after the underlying table updated; fix it with `DEL`, `SET`, or a TTL.
 :::
 
 :::qa
-Why is the SQL key a primary key?
+How do DEL and EXPIRE differ?
 ---
-One key should have one row, the way one Redis key has one value. A second INSERT errors. UPDATE is the SQL form of replacing the value.
+`DEL` removes a key immediately, while `EXPIRE` sets a TTL in seconds so the key auto-deletes later.
+:::
+
+:::qa
+When do you use STRING vs HASH in Redis?
+---
+Use `STRING` for a single value (`menu:1`) and `HASH` for object fields (`user:7` name and role).
+:::
+
+:::qa
+How do LIST and SET differ?
+---
+`LIST` stores an ordered queue or feed (`LPUSH`/`RPOP`), while `SET` stores unique unordered items (`SADD`).
+:::
+
+:::qa
+When is ZSET (Sorted Set) useful?
+---
+`ZSET` keeps members sorted by numeric score, ideal for live leaderboards (`ZADD`, `ZRANGE ... REV WITHSCORES`).
+:::
+
+:::qa
+What do eviction policies do?
+---
+When `maxmemory` fills up, `allkeys-lru` drops least recently used keys, `volatile-ttl` drops keys nearest expiration, and `noeviction` errors on new writes.
+:::
+
+:::qa
+What can a crash lose?
+---
+Data only in RAM can be lost on crash; RDB snapshots and AOF logs add disk persistence.
+:::
+
+:::qa
+Where do MySQL and Postgres fit in this architecture?
+---
+In a cache-aside setup, they remain the source of truth that the app reads on a cache miss.
+:::
+
+:::qa
+Why is key the primary key in the SQL cache table?
+---
+So each key maps to at most one row, matching Redis key-value uniqueness; duplicate `INSERT` errors while `INSERT OR REPLACE` overwrites.
+:::
+
+:::qa
+Why does the build run SQLite here?
+---
+There is no Redis server in CI, so the SQLite `cache` table lookup models `GET` and `SET` behavior deterministically.
+:::
+
+:::qa
+Can Redis replace the database?
+---
+As a cache layer, MySQL or Postgres stays the source of truth; with RDB/AOF persistence, Redis can also serve as a primary store for sessions, rate limiters, or leaderboards.
 :::
 
 :::qa
 What should the app do on a miss?
 ---
-Read the table, store the row in the cache, and return the row. An empty cache is not the truth. The next request can use GET until the value goes stale.
-:::
-
-:::qa
-Can Redis replace the database in this course?
----
-Redis is the fast copy. MySQL and Postgres are the source. On a miss the table is read. The cache does not take the table's place.
+Read the table, store the result in cache with a TTL, and return it to the caller.
 :::
 
 ## Problems

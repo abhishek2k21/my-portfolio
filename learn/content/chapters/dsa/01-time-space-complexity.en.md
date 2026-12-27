@@ -10,11 +10,7 @@ tags: [big-o, time, space]
 
 You have already run loops and built arrays. The first question here is how much work the code does when the input grows, because a short list can feel fast while a hundred thousand numbers can stall the same program.
 
-This chapter asks three questions: how many steps one loop takes compared to a nested loop, how Big O names that growth while dropping smaller terms, and how much extra memory separates a copied array from an in-place reverse.
-
-We will not look at the clock, because a fast laptop and a slow laptop still execute the same shape of steps. Treat `n` as the input size and count how the step count changes when `n` changes—that growth is the complexity.
-
-Two programs follow: the first prints counts for one loop and a nested loop, and the second builds a copy before reversing the same array. Count the steps by hand first, match the output, and name the complexity afterwards.
+We will not look at the clock, because a fast and slow laptop execute the same shape of steps. Treat `n` as the input size and count how steps and extra memory grow with `n`—count by hand first, match the output, and name the complexity afterwards.
 
 ## Definition
 
@@ -80,13 +76,21 @@ A step count can be exact, while Big O names the growth family—asking which te
 
 `O(n)` grows in a straight line with the input, just like the single loop above: double `n`, and the steps double. Reading an array once, copying it once, or summing it once all sit in this family when each element does a constant amount of work.
 
-`O(log n)` arrives later with binary search, so three names are enough for now—just do not mix them up. Reading one slot is not quadratic, and two full loops are not quadratic either; the name comes from the shape of the loops, not from the file name.
+`O(log n)` arrives later with binary search, so three names are enough for now—just do not mix them up. Reading one slot is not quadratic, and two sequential `O(n)` loops (`O(n) + O(n) = O(2n)`) still stay linear `O(n)`; the name comes from the shape of the loops, not from the file name.
 
 #### 2.2 Drop constants and smaller terms
 
 Think of Big O as zooming out: `16` and `20` are not the same number, yet on a large input both still grow like a square. Learn the exact shape from a small sample, and choose the Big O name from a large `n`.
 
-> Remember: Big O is not an exact step count, but the name of the growth. One loop is `O(n)`, a full nested loop is `O(n^2)`, and fixed variables are `O(1)`.
+#### 2.3 Best, average, worst case — and Omega / Theta
+
+Imagine searching for a lost key in a row of `n` closed boxes:
+- **Best case** and **Omega (`Ω`)**: the key is in the very first box, taking `1` step. `Ω` is the lower bound (at least how much work)—here linear search is `Ω(1)` in the best case.
+- **Worst case** and **Big O (`O`)**: the key is in the last box or missing, so you open all `n` boxes. `O` is the upper bound (at most how much work)—here `O(n)`.
+- **Average case**: the key sits somewhere near the middle on average, taking roughly `n / 2` steps, which is still linear `O(n)`.
+- **Theta (`Θ`)**: when the best and worst cases share the same family (like summing an array, where every box must be opened), the tight bound is `Θ(n)`.
+
+> Remember: Big O is the upper bound, Omega (`Ω`) is the lower bound, and Theta (`Θ`) is the tight bound. One loop is `O(n)`, two sequential loops are also `O(n)`, a full nested loop is `O(n^2)`, and fixed variables are `O(1)`.
 
 ### 3. Space
 
@@ -94,9 +98,7 @@ Time is a count of steps, whereas space is a count of extra memory. Since the ca
 
 #### 3.1 An extra array
 
-Printing `copy.length` shows that a new array exists, with a value of `3` because `a` held three numbers. Remember that `length` is a field, not a method, so writing `copy.length()` will not compile—the same Java rule from the core notes applies here.
-
-The new slots start at `0`, and the loop fills them with `a[i]`; without the loop, the copy would stay all zeros. `new` allocates the size while you fill the values, so a longer input needs a longer copy—one slot per item—and filling it costs time as well.
+Printing `copy.length` shows a new `3`-slot array (`length` is a field, not a method). `new` allocates `0`-filled slots and the loop fills them, costing `O(n)` extra memory and `O(n)` time as the input grows.
 
 #### 3.2 Reverse in place
 
@@ -141,7 +143,7 @@ public class SpaceDemo {
 
 ## Dry run
 
-Set `n` to `4`. The single loop adds one four times, so the first printed line is `4`, while the nested loops run four times four, giving `16` on the second line. `SpaceDemo` then copies `{1, 2, 3}` into a new array and prints its length, `3`. Finally, the in-place reverse swaps the ends so the array becomes `{3, 2, 1}`, printing `3` and then `1` while the hidden middle stays `2`.
+At `n = 4`, the single loop prints `4` and the nested loops print `16`. `SpaceDemo` copies `{1, 2, 3}` (printing length `3`), then reverses in place to `{3, 2, 1}`, printing `3` and `1` while the middle stays `2`.
 
 ## Common mistakes
 
@@ -156,20 +158,20 @@ Set `n` to `4`. The single loop adds one four times, so the first printed line i
 - **Big O.** This is not an exact count. It is the name of the growth when `n` is large.
 - **Space.** Extra memory sits on top of the input. The copy is `O(n)`. `left`, `right`, and `t` are `O(1)`.
 - **Constants.** Smaller terms drop when you compare different families. Inside one family the constant still matters.
-- **One slot.** Reading index `0` does not grow with `n`. Two full loops are not linear.
+- **One slot & sequential loops.** Reading index `0` does not grow with `n` (`O(1)`). Two sequential `O(n)` loops are still linear `O(n)` because the constant `2` drops; best (`Ω`), average, and worst (`O`) cases can differ, and when they match you get a tight `Θ` bound.
 
 ## Practice
 
-1. On `n = 4`, why does the single loop give `4`, and why does the nested loop not give `8`?
+1. On `n = 6`, why does the single loop give `6`, and why does the nested loop not give `12`?
 
 :::answer
-**Answer:** The single loop prints `4`. The nested loop prints `16`. `8` is only `4 + 4`, and that is the wrong total. Set `n` to `4`. The single counter moves with `i` through `0`, `1`, `2`, and `3`. One increment each time. The total is `4`. The nested counter is a grid: four outer steps, and four inner steps on each of them.
+**Answer:** The single loop prints `6`. The nested loop prints `36`. `12` is only `6 + 6`, and that is the wrong total. Set `n` to `6`. The single counter moves with `i` through `0` to `5`, one increment each time, totaling `6`. The nested counter is a grid: six outer steps, and six inner steps on each of them (`6 * 6 = 36`).
 
 ```java Dsa01Q1.java run
 public class Dsa01Q1 {
     public static void main(String[] args) {
         // one pass over n, then n fresh inner passes
-        int n = 4;
+        int n = 6;
         int single = 0;
         for (int i = 0; i < n; i++) single++;
         int nested = 0;
@@ -186,9 +188,9 @@ public class Dsa01Q1 {
 **Expected output**
 
 ```output
-4
-16
-8
+6
+36
+12
 ```
 :::
 
@@ -264,28 +266,28 @@ It is `O(n^2)` when both loops go up to the size of the input. If the inner loop
 :::qa
 How do you separate O(1) space from O(n) space with the reverse example?
 ---
-The copy part does `new int[a.length]`. The number of slots matches the input. Double the input and the extra slots double too. That is `O(n)` extra space. The `copy.length` line of `3` is showing that row. The reverse keeps `left`, `right`, and `t`. Those three names do not grow with `n`.
+`new int[a.length]` allocates `n` slots, so it is `O(n)` extra space. The in-place reverse only keeps `left`, `right`, and `t`—three fixed variables, which is `O(1)` extra space.
 :::
 
 :::qa
 When does dropping a constant become a bad decision?
 ---
-When two algorithms sit in the same family. If both are `O(n)`, the gap between `n` and `10n` will show on a real machine. Bring the constant back then. Big O hid it because we were comparing families. When one algorithm is `O(n)` and the other is `O(n^2)`, do not let a constant change the decision.
+When two algorithms sit in the same family: if both are `O(n)`, `n` vs `10n` matters on a real machine. When comparing different families like `O(n)` vs `O(n^2)`, dropping constants is right.
 :::
 
 :::qa
 When is it fine to spend more space in order to spend less time?
 ---
-When you are doing the same work again and again and you can keep the result. Prefix sums will do that in the next chapter. Build one extra array, and then each range comes out with one subtraction. That is extra `O(n)` space, and the later questions get faster. It is also fine when you must not destroy the old data.
+When you are repeating the same work and can store the result—like prefix sums in the next chapter, where one `O(n)` array turns every range query into an `O(1)` subtraction, or when you must not overwrite the original data.
 :::
 
 ## Problems
 
 Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.
 
-1. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) — Easy
-2. [Two Sum](https://leetcode.com/problems/two-sum/) — Easy
-3. [Valid Anagram](https://leetcode.com/problems/valid-anagram/) — Easy
-4. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium
-5. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy
-6. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) — Easy
+1. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) — Easy (later, after ch5/ch10)
+2. [Two Sum](https://leetcode.com/problems/two-sum/) — Easy (later, after ch8/ch10)
+3. [Valid Anagram](https://leetcode.com/problems/valid-anagram/) — Easy (later, after ch3)
+4. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium (later, after ch2)
+5. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (later, after ch4/ch25)
+6. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) — Easy (later, after ch4/ch25)

@@ -26,21 +26,22 @@ Stairs ki brute-force recursion wahi `n` baar-baar ginti hai, jisse calls expone
 
 Knapsack ka brute force har subset try karta hai, jabki optimal 0-1 loop capacity par peeche se chalta hai taaki har item ek hi baar use ho aur time `O(items * capacity)` rahe.
 
-#### 2.1 One step or two
+#### 1.1 One step or two
 
-`ways(4)` ka matlab `ways(3) + ways(2)` (`3 + 2 = 5`) hai, jiske paanch alag raaste hain: `1+1+1+1`, `1+1+2`, `1+2+1`, `2+1+1`, aur `2+2`. Koi raasta repeat nahi hota (`1+1+2` aur `2+1+1` mein double step ki jagah alag hai), isliye `ways(4)` `5` print karta hai.
+`ways(4)` ka matlab `ways(3) + ways(2)` (`3 + 2 = 5`) hai, jiske paanch alag raaste hain: `1+1+1+1`, `1+1+2`, `1+2+1`, `2+1+1`, aur `2+2`. Koi raasta repeat nahi hota (`1+1+2` aur `2+1+1` mein double step ki jagah alag hai), isliye `ways(4)` `5` print karta hai. Base case mein `ways(0) = 1` (0 seedhi par khade rehne ka `1` tarika) aur negative `n` par `0` return hota hai taaki recurrence har jagah sahi chale.
 
-#### 2.2 Two variables
+#### 1.2 Two variables and long overflow
 
-`a = 1` aur `b = 2` shuru mein `ways(1)` aur `ways(2)` hain, aur loop `i = 3` se chalta hai. `ways(2)` loop mein jaata hi nahi kyunki `n <= 2` true hote hi method turant `2` return kar deta hai, aur `main` pehle `5` phir `2` print karta hai.
+`a = 1` aur `b = 1` shuru mein `ways(0)` aur `ways(1)` hain, aur loop `i = 2` se chalta hai. `ways(46)` par `2,971,215,073` 32-bit `int` ki limit (`2,147,483,647`) tod kar overflow kar jaata hai, isliye `ClimbStairs` `long` use karta hai.
 
 ```java ClimbStairs.java run
 public class ClimbStairs {
-    static int ways(int n) {
-        if (n <= 2) return n;
-        int a = 1, b = 2;
-        for (int i = 3; i <= n; i++) {
-            int c = a + b;
+    static long ways(int n) {
+        if (n < 0) return 0;
+        if (n <= 1) return 1;
+        long a = 1, b = 1;
+        for (int i = 2; i <= n; i++) {
+            long c = a + b;
             a = b;
             b = c;
         }
@@ -50,6 +51,7 @@ public class ClimbStairs {
         // lesson sample
         System.out.println(ways(4));
         System.out.println(ways(2));
+        System.out.println(ways(0));
     }
 }
 ```
@@ -59,13 +61,14 @@ public class ClimbStairs {
 ```output
 5
 2
+1
 ```
 
-#### 3.1 Weight and value
+#### 2.1 Weight and value
 
 Chaar choices hain: kuch na lena (weight `0`, value `0`), sirf pehla lena (weight `2`, value `3`), sirf doosra lena (weight `3`, value `4`), ya dono lena (weight `5`, value `7`), aur yeh sab capacity `5` mein aa jaate hain. Best value `7` hai kyunki koi teesra item hai hi nahi.
 
-#### 3.2 Loop capacity from the right
+#### 2.2 Loop capacity from the right
 
 Capacity ka loop right se left chalta hai taaki `dp[c - weight]` abhi current item se update na hua ho, warna wahi item do baar jud sakta hai.
 
@@ -98,30 +101,32 @@ public class KnapsackDemo {
 7
 ```
 
-#### 4.2 Bottom-up, and the knapsack memo
+#### 3.1 Bottom-up, and the knapsack memo
 
-`StairsMemo` wahi `5` do tarikon se deta hai: `topDown` recursion se table bharta hai (`memo[n] != 0` ka matlab jawab pehle se stored hai, kyunki stairs ke jawab `1` se shuru hote hain), aur `bottomUp` chhote index se array bharta hai jahan `bottomUp(5)` `8` (`5 + 3`) deta hai.
+`StairsMemo` wahi `5` do tarikon se deta hai: `topDown` recursion se table bharta hai (`memo[n] != 0` ka matlab jawab pehle se stored hai, kyunki stairs ke jawab `1` se shuru hote hain), aur `bottomUp` chhote index se array bharta hai jahan `bottomUp(5)` `8` (`5 + 3`) deta hai. Dono `long` return karte hain taaki `n = 46` par overflow na ho.
 
 ```java StairsMemo.java run
 public class StairsMemo {
-    static int topDown(int n, int[] memo) {
+    static long topDown(int n, long[] memo) {
         // 0 means this step is not filled yet; stair answers start at 1
-        if (n <= 2) return n;
+        if (n < 0) return 0;
+        if (n <= 1) return 1;
         if (memo[n] != 0) return memo[n];
         memo[n] = topDown(n - 1, memo) + topDown(n - 2, memo);
         return memo[n];
     }
-    static int bottomUp(int n) {
-        if (n <= 2) return n;
-        int[] dp = new int[n + 1];
+    static long bottomUp(int n) {
+        if (n < 0) return 0;
+        if (n <= 1) return 1;
+        long[] dp = new long[n + 1];
+        dp[0] = 1;
         dp[1] = 1;
-        dp[2] = 2;
-        for (int i = 3; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];
+        for (int i = 2; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];
         return dp[n];
     }
     public static void main(String[] args) {
         int n = 4;
-        System.out.println(topDown(n, new int[n + 1]));
+        System.out.println(topDown(n, new long[n + 1]));
         System.out.println(bottomUp(n));
         System.out.println(bottomUp(5));
     }
@@ -172,7 +177,7 @@ public class KnapsackMemo {
 7
 ```
 
-#### 5.2 Why the space is O(1)
+#### 4.1 Why the space is O(1)
 
 Kadane har index par do choices dekhta hai: is element se naya stretch shuru karna, ya ise purane stretch mein jodna, jabki `best` kabhi peeche nahi jaata. Classic array par best sum `6` (`4 + -1 + 2 + 1`) hai. All-negative array `{-3, -1, -2}` par best sum `-1` hota hai, zero nahi; khali array par `a[0]` crash karega, aur ek element par loop chale bina wahi element best hoga.
 
@@ -202,12 +207,42 @@ public class KadaneDemo {
 -1
 ```
 
+#### 5.1 2D DP: Longest Common Subsequence, Coin Change, and LIS
+
+2D DP ko aise samjhein jaise do shopping lists ko grid par milana ho—har cell `dp[i][j]` batata hai ki pehli string ke `i` aur doosri ke `j` letters mein sabse lamba common subsequence (LCS) kitna hai. Agar letters match hon to `1 + dp[i - 1][j - 1]`, warna `max(dp[i - 1][j], dp[i][j - 1])` lete hain (`O(m * n)` time aur space).
+
+```java LcsDemo.java run
+public class LcsDemo {
+    static int lcs(String a, String b) {
+        int m = a.length(), n = b.length();
+        int[][] dp = new int[m + 1][n + 1];
+        for (int i = 1; i <= m; i++) {
+            for (int j = 1; j <= n; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) dp[i][j] = 1 + dp[i - 1][j - 1];
+                else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+            }
+        }
+        return dp[m][n];
+    }
+    public static void main(String[] args) {
+        // "ace" appears in order inside "abcde"
+        System.out.println(lcs("abcde", "ace"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+Isi tarah Coin Change (minimum coins) mein `dp[x]` har amount `x` ke liye `1 + min(dp[x - coin])` rakhta hai, aur Longest Increasing Subsequence (LIS) mein `dp[i]` index `i` par khatam hone wala sabse lamba increasing chain (`O(n²)`, binary search se `O(n log n)`) ginta hai.
+
 ## Dry run
 
-`ways(2)` `2` hai.
-`ways(3)` hai `ways(2) + ways(1) = 3`.
-`ways(4)` hai `3 + 2 = 5`.
-Program `5` print karta hai, phir `2`.
+`ways(0)` `1`, `ways(1)` `1`, `ways(2)` `2`, `ways(3)` `3`, aur `ways(4)` `5` hai.
+Program `5`, `2`, aur `1` print karta hai.
 Knapsack items ka weight `2` aur `3` hai, value `3` aur `4`, capacity `5`.
 Dono lo: weight `5`, value `7`.
 Cell `dp[5]` `7` print karta hai.
@@ -225,8 +260,8 @@ Kadane classic row pe `6` print karta hai, aur jab har value negative ho to `-1`
 ## Summary
 
 - **Store the small answer.** Jo chhota sawal baar baar aaye, use ek baar nikal kar rakh lo.
-- **Stairs.** `ways(4)` paanch raaste hain, aur do variables `ways(1)` aur `ways(2)` se aage badhte hain.
-- **Knapsack.** Capacity `5` pe dono items ka value `7` hai, aur loop peeche chalti hai.
+- **Stairs.** `ways(4)` paanch raaste hain, `ways(0) = 1` aur negative par `0` hai, aur `n = 46` par `int` overflow se bachne ke liye `long` use hota hai.
+- **Knapsack and 2D DP.** Capacity `5` pe knapsack `7` deta hai, aur LCS jaisi 2D DP `dp[i][j]` grid par do strings ko `O(m * n)` mein match karti hai.
 - **Memo and table.** Top-down aur bottom-up stairs dono `5` dete hain. `bottomUp(5)` `8` hai.
 - **Kadane.** Current stretch yahin se shuru ho sakta hai, ya purane stretch mein jud sakta hai. All-negative pe jawab `-1` hai.
 
@@ -242,11 +277,12 @@ Trie prefixes ka tree hai.
 
 ```java Dsa20Q1.java run
 public class Dsa20Q1 {
-    static int ways(int n) {
-        if (n <= 2) return n;
-        int a = 1, b = 2;
-        for (int i = 3; i <= n; i++) {
-            int c = a + b;
+    static long ways(int n) {
+        if (n < 0) return 0;
+        if (n <= 1) return 1;
+        long a = 1, b = 1;
+        for (int i = 2; i <= n; i++) {
+            long c = a + b;
             a = b;
             b = c;
         }
@@ -272,17 +308,17 @@ public class Dsa20Q1 {
 ```
 :::
 
-2. ClimbStairs mein `a` aur `b` shuru mein `1` aur `2` kyun hain?
+2. ClimbStairs mein `a` aur `b` shuru mein `1` aur `1` kyun hain?
 
 :::answer
-**Jawab:** `a = 1` aur `b = 2` isliye hain kyunki yeh `ways(1)` aur `ways(2)` hain. Loop `i = 3` se chalti hai. Pehle chakkar se pehle do base answers haath mein hone chahiye.
+**Jawab:** `a = 1` aur `b = 1` isliye hain kyunki yeh `ways(0)` aur `ways(1)` hain. Loop `i = 2` se chalti hai, isliye `ways(2) = 1 + 1 = 2` aur `ways(0) = 1` recurrence se bilkul match karte hain.
 
 ```java Dsa20Q2.java run
 public class Dsa20Q2 {
     public static void main(String[] args) {
-        // a is ways(1) and b is ways(2) before i starts at 3
-        int a = 1;
-        int b = 2;
+        // a is ways(0) and b is ways(1) before i starts at 2
+        long a = 1;
+        long b = 1;
         System.out.println(a);
         System.out.println(b);
     }
@@ -293,22 +329,34 @@ public class Dsa20Q2 {
 
 ```output
 1
-2
+1
 ```
 :::
 
-3. `ways(2)` loop mein enter kyun nahi karta?
+3. Naye inputs `n = 6`, `n = 0`, aur `n = -1` ke liye `ways(n)` kya return karega, aur `n = 46` par `long` kyun chahiye?
 
 :::answer
-**Jawab:** `ways(2)` loop mein enter nahi karta kyunki `n <= 2` true hai aur method turant `2` return karti hai. Loop ki shuruaat `i = 3` hai, isliye `n = 2` pe woh chakkar chalta hi nahi.
+**Jawab:** `ways(6) = 13`, `ways(0) = 1`, aur `ways(-1) = 0`. `ways(46)` `2,971,215,073` hai jo `int` ki limit `2,147,483,647` se bada hai, isliye `long` overflow rokta hai.
 
 ```java Dsa20Q3.java run
 public class Dsa20Q3 {
+    static long ways(int n) {
+        if (n < 0) return 0;
+        if (n <= 1) return 1;
+        long a = 1, b = 1;
+        for (int i = 2; i <= n; i++) {
+            long c = a + b;
+            a = b;
+            b = c;
+        }
+        return b;
+    }
     public static void main(String[] args) {
-        // n <= 2 returns before i = 3
-        int n = 2;
-        System.out.println(3 <= n);
-        System.out.println(n);
+        // test new inputs and overflow at n = 46
+        System.out.println(ways(6));
+        System.out.println(ways(0));
+        System.out.println(ways(-1));
+        System.out.println(ways(46));
     }
 }
 ```
@@ -316,8 +364,10 @@ public class Dsa20Q3 {
 **Expected output**
 
 ```output
-false
-2
+13
+1
+0
+2971215073
 ```
 :::
 

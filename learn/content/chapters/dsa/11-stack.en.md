@@ -14,15 +14,15 @@ A pile of plates follows the same rule—you place a new plate on top and take f
 
 `push` places a value on top, `pop` removes the top value, and `peek` reads the top without removing it.
 
-Three questions sit in this chapter: why `(` pushes and `)` pops, why next greater scans from the right and drops smaller candidates, and why an empty stack means two different things in the two programs.
+Three questions sit in this chapter: why openers `(`, `[`, `{` push and closers `)`, `]`, `}` must match the top, why next greater scans from the right and drops smaller candidates, and why an empty stack means two different things in the two programs.
 
-In `(())`, every opener meets a closer and the stack ends empty, printing `true`; in `(()`, one `(` remains, printing `false`. On `{2, 1, 3}`, the next greater answers are `3`, `3`, and `-1`.
+In `({[]})`, every closer matches the opener on top and the stack ends empty, printing `true`; in `(]`, the closer `]` does not match `(`, printing `false`. On `{2, 1, 3}`, the next greater answers are `3`, `3`, and `-1`.
 
 ## Definition
 
 A stack is last in, first out. Push adds at the same end that pop removes from. You do not pull from the middle.
 
-Parentheses are fine when each closer finds an opener on top, and the stack is empty at the end. This file pushes only `(`. Any other character asks for a pop, like a closer.
+Parentheses are fine when each closer `)`, `]`, `}` finds its matching opener `(`, `[`, `{` on top of the stack, and the stack is empty at the end. Pushing only `(` and popping on any other character would wrongly accept `(]`.
 
 Next greater keeps the numbers that are still waiting for a bigger number on their right. When none remains, the answer is `-1`.
 
@@ -42,13 +42,13 @@ For parentheses, a simple counter works for a single bracket type, whereas mixed
 
 ### 1. Last in first out
 
-The top value leaves first. The latest `(` must meet the next `)`.
+The top value leaves first. The latest opener must match the next closer.
 
-#### 1.2 Parentheses
+#### 1.1 Parentheses
 
-`(())` pushes the first `(` and then the second `(`, leaving the newest opener on top; the first `)` pops one and the second `)` pops the other, so `isEmpty` returns `true`.
+`({[]})` pushes `(`, `{`, `[`, then each closer matches and pops the top opener so `isEmpty` returns `true`.
 
-`(()` starts with two pushes and one `)` pops once, leaving one `(` on the stack when the string ends so `isEmpty` returns `false`—nothing crashed mid-way because an opener was available for that closer, and the mistake is the leftover opener at the end.
+By contrast, `(]` pushes `(`, then `]` sees `(` on top instead of `[` and immediately returns `false`—a naive check that only pushes `(` and pops on any other character would wrongly return `true` here. Similarly, `(()` leaves one `(` on the stack at the end, so `isEmpty` returns `false`.
 
 ```java ValidParens.java run
 import java.util.ArrayDeque;
@@ -58,17 +58,24 @@ public class ValidParens {
         Deque<Character> stack = new ArrayDeque<>();
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
-            if (c == '(') stack.push(c);
-            else {
+            if (c == '(' || c == '[' || c == '{') {
+                stack.push(c);
+            } else {
                 if (stack.isEmpty()) return false;
-                stack.pop();
+                char top = stack.pop();
+                if ((c == ')' && top != '(')
+                        || (c == ']' && top != '[')
+                        || (c == '}' && top != '{')) {
+                    return false;
+                }
             }
         }
         return stack.isEmpty();
     }
     public static void main(String[] args) {
-        // lesson sample
-        System.out.println(ok("(())"));
+        // valid mixed brackets, mismatched closer (], and leftover opener (()
+        System.out.println(ok("({[]})"));
+        System.out.println(ok("(]"));
         System.out.println(ok("(()"));
     }
 }
@@ -79,9 +86,10 @@ public class ValidParens {
 ```output
 true
 false
+false
 ```
 
-The first line is `(())`, and it is `true`. The second line is `(()`, and it is `false`. `true` and `false` print without quotes.
+The first line is `({[]})`, and it is `true`. The second line is `(]`, and it is `false`. The third line is `(()`, and it is `false`. `true` and `false` print without quotes.
 
 An empty string never enters the loop. `isEmpty` is `true`. A lone `)` sees an empty stack and returns `false` before `pop`.
 
@@ -128,50 +136,62 @@ public class NextGreater {
 
 `ans[0]` is `3`. `ans[1]` is `3`. `ans[2]` is `-1`. An `int` cannot hold `null`. "Not found" is written as `-1`.
 
+### 3. Monotonic stack variants
+
+Think of a row of buildings: a taller building blocks every shorter building behind it from view, so you only keep heights in decreasing order on the stack. Flipping the comparison (`>=` instead of `<=`) keeps an increasing stack for **next smaller element**, and storing **indexes** instead of values lets you compute distances such as `j - i` (Daily Temperatures).
+
 ## Dry run
 
-Walk `(())` with the stack: each opener pushes and each closer pops, leaving the stack empty at the end so the first line prints `true`, whereas `(()` ends with one `(` left and prints `false`.
+Walk `({[]})` with the stack: each opener pushes and each closer matches the top opener before popping, leaving the stack empty so the first line prints `true`, whereas `(]` fails the match check (`(` vs `]`) and `(()` ends with one `(` left, printing `false` and `false`.
 
 Next greater walks `2, 1, 3` from the right: `3` gets `-1`, `1` sees `3`, and before `2` is answered the smaller `1` pops so `3` becomes its answer as well, printing `3`, `3`, and `-1`. Note that popping an empty stack is a failure, not zero.
 
 ## Common mistakes
 
 - Calling `pop` on an empty stack. Check `isEmpty` before `pop`.
-- Forgetting the final empty check. A leftover `(` means the brackets are not valid.
-- Storing a value when the later read needs that same peeked number, or storing an index when this code reads a value. Keep what you will read next.
+- Treating any non-`(` character as a valid closer without checking the matching pair (`(]` must return `false`).
+- Forgetting the final empty check. A leftover opener means the brackets are not valid.
+- Storing values when you need index distances (like Daily Temperatures), or pushing before popping smaller candidates in a monotonic stack.
 - Using a queue here. The newest opener is the one that must close first.
 
 ## Summary
 
-- **Same end.** Push and pop use the same top end. You do not pull from the middle.
-- **Parentheses.** `(` is pushed. Any other character asks for a pop. The stack must be empty at the end.
+- **Parentheses.** Openers `(`, `[`, `{` push; each closer must match the top opener, and the stack must be empty at the end.
 - **Next greater.** The scan runs from the right. A smaller or equal candidate pops. A bigger `peek` is the answer.
+- **Monotonic variants.** Flipping `<=` to `>=` gives next smaller, and storing indexes gives distances (`j - i`).
 - **Empty stack.** An empty stack on a closer means `false`. In next greater, an empty stack means `-1`.
-- **Sample.** `(())` is `true`. `(()` is `false`. The answers for `2, 1, 3` are `3`, `3`, and `-1`.
+- **Sample.** `({[]})` is `true`, `(]` and `(()` are `false`, and next greater for `2, 1, 3` is `3`, `3`, `-1`.
 
 The next chapter is the queue. There, the one who came first leaves first.
 
 ## Practice
 
-1. In what order do push and pop happen for `(())`, and why is the stack empty at the end?
+1. On a new input `"{[()]}"` vs `"(]"`, why does the first return `true` while the second returns `false`?
 
 :::answer
-**Answer:** The order is push, push, pop, pop. The stack is empty at the end, so the result is `true`. The first `(` is pushed. The second `(` is pushed. The first `)` removes the inner open. The second `)` removes the outer open. The size is `0`.
+**Answer:** `"{[()]}"` pushes `{`, `[`, `(`, then each closer matches and pops the exact opener on top, leaving the stack empty (`true`). In `"(]"`, `(` is pushed, then `]` does not match `(`, so it returns `false` immediately.
 
 ```java Dsa11Q1.java run
 import java.util.ArrayDeque;
 import java.util.Deque;
 public class Dsa11Q1 {
-    public static void main(String[] args) {
-        // two pushes then two pops leave the stack empty
-        String s = "(())";
+    static boolean ok(String s) {
         Deque<Character> stack = new ArrayDeque<>();
         for (int i = 0; i < s.length(); i++) {
-            if (s.charAt(i) == '(') stack.push('(');
-            else stack.pop();
+            char c = s.charAt(i);
+            if (c == '(' || c == '[' || c == '{') stack.push(c);
+            else {
+                if (stack.isEmpty()) return false;
+                char top = stack.pop();
+                if ((c == ')' && top != '(') || (c == ']' && top != '[') || (c == '}' && top != '{')) return false;
+            }
         }
-        System.out.println(stack.isEmpty());
-        System.out.println(stack.size());
+        return stack.isEmpty();
+    }
+    public static void main(String[] args) {
+        // matching mixed brackets vs mismatched (]
+        System.out.println(ok("{[()]}"));
+        System.out.println(ok("(]"));
     }
 }
 ```
@@ -180,7 +200,7 @@ public class Dsa11Q1 {
 
 ```output
 true
-0
+false
 ```
 :::
 
@@ -256,9 +276,9 @@ How does a stack keep last in, first out?
 :::
 
 :::qa
-Why is (()) valid and (() not valid?
+Why is ({[]}) valid and (] not valid?
 ---
-`(())` pushes twice and then pops twice. Each close finds a `(` on the stack. Nothing is left at the end, so `isEmpty` is true. `(()` pushes twice and pops once, so one `(` remains and the result is `false`.
+`({[]})` pushes `(`, `{`, `[`, and each closer matches the opener on top, leaving the stack empty at the end. In `(]`, `]` pops `(`, sees a mismatch, and returns `false` right away.
 :::
 
 :::qa

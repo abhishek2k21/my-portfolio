@@ -8,13 +8,9 @@ tags: [recursion, base-case, stack]
 
 ## Why it matters
 
-Recursion ka matlab hai ek method khud ko call kare. Aap methods bana chuke ho aur ek method se doosre method ko bulaya bhi hoga; yahan dono ka naam same hai, bas har call thoda chhota sawal leke aage jaati hai.
+Recursion ka matlab hai ek method khud ko chhote input par call kare aur base case par ruk jaaye. Yahan char ideas hain: base case, call stack par wait, `O(log10 n)` digit sum, aur branching `O(2^n)` Fibonacci (plus Java mein TCO na hona).
 
-Is chapter mein teen sawal hain: base case ke bina yeh call rukti kyun nahi, call stack har wait ko kaise yaad rakhta hai, aur digit sum aakhri digit ko alag karke chhote call par bharosa kyun karta hai.
-
-Do programs hain: `fact(5)` `120` deta hai aur `fact(1)` `1` deta hai, jabki `123` ke digits ka sum `6` aur `9` ka sum `9` aata hai. Numbers chhote rakhe hain taaki har call paper par likh sako—bada input abhi mat lena kyunki stack ki gehraai bhi ek limit hai, jiski baat beech mein aayegi.
-
-Loop se bhi factorial aur digit sum nikal sakte hain, isliye yeh chapter loop ko replace karne nahi aaya, balki "chhota sawal, phir jodna" ki aadat sikhane aaya hai. Baad mein trees isi aadat par chalenge, aur number par practice sasti hai jabki tree par wahi galti mehengi padti hai.
+Numbers chhote rakhe hain (`fact(5) = 120`, `sum(123) = 6`, `fib(6) = 8`) taaki har call paper par trace ho sake—yahi "chhota sawal, phir jodna" ki aadat aage trees mein kaam aayegi.
 
 ## Definition
 
@@ -26,7 +22,7 @@ Chhota example: `fact(3)` hai `3 * fact(2)`, `fact(2)` hai `2 * fact(1)`, aur `f
 
 ## Example
 
-Brute matlab pehla slow tarika—yahan ya to plain loop, ya aisi recursion jo chhoti hi na ho aur kabhi return na kare. Better matlab steps ginna: pehle base case tay karo, phir ek chhoti call lagao. Optimal matlab tight family ka naam bolna, jo in dono problems ke liye `O(n)` calls hai—factorial ko har `n` ki list nahi chahiye aur digit sum ko extra stack nahi chahiye. Memoization baad ka chapter hai; yahan jeet woh saaf base case hai jise aap dikha sako.
+Brute matlab pehla slow tarika—yahan ya to plain loop, ya aisi recursion jo chhoti hi na ho aur kabhi return na kare. Better matlab steps ginna: pehle base case tay karo, phir chhote call lagao. Optimal matlab tight family ka naam bolna: `fact(n)` `O(n)` calls aur `O(n)` stack frames leta hai, jabki `d` digits wale number `n` par digit sum `O(log10 n)` calls aur `O(d)` (`O(log10 n)`) call-stack space leta hai—bina kisi loop ke bhi recursion apna stack frame banati hai. Memoization baad ka chapter hai; yahan jeet woh saaf base case hai jise aap dikha sako.
 
 ### 1. Base case
 
@@ -75,6 +71,10 @@ public class FactorialDemo {
 
 Har call ek frame hai. Frame apna `n` yaad rakhta hai, aur yeh bhi yaad rakhta hai ki jawab aane ke baad kya karna hai. Frames ka dher stack hai.
 
+#### 2.1 Each call waits
+
+Har waiting call stack par tab tak ruki rehti hai jab tak chhoti call khuli ho. Frame `5` wait karta hai, frame `3` wait karta hai, aur frame `1` return karta hai.
+
 #### 2.2 A smaller problem
 
 ```text
@@ -88,6 +88,10 @@ fact(5) waits, then 5 * 24
 ### 3. Digit sum
 
 Digit sum wahi shape hai, alag jod. Multiply ki jagah aakhri digit plus bacha hua number. Base ab `0` hai, kyunki jod mein khali ka jawab `0` hota hai.
+
+#### 3.1 Last digit
+
+`123` chhilkar `12`, phir `1`, phir `0` banta hai. Har step mein `10` se divide hone par `d` digits ke liye `O(log10 n)` calls aur `O(d)` stack frames lagte hain.
 
 #### 3.2 Trust the rest
 
@@ -127,9 +131,42 @@ public class DigitSum {
 
 `123` ke digits `1 + 2 + 3` ka sum `6` hai, aur `9` ka digit sum `9` hai kyunki ek hi digit hai aur `sum(0)` zero jodta hai. Beech ke calls print nahi hote, isliye output sirf `main` ki do lines hain.
 
+### 4. Branching recursion and TCO
+
+#### 4.1 Fibonacci O(2^n)
+
+Abhi tak har call sirf ek chhoti call lagati thi (ek seedhi line). Branching recursion mein ek call do (ya zyada) calls mein bat jaati hai—jaise ek afwah jo har insaan se do doston tak phaile. `fib(n) = fib(n - 1) + fib(n - 2)` ek call tree banata hai jahan wahi subproblems baar-baar calculate hote hain, isliye time `O(2^n)` tak phail jaata hai (jabki stack depth `O(n)` rehti hai).
+
+```java FibDemo.java run
+public class FibDemo {
+    static int calls = 0;
+    static int fib(int n) {
+        calls++;
+        if (n <= 1) return n;
+        return fib(n - 1) + fib(n - 2);
+    }
+    public static void main(String[] args) {
+        // fib(6) = 8, and branching repeats work (25 calls)
+        System.out.println(fib(6));
+        System.out.println(calls);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+25
+```
+
+#### 4.2 No TCO in Java
+
+Kuch languages mein agar recursive call method ka bilkul aakhri kaam ho (tail recursion), to compiler purana stack frame reuse kar leta hai. Lekin **Java me TCO nahi hai** (JVM Tail Call Optimization nahi karta), isliye har recursive call naya stack frame banati hai—aur bahut gehre `n` par `StackOverflowError` aa sakta hai.
+
 ## Dry run
 
-`fact(5)` `fact(4)` ka wait karta hai, phir `fact(3)`, `fact(2)`, aur `fact(1)` tak jaata hai jahan `fact(1)` `1` lautaata hai. Wapas aate hue `2 * 1 = 2`, `3 * 2 = 6`, `4 * 6 = 24`, aur `5 * 24 = 120` milta hai, jabki `fact(1)` seedha `1` print karta hai. `sum(123)` `3 + sum(12)`, `2 + sum(1)`, aur `1 + sum(0)` jodta hai jisse wapas aate hue `1`, `3`, aur `6` banta hai, aur `sum(9)` `9 + sum(0)` se `9` print karta hai.
+`fact(5)` `fact(1)` tak wait karta hai aur wapas aate hue `2, 6, 24, 120` banata hai (`fact(1)` seedha `1` deta hai). `sum(123)` `3 + sum(12)`, `2 + sum(1)`, `1 + sum(0)` se `6` aur `sum(9)` `9` print karta hai, jabki `fib(6)` `25` calls mein `8` deta hai.
 
 ## Common mistakes
 
@@ -144,14 +181,14 @@ public class DigitSum {
 - **2. The call stack.** Frame apna `n` yaad rakhta hai, aur yeh bhi yaad rakhta hai ki jawab aane ke baad kya karna hai.
 - **3. Digit sum.** Multiply ki jagah aakhri digit plus bacha hua number.
 - Base case ke bina recursion nahi rukti. Har call chhota sawal poochti hai aur stack par wait karti hai, aur digit sum mein aakhri digit `% 10` hai jabki baaki `/ 10`.
-- Trace dubara padho, khali input aur ek item ka case bhi.
+- **4. Branching & TCO.** `fib(n)` jaise branching calls `O(2^n)` time lete hain, digit sum `O(log10 n)` (`O(d)` stack) leta hai, aur Java me TCO nahi hai isliye har call apna stack frame rakhti hai.
 
 ## Practice
 
-1. `fact` base case `0` return kare to `fact(5)` kya banega? Kyun?
+1. `fact` base case `0` return kare to `fact(6)` kya banega? Kyun?
 
 :::answer
-**Jawab:** `fact(5)` `0` ban jaata hai. Base `n <= 1` pe `0` lautaaye to `fact(1)` `0` hai. Wapas chadhte hue `fact(2) = 2 * 0 = 0`, `fact(3) = 3 * 0 = 0`, `fact(4) = 0`, `fact(5) = 0`.
+**Jawab:** `fact(6)` `0` ban jaata hai. Base `n <= 1` pe `0` lautaaye to `fact(1)` `0` hai. Wapas chadhte hue `fact(2) = 2 * 0 = 0`, aur isi tarah upar tak sab `0` ho jaata hai (`fact(6) = 0`).
 
 ```java Dsa04Q1.java run
 public class Dsa04Q1 {
@@ -161,7 +198,7 @@ public class Dsa04Q1 {
     }
     public static void main(String[] args) {
         // a zero base wipes every product above it
-        System.out.println(fact(5));
+        System.out.println(fact(6));
     }
 }
 ```
@@ -173,29 +210,29 @@ public class Dsa04Q1 {
 ```
 :::
 
-2. `fact(4)` ke wait ke dauran stack pe kaun kaun se `n` zinda hain?
+2. `sum(456)` ke wait ke dauran stack pe kaun kaun se `n` zinda hain, aur `O(log10 n)` calls kaise banti hain?
 
 :::answer
-**Jawab:** stack pe `4`, `3`, `2`, aur `1` zinda hain. `fact(4)` `fact(3)` ka wait karta hai. `fact(3)` `fact(2)` ka wait karta hai. `fact(2)` `fact(1)` ka wait karta hai. Base `1` return karne se pehle chaaron frames khule hain. Har frame apna `n` alag yaad rakhta hai.
+**Jawab:** stack pe `456`, `45`, `4`, aur `0` zinda hain—har digit ke liye ek frame (`O(d)` / `O(log10 n)`).
 
 ```java Dsa04Q2.java run
 public class Dsa04Q2 {
     static int[] stack = new int[8];
     static int top = 0;
-    static int fact(int n) {
+    static int sum(int n) {
         stack[top++] = n;
-        if (n <= 1) {
+        if (n == 0) {
             for (int i = 0; i < top; i++) System.out.println(stack[i]);
             top--;
-            return 1;
+            return 0;
         }
-        int ans = n * fact(n - 1);
+        int ans = (n % 10) + sum(n / 10);
         top--;
         return ans;
     }
     public static void main(String[] args) {
         // print the frames that are open when the base is reached
-        fact(4);
+        sum(456);
     }
 }
 ```
@@ -203,10 +240,10 @@ public class Dsa04Q2 {
 **Expected output**
 
 ```output
+456
+45
 4
-3
-2
-1
+0
 ```
 :::
 
@@ -257,7 +294,7 @@ StackOverflowError chhote factorial pe kyun nahi aati, aur kab aayegi?
 :::qa
 Base case return value operation pe depend kyun karti hai?
 ---
-Jo number khali hisaab mein milta hai, wahi base hai. Multiply mein khali product `1` hota hai. Kuch bhi `1` se guna karo, wahi rehta hai. Jod mein khali sum `0` hota hai. Kuch bhi `0` mein jodo, wahi rehta hai. `fact` isliye `1` deta hai. `sum` isliye `0` deta hai.
+Jo value khali hisaab ka identity element ho, wahi base hai: multiply mein `1` (kyunki `x * 1 = x`) aur addition mein `0` (kyunki `x + 0 = x`).
 :::
 
 :::qa
@@ -269,7 +306,7 @@ Pehle neeche jaate hue calls likho: `5` wait, `4` wait, `3` wait, `2` wait, `1` 
 :::qa
 n % 10 aur n / 10 ko ek saath kyun likhte hain?
 ---
-`% 10` aakhri digit nikalta hai bina number ko kharab kiye, agar aap use alag expression mein rakho. `/ 10` us digit ko hata ke bacha hua number deta hai, integer ki tarah. Dono mil ke ek digit chhilte hain. Agla call us chhote number pe hai. Sirf `%` karoge to number kabhi chhota nahi hoga.
+`% 10` aakhri digit nikalta hai aur `/ 10` use hata kar bacha hua integer deta hai. Dono milkar ek digit chhilte hain; sirf `%` karne par number kabhi chhota nahi hoga.
 :::
 
 ## Problems
@@ -278,7 +315,7 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 
 1. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) — Easy
 2. [Power of Two](https://leetcode.com/problems/power-of-two/) — Easy
-3. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy
-4. [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) — Easy
+3. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (baad me, ch25 ke baad)
+4. [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) — Easy (baad me, ch12 ke baad)
 5. [Pow(x, n)](https://leetcode.com/problems/powx-n/) — Medium
-6. [Subsets](https://leetcode.com/problems/subsets/) — Medium
+6. [Subsets](https://leetcode.com/problems/subsets/) — Medium (baad me, ch24 ke baad)

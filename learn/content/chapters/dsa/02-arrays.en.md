@@ -8,11 +8,7 @@ tags: [arrays, prefix-sum, rotation]
 
 ## Why it matters
 
-You have already built an array and know its slots, indexes, and `length`. Here the array is not just storage—questions land directly on that same line, asking for the sum of a range or shifting the whole row one step right. Neither question needs a new rule; each just makes index access fast and safe.
-
-This chapter asks three questions: why one prefix pass turns any later range sum into a single subtraction, why a right rotate must save the last value first and walk backward, and where fixed bounds or off-by-one bugs can break these programs.
-
-The samples are small. The first array is `2, 1, 3, 4`, where the prefix ends at `10` and the sum from index `1` through `3` is `8`. The second array is `1, 2, 3, 4`, which becomes `4, 1, 2, 3` after a right rotate by one. Notice that the program does not print every slot—an unprinted middle number is still there, just not shown.
+You already know array slots, indexes, and `length`. Here questions land directly on that row: summing a range in `O(1)`, rotating by `1` or `k` steps, and finding the best contiguous subarray sum. The prefix sample is `2, 1, 3, 4` (`10` total, `8` for `1..3`), and the rotate samples are `1, 2, 3, 4` and `1, 2, 3, 4, 5`.
 
 ## Definition
 
@@ -71,7 +67,7 @@ public class PrefixSum {
 
 A right rotate by one moves every value one index forward and brings the last slot's value to the front. The array's length stays the same—only the values shift.
 
-#### 2.2 Index movement
+#### 2.1 Index movement (by 1)
 
 ```text
 last = a[length - 1]
@@ -102,7 +98,51 @@ public class RotateRight {
 3
 ```
 
-#### 4.1 The running sum
+#### 2.2 Rotate by k (3-reverse trick)
+
+Picture a five-coach train `[1, 2, 3, 4, 5]` where the last `k = 2` coaches must move to the front. Shifting one coach at a time `k` times costs `O(n * k)`. Instead, reverse three times: reverse the whole train (`5, 4, 3, 2, 1`), reverse the first `k` coaches (`4, 5, 3, 2, 1`), and reverse the remaining `n - k` coaches (`4, 5, 1, 2, 3`). Always reduce `k = k % n` first so `k >= n` wraps cleanly. This runs in `O(n)` time and `O(1)` extra space.
+
+```java RotateByK.java run
+import java.util.Arrays;
+public class RotateByK {
+    static void reverse(int[] a, int l, int r) {
+        while (l < r) {
+            int t = a[l];
+            a[l] = a[r];
+            a[r] = t;
+            l++;
+            r--;
+        }
+    }
+    static void rotate(int[] a, int k) {
+        if (a.length == 0) return;
+        k %= a.length;
+        reverse(a, 0, a.length - 1);
+        reverse(a, 0, k - 1);
+        reverse(a, k, a.length - 1);
+    }
+    public static void main(String[] args) {
+        // rotate right by k = 2 and k = 7 (wraps around length 5)
+        int[] a = {1, 2, 3, 4, 5};
+        rotate(a, 2);
+        System.out.println(Arrays.toString(a));
+        int[] b = {1, 2, 3, 4, 5};
+        rotate(b, 7);
+        System.out.println(Arrays.toString(b));
+    }
+}
+```
+
+**Expected output**
+
+```output
+[4, 5, 1, 2, 3]
+[4, 5, 1, 2, 3]
+```
+
+### 3. Kadane's algorithm
+
+#### 3.1 The running sum
 
 Walk through the trace step by step:
 
@@ -116,7 +156,7 @@ Walk through the trace step by step:
 
 An empty array is not allowed for this method because reading `a[0]` would crash, so the caller must check the length first. On a single-element array the loop never runs, and that sole element is the best sum even if it is negative.
 
-#### 4.2 All negative, and a zero
+#### 3.2 All negative, and a zero
 
 The third sample is `{0}`, where the loop does not run and the output is `0`. Zero is a valid subarray—it neither beats positive windows nor breaks the all-negative rule.
 
@@ -152,7 +192,7 @@ public class KadaneDemo {
 
 ## Dry run
 
-Start with `2, 1, 3, 4`: the prefix slots are `2`, `3`, `6`, and `10`, so `10` is the first printed line, and the range from index `1` to `3` is `10 - 2 = 8` (matching `1 + 3 + 4`). The rotate sample starts as `1, 2, 3, 4`, saves `4`, and walks backward to become `4, 1, 2, 3`; printing indexes `0`, `1`, and `3` shows `4`, `1`, and `3` while index `2` stays `2`. Kadane on `{-2, 1, -3, 4, -1, 2, 1, -5, 4}` finds `4 + -1 + 2 + 1 = 6`, on `{-3, -1, -2}` it keeps `-1`, and on `{0}` it prints `0`.
+`2, 1, 3, 4` builds prefix `2, 3, 6, 10`, printing `10` and `10 - 2 = 8` for `1..3`. Rotate turns `1, 2, 3, 4` into `4, 1, 2, 3` (printing `4, 1, 3`), `RotateByK` turns `{1, 2, 3, 4, 5}` with `k = 2` into `[4, 5, 1, 2, 3]`, and Kadane prints `6`, `-1`, and `0`.
 
 ## Common mistakes
 
@@ -164,23 +204,23 @@ Start with `2, 1, 3, 4`: the prefix slots are `2`, `3`, `6`, and `10`, so `10` i
 ## Summary
 
 - **Prefix.** Add once. The sum from `L` to `R` is `pre[R] - pre[L - 1]`. When `L` is `0`, the answer is `pre[R]`.
-- **Rotate.** Save the last value first. Start the shift at the end, so an original value is not overwritten.
+- **Rotate.** For one step, save the last value and shift from the end; for `k` steps, reduce `k %= length` and run three reverses (full, `0..k-1`, `k..n-1`) in `O(n)` time and `O(1)` space.
 - **Bounds.** Index `0` is the first slot. The last legal index is `length - 1`. `a[length]` is outside the array.
 - **Kadane.** At each index, add the old sum or start a new stretch here. `best` does not fall because `cur` got smaller.
 - **Edges.** Do not read `a[0]` on an empty array. If every value is negative, the largest number is the best. A lone `0` is valid.
 
 ## Practice
 
-1. On the array `2, 1, 3, 4`, what is `pre[2]`, and which indexes does that sum cover?
+1. On the array `5, 2, 6, 1`, what is `pre[2]`, and which indexes does that sum cover?
 
 :::answer
-**Answer:** `pre[2]` is `6`. That sum covers indexes `0`, `1`, and `2`: `2 + 1 + 3`. `a` is `{2, 1, 3, 4}`. `pre[0]` is `2` by itself. `pre[1]` is `2 + 1 = 3`. `pre[2]` is `3 + 3 = 6`.
+**Answer:** `pre[2]` is `13`. That sum covers indexes `0`, `1`, and `2`: `5 + 2 + 6`. `a` is `{5, 2, 6, 1}`. `pre[0]` is `5` by itself. `pre[1]` is `5 + 2 = 7`. `pre[2]` is `7 + 6 = 13`.
 
 ```java Dsa02Q1.java run
 public class Dsa02Q1 {
     public static void main(String[] args) {
         // prefix at index 2 covers slots 0, 1, and 2
-        int[] a = {2, 1, 3, 4};
+        int[] a = {5, 2, 6, 1};
         int[] pre = new int[a.length];
         pre[0] = a[0];
         for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
@@ -193,21 +233,21 @@ public class Dsa02Q1 {
 **Expected output**
 
 ```output
-6
-6
+13
+13
 ```
 :::
 
-2. Why is the sum from indexes `1` through `3` equal to `pre[3] - pre[0]`? Why is `pre[3] - pre[1]` wrong?
+2. On `5, 2, 6, 1`, why is the sum from indexes `1` through `3` equal to `pre[3] - pre[0]`? Why is `pre[3] - pre[1]` wrong?
 
 :::answer
-**Answer:** `8` is right. `pre[3] - pre[1]` is `7`, and that is wrong. The prefix is `2, 3, 6, 10`. Indexes `1` through `3` hold `1, 3, 4`, and a direct add is `8`. `pre[3]` is the whole line, `10`.
+**Answer:** `9` is right (`2 + 6 + 1`). `pre[3] - pre[1]` is `7`, and that is wrong. The prefix is `5, 7, 13, 14`. `pre[3]` is `14`, and subtracting `pre[0] = 5` leaves `9`, whereas subtracting `pre[1]` drops `2` as well.
 
 ```java Dsa02Q2.java run
 public class Dsa02Q2 {
     public static void main(String[] args) {
         // subtract the slot before the range, not the range start
-        int[] a = {2, 1, 3, 4};
+        int[] a = {5, 2, 6, 1};
         int[] pre = new int[a.length];
         pre[0] = a[0];
         for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
@@ -220,21 +260,21 @@ public class Dsa02Q2 {
 **Expected output**
 
 ```output
-8
+9
 7
 ```
 :::
 
-3. Why should the prefix loop not start at `i = 0`?
+3. On `5, 2, 6, 1`, why should the prefix loop not start at `i = 0`?
 
 :::answer
-**Answer:** A loop from `i = 0` asks for `pre[-1]`, and that slot does not exist. The safe start writes `pre[0] = a[0] = 2`, then lets `i` begin at `1`.
+**Answer:** A loop from `i = 0` asks for `pre[-1]`, and that slot does not exist. The safe start writes `pre[0] = a[0] = 5`, then lets `i` begin at `1`.
 
 ```java Dsa02Q3.java run
 public class Dsa02Q3 {
     public static void main(String[] args) {
         // seed index 0 by hand, then add from index 1
-        int[] a = {2, 1, 3, 4};
+        int[] a = {5, 2, 6, 1};
         int[] pre = new int[a.length];
         pre[0] = a[0];
         for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
@@ -249,10 +289,10 @@ public class Dsa02Q3 {
 **Expected output**
 
 ```output
-2
-3
-6
-10
+5
+7
+13
+14
 ```
 :::
 
@@ -296,5 +336,5 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 2. [Rotate Array](https://leetcode.com/problems/rotate-array/) — Medium
 3. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium
 4. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) — Easy
-5. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium
+5. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium (later, after ch10)
 6. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) — Medium

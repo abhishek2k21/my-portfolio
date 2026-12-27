@@ -2,172 +2,284 @@
 title: "Window functions"
 slug: window-functions
 section: sql
-description: "A window keeps every sale and adds a running total beside it."
-tags: ["sql","window","over","row-number"]
+description: "Keep every row while computing running totals, RANK vs DENSE_RANK vs ROW_NUMBER, LAG/LEAD, and top-N per group."
+tags: ["sql","window","over","row-number","lag","lead","rank"]
 code: none
 ---
 
 ## Why it matters
 
-`GROUP BY` collapses Chennai's two sales into a single summary row, which is great until you still need each individual sale along with a running total beside it. A window function computes a value across a set of related rows without collapsing them away. In a real-world job, you see this on payment or order ledgers where every line item remains visible and a running balance sits in the next column; in interviews, you will be asked why the first Chennai row shows `2` and the second shows `5`, and why those numbers are not row numbers.
+`GROUP BY` collapses Chennai's sales into a single summary row, which is great until you still need every individual sale alongside a running total, a rank, or yesterday's quantity. A **window function** computes a value across a related set of rows without collapsing them away. In production, you use window functions for ledgers, leaderboards with ties, day-over-day comparisons (`LAG`/`LEAD`), and top-N-per-group reports—and interviews frequently test the difference between `ROW_NUMBER`, `RANK`, and `DENSE_RANK`.
 
 ## Definition
 
-A **window** is the set of rows a function can see relative to the current row, while keeping every row in the final result. `OVER` defines that window: `PARTITION BY city` splits the rows into one partition per city without deleting any rows, and `ORDER BY` inside `OVER` sorts the rows within each partition. Keep in mind that this inner `ORDER BY` only controls how the window calculates—the final output order is still controlled by the `ORDER BY` at the end of the `SELECT`.
+Think of a **window** like a sliding glass frame over a spreadsheet: each row looks through that frame at its neighbors (for example, all rows in the same city) and writes a calculated value in a new column without deleting any rows. `OVER (...)` defines the frame: `PARTITION BY city` splits rows into separate groups per city, and `ORDER BY` inside `OVER` sets the calculation order within each partition. That inner `ORDER BY` does *not* guarantee the final display order—keep a separate `ORDER BY` at the end of the `SELECT`.
 
-`SUM(qty) OVER (PARTITION BY city ORDER BY qty)` computes a running total because `ORDER BY qty` is present inside `OVER`, which sets the default frame from the first row of the partition through the current row. Without that inner `ORDER BY`, the same `SUM` would return the full city total (`5`) on every Chennai row; with it, Chennai prints `2` and then `5`.
+- **Running totals:** `SUM(qty) OVER (PARTITION BY city ORDER BY day)` sums from the start of the partition through the current row. Without the inner `ORDER BY`, `SUM` would repeat the entire city total on every row.
+- **Ranking (`ROW_NUMBER` vs `RANK` vs `DENSE_RANK`):** Imagine a race where two runners tie for second place. `ROW_NUMBER()` breaks ties arbitrarily (`1, 2, 3, 4`). `RANK()` gives both tied runners `2` and skips `3` (`1, 2, 2, 4`), just like Olympic medals. `DENSE_RANK()` gives both tied runners `2` and assigns `3` to the next runner with no gap (`1, 2, 2, 3`).
+- **Neighbor access (`LAG` / `LEAD`):** Like flipping one page backward or forward in a ledger, `LAG(qty)` reads the previous row in the partition and `LEAD(qty)` reads the next row, returning `NULL` at partition boundaries.
+- **Top-N per group:** Because SQL evaluates `WHERE` *before* window functions, you cannot write `WHERE ROW_NUMBER() OVER (...) <= 2` directly. Instead, compute the rank inside a `WITH` CTE and filter `WHERE rn <= 2` in the outer query.
 
-`ROW_NUMBER()` assigns a sequential position starting at `1` inside each partition rather than summing quantities. Even if two quantities were tied, `ROW_NUMBER()` would still assign distinct numbers (`RANK()` is what shares a number on a tie, though this dataset has no ties). Notice that `5` in the first query is a running sum, while `2` in the second query is a row position—they answer completely different questions.
-
-MySQL 8, Postgres, and SQLite all support `OVER` (older MySQL 5.7 does not). Since the build runner executes each script on a fresh SQLite database, the second script re-inserts the three sales from scratch and does not carry over anything from the first query.
+PostgreSQL, MySQL 8+, and SQLite 3.25+ all support these window functions (older MySQL 5.7 does not).
 
 ## Example
 
-Brute force adds the total in a second pass outside SQL, the better step computes the group total and joins it back, and the optimal step is one window, because one SELECT keeps the row and adds the total.
+A **brute-force** approach fetches all rows into application code and loops in memory to track running totals or ranks. A **better** approach computes aggregates with `GROUP BY` or self-joins and merges them back, which gets messy for ties and neighbor lookups. The **optimal** SQL solution uses window functions in a single pass.
 
-Three sale rows.
+All four queries below share this 6-row `sale` table (note the tie in Chennai where Bala and Chitra both have `qty = 3`):
 
-| city | qty |
-| --- | --- |
-| Chennai | 2 |
-| Chennai | 3 |
-| Bengaluru | 1 |
+| city | day | rep | qty |
+| --- | --- | --- | --- |
+| Chennai | 1 | Asha | 2 |
+| Chennai | 2 | Bala | 3 |
+| Chennai | 3 | Chitra | 3 |
+| Chennai | 4 | Deepa | 5 |
+| Bengaluru | 1 | Esha | 1 |
+| Bengaluru | 2 | Farhan | 4 |
+
+### 1. Running total per city (Dialect: SQLite 3; compatible with PostgreSQL, MySQL 8+)
 
 ```sql
-CREATE TABLE sale (city TEXT NOT NULL, qty INTEGER NOT NULL);
-INSERT INTO sale VALUES ('Chennai', 2), ('Chennai', 3), ('Bengaluru', 1);
-SELECT city, qty, SUM(qty) OVER (PARTITION BY city ORDER BY qty) AS running
-FROM sale ORDER BY city, qty;
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL 8+)
+CREATE TABLE sale (city TEXT NOT NULL, day INTEGER NOT NULL, rep TEXT NOT NULL, qty INTEGER NOT NULL);
+INSERT INTO sale VALUES
+  ('Chennai', 1, 'Asha', 2),
+  ('Chennai', 2, 'Bala', 3),
+  ('Chennai', 3, 'Chitra', 3),
+  ('Chennai', 4, 'Deepa', 5),
+  ('Bengaluru', 1, 'Esha', 1),
+  ('Bengaluru', 2, 'Farhan', 4);
+SELECT city, day, qty, SUM(qty) OVER (PARTITION BY city ORDER BY day) AS running
+FROM sale ORDER BY city, day;
 ```
 
 **Expected output**
 
 ```output
-city|qty|running
-Bengaluru|1|1
-Chennai|2|2
-Chennai|3|5
+city|day|qty|running
+Bengaluru|1|1|1
+Bengaluru|2|4|5
+Chennai|1|2|2
+Chennai|2|3|5
+Chennai|3|3|8
+Chennai|4|5|13
 ```
 
-The input order is Chennai 2, Chennai 3, Bengaluru 1. The result order is ORDER BY city, qty, so Bengaluru comes first. Bengaluru's partition has one row. qty is 1 and the running sum is 1. Chennai's partition is sorted by qty, so 2 comes before 3. The first Chennai row sees only 2, so running is 2. The second sees 2 and 3, so running is 5. Three input rows, three output rows. GROUP BY would have printed two rows. The window did not collapse them.
+### 2. `ROW_NUMBER` vs `RANK` vs `DENSE_RANK` on ties (Dialect: SQLite 3; compatible with PostgreSQL, MySQL 8+)
 
-ORDER BY qty inside the window builds the running sum. The sum resets when the partition changes. Bengaluru is alone at 1. Chennai is 2, then 2+3=5.
+Here `ORDER BY qty` inside `OVER` creates a tie at `qty = 3` in Chennai. Watch how `rn`, `rnk`, and `drnk` diverge on Deepa (`qty = 5`).
 
-| city | qty |
-| --- | --- |
-| Chennai | 2 |
-| Chennai | 3 |
-| Bengaluru | 1 |
+| city | day | rep | qty |
+| --- | --- | --- | --- |
+| Chennai | 1 | Asha | 2 |
+| Chennai | 2 | Bala | 3 |
+| Chennai | 3 | Chitra | 3 |
+| Chennai | 4 | Deepa | 5 |
+| Bengaluru | 1 | Esha | 1 |
+| Bengaluru | 2 | Farhan | 4 |
 
 ```sql
-CREATE TABLE sale (city TEXT NOT NULL, qty INTEGER NOT NULL);
-INSERT INTO sale VALUES ('Chennai', 2), ('Chennai', 3), ('Bengaluru', 1);
-SELECT city, qty, ROW_NUMBER() OVER (PARTITION BY city ORDER BY qty) AS rn
-FROM sale ORDER BY city, qty;
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL 8+)
+CREATE TABLE sale (city TEXT NOT NULL, day INTEGER NOT NULL, rep TEXT NOT NULL, qty INTEGER NOT NULL);
+INSERT INTO sale VALUES
+  ('Chennai', 1, 'Asha', 2),
+  ('Chennai', 2, 'Bala', 3),
+  ('Chennai', 3, 'Chitra', 3),
+  ('Chennai', 4, 'Deepa', 5),
+  ('Bengaluru', 1, 'Esha', 1),
+  ('Bengaluru', 2, 'Farhan', 4);
+SELECT city, rep, qty,
+  ROW_NUMBER() OVER (PARTITION BY city ORDER BY qty, day) AS rn,
+  RANK() OVER (PARTITION BY city ORDER BY qty) AS rnk,
+  DENSE_RANK() OVER (PARTITION BY city ORDER BY qty) AS drnk
+FROM sale ORDER BY city, qty, day;
 ```
 
 **Expected output**
 
 ```output
-city|qty|rn
-Bengaluru|1|1
-Chennai|2|1
-Chennai|3|2
+city|rep|qty|rn|rnk|drnk
+Bengaluru|Esha|1|1|1|1
+Bengaluru|Farhan|4|2|2|2
+Chennai|Asha|2|1|1|1
+Chennai|Bala|3|2|2|2
+Chennai|Chitra|3|3|2|2
+Chennai|Deepa|5|4|4|3
 ```
 
-ROW_NUMBER does not add. It writes 1, then 2. Chennai's second row is number 2, not the running 5.
+### 3. `LAG` and `LEAD` for previous and next day (Dialect: SQLite 3; compatible with PostgreSQL, MySQL 8+)
 
-The second script creates the table again, because each script has a new database. The first query's 5 does not appear here. rn is a new column. Bengaluru is number 1 because its partition is separate. Chennai's first line is number 1. Chennai's second line is number 2. The partition resets the number the same way it reset the running sum. Postgres starts this number at 1. MySQL 8 does too. SQLite does too. MySQL 5.7 does not know ROW_NUMBER. The result ORDER BY city, qty puts Bengaluru on top. The window ORDER BY qty sorts inside the partition. Those two ORDER BY clauses do different jobs. If two qty values were equal, ROW_NUMBER would still assign different numbers. This lesson has no equal qty, so the order is direct: 2 then 3 in Chennai, running 2 then 5, numbers 1 then 2. Do not treat those three figures as one column.
+| city | day | rep | qty |
+| --- | --- | --- | --- |
+| Chennai | 1 | Asha | 2 |
+| Chennai | 2 | Bala | 3 |
+| Chennai | 3 | Chitra | 3 |
+| Chennai | 4 | Deepa | 5 |
+| Bengaluru | 1 | Esha | 1 |
+| Bengaluru | 2 | Farhan | 4 |
+
+```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL 8+)
+CREATE TABLE sale (city TEXT NOT NULL, day INTEGER NOT NULL, rep TEXT NOT NULL, qty INTEGER NOT NULL);
+INSERT INTO sale VALUES
+  ('Chennai', 1, 'Asha', 2),
+  ('Chennai', 2, 'Bala', 3),
+  ('Chennai', 3, 'Chitra', 3),
+  ('Chennai', 4, 'Deepa', 5),
+  ('Bengaluru', 1, 'Esha', 1),
+  ('Bengaluru', 2, 'Farhan', 4);
+SELECT city, day, qty,
+  LAG(qty) OVER (PARTITION BY city ORDER BY day) AS prev_qty,
+  LEAD(qty) OVER (PARTITION BY city ORDER BY day) AS next_qty
+FROM sale ORDER BY city, day;
+```
+
+**Expected output**
+
+```output
+city|day|qty|prev_qty|next_qty
+Bengaluru|1|1|NULL|4
+Bengaluru|2|4|1|NULL
+Chennai|1|2|NULL|3
+Chennai|2|3|2|3
+Chennai|3|3|3|5
+Chennai|4|5|3|NULL
+```
+
+### 4. Top-2 sales per city using a CTE (Dialect: SQLite 3; compatible with PostgreSQL, MySQL 8+)
+
+| city | day | rep | qty |
+| --- | --- | --- | --- |
+| Chennai | 1 | Asha | 2 |
+| Chennai | 2 | Bala | 3 |
+| Chennai | 3 | Chitra | 3 |
+| Chennai | 4 | Deepa | 5 |
+| Bengaluru | 1 | Esha | 1 |
+| Bengaluru | 2 | Farhan | 4 |
+
+```sql
+-- Dialect: SQLite 3 (also PostgreSQL, MySQL 8+)
+CREATE TABLE sale (city TEXT NOT NULL, day INTEGER NOT NULL, rep TEXT NOT NULL, qty INTEGER NOT NULL);
+INSERT INTO sale VALUES
+  ('Chennai', 1, 'Asha', 2),
+  ('Chennai', 2, 'Bala', 3),
+  ('Chennai', 3, 'Chitra', 3),
+  ('Chennai', 4, 'Deepa', 5),
+  ('Bengaluru', 1, 'Esha', 1),
+  ('Bengaluru', 2, 'Farhan', 4);
+WITH ranked AS (
+  SELECT city, rep, qty,
+    ROW_NUMBER() OVER (PARTITION BY city ORDER BY qty DESC, day ASC) AS rn
+  FROM sale
+)
+SELECT city, rep, qty, rn FROM ranked WHERE rn <= 2 ORDER BY city, rn;
+```
+
+**Expected output**
+
+```output
+city|rep|qty|rn
+Bengaluru|Farhan|4|1
+Bengaluru|Esha|1|2
+Chennai|Deepa|5|1
+Chennai|Bala|3|2
+```
 
 ## Dry run
 
-Inserted order is Chennai 2, Chennai 3, Bengaluru 1. The output ORDER BY city, qty prints Bengaluru first. Its partition has one row, so running is 1 and the row number is 1. In Chennai the smaller qty 2 comes first. Running is 2. The row number is 1. The larger qty 3 comes next. Running is 2+3, which is 5. The row number is 2. There is no HAVING and no WHERE. Three rows stay three lines. A pipe sits between cells. The first header is city|qty|running. The second header is city|qty|rn. 5 is a sum. 2 on the number column is a position. Do not merge them into one column. SQLite prints these pipe tables. Postgres and MySQL 8 run the same shape. MySQL 5.7 stops on OVER. Change a qty and the old 5 is stale. Add the quantities again.
+In Query 1, Bengaluru's partition sums `1`, then `1+4 = 5`. Chennai's partition resets and sums `2`, `2+3 = 5`, `5+3 = 8`, `8+5 = 13`. All 6 rows remain in the output.
+
+In Query 2, Bala and Chitra tie at `qty = 3` in Chennai. `ROW_NUMBER` assigns `2` and `3`, so Deepa (`qty = 5`) gets `4`. `RANK` gives both `2` and skips `3`, so Deepa gets `4`. `DENSE_RANK` gives both `2` without leaving a gap, so Deepa gets `3`.
+
+In Query 3, `LAG(qty)` on Day 1 of each city has no previous row in that partition, so it returns `NULL` (it never crosses into Bengaluru from Chennai). Similarly, `LEAD(qty)` on the last day of each city returns `NULL`.
+
+In Query 4, the CTE ranks each city by `qty DESC, day ASC`. In Chennai, Deepa (`5`) is `1`, and Bala (`3`, day 2) beats Chitra (`3`, day 3) for `2`. Filtering `WHERE rn <= 2` outside the CTE returns the top 2 per city.
 
 ## Common mistakes
 
-- Expecting GROUP BY shape. The window keeps three lines. The collapse would keep two.
-- Reading 5 as a row number. 5 is 2 plus 3. The row number of that same sale is 2, in the other query.
-- Mixing the two ORDER BY clauses. The one inside OVER sorts the partition. The one at the end sorts the print.
-- Carrying the first script's 5 into the second script. The second script inserts the rows again on a new database.
-- Running this on MySQL 5.7. OVER arrives in MySQL 8. Postgres and SQLite already have it.
+- Filtering a window function directly in `WHERE` (e.g., `WHERE ROW_NUMBER() OVER (...) <= 2`). SQL evaluates `WHERE` before window functions; always wrap the window in a CTE or subquery first.
+- Confusing `RANK()` and `DENSE_RANK()`. On a tie at rank 2, `RANK()` jumps to 4 while `DENSE_RANK()` continues at 3.
+- Forgetting `PARTITION BY` in `LAG`/`LEAD`, which causes the first row of Chennai to pull the last row of Bengaluru.
+- Relying on the `ORDER BY` inside `OVER` to sort the final output. Always add an outer `ORDER BY` when presentation order matters.
+- Running window functions on MySQL 5.7. `OVER` requires MySQL 8+, PostgreSQL, or SQLite 3.25+.
 
 ## Summary
 
-- **Keep the row.** A window adds a value and does not erase the sale. Three rows stay three lines.
-- **Running sum.** Chennai shows 2, then 5. Bengaluru shows 1. The sum resets with the city.
-- **Frame.** ORDER BY inside OVER makes the sum grow through the current row. Without it, both Chennai lines would show 5.
-- **Row number.** ROW_NUMBER restarts at 1 per city. Chennai's second line is 2, which is not the sum 5.
-- **Engines.** Postgres, MySQL 8, and SQLite understand OVER. MySQL 5.7 does not. The build runs SQLite.
+- **Keep every row.** `PARTITION BY` groups rows for calculation without collapsing them like `GROUP BY`.
+- **Running totals.** `SUM(qty) OVER (PARTITION BY city ORDER BY day)` accumulates row by row and resets at each partition.
+- **Ranking ties.** `ROW_NUMBER` never ties (`1,2,3,4`), `RANK` leaves gaps (`1,2,2,4`), and `DENSE_RANK` leaves no gaps (`1,2,2,3`).
+- **`LAG` and `LEAD`.** Read previous and next rows within the same partition, returning `NULL` at partition edges.
+- **Top-N per group.** Compute the rank in a `WITH` CTE, then filter `WHERE rn <= N` in the outer `SELECT` (works in PostgreSQL, MySQL 8+, and SQLite).
 
-The next chapter is the key that identifies one row, and the key that points at a row in another table.
+The next chapter explains how indexes speed up lookups and how primary and secondary indexes work across engines.
 
 ## Practice
 
-1. Why does the first Chennai line show running 2, not 5?
+1. In Query 2, why does Deepa (`qty = 5`) receive `rnk = 4` from `RANK()` but `drnk = 3` from `DENSE_RANK()`?
 
 :::answer
-ORDER BY qty inside OVER sorts Chennai as 2 then 3. The frame includes rows up to the current one. The first row sees only 2, so running is 2. The next row sees 2 and 3, so running is 5.
+Bala and Chitra tie at `qty = 3`, so both get rank `2`. `RANK()` skips rank `3` because two rows occupied `2`, giving Deepa `4`. `DENSE_RANK()` never skips numbers, giving Deepa `3`.
 :::
 
-2. What does ROW_NUMBER print for the same three rows?
+2. Why does `prev_qty` show `NULL` on Chennai Day 1 in Query 3 instead of Bengaluru Day 2's `4`?
 
 :::answer
-Bengaluru is 1. Chennai's qty 2 is 1, because the number restarts in that city. Chennai's qty 3 is 2. The header is city|qty|rn. None of those numbers is the sum 5.
+`PARTITION BY city` isolates Chennai from Bengaluru. Because Chennai Day 1 is the first row in Chennai's partition, `LAG(qty)` has no prior row inside that partition and returns `NULL`.
 :::
 
-3. Why are there three output lines, not two?
+3. How would you change Query 4 if you wanted to keep *both* tied `qty = 3` rows (Bala and Chitra) in Chennai's top 2?
 
 :::answer
-A window does not collapse the group. PARTITION BY city only decides which rows the function sees. GROUP BY would print one Chennai row. This SELECT prints both Chennai sales and the Bengaluru sale.
+Replace `ROW_NUMBER()` with `DENSE_RANK() OVER (PARTITION BY city ORDER BY qty DESC)` and filter `WHERE drnk <= 2`. Both Bala and Chitra receive `drnk = 2` and are kept.
 :::
 
-4. Why is the 5 missing from the second output?
+4. Why does `SELECT ... WHERE ROW_NUMBER() OVER (...) = 1` fail with a syntax or misuse error in SQL?
 
 :::answer
-The second script runs on a new database and inserts the three rows again. It selects ROW_NUMBER, not SUM. The 5 belonged to the first query's running column and is not in this result.
+SQL evaluates `WHERE` before window functions are computed. Wrapping the window function in a `WITH` CTE or subquery ensures the rank exists before the outer `WHERE` filters it.
 :::
 
 ## Interview Q&A
 
 :::qa
-How is a window different from GROUP BY?
+How is a window function different from `GROUP BY`?
 ---
-GROUP BY collapses each city to one row. A window keeps every sale and adds a calculation beside it. On this input, GROUP BY city would return two rows. Both window queries return three rows: Bengaluru 1, Chennai 2, and Chennai 3.
+`GROUP BY` collapses each group into one summary row. A window function (`OVER`) computes aggregates, ranks, or neighbor values across a partition while keeping every original row in the result.
 :::
 
 :::qa
-Why is the running total 2 and then 5?
+What is the difference between `ROW_NUMBER()`, `RANK()`, and `DENSE_RANK()`?
 ---
-PARTITION BY city isolates Chennai. ORDER BY qty inside OVER puts 2 before 3. The default frame sums from the start of the partition through the current row. The first Chennai row sums to 2. The second sums 2 and 3, which is 5. Bengaluru is a different partition, so its running value is 1, not part of the Chennai sum.
+With values `2, 3, 3, 5`: `ROW_NUMBER()` assigns `1, 2, 3, 4` (distinct numbers even on ties); `RANK()` assigns `1, 2, 2, 4` (same rank on ties, then skips); `DENSE_RANK()` assigns `1, 2, 2, 3` (same rank on ties, no gaps).
 :::
 
 :::qa
-What would the Chennai lines show without ORDER BY inside OVER?
+How do `LAG` and `LEAD` work, and what do they return at boundaries?
 ---
-SUM(qty) OVER (PARTITION BY city) has no inner order, so each Chennai row sees the whole city total. Both Chennai lines would show 5. The script includes ORDER BY qty, which is why you see the growing 2 and then 5. The print ORDER BY is a separate clause and does not create that frame.
+`LAG(col, offset, default)` reads `offset` rows behind the current row inside the partition, and `LEAD` reads ahead. At the start or end of a partition, they return `NULL` (or the optional `default` value).
 :::
 
 :::qa
-What is the difference between the 5 and the row number 2?
+How do you write a top-N-per-group query in SQL?
 ---
-5 is SUM of the quantities 2 and 3. It appears in the running column of the first query. 2 in the second query is ROW_NUMBER of Chennai's second row. It is a position, starting at 1 in each city. The same sale can have a sum of 5 and a position of 2. They answer different questions.
+Assign a per-group rank inside a `WITH` CTE using `ROW_NUMBER()` or `DENSE_RANK() OVER (PARTITION BY group_col ORDER BY metric DESC)`, then filter `WHERE rnk <= N` in the outer query because `WHERE` cannot reference window functions directly.
 :::
 
 :::qa
-Where do MySQL and Postgres disagree on windows?
+What changes if you omit `ORDER BY` inside `SUM(qty) OVER (PARTITION BY city)`?
 ---
-Postgres and MySQL 8 both accept OVER, and SQLite does too. MySQL 5.7 has no window functions, so this script fails there. The words of the plan are not the topic here. The shape of the result, three rows with a running sum or a row number, is what MySQL 8 and Postgres share. The fence is the SQLite print.
+Without an inner `ORDER BY`, the window frame covers the entire partition, so every row in Chennai shows the full city total (`13`) instead of a growing running total (`2, 5, 8, 13`).
 :::
 
 :::qa
-What happens on a tie?
+Where do MySQL and Postgres disagree on window functions?
 ---
-This lesson has distinct quantities, so the order inside Chennai is simply 2 then 3. If two rows shared a qty, ROW_NUMBER would still give them different numbers. RANK would give them the same number. The running SUM with the default RANGE frame would also include peers that share the ORDER BY value. You do not see that case in these fences.
+PostgreSQL, MySQL 8+, and SQLite 3.25+ all support standard `OVER`, `RANK`, `DENSE_RANK`, `LAG`, and `LEAD`. MySQL 5.7 has no window functions at all, so any `OVER` query fails there.
 :::
 
 ## Problems
 
-Read these next. They are the official pages for window functions on each engine.
+Read these official pages for window functions, ranking, and `LAG`/`LEAD` across PostgreSQL, MySQL, and SQLite.
 
 1. [PostgreSQL window tutorial](https://www.postgresql.org/docs/current/tutorial-window.html)
 2. [PostgreSQL window functions](https://www.postgresql.org/docs/current/functions-window.html)

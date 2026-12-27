@@ -13,65 +13,70 @@ Suppose `dosa` costs 120 rupees, and your menu table stores that `120` on two se
 
 ## Definition
 
-Normalization means storing each fact in exactly one place. Here, the fact that `dosa` costs `120` is separate from the fact that `dosa` is served in a particular city. When both facts live on the same row, the price gets repeated for every city where the dish is sold.
+Normalization is a design process that eliminates duplication and prevents three anomalies—think of a shared spreadsheet where the same price is copied onto 10 rows:
+- **Update anomaly:** Updating `dosa` from 120 to 130 on one city row while forgetting another leaves contradictory data.
+- **Insertion anomaly:** If `dish` and `city` live in one table (`city NOT NULL`), you cannot add a new dish until it is served in a city.
+- **Deletion anomaly:** Deleting the last city row for a dish permanently erases that dish's price too.
 
-In the first table, there are three rows: `dosa` in Bengaluru at `120`, `dosa` in Chennai at `120`, and `idli` in Chennai at `40`. Every cell holds a single value, which satisfies the basic rule of First Normal Form (1NF). The cells themselves are fine—the problem is that `120` is written in two places.
+The Normal Forms fix these step by step:
+- **1NF (First Normal Form):** Every cell holds an atomic (single) value, there are no repeating groups/arrays, and the table has a primary key so duplicate rows cannot exist.
+- **2NF (Second Normal Form):** 1NF + no **partial dependency**—every non-key column must depend on the entire primary key, not just part of it.
+- **3NF (Third Normal Form):** 2NF + no **transitive dependency**—no non-key column may depend on another non-key column (break `A -> B -> C`).
+- **BCNF (Boyce-Codd Normal Form):** Every determinant (`X -> Y`) must be a **superkey**; it is a stricter form of 3NF that also removes anomalies between overlapping candidate keys.
 
-If we treat `(dish, city)` as the composite key, notice that the price depends only on `dish`; changing the city does not change the price. Because the price depends on only part of the key, that is a **partial dependency**. Second Normal Form (2NF) says that any fact not depending on the entire key should move to its own table.
-
-Third Normal Form (3NF) carries that same idea one step further: any fact that depends on the dish rather than the city belongs with the dish. So the price lives once in the `dish` table, while each city lives in a second table and points back to `dish.id`.
-
-In the normalized design, `dish` holds `dosa` (`id` 1, price `120`) and `idli` (`id` 2, price `40`), while `served` holds three rows: `(1, 'Bengaluru')`, `(1, 'Chennai')`, and `(2, 'Chennai')`. Joining them rebuilds the exact same three-row output, except now there is only one place to edit a price.
-
-To picture 3NF without another table, think of a student, a department, and the department head. The head depends on the department, not on the student. If you write the head's name on every student row, changing one department head forces you to update dozens of student rows. Keeping the head on the department row while the student stores only `department_id` eliminates that **transitive dependency**, which is exactly what 3NF breaks.
-
-MySQL and Postgres do not normalize tables for you—you choose the schema, and the engine simply runs the join without warning you that repeating `120` is a design flaw. A foreign key links `served.dish_id` to `dish.id`, which Postgres and MySQL InnoDB enforce automatically, while SQLite accepts the `REFERENCES` syntax and enforces it only when `PRAGMA foreign_keys = ON` is enabled. Since all IDs in this script are valid, all three engines return the same three lines; if you insert an invalid ID, Postgres and MySQL InnoDB raise an error, whereas SQLite accepts it unless the pragma is on.
-
-When should you intentionally store a price in two places? Only after you have measured a join in production and proven that a report misses its latency target without a denormalized copy. Until then, keep one fact in one place—copies go stale, while a join always reads the live row.
+Every normalized table must have an explicit `PRIMARY KEY` so duplicate rows are impossible.
 
 ## Example
 
-Brute force memorizes the three lines and keeps the two 120 cells in step by hand. The better step notices that 120 is written twice, and still copies both rows carefully. The optimal step stores the price once on the dish, stores the city in the other table, and rebuilds the three lines with a join. The build runs that second script.
+### 1) 2NF Decomposition: Menu Split (`dish` + `served`)
 
-The first menu stores the price beside each city.
+An unnormalized `menu(dish, city, price)` table has composite key `(dish, city)`, yet `price` depends only on `dish` (a partial dependency). Moving to 2NF splits it into two tables—each with its own `PRIMARY KEY`:
 
-| dish | city | price |
+| id | name | price |
 | --- | --- | --- |
-| dosa | Bengaluru | 120 |
-| dosa | Chennai | 120 |
-| idli | Chennai | 40 |
+| 1 | dosa | 120 |
+| 2 | idli | 40 |
+| 3 | vada | 50 |
+| 4 | poha | 45 |
+| 5 | paratha | 90 |
+
+**Dialect: SQLite** (DDL setup + Query 1: 2NF join rebuilding the 6-row menu)
 
 ```sql
-CREATE TABLE menu (dish TEXT NOT NULL, city TEXT NOT NULL, price INTEGER NOT NULL);
-INSERT INTO menu VALUES ('dosa', 'Bengaluru', 120), ('dosa', 'Chennai', 120), ('idli', 'Chennai', 40);
-SELECT dish, city, price FROM menu ORDER BY dish, city;
-```
+-- Dialect: SQLite (PostgreSQL: GENERATED ALWAYS AS IDENTITY, MySQL: AUTO_INCREMENT)
+PRAGMA foreign_keys = ON;
 
-**Expected output**
+CREATE TABLE dish (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INTEGER NOT NULL
+);
 
-```output
-dish|city|price
-dosa|Bengaluru|120
-dosa|Chennai|120
-idli|Chennai|40
-```
+CREATE TABLE served (
+  dish_id INTEGER NOT NULL REFERENCES dish(id),
+  city TEXT NOT NULL,
+  PRIMARY KEY (dish_id, city)
+);
 
-This output is the input, with an order. The query only sorts. The dosa price 120 sits on two lines. Change the Bengaluru line and leave the Chennai line, and the two cities disagree. The table does not catch that gap, because each row holds its own price.
+INSERT INTO dish VALUES
+  (1, 'dosa', 120),
+  (2, 'idli', 40),
+  (3, 'vada', 50),
+  (4, 'poha', 45),
+  (5, 'paratha', 90);
 
-After the split, the price lives on the dish. The city list only points at the dish id.
+INSERT INTO served VALUES
+  (1, 'Bengaluru'),
+  (1, 'Chennai'),
+  (2, 'Chennai'),
+  (3, 'Chennai'),
+  (4, 'Pune'),
+  (5, 'Delhi');
 
-| name | city | price |
-| --- | --- | --- |
-| dosa | Bengaluru | 120 |
-| dosa | Chennai | 120 |
-| idli | Chennai | 40 |
-
-```sql
-CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
-CREATE TABLE served (dish_id INTEGER NOT NULL REFERENCES dish(id), city TEXT NOT NULL);
-INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
-INSERT INTO served VALUES (1, 'Bengaluru'), (1, 'Chennai'), (2, 'Chennai');
-SELECT dish.name, served.city, dish.price FROM dish JOIN served ON served.dish_id = dish.id ORDER BY dish.name, served.city;
+SELECT d.name, s.city, d.price
+FROM dish d
+JOIN served s ON s.dish_id = d.id
+ORDER BY d.name, s.city;
 ```
 
 **Expected output**
@@ -81,102 +86,201 @@ name|city|price
 dosa|Bengaluru|120
 dosa|Chennai|120
 idli|Chennai|40
+paratha|Delhi|90
+poha|Pune|45
+vada|Chennai|50
 ```
 
-dish has two rows. served has three rows. The JOIN builds a row when served.dish_id equals dish.id. Dosa is id 1, so Bengaluru and Chennai both take 120. Idli is id 2, so Chennai takes 40. ORDER BY name, then city. The output matches the first script: dosa Bengaluru, dosa Chennai, idli Chennai.
+Current `served` rows for `dish` 1:
 
-The 120 is now one cell. Set it to 130. Both cities show 130 on the next join. There is no second copy to update. That is the work of this chapter.
+| dish_id | city |
+| --- | --- |
+| 1 | Bengaluru |
+| 1 | Chennai |
 
-The build gives each script a new database. The second script does not see the first table. It creates dish and served itself.
+**Dialect: SQLite** (Query 2: Update anomaly eliminated — updating `dish` 1 updates both cities to 130)
+
+```sql
+UPDATE dish SET price = 130 WHERE id = 1;
+
+SELECT d.name, s.city, d.price
+FROM dish d
+JOIN served s ON s.dish_id = d.id
+WHERE d.id = 1
+ORDER BY s.city;
+```
+
+**Expected output**
+
+```output
+name|city|price
+dosa|Bengaluru|130
+dosa|Chennai|130
+```
+
+### 2) 3NF Decomposition: Transitive Dependency (`student` -> `department` -> `head_name`)
+
+In a flat `student_flat(id, name, dept_name, head_name)` table, `id -> dept_name` and `dept_name -> head_name` form a **transitive dependency** (`head_name` depends on the department, not on the student). 3NF splits this into two tables:
+
+| id | name | dept_id |
+| --- | --- | --- |
+| 101 | Asha | 1 |
+| 102 | Ravi | 1 |
+| 103 | Meera | 2 |
+| 104 | Kabir | 2 |
+| 105 | Neha | 3 |
+
+**Dialect: SQLite** (Query 3: 3NF join — 5 students and 3 departments)
+
+```sql
+CREATE TABLE department (
+  id INTEGER PRIMARY KEY,
+  dept_name TEXT NOT NULL,
+  head_name TEXT NOT NULL
+);
+
+CREATE TABLE student (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  dept_id INTEGER NOT NULL REFERENCES department(id)
+);
+
+INSERT INTO department VALUES
+  (1, 'Computer Science', 'Dr. Rao'),
+  (2, 'Electronics', 'Dr. Iyer'),
+  (3, 'Mechanical', 'Dr. Nair');
+
+INSERT INTO student VALUES
+  (101, 'Asha', 1),
+  (102, 'Ravi', 1),
+  (103, 'Meera', 2),
+  (104, 'Kabir', 2),
+  (105, 'Neha', 3);
+
+SELECT st.id, st.name, dp.dept_name, dp.head_name
+FROM student st
+JOIN department dp ON dp.id = st.dept_id
+ORDER BY st.id;
+```
+
+**Expected output**
+
+```output
+id|name|dept_name|head_name
+101|Asha|Computer Science|Dr. Rao
+102|Ravi|Computer Science|Dr. Rao
+103|Meera|Electronics|Dr. Iyer
+104|Kabir|Electronics|Dr. Iyer
+105|Neha|Mechanical|Dr. Nair
+```
+
+The `department` table before the update:
+
+| id | dept_name | head_name |
+| --- | --- | --- |
+| 1 | Computer Science | Dr. Rao |
+| 2 | Electronics | Dr. Iyer |
+| 3 | Mechanical | Dr. Nair |
+
+**Dialect: SQLite** (Query 4: One `UPDATE` changes the department head for all students in that department)
+
+```sql
+UPDATE department SET head_name = 'Dr. Sen' WHERE id = 1;
+
+SELECT st.name, dp.dept_name, dp.head_name
+FROM student st
+JOIN department dp ON dp.id = st.dept_id
+WHERE dp.id = 1
+ORDER BY st.id;
+```
+
+**Expected output**
+
+```output
+name|dept_name|head_name
+Asha|Computer Science|Dr. Sen
+Ravi|Computer Science|Dr. Sen
+```
 
 ## Dry run
 
-The first table's rows are dosa Bengaluru 120, dosa Chennai 120, and idli Chennai 40. The price column repeats with the dish. Change the Bengaluru 120 to 130 and leave the Chennai 120. One dish now has two prices. The menu lies.
-
-In the second shape, dish id 1 holds 120 once. served stores only the city. The join matches id 1 to Bengaluru and attaches 120. It matches id 1 to Chennai and attaches the same 120. It matches id 2 to Chennai and attaches 40. The three lines come back. Changing 120 to 130 is one UPDATE, on dish id 1.
-
-MySQL and Postgres do not do this split for you. You choose the tables. A foreign key can reject a bad dish id. On SQLite that rejection runs when the pragma is on.
+1. **2NF Split:** `dish` stores each dish's price once (`id` PK), and `served` uses a composite PK `(dish_id, city)` so duplicate pairs are rejected. In Query 2, updating `dish` 1 to 130 immediately updates both Bengaluru and Chennai to 130 without touching `served`.
+2. **3NF Split:** `student` stores only the `dept_id` foreign key, while `head_name` lives once on `department`. In Query 4, updating `department` 1's head to `'Dr. Sen'` updates the joined output for both Asha and Ravi in a single write.
+3. **BCNF:** If a non-superkey column determines part of a candidate key, BCNF splits that dependency into its own table so every determinant is a superkey.
 
 ## Common mistakes
 
-- Leaving the price on every city row. One UPDATE skips a city, and the menu states two prices.
-- Treating the join as a second stored copy. The join builds the lines at read time. It does not store the dish price again.
-- Waiting for the engine to normalize. MySQL and Postgres run the tables you designed.
-- Seeing REFERENCES in SQLite and assuming a bad id always stops. With the pragma off, the reference is only text in the schema.
+- Calling the `menu(dish, city, price)` split 3NF—it is a **2NF** fix because `price` was partially dependent on `dish`, only part of the composite key `(dish, city)`.
+- Leaving out a `PRIMARY KEY` on normalized tables (such as omitting `PRIMARY KEY (dish_id, city)` on `served`), which allows duplicate rows.
+- Storing multi-valued cells in 1NF (such as `'Bengaluru, Chennai'`); every cell must be atomic.
+- Expecting the engine to normalize tables for you—MySQL, Postgres, and SQLite simply enforce the keys and joins you define.
 
 ## Summary
 
-- Normalization means one fact lives in one place. The dosa price lives once, on the dish.
-- The first table repeats 120 for two cities. Change one row, and the other row stays old.
-- Second normal form breaks a partial dependency. The price does not depend on the whole (dish, city) key.
-- Third normal form keeps a dish fact with the dish. The join rebuilds the three lines.
-- Postgres and MySQL InnoDB enforce a foreign key. SQLite enforces it when the pragma is on.
+- **Anomalies.** Unnormalized tables suffer from insertion, update, and deletion anomalies.
+- **1NF & 2NF.** 1NF enforces atomic cells and a PK; 2NF removes partial dependencies (`dish` + `served`).
+- **3NF & BCNF.** 3NF removes transitive dependencies (`student` -> `department` -> `head_name`); BCNF requires every determinant to be a superkey.
+- **Primary Keys.** Every normalized table must have an explicit `PRIMARY KEY` to prevent duplicate rows.
+- **Denormalization.** Only denormalize after measuring a real read-latency bottleneck in production.
 
-The next chapter is views and procedures. A SELECT gets a name there.
+The next chapter covers views and stored procedures.
 
 ## Practice
 
-1. How many times does the first table write the dosa price 120?
+1. Splitting `menu(dish, city, price)` into `dish(id, name, price)` and `served(dish_id, city)` is an example of which normal form, and what should `served`'s primary key be?
 
 :::answer
-Twice. Once with Bengaluru, and once with Chennai. The idli price 40 appears once, because idli is served in one city.
+It is an example of **2NF** (Second Normal Form) because `price` was partially dependent on `dish` alone, rather than the full composite key `(dish, city)`. `served` should have a composite `PRIMARY KEY (dish_id, city)` to prevent duplicate rows.
 :::
 
-2. Set the price of dish id 1 to 130. What do Bengaluru and Chennai show on the join?
+2. Which normal form does `student(id, name, dept_name, head_name)` violate, and why?
 
 :::answer
-Both cities show 130. The price is one cell on the dish. served only points at id 1. It does not keep its own price.
+It violates **3NF** because of a transitive dependency: `id -> dept_name -> head_name`. `head_name` depends on the non-key column `dept_name`, not directly on `id`.
 :::
 
-3. With a key of (dish, city), why does the price break second normal form?
+3. What are update, insertion, and deletion anomalies?
 
 :::answer
-The price depends only on the dish. A different city does not change it. The fact sits on part of the key. The whole key is dish plus city. The price moves to the dish table.
-:::
-
-4. Where do SQLite and Postgres differ on the foreign key?
-
-:::answer
-Postgres enforces REFERENCES. MySQL InnoDB does too. SQLite stores the clause and enforces it when the foreign_keys pragma is on. The ids in this script are valid, so the output matches on all three.
+An update anomaly occurs when a repeated fact is updated in one row but left stale in others. An insertion anomaly occurs when you cannot insert one entity without another. A deletion anomaly occurs when deleting a row accidentally erases an unrelated fact.
 :::
 
 ## Interview Q&A
 
 :::qa
-What does normalization mean, in one line?
+What is the difference between 1NF, 2NF, 3NF, and BCNF?
 ---
-Normalization means one fact lives in one place. The dosa price 120 lives once on the dish. The city lives in another table and points at the dish id. The join rebuilds the three lines of the report.
+**1NF:** Atomic cells, no repeating groups, and a primary key. **2NF:** 1NF + no partial dependency on part of a composite key. **3NF:** 2NF + no transitive dependency between non-key columns. **BCNF:** Every determinant must be a superkey.
 :::
 
 :::qa
-What does the report say when 120 sits on two rows?
+What are insertion, update, and deletion anomalies?
 ---
-One row's 120 changes and the other stays old. Bengaluru says 130 and Chennai says 120. They are the same dish. The table does not catch the gap, because each row holds its own price.
+**Update anomaly:** Updating one copy of a repeated fact leaves others stale. **Insertion anomaly:** Being unable to add a dish until it has a city. **Deletion anomaly:** Deleting the last city row for a dish also deletes the dish's price.
 :::
 
 :::qa
-What do 2NF and 3NF say about this menu?
+Give a real example of 3NF.
 ---
-With a key of (dish, city), the price depends only on the dish. That is a partial dependency, and second normal form moves it to its own table. Third normal form says a dish fact lives with the dish, away from the city. The department head is the same shape: the head lives on the department, away from every student row.
+In `student(id, name, dept_name, head_name)`, `head_name` depends on `dept_name` (`id -> dept_name -> head_name`), which is a transitive dependency. Splitting it into `department(id PK, dept_name, head_name)` and `student(id PK, name, dept_id FK)` achieves 3NF.
 :::
 
 :::qa
-Why is the join not a stale copy?
+Does every normalized table need a Primary Key?
 ---
-The join runs at read time. It takes the dish's current price and attaches the city. Change the price, and the next join shows the new number. There is no second stored price left to update.
+Yes. Without a `PRIMARY KEY`, a table can accumulate duplicate rows and cannot be cleanly referenced by foreign keys—for example, `served` needs `PRIMARY KEY (dish_id, city)`.
 :::
 
 :::qa
-What do MySQL and Postgres refuse to do here?
+When should you intentionally denormalize a table?
 ---
-They do not normalize for you. You choose the tables. Both enforce a foreign key when the engine is InnoDB or Postgres. SQLite enforces REFERENCES when the pragma is on. The split in this lesson is your work.
+Always start with a clean 3NF or BCNF design so facts never contradict each other. Only denormalize after measuring a real read-latency bottleneck in production and proving that avoiding the join is necessary.
 :::
 
-:::qa
-What is the transitive dependency in this chapter?
----
-Write the department head on the student row, and the head depends on the department, away from the student. One new head means many student rows to touch. Keep the head on the department row. The student keeps only the department id.
-:::
+### Say this in the interview:
+
+- "1NF enforces atomic cells and a PK, 2NF removes partial dependencies, 3NF removes transitive dependencies, and BCNF requires every determinant to be a superkey."
+- "Normalization eliminates insertion, update, and deletion anomalies—and every normalized table must have an explicit `PRIMARY KEY`."
 
 ## Problems
 

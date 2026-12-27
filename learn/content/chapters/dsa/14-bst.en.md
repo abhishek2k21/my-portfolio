@@ -10,7 +10,7 @@ tags: [bst, insert, search]
 
 In the last tree, `2` was larger than `1` yet still sat on the left—the walk ran, but the numbers were not sorted.
 
-A BST sends smaller keys left and keys that are not smaller right, so search chooses a single path at each step.
+A BST sends smaller keys left and larger keys right (ignoring duplicates), so search chooses a single path at each step.
 
 The first tree is `5, 2, 8, 1`, whose inorder is `1 2 5 8`: searching for `8` returns `true` and searching for `3` returns `false`. The second tree is `7, 3, 9, 1`, where the minimum is `1` and the root stays `7`.
 
@@ -37,6 +37,8 @@ node: 14 | 14 | 10
 
 Brute means scanning every node in `O(n)` while ignoring BST order. Better and optimal search, insert, and minimum follow comparisons in `O(h)` time—about `log n` on a balanced tree, or `n` on sorted inserts. Optimal delete fixes one node, whereas rebuilding the whole tree is brute repair.
 
+### 1. Ordering rule
+
 #### 1.1 Smaller goes left
 
 ```text
@@ -47,7 +49,7 @@ Brute means scanning every node in `O(n)` while ignoring BST order. Better and o
   1
 ```
 
-`5` is the first insert, so it stays the root. `2` goes left. `1` goes to the left of `2`.
+`5` is the first insert, so it starts as the root (until a later delete removes or replaces it). `2` goes left. `1` goes to the left of `2`.
 
 #### 1.2 Bigger goes right
 
@@ -61,7 +63,13 @@ Brute means scanning every node in `O(n)` while ignoring BST order. Better and o
 
 `8 > 5`, and the right was empty, so `8` is the right child of node `5`. In the second tree, `9` goes right and `1` goes furthest left.
 
-> Remember this: a smaller key goes left. A key that is not smaller goes right. The rule is on every node, not only the root. The first insert stays the root.
+> Remember this: a strictly smaller key goes left and a strictly larger key goes right (duplicates are ignored). The rule applies at every node, not only the root, and the first insert stays the root until deleted.
+
+### 2. Search and insert
+
+#### 2.1 Following one path
+
+Search compares `v` with `n.value`: if equal, return `true`; if smaller, go left; if larger, go right.
 
 #### 2.2 A missing key
 
@@ -77,7 +85,7 @@ public class BstDemo {
     static BstNode insert(BstNode n, int v) {
         if (n == null) return new BstNode(v);
         if (v < n.value) n.left = insert(n.left, v);
-        else n.right = insert(n.right, v);
+        else if (v > n.value) n.right = insert(n.right, v);
         return n;
     }
     static boolean search(BstNode n, int v) {
@@ -115,6 +123,8 @@ true
 false
 ```
 
+### 3. Inorder and minimum
+
 #### 3.1 Inorder is sorted
 
 With one space between keys, the output is `1 2 5 8`—sorted because left is smaller and right is larger.
@@ -133,7 +143,7 @@ public class BstMin {
     static BNode insert(BNode n, int v) {
         if (n == null) return new BNode(v);
         if (v < n.value) n.left = insert(n.left, v);
-        else n.right = insert(n.right, v);
+        else if (v > n.value) n.right = insert(n.right, v);
         return n;
     }
     static int min(BNode n) {
@@ -159,6 +169,8 @@ public class BstMin {
 
 ### 4. Delete
 
+#### 4.1 Three delete cases
+
 ```text
       5
    2     8
@@ -179,7 +191,7 @@ public class BstDelete {
     static BNode insert(BNode n, int v) {
         if (n == null) return new BNode(v);
         if (v < n.value) n.left = insert(n.left, v);
-        else n.right = insert(n.right, v);
+        else if (v > n.value) n.right = insert(n.right, v);
         return n;
     }
     static BNode minNode(BNode n) {
@@ -240,33 +252,94 @@ public class BstDelete {
 
 > Remember this: a leaf becomes null. One child moves up. With two children, the minimum value on the right is copied, and then that successor is deleted. A missing key does not change the line. The time is `O(h)`.
 
+### 5. Validate, Kth Smallest, and LCA
+
+#### 5.1 Bounds, inorder rank, and split point
+
+- **Validate BST:** Each node inherits a `(min, max)` ceiling from its ancestors—checking only `left < node < right` is not enough because a node deep in the left subtree could still exceed the root.
+- **Kth smallest:** Since inorder visits keys in sorted order, the `k`-th visited node is the `k`-th smallest.
+- **LCA:** Walk from the root—if both `p` and `q` are smaller, go left; if both are larger, go right; the split point where they diverge (or match `n`) is the Lowest Common Ancestor.
+
+```java BstExtras.java run
+class ENode {
+    int value;
+    ENode left, right;
+    ENode(int value) { this.value = value; }
+}
+public class BstExtras {
+    static ENode insert(ENode n, int v) {
+        if (n == null) return new ENode(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else if (v > n.value) n.right = insert(n.right, v);
+        return n;
+    }
+    static boolean isValid(ENode n, long min, long max) {
+        if (n == null) return true;
+        if (n.value <= min || n.value >= max) return false;
+        return isValid(n.left, min, n.value) && isValid(n.right, n.value, max);
+    }
+    static int count = 0, kthAns = -1;
+    static void kth(ENode n, int k) {
+        if (n == null) return;
+        kth(n.left, k);
+        if (++count == k) { kthAns = n.value; return; }
+        kth(n.right, k);
+    }
+    static ENode lca(ENode n, int p, int q) {
+        while (n != null) {
+            if (p < n.value && q < n.value) n = n.left;
+            else if (p > n.value && q > n.value) n = n.right;
+            else return n;
+        }
+        return null;
+    }
+    public static void main(String[] args) {
+        // tree: 5, 2, 8, 1, 3
+        ENode root = null;
+        for (int v : new int[]{5, 2, 8, 1, 3}) root = insert(root, v);
+        System.out.println(isValid(root, Long.MIN_VALUE, Long.MAX_VALUE));
+        kth(root, 3);
+        System.out.println(kthAns);
+        System.out.println(lca(root, 1, 3).value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+3
+2
+```
+
 ## Dry run
 
-The inorder of `5, 2, 8, 1` prints the sorted line `1 2 5 8`, while searching for `8` returns `true` and searching for `3` returns `false`. The minimum demo prints `1` followed by the root `7`. The delete demo prints `1 2 3 5 7 8 9`, then `2 3 5 7 8 9` after removing leaf `1`, then `2 3 5 7 9` after replacing `8`, and finally `3 5 7 9` twice—because deleting the missing `4` leaves the tree unchanged.
+`5, 2, 8, 1` prints `1 2 5 8`, search `8` is `true`, and `3` is `false`. Minimum prints `1` then `7`. Delete prints `1 2 3 5 7 8 9`, `2 3 5 7 8 9`, `2 3 5 7 9`, and `3 5 7 9` twice.
 
 ## Common mistakes
 
-- Allowing duplicates with no rule. This search treats equal as found. An equal insert needs one chosen side, and this search is not that insert.
-- Checking only the parent comparison. A valid tree needs the whole subtree inside the parent's bounds.
-- Deleting a two-child node by pointing both children at the parent. The successor has to take the place.
-- Calling minimum on an empty tree. The leftmost walk needs a node.
+- Allowing duplicates with no rule (this BST ignores duplicates and treats equal as found).
+- Checking only the parent comparison instead of passing `(min, max)` bounds down the subtree.
+- Deleting a two-child node without copying its inorder successor from the right subtree.
+- Calling minimum on an empty (`null`) tree.
 
 ## Summary
 
-- **Order.** On every node, a smaller key is on the left and a key that is not smaller is on the right. The first insert stays the root.
+- **Order.** On every node, smaller keys go left and larger keys go right (duplicates ignored). The first insert starts as the root until deleted.
 - **Search.** A missing key returns `false` at null, not an exception. `3` stops at the null right of `2` after `5`.
-- **Inorder.** Left, node, right gives a sorted line. On the first sample it is `1 2 5 8`.
-- **Minimum.** The leftmost node is the smallest. On the second sample it is `1`, and the root stays `7`.
+- **Inorder and Kth.** Left, node, right gives a sorted line (`1 2 5 8`), so the `k`-th visited node is the `k`-th smallest.
+- **Validate and LCA.** Validate passes `(min, max)` bounds down; LCA stops at the split point between `p` and `q`.
 - **Delete.** A leaf becomes null. One child moves up. Two children copy the successor. The missing `4` does not change the line.
 
 The next chapter is the heap. There, the smallest value stays at the root, and left and right do not have to be sorted against each other.
 
 ## Practice
 
-1. After inserting `5, 2, 8, 1`, which node is the parent of `8`, and why?
+1. On a new BST built from `{6, 2, 8, 0, 4}`, what is the LCA of `0` and `4`?
 
 :::answer
-**Answer:** `8` is the right child of node `5`. `8 > 5`, and the right of `5` was empty. Insert makes `5` the root. `2 < 5`, so it goes left. `1 < 2`, so it is the left of `2`.
+**Answer:** The LCA is `2`. Both `0` and `4` are smaller than `6` so the walk moves left to `2`, where `0 < 2 < 4` splits them.
 
 ```java Dsa14Q1.java run
 public class Dsa14Q1 {
@@ -278,15 +351,22 @@ public class Dsa14Q1 {
     static Node insert(Node n, int v) {
         if (n == null) return new Node(v);
         if (v < n.value) n.left = insert(n.left, v);
-        else n.right = insert(n.right, v);
+        else if (v > n.value) n.right = insert(n.right, v);
         return n;
     }
+    static Node lca(Node n, int p, int q) {
+        while (n != null) {
+            if (p < n.value && q < n.value) n = n.left;
+            else if (p > n.value && q > n.value) n = n.right;
+            else return n;
+        }
+        return null;
+    }
     public static void main(String[] args) {
-        // 8 is greater than the root 5, so it becomes the right child
+        // 0 and 4 both go left of 6, then split at 2
         Node root = null;
-        for (int v : new int[]{5, 2, 8, 1}) root = insert(root, v);
-        System.out.println(root.value);
-        System.out.println(root.right.value);
+        for (int v : new int[]{6, 2, 8, 0, 4}) root = insert(root, v);
+        System.out.println(lca(root, 0, 4).value);
     }
 }
 ```
@@ -294,8 +374,7 @@ public class Dsa14Q1 {
 **Expected output**
 
 ```output
-5
-8
+2
 ```
 :::
 
@@ -314,7 +393,7 @@ public class Dsa14Q2 {
     static Node insert(Node n, int v) {
         if (n == null) return new Node(v);
         if (v < n.value) n.left = insert(n.left, v);
-        else n.right = insert(n.right, v);
+        else if (v > n.value) n.right = insert(n.right, v);
         return n;
     }
     public static void main(String[] args) {
@@ -345,38 +424,21 @@ false
 ```
 :::
 
-3. Where does search for `5` find true? Does the walk reach `1`?
+3. On `{5, 2, 8, 1}`, what is the `2`nd smallest key?
 
 :::answer
-**Answer:** `true` is found at the root `5`. The walk does not reach `1`. The first line `n.value == 5` matches. The left call never runs.
+**Answer:** `2`, because inorder visits `1, 2, 5, 8` and the second visited node is `2`.
 
 ```java Dsa14Q3.java run
 public class Dsa14Q3 {
-    static class Node {
-        int value;
-        Node left, right;
-        Node(int value) { this.value = value; }
-    }
-    static Node insert(Node n, int v) {
-        if (n == null) return new Node(v);
-        if (v < n.value) n.left = insert(n.left, v);
-        else n.right = insert(n.right, v);
-        return n;
-    }
+    static class Node { int v; Node left, right; Node(int v) { this.v = v; } }
+    static int c = 0, ans = -1;
+    static void kth(Node n, int k) { if (n == null) return; kth(n.left, k); if (++c == k) ans = n.v; kth(n.right, k); }
     public static void main(String[] args) {
-        // 5 matches the root, so the left child 1 is never visited
-        Node root = null;
-        for (int v : new int[]{5, 2, 8, 1}) root = insert(root, v);
-        boolean reachedOne = false;
-        Node n = root;
-        boolean found = false;
-        while (n != null) {
-            if (n.value == 1) reachedOne = true;
-            if (n.value == 5) { found = true; break; }
-            n = 5 < n.value ? n.left : n.right;
-        }
-        System.out.println(found);
-        System.out.println(reachedOne);
+        // 2nd smallest key in {5, 2, 8, 1} is 2
+        Node r = new Node(5); r.left = new Node(2); r.right = new Node(8); r.left.left = new Node(1);
+        kth(r, 2);
+        System.out.println(ans);
     }
 }
 ```
@@ -384,8 +446,7 @@ public class Dsa14Q3 {
 **Expected output**
 
 ```output
-true
-false
+2
 ```
 :::
 
@@ -394,31 +455,31 @@ false
 :::qa
 What does the BST order rule say?
 ---
-On every node, a smaller key lives in the left tree. A key that is not smaller lives in the right tree. The same rule is on the root and on every child.
+On every node, a strictly smaller key lives in the left subtree and a strictly larger key lives in the right subtree (duplicates are ignored). The same rule applies to the root and every descendant.
 :::
 
 :::qa
 Why does search not throw on a missing key?
 ---
-Search reaches null and returns false. A missing key is a normal answer. `3` goes left from `5`, right from `2`, and stops on null. The program never reads `n.value` on that null.
+Search follows comparisons until it reaches `null` and returns `false` without ever reading `n.value` on `null`—a missing key is a normal answer, not an error.
 :::
 
 :::qa
 Why is inorder sorted on a BST?
 ---
-Inorder writes the left side, then the node, then the right side. The left side is smaller and the right side is larger, so smaller keys are written first. The first line is `1 2 5 8`.
+Inorder visits `left` (smaller), `node`, then `right` (larger) at every node, producing `1 2 5 8`.
 :::
 
 :::qa
 Why is the minimum at the leftmost node?
 ---
-A smaller key always went left, so the smallest key is where left ends. `min` moves left until left is null. On the second sample the walk goes from `7` to `3`, then stops on `1`. The root stays `7`.
+Smaller keys always go left, so walking `n = n.left` until `n.left == null` lands on the smallest key (`1`).
 :::
 
 :::qa
-Why does the first insert stay the root?
+Does the first insert always stay the root?
 ---
-On an empty tree, insert sees null and returns a new node. `main` stores that node as the root. The next insert attaches a child below it and returns the same root object.
+It starts as the root when the tree is empty, and subsequent inserts attach below it. However, if you later delete the root node (for example, replacing it with its inorder successor), the root value or node changes.
 :::
 
 ## Problems

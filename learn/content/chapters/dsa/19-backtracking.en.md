@@ -28,7 +28,7 @@ A better pattern is recursive choose, explore, undo: choose picks an option, exp
 
 For subsets and permutations, that recursion is optimal enumeration: each answer is built once, and failed branches are never stored. The time still equals the number of answers times the work to copy each one, since you cannot list all subsets of `n` in fewer than `O(2^n)` outputs.
 
-#### 1.2 Why undo
+#### 1.1 Why undo
 
 > Keep this: choose, explore, undo. Writing `false` on the shared `used` array is the undo. When a new `String` is built, the caller's path stays as it was.
 
@@ -75,7 +75,7 @@ public class SubsetDemo {
 
 `2` is the subset where `1` was skipped and `2` was taken. `1` appears later because the take call for `1` runs after its skip call returns, and `1,2` comes last with both numbers taken (adding a comma only when the path is already `"1"`).
 
-#### 3.2 Put the choice back
+#### 3.1 Put the choice back
 
 For `A` and `B`, both `used` flags start as `false` with an empty path. First, we take index `0` (`A`), set `used[0] = true`, and build path `A`. Inside the call, `A` is already used so `continue` skips it, leaving `B` free to form `AB`; once full length is reached, `AB` is printed, and on return `used[1]` and `used[0]` are reset to `false`.
 
@@ -113,6 +113,40 @@ AB BA
 
 `continue` skips that index without ending the method, so you avoid exploring an already-used letter and move on to the next free index. If you forget `used[i] = false`, `A` stays marked as used and `BA` never starts.
 
+#### 4.1 Duplicates and pruning (N-Queens)
+
+Think of handling duplicates like packing two identical white shirts—sort the array first so identical items sit side by side, then skip the second white shirt at the same decision level whenever the first was just skipped. For subsets, sorting and checking `if (i > start && a[i] == a[i - 1]) continue;` avoids duplicate subsets; for permutations, `if (i > 0 && a[i] == a[i - 1] && !used[i - 1]) continue;` avoids duplicate branches.
+
+Pruning means cutting off a doomed branch before filling the rest of it, like N-Queens: the moment a queen shares a column or diagonal with an earlier queen, stop exploring that branch. Using `col[c]`, `diag1[r - c + n]`, and `diag2[r + c]` makes each safety check `O(1)`; on `n = 4`, pruning finds the `2` valid boards without testing all `256` placements.
+
+```java NQueensCount.java run
+public class NQueensCount {
+    static int solve(int r, int n, boolean[] col, boolean[] d1, boolean[] d2) {
+        if (r == n) return 1;
+        int ways = 0;
+        for (int c = 0; c < n; c++) {
+            int id1 = r - c + n;
+            int id2 = r + c;
+            if (col[c] || d1[id1] || d2[id2]) continue; // prune attacked square
+            col[c] = d1[id1] = d2[id2] = true;
+            ways += solve(r + 1, n, col, d1, d2);
+            col[c] = d1[id1] = d2[id2] = false;
+        }
+        return ways;
+    }
+    public static void main(String[] args) {
+        int n = 4;
+        System.out.println(solve(0, n, new boolean[n], new boolean[2 * n], new boolean[2 * n]));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
 ## Dry run
 
 Subsets of `{1, 2}` print `-|2|1|1,2`.
@@ -138,7 +172,7 @@ If you forget the undo, the second permutation never starts.
 - **Subsets.** `{1, 2}` in skip-first order prints `-|2|1|1,2`, and the dash is the empty subset.
 - **Permutations.** On `A` and `B`, `AB` is built first, and `BA` is built after the undo.
 - **Used flag.** A permutation needs the flag, because the next letter can come from anywhere.
-- **Index.** A subset index only moves forward, so the same number does not come back.
+- **Duplicates and pruning.** Sort and skip same-level duplicates, and prune invalid branches early as in N-Queens (`2` solutions for `n = 4`).
 
 The next chapter is dynamic programming.
 There a smaller answer is stored, so you do not count it again.
@@ -211,20 +245,28 @@ public class Dsa19Q2 {
 ```
 :::
 
-3. Why does `path + "," + a[i]` add a comma only when the path is not already empty?
+3. On a new input `{1, 2, 2}`, how many unique subsets exist without duplicates?
 
 :::answer
-**Answer:** The comma is added only when the path is already non-empty. An empty path becomes `1`. Path `1` becomes `1,2`. A comma in front of the first number would make `,1`, which does not look like the subset.
+**Answer:** There are `6` unique subsets: `[]`, `[1]`, `[1,2]`, `[1,2,2]`, `[2]`, and `[2,2]`. After sorting, skipping `i > start && a[i] == a[i - 1]` at the same level prevents `[1,2]` and `[2]` from being generated twice.
 
 ```java Dsa19Q3.java run
+import java.util.Arrays;
+
 public class Dsa19Q3 {
-    static String next(String path, int value) {
-        return path.isEmpty() ? Integer.toString(value) : path + "," + value;
+    static int countUnique(int[] a, int start) {
+        int total = 1; // count current subset
+        for (int i = start; i < a.length; i++) {
+            if (i > start && a[i] == a[i - 1]) continue;
+            total += countUnique(a, i + 1);
+        }
+        return total;
     }
     public static void main(String[] args) {
-        // a comma is only a separator between two numbers already chosen
-        System.out.println(next("", 1));
-        System.out.println(next("1", 2));
+        // new input with duplicates: sort first, then skip same-level repeats
+        int[] a = {2, 1, 2};
+        Arrays.sort(a);
+        System.out.println(countUnique(a, 0));
     }
 }
 ```
@@ -232,8 +274,7 @@ public class Dsa19Q3 {
 **Expected output**
 
 ```output
-1
-1,2
+6
 ```
 :::
 

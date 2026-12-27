@@ -120,7 +120,7 @@
         <li>7 min read</li>
         <li><a class="tag" href="../../../search/?tag=oracle">oracle</a> <a class="tag" href="../../../search/?tag=sequence">sequence</a> <a class="tag" href="../../../search/?tag=nextval">nextval</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-nextval-table-ke-bahar-rehta-hai">NEXTVAL table ke bahar rehta hai</a></li><li><a href="#hi-gap-roll-back-se-wapas-nahi-aata">Gap roll back se wapas nahi aata</a></li><li><a href="#hi-identity-aur-autoincrement-column-par-rehte-hain">Identity aur AUTO_INCREMENT column par rehte hain</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-nextval-table-ke-bahar-rehta-hai">NEXTVAL table ke bahar rehta hai</a></li><li><a href="#hi-gap-roll-back-se-wapas-nahi-aata">Gap roll back se wapas nahi aata</a></li><li><a href="#hi-identity-postgres-sequences-aur-autoincrement">Identity, Postgres sequences, aur AUTO_INCREMENT</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Next primary key ke liye <code>max(id) + 1</code> use karna concurrency mein toot jaata hai, kyunki do sessions ek hi maximum padh kar same ID par takra sakte hain. Sequence is problem ko solve karta hai—yeh table ki rows se alag reh kar har call ko agla number deta hai, taaki ek saath chalne wale sessions ko hamesha alag IDs milein. Real-world job mein Oracle inserts explicitly <code>card_seq.NEXTVAL</code> likhte hain, jabki Postgres aur MySQL counter ko seedhe column par rakhte hain; interviews mein aapse <code>NEXTVAL</code>, <code>GENERATED AS IDENTITY</code>, aur <code>AUTO_INCREMENT</code> ke beech farak poochha jaata hai.</p>
 <h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
@@ -132,36 +132,69 @@
 <p>Usi session ke andar <code>CURRVAL</code> woh aakhri number lautaata hai jo <code>NEXTVAL</code> ne <em>isi</em> session ko diya tha (agar session ne abhi tak <code>NEXTVAL</code> call nahi kiya to <code>CURRVAL</code> error dega, aur yeh kabhi doosre session ka number nahi dikhata). Is tarah aap apni transaction dwara abhi banaya gaya ID pakad sakte hain.</p>
 <h3 id="hi-gap-roll-back-se-wapas-nahi-aata"><a href="#hi-gap-roll-back-se-wapas-nahi-aata" tabindex="-1">Gap roll back se wapas nahi aata</a></h3>
 <p><code>NEXTVAL</code> ek baar number de de to peeche nahi jaata—agar insert roll back ho jaaye, to woh number wapas nahi milta aur agli call <code>3</code> de sakti hai bhale hi <code>2</code> wali row kabhi commit na hui ho. Sequences performance ke liye memory cache mein kuch numbers pehle se reserve kar sakti hain; agar instance restart ho ya session drop ho, to bache hue cached numbers skip ho jaate hain. Interviews mein in gaps ko bug na kahein balki consumed numbers kahein, aur inhe kabhi <code>max(id) + 1</code> se bharne ki koshish na karein (primary key ko unique hona chahiye, gap-free nahi).</p>
-<h3 id="hi-identity-aur-autoincrement-column-par-rehte-hain"><a href="#hi-identity-aur-autoincrement-column-par-rehte-hain" tabindex="-1">Identity aur AUTO_INCREMENT column par rehte hain</a></h3>
-<p>PostgreSQL <code>id bigint GENERATED AS IDENTITY</code> (jo <code>serial</code> ka modern replacement hai) ke zariye counter ko seedhe column par rakhta hai, jisse insert mein <code>id</code> chhodne par engine khud agla number bhar deta hai. MySQL bhi <code>id BIGINT PRIMARY KEY AUTO_INCREMENT</code> ke saath yahi karta hai. Halanki Oracle 12c+ mein bhi column identity available hai, phir bhi kai Oracle teams explicit sequences aur <code>NEXTVAL</code> pasand karti hain kyunki ek hi standalone sequence ko kai tables share kar sakti hain.</p>
-<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Oracle sequence</th><th scope="col">PostgreSQL identity</th><th scope="col">MySQL AUTO_INCREMENT</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Alag object agla number deta hai</td><td>Counter column par hai</td><td>Counter column par hai</td></tr><tr><th scope="row">Syntax</th><td><code>card_seq.NEXTVAL</code></td><td><code>GENERATED AS IDENTITY</code></td><td><code>AUTO_INCREMENT</code></td></tr><tr><th scope="row">Kab use karo</th><td>Oracle insert ka id</td><td>Postgres insert ka id</td><td>MySQL insert ka id</td></tr><tr><th scope="row">Speed ya memory</th><td>Number table ke bahar, gap ho sakta hai</td><td>Engine column bharta hai</td><td>Engine column bharta hai</td></tr><tr><th scope="row">Common pitfall</th><td><code>max(id) + 1</code></td><td><code>NEXTVAL</code> bhool kar id khud likhna</td><td>Do sessions ko ek max dena</td></tr></tbody></table></div>
+<h3 id="hi-identity-postgres-sequences-aur-autoincrement"><a href="#hi-identity-postgres-sequences-aur-autoincrement" tabindex="-1">Identity, Postgres sequences, aur AUTO_INCREMENT</a></h3>
+<p>PostgreSQL mein <strong>dono</strong> options hain: aap Oracle ki tarah standalone <code>CREATE SEQUENCE card_seq</code> banakar <code>nextval('card_seq')</code> aur <code>currval('card_seq')</code> function call kar sakte hain, ya column par <code>id bigint GENERATED AS IDENTITY</code> (jo <code>serial</code> ka modern replacement hai aur internally ek sequence hi chalata hai) laga sakte hain taaki insert mein <code>id</code> chhodne par engine khud agla number bhar de. MySQL standalone sequences nahi rakhta—woh <code>id BIGINT PRIMARY KEY AUTO_INCREMENT</code> use karta hai. Halanki Oracle 12c+ mein bhi column identity available hai, phir bhi kai Oracle teams explicit sequences aur <code>NEXTVAL</code> pasand karti hain kyunki ek hi standalone sequence ko kai tables share kar sakti hain.</p>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Oracle sequence</th><th scope="col">PostgreSQL (<code>SEQUENCE</code> / <code>IDENTITY</code>)</th><th scope="col">MySQL AUTO_INCREMENT</th></tr></thead><tbody><tr><th scope="row">Kya hai</th><td>Alag object agla number deta hai</td><td>Standalone <code>CREATE SEQUENCE</code> + <code>GENERATED AS IDENTITY</code></td><td>Counter column par hai</td></tr><tr><th scope="row">Syntax</th><td><code>card_seq.NEXTVAL</code></td><td><code>nextval('card_seq')</code> ya <code>GENERATED AS IDENTITY</code></td><td><code>AUTO_INCREMENT</code></td></tr><tr><th scope="row">Kab use karo</th><td>Oracle insert ka id</td><td>Postgres insert ka id</td><td>MySQL insert ka id</td></tr><tr><th scope="row">Speed ya memory</th><td>Number table ke bahar, gap ho sakta hai</td><td>Sequence/identity table ke bahar, gap ho sakta hai</td><td>Engine column bharta hai</td></tr><tr><th scope="row">Common pitfall</th><td><code>max(id) + 1</code></td><td>Oracle ka <code>.NEXTVAL</code> syntax Postgres par copy karna</td><td>Do sessions ko ek max dena</td></tr></tbody></table></div>
 <p>Oracle par naya id <code>sequence_name.NEXTVAL</code> se lo, kyunki counter row ke andar nahi, alag sequence object mein rehta hai.</p>
 <p>Yeh page in statements ko SQLite par nahi chalati.</p>
 <h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
-<p>Do insert ek hi <code>card_seq</code> se id lenge. Dono rows ka id <code>1</code> hoga ya <code>1</code> phir <code>2</code>, yeh pehle guess karo.</p>
-<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE SEQUENCE card_seq START WITH 1 INCREMENT BY 1;
+<p>Neeche 5-row sample data (<code>Meera</code>, <code>Ravi</code>, <code>Asha</code>, <code>Kabir</code>, <code>Sara</code>) par 3 worked examples hain—Oracle, PostgreSQL, aur MySQL ke exact dialects ke saath.</p>
+<p><strong>Example 1 (Oracle — <code>CREATE SEQUENCE</code> aur <code>card_seq.NEXTVAL</code> 5 rows par):</strong></p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: Oracle
+CREATE SEQUENCE card_seq START WITH 1 INCREMENT BY 1;
 INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Meera');
-INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Ravi');</code></pre></figure>
-<p>Neeche ka result sample hai.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 Meera
-2 Ravi</code></pre></figure>
-<p>Pehli <code>NEXTVAL</code> <code>1</code> deti hai, kyunki start <code>1</code> hai. Doosri <code>NEXTVAL</code> <code>2</code> deti hai, kyunki increment <code>1</code> hai. <code>Meera</code> aur <code>Ravi</code> alag id rakhte hain. <code>max(id) + 1</code> is sample mein hai hi nahi. Do sessions isi sequence se alag number paate hain.</p>
-<p>Postgres aur MySQL id ko column par rakhte hain. Insert id kyun nahi likhta, yeh pehle guess karo.</p>
-<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pg_cards (
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Ravi');
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Asha');
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Kabir');
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Sara');
+SELECT id, holder FROM cards ORDER BY id;</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|holder
+1|Meera
+2|Ravi
+3|Asha
+4|Kabir
+5|Sara</code></pre></figure>
+<p><strong>Example 2 (PostgreSQL — <code>CREATE SEQUENCE</code> + <code>nextval('card_seq')</code> aur <code>GENERATED AS IDENTITY</code>):</strong></p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: PostgreSQL
+CREATE SEQUENCE card_seq START 1 INCREMENT 1;
+INSERT INTO cards (id, holder) VALUES
+  (nextval('card_seq'), 'Meera'),
+  (nextval('card_seq'), 'Ravi'),
+  (nextval('card_seq'), 'Asha'),
+  (nextval('card_seq'), 'Kabir'),
+  (nextval('card_seq'), 'Sara');
+
+-- Ya column-level identity:
+CREATE TABLE pg_cards (
   id bigint GENERATED AS IDENTITY PRIMARY KEY,
   holder text
-);
+);</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|holder
+1|Meera
+2|Ravi
+3|Asha
+4|Kabir
+5|Sara</code></pre></figure>
+<p>PostgreSQL mein standalone <code>CREATE SEQUENCE</code> aur <code>nextval('card_seq')</code> dono maujood hain; bas syntax dot-notation (<code>card_seq.NEXTVAL</code>) ke bajay function call (<code>nextval('card_seq')</code>) hai.</p>
+<p><strong>Example 3 (MySQL <code>AUTO_INCREMENT</code> &amp; rollback gap across 5 attempts):</strong></p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: MySQL
 CREATE TABLE my_cards (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
   holder VARCHAR(40)
-);</code></pre></figure>
-<p>Dono statements column par counter lagate hain. Insert sirf holder likhe to engine id bharta hai. Oracle wala insert <code>NEXTVAL</code> khud likhta hai, kyunki sequence alag object hai. <code>GENERATED AS IDENTITY</code> Postgres ka naam hai. <code>AUTO_INCREMENT</code> MySQL ka naam hai. Teeno ka matlab naya unique number hai. Jagah alag hai.</p>
-<p>Khud try karo. <code>Meera</code> wala insert roll back ho jaaye to agla <code>NEXTVAL</code> <code>2</code> kyun de sakta hai?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>NEXTVAL</code> number de kar aage badh chuka hota hai. Roll back use sequence ko wapas nahi karta. Agla call <code>2</code> de sakta hai, chahe <code>1</code> wali row table mein na ho. Yeh gap normal hai. Use <code>max(id) + 1</code> se mat bharo, kyunki do sessions phir ek hi max padh sakte hain.</p></div></details>
+);
+-- Agar id=2 (Ravi) wala insert ROLLBACK ho jaaye aur baaki 4 commit hon:</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|holder
+1|Meera
+3|Asha
+4|Kabir
+5|Sara</code></pre></figure>
+<p><code>id=2</code> roll back hone ke baad bhi counter <code>2</code> ko wapas nahi deta; agli row <code>Asha</code> ko <code>3</code> milta hai.</p>
+<p>Khud try karo. <code>Ravi</code> wala insert roll back ho jaaye to agla <code>NEXTVAL</code> <code>3</code> kyun deta hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>NEXTVAL</code> number <code>2</code> de kar aage badh chuka hota hai. Roll back table ki row hata deta hai, sequence ko peeche nahi karta. Isliye agli call <code>3</code> deti hai, aur <code>1, 3, 4, 5</code> ka gap bilkul normal hai.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li><code>max(id) + 1</code> se naya id banana. Do sessions ek hi max padh kar ek hi id bana lete hain.</li><li>Roll back ke gap ko bug kehna. <code>NEXTVAL</code> wapas nahi aata.</li><li><code>CURRVAL</code> us session mein padhna jisne <code>NEXTVAL</code> abhi tak nahi maanga.</li><li>Postgres par <code>VARCHAR2</code> ki tarah <code>NEXTVAL</code> har insert par copy kar dena, jab identity column khud bharti hai.</li><li>MySQL par alag sequence maangna, jab <code>AUTO_INCREMENT</code> column par hai.</li></ul>
+<ul><li><code>max(id) + 1</code> se naya id banana. Do sessions ek hi max padh kar ek hi id bana lete hain.</li><li>Roll back ke gap ko bug kehna. <code>NEXTVAL</code> wapas nahi aata.</li><li><code>CURRVAL</code> us session mein padhna jisne <code>NEXTVAL</code> abhi tak nahi maanga.</li><li>Oracle ka <code>card_seq.NEXTVAL</code> syntax seedhe Postgres par copy kar dena—Postgres mein <code>CREATE SEQUENCE</code> toh hota hai, par call <code>nextval('card_seq')</code> likhte hain (ya <code>GENERATED AS IDENTITY</code> use karte hain).</li><li>MySQL par alag <code>CREATE SEQUENCE</code> maangna, jab wahan <code>AUTO_INCREMENT</code> column par rehta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>NEXTVAL.</strong> <code>card_seq.NEXTVAL</code> agla number deta hai. <code>Meera</code> <code>1</code> leti hai aur <code>Ravi</code> <code>2</code>.</li><li><strong>Bahar.</strong> Sequence table ki row nahi hai. Insert use khud likhta hai.</li><li><strong>Gap.</strong> Roll back number wapas nahi karta. Agla id jump kar sakta hai.</li><li><strong>Identity.</strong> PostgreSQL counter column par <code>GENERATED AS IDENTITY</code> se rakhta hai.</li><li><strong>AUTO_INCREMENT.</strong> MySQL counter column par rakhta hai, alag sequence object roz nahi likhta.</li></ul>
+<ul><li><strong>NEXTVAL.</strong> <code>card_seq.NEXTVAL</code> agla number deta hai. <code>Meera</code> <code>1</code> leti hai aur <code>Ravi</code> <code>2</code>.</li><li><strong>Bahar.</strong> Sequence table ki row nahi hai. Insert use khud likhta hai.</li><li><strong>Gap.</strong> Roll back number wapas nahi karta. Agla id jump kar sakta hai.</li><li><strong>Identity aur Postgres sequences.</strong> PostgreSQL mein standalone <code>CREATE SEQUENCE</code> + <code>nextval('seq')</code> aur column-level <code>GENERATED AS IDENTITY</code> dono milte hain.</li><li><strong>AUTO_INCREMENT.</strong> MySQL counter column par rakhta hai, alag sequence object roz nahi likhta.</li></ul>
 <p>Agla chapter Oracle pagination hai, jahan pehla page <code>FETCH FIRST</code> se kata jaata hai.</p>
 <h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>card_seq</code> start <code>1</code> aur increment <code>1</code> ho. <code>Meera</code> ke baad <code>Ravi</code> ka id kya hoga?</li></ol>
@@ -171,7 +204,7 @@ CREATE TABLE my_cards (
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="hi-q1"><summary>NEXTVAL max(id) + 1 se alag kyun hai?</summary><div class="qa__a prose"><p><code>card_seq.NEXTVAL</code> sequence object se agla number leta hai. Do sessions ko do number milte hain. <code>max(id) + 1</code> table ki rows padhta hai. Do sessions ek hi max dekh sakte hain aur ek hi id insert kar sakte hain. Sequence table ke bahar rehti hai, isliye woh race us max par nahi hoti.</p></div></details>
 <details class="note qa" id="hi-q2"><summary>CURRVAL kab kaam karta hai?</summary><div class="qa__a prose"><p><code>CURRVAL</code> usi session ka pichhla <code>NEXTVAL</code> hai. Jis session ne <code>NEXTVAL</code> maang liya ho, woh apna number padh sakta hai. Jisne abhi tak nahi maanga, woh <code>CURRVAL</code> nahi padh sakta. Doosre session ka number is session ka <code>CURRVAL</code> nahi hai. Apni insert ke baad apna id yahin se milta hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>PostgreSQL aur MySQL id alag kaise dete hain?</summary><div class="qa__a prose"><p>PostgreSQL <code>GENERATED AS IDENTITY</code> column par counter rakhta hai. MySQL <code>AUTO_INCREMENT</code> column par rakhta hai. Insert id chhod sakta hai, aur engine bharta hai. Oracle insert <code>sequence_name.NEXTVAL</code> khud likhta hai, kyunki sequence alag object hai. Teeno naya unique number dete hain. Jagah aur syntax alag hain.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>PostgreSQL aur MySQL id alag kaise dete hain?</summary><div class="qa__a prose"><p>PostgreSQL mein <code>CREATE SEQUENCE</code> + <code>nextval('card_seq')</code> aur column-level <code>GENERATED AS IDENTITY</code> dono options hain. MySQL <code>AUTO_INCREMENT</code> column par rakhta hai. Oracle <code>sequence_name.NEXTVAL</code> (ya 12c+ identity) use karta hai. Teeno naya unique number dete hain, bas syntax aur object model alag hain.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Sequence mein gap bura kyun nahi hai?</summary><div class="qa__a prose"><p>Roll back ya cache number ko aage badha chuki hoti hai aur use wapas nahi karti. Table mein <code>2</code> ki row na ho aur agla id <code>3</code> ho, yeh normal hai. Primary key unique honi chahiye, lagatar nahi. Gap ko <code>max(id) + 1</code> se bharoge to do sessions phir ek hi number bana sakte hain. Gap ko consumed number kaho.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../oracle-types/"><span>Pichla</span><strong>Oracle types</strong></a><a class="pager__next" href="../oracle-pagination/"><span>Agla</span><strong>Oracle pagination</strong></a></nav>
@@ -180,10 +213,10 @@ CREATE TABLE my_cards (
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 16 of 20</p>
       <p class="lede">A new id comes from sequence_name.NEXTVAL. PostgreSQL uses identity. MySQL uses AUTO_INCREMENT.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>6 min read</li>
         <li><a class="tag" href="../../../search/?tag=oracle">oracle</a> <a class="tag" href="../../../search/?tag=sequence">sequence</a> <a class="tag" href="../../../search/?tag=nextval">nextval</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-nextval-lives-outside-the-table">NEXTVAL lives outside the table</a></li><li><a href="#en-a-gap-does-not-come-back-after-roll-back">A gap does not come back after roll back</a></li><li><a href="#en-identity-and-autoincrement-live-on-the-column">Identity and AUTO_INCREMENT live on the column</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-nextval-lives-outside-the-table">NEXTVAL lives outside the table</a></li><li><a href="#en-a-gap-does-not-come-back-after-roll-back">A gap does not come back after roll back</a></li><li><a href="#en-identity-postgres-sequences-and-autoincrement">Identity, Postgres sequences, and AUTO_INCREMENT</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>Using <code>max(id) + 1</code> to pick the next primary key breaks under concurrency: two sessions can read the same maximum and collide on the exact same ID. A sequence solves this by handing out the next number independently of the table's rows, so concurrent sessions always receive distinct IDs. In a real-world job, Oracle inserts write <code>card_seq.NEXTVAL</code> explicitly, whereas Postgres and MySQL keep the counter directly on the column; in interviews, you are expected to distinguish <code>NEXTVAL</code>, <code>GENERATED AS IDENTITY</code>, and <code>AUTO_INCREMENT</code>.</p>
 <h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
@@ -195,36 +228,69 @@ CREATE TABLE my_cards (
 <p>Within the same session, <code>CURRVAL</code> returns the last number <code>NEXTVAL</code> handed to <em>that</em> session (it fails if <code>NEXTVAL</code> has not been called yet in the session, and it never leaks another session's number). That is how you grab the ID your transaction just generated.</p>
 <h3 id="en-a-gap-does-not-come-back-after-roll-back"><a href="#en-a-gap-does-not-come-back-after-roll-back" tabindex="-1">A gap does not come back after roll back</a></h3>
 <p>Once <code>NEXTVAL</code> issues a number, it never goes backward—if an insert rolls back, that number is discarded, so the next call may return <code>3</code> even though row <code>2</code> never committed. Sequences can also pre-allocate numbers in a memory cache to avoid writing to disk on every insert; if the instance restarts or a session drops, unused cached numbers are skipped. In interviews, treat these gaps as normal consumed numbers rather than bugs, and never try to plug them with <code>max(id) + 1</code> (primary keys need uniqueness, not gap-free numbering).</p>
-<h3 id="en-identity-and-autoincrement-live-on-the-column"><a href="#en-identity-and-autoincrement-live-on-the-column" tabindex="-1">Identity and AUTO_INCREMENT live on the column</a></h3>
-<p>PostgreSQL attaches the counter directly to the column via <code>id bigint GENERATED AS IDENTITY</code> (the modern replacement for <code>serial</code>), so inserts can omit <code>id</code> and let the engine fill it automatically. MySQL does the same with <code>id BIGINT PRIMARY KEY AUTO_INCREMENT</code>. While Oracle 12c+ also supports column identity, many Oracle codebases still prefer explicit sequences and <code>NEXTVAL</code> because a single standalone sequence can be shared across multiple tables.</p>
-<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Oracle sequence</th><th scope="col">PostgreSQL identity</th><th scope="col">MySQL AUTO_INCREMENT</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>A separate object hands out the next number</td><td>The counter is on the column</td><td>The counter is on the column</td></tr><tr><th scope="row">Syntax</th><td><code>card_seq.NEXTVAL</code></td><td><code>GENERATED AS IDENTITY</code></td><td><code>AUTO_INCREMENT</code></td></tr><tr><th scope="row">When to use</th><td>The id of an Oracle insert</td><td>The id of a Postgres insert</td><td>The id of a MySQL insert</td></tr><tr><th scope="row">Speed or memory</th><td>The number lives outside the table, and a gap is possible</td><td>The engine fills the column</td><td>The engine fills the column</td></tr><tr><th scope="row">Common pitfall</th><td><code>max(id) + 1</code></td><td>Writing the id yourself and forgetting the column fills it</td><td>Giving two sessions one max</td></tr></tbody></table></div>
+<h3 id="en-identity-postgres-sequences-and-autoincrement"><a href="#en-identity-postgres-sequences-and-autoincrement" tabindex="-1">Identity, Postgres sequences, and AUTO_INCREMENT</a></h3>
+<p>PostgreSQL supports <strong>both</strong> options: you can create a standalone <code>CREATE SEQUENCE card_seq</code> and call <code>nextval('card_seq')</code> / <code>currval('card_seq')</code>, or attach <code>id bigint GENERATED AS IDENTITY</code> directly to the column (the modern replacement for <code>serial</code>, backed by an internal sequence) so inserts can omit <code>id</code>. MySQL does not have standalone sequence objects—it uses <code>id BIGINT PRIMARY KEY AUTO_INCREMENT</code> on the column. While Oracle 12c+ also supports column identity, many Oracle codebases still prefer explicit sequences and <code>NEXTVAL</code> because a single standalone sequence can be shared across multiple tables.</p>
+<div class="table-wrap"><table><thead><tr><td aria-hidden="true"></td><th scope="col">Oracle sequence</th><th scope="col">PostgreSQL (<code>SEQUENCE</code> / <code>IDENTITY</code>)</th><th scope="col">MySQL AUTO_INCREMENT</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>A separate object hands out the next number</td><td>Standalone <code>CREATE SEQUENCE</code> + <code>GENERATED AS IDENTITY</code></td><td>The counter is on the column</td></tr><tr><th scope="row">Syntax</th><td><code>card_seq.NEXTVAL</code></td><td><code>nextval('card_seq')</code> or <code>GENERATED AS IDENTITY</code></td><td><code>AUTO_INCREMENT</code></td></tr><tr><th scope="row">When to use</th><td>The id of an Oracle insert</td><td>The id of a Postgres insert</td><td>The id of a MySQL insert</td></tr><tr><th scope="row">Speed or memory</th><td>The number lives outside the table, and a gap is possible</td><td>Sequence/identity lives outside the table, gap is possible</td><td>The engine fills the column</td></tr><tr><th scope="row">Common pitfall</th><td><code>max(id) + 1</code></td><td>Copying Oracle's <code>.NEXTVAL</code> dot syntax onto Postgres</td><td>Giving two sessions one max</td></tr></tbody></table></div>
 <p>On Oracle take a new id from <code>sequence_name.NEXTVAL</code>, because the counter does not live inside the row. It lives in a separate sequence object.</p>
 <p>This page does not run these statements on SQLite.</p>
 <h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
-<p>Two inserts take ids from one <code>card_seq</code>. Guess whether both rows will have id <code>1</code>, or <code>1</code> then <code>2</code>, before you read the result.</p>
-<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE SEQUENCE card_seq START WITH 1 INCREMENT BY 1;
+<p>Below are 3 worked examples on 5 rows (<code>Meera</code>, <code>Ravi</code>, <code>Asha</code>, <code>Kabir</code>, <code>Sara</code>) across Oracle, PostgreSQL, and MySQL.</p>
+<p><strong>Example 1 (Oracle — <code>CREATE SEQUENCE</code> and <code>card_seq.NEXTVAL</code> across 5 rows):</strong></p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: Oracle
+CREATE SEQUENCE card_seq START WITH 1 INCREMENT BY 1;
 INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Meera');
-INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Ravi');</code></pre></figure>
-<p>The result below is a sample.</p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 Meera
-2 Ravi</code></pre></figure>
-<p>The first <code>NEXTVAL</code> returns <code>1</code>, because start is <code>1</code>. The second <code>NEXTVAL</code> returns <code>2</code>, because the increment is <code>1</code>. <code>Meera</code> and <code>Ravi</code> hold different ids. <code>max(id) + 1</code> is not in this sample. Two sessions receive different numbers from this same sequence.</p>
-<p>Postgres and MySQL keep the id on the column. Guess why the insert does not write the id, before you read the next statements.</p>
-<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pg_cards (
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Ravi');
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Asha');
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Kabir');
+INSERT INTO cards (id, holder) VALUES (card_seq.NEXTVAL, 'Sara');
+SELECT id, holder FROM cards ORDER BY id;</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|holder
+1|Meera
+2|Ravi
+3|Asha
+4|Kabir
+5|Sara</code></pre></figure>
+<p><strong>Example 2 (PostgreSQL — <code>CREATE SEQUENCE</code> + <code>nextval('card_seq')</code> and <code>GENERATED AS IDENTITY</code>):</strong></p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: PostgreSQL
+CREATE SEQUENCE card_seq START 1 INCREMENT 1;
+INSERT INTO cards (id, holder) VALUES
+  (nextval('card_seq'), 'Meera'),
+  (nextval('card_seq'), 'Ravi'),
+  (nextval('card_seq'), 'Asha'),
+  (nextval('card_seq'), 'Kabir'),
+  (nextval('card_seq'), 'Sara');
+
+-- Or column-level identity:
+CREATE TABLE pg_cards (
   id bigint GENERATED AS IDENTITY PRIMARY KEY,
   holder text
-);
+);</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|holder
+1|Meera
+2|Ravi
+3|Asha
+4|Kabir
+5|Sara</code></pre></figure>
+<p>PostgreSQL has standalone <code>CREATE SEQUENCE</code> and <code>nextval('card_seq')</code>; the difference from Oracle is function-call syntax (<code>nextval('card_seq')</code>) instead of dot notation (<code>card_seq.NEXTVAL</code>).</p>
+<p><strong>Example 3 (MySQL <code>AUTO_INCREMENT</code> &amp; rollback gap across 5 attempts):</strong></p>
+<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: MySQL
 CREATE TABLE my_cards (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
   holder VARCHAR(40)
-);</code></pre></figure>
-<p>Both statements put the counter on the column. If the insert writes only the holder, the engine fills the id. The Oracle insert writes <code>NEXTVAL</code> itself, because the sequence is a separate object. <code>GENERATED AS IDENTITY</code> is the Postgres name. <code>AUTO_INCREMENT</code> is the MySQL name. All three mean a new unique number. The place is different.</p>
-<p>Try it yourself. If the <code>Meera</code> insert rolls back, why can the next <code>NEXTVAL</code> return <code>2</code>?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>NEXTVAL</code> has already handed out the number and moved forward. Roll back does not return it to the sequence. The next call can return <code>2</code>, even when the row for <code>1</code> is not in the table. That gap is normal. Do not fill it with <code>max(id) + 1</code>, because two sessions can then read the same max again.</p></div></details>
+);
+-- If the insert for id=2 (Ravi) rolls back while the other 4 commit:</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|holder
+1|Meera
+3|Asha
+4|Kabir
+5|Sara</code></pre></figure>
+<p>Even though <code>id=2</code> rolled back, the counter does not step backward; <code>Asha</code> receives <code>3</code>.</p>
+<p>Try it yourself. If the <code>Ravi</code> insert rolls back, why does the next <code>NEXTVAL</code> return <code>3</code>?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>NEXTVAL</code> already issued <code>2</code> and moved forward. Roll back removes the table row, not the sequence state. The next call returns <code>3</code>, leaving a normal gap (<code>1, 3, 4, 5</code>).</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Building a new id with <code>max(id) + 1</code>. Two sessions read one max and build one id.</li><li>Calling the gap after roll back a bug. <code>NEXTVAL</code> is not returned.</li><li>Reading <code>CURRVAL</code> in a session that has not called <code>NEXTVAL</code> yet.</li><li>Copying <code>NEXTVAL</code> onto every Postgres insert the way a wrong type name gets copied, when the identity column fills itself.</li><li>Asking MySQL for a separate sequence, when <code>AUTO_INCREMENT</code> is on the column.</li></ul>
+<ul><li>Building a new id with <code>max(id) + 1</code>. Two sessions read one max and build one id.</li><li>Calling the gap after roll back a bug. <code>NEXTVAL</code> is not returned.</li><li>Reading <code>CURRVAL</code> in a session that has not called <code>NEXTVAL</code> yet.</li><li>Copying Oracle's <code>card_seq.NEXTVAL</code> syntax directly onto Postgres—Postgres does have <code>CREATE SEQUENCE</code>, but you call <code>nextval('card_seq')</code> (or use <code>GENERATED AS IDENTITY</code>).</li><li>Asking MySQL for a standalone <code>CREATE SEQUENCE</code>, when <code>AUTO_INCREMENT</code> lives on the column.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>NEXTVAL.</strong> <code>card_seq.NEXTVAL</code> returns the next number. <code>Meera</code> takes <code>1</code> and <code>Ravi</code> takes <code>2</code>.</li><li><strong>Outside.</strong> The sequence is not a row of the table. The insert writes the call itself.</li><li><strong>Gap.</strong> Roll back does not return the number. The next id can jump.</li><li><strong>Identity.</strong> PostgreSQL keeps the counter on the column with <code>GENERATED AS IDENTITY</code>.</li><li><strong>AUTO_INCREMENT.</strong> MySQL keeps the counter on the column and does not write a separate sequence for an everyday table.</li></ul>
+<ul><li><strong>NEXTVAL.</strong> <code>card_seq.NEXTVAL</code> returns the next number. <code>Meera</code> takes <code>1</code> and <code>Ravi</code> takes <code>2</code>.</li><li><strong>Outside.</strong> The sequence is not a row of the table. The insert writes the call itself.</li><li><strong>Gap.</strong> Roll back does not return the number. The next id can jump.</li><li><strong>Identity and Postgres sequences.</strong> PostgreSQL supports both standalone <code>CREATE SEQUENCE</code> + <code>nextval('seq')</code> and column-level <code>GENERATED AS IDENTITY</code>.</li><li><strong>AUTO_INCREMENT.</strong> MySQL keeps the counter on the column and does not write a separate sequence for an everyday table.</li></ul>
 <p>The next chapter is Oracle pagination, where the first page is cut with <code>FETCH FIRST</code>.</p>
 <h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li><code>card_seq</code> starts at <code>1</code> and increments by <code>1</code>. What is <code>Ravi</code>'s id after <code>Meera</code>?</li></ol>
@@ -234,7 +300,7 @@ CREATE TABLE my_cards (
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a" tabindex="-1">Interview Q&amp;A</a></h2>
 <details class="note qa" id="en-q1"><summary>Why is NEXTVAL different from max(id) + 1?</summary><div class="qa__a prose"><p><code>card_seq.NEXTVAL</code> takes the next number from the sequence object. Two sessions receive two numbers. <code>max(id) + 1</code> reads the table rows. Two sessions can see one max and insert one id. The sequence lives outside the table, so that race does not sit on the max.</p></div></details>
 <details class="note qa" id="en-q2"><summary>When does CURRVAL work?</summary><div class="qa__a prose"><p><code>CURRVAL</code> is the previous <code>NEXTVAL</code> of this same session. A session that has already called <code>NEXTVAL</code> can read its own number. A session that has not called it yet cannot read <code>CURRVAL</code>. Another session's number is not this session's <code>CURRVAL</code>. After your own insert, your id comes from here.</p></div></details>
-<details class="note qa" id="en-q3"><summary>How do PostgreSQL and MySQL hand out an id differently?</summary><div class="qa__a prose"><p>PostgreSQL keeps the counter on the column with <code>GENERATED AS IDENTITY</code>. MySQL keeps it on the column with <code>AUTO_INCREMENT</code>. The insert can omit the id, and the engine fills it. An Oracle insert writes <code>sequence_name.NEXTVAL</code> itself, because the sequence is a separate object. All three hand out a new unique number. The place and the syntax differ.</p></div></details>
+<details class="note qa" id="en-q3"><summary>How do PostgreSQL and MySQL hand out an id differently?</summary><div class="qa__a prose"><p>PostgreSQL supports both <code>CREATE SEQUENCE</code> + <code>nextval('card_seq')</code> and column-level <code>GENERATED AS IDENTITY</code>. MySQL keeps <code>AUTO_INCREMENT</code> on the column. Oracle uses <code>sequence_name.NEXTVAL</code> (or 12c+ identity). All three hand out a new unique number; only the syntax and object model differ.</p></div></details>
 <details class="note qa" id="en-q4"><summary>Why is a gap in a sequence not a defect?</summary><div class="qa__a prose"><p>Roll back or a cache has already moved the number forward and does not return it. The table can have no row for <code>2</code> while the next id is <code>3</code>, and that is normal. A primary key should be unique, not consecutive. Fill the gap with <code>max(id) + 1</code> and two sessions can build the same number again. Call the gap a consumed number.</p></div></details></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../oracle-types/"><span>Previous</span><strong>Oracle types</strong></a><a class="pager__next" href="../oracle-pagination/"><span>Next</span><strong>Oracle pagination</strong></a></nav>

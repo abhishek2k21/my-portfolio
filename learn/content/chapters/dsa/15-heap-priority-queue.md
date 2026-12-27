@@ -16,9 +16,9 @@ Pehla program `5`, `1`, aur `3` add karke do baar poll karta hai: pehle `1` nika
 
 ## Definition
 
-Min-heap sabse chhoti value ko upar rakhta hai kyunki har parent apne children se chhota ya barabar hota hai, aur isliye root poore heap ka sabse chhota element hota hai.
+Min-heap ek **complete binary tree** hai (har level left se right bina gap ke bharta hai) jahan har parent apne children se chhota ya barabar hota hai, jisse root sabse chhota element rehta hai.
 
-`offer` aur `poll` O(log n) mein chalte hain, jabki `peek` O(1) hai. Max-heap sabse badi value upar rakhta hai. `n` values mein se top K nikaalne ke liye poori list sort karne ki jagah aap size K ka heap rakh sakte hain.
+Kyunki `n` nodes wale complete binary tree ki height hamesha `O(log n)` hoti hai, `offer` (sift-up) aur `poll` (sift-down) ek hi root-to-leaf raaste par `O(log n)` mein chalte hain, jabki `peek` `O(1)` hai. Max-heap comparator se yeh rule ulta karta hai. Top K ke liye size K ka min-heap rakhte hain.
 
 :::diagram
 title: Min-heap: parent kabhi bada nahi
@@ -34,6 +34,8 @@ node: 5 | 5 | 3
 Teen tarike hain. Brute matlab seedha tarika jo sahi jawab deta hai, chahe slow ho ya extra jagah le. Better matlab usi jawab ka sasta kadam. Optimal matlab sabse sasta sahi tarika.
 
 Brute poori list ko O(n log n) mein sort karta hai. Better aur optimal min-heap banne ke baad sabse chhote element ko O(log n) mein poll karta hai. `n` values offer karke heap banana bhi O(n log n) hai, lekin heap tab jeetta hai jab sirf kuch polls ya chalta hua top K chahiye. Optimal top K size K par rukta hai, jisse har nayi value O(log K) leti hai aur extra space K rehta hai.
+
+### 1. Min-heap basics
 
 #### 1.1 Smallest comes out first
 
@@ -68,6 +70,8 @@ public class MinHeapDemo {
 ```
 
 Pehli line pehla poll hai aur doosri line doosra poll. Agar output `1` ke baad `5` aaye, to iska matlab poll min-heap se nahi ho raha, kyunki `5`, `3` se bada hai aur `3` pehle nikalna chahiye. `javac MinHeapDemo.java` se compile karke `java MinHeapDemo` chalayein.
+
+### 2. Top K largest
 
 #### 2.1 Keep only K
 
@@ -107,9 +111,51 @@ public class TopK {
 7
 ```
 
-#### 3.2 The heap is not a sorted print
+### 3. Array layout, index math, and max-heap
+
+#### 3.1 The heap is not a sorted print
 
 `PriorityQueue` par `toString` andar ka layout dikhata hai, jo `5, 1, 3` ke baad `[1, 5, 3]` hota hai. Root `1` sahi jagah par hai, lekin `5` aur `3` sorted row mein nahi hain kyunki sirf top element hi ordered hota hai.
+
+#### 3.2 Index math, heapify, and max-heap comparator
+
+Complete binary tree ko bina pointers ke ek `0`-indexed array mein packed samjho: index `i` ke liye `parent = (i - 1) / 2`, `left = 2 * i + 1`, aur `right = 2 * i + 2` hota hai.
+
+- **Heapify (`O(n)`):** Aakhri non-leaf `(n / 2) - 1` se `0` tak sift-down karne par poora heap `O(n)` time mein ban jaata hai kyunki zyada tar nodes neeche hote hain aur mushkil se 1-2 step hilte hain.
+- **Max-heap:** `PriorityQueue` ko `Collections.reverseOrder()` (ya `(a, b) -> Integer.compare(b, a)`) dene par `poll` sabse bada element pehle nikaalta hai.
+
+```java HeapArrayDemo.java run
+import java.util.Collections;
+import java.util.PriorityQueue;
+public class HeapArrayDemo {
+    static void siftDown(int[] a, int n, int i) {
+        while (true) {
+            int best = i, l = 2 * i + 1, r = 2 * i + 2;
+            if (l < n && a[l] < a[best]) best = l;
+            if (r < n && a[r] < a[best]) best = r;
+            if (best == i) break;
+            int t = a[i]; a[i] = a[best]; a[best] = t;
+            i = best;
+        }
+    }
+    public static void main(String[] args) {
+        // bottom-up heapify in O(n), plus max-heap comparator
+        int[] a = {9, 4, 7, 1, 3};
+        for (int i = a.length / 2 - 1; i >= 0; i--) siftDown(a, a.length, i);
+        System.out.println(a[0] + " " + a[2 * 0 + 1] + " " + a[2 * 0 + 2]);
+        PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+        for (int v : new int[]{3, 8, 2}) maxHeap.add(v);
+        System.out.println(maxHeap.poll());
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 3 7
+8
+```
 
 > Yaad rakho: `PriorityQueue` integers pe min-heap hai. `poll` sabse chhota nikalta hai. Top K largest ke liye size K rakho aur extra aane pe usi sabse chhote ko phenk do. Heap ka seedha print sorted line nahi hota.
 
@@ -128,31 +174,31 @@ Top K `4` print karta hai, phir `7`. `4` size K ke heap ki chhoti boundary hai. 
 
 ## Summary
 
-- **Min-heap.** Parent children se chhota ya barabar hota hai. `poll` root nikalta hai, jo sabse chhota hai.
-- **Sample.** `5, 1, 3` ke do poll `1` phir `3` hain. `5` andar rehta hai.
+- **Complete binary tree.** Har level left se right bharta hai, isliye height `O(log n)` rehti hai aur `offer`/`poll` `O(log n)` lete hain.
+- **Index math aur heapify.** `0`-indexed array mein `parent = (i - 1) / 2`, `left = 2 * i + 1`, `right = 2 * i + 2`, aur bottom-up heapify `O(n)` leta hai.
+- **Max-heap.** `PriorityQueue` default min-heap hai; max-heap ke liye `Collections.reverseOrder()` pass karo.
 - **Top K.** Size K rakho. Extra aane pe current sabse chhote ko phenk do. `4, 1, 7, 3` se `4` phir `7` milta hai.
 - **Layout.** Seedha print sorted line nahi hai. `5, 1, 3` ka layout `[1, 5, 3]` hai.
-- **Kab.** Thode polls ya chalta hua top K heap maangta hai. Poori sorted line sort hai.
 
 Agla chapter graph hai. Wahan nodes edges se judte hain, aur cycle ho sakti hai.
 
 ## Practice
 
-1. `5, 1, 3` mein pehla poll `1` kyun hai, jab `5` pehle add hua tha?
+1. Naye input `{3, 8, 2, 10}` par max-heap (`Collections.reverseOrder()`) se pehle do `poll()` kya return karte hain?
 
 :::answer
-**Jawab:** pehla poll `1` hai. `5` pehle add hua, par min-heap root pe sabse chhota rakhta hai. `1` root ban jaata hai. `3` child rehta hai. Poll arrival order nahi nikalta.
+**Jawab:** yeh pehle `10` phir `8` return karta hai, kyunki comparator `PriorityQueue` ko palat kar sabse badi value root par rakhta hai.
 
 ```java Dsa15Q1.java run
+import java.util.Collections;
 import java.util.PriorityQueue;
 public class Dsa15Q1 {
     public static void main(String[] args) {
-        // the smallest value is polled, not the value that arrived first
-        PriorityQueue<Integer> heap = new PriorityQueue<>();
-        heap.add(5);
-        heap.add(1);
-        heap.add(3);
-        System.out.println(heap.poll());
+        // max-heap polls largest first: 10 then 8
+        PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+        for (int v : new int[]{3, 8, 2, 10}) maxHeap.add(v);
+        System.out.println(maxHeap.poll());
+        System.out.println(maxHeap.poll());
     }
 }
 ```
@@ -160,7 +206,8 @@ public class Dsa15Q1 {
 **Expected output**
 
 ```output
-1
+10
+8
 ```
 :::
 
@@ -193,28 +240,17 @@ public class Dsa15Q2 {
 ```
 :::
 
-3. Top K trace mein `1` kab poll hota hai, aur `3` kab?
+3. `0`-indexed heap array `[1, 3, 7, 9, 4]` mein index `1` (`3`) ke left aur right child indexes kya hain?
 
 :::answer
-**Jawab:** `1` tab poll hota hai jab `7` aata hai. `3` tab poll hota hai jab `3` khud aata hai. `4` size `1`. `1` size `2`, abhi poll nahi. `7` size `3`, poll `1`. `3` size `3`, poll `3`. Bachte `4` aur `7`.
+**Jawab:** Left child `2 * 1 + 1 = 3` (`9`) aur right child `2 * 1 + 2 = 4` (`4`) hai.
 
 ```java Dsa15Q3.java run
-import java.util.PriorityQueue;
 public class Dsa15Q3 {
     public static void main(String[] args) {
-        // 1 leaves when 7 arrives, 3 leaves in the same step it arrives
-        int[] a = {4, 1, 7, 3};
-        PriorityQueue<Integer> heap = new PriorityQueue<>();
-        StringBuilder dropped = new StringBuilder();
-        for (int v : a) {
-            heap.add(v);
-            if (heap.size() > 2) {
-                int gone = heap.poll();
-                if (dropped.length() > 0) dropped.append(' ');
-                dropped.append(gone);
-            }
-        }
-        System.out.println(dropped);
+        // left and right children of index 1
+        int[] h = {1, 3, 7, 9, 4};
+        System.out.println(h[2 * 1 + 1] + " " + h[2 * 1 + 2]);
     }
 }
 ```
@@ -222,7 +258,7 @@ public class Dsa15Q3 {
 **Expected output**
 
 ```output
-1 3
+9 4
 ```
 :::
 
@@ -231,25 +267,25 @@ public class Dsa15Q3 {
 :::qa
 Min-heap se sabse chhota pehle kyun nikalta hai?
 ---
-Min-heap mein parent apne children se chhota ya barabar hota hai. Isliye root poore heap ka sabse chhota hota hai. `poll` us root ko nikalta hai. `PriorityQueue<Integer>` bina comparator ke yahi natural order rakhta hai. `1`, `5` aur `3` dono se chhota hai, isliye pehli line `1` hai.
+Har parent apne children se chhota ya barabar hota hai, isliye root hamesha minimum hota hai aur `poll` usi root ko nikaalta hai.
 :::
 
 :::qa
 Top 2 largest ke liye min-heap of size 2 kyun rakhte hain?
 ---
-Humein do sabse bade chahiye, lekin hataana us group ke sabse kamzor ko hai. Kamzor sabse chhota hota hai. Min-heap us chhote ko root pe rakhta hai, isliye `poll` use hata deta hai. Size `2` se aage badhe to yahi hataana hota hai. Jo do bachte hain, woh us waqt ke bade numbers hain.
+2 sabse bade rakhne ke liye jab size `2` se badhe to sabse chhota candidate hatana hota hai, aur min-heap us chhote ko root par rakhta hai.
 :::
 
 :::qa
 TopK ke output mein 1 aur 3 kyun nahi aate?
 ---
-`1` tab nikalta hai jab `7` aata hai. Us waqt heap mein `1`, `4`, aur `7` hote hain, size `3` hai, aur poll sabse chhote `1` ko phenk deta hai. `3` tab nikalta hai jab woh khud add hota hai. Us waqt `4` aur `7` pehle se seats pe hain. Ant ke poll `4` phir `7` hain.
+`7` aane par size `3` hone se `1` poll hota hai, aur `3` aane par turant `3` poll hota hai, isliye `4` aur `7` bachte hain.
 :::
 
 :::qa
 Heap ko seedha print karna sorted line kyun nahi deta?
 ---
-`PriorityQueue` ka `toString` andar ka layout dikhata hai. `5, 1, 3` add karne ke baad woh `[1, 5, 3]` hai. Root `1` sahi hai, kyunki woh sabse chhota hai. Baaki numbers parent-child rule mein hain, ek sorted row mein nahi. `5` aur `3` badhe hue order mein nahi hain.
+`toString` andar ka array (`[1, 5, 3]`) dikhata hai, jo parent-child rule maanta hai na ki poori sorted row.
 :::
 
 :::qa
