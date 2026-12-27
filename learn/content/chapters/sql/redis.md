@@ -2,7 +2,7 @@
 title: "Redis"
 slug: redis
 section: sql
-description: "Redis ek in-memory store hai. Key menu:1 ki value dosa hai. Table source rehti hai."
+description: "Redis ek in-memory store hai. INSERT OR REPLACE ke baad menu:1 ki value masala-dosa hai. Table source rehti hai."
 tags: ["sql","redis","cache"]
 code: none
 ---
@@ -149,7 +149,7 @@ Teen rows: `menu:1|masala-dosa`, `menu:2|idli`, aur `menu:4|thali`. `SELECT` cha
 2. SET menu:1 idli kare to kitni rows bachti hain?
 
 :::answer
-Ek row. Primary key doosri row nahi banne deti. Value dosa se idli ho jaati hai. INSERT same key pe error deta hai. SET replace karti hai.
+Ek row. Primary key doosri row nahi banne deti. Value masala-dosa se idli ho jaati hai. INSERT same key pe error deta hai. SET replace karti hai.
 :::
 
 3. user:7 cache mein na ho to app kya karti hai?
@@ -255,6 +255,12 @@ Cached keys par TTL (`EXPIRE`) kyun lagana chahiye?
 ---
 TTL lagane se agar kabhi invalidation `DEL` miss bhi ho jaaye to key apne aap expire ho jaati hai, jisse stale data zyada der nahi rehta aur RAM bhi free hoti rehti hai.
 :::
+
+### Interview me ye bolo:
+
+- "Redis ek in-memory key-value store hai jo cache-aside pattern mein cache miss par MySQL/Postgres se data laakar cache bharta hai—table source of truth rehti hai."
+- "Table update hone par cache stale ho sakti hai, isliye `DEL`/`SET` se invalidate karein aur safety net ke liye `EXPIRE` TTL lagayein."
+- "Redis ke 5 core structures (`STRING`, `HASH`, `LIST`, `SET`, `ZSET`) hain—`ZSET` score-ordered leaderboards ke liye aur `allkeys-lru` `maxmemory` eviction ke liye use hota hai."
 
 ## Problems
 

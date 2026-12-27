@@ -59,7 +59,7 @@ Bahar wali list ka index node hai aur andar wali list neighbours rakhti hai: `g.
 
 Undirected edge dono lists mein likhi jaati hai, warna wapas aane ka rasta toot jaata hai.
 
-`Integer::compareTo` list ko natural order mein sort karta hai taaki chhota number pehle aaye. Is edge array par lists pehle se `1, 2` hain, lekin agar insertion order `2, 0` hota to bina sort ke `0` ki list `2 1` ban jaati. Sort use `1 2` kar deta hai, aur walk usi order ko follow karti hai.
+`Integer::compareTo` list ko natural order mein sort karta hai taaki chhota number pehle aaye. Is edge array par lists pehle se `1, 2` hain, lekin agar edge `0-2` pehle aur `0-1` baad mein insert hota to bina sort ke `0` ki list `2 1` ban jaati. Sort use `1 2` kar deta hai, aur walk usi order ko follow karti hai.
 
 > Yaad rakho: undirected edge dono lists mein likha hai. Neighbours sort hain, taaki chhota number pehle aaye. Walk usi order ko follow karti hai.
 
@@ -282,24 +282,23 @@ public class Dsa16Q1 {
 ```
 :::
 
-2. Edge `0-1` dono lists mein kyun likha jaata hai?
+2. Naye 3-node undirected graph mein edge `1-2` dono lists mein kyun likha jaata hai?
 
 :::answer
-**Jawab:** undirected edge dono taraf chalti hai. `0` ki list mein `1` hai aur `1` ki list mein `0` hai. Sirf `0` ki list mein likhoge to `1` se `0` dikhega hi nahi. Walk `1` se shuru ho to `0` tak rasta toot jaata hai.
+**Jawab:** undirected edge dono taraf chalti hai. `1` ki list mein `2` hai aur `2` ki list mein `1` hai. Sirf `1` ki list mein likhoge to `2` se `1` dikhega hi nahi, aur `2` se shuru hone wali walk `1` tak rasta kho degi.
 
 ```java Dsa16Q2.java run
 import java.util.ArrayList;
 import java.util.List;
 public class Dsa16Q2 {
     public static void main(String[] args) {
-        // both ends of an undirected edge store the other end
+        // both ends of undirected edge 1-2 store the other end
         List<List<Integer>> g = new ArrayList<>();
-        g.add(new ArrayList<>());
-        g.add(new ArrayList<>());
-        g.get(0).add(1);
-        g.get(1).add(0);
-        System.out.println(g.get(0).contains(1));
-        System.out.println(g.get(1).contains(0));
+        for (int i = 0; i < 3; i++) g.add(new ArrayList<>());
+        g.get(1).add(2);
+        g.get(2).add(1);
+        System.out.println(g.get(1).contains(2));
+        System.out.println(g.get(2).contains(1));
     }
 }
 ```
@@ -374,7 +373,7 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 
 1. [Number of Islands](https://leetcode.com/problems/number-of-islands/) — Medium
 2. [Clone Graph](https://leetcode.com/problems/clone-graph/) — Medium (later, after ch09 hashing + DFS)
-3. [Course Schedule](https://leetcode.com/problems/course-schedule/) — Medium
+3. [Course Schedule](https://leetcode.com/problems/course-schedule/) — Medium (later, after Topological Sort)
 4. [Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/) — Medium
 5. [Rotting Oranges](https://leetcode.com/problems/rotting-oranges/) — Medium
 6. [Max Area of Island](https://leetcode.com/problems/max-area-of-island/) — Medium

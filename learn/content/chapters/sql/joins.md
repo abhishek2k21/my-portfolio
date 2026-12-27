@@ -9,11 +9,11 @@ code: none
 
 ## Why it matters
 
-Dishes ek table mein rehti hain aur sales doosri table mein, isliye kitni plates biki hain yeh jaanne ke liye dono tables ko milana padta hai. Join do tables ki matching rows ko ek saath laata hai. Real-world job mein har sale sirf ek `dish_id` store karti hai aur screen par quantity ke saath dish ka naam dikhana hota hai; interviews mein poochha jaata hai ki output mein `dosa` do baar kyun aaya aur `idli` ki quantity `0` ki jagah `NULL` kyun hai.
+Dishes ek table mein rehti hain aur sales doosri table mein, isliye kitni plates biki hain yeh jaanne ke liye dono tables ko milana padta hai. Join do tables ki matching rows ko ek saath laata hai. Real-world job mein har sale sirf ek `dish_id` store karti hai aur screen par quantity ke saath dish ka naam dikhana hota hai; interviews mein poochha jaata hai ki output mein `dosa` do baar kyun aaya aur `paratha` ki quantity `0` ki jagah `NULL` kyun hai.
 
 ## Definition
 
-Join left table ki ek row aur right table ki ek row ko milakar result row banata hai jab match condition true ho (jaise `sale.dish_id = dish.id`). `INNER JOIN` sirf matching pairs rakhta hai, jabki `LEFT JOIN` left table ki har row rakhta hai aur match na hone par right columns ko `NULL` se bharta hai (`RIGHT JOIN` iska mirror hai). Postgres mein `FULL OUTER JOIN` bhi hota hai, jabki MySQL aur SQLite mein `FULL OUTER JOIN` standardly available nahi hota (SQLite 3.39+ mein hai, MySQL mein nahi).
+Join left table ki ek row aur right table ki ek row ko milakar result row banata hai jab match condition true ho (jaise `sale.dish_id = dish.id`). `INNER JOIN` sirf matching pairs rakhta hai, jabki `LEFT JOIN` left table ki har row rakhta hai aur match na hone par right columns ko `NULL` se bharta hai (`RIGHT JOIN` iska mirror hai). Postgres aur SQLite (3.39+) mein `FULL OUTER JOIN` bhi hota hai, jabki MySQL mein nahi hota.
 
 **Accidental Cartesian Product (Cross Join):** MySQL aur SQLite mein `INNER JOIN` bina `ON` ke syntax error nahi hota—woh legal hai aur **CROSS JOIN** (Cartesian product) ban jaata hai, jahan left ki har row right ki har row se jud jaati hai (jaise 1,000 × 1,000 = 10,00,000 rows!). Postgres mein comma join (`FROM a, b`) ya explicit `CROSS JOIN` yahi karta hai (Postgres mein `INNER JOIN` ke saath `ON` ya `USING` dena padta hai).
 

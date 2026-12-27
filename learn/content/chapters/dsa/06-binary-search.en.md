@@ -328,6 +328,6 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 1. [Binary Search](https://leetcode.com/problems/binary-search/) — Easy
 2. [Search Insert Position](https://leetcode.com/problems/search-insert-position/) — Easy
 3. [Find First and Last Position of Element in Sorted Array](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/) — Medium
-4. [Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/) — Medium
-5. [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/) — Medium (later, after ch7)
+4. [Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/) — Medium (modified binary search: one half is always sorted, check which half contains target)
+5. [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/) — Medium (later, after Binary Search on Answer)
 6. [Sqrt(x)](https://leetcode.com/problems/sqrtx/) — Easy

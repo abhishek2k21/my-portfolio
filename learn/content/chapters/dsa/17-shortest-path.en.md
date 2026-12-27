@@ -230,6 +230,8 @@ The same four vertices are here. Each unweighted edge is one hop. The BFS distan
 
 The weighted edges are `0` to `1` at cost `1`, `1` to `3` at cost `1`, `0` to `2` at cost `4`, and `2` to `3` at cost `1`. The cheap path to `3` is `0-1-3`, total `2`. `0-2-3` totals `5`, so `3` does not improve. The program prints `2` for vertex `3`. The second line is the distance `4` of vertex `2`.
 
+`BellmanFordPath` relaxes `{0->1 (4), 0->2 (5), 2->1 (-3)}` for `n - 1 = 2` passes: `dist[1]` starts at `4` via `0->1`, `dist[2]` becomes `5`, and `2->1 (-3)` lowers `dist[1]` to `2` (`parent[1] = 2`, `parent[2] = 0`). The extra negative-cycle pass finds no smaller edge, so it prints `2` and `[0, 2, 1]`.
+
 ## Common mistakes
 
 - Using DFS for the fewest hops. DFS finds a path, not the shortest hop count.
@@ -247,10 +249,10 @@ The weighted edges are `0` to `1` at cost `1`, `1` to `3` at cost `1`, `0` to `2
 
 ## Practice
 
-1. On a new weighted graph with `0 -> 1 (5)`, `0 -> 2 (2)`, and `2 -> 1 (-1)`, why does Bellman-Ford find distance `1` to node `1` and path `[0, 2, 1]`?
+1. On a new weighted graph with `0 -> 1 (5)`, `0 -> 2 (2)`, and `2 -> 1 (-1)`, why does Bellman-Ford find distance `1` to node `1`?
 
 :::answer
-**Answer:** Direct `0 -> 1` costs `5`, whereas `0 -> 2 -> 1` costs `2 + (-1) = 1`. Because `2 -> 1` has a negative weight, Bellman-Ford relaxes all edges `n - 1` times and records `parent[1] = 2`, `parent[2] = 0`.
+**Answer:** Direct `0 -> 1` costs `5`, whereas `0 -> 2 -> 1` costs `2 + (-1) = 1`. Because `2 -> 1` has a negative weight, Bellman-Ford relaxes all edges `n - 1` times so `dist[1]` updates from `5` down to `1`.
 
 ```java Dsa17Q1.java run
 import java.util.Arrays;
@@ -281,10 +283,10 @@ public class Dsa17Q1 {
 ```
 :::
 
-2. What does `-1` mean in `dist`, and from which node does `3` first become `2`?
+2. On a new 5-node graph with edges `0-1`, `0-2`, `1-4`, `2-3`, and `3-4`, what does `-1` mean in `dist`, and from which node does `4` first become `2`?
 
 :::answer
-**Answer:** `-1` means there is no path yet. `3` first becomes `2` from node `1`. Every slot starts at `-1`, except `dist[0] = 0`. `0` writes `1` on `1` and on `2`. Then `1` writes `2` on `3`.
+**Answer:** `-1` means unvisited (no path seen yet). `4` first becomes `2` from node `1`. Every slot starts at `-1` except `dist[0] = 0`; `0` sets `dist[1] = 1` and `dist[2] = 1`, and then `1` sets `dist[4] = 2` before `3` is even reached.
 
 ```java Dsa17Q2.java run
 import java.util.ArrayDeque;
@@ -293,17 +295,17 @@ import java.util.Arrays;
 import java.util.List;
 public class Dsa17Q2 {
     public static void main(String[] args) {
-        // -1 means unseen; 3 is first written from node 1
+        // -1 means unseen; 4 is first written from node 1
         List<List<Integer>> g = new ArrayList<>();
-        for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
-        int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
+        for (int i = 0; i < 5; i++) g.add(new ArrayList<>());
+        int[][] edges = {{0, 1}, {0, 2}, {1, 4}, {2, 3}, {3, 4}};
         for (int[] e : edges) {
             g.get(e[0]).add(e[1]);
             g.get(e[1]).add(e[0]);
         }
-        int[] dist = new int[4];
+        int[] dist = new int[5];
         Arrays.fill(dist, -1);
-        int parent = -1;
+        int firstFrom = -1;
         ArrayDeque<Integer> q = new ArrayDeque<>();
         q.add(0);
         dist[0] = 0;
@@ -312,14 +314,14 @@ public class Dsa17Q2 {
             for (int v : g.get(u)) {
                 if (dist[v] == -1) {
                     dist[v] = dist[u] + 1;
-                    if (v == 3 && parent == -1) parent = u;
+                    if (v == 4 && firstFrom == -1) firstFrom = u;
                     q.addLast(v);
                 }
             }
         }
         System.out.println(-1);
-        System.out.println(parent);
-        System.out.println(dist[3]);
+        System.out.println(firstFrom);
+        System.out.println(dist[4]);
     }
 }
 ```

@@ -125,7 +125,7 @@
 <p>Pichhle chapters mein aapne constraints, joins, <code>GROUP BY</code>, <code>HAVING</code>, CTEs, aur window functions alag-alag padhe—yeh college-office capstone un sabko ek normalized schema par saath laata hai. Registrar ko ek threshold se upar course revenue, city-wise running fee ledger, har student ka sabse mehnga course, aur har course ki seat count chahiye. Real-world backends mein yahi blocks billing dashboards chalate hain jabki <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, aur <code>CHECK</code> constraints database level par data ko galat hone se rokte hain.</p>
 <h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Is schema ko teen judi hui notebooks ki tarah samjhein:</p>
-<ul><li><strong><code>student(id, name, city)</code>:</strong> <code>id</code> <code>PRIMARY KEY</code> hai.</li><li><strong><code>course(id, title, credits)</code>:</strong> <code>id</code> <code>PRIMARY KEY</code> hai, <code>title</code> <code>UNIQUE</code> hai, aur <code>CHECK (credits BETWEEN 1 AND 6)</code> galat credits ko rokta hai.</li><li><strong><code>enroll(student_id, course_id, fee)</code>:</strong> Ismein table-level <code>FOREIGN KEY (student_id) REFERENCES student(id)</code> aur <code>FOREIGN KEY (course_id) REFERENCES course(id)</code> constraints, <code>CHECK (fee &gt; 0)</code> (zero ya negative fee rokne ke liye), aur composite <code>PRIMARY KEY (student_id, course_id)</code> hai taaki ek student ek hi course mein do baar enroll na ho sake. Table-level <code>FOREIGN KEY</code> syntax MySQL InnoDB ke liye zaroori hai kyunki MySQL inline column-level <code>REFERENCES</code> ko parse karke silently ignore kar deta hai, aur table ka engine InnoDB hona chahiye. SQLite mein foreign keys chalu karne ke liye har connection par <code>PRAGMA foreign_keys = ON;</code> chalana padta hai (PostgreSQL aur MySQL InnoDB mein yeh default se on rehta hai).</li></ul>
+<ul><li><strong><code>student(id, name, city)</code>:</strong> <code>id</code> <code>PRIMARY KEY</code> hai.</li><li><strong><code>course(id, title, credits)</code>:</strong> <code>id</code> <code>PRIMARY KEY</code> hai, <code>title</code> <code>VARCHAR(120) NOT NULL UNIQUE</code> hai (MySQL <code>TEXT</code> par key length ke bina <code>UNIQUE</code> lagane par <code>ERROR 1170</code> deta hai, isliye <code>VARCHAR(120)</code> teeno engines par chalta hai), aur <code>CHECK (credits BETWEEN 1 AND 6)</code> galat credits ko rokta hai.</li><li><strong><code>enroll(student_id, course_id, fee)</code>:</strong> Ismein table-level <code>FOREIGN KEY (student_id) REFERENCES student(id)</code> aur <code>FOREIGN KEY (course_id) REFERENCES course(id)</code> constraints, <code>CHECK (fee &gt; 0)</code> (zero ya negative fee rokne ke liye), aur composite <code>PRIMARY KEY (student_id, course_id)</code> hai taaki ek student ek hi course mein do baar enroll na ho sake. Table-level <code>FOREIGN KEY</code> syntax MySQL InnoDB ke liye zaroori hai kyunki MySQL inline column-level <code>REFERENCES</code> ko parse karke silently ignore kar deta hai, aur table ka engine InnoDB hona chahiye. SQLite mein foreign keys chalu karne ke liye har connection par <code>PRAGMA foreign_keys = ON;</code> chalana padta hai (PostgreSQL aur MySQL InnoDB mein yeh default se on rehta hai).</li></ul>
 <p>Hamare 5 students, 3 courses, aur 6 enrollments par chaar reports dikhati hain ki SQL clauses kaise judte hain:</p>
 <ol><li><strong><code>GROUP BY</code> + <code>HAVING</code>:</strong> <code>HAVING SUM(e.fee) &gt;= 40</code> grouping ke <em>baad</em> filter karta hai, jisse <code>DSA</code> (<code>120</code>) aur <code>Java</code> (<code>80</code>) rehte hain aur <code>SQL</code> (<code>30</code>) hatt jaata hai.</li><li><strong>Window running total:</strong> <code>SUM(e.fee) OVER (PARTITION BY s.city ORDER BY e.fee, s.name)</code> har enrollment row ko dikhate hue har city ka running total banata hai.</li><li><strong>CTE + <code>ROW_NUMBER()</code>:</strong> Har student ka sabse zyada fee wala course nikaalta hai.</li><li><strong><code>LEFT JOIN</code> + <code>COUNT(col)</code>:</strong> Har course ke enrollments safely ginta hai (agar kisi course mein zero seats hon, to <code>COUNT(e.student_id)</code> <code>1</code> ki jagah <code>0</code> dega).</li></ol>
 <h2 id="hi-example"><a href="#hi-example" tabindex="-1">Example</a></h2>
@@ -135,7 +135,7 @@
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: SQLite 3 (PRAGMA is SQLite-specific; DDL/SELECT work in PostgreSQL and MySQL)
 PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE course (id INTEGER PRIMARY KEY, title VARCHAR(120) NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
   student_id INTEGER NOT NULL,
   course_id INTEGER NOT NULL,
@@ -161,7 +161,7 @@ Java|2|80</code></pre></figure>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: SQLite 3 (window query also works in PostgreSQL and MySQL 8+)
 PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE course (id INTEGER PRIMARY KEY, title VARCHAR(120) NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
   student_id INTEGER NOT NULL,
   course_id INTEGER NOT NULL,
@@ -190,7 +190,7 @@ Pune|Vikram|60|80</code></pre></figure>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: SQLite 3 (also PostgreSQL, MySQL 8+)
 PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE course (id INTEGER PRIMARY KEY, title VARCHAR(120) NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
   student_id INTEGER NOT NULL,
   course_id INTEGER NOT NULL,
@@ -222,7 +222,7 @@ Vikram|DSA|60</code></pre></figure>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
 PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE course (id INTEGER PRIMARY KEY, title VARCHAR(120) NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
   student_id INTEGER NOT NULL,
   course_id INTEGER NOT NULL,
@@ -289,7 +289,7 @@ SQL|2</code></pre></figure>
 <p>Earlier chapters covered constraints, joins, <code>GROUP BY</code>, <code>HAVING</code>, CTEs, and window functions separately—this college-office capstone brings them together on a single normalized schema. The registrar needs course revenue totals above a threshold, a city-wise running fee ledger, each student's highest-fee course, and enrollment counts per course. In real-world backends, these same building blocks power billing dashboards while <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, and <code>CHECK</code> constraints protect data integrity at the database layer.</p>
 <h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>Think of the schema like a college ledger with three linked notebooks:</p>
-<ul><li><strong><code>student(id, name, city)</code>:</strong> <code>id</code> is the <code>PRIMARY KEY</code>.</li><li><strong><code>course(id, title, credits)</code>:</strong> <code>id</code> is the <code>PRIMARY KEY</code>, <code>title</code> is <code>UNIQUE</code>, and <code>CHECK (credits BETWEEN 1 AND 6)</code> rejects invalid credit counts.</li><li><strong><code>enroll(student_id, course_id, fee)</code>:</strong> Uses table-level <code>FOREIGN KEY (student_id) REFERENCES student(id)</code> and <code>FOREIGN KEY (course_id) REFERENCES course(id)</code> constraints, <code>CHECK (fee &gt; 0)</code> to block zero or negative fees, and a composite <code>PRIMARY KEY (student_id, course_id)</code> so a student cannot enroll in the same course twice. Table-level <code>FOREIGN KEY</code> syntax is essential for MySQL InnoDB (because MySQL parses and silently ignores inline column-level <code>REFERENCES</code>), and the table must use the InnoDB engine. In SQLite, we enable <code>PRAGMA foreign_keys = ON;</code> per connection so foreign keys are enforced (PostgreSQL and MySQL InnoDB enforce them by default).</li></ul>
+<ul><li><strong><code>student(id, name, city)</code>:</strong> <code>id</code> is the <code>PRIMARY KEY</code>.</li><li><strong><code>course(id, title, credits)</code>:</strong> <code>id</code> is the <code>PRIMARY KEY</code>, <code>title</code> is <code>VARCHAR(120) NOT NULL UNIQUE</code> (using <code>VARCHAR(120)</code> instead of <code>TEXT</code> avoids MySQL <code>ERROR 1170</code> when indexing a <code>TEXT</code> column without a prefix length), and <code>CHECK (credits BETWEEN 1 AND 6)</code> rejects invalid credit counts.</li><li><strong><code>enroll(student_id, course_id, fee)</code>:</strong> Uses table-level <code>FOREIGN KEY (student_id) REFERENCES student(id)</code> and <code>FOREIGN KEY (course_id) REFERENCES course(id)</code> constraints, <code>CHECK (fee &gt; 0)</code> to block zero or negative fees, and a composite <code>PRIMARY KEY (student_id, course_id)</code> so a student cannot enroll in the same course twice. Table-level <code>FOREIGN KEY</code> syntax is essential for MySQL InnoDB (because MySQL parses and silently ignores inline column-level <code>REFERENCES</code>), and the table must use the InnoDB engine. In SQLite, we enable <code>PRAGMA foreign_keys = ON;</code> per connection so foreign keys are enforced (PostgreSQL and MySQL InnoDB enforce them by default).</li></ul>
 <p>Across our 5 students, 3 courses, and 6 enrollments, four reports demonstrate how SQL clauses compose:</p>
 <ol><li><strong><code>GROUP BY</code> + <code>HAVING</code>:</strong> <code>HAVING SUM(e.fee) &gt;= 40</code> filters <em>after</em> grouping, keeping <code>DSA</code> (<code>120</code>) and <code>Java</code> (<code>80</code>) while dropping <code>SQL</code> (<code>30</code>).</li><li><strong>Window running total:</strong> <code>SUM(e.fee) OVER (PARTITION BY s.city ORDER BY e.fee, s.name)</code> keeps every enrollment row visible while accumulating fees per city.</li><li><strong>CTE + <code>ROW_NUMBER()</code>:</strong> Finds each student's highest-fee course without collapsing ties unpredictably.</li><li><strong><code>LEFT JOIN</code> + <code>COUNT(col)</code>:</strong> Counts enrollments per course safely (even if a course has zero enrollments, <code>COUNT(e.student_id)</code> returns <code>0</code> instead of <code>1</code>).</li></ol>
 <h2 id="en-example"><a href="#en-example" tabindex="-1">Example</a></h2>
@@ -299,7 +299,7 @@ SQL|2</code></pre></figure>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: SQLite 3 (PRAGMA is SQLite-specific; DDL/SELECT work in PostgreSQL and MySQL)
 PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE course (id INTEGER PRIMARY KEY, title VARCHAR(120) NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
   student_id INTEGER NOT NULL,
   course_id INTEGER NOT NULL,
@@ -325,7 +325,7 @@ Java|2|80</code></pre></figure>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: SQLite 3 (window query also works in PostgreSQL and MySQL 8+)
 PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE course (id INTEGER PRIMARY KEY, title VARCHAR(120) NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
   student_id INTEGER NOT NULL,
   course_id INTEGER NOT NULL,
@@ -354,7 +354,7 @@ Pune|Vikram|60|80</code></pre></figure>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: SQLite 3 (also PostgreSQL, MySQL 8+)
 PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE course (id INTEGER PRIMARY KEY, title VARCHAR(120) NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
   student_id INTEGER NOT NULL,
   course_id INTEGER NOT NULL,
@@ -386,7 +386,7 @@ Vikram|DSA|60</code></pre></figure>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-- Dialect: SQLite 3 (also PostgreSQL, MySQL)
 PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE course (id INTEGER PRIMARY KEY, title VARCHAR(120) NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
   student_id INTEGER NOT NULL,
   course_id INTEGER NOT NULL,

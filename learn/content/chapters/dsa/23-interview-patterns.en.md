@@ -2,7 +2,7 @@
 title: Interview Patterns
 slug: interview-patterns
 section: dsa
-description: Pick the right tool from the shape of the problem with an 11-pattern clue-to-chapter decision table and PatternMap.
+description: Pick the right tool from the shape of the problem with a 15-pattern clue-to-chapter decision table and PatternMap.
 tags: [patterns, interviews]
 ---
 
@@ -58,19 +58,19 @@ two-pointers 1+2
 sliding-window 9
 ```
 
-#### 2.1 Eleven-pattern clue map
+#### 2.1 Fifteen-pattern clue map
 
-`PatternMap` encodes the 11-pattern decision table below: given a clue string (such as `sorted-pair`, `k-window`, `stream-median`, `connected-groups`, `topo-order`, or `dp-states`), it returns the matching tool, or `restate the clue` if unknown.
+`PatternMap` encodes the 15-pattern decision table below: given a clue string (such as `sorted-pair`, `k-window`, `stream-median`, `connected-groups`, `topo-order`, or `dp-states`), it returns the matching tool, or `restate the clue` if unknown.
 
 ```java PatternMap.java run
 public class PatternMap {
     static String tool(String clue) {
         if (clue.equals("cycle-list")) return "fast & slow pointers (ch10)";
-        if (clue.equals("intervals")) return "sorting + greedy intervals (ch05/ch18)";
+        if (clue.equals("intervals")) return "sorting in ch05 + greedy in ch18; interval merge explained here";
         if (clue.equals("top-k")) return "size-K heap (ch15)";
-        if (clue.equals("stream-median")) return "two heaps: max-heap + min-heap (ch15)";
+        if (clue.equals("stream-median")) return "problem list in ch15; two-heap technique explained here";
         if (clue.equals("monotonic")) return "monotonic stack (ch11)";
-        if (clue.equals("index-swap")) return "in-place array index swap (ch02)";
+        if (clue.equals("index-swap")) return "problem list in ch02; cyclic-sort swap explained here";
         if (clue.equals("prefix-hash")) return "hashing / prefix sum (ch02/ch09)";
         if (clue.equals("sorted-pair")) return "two pointers (ch07)";
         if (clue.equals("k-window")) return "sliding window (ch08)";
@@ -83,7 +83,7 @@ public class PatternMap {
         return "restate the clue";
     }
     public static void main(String[] args) {
-        // sample lookups across the 11-pattern table
+        // sample lookups across the 15-pattern table
         System.out.println(tool("sorted-pair"));
         System.out.println(tool("stream-median"));
         System.out.println(tool("topo-order"));
@@ -96,28 +96,39 @@ public class PatternMap {
 
 ```output
 two pointers (ch07)
-two heaps: max-heap + min-heap (ch15)
+problem list in ch15; two-heap technique explained here
 topological sort
 dynamic programming (ch20)
 ```
 
 #### 2.2 Capstone clue-to-tool decision table
 
-Always name the clue before picking the tool. This decision table maps each interview clue to its tool and chapter:
+Always name the clue before picking the tool. This 15-row decision table maps every clue in `PatternMap` 1-to-1 to its tool and chapter:
 
 | Signal words / Clue | Tool | One-line why | Chapter |
 |---|---|---|---|
-| Cycle, middle node, duplicate in linked list | Fast & slow pointers | Two speeds (`1x` and `2x`) detect loops or midpoints in `O(1)` space | [Linked List (ch10)](../linked-list/) |
-| Overlapping time slots, meeting ranges | Sorting + greedy intervals | Sorting by start or end time merges or schedules intervals in `O(n log n)` | [Sorting (ch05)](../sorting/) / [Greedy (ch18)](../greedy/) |
-| Top K, Kth largest/smallest, stream median | Heap (Priority Queue) | A size-`K` heap tracks top-`K` in `O(n log K)`; stream median uses two heaps (max-heap + min-heap) | [Heap/Priority Queue (ch15)](../heap-priority-queue/) |
-| Next greater/smaller, histogram, spans | Monotonic stack | Popping dominated items visits each element once (`O(n)`) | [Stack (ch11)](../stack/) |
-| Numbers `1..n` or `0..n`, missing/duplicate | In-place array index swap | Placing `x` at index `x - 1` runs in `O(n)` time, `O(1)` space | [Arrays (ch02)](../arrays/) |
-| Pair/subarray sum `k`, frequency count | Hashing / Prefix sum | A prefix array or map looks up prior sums in `O(1)` | [Arrays (ch02)](../arrays/) / [Hashing (ch09)](../hashing/) |
-| Sorted pair, palindrome, partition | Two pointers | Left and right ends walk inward in `O(n)` | [Two Pointers (ch07)](../two-pointers/) |
-| Contiguous subarray/substring of size `k` or constraint | Sliding window | Expanding right and shrinking left runs in `O(n)` | [Sliding Window (ch08)](../sliding-window/) |
-| Minimize max / maximize min, monotonic feasibility | Binary search on answer | Binary searching the answer space with `check(mid)` takes `O(log R * n)` | [Binary Search on Answer](../binary-search-on-answer/) |
-| Shortest unweighted path, components, DAG order | BFS / DFS, Topological Sort, Union-Find | BFS finds shortest hops; DFS explores components; Kahn orders DAGs; Union-Find tracks dynamic groups | [Graphs (ch16)](../graphs-bfs-dfs/), [Topological Sort](../topological-sort/), [Union-Find](../union-find/) |
-| Overlapping subproblems, count ways, min/max cost | Dynamic Programming | Smaller subproblems are solved once and reused from a table | [Dynamic Programming (ch20)](../dynamic-programming/) |
+| Cycle, middle node, duplicate in linked list (`cycle-list`) | Fast & slow pointers | Two speeds (`1x` and `2x`) detect loops or midpoints in `O(1)` space | [Linked List (ch10)](../linked-list/) |
+| Overlapping time slots, meeting ranges (`intervals`) | Sorting + greedy intervals | Sort by start time and merge overlapping ends in `O(n log n)` | [Sorting (ch05)](../sorting/) + [Greedy (ch18)](../greedy/) (interval merge explained here) |
+| Top K, Kth largest/smallest (`top-k`) | Size-`K` heap | A size-`K` heap tracks top-`K` elements in `O(n log K)` | [Heap/Priority Queue (ch15)](../heap-priority-queue/) |
+| Running median from a data stream (`stream-median`) | Two heaps (max-heap + min-heap) | A max-heap for the lower half and min-heap for the upper half give `O(1)` median | [Heap/Priority Queue (ch15)](../heap-priority-queue/) (problem list in ch15; two-heap technique explained here) |
+| Next greater/smaller, histogram, spans (`monotonic`) | Monotonic stack | Popping dominated items visits each element once (`O(n)`) | [Stack (ch11)](../stack/) |
+| Numbers `1..n` or `0..n`, missing/duplicate (`index-swap`) | In-place array index swap | Placing `x` at index `x - 1` runs in `O(n)` time, `O(1)` space | [Arrays (ch02)](../arrays/) (problem list in ch02; cyclic-sort swap explained here) |
+| Pair/subarray sum `k`, frequency count (`prefix-hash`) | Hashing / Prefix sum | A prefix array or map looks up prior sums in `O(1)` | [Arrays (ch02)](../arrays/) / [Hashing (ch09)](../hashing/) |
+| Sorted pair, palindrome, partition (`sorted-pair`) | Two pointers | Left and right ends walk inward in `O(n)` | [Two Pointers (ch07)](../two-pointers/) |
+| Contiguous subarray/substring of size `k` or constraint (`k-window`) | Sliding window | Expanding right and shrinking left runs in `O(n)` | [Sliding Window (ch08)](../sliding-window/) |
+| Minimize max / maximize min, monotonic feasibility (`answer-space`) | Binary search on answer | Binary searching the answer space with `check(mid)` takes `O(log R * n)` | [Binary Search on Answer](../binary-search-on-answer/) |
+| Shortest unweighted path, grid/graph traversal (`shortest-hops`) | BFS / DFS | BFS finds shortest hops; DFS explores connected components | [Graphs (ch16)](../graphs-bfs-dfs/) |
+| Prerequisites, dependency ordering in a DAG (`topo-order`) | Topological Sort | Kahn's algorithm orders nodes by indegree `0` in `O(n + e)` | [Topological Sort](../topological-sort/) |
+| Dynamic connectivity, grouping components (`connected-groups`) | Union-Find | Path compression + rank merges and queries groups in `O(α(n))` | [Union-Find](../union-find/) |
+| Overlapping subproblems, count ways, min/max cost (`dp-states`) | Dynamic Programming | Smaller subproblems are solved once and reused from a table | [Dynamic Programming (ch20)](../dynamic-programming/) |
+| Prefix search, autocomplete, word dictionary (`prefix-word`) | Trie | Characters share prefix paths for `O(length)` lookup and prefix walks | [Tries (ch21)](../tries/) |
+
+#### 2.3 Three capstone-only techniques
+
+Three rows above point to problem lists in earlier chapters whose exact technique is summarized here:
+- **Interval merge (`intervals`):** Sort intervals by start time in `O(n log n)`, keep a current interval, and whenever `next[0] <= cur[1]`, merge them with `cur[1] = Math.max(cur[1], next[1])`.
+- **Two-heap stream median (`stream-median`):** Store the smaller half in a max-heap and the larger half in a min-heap, rebalance after each push so their sizes differ by at most `1`, and read the median from the heap top(s) in `O(1)`.
+- **Cyclic-sort index swap (`index-swap`):** For values in `1..n`, while `a[i]` is not at `a[a[i] - 1]`, swap `a[i]` into slot `a[i] - 1` (`O(n)` total swaps, `O(1)` extra space), then scan once to spot any missing or duplicate value.
 
 ## Dry run
 
@@ -126,7 +137,7 @@ The ends move until index `1` and index `2` sum to `6`.
 The first line is `two-pointers 1+2`.
 The same file then runs a window of width `3` on `{2, 1, 5, 1, 3}`.
 The second line is `sliding-window 9`.
-`PatternMap` maps clues across the 11-pattern table: `sorted-pair` to two pointers (`ch07`), `stream-median` to two heaps (`ch15`), `topo-order` to topological sort, and `dp-states` to dynamic programming (`ch20`).
+`PatternMap` maps clues across the 15-pattern table: `sorted-pair` to two pointers (`ch07`), `stream-median` to two heaps (`ch15`), `topo-order` to topological sort, and `dp-states` to dynamic programming (`ch20`).
 If your mouth names a different tool, stop and read the clue again.
 
 ## Common mistakes
@@ -141,7 +152,7 @@ If your mouth names a different tool, stop and read the clue again.
 - **Name the shape.** The clue is the shape of the input, not the name in the title.
 - **Two pointers.** On sorted `{1, 2, 4, 7}`, target `6` is found at indexes `1` and `2`.
 - **Window.** At width `3` the sums are `8`, `7`, and `9`, and the best window is `5, 1, 3`.
-- **Map.** `PatternMap` and the 11-pattern table map every input clue—from two pointers (`ch07`), sliding window (`ch08`), and two-heap median (`ch15`) to Graphs (`ch16`), Topological Sort, Union-Find, and DP (`ch20`)—to its tool and chapter.
+- **Map.** `PatternMap` and the 15-pattern table map every input clue 1-to-1—from two pointers (`ch07`), sliding window (`ch08`), and two-heap median (`ch15`) to Graphs (`ch16`), Topological Sort, Union-Find, DP (`ch20`), and Trie (`ch21`)—to its tool and chapter.
 - **Cost.** Say the time and the space with the tool, or a hidden `O(n²)` stays hidden.
 
 On the next question, name the clue first.

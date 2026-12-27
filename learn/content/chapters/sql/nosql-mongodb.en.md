@@ -2,7 +2,7 @@
 title: "NoSQL and MongoDB"
 slug: nosql-mongodb
 section: sql
-description: "A document is one JSON object. The build runs the SQL row for dosa: id 1, price 120."
+description: "A document is one JSON object. The build filters 5 dishes in SQL and returns 2 rows (dosa and idli)."
 tags: ["sql","nosql","mongodb"]
 code: none
 ---
@@ -15,7 +15,7 @@ Not every dish shares the same fixed shape—a `dosa` might have size options, w
 
 In this chapter, **NoSQL** means you do not have to force every record into a fixed-column table. **MongoDB** is a document store where each **document** is a JSON-like object and a **collection** is a group of those documents—and documents in the same collection can have different fields (one might include `sizes`, while the next omits it).
 
-Because this CI runner has no MongoDB server, the executable query in this chapter checks the equivalent SQL row (`id` 1, `name` `'dosa'`, `price` `120`), while the document discussion maps those exact same values onto JSON.
+Because this CI runner has no MongoDB server, the executable query in this chapter checks an equivalent SQLite filter on 5 dishes (returning `id` 1 `dosa` at `120` and `id` 2 `idli` at `80`), while the document discussion maps those exact same values onto JSON.
 
 Unlike a relational table, a MongoDB collection does not enforce foreign keys on its own—it will not reject a bad reference ID unless your application code checks it, whereas Postgres and MySQL can enforce it with a foreign key constraint. Both Postgres (`jsonb`, which can also be indexed) and MySQL (`JSON`) can store JSON objects inside a column for flexible extra fields, while still keeping regular columns for anything you need to filter or join on.
 
@@ -54,7 +54,26 @@ id|name|price
 2|idli|80
 ```
 
-**Example 2 (MongoDB `mongosh` — `insertOne`, `insertMany`, `find`, `updateOne` on 5 documents):**
+**Example 2 (MongoDB `mongosh` — Server-side `$jsonSchema` validation & index, before inserts):**
+
+```javascript
+// Engine: MongoDB (mongosh)
+// Run createCollection before inserts so NamespaceExists does not occur
+db.createCollection("dishes", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["name", "price"],
+      properties: { price: { bsonType: ["int", "double"], minimum: 1 } }
+    }
+  }
+});
+db.dishes.createIndex({ category: 1, price: 1 });
+```
+
+Creating the collection with `$jsonSchema` before inserting avoids `NamespaceExists`; using `bsonType: ["int", "double"]` ensures both `mongosh` numeric literals (which default to `double`) and `NumberInt` pass validation while strings or `0` are rejected. The compound index prevents `COLLSCAN` on `category` + `price` queries.
+
+**Example 3 (MongoDB `mongosh` — `insertOne`, `insertMany`, `find`, `updateOne` on 5 documents):**
 
 ```javascript
 // Engine: MongoDB (mongosh)
@@ -74,7 +93,7 @@ db.dishes.updateOne({ _id: 3 }, { $set: { price: 65 } });
 { "_id": 2, "name": "idli", "price": 80 }
 ```
 
-**Example 3 (MongoDB `mongosh` — Aggregation pipeline on the 5 dishes):**
+**Example 4 (MongoDB `mongosh` — Aggregation pipeline on the 5 dishes):**
 
 ```javascript
 // Engine: MongoDB (mongosh)
@@ -90,25 +109,6 @@ db.dishes.aggregate([
 { "_id": "south", "totalDishes": 3, "avgPrice": 90 }
 ```
 
-**Example 4 (MongoDB `mongosh` — Server-side `$jsonSchema` validation & index):**
-
-```javascript
-// Engine: MongoDB (mongosh)
-// Run createCollection before inserting documents (use collMod on an existing collection)
-db.createCollection("dishes", {
-  validator: {
-    $jsonSchema: {
-      bsonType: "object",
-      required: ["name", "price"],
-      properties: { price: { bsonType: "int", minimum: 1 } }
-    }
-  }
-});
-db.dishes.createIndex({ category: 1, price: 1 });
-```
-
-Creating the collection with `$jsonSchema` before inserting rejects invalid `price` values (such as strings or `0`) right on the server without hitting `NamespaceExists`, and the compound index prevents `COLLSCAN` on `category` + `price` queries.
-
 The price 120 is one cell. Do not build a second row for another city that stores 120 again. The normalization chapter already covered that repeat. Inside a document, keep the price in one place too. Sizes can be embedded, because they belong to this dosa. Keep the city name, which many dishes share, somewhere else.
 
 Postgres can store this object in `jsonb`, and it can also keep price in its own column so a filter stays cheap. MySQL's JSON type can store the object too. On both, a join wants the columns back. A MongoDB collection can run without those columns. You decide how much of the constraint you need.
@@ -117,7 +117,7 @@ Postgres can store this object in `jsonb`, and it can also keep price in its own
 
 The `dish` table has 5 rows (`dosa`, `idli`, `vada`, `thali`, `upma`). The `SELECT` filters `category = 'south'` and `price >= 80`, which keeps 2 rows: `1|dosa|120` and `2|idli|80` (`upma` is `70`, `vada` is `snack`, and `thali` is `meal`). A pipe sits between the cells.
 
-In MongoDB, Example 2 inserts all 5 documents (`insertOne` for `dosa` plus `insertMany` for the other 4), so `find` returns those same 2 matching documents (`dosa` and `idli`). In Example 3, `$match` (`price >= 70`) keeps `thali` (`220`) and the 3 `south` dishes (`120`, `80`, `70`), giving `avgPrice: 90` for `south`.
+In MongoDB, Example 2 creates the collection with `$jsonSchema` (`["int", "double"]`) and a compound index, and Example 3 inserts all 5 documents (`insertOne` for `dosa` plus `insertMany` for the other 4), so `find` returns those same 2 matching documents (`dosa` and `idli`). In Example 4, `$match` (`price >= 70`) keeps `thali` (`220`) and the 3 `south` dishes (`120`, `80`, `70`), giving `avgPrice: 90` for `south`.
 
 If a city name must change and it was copied into ten documents, that is ten edits. A reference keeps one city document, and each menu item keeps its id, so one edit is enough. There is no MongoDB server in this CI, so the pipe table is the verified SQLite result.
 
@@ -199,6 +199,12 @@ Why does the dosa row stay in this course?
 ---
 The row keeps the price in one place and gives the join a column. A document fetches the whole object by id. The two questions differ. A document can exist, and throwing the row away is the wrong choice. Pick the store for the question. The checked result in this build is the SQL row.
 :::
+
+### Say this in the interview:
+
+- "In MongoDB, each document is a JSON-like object and documents in a collection can vary in shape, but foreign keys are not enforced by the engine—use relational tables when you need joins and strict constraints."
+- "Embed data that is always loaded together (such as a dosa's `sizes`), and reference shared data (such as `city`) to avoid update drift."
+- "Apply `$jsonSchema` in `createCollection` before inserting documents (allowing `bsonType: [\"int\", \"double\"]` for `mongosh` numeric literals), and add compound indexes to avoid `COLLSCAN`."
 
 ## Problems
 

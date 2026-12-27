@@ -22,9 +22,9 @@ The Normal Forms fix these step by step:
 - **1NF (First Normal Form):** Every cell holds an atomic (single) value and there are no repeating groups or arrays (in practice, you also add a primary key so duplicate rows cannot exist).
 - **2NF (Second Normal Form):** 1NF + no **partial dependency**—every non-key column must depend on the entire primary key, not just part of it.
 - **3NF (Third Normal Form):** 2NF + no **transitive dependency**—no non-key column may depend on another non-key column (break `A -> B -> C`).
-- **BCNF (Boyce-Codd Normal Form):** Every determinant (`X -> Y`) must be a **superkey**; it is a stricter form of 3NF that also removes anomalies between overlapping candidate keys.
+- **BCNF (Boyce-Codd Normal Form):** Every determinant (`X -> Y`) must be a **superkey**; it is a stricter form of 3NF that also removes anomalies between overlapping candidate keys. (Note: BCNF is always lossless-join, but unlike 3NF it is **not always dependency-preserving**—splitting into BCNF can separate a functional dependency across tables.)
 
-Every normalized table must have an explicit `PRIMARY KEY` so duplicate rows are impossible.
+As a practical SQL rule, every normalized table gets an explicit `PRIMARY KEY` (plus `UNIQUE` on any extra determinant) so duplicate rows cannot slip in and foreign keys have a target; in formal relational theory, what is required is at least one candidate key and no duplicate tuples.
 
 ## Example
 
@@ -204,7 +204,7 @@ Ravi|Computer Science|Dr. Sen
 
 ### 3) BCNF Decomposition: Overlapping Candidate Keys (`mentor` -> `subject`)
 
-Suppose `enroll_mentor(student_id, subject, mentor)` tracks which mentor teaches a student's subject, where each `(student_id, subject)` has one `mentor` and each `mentor` teaches only one `subject` (`mentor -> subject`). This table is already in **3NF** (all attributes are part of a candidate key), yet it violates **BCNF** because `mentor` determines `subject` without being a superkey—so you cannot record a new mentor's subject before a student enrolls. Splitting into `mentor_subject(mentor PK, subject)` and `student_mentor(student_id, mentor FK)` puts every determinant as a superkey:
+Suppose `enroll_mentor(student_id, subject, mentor)` tracks which mentor teaches a student's subject, where each `(student_id, subject)` has one `mentor` and each `mentor` teaches only one `subject` (`mentor -> subject`). This table is already in **3NF** (all attributes are part of a candidate key), yet it violates **BCNF** because `mentor` determines `subject` without being a superkey—so you cannot record a new mentor's subject before a student enrolls. Splitting into `mentor_subject(mentor PK, subject)` and `student_mentor(student_id, mentor FK)` puts every determinant as a superkey—though notice that this BCNF split no longer enforces `(student_id, subject) -> mentor` inside a single table (unlike 3NF, BCNF can lose dependency preservation):
 
 **Dialect: SQLite** (Query 5: BCNF join across 5 student-mentor enrollments)
 
@@ -276,8 +276,8 @@ student_id|subject|mentor
 
 - **Anomalies.** Unnormalized tables suffer from insertion, update, and deletion anomalies.
 - **1NF & 2NF.** 1NF enforces atomic cells with no repeating groups (with a PK in practice to block duplicate rows); 2NF removes partial dependencies (`dish` + `served`).
-- **3NF & BCNF.** 3NF removes transitive dependencies (`student` -> `department` -> `head_name`); BCNF requires every determinant to be a superkey.
-- **Primary Keys.** Every normalized table must have an explicit `PRIMARY KEY` to prevent duplicate rows.
+- **3NF & BCNF.** 3NF removes transitive dependencies (`student` -> `department` -> `head_name`) and always preserves dependencies; BCNF requires every determinant to be a superkey, though it can lose dependency preservation.
+- **Primary Keys & Determinants.** As a practical SQL rule, put an explicit `PRIMARY KEY` on every normalized table (and `UNIQUE` on non-PK determinants); formal relational theory requires candidate keys and no duplicate tuples.
 - **Denormalization.** Only denormalize after measuring a real read-latency bottleneck in production.
 
 ## Practice
@@ -305,7 +305,7 @@ An update anomaly occurs when a repeated fact is updated in one row but left sta
 :::qa
 What is the difference between 1NF, 2NF, 3NF, and BCNF?
 ---
-**1NF:** Atomic cells and no repeating groups (plus a primary key in practice to prevent duplicate rows). **2NF:** 1NF + no partial dependency on part of a composite key. **3NF:** 2NF + no transitive dependency between non-key columns. **BCNF:** Every determinant must be a superkey.
+**1NF:** Atomic cells and no repeating groups (plus a primary key in practice to prevent duplicate rows). **2NF:** 1NF + no partial dependency on part of a composite key. **3NF:** 2NF + no transitive dependency between non-key columns (always lossless and dependency-preserving). **BCNF:** Every determinant must be a superkey—always lossless, though unlike 3NF it is not always dependency-preserving.
 :::
 
 :::qa
@@ -323,7 +323,7 @@ In `student(id, name, dept_name, head_name)`, `head_name` depends on `dept_name`
 :::qa
 Does every normalized table need a Primary Key?
 ---
-Yes. Without a `PRIMARY KEY`, a table can accumulate duplicate rows and cannot be cleanly referenced by foreign keys—for example, `served` needs `PRIMARY KEY (dish_id, city)`.
+As a practical SQL rule, yes—an explicit `PRIMARY KEY` (and `UNIQUE` on any other determinant) prevents duplicate rows and gives foreign keys a clean target (for example, `served` uses `PRIMARY KEY (dish_id, city)`). In formal relational theory, a relation requires a candidate key and no duplicate tuples.
 :::
 
 :::qa
@@ -334,8 +334,8 @@ Always start with a clean 3NF or BCNF design so facts never contradict each othe
 
 ### Say this in the interview:
 
-- "1NF enforces atomic cells with no repeating groups, 2NF removes partial dependencies, 3NF removes transitive dependencies, and BCNF requires every determinant to be a superkey."
-- "Normalization eliminates insertion, update, and deletion anomalies—and every normalized table must have an explicit `PRIMARY KEY`."
+- "1NF enforces atomic cells with no repeating groups, 2NF removes partial dependencies, 3NF removes transitive dependencies, and BCNF requires every determinant to be a superkey (though BCNF can lose dependency preservation)."
+- "Normalization eliminates insertion, update, and deletion anomalies—as a practical SQL rule, give every normalized table an explicit `PRIMARY KEY` and add `UNIQUE` on non-PK determinants."
 
 ## Problems
 

@@ -323,6 +323,6 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 1. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) — Easy
 2. [Power of Two](https://leetcode.com/problems/power-of-two/) — Easy
 3. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (baad me, DP ke baad)
-4. [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) — Easy (baad me, ch12 ke baad)
-5. [Pow(x, n)](https://leetcode.com/problems/powx-n/) — Medium
+4. [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) — Easy (baad me, ch10 ke baad)
+5. [Pow(x, n)](https://leetcode.com/problems/powx-n/) — Medium (binary exponentiation)
 6. [Subsets](https://leetcode.com/problems/subsets/) — Medium (baad me, Backtracking ke baad)

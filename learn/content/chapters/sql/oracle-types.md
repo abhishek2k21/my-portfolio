@@ -55,11 +55,11 @@ Neeche 5-row `cards` sample table par 3 worked examples hain (Oracle, PostgreSQL
 
 | id | holder | balance | issued_on |
 | --- | --- | --- | --- |
-| 1 | `''` (Oracle: `NULL`) | 500.00 | 2025-01-10 09:30:00 |
-| 2 | Meera | 1250.50 | 2025-01-11 14:15:00 |
-| 3 | Ravi | 0.00 | 2025-01-12 08:00:00 |
-| 4 | `NULL` | 300.00 | 2025-01-13 18:45:00 |
-| 5 | Asha | 900.25 | 2025-01-14 11:20:00 |
+| 1 | `''` (Oracle: `NULL`) | 500.00 | 2025-01-10 00:00:00 |
+| 2 | Meera | 1250.50 | 2025-01-11 00:00:00 |
+| 3 | Ravi | 0.00 | 2025-01-12 00:00:00 |
+| 4 | `NULL` | 300.00 | 2025-01-13 00:00:00 |
+| 5 | Asha | 900.25 | 2025-01-14 00:00:00 |
 
 **Example 1 (Oracle — `VARCHAR2`, `NUMBER(10,2)`, `DATE`, aur `''` -> `NULL`):**
 
@@ -126,6 +126,12 @@ Khud try karo. Oracle par `WHERE holder <> ''` row `1` aur row `4` dono ko kyun 
 Oracle par `''` save hote hi `NULL` ban chuka hai, isliye row `1` aur row `4` dono `NULL` hain. `NULL <> ''` `UNKNOWN` evaluate hota hai (true nahi), isliye dono rows filter se bahar reh jaati hain.
 :::
 
+### Dry run
+
+Example 1 mein `DATE '2025-01-10'` Oracle ke `DATE` column mein midnight (`00:00:00`) ke saath save hota hai kyunki Oracle `DATE` hamesha date aur time dono rakhta hai. `NUMBER(10, 2)` `500.00` aur `300.00` ki exact decimal value rakhta hai (note: Oracle SQL*Plus default formatting ke bina `500` print kar sakta hai, isliye fixed `.00` display ke liye `TO_CHAR` ya column format use hota hai). Row `1` (`''`) Oracle mein `NULL` ban jaati hai, isliye `WHERE holder IS NULL` row `1` aur row `4` dono lautaata hai.
+
+Example 2 mein PostgreSQL aur MySQL `''` ko length `0` ki string rakhte hain, isliye `WHERE holder = ''` sirf row `1` lautaata hai. Example 3 (SQLite) mein `WHERE holder <> ''` row `1` (`''`) aur row `4` (`NULL`, kyunki `NULL <> ''` `UNKNOWN` hai) dono ko chhod kar sirf `2`, `3`, aur `5` dikhata hai.
+
 ## Common mistakes
 
 - `holder = ''` se khali naam dhoondhna. Oracle par woh comparison true nahi hota.
@@ -187,3 +193,9 @@ Gayab naam aur khali naam Oracle par alag kaise rakhen?
 ---
 Dono ko `''` se nahi likh sakte, kyunki dono NULL ban jaate hain. Ek matlab NULL rehne do. Doosra matlab ek marker shabd ya ek space se likho, kyunki space ki length zero nahi hai. Us marker ko document karo. PostgreSQL par yeh split `''` aur NULL se ho jaata hai. Oracle `VARCHAR2` par nahi hota.
 :::
+
+### Interview me ye bolo:
+
+- "Oracle `VARCHAR2` empty string `''` ko `NULL` banakar save karta hai, isliye empty text check karne ke liye `IS NULL` likhna padta hai (`holder = ''` `UNKNOWN` hokar 0 rows deta hai)."
+- "By default `VARCHAR2(40)` `40 BYTE` ginta hai—multi-byte UTF-8 text ke liye `VARCHAR2(40 CHAR)` use karein."
+- "Oracle `DATE` mein date aur time (seconds tak, default `00:00:00`) dono hote hain, `NUMBER(p, s)` exact decimal rakhta hai, aur sub-second logs ke liye `TIMESTAMP` aata hai."

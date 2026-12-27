@@ -15,11 +15,11 @@ A Java program cannot read database tables directly—it sends SQL over a driver
 
 **JDBC** is the standard Java library for sending SQL to a database and reading back the response—you write Java, the database runs SQL, and JDBC bridges the two. Four core types do the work: `Connection` opens the session, `Statement` sends a plain SQL string, `PreparedStatement` sends a parameterized query with `?` placeholders and binds values separately, and `ResultSet` iterates over returned rows.
 
-A `Connection` is opened from a JDBC URL. This chapter uses an in-memory H2 database (`jdbc:h2:mem:...`) that vanishes when the process exits, whereas MySQL uses `jdbc:mysql://host/db` (`com.mysql.cj.jdbc.Driver`) and Postgres uses `jdbc:postgresql://host/db` (`org.postgresql.Driver`). Only the JAR and URL change; `PreparedStatement` calls like `setString` and `executeQuery` stay identical across all three engines.
+A `Connection` is opened from a JDBC URL. This chapter uses an in-memory H2 database (`jdbc:h2:mem:...`) that vanishes when the process exits, whereas MySQL uses `jdbc:mysql://host/db` (`com.mysql.cj.jdbc.Driver`) and Postgres uses `jdbc:postgresql://host/db` (`org.postgresql.Driver`). The JDBC API calls—such as `PreparedStatement`, `setString`, and `executeQuery`—stay identical across all three engines, but the SQL dialect inside your query strings still depends on the target database (for example, `INT AUTO_INCREMENT` in Example 4 works on H2/MySQL and is a syntax error on PostgreSQL).
 
 Placeholders (`?`) are 1-indexed (not 0-indexed), so `setString(1, name)` binds `name` to the first `?`. Instead of splicing the string into SQL with quotes, the driver sends the bound value separately so the database treats it strictly as data. In the unsafe version, concatenating `x' OR '1'='1` produces `WHERE name = 'x' OR '1'='1'`, closing the quote early and making `OR '1'='1'` true for every row—returning all 5 students (Asha, Rahul, Meera, Kabir, and Sara). With `PreparedStatement`, that entire string is treated as a literal name, matching zero students and returning a count of `0`.
 
-Auto-commit is enabled by default in Java, making each statement its own transaction. Calling `setAutoCommit(false)` groups multiple statements—such as two `UPDATE`s—into one transaction so `rollback()` undoes both (restoring the original 5 balances `100, 40, 80, 60, 20`), whereas `commit()` would save them. Because H2 can also roll back DDL inside a transaction, `CREATE TABLE` runs first while auto-commit is on, then `setAutoCommit(false)` starts the batch `INSERT` which is saved with `commit()`, and finally the two `UPDATE`s run before `rollback()` undoes only those updates.
+Auto-commit is enabled by default in Java, making each statement its own transaction. Calling `setAutoCommit(false)` groups multiple statements—such as two `UPDATE`s—into one transaction so `rollback()` undoes both (restoring the original 5 balances `100, 40, 80, 60, 20`), whereas `commit()` would save them. On H2 (just like MySQL), running DDL such as `CREATE TABLE` implicitly **commits** the open transaction—it does not roll back DDL, and the real danger is silently committing any prior uncommitted DML (unlike PostgreSQL, which supports transactional DDL). That is why `CREATE TABLE` runs first while auto-commit is on, then `setAutoCommit(false)` starts the batch `INSERT` which is saved with `commit()`, and finally the two `UPDATE`s run before `rollback()` undoes only those updates.
 
 On a `ResultSet`, `next()` advances to the next row, and `getString`/`getInt` read 1-indexed columns. Wrapping resources in `try-with-resources` ensures the `Connection` and statements close automatically **when that block ends**. `SQLException` is a checked exception—while these demos declare `throws Exception` for brevity, production code catches it, logs details safely, and never leaks raw SQL to the user. Finally, remember that JDBC simply transports your SQL: MySQL and Postgres differences (identifier case, `LIKE`, default isolation) still apply.
 
@@ -142,7 +142,7 @@ safe
 
 Unsafe string concatenation turns `OR '1'='1'` into SQL syntax and returns all 5 students, while `PreparedStatement` treats the whole string as a literal name and returns `0`.
 
-**Example 4 (Java JDBC on H2 — Transaction rollback, batch insert & generated keys):**
+**Example 4 (Java JDBC on H2 — Transaction rollback, batch insert & generated keys; H2/MySQL dialect `AUTO_INCREMENT`):**
 
 ```java JdbcTx.java run
 import java.sql.Connection;
@@ -154,6 +154,7 @@ import java.sql.Statement;
 public class JdbcTx {
     public static void main(String[] args) throws Exception {
         // concept-model: requires H2 JDBC driver jar at runtime
+        // Dialect note: INT AUTO_INCREMENT works on H2/MySQL; PostgreSQL uses INT GENERATED ALWAYS AS IDENTITY
         try (Connection c = DriverManager.getConnection("jdbc:h2:mem:tx")) {
             try (Statement st = c.createStatement()) {
                 st.execute("CREATE TABLE acc (id INT AUTO_INCREMENT PRIMARY KEY, bal INT)");
@@ -202,13 +203,13 @@ key:5
 
 The `student` table holds 5 rows (`Asha`, `Rahul`, `Meera`, `Kabir`, `Sara`). The bad string is `x' OR '1'='1`. In the concatenated query the quote closes early, and `OR '1'='1'` keeps every row, so all 5 names print. Inside the prepared statement those same characters are bound as one literal name, which matches no row, so the count is `0`.
 
-In `JdbcTx`, `CREATE TABLE` runs while auto-commit is still on, then `setAutoCommit(false)` starts manual transactions. The batch `INSERT` adds 5 rows (`100`, `40`, `80`, `60`, `20`), `ps.getGeneratedKeys()` prints `key:1` through `key:5`, and `c.commit()` saves them. Next, `30` is subtracted from `id = 1` and added to `id = 2`, then `c.rollback()` undoes both `UPDATE`s. The final `SELECT` prints `100`, `40`, `80`, `60`, `20`. On MySQL and Postgres, `setAutoCommit(false)`, `getGeneratedKeys()`, and `rollback()` work in this same shape—only the URL and driver class change.
+In `JdbcTx`, `CREATE TABLE` runs while auto-commit is still on, then `setAutoCommit(false)` starts manual transactions. The batch `INSERT` adds 5 rows (`100`, `40`, `80`, `60`, `20`), `ps.getGeneratedKeys()` prints `key:1` through `key:5`, and `c.commit()` saves them. Next, `30` is subtracted from `id = 1` and added to `id = 2`, then `c.rollback()` undoes both `UPDATE`s. The final `SELECT` prints `100`, `40`, `80`, `60`, `20`. On MySQL and Postgres, the JDBC calls (`setAutoCommit(false)`, `getGeneratedKeys()`, `rollback()`) work in this same shape—just update the URL/driver class and adapt dialect-specific DDL (`INT AUTO_INCREMENT` becomes `GENERATED ALWAYS AS IDENTITY` on Postgres).
 
 ## Common mistakes
 
 - Gluing a user's string into SQL with `+`. The quote becomes a command. `?` and `setString` keep a value.
 - Starting `setString` at index 0. JDBC counts from 1. The first `?` is index 1.
-- Putting CREATE in the same transaction you plan to roll back. H2 can roll DDL back too, and the table disappears.
+- Running `CREATE TABLE` after uncommitted DML inside a `setAutoCommit(false)` transaction on H2 or MySQL. DDL implicitly commits the open transaction—it does not roll back, and it silently commits prior uncommitted writes.
 - Leaving auto-commit on and treating two UPDATE statements as one group. A group needs `setAutoCommit(false)`, then rollback or commit.
 
 ## Summary
@@ -217,7 +218,7 @@ In `JdbcTx`, `CREATE TABLE` runs while auto-commit is still on, then `setAutoCom
 - The unsafe query glues a quote into the SQL text, so all 5 students (`Asha`, `Rahul`, `Meera`, `Kabir`, `Sara`) come back.
 - `PreparedStatement` binds the value at `?`, so the count for that same input is `0`.
 - `JdbcTx` prints generated keys `key:1`–`key:5` from `getGeneratedKeys()`, then `rollback()` restores all 5 balances (`100`, `40`, `80`, `60`, `20`) because `CREATE` ran under auto-commit and the batch `INSERT` was already committed.
-- The MySQL and Postgres URL and driver differ, while `setString`, `getGeneratedKeys`, and `rollback` keep the same shape.
+- The MySQL and Postgres URL, driver, and SQL dialect (`AUTO_INCREMENT` vs `GENERATED ALWAYS AS IDENTITY`) differ, while `setString`, `getGeneratedKeys`, and `rollback` keep the same JDBC shape.
 
 ## Practice
 
@@ -294,6 +295,12 @@ Why do production apps use connection pooling and `RETURN_GENERATED_KEYS`?
 ---
 A connection pool (such as HikariCP) reuses open `Connection` objects so requests avoid repeated TCP/auth handshakes. Passing `Statement.RETURN_GENERATED_KEYS` to `prepareStatement` and calling `getGeneratedKeys()` lets you read database-generated auto-increment IDs right after insert.
 :::
+
+### Say this in the interview:
+
+- "`PreparedStatement` separates `?` placeholders from bound values via `setString`, so `x' OR '1'='1` is treated as literal data rather than SQL syntax."
+- "On H2 and MySQL, DDL like `CREATE TABLE` implicitly commits the open transaction—it does not roll back, and it silently commits any prior uncommitted DML."
+- "JDBC calls (`setAutoCommit(false)`, `getGeneratedKeys()`, `rollback()`) stay the same across engines, but the SQL dialect inside your strings (such as `INT AUTO_INCREMENT` vs PostgreSQL `GENERATED ALWAYS AS IDENTITY`) must still match the target database."
 
 ## Problems
 

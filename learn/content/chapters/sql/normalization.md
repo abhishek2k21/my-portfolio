@@ -22,9 +22,9 @@ Normal Forms step-by-step inhe theek karte hain:
 - **1NF (First Normal Form):** Har cell mein atomic (single) value ho aur koi repeating group ya array na ho (practice mein duplicate rows rokne ke liye primary key bhi rakhi jaati hai).
 - **2NF (Second Normal Form):** 1NF + koi **partial dependency** na ho—har non-key column poori primary key par depend kare, uske sirf ek hisse par nahi.
 - **3NF (Third Normal Form):** 2NF + koi **transitive dependency** na ho—non-key column kisi doosre non-key column par depend na kare (`A -> B -> C` todein).
-- **BCNF (Boyce-Codd Normal Form):** Har determinant (`X -> Y`) ek **superkey** hona chahiye; yeh 3NF ka stricter form hai jo overlapping candidate keys ki anomalies bhi khatam karta hai.
+- **BCNF (Boyce-Codd Normal Form):** Har determinant (`X -> Y`) ek **superkey** hona chahiye; yeh 3NF ka stricter form hai jo overlapping candidate keys ki anomalies bhi khatam karta hai. (Note: BCNF lossless-join hota hai, lekin 3NF ke ulta yeh hamesha **dependency-preserving** nahi hota—kabhi-kabhi ek functional dependency do tables mein bat jaati hai.)
 
-Har normalized table ke paas ek `PRIMARY KEY` honi chahiye taaki duplicate rows kabhi na aayein.
+Practical SQL design mein har normalized table par ek explicit `PRIMARY KEY` (aur agar table mein koi extra determinant ho to us par `UNIQUE` constraint) rakha jaata hai taaki duplicate rows na aayein aur foreign keys point kar sakein; relational theory mein formally kisi bhi candidate key ka hona aur duplicate tuples ka na hona zaroori hota hai.
 
 ## Example
 
@@ -204,7 +204,7 @@ Ravi|Computer Science|Dr. Sen
 
 ### 3) BCNF Decomposition: Overlapping Candidate Keys (`mentor` -> `subject`)
 
-Maan lijiye `enroll_mentor(student_id, subject, mentor)` batata hai ki student ke subject ko kaun mentor padhata hai, jahan har `(student_id, subject)` ka ek `mentor` hai aur har `mentor` sirf ek `subject` padhata hai (`mentor -> subject`). Yeh table **3NF** mein hai (saare attributes candidate key ka hissa hain), phir bhi **BCNF** todti hai kyunki `mentor` `subject` ko determine karta hai par khud superkey nahi hai—isliye bina kisi student ke naye mentor ka subject store nahi ho sakta. Ise `mentor_subject(mentor PK, subject)` aur `student_mentor(student_id, mentor FK)` mein todne se har determinant superkey ban jaata hai:
+Maan lijiye `enroll_mentor(student_id, subject, mentor)` batata hai ki student ke subject ko kaun mentor padhata hai, jahan har `(student_id, subject)` ka ek `mentor` hai aur har `mentor` sirf ek `subject` padhata hai (`mentor -> subject`). Yeh table **3NF** mein hai (saare attributes candidate key ka hissa hain), phir bhi **BCNF** todti hai kyunki `mentor` `subject` ko determine karta hai par khud superkey nahi hai—isliye bina kisi student ke naye mentor ka subject store nahi ho sakta. Ise `mentor_subject(mentor PK, subject)` aur `student_mentor(student_id, mentor FK)` mein todne se har determinant superkey ban jaata hai—lekin dhyan rahe ki yeh BCNF split `(student_id, subject) -> mentor` dependency ko ek table mein preserve nahi kar paata (BCNF dependency-preservation kho sakta hai, jabki 3NF hamesha dependency-preserving hota hai):
 
 **Dialect: SQLite** (Query 5: 5 student-mentor enrollments par BCNF join)
 
@@ -276,8 +276,8 @@ student_id|subject|mentor
 
 - **Anomalies.** Unnormalized tables mein insertion, update, aur deletion anomalies aati hain.
 - **1NF & 2NF.** 1NF atomic values aur no repeating groups ensure karta hai (aur practice mein duplicate rows rokne ke liye PK rakhte hain); 2NF partial dependency hatata hai (`dish` + `served`).
-- **3NF & BCNF.** 3NF transitive dependency hatata hai (`student` -> `department` -> `head_name`); BCNF ensure karta hai har determinant superkey ho.
-- **Primary Keys.** Har normalized table mein explicit `PRIMARY KEY` honi chahiye taaki duplicate rows na rahein.
+- **3NF & BCNF.** 3NF transitive dependency hatata hai (`student` -> `department` -> `head_name`) aur hamesha dependency-preserving hota hai; BCNF ensure karta hai har determinant superkey ho, par kabhi-kabhi dependency preservation kho sakta hai.
+- **Primary Keys & Determinants.** Practical SQL rule ke taur par har normalized table mein explicit `PRIMARY KEY` (aur non-PK determinants par `UNIQUE`) rakhte hain; relational theory mein candidate keys / no duplicate tuples chahiye.
 - **Denormalization.** Sirf tab denormalize karein jab measured read latency ke liye proven zaroorat ho.
 
 ## Practice
@@ -305,7 +305,7 @@ Update anomaly tab hoti hai jab ek fact multiple rows mein ho aur ek row update 
 :::qa
 1NF, 2NF, 3NF, aur BCNF mein kya farak hai?
 ---
-**1NF:** Atomic cells aur no repeating groups (aur practice mein duplicate rows rokne ke liye primary key). **2NF:** 1NF + no partial dependency on part of a composite key. **3NF:** 2NF + no transitive dependency between non-key columns. **BCNF:** Har determinant ek superkey hona chahiye.
+**1NF:** Atomic cells aur no repeating groups (aur practice mein duplicate rows rokne ke liye primary key). **2NF:** 1NF + no partial dependency on part of a composite key. **3NF:** 2NF + no transitive dependency between non-key columns (hamesha lossless aur dependency-preserving). **BCNF:** Har determinant ek superkey hona chahiye—yeh lossless hota hai par 3NF ke ulta hamesha dependency-preserving nahi hota.
 :::
 
 :::qa
@@ -323,7 +323,7 @@ Agar `student(id, name, dept_name, head_name)` mein `head_name` `dept_name` par 
 :::qa
 Kya har normalized table mein Primary Key hona zaroori hai?
 ---
-Haan. Bina `PRIMARY KEY` ke table mein duplicate rows aa sakti hain aur foreign keys uski taraf point nahi kar saktin—jaise `served` table mein `PRIMARY KEY (dish_id, city)` zaroori hai.
+Practical SQL design mein haan—explicit `PRIMARY KEY` (aur extra determinants par `UNIQUE`) duplicate rows rokta hai aur foreign keys ke liye target deta hai (jaise `served` mein `PRIMARY KEY (dish_id, city)`). Relational theory mein formally har relation mein candidate key aur duplicate tuples ka na hona zaroori hota hai.
 :::
 
 :::qa
@@ -334,8 +334,8 @@ Hamesha pehle 3NF/BCNF design se shuru karein taaki data consistent rahe. Denorm
 
 ### Interview me ye bolo:
 
-- "1NF atomic cells aur no repeating groups rakhta hai, 2NF partial dependency todta hai, 3NF transitive dependency todta hai, aur BCNF har determinant ko superkey banata hai."
-- "Normalization insertion, update, aur deletion anomalies khatam karta hai—aur har normalized table mein explicit `PRIMARY KEY` honi chahiye."
+- "1NF atomic cells aur no repeating groups rakhta hai, 2NF partial dependency todta hai, 3NF transitive dependency todta hai, aur BCNF har determinant ko superkey banata hai (halanki BCNF kabhi-kabhi dependency preservation kho sakta hai)."
+- "Normalization insertion, update, aur deletion anomalies khatam karta hai—practical SQL rule ke taur par har normalized table par explicit `PRIMARY KEY` aur non-PK determinants par `UNIQUE` lagayein."
 
 ## Problems
 

@@ -199,6 +199,11 @@ public class TreeMetrics {
         bestDiameter = Math.max(bestDiameter, lh + rh);
         return 1 + Math.max(lh, rh);
     }
+    static int diameter(MNode root) {
+        bestDiameter = 0;
+        height(root);
+        return bestDiameter;
+    }
     public static void main(String[] args) {
         // height (nodes) is 3, diameter (edges: 4-2-1-3) is 3
         MNode root = new MNode(1);
@@ -206,7 +211,7 @@ public class TreeMetrics {
         root.right = new MNode(3);
         root.left.left = new MNode(4);
         System.out.println(height(root));
-        System.out.println(bestDiameter);
+        System.out.println(diameter(root));
     }
 }
 ```

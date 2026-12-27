@@ -205,7 +205,7 @@ public class KadaneDemo {
 -1
 ```
 
-#### 5.1 2D DP: Longest Common Subsequence, Coin Change, and LIS
+#### 5.1 2D DP: LCS, Coin Change, Edit Distance, and LIS
 
 Think of 2D DP like aligning two shopping lists on a grid—each cell `dp[i][j]` holds the Longest Common Subsequence (LCS) of the first `i` characters of `a` and `j` characters of `b`. When the characters match, take `1 + dp[i - 1][j - 1]`; otherwise take `max(dp[i - 1][j], dp[i][j - 1])` in `O(m * n)` time and space.
 
@@ -343,6 +343,7 @@ The cell `dp[5]` prints `7`.
 The memoized stairs print the same `5`.
 `bottomUp(5)` prints `8`.
 Kadane prints `6` on the classic row, and `-1` when every value is negative.
+For 2D DP, `LcsDemo` fills `dp[i][j]` for `"abcde"` and `"ace"`—matching `a`, `c`, and `e`—and returns `3`, while `EditDistanceDemo` turns `"horse"` into `"ros"` in `3` edits (replace `h` with `r`, delete `r`, delete `e`).
 
 ## Common mistakes
 

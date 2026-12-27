@@ -254,6 +254,7 @@ Search for `ca` is false, because the `a` node was only a step on the path.
 Those are the four printed lines.
 The prefix counter prints `2` for `ca`, `1` for `d`, and `0` for `z`.
 Mark only `t` as an end on `c-a-t`, then read those booleans.
+In `TrieOpsDemo`, inserting `cat`, `car`, and `cart` lets `searchWildcard(root, "c.t", 0)` branch across `a`'s children and print `true`, `autocomplete(root, "ca")` print `[car, cart, cat]`, and after `delete(root, "car", 0)` clears `r.end` without pruning shared nodes, `autocomplete(root, "ca")` prints `[cart, cat]`.
 
 ## Common mistakes
 
@@ -268,7 +269,7 @@ Mark only `t` as an end on `c-a-t`, then read those booleans.
 - **End mark.** Search requires the end mark (`O(length)`). A prefix walk (`starts`) is also `O(length)`, whereas `withPrefix` traverses the subtree in `O(26 * subtree nodes)`.
 - **Memory.** Each node holds a `TrieNode[26]` array and a boolean, so space is `O(nodes * 26)` pointers.
 - **Count.** There are `2` words under `ca`, `1` under `d`, and the walk for `z` returns `0`.
-- **Shared path.** A second word builds a new node only when that letter is not already there.
+- **Shared path & ops.** A second word adds a new node only when missing; in `TrieOpsDemo`, wildcard `"c.t"` prints `true`, `autocomplete("ca")` prints `[car, cart, cat]`, and deleting `"car"` leaves `[cart, cat]`.
 
 The next chapter is bit manipulation.
 There a number is a line of `0` and `1`.

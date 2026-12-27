@@ -21,7 +21,7 @@ A topological order of a directed graph places the source of every edge before i
 
 ## Example
 
-Brute force tries every permutation and checks the edges, which means `n!` orders on `n` nodes. A better DFS builds the order from finish times in `O(n + e)` time. The optimal choice here is Kahn's algorithm, because any node with indegree `0` is immediately safe to place, running in `O(n + e)` time with the queue as extra space.
+Brute force tries every permutation and checks the edges, which means `n!` orders on `n` nodes. A better DFS builds the order from finish times in `O(n + e)` time. The optimal choice here is Kahn's algorithm, because any node with indegree `0` is immediately safe to place, running in `O(n + e)` time and `O(n + e)` space (for the adjacency list, plus `O(n)` for indegrees and queue).
 
 First, build the indegree array: no edge points at `0` (indegree `0`), one edge from `0` points at `1` (indegree `1`), one edge from `0` points at `2` (indegree `1`), and edges from `1` and `2` point at `3` (indegree `2`), so the queue starts with only `0`.
 
@@ -112,7 +112,7 @@ public class CycleSeen {
 true
 ```
 
-**Edge-direction warning:** In prerequisite problems like Course Schedule, `[a, b]` often means "`b` must come before `a` (`b -> a`)", not `a -> b`. Flipping the edge direction reverses the entire order, so always verify the input convention first.
+**Edge-direction warning:** In prerequisite problems like Course Schedule, `[a, b]` often means "`b` must come before `a` (`b -> a`)", not `a -> b`. Flipping all edge directions reverses the dependency order (the reverse of any valid topological order is valid on the flipped graph, though when multiple valid orders exist a tie-breaking run may pick a different valid reverse), so always verify the input convention first.
 
 If you removed `3` while its indegree were still `1`, `3` would appear before an edge that still requires it, which is why Kahn's algorithm waits for indegree `0`.
 
@@ -189,7 +189,7 @@ The placed count at the end is less than `n`. `CycleSeen` has two nodes and plac
 :::qa
 What is the complexity?
 ---
-Each node enters the queue once, and each edge decreases an indegree once. The time is `O(n + e)`. The queue uses `O(n)` extra space. Brute force would check `n!` orders. Kahn is the optimal choice here because the start is visible.
+Each node enters the queue once, and each edge decreases an indegree once. The time is `O(n + e)`, and the space is `O(n + e)` for the adjacency list plus `O(n)` for the indegree array and queue. Brute force would check `n!` orders. Kahn is the optimal choice here because the start is visible.
 :::
 
 :::qa

@@ -292,8 +292,8 @@ When you are repeating the same work and can store the result—like prefix sums
 
 Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.
 
-1. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) — Easy (later, after ch5/ch10)
-2. [Two Sum](https://leetcode.com/problems/two-sum/) — Easy (later, after ch8/ch10)
+1. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) — Easy (later, after ch05/ch09)
+2. [Two Sum](https://leetcode.com/problems/two-sum/) — Easy (later, after ch07/ch09)
 3. [Valid Anagram](https://leetcode.com/problems/valid-anagram/) — Easy (later, after ch3)
 4. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium (later, after ch2)
 5. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (later, after ch4/DP)

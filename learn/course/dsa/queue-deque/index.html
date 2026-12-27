@@ -265,26 +265,26 @@ true
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4 2 5</code></pre></figure></div></details>
-<ol start="2"><li><code>push</code> aur <code>pop</code> isi <code>ArrayDeque</code> ko stack kaise bana dete hain, jabki <code>addLast</code> aur <code>removeFirst</code> queue banate hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>push</code> aur <code>pop</code> ek hi side use karte hain, isliye pehla pop <code>20</code> hai. <code>addLast</code> peeche jodta hai aur <code>removeFirst</code> aage nikalta hai, isliye pehla remove <code>10</code> hai. Dono <code>10</code> phir <code>20</code> rakhte hain. Stack last in first out hai. Queue first in first out hai.</p>
+<ol start="2"><li>Nayi values <code>5</code> phir <code>15</code> par, <code>push</code> aur <code>pop</code> isi <code>ArrayDeque</code> ko stack kaise bana dete hain, jabki <code>addLast</code> aur <code>removeFirst</code> queue banate hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>push</code> aur <code>pop</code> ek hi side use karte hain, isliye pehla pop <code>15</code> hai. <code>addLast</code> peeche jodta hai aur <code>removeFirst</code> aage nikalta hai, isliye pehla remove <code>5</code> hai. Dono <code>5</code> phir <code>15</code> rakhte hain. Stack last in first out hai. Queue first in first out hai.</p>
 <figure class="code"><figcaption><span>Dsa12Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// one side is a stack, two ends are a queue</span>
         Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        stack.push(<span class="tok-n">10</span>);
-        stack.push(<span class="tok-n">20</span>);
+        stack.push(<span class="tok-n">5</span>);
+        stack.push(<span class="tok-n">15</span>);
         Deque&lt;Integer&gt; queue = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        queue.addLast(<span class="tok-n">10</span>);
-        queue.addLast(<span class="tok-n">20</span>);
+        queue.addLast(<span class="tok-n">5</span>);
+        queue.addLast(<span class="tok-n">15</span>);
         System.out.println(stack.pop());
         System.out.println(queue.removeFirst());
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>20
-10</code></pre></figure></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>15
+5</code></pre></figure></div></details>
 <ol start="3"><li>Khali deque pe ek extra <code>removeFirst</code> kya karta hai, aur is demo mein teen remove safe kyun hain?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> extra <code>removeFirst</code> <code>NoSuchElementException</code> deta hai. Teen removes safe hain kyunki teen adds pehle ho chuke hain: <code>10</code>, <code>20</code>, <code>30</code>. Har remove se pehle andar ek number pada hai. Chautha remove khali deque pe hai.</p>
 <figure class="code"><figcaption><span>Dsa12Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
@@ -476,26 +476,26 @@ true
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4 2 5</code></pre></figure></div></details>
-<ol start="2"><li>How do <code>push</code> and <code>pop</code> turn this same <code>ArrayDeque</code> into a stack, while <code>addLast</code> and <code>removeFirst</code> make a queue?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>push</code> and <code>pop</code> use one side, so the first pop is <code>20</code>. <code>addLast</code> adds at the back and <code>removeFirst</code> removes from the front, so the first remove is <code>10</code>. Both store <code>10</code> then <code>20</code>. A stack is last in, first out. A queue is first in, first out.</p>
+<ol start="2"><li>On new values <code>5</code> then <code>15</code>, how do <code>push</code> and <code>pop</code> turn this same <code>ArrayDeque</code> into a stack, while <code>addLast</code> and <code>removeFirst</code> make a queue?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>push</code> and <code>pop</code> use one side, so the first pop is <code>15</code>. <code>addLast</code> adds at the back and <code>removeFirst</code> removes from the front, so the first remove is <code>5</code>. Both store <code>5</code> then <code>15</code>. A stack is last in, first out. A queue is first in, first out.</p>
 <figure class="code"><figcaption><span>Dsa12Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// one side is a stack, two ends are a queue</span>
         Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        stack.push(<span class="tok-n">10</span>);
-        stack.push(<span class="tok-n">20</span>);
+        stack.push(<span class="tok-n">5</span>);
+        stack.push(<span class="tok-n">15</span>);
         Deque&lt;Integer&gt; queue = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        queue.addLast(<span class="tok-n">10</span>);
-        queue.addLast(<span class="tok-n">20</span>);
+        queue.addLast(<span class="tok-n">5</span>);
+        queue.addLast(<span class="tok-n">15</span>);
         System.out.println(stack.pop());
         System.out.println(queue.removeFirst());
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>20
-10</code></pre></figure></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>15
+5</code></pre></figure></div></details>
 <ol start="3"><li>What does one extra <code>removeFirst</code> do on an empty deque, and why are the three removes in this demo safe?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The extra <code>removeFirst</code> throws <code>NoSuchElementException</code>. The three removes are safe because three adds already happened: <code>10</code>, <code>20</code>, and <code>30</code>. A number is inside before each remove. The fourth remove hits an empty deque.</p>
 <figure class="code"><figcaption><span>Dsa12Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;

@@ -263,12 +263,12 @@ a[0] = last</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>13
 13</code></pre></figure></div></details>
-<ol start="2"><li>Array <code>5, 2, 6, 1</code> par indexes <code>1</code> se <code>3</code> ka sum <code>pre[3] - pre[0]</code> kyun hai? <code>pre[3] - pre[1]</code> galat kyun hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>9</code> sahi hai (<code>2 + 6 + 1</code>). <code>pre[3] - pre[1]</code> <code>7</code> deta hai, woh galat hai. Prefix: <code>5, 7, 13, 14</code>. <code>pre[3]</code> poori line <code>14</code> hai, aur <code>pre[0] = 5</code> hatane par <code>9</code> milta hai, jabki <code>pre[1]</code> hatane par <code>2</code> bhi gir jaata hai.</p>
+<ol start="2"><li>Array <code>3, 8, 2, 4</code> par indexes <code>1</code> se <code>3</code> ka sum <code>pre[3] - pre[0]</code> kyun hai? <code>pre[3] - pre[1]</code> galat kyun hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>14</code> sahi hai (<code>8 + 2 + 4</code>). <code>pre[3] - pre[1]</code> <code>6</code> deta hai, woh galat hai. Prefix: <code>3, 11, 13, 17</code>. <code>pre[3]</code> poori line <code>17</code> hai, aur <code>pre[0] = 3</code> hatane par <code>14</code> milta hai, jabki <code>pre[1]</code> hatane par <code>8</code> bhi gir jaata hai.</p>
 <figure class="code"><figcaption><span>Dsa02Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// subtract the slot before the range, not the range start</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">6</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">8</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>};
         <span class="tok-k">int</span>[] pre = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
         pre[<span class="tok-n">0</span>] = a[<span class="tok-n">0</span>];
         <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) pre[i] = pre[i - <span class="tok-n">1</span>] + a[i];
@@ -277,8 +277,8 @@ a[0] = last</code></pre></figure>
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9
-7</code></pre></figure></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>14
+6</code></pre></figure></div></details>
 <ol start="3"><li>Array <code>5, 2, 6, 1</code> par prefix ka loop <code>i = 0</code> se kyun nahi chalna chahiye?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>i = 0</code> se loop <code>pre[-1]</code> maangta hai, woh slot hai hi nahi. Sahi shuruaat: <code>pre[0] = a[0] = 5</code>, phir <code>i</code> <code>1</code> se. <code>pre[1] = 7</code>, <code>pre[2] = 13</code>, <code>pre[3] = 14</code>.</p>
 <figure class="code"><figcaption><span>Dsa02Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q3 {
@@ -307,7 +307,7 @@ a[0] = last</code></pre></figure>
 <details class="note qa" id="hi-q5"><summary>Output mein kuch indexes hi kyun print hote hain?</summary><div class="qa__a prose"><p>Taaki aap poori line khud banao, sirf aankh se output na utha lo. Prefix wala program ant ka total aur ek range dikhata hai, beech ke <code>pre[1]</code> aur <code>pre[2]</code> nahi. Rotate wala program <code>a[0]</code>, <code>a[1]</code>, aur <code>a[3]</code> dikhata hai. <code>a[2]</code> chhupa rehta hai. Aapko pata hona chahiye ki chhupa hua slot bhi sahi hai.</p></div></details>
 <h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
-<ol><li><a href="https://leetcode.com/problems/range-sum-query-immutable/" rel="noopener noreferrer" target="_blank">Range Sum Query - Immutable</a> — Easy</li><li><a href="https://leetcode.com/problems/rotate-array/" rel="noopener noreferrer" target="_blank">Rotate Array</a> — Medium</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a> — Medium</li><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a> — Easy</li><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a> — Medium (baad me, ch10 ke baad)</li><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a> — Medium (baad me, prefix-sum ke baad)</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/range-sum-query-immutable/" rel="noopener noreferrer" target="_blank">Range Sum Query - Immutable</a> — Easy</li><li><a href="https://leetcode.com/problems/rotate-array/" rel="noopener noreferrer" target="_blank">Rotate Array</a> — Medium</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a> — Medium</li><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a> — Easy</li><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a> — Medium (baad me, ch09 prefix-sum + HashMap ke baad)</li><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a> — Medium (baad me, prefix-sum ke baad)</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../time-space-complexity/"><span>Pichla</span><strong>Time/Space Complexity</strong></a><a class="pager__next" href="../strings/"><span>Agla</span><strong>Strings</strong></a></nav>
     </div>
@@ -461,12 +461,12 @@ a[0] = last</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>13
 13</code></pre></figure></div></details>
-<ol start="2"><li>On <code>5, 2, 6, 1</code>, why is the sum from indexes <code>1</code> through <code>3</code> equal to <code>pre[3] - pre[0]</code>? Why is <code>pre[3] - pre[1]</code> wrong?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>9</code> is right (<code>2 + 6 + 1</code>). <code>pre[3] - pre[1]</code> is <code>7</code>, and that is wrong. The prefix is <code>5, 7, 13, 14</code>. <code>pre[3]</code> is <code>14</code>, and subtracting <code>pre[0] = 5</code> leaves <code>9</code>, whereas subtracting <code>pre[1]</code> drops <code>2</code> as well.</p>
+<ol start="2"><li>On <code>3, 8, 2, 4</code>, why is the sum from indexes <code>1</code> through <code>3</code> equal to <code>pre[3] - pre[0]</code>? Why is <code>pre[3] - pre[1]</code> wrong?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>14</code> is right (<code>8 + 2 + 4</code>). <code>pre[3] - pre[1]</code> is <code>6</code>, and that is wrong. The prefix is <code>3, 11, 13, 17</code>. <code>pre[3]</code> is <code>17</code>, and subtracting <code>pre[0] = 3</code> leaves <code>14</code>, whereas subtracting <code>pre[1]</code> drops <code>8</code> as well.</p>
 <figure class="code"><figcaption><span>Dsa02Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// subtract the slot before the range, not the range start</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">6</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">8</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>};
         <span class="tok-k">int</span>[] pre = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
         pre[<span class="tok-n">0</span>] = a[<span class="tok-n">0</span>];
         <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) pre[i] = pre[i - <span class="tok-n">1</span>] + a[i];
@@ -475,8 +475,8 @@ a[0] = last</code></pre></figure>
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9
-7</code></pre></figure></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>14
+6</code></pre></figure></div></details>
 <ol start="3"><li>On <code>5, 2, 6, 1</code>, why should the prefix loop not start at <code>i = 0</code>?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A loop from <code>i = 0</code> asks for <code>pre[-1]</code>, and that slot does not exist. The safe start writes <code>pre[0] = a[0] = 5</code>, then lets <code>i</code> begin at <code>1</code>.</p>
 <figure class="code"><figcaption><span>Dsa02Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q3 {
@@ -505,7 +505,7 @@ a[0] = last</code></pre></figure>
 <details class="note qa" id="en-q5"><summary>Why does the output print only some indexes?</summary><div class="qa__a prose"><p>So that you build the full line yourself, instead of lifting the output with your eyes. The prefix program shows the final total and one range, not the middle <code>pre[1]</code> and <code>pre[2]</code>. The rotate program shows <code>a[0]</code>, <code>a[1]</code>, and <code>a[3]</code>. <code>a[2]</code> stays hidden. You should know that the hidden slot is also correct.</p></div></details>
 <h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
-<ol><li><a href="https://leetcode.com/problems/range-sum-query-immutable/" rel="noopener noreferrer" target="_blank">Range Sum Query - Immutable</a> — Easy</li><li><a href="https://leetcode.com/problems/rotate-array/" rel="noopener noreferrer" target="_blank">Rotate Array</a> — Medium</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a> — Medium</li><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a> — Easy</li><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a> — Medium (later, after ch10)</li><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a> — Medium (later, after prefix-sum)</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/range-sum-query-immutable/" rel="noopener noreferrer" target="_blank">Range Sum Query - Immutable</a> — Easy</li><li><a href="https://leetcode.com/problems/rotate-array/" rel="noopener noreferrer" target="_blank">Rotate Array</a> — Medium</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a> — Medium</li><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a> — Easy</li><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a> — Medium (later, after ch09 prefix-sum + HashMap)</li><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a> — Medium (later, after prefix-sum)</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../time-space-complexity/"><span>Previous</span><strong>Time/Space Complexity</strong></a><a class="pager__next" href="../strings/"><span>Next</span><strong>Strings</strong></a></nav>
     </div>

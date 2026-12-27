@@ -242,16 +242,16 @@ public class Dsa02Q1 {
 ```
 :::
 
-2. Array `5, 2, 6, 1` par indexes `1` se `3` ka sum `pre[3] - pre[0]` kyun hai? `pre[3] - pre[1]` galat kyun hai?
+2. Array `3, 8, 2, 4` par indexes `1` se `3` ka sum `pre[3] - pre[0]` kyun hai? `pre[3] - pre[1]` galat kyun hai?
 
 :::answer
-**Jawab:** `9` sahi hai (`2 + 6 + 1`). `pre[3] - pre[1]` `7` deta hai, woh galat hai. Prefix: `5, 7, 13, 14`. `pre[3]` poori line `14` hai, aur `pre[0] = 5` hatane par `9` milta hai, jabki `pre[1]` hatane par `2` bhi gir jaata hai.
+**Jawab:** `14` sahi hai (`8 + 2 + 4`). `pre[3] - pre[1]` `6` deta hai, woh galat hai. Prefix: `3, 11, 13, 17`. `pre[3]` poori line `17` hai, aur `pre[0] = 3` hatane par `14` milta hai, jabki `pre[1]` hatane par `8` bhi gir jaata hai.
 
 ```java Dsa02Q2.java run
 public class Dsa02Q2 {
     public static void main(String[] args) {
         // subtract the slot before the range, not the range start
-        int[] a = {5, 2, 6, 1};
+        int[] a = {3, 8, 2, 4};
         int[] pre = new int[a.length];
         pre[0] = a[0];
         for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
@@ -264,8 +264,8 @@ public class Dsa02Q2 {
 **Expected output**
 
 ```output
-9
-7
+14
+6
 ```
 :::
 
@@ -340,5 +340,5 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 2. [Rotate Array](https://leetcode.com/problems/rotate-array/) — Medium
 3. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium
 4. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) — Easy
-5. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium (baad me, ch10 ke baad)
+5. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium (baad me, ch09 prefix-sum + HashMap ke baad)
 6. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) — Medium (baad me, prefix-sum ke baad)

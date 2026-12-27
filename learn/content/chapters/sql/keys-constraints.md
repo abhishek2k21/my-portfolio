@@ -13,9 +13,9 @@ Agar koi sale aisi dish ka naam le jo database mein maujood hi nahi hai, to woh 
 
 ## Definition
 
-**Primary key** ek table mein har row ko uniquely pehchanti hai (`NOT NULL` + unique, aur har table mein sirf ek primary key hoti hai). **Candidate key** koi bhi column ya column-set hai jo har row ko uniquely identify kar sake (jaise `id` aur `code` dono agar `code` `NOT NULL UNIQUE` ho); inme se ek ko primary key chuna jaata hai. Jab ek se zyada columns milkar primary key banayein, to use **composite key** kehte hain (jaise `PRIMARY KEY (combo_id, dish_id)`).
+**Primary key** ek table mein har row ko uniquely pehchanti hai (`NOT NULL` + unique, aur har table mein sirf ek primary key hoti hai). **Candidate key** koi bhi column ya column-set hai jo har row ko uniquely identify kar sake (jaise `id` aur `code` dono agar `code` `NOT NULL UNIQUE` ho); inme se ek ko primary key chuna jaata hai. Jab ek se zyada columns milkar primary key banayein, to use **composite key** kehte hain (jaise `PRIMARY KEY (combo_id, dish_id)`). Ek SQLite legacy caveat dhyan rakhein: standard SQL (PostgreSQL, MySQL) mein har primary key column `NOT NULL` hota hai, lekin SQLite mein non-`INTEGER PRIMARY KEY` aur composite primary keys `NOT NULL` ya `WITHOUT ROWID` ke bina `NULL` allow kar deti hain.
 
-**Foreign key** doosri table ki primary (ya unique) key ki taraf point karti hai (`sale.dish_id REFERENCES dish(id)`). Parent row delete karne par kya hoga, yeh **ON DELETE** action tay karta hai: `RESTRICT` / `NO ACTION` delete rokta hai, `CASCADE` child rows ko bhi delete kar deta hai, aur `SET NULL` child ka foreign key `NULL` kar deta hai.
+**Foreign key** doosri table ki primary (ya unique) key ki taraf point karti hai (`sale.dish_id REFERENCES dish(id)`). Parent row delete karne par kya hoga, yeh **ON DELETE** action tay karta hai: `RESTRICT` / `NO ACTION` delete rokta hai (PostgreSQL mein `RESTRICT` hamesha turant check karta hai, jabki `NO ACTION` ko `DEFERRABLE` banakar `COMMIT` par check kiya ja sakta hai), `CASCADE` child rows ko bhi delete kar deta hai, aur `SET NULL` child ka foreign key `NULL` kar deta hai.
 
 **UNIQUE** duplicate non-null values ko rokta hai, aur PostgreSQL, MySQL, aur SQLite teeno mein ek `UNIQUE` column **multiple `NULL`s** allow karta hai (kyunki SQL mein `NULL != NULL`). **CHECK** constraint value par rule lagata hai (jaise `CHECK (price > 0)`), aur `NOT NULL` missing values ko rokta hai. Dhyan rahe ki `NULL` `CHECK` constraint ko pass kar jaata hai jab tak `NOT NULL` saath mein na lagaya jaaye, kyunki `CHECK` sirf `FALSE` ko rokta hai, `UNKNOWN` ko nahi.
 
@@ -228,7 +228,7 @@ Yeh ek composite primary key hai: `combo_id` repeat ho sakta hai aur `dish_id` b
 :::qa
 Kya `UNIQUE` column mein ek se zyada `NULL` aa sakte hain?
 ---
-Haan. PostgreSQL (default), MySQL, aur SQLite teeno mein `UNIQUE` column multiple `NULL`s allow karta hai, kyunki SQL mein `NULL != NULL`. Primary key iske vipreet kabhi `NULL` nahi ho sakti.
+Haan. PostgreSQL (default), MySQL, aur SQLite teeno mein `UNIQUE` column multiple `NULL`s allow karta hai, kyunki SQL mein `NULL != NULL`. Standard SQL (PostgreSQL, MySQL) mein primary key kabhi `NULL` nahi ho sakti—halanki SQLite mein sirf `INTEGER PRIMARY KEY`, `WITHOUT ROWID`, ya explicit `NOT NULL` columns hi `NULL` reject karte hain.
 :::
 
 :::qa
@@ -240,7 +240,7 @@ Candidate key koi bhi column ya column-set hai jo har row ko uniquely identify k
 :::qa
 Foreign key par `ON DELETE` ke kaun-kaun se actions hote hain?
 ---
-Main actions hain: `RESTRICT` / `NO ACTION` (child maujood ho to parent delete rokta hai), `CASCADE` (parent delete hote hi child rows bhi delete karta hai), aur `SET NULL` (child ke foreign key ko `NULL` kar deta hai).
+Main actions hain: `RESTRICT` / `NO ACTION` (child maujood ho to parent delete rokta hai; PostgreSQL mein `NO ACTION` ko `DEFERRABLE` banakar `COMMIT` par check kiya ja sakta hai, jabki `RESTRICT` hamesha turant check karta hai), `CASCADE` (parent delete hote hi child rows bhi delete karta hai), aur `SET NULL` (child ke foreign key ko `NULL` kar deta hai).
 :::
 
 :::qa

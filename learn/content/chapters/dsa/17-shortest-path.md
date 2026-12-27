@@ -228,6 +228,8 @@ Wahi chaar vertices hain. Har unweighted edge ek hop hai. `0` se `3` tak BFS dis
 
 Weighted edges hain `0` se `1` cost `1`, `1` se `3` cost `1`, `0` se `2` cost `4`, aur `2` se `3` cost `1`. `3` tak sasta path `0-1-3` hai, total `2`. `0-2-3` total `5` hai, isliye `3` improve nahi hota. Program vertex `3` ke liye `2` print karta hai. Doosri line vertex `2` ki distance `4` hai.
 
+`BellmanFordPath` `{0->1 (4), 0->2 (5), 2->1 (-3)}` ko `n - 1 = 2` passes mein relax karta hai: `dist[1]` pehle `4` (`0->1`) aur `dist[2]` `5` banta hai, phir `2->1 (-3)` se `dist[1]` ghat kar `2` (`parent[1] = 2`, `parent[2] = 0`) ho jaata hai. Extra negative-cycle check mein koi edge kam nahi hota, isliye `2` aur `[0, 2, 1]` print hota hai.
+
 ## Common mistakes
 
 - Fewest hops ke liye DFS. DFS ek path dhoondhta hai, shortest hop count nahi.
@@ -245,10 +247,10 @@ Weighted edges hain `0` se `1` cost `1`, `1` se `3` cost `1`, `0` se `2` cost `4
 
 ## Practice
 
-1. Naye weighted graph `0 -> 1 (5)`, `0 -> 2 (2)`, aur `2 -> 1 (-1)` par Bellman-Ford node `1` tak distance `1` aur path `[0, 2, 1]` kaise nikaalta hai?
+1. Naye weighted graph `0 -> 1 (5)`, `0 -> 2 (2)`, aur `2 -> 1 (-1)` par Bellman-Ford node `1` tak distance `1` kaise nikaalta hai?
 
 :::answer
-**Jawab:** Seedha `0 -> 1` ka cost `5` hai, jabki `0 -> 2 -> 1` ka cost `2 + (-1) = 1` hai. Kyunki `2 -> 1` ka weight negative hai, Bellman-Ford saare edges ko `n - 1` baar relax karta hai aur `parent[1] = 2`, `parent[2] = 0` record karta hai.
+**Jawab:** Seedha `0 -> 1` ka cost `5` hai, jabki `0 -> 2 -> 1` ka cost `2 + (-1) = 1` hai. Kyunki `2 -> 1` ka weight negative hai, Bellman-Ford saare edges ko `n - 1` baar relax karta hai jisse `dist[1]` `5` se ghat kar `1` ho jaata hai.
 
 ```java Dsa17Q1.java run
 import java.util.Arrays;
@@ -279,10 +281,10 @@ public class Dsa17Q1 {
 ```
 :::
 
-2. `dist` mein `-1` ka matlab kya hai, aur `3` pehli baar kis node se `2` banta hai?
+2. Naye 5-node graph mein edges `0-1`, `0-2`, `1-4`, `2-3`, aur `3-4` par `dist` mein `-1` ka matlab kya hai, aur `4` pehli baar kis node se `2` banta hai?
 
 :::answer
-**Jawab:** `-1` ka matlab abhi koi raasta nahi. `3` pehli baar node `1` se `2` banta hai. Shuru mein har slot `-1` hai, sirf `dist[0] = 0`. `0` `1` aur `2` ko `1` likhta hai. Phir `1` `3` ko `2` likhta hai.
+**Jawab:** `-1` ka matlab abhi unvisited hai (koi raasta nahi dikha). `4` pehli baar node `1` se `2` banta hai. Shuru mein har slot `-1` hai, sirf `dist[0] = 0`; `0` `1` aur `2` ko `1` likhta hai, aur phir `1` `3` ke pahunchne se pehle hi `4` ko `2` likh deta hai.
 
 ```java Dsa17Q2.java run
 import java.util.ArrayDeque;
@@ -291,17 +293,17 @@ import java.util.Arrays;
 import java.util.List;
 public class Dsa17Q2 {
     public static void main(String[] args) {
-        // -1 means unseen; 3 is first written from node 1
+        // -1 means unseen; 4 is first written from node 1
         List<List<Integer>> g = new ArrayList<>();
-        for (int i = 0; i < 4; i++) g.add(new ArrayList<>());
-        int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};
+        for (int i = 0; i < 5; i++) g.add(new ArrayList<>());
+        int[][] edges = {{0, 1}, {0, 2}, {1, 4}, {2, 3}, {3, 4}};
         for (int[] e : edges) {
             g.get(e[0]).add(e[1]);
             g.get(e[1]).add(e[0]);
         }
-        int[] dist = new int[4];
+        int[] dist = new int[5];
         Arrays.fill(dist, -1);
-        int parent = -1;
+        int firstFrom = -1;
         ArrayDeque<Integer> q = new ArrayDeque<>();
         q.add(0);
         dist[0] = 0;
@@ -310,14 +312,14 @@ public class Dsa17Q2 {
             for (int v : g.get(u)) {
                 if (dist[v] == -1) {
                     dist[v] = dist[u] + 1;
-                    if (v == 3 && parent == -1) parent = u;
+                    if (v == 4 && firstFrom == -1) firstFrom = u;
                     q.addLast(v);
                 }
             }
         }
         System.out.println(-1);
-        System.out.println(parent);
-        System.out.println(dist[3]);
+        System.out.println(firstFrom);
+        System.out.println(dist[4]);
     }
 }
 ```

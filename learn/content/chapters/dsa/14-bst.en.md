@@ -258,7 +258,7 @@ public class BstDelete {
 
 - **Validate BST:** Each node inherits a `(min, max)` ceiling from its ancestors—checking only `left < node < right` is not enough because a node deep in the left subtree could still exceed the root.
 - **Kth smallest:** Since inorder visits keys in sorted order, the `k`-th visited node is the `k`-th smallest.
-- **LCA:** Walk from the root—if both `p` and `q` are smaller, go left; if both are larger, go right; the split point where they diverge (or match `n`) is the Lowest Common Ancestor.
+- **LCA:** Walk from the root—if both `p` and `q` are smaller, go left; if both are larger, go right; the split point where they diverge (or match `n`) is the Lowest Common Ancestor. Note that this split-point walk assumes both `p` and `q` exist in the BST; if one or both keys are absent, it can return a misleading ancestor (or `null`), so verify both keys exist first if absence is possible.
 
 ```java BstExtras.java run
 class ENode {
@@ -281,6 +281,7 @@ public class BstExtras {
     static void kth(ENode n, int k, int[] state) {
         if (n == null || state[0] >= k) return;
         kth(n.left, k, state);
+        if (state[0] >= k) return;
         if (++state[0] == k) { state[1] = n.value; return; }
         kth(n.right, k, state);
     }
@@ -320,13 +321,14 @@ true
 
 ## Dry run
 
-`5, 2, 8, 1` prints `1 2 5 8`, search `8` is `true`, and `3` is `false`. Minimum prints `1` then `7`. Delete prints `1 2 3 5 7 8 9`, `2 3 5 7 8 9`, `2 3 5 7 9`, and `3 5 7 9` twice.
+`5, 2, 8, 1` prints `1 2 5 8`, search `8` is `true`, and `3` is `false`. Minimum prints `1` then `7`. Delete prints `1 2 3 5 7 8 9`, `2 3 5 7 8 9`, `2 3 5 7 9`, and `3 5 7 9` twice. `BstExtras` builds `{5, 2, 8, 1, 3}`, confirms `isValid` is `true`, finds the `3`rd (`3`) and `1`st (`1`) smallest keys via `kthSmallest`, and finds `lca(root, 1, 3) = 2` (assuming both keys exist in the BST).
 
 ## Common mistakes
 
 - Allowing duplicates with no rule (this BST ignores duplicates and treats equal as found).
 - Checking only the parent comparison instead of passing `(min, max)` bounds down the subtree.
 - Deleting a two-child node without copying its inorder successor from the right subtree.
+- Calling `lca` without checking that `p` and `q` are both in the BST (if one or both are absent, the split-point walk can return a wrong node or `null`).
 - Calling minimum on an empty (`null`) tree.
 
 ## Summary
@@ -334,7 +336,7 @@ true
 - **Order.** On every node, smaller keys go left and larger keys go right (duplicates ignored). The first insert starts as the root until deleted.
 - **Search.** A missing key returns `false` at null, not an exception. `3` stops at the null right of `2` after `5`.
 - **Inorder and Kth.** Left, node, right gives a sorted line (`1 2 5 8`), so the `k`-th visited node is the `k`-th smallest.
-- **Validate and LCA.** Validate passes `(min, max)` bounds down; LCA stops at the split point between `p` and `q`.
+- **Validate and LCA.** Validate passes `(min, max)` bounds down; LCA stops at the split point between `p` and `q` (assuming both keys are present in the BST).
 - **Delete.** A leaf becomes null. One child moves up. Two children copy the successor. The missing `4` does not change the line.
 
 The next chapter is the heap. There, the smallest value stays at the root, and left and right do not have to be sorted against each other.
@@ -383,10 +385,10 @@ public class Dsa14Q1 {
 ```
 :::
 
-2. Search for `3` returns false. Which nodes does the walk see, and where does it stop?
+2. On a new BST `{7, 3, 9, 1}`, search for `4` returns `false`. Which nodes does the walk see, and where does it stop?
 
 :::answer
-**Answer:** It is `false`. The walk sees `5` and then `2`, and it stops on the null right of `2`. `3 < 5`, so it goes left. `3 > 2`, so it goes right. `8` and `1` are not on this walk.
+**Answer:** It is `false`. The walk sees `7` and then `3`, and stops on the `null` right child of `3` (`4 < 7` goes left; `4 > 3` goes right). `9` and `1` are not visited.
 
 ```java Dsa14Q2.java run
 public class Dsa14Q2 {
@@ -402,12 +404,12 @@ public class Dsa14Q2 {
         return n;
     }
     public static void main(String[] args) {
-        // 3 goes left of 5, right of 2, then the child is null
+        // 4 goes left of 7, right of 3, then the child is null
         Node root = null;
-        for (int v : new int[]{5, 2, 8, 1}) root = insert(root, v);
+        for (int v : new int[]{7, 3, 9, 1}) root = insert(root, v);
         Node n = root;
         StringBuilder seen = new StringBuilder();
-        int target = 3;
+        int target = 4;
         boolean found = false;
         while (n != null) {
             if (seen.length() > 0) seen.append(' ');
@@ -425,7 +427,7 @@ public class Dsa14Q2 {
 
 ```output
 false
-5 2
+7 3
 ```
 :::
 
@@ -440,6 +442,7 @@ public class Dsa14Q3 {
     static void kth(Node n, int k, int[] state) {
         if (n == null || state[0] >= k) return;
         kth(n.left, k, state);
+        if (state[0] >= k) return;
         if (++state[0] == k) { state[1] = n.v; return; }
         kth(n.right, k, state);
     }

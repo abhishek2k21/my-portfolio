@@ -59,7 +59,7 @@ The index of the outer list represents the node, and the inner list holds its ne
 
 An undirected edge is written in both lists, so `1` appears in the list of `0` and `0` appears in the list of `1`. If you write only one side, the path back breaks.
 
-`Integer::compareTo` sorts the integers in natural order so the smaller number comes first. On this edge array the lists are already `1` then `2`, so sorting does not change them, but another insertion order—such as `2` then `0`—would leave `0`'s list as `2 1` without sorting. Sorting turns it into `1 2`, and the traversal follows that order.
+`Integer::compareTo` sorts the integers in natural order so the smaller number comes first. On this edge array the lists are already `1` then `2`, so sorting does not change them, but inserting edge `0-2` before `0-1` would leave `0`'s list as `2 1` without sorting. Sorting turns it into `1 2`, and the traversal follows that order.
 
 > Remember this: an undirected edge is written in both lists. Neighbours are sorted so the smaller number comes first. The walk follows that order.
 
@@ -218,7 +218,7 @@ public class GridAndComponents {
 
 ## Dry run
 
-The vertices are `0`, `1`, `2`, and `3`. The edges are `0-1`, `0-2`, `1-3`, and `2-3`. DFS from `0` prints `0 1 3 2`. It goes from `0` to `1` to `3`, then backtracks to `2`. BFS prints `0 1 2 3`. It finishes both neighbours of `0`, and then `3` is found. If `3` is not marked visited, the two paths can meet it twice.
+The vertices are `0`, `1`, `2`, and `3`. The edges are `0-1`, `0-2`, `1-3`, and `2-3`. DFS from `0` prints `0 1 3 2`. It walks `0 -> 1 -> 3 -> 2` (visiting `2` from `3`), then backtracks through `3`, `1`, and `0` (where `2` is already seen). BFS prints `0 1 2 3`. It finishes both neighbours of `0`, and then `3` is found. If `3` is not marked visited, the two paths can meet it twice.
 
 ## Common mistakes
 
@@ -282,24 +282,23 @@ public class Dsa16Q1 {
 ```
 :::
 
-2. Why is the edge `0-1` written in both lists?
+2. On a new 3-node undirected graph, why is the edge `1-2` written in both lists?
 
 :::answer
-**Answer:** An undirected edge runs both ways. `1` is in the list of `0`, and `0` is in the list of `1`. If you write it only in the list of `0`, the walk from `1` never sees `0`. A walk that starts at `1` loses the path to `0`.
+**Answer:** An undirected edge runs both ways. `2` is in the list of `1`, and `1` is in the list of `2`. If you write it only in the list of `1`, a walk starting at `2` never sees `1` and loses the path.
 
 ```java Dsa16Q2.java run
 import java.util.ArrayList;
 import java.util.List;
 public class Dsa16Q2 {
     public static void main(String[] args) {
-        // both ends of an undirected edge store the other end
+        // both ends of undirected edge 1-2 store the other end
         List<List<Integer>> g = new ArrayList<>();
-        g.add(new ArrayList<>());
-        g.add(new ArrayList<>());
-        g.get(0).add(1);
-        g.get(1).add(0);
-        System.out.println(g.get(0).contains(1));
-        System.out.println(g.get(1).contains(0));
+        for (int i = 0; i < 3; i++) g.add(new ArrayList<>());
+        g.get(1).add(2);
+        g.get(2).add(1);
+        System.out.println(g.get(1).contains(2));
+        System.out.println(g.get(2).contains(1));
     }
 }
 ```
@@ -374,7 +373,7 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 
 1. [Number of Islands](https://leetcode.com/problems/number-of-islands/) — Medium
 2. [Clone Graph](https://leetcode.com/problems/clone-graph/) — Medium (later, after ch09 hashing + DFS)
-3. [Course Schedule](https://leetcode.com/problems/course-schedule/) — Medium
+3. [Course Schedule](https://leetcode.com/problems/course-schedule/) — Medium (later, after Topological Sort)
 4. [Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/) — Medium
 5. [Rotting Oranges](https://leetcode.com/problems/rotting-oranges/) — Medium
 6. [Max Area of Island](https://leetcode.com/problems/max-area-of-island/) — Medium

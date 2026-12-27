@@ -2,7 +2,7 @@
 title: "NoSQL aur MongoDB"
 slug: nosql-mongodb
 section: sql
-description: "Document ek JSON object hai. Build dosa ki SQL row chalati hai: id 1, price 120."
+description: "Document ek JSON object hai. Build 5 dishes ko filter karke 2 SQL rows (dosa aur idli) chalati hai."
 tags: ["sql","nosql","mongodb"]
 code: none
 ---
@@ -15,7 +15,7 @@ Har dish ka structure ek jaisa nahi hota—ek `dosa` ke alag sizes ho sakte hain
 
 Is chapter mein **NoSQL** ka matlab hai ki aapko har record ko fixed columns wali table mein baandhne ki zaroorat nahi hai. **MongoDB** ek document store hai jahan har **document** ek JSON object jaisa hota hai aur **collection** un documents ka group hoti hai—ek hi collection ke alag-alag documents mein alag fields ho sakte hain (ek mein `sizes` ho sakta hai, aur doosre mein nahi).
 
-Kyunki is CI runner mein MongoDB server nahi hai, isliye executable query usi data ki SQL row (`id` 1, `name` `'dosa'`, `price` `120`) check karti hai, aur document wali kahani unhi numbers ko JSON par map karti hai.
+Kyunki is CI runner mein MongoDB server nahi hai, isliye executable query usi 5-dish data par SQLite filter (`id` 1 `dosa` 120 aur `id` 2 `idli` 80) check karti hai, aur document wali kahani unhi values ko JSON par map karti hai.
 
 Relational table ke ulta, MongoDB collection apne aap foreign keys enforce nahi karti—woh galat reference ID ko tab tak nahi rokegi jab tak aapka application code khud check na kare, jabki Postgres aur MySQL foreign key constraint se use rok sakte hain. Postgres (`jsonb`, jis par index bhi ban sakta hai) aur MySQL (`JSON`) dono flexible extra fields ke liye JSON store kar sakte hain, lekin filter aur join karne ke liye woh phir bhi regular columns maangte hain.
 
@@ -54,7 +54,26 @@ id|name|price
 2|idli|80
 ```
 
-**Example 2 (MongoDB `mongosh` — `insertOne`, `insertMany`, `find`, `updateOne` on 5 documents):**
+**Example 2 (MongoDB `mongosh` — Server-side `$jsonSchema` validation & index, inserts se pehle):**
+
+```javascript
+// Engine: MongoDB (mongosh)
+// Inserts se pehle createCollection chalayein taaki NamespaceExists na aaye
+db.createCollection("dishes", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["name", "price"],
+      properties: { price: { bsonType: ["int", "double"], minimum: 1 } }
+    }
+  }
+});
+db.dishes.createIndex({ category: 1, price: 1 });
+```
+
+Inserts se pehle `$jsonSchema` ke saath `createCollection` chalane par `NamespaceExists` error nahi aata; `bsonType: ["int", "double"]` rakhne se `mongosh` ke numeric literals (jo default se `double` hote hain) aur `NumberInt` dono pass ho jaate hain, jabki string ya `0` reject ho jaata hai. Compound index `category` + `price` queries ko `COLLSCAN` se bachata hai.
+
+**Example 3 (MongoDB `mongosh` — `insertOne`, `insertMany`, `find`, `updateOne` on 5 documents):**
 
 ```javascript
 // Engine: MongoDB (mongosh)
@@ -74,7 +93,7 @@ db.dishes.updateOne({ _id: 3 }, { $set: { price: 65 } });
 { "_id": 2, "name": "idli", "price": 80 }
 ```
 
-**Example 3 (MongoDB `mongosh` — Aggregation pipeline on the 5 dishes):**
+**Example 4 (MongoDB `mongosh` — Aggregation pipeline on the 5 dishes):**
 
 ```javascript
 // Engine: MongoDB (mongosh)
@@ -90,25 +109,6 @@ db.dishes.aggregate([
 { "_id": "south", "totalDishes": 3, "avgPrice": 90 }
 ```
 
-**Example 4 (MongoDB `mongosh` — Server-side `$jsonSchema` validation & index):**
-
-```javascript
-// Engine: MongoDB (mongosh)
-// Documents insert karne se pehle createCollection chalayein (existing collection par collMod use karein)
-db.createCollection("dishes", {
-  validator: {
-    $jsonSchema: {
-      bsonType: "object",
-      required: ["name", "price"],
-      properties: { price: { bsonType: "int", minimum: 1 } }
-    }
-  }
-});
-db.dishes.createIndex({ category: 1, price: 1 });
-```
-
-Documents insert karne se pehle `$jsonSchema` ke saath `createCollection` chalane par `NamespaceExists` error nahi aata aur galat `price` (jaise string ya `0`) server par hi reject ho jaata hai; compound index `category` + `price` queries ko `COLLSCAN` se bachata hai.
-
 Price 120 ek cell hai. Doosri city ke liye doosri row mat banao jisme 120 phir se ho, jab tak aapne normalization chapter na bhoola ho. Document mein bhi price ek jagah rakho. Sizes andar embed ho sakte hain, kyunki woh isi dosa ke hain. City ka naam, jo kai dishes share karti hai, alag se rakho.
 
 Postgres `jsonb` mein yahi object rakh sakta hai, aur price ko alag column bhi rakh sakta hai taaki filter sasta ho. MySQL JSON type bhi object rakh sakta hai. Dono pe join chahiye to columns wapas aate hain. MongoDB collection bina un columns ke chal sakti hai. Aap decide karte ho ki constraint kitna zaroori hai.
@@ -117,7 +117,7 @@ Postgres `jsonb` mein yahi object rakh sakta hai, aur price ko alag column bhi r
 
 `dish` table mein 5 rows hain (`dosa`, `idli`, `vada`, `thali`, `upma`). `SELECT` `category = 'south'` aur `price >= 80` filter karta hai, jisse 2 rows aati hain: `1|dosa|120` aur `2|idli|80` (`upma` ka price `70` hai, `vada` `snack` hai, aur `thali` `meal` hai). Cells ke beech pipe hai.
 
-MongoDB mein Example 2 paanchon documents insert karta hai (`dosa` ke liye `insertOne` aur baaki 4 ke liye `insertMany`), isliye `find` wahi 2 matching documents (`dosa` aur `idli`) lautaata hai. Example 3 mein `$match` (`price >= 70`) `thali` (`220`) aur 3 `south` dishes (`120`, `80`, `70`) rakhta hai, jisse `south` ka `avgPrice` `90` aata hai.
+MongoDB mein Example 2 collection ko `$jsonSchema` validator (`["int", "double"]`) aur compound index ke saath banata hai, Example 3 paanchon documents insert karta hai (`dosa` ke liye `insertOne` aur baaki 4 ke liye `insertMany`), isliye `find` wahi 2 matching documents (`dosa` aur `idli`) lautaata hai. Example 4 mein `$match` (`price >= 70`) `thali` (`220`) aur 3 `south` dishes (`120`, `80`, `70`) rakhta hai, jisse `south` ka `avgPrice` `90` aata hai.
 
 Agar city ka naam badalna ho aur woh das documents mein copy ho, to das edits karne padenge. Reference ek city document rakhta hai, aur har menu item uski id rakhta hai, isliye ek edit kaafi hai. MongoDB server is CI mein nahi hai, isliye pipe table verified SQLite result hai.
 
@@ -199,6 +199,12 @@ Is course mein dosa ki row kyun bachi rehti hai?
 ---
 Row price ko ek jagah rakhti hai aur join ko column deti hai. Document poora object id se laata hai. Dono sawal alag hain. Document maujood hai, isliye row phenkna galat faisla hai. Store sawal ke hisaab se chuno. Is build ka checked hisaab SQL row hai.
 :::
+
+### Interview me ye bolo:
+
+- "MongoDB mein har document ek JSON-like object hota hai aur ek collection mein alag-alag shapes reh sakte hain, par foreign keys engine enforce nahi karta—joins aur strict constraints ke liye relational tables behtar hain."
+- "Jo data hamesha object ke saath load hota hai (jaise dosa ke `sizes`) use embed karein, aur jo kai documents share karte hain (jaise `city`) use reference rakhein."
+- "Server-side rules ke liye inserts se pehle `createCollection` mein `$jsonSchema` lagayein (aur `mongosh` numeric literals ke liye `bsonType: [\"int\", \"double\"]` allow karein), saath hi queries ko `COLLSCAN` se bachane ke liye compound indexes banayein."
 
 ## Problems
 

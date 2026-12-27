@@ -13,9 +13,9 @@ A sale referencing a dish that does not exist is a broken record, and a second d
 
 ## Definition
 
-A **primary key** uniquely identifies every row in a table (`NOT NULL` + unique, and only one primary key per table). A **candidate key** is any column or set of columns that can uniquely identify each row (for example, both `id` and `code` if `code` is `NOT NULL UNIQUE`); one candidate key is chosen as the primary key. When two or more columns together form the primary key, it is called a **composite key** (such as `PRIMARY KEY (combo_id, dish_id)`).
+A **primary key** uniquely identifies every row in a table (`NOT NULL` + unique, and only one primary key per table). A **candidate key** is any column or set of columns that can uniquely identify each row (for example, both `id` and `code` if `code` is `NOT NULL UNIQUE`); one candidate key is chosen as the primary key. When two or more columns together form the primary key, it is called a **composite key** (such as `PRIMARY KEY (combo_id, dish_id)`). Note a SQLite legacy caveat: while standard SQL (PostgreSQL, MySQL) enforces `NOT NULL` on every primary key column, SQLite allows `NULL` in non-`INTEGER PRIMARY KEY` and composite primary keys unless `NOT NULL` or `WITHOUT ROWID` is added.
 
-A **foreign key** points to a primary (or unique) key in another table (`sale.dish_id REFERENCES dish(id)`). What happens when a parent row is deleted is controlled by the **ON DELETE** action: `RESTRICT` / `NO ACTION` blocks the delete, `CASCADE` deletes matching child rows too, and `SET NULL` sets the child's foreign key to `NULL`.
+A **foreign key** points to a primary (or unique) key in another table (`sale.dish_id REFERENCES dish(id)`). What happens when a parent row is deleted is controlled by the **ON DELETE** action: `RESTRICT` / `NO ACTION` blocks the delete (in PostgreSQL, `RESTRICT` always checks immediately, whereas `NO ACTION` can be declared `DEFERRABLE` to defer the check until `COMMIT`), `CASCADE` deletes matching child rows too, and `SET NULL` sets the child's foreign key to `NULL`.
 
 **UNIQUE** forbids duplicate non-null values, and in PostgreSQL, MySQL, and SQLite a `UNIQUE` column allows **multiple `NULL`s** (because `NULL != NULL` in SQL). **CHECK** enforces a boolean rule on column values (such as `CHECK (price > 0)`), and `NOT NULL` forbids missing values. Note that `NULL` passes a `CHECK` constraint unless `NOT NULL` is also added, because `CHECK` only rejects `FALSE`—not `UNKNOWN`.
 
@@ -228,7 +228,7 @@ It defines a composite primary key: `combo_id` can repeat and `dish_id` can repe
 :::qa
 Can a `UNIQUE` column contain more than one `NULL`?
 ---
-Yes. In PostgreSQL (by default), MySQL, and SQLite, a `UNIQUE` column allows multiple `NULL`s because `NULL != NULL` in SQL. A `PRIMARY KEY`, by contrast, can never be `NULL`.
+Yes. In PostgreSQL (by default), MySQL, and SQLite, a `UNIQUE` column allows multiple `NULL`s because `NULL != NULL` in SQL. A `PRIMARY KEY`, by contrast, rejects `NULL` in standard SQL (PostgreSQL, MySQL)—though in SQLite, only `INTEGER PRIMARY KEY`, `WITHOUT ROWID`, or explicit `NOT NULL` columns reject `NULL`.
 :::
 
 :::qa
@@ -240,7 +240,7 @@ A candidate key is any column or set of columns that can uniquely identify every
 :::qa
 What `ON DELETE` actions can a foreign key use?
 ---
-The main actions are `RESTRICT` / `NO ACTION` (blocks parent delete if children exist), `CASCADE` (deletes child rows when the parent is deleted), and `SET NULL` (sets the child foreign key to `NULL`).
+The main actions are `RESTRICT` / `NO ACTION` (both block parent delete if children exist; in PostgreSQL, `NO ACTION` can be `DEFERRABLE` to check at `COMMIT`, whereas `RESTRICT` always checks immediately), `CASCADE` (deletes child rows when the parent is deleted), and `SET NULL` (sets the child foreign key to `NULL`).
 :::
 
 :::qa

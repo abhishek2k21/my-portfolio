@@ -12,7 +12,7 @@ In a BST, a smaller key goes left and a larger key goes right, whereas a heap ke
 
 Two operations matter: `add` inserts a number, and `poll` removes the smallest. Java's `PriorityQueue` is a min-heap for integers unless you pass a comparator to reverse the order.
 
-The first program adds `5`, `1`, and `3`, then polls twice: `1` comes out first, then `3`, while `5` stays inside. The second finds the top 2 largest from `4, 1, 7, 3` without letting the heap exceed size `2`, so the final polls print `4` and `7`.
+The first program adds `5`, `1`, and `3`, then polls twice: `1` comes out first, then `3`, while `5` stays inside. The second finds the top 2 largest from `4, 1, 7, 3` by capping the heap at size `2` (whenever `add` transiently pushes size to `3`, `poll()` drops the smallest back down to `2`), so the final polls print `4` and `7`.
 
 ## Definition
 
@@ -75,7 +75,7 @@ The first line is the first poll, and the second line is the second poll. If the
 
 #### 2.1 Keep only K
 
-Sometimes you do not need the whole sorted list, only the K largest elements. Here K is `2` and the array is `4, 1, 7, 3`. By never keeping more than K numbers in the heap, the ones still left at the end are the top 2. The value to drop each time is the weakest one in that group, and since a min-heap keeps that smallest value at the root, `poll` throws it away in one step.
+Sometimes you do not need the whole sorted list, only the K largest elements. Here K is `2` and the array is `4, 1, 7, 3`. After each `add` transiently brings the heap to size `K + 1`, `poll` immediately drops the smallest value so the heap settles back at size `K`, leaving the top 2 at the end. (If `n < K`, guard `a.length < K` or poll `while (!heap.isEmpty())` so unboxing `null` does not throw `NullPointerException`.)
 
 #### 2.2 Throw away the current smallest
 
@@ -89,12 +89,17 @@ After the loop, two polls print `4` then `7`—in poll order (smallest first) ra
 import java.util.PriorityQueue;
 public class TopK {
     public static void main(String[] args) {
-        // lesson sample
+        // lesson sample (guard n < k if array can be shorter than k)
         int[] a = {4, 1, 7, 3};
+        int k = 2;
         PriorityQueue<Integer> heap = new PriorityQueue<>();
         for (int v : a) {
             heap.add(v);
-            if (heap.size() > 2) heap.poll();
+            if (heap.size() > k) heap.poll();
+        }
+        if (heap.size() < k) {
+            while (!heap.isEmpty()) System.out.println(heap.poll());
+            return;
         }
         int smaller = heap.poll();
         int larger = heap.poll();
@@ -163,7 +168,9 @@ public class HeapArrayDemo {
 
 The min-heap offers `5`, `1`, and `3`. The first printed line is `1`, the smallest. The second line is `3`, which is the root now. `5` stays inside.
 
-Top K prints `4`, then `7`. `4` is the smaller boundary of the size-K heap. `1` fell when `7` arrived. `3` fell when `3` itself arrived. An empty `poll` returns `null`, not zero.
+Top K prints `4`, then `7`. `4` is the smaller boundary of the size-K heap. `1` fell when `7` arrived. `3` fell when `3` itself arrived. An empty `poll` returns `null`, not zero (so `TopK` guards `heap.size() < k` before unboxing).
+
+`HeapArrayDemo` runs bottom-up `siftDown` on `{9, 4, 7, 1, 3}` from index `1` down to `0`, placing `1` at root `0` with children `3` and `7`, printing `1 3 7`; then `maxHeap` (`Collections.reverseOrder()`) adds `{3, 8, 2}` and `poll()` returns `8`.
 
 ## Common mistakes
 
@@ -211,20 +218,20 @@ public class Dsa15Q1 {
 ```
 :::
 
-2. Why is the second poll not `5`?
+2. On a new min-heap `{9, 2, 6}`, why is the second `poll()` `6` and not `9`?
 
 :::answer
-**Answer:** The second poll is `3`, not `5`. `3 < 5`, so `3` leaves first. After `1` leaves, `5` and `3` remain. The new root is `3`. `5` would be third, and the program does not remove it.
+**Answer:** The second `poll()` is `6`, not `9`. `6 < 9`, so `6` leaves before `9`. After `2` leaves, `9` and `6` remain, making `6` the new root while `9` stays at `peek()`.
 
 ```java Dsa15Q2.java run
 import java.util.PriorityQueue;
 public class Dsa15Q2 {
     public static void main(String[] args) {
-        // after 1 leaves, 3 is smaller than 5
+        // after 2 leaves, 6 is smaller than 9
         PriorityQueue<Integer> heap = new PriorityQueue<>();
-        heap.add(5);
-        heap.add(1);
-        heap.add(3);
+        heap.add(9);
+        heap.add(2);
+        heap.add(6);
         heap.poll();
         System.out.println(heap.poll());
         System.out.println(heap.peek());
@@ -235,8 +242,8 @@ public class Dsa15Q2 {
 **Expected output**
 
 ```output
-3
-5
+6
+9
 ```
 :::
 

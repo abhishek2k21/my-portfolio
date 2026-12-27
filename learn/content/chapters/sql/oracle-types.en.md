@@ -55,11 +55,11 @@ Below are 3 worked examples on a 5-row `cards` sample table across Oracle, Postg
 
 | id | holder | balance | issued_on |
 | --- | --- | --- | --- |
-| 1 | `''` (Oracle: `NULL`) | 500.00 | 2025-01-10 09:30:00 |
-| 2 | Meera | 1250.50 | 2025-01-11 14:15:00 |
-| 3 | Ravi | 0.00 | 2025-01-12 08:00:00 |
-| 4 | `NULL` | 300.00 | 2025-01-13 18:45:00 |
-| 5 | Asha | 900.25 | 2025-01-14 11:20:00 |
+| 1 | `''` (Oracle: `NULL`) | 500.00 | 2025-01-10 00:00:00 |
+| 2 | Meera | 1250.50 | 2025-01-11 00:00:00 |
+| 3 | Ravi | 0.00 | 2025-01-12 00:00:00 |
+| 4 | `NULL` | 300.00 | 2025-01-13 00:00:00 |
+| 5 | Asha | 900.25 | 2025-01-14 00:00:00 |
 
 **Example 1 (Oracle — `VARCHAR2`, `NUMBER(10,2)`, `DATE`, and `''` -> `NULL`):**
 
@@ -126,6 +126,12 @@ Try it yourself. On Oracle, why does `WHERE holder <> ''` drop both row `1` and 
 On Oracle, `''` was converted to `NULL` on insert, so both row `1` and row `4` are `NULL`. `NULL <> ''` evaluates to `UNKNOWN` (not true), so both rows fall out of the result.
 :::
 
+### Dry run
+
+In Example 1, `DATE '2025-01-10'` is stored in Oracle's `DATE` column with midnight (`00:00:00`) because Oracle `DATE` always includes both date and time. `NUMBER(10, 2)` preserves exact decimal values like `500.00` and `300.00` (note: unformatted CLI clients like SQL*Plus may print `500` unless formatted with `TO_CHAR` or a column format). Because row `1`'s `''` is stored as `NULL`, `WHERE holder IS NULL` returns both row `1` and row `4`.
+
+In Example 2, PostgreSQL and MySQL keep `''` as a zero-length string, so `WHERE holder = ''` returns only row `1`. In Example 3 (SQLite), `WHERE holder <> ''` drops both row `1` (`''`) and row `4` (`NULL`, since `NULL <> ''` is `UNKNOWN`), leaving rows `2`, `3`, and `5`.
+
 ## Common mistakes
 
 - Looking for an empty name with `holder = ''`. On Oracle that comparison is not true.
@@ -187,3 +193,9 @@ How do you keep a missing name and an empty name apart on Oracle?
 ---
 You cannot write both with `''`, because both become NULL. Leave one meaning as NULL. Write the other meaning with a marker word or a space, because a space does not have length zero. Document that marker. On PostgreSQL the split is `''` versus NULL. It does not work that way on Oracle `VARCHAR2`.
 :::
+
+### Say this in the interview:
+
+- "Oracle `VARCHAR2` stores an empty string `''` as `NULL`, so you must check for it with `IS NULL` (`holder = ''` evaluates to `UNKNOWN` and returns 0 rows)."
+- "By default `VARCHAR2(40)` measures `40 BYTE`—explicitly write `VARCHAR2(40 CHAR)` for multi-byte UTF-8 text."
+- "Oracle `DATE` stores both date and time to the second (defaulting to `00:00:00`), `NUMBER(p, s)` handles exact decimals, and `TIMESTAMP` adds fractional seconds."

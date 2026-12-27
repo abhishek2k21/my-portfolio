@@ -2,7 +2,7 @@
 title: "Redis"
 slug: redis
 section: sql
-description: "Redis is an in-memory store. The key menu:1 holds dosa. The table stays the source."
+description: "Redis is an in-memory store. After INSERT OR REPLACE, menu:1 holds masala-dosa. The table stays the source."
 tags: ["sql","redis","cache"]
 code: none
 ---
@@ -21,7 +21,7 @@ When the app checks the cache for `user:7` and the key is absent, that is a **ca
 
 A cached value becomes **stale** when the table changes while the cache still holds the old string. After updating the table, you must either `DEL` the key or `SET` the updated value, or future `GET` calls will serve outdated data. You can also set a **TTL** (time-to-live) with `EXPIRE` so the key automatically vanishes after a number of seconds, forcing the next request to refresh from the table.
 
-Redis supports five core **data structures** beyond plain strings: `STRING` (`SET menu:1 dosa`), `HASH` (`HSET user:7 name Asha`), `LIST` (`LPUSH`/`RPOP` for queues), `SET` (`SADD` for unique tags), and **`ZSET` (Sorted Set)**—which works like a **live leaderboard**, keeping members sorted by numeric score (`ZADD`, `ZRANGE ... REV WITHSCORES`). When RAM fills up (`maxmemory`), **eviction policies** decide what to drop: `allkeys-lru` evicts least recently used keys, `volatile-ttl` drops keys closest to expiring, and `noeviction` returns errors on new writes.
+Redis supports five core **data structures** (not just plain strings): `STRING` (`SET menu:1 dosa`), `HASH` (`HSET user:7 name Asha`), `LIST` (`LPUSH`/`RPOP` for queues), `SET` (`SADD` for unique tags), and **`ZSET` (Sorted Set)**—which works like a **live leaderboard**, keeping members sorted by numeric score (`ZADD`, `ZRANGE ... REV WITHSCORES`). When RAM fills up (`maxmemory`), **eviction policies** decide what to drop: `allkeys-lru` evicts least recently used keys, `volatile-ttl` drops keys closest to expiring, and `noeviction` returns errors on new writes.
 
 :::diagram
 title: Cache first, table on a miss
@@ -149,7 +149,7 @@ Three rows: `menu:1|masala-dosa`, `menu:2|idli`, and `menu:4|thali`. `INSERT OR 
 2. If SET turns menu:1 into idli, how many rows remain?
 
 :::answer
-One row. The primary key blocks a second row. The value changes from dosa to idli. INSERT on the same key is an error. SET replaces.
+One row. The primary key blocks a second row. The value changes from masala-dosa to idli. INSERT on the same key is an error. SET replaces.
 :::
 
 3. What does the app do when user:7 is absent from the cache?
@@ -255,6 +255,12 @@ Why should cached keys use a TTL (`EXPIRE`)?
 ---
 Setting a TTL ensures keys auto-expire even if an invalidation `DEL` is missed, capping how long stale data can linger and freeing RAM automatically.
 :::
+
+### Say this in the interview:
+
+- "Redis is an in-memory store that acts as a cache-aside layer over MySQL or Postgres—on a cache miss, the app reads the table, populates Redis, and returns the row."
+- "When the database changes, cached keys become stale unless you invalidate them with `DEL`/`SET` and cap staleness with `EXPIRE` TTLs."
+- "Redis provides five core data structures (`STRING`, `HASH`, `LIST`, `SET`, `ZSET`)—for example, `ZSET` powers score-sorted leaderboards, and `allkeys-lru` evicts least-recently-used keys at `maxmemory`."
 
 ## Problems
 

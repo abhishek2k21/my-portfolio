@@ -12,7 +12,7 @@ BST mein chhota key left jaata tha aur bada right, par heap alag rule follow kar
 
 Do kaam zaroori hain: `add` se naya number daalna, aur `poll` se sabse chhota nikaalna. Java ka `PriorityQueue` integers ke liye yahi min-heap hai, jab tak aap comparator dekar order ulta na kar dein.
 
-Pehla program `5`, `1`, aur `3` add karke do baar poll karta hai: pehle `1` nikalta hai, phir `3`, aur `5` andar rehta hai. Doosra `4, 1, 7, 3` mein se top 2 sabse bade nikaalta hai bina heap ka size `2` se badhne diye, isliye ant mein `4` aur `7` print hote hain.
+Pehla program `5`, `1`, aur `3` add karke do baar poll karta hai: pehle `1` nikalta hai, phir `3`, aur `5` andar rehta hai. Doosra `4, 1, 7, 3` mein se top 2 sabse bade nikaalta hai aur heap ko size `2` par cap rakhta hai (`add` se size transiently `3` hote hi `poll()` sabse chhote ko nikaal kar wapas `2` par le aata hai), isliye ant mein `4` aur `7` print hote hain.
 
 ## Definition
 
@@ -75,7 +75,7 @@ Pehli line pehla poll hai aur doosri line doosra poll. Agar output `1` ke baad `
 
 #### 2.1 Keep only K
 
-Kabhi-kabhi poori sorted list nahi chahiye hoti, sirf K sabse bade numbers chahiye hote hain. Yahan K `2` hai aur list `4, 1, 7, 3` hai. Agar heap mein K se zyada numbers na rakhein, to ant tak jo bache rehte hain wahi top 2 hote hain. Humein har baar us group ke sabse chhote number ko hataana hota hai, aur min-heap us chhote ko root par rakhta hai, isliye `poll` use seedha phenk deta hai.
+Kabhi-kabhi poori sorted list nahi chahiye hoti, sirf K sabse bade numbers chahiye hote hain. Yahan K `2` hai aur list `4, 1, 7, 3` hai. Har `add` par heap transiently `K + 1` size ka hota hai aur `poll` turant sabse chhote ko nikaal kar size wapas `K` par le aata hai, jisse ant mein top 2 bachte hain. (Agar `n < K` ho sakta hai to `a.length < K` guard karo ya `while (!heap.isEmpty())` poll karo taaki `null` unboxing se `NullPointerException` na aaye.)
 
 #### 2.2 Throw away the current smallest
 
@@ -89,12 +89,17 @@ Loop khatam hone ke baad output ke liye do poll hote hain, jismein min-heap pehl
 import java.util.PriorityQueue;
 public class TopK {
     public static void main(String[] args) {
-        // lesson sample
+        // lesson sample (guard n < k if array can be shorter than k)
         int[] a = {4, 1, 7, 3};
+        int k = 2;
         PriorityQueue<Integer> heap = new PriorityQueue<>();
         for (int v : a) {
             heap.add(v);
-            if (heap.size() > 2) heap.poll();
+            if (heap.size() > k) heap.poll();
+        }
+        if (heap.size() < k) {
+            while (!heap.isEmpty()) System.out.println(heap.poll());
+            return;
         }
         int smaller = heap.poll();
         int larger = heap.poll();
@@ -163,7 +168,9 @@ public class HeapArrayDemo {
 
 Min-heap `5`, `1`, `3` offer karta hai. Pehli printed line `1` hai, sabse chhota. Doosri line `3` hai, jo ab root hai. `5` andar reh jaata hai.
 
-Top K `4` print karta hai, phir `7`. `4` size K ke heap ki chhoti boundary hai. `1` tab gira jab `7` aaya. `3` tab gira jab `3` khud aaya. Khali `poll` `null` deta hai, zero nahi.
+Top K `4` print karta hai, phir `7`. `4` size K ke heap ki chhoti boundary hai. `1` tab gira jab `7` aaya. `3` tab gira jab `3` khud aaya. Khali `poll` `null` deta hai, zero nahi (isliye `TopK` unboxing se pehle `heap.size() < k` guard karta hai).
+
+`HeapArrayDemo` `{9, 4, 7, 1, 3}` par index `1` se `0` tak bottom-up `siftDown` chalakar root `0` par `1` aur uske children `3`, `7` rakhta hai (`1 3 7` print hota hai); phir `maxHeap` (`Collections.reverseOrder()`) `{3, 8, 2}` add karke `poll()` se `8` deta hai.
 
 ## Common mistakes
 
@@ -211,20 +218,20 @@ public class Dsa15Q1 {
 ```
 :::
 
-2. Doosra poll `5` kyun nahi hai?
+2. Naye min-heap `{9, 2, 6}` par doosra `poll()` `6` kyun hai, `9` kyun nahi?
 
 :::answer
-**Jawab:** doosra poll `3` hai, `5` nahi. `3 < 5`, isliye `3` pehle nikalta hai. `1` ke baad bache `5` aur `3`. Naya root `3` hai. `5` teesra hota, program use nahi nikalta.
+**Jawab:** doosra `poll()` `6` hai, `9` nahi. `6 < 9`, isliye `6` pehle nikalta hai. `2` ke baad `9` aur `6` bachte hain, naya root `6` banta hai aur `9` `peek()` par rehta hai.
 
 ```java Dsa15Q2.java run
 import java.util.PriorityQueue;
 public class Dsa15Q2 {
     public static void main(String[] args) {
-        // after 1 leaves, 3 is smaller than 5
+        // after 2 leaves, 6 is smaller than 9
         PriorityQueue<Integer> heap = new PriorityQueue<>();
-        heap.add(5);
-        heap.add(1);
-        heap.add(3);
+        heap.add(9);
+        heap.add(2);
+        heap.add(6);
         heap.poll();
         System.out.println(heap.poll());
         System.out.println(heap.peek());
@@ -235,8 +242,8 @@ public class Dsa15Q2 {
 **Expected output**
 
 ```output
-3
-5
+6
+9
 ```
 :::
 

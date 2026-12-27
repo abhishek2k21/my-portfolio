@@ -200,7 +200,7 @@ PostgreSQL mein schema ek namespace hai jo ek database ke andar tables aur views
 :::qa
 Primary key kya karti hai?
 ---
-Primary key table ki har row ko uniquely pehchanti hai aur duplicate ya `NULL` values ko rokti hai. `dish` mein `id` primary key hai, isliye value `1` sirf `dosa` ko mil sakti hai.
+Primary key table ki har row ko uniquely pehchanti hai aur standard SQL (PostgreSQL, MySQL) mein duplicate aur `NULL` dono values ko rokti hai (SQLite mein `INTEGER PRIMARY KEY` rowid ki wajah se `NULL` reject karta hai, jabki legacy non-`INTEGER PRIMARY KEY` tables `NOT NULL` ya `WITHOUT ROWID` ke bina `NULL` allow kar deti hain). `dish` mein `id` primary key hai, isliye value `1` sirf `dosa` ko mil sakti hai.
 :::
 
 :::qa

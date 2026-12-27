@@ -241,12 +241,12 @@ false</code></pre></figure>
 10
 2
 8</code></pre></figure></div></details>
-<ol start="2"><li>Array <code>2, 3, 5, 8, 11</code> aur target <code>15</code> pe <code>2</code> ko pehle step ke baad kyun chhod dete hain, jabki <code>2 + 11</code> abhi <code>13</code> hi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2</code> isliye chhoot jaata hai kyunki uska sabse bada partner <code>11</code> hai aur <code>2 + 11 = 13</code> abhi <code>15</code> se kam hai. Left pointer <code>3</code> par aata hai, jahan <code>3 + 11 = 14</code> milta hai.</p>
+<ol start="2"><li>Array <code>3, 4, 7, 9, 12</code> aur target <code>17</code> pe <code>3</code> ko pehle step ke baad kyun chhod dete hain, jabki <code>3 + 12</code> abhi <code>15</code> hi hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>3</code> isliye chhoot jaata hai kyunki uska sabse bada partner <code>12</code> hai aur <code>3 + 12 = 15</code> abhi <code>17</code> se kam hai. Left pointer <code>4</code> par aata hai, jahan <code>4 + 12 = 16</code> milta hai.</p>
 <figure class="code"><figcaption><span>Dsa07Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 2+11 is 13, still short of 15, so 2 is retired</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">8</span>, <span class="tok-n">11</span>};
+        <span class="tok-c">// 3+12 is 15, still short of 17, so 3 is retired</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>, <span class="tok-n">9</span>, <span class="tok-n">12</span>};
         <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
         <span class="tok-k">int</span> j = <span class="tok-n">4</span>;
         System.out.println(a[i] + a[j]);
@@ -256,9 +256,9 @@ false</code></pre></figure>
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>13
-2
-14</code></pre></figure></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>15
+3
+16</code></pre></figure></div></details>
 <ol start="3"><li>Array <code>2, 3, 5, 8, 11</code> par jab sum target <code>10</code> se bada ho to <code>j</code> kyun ghatta hai? <code>i</code> ko badhane se us sum ka kya hota, array sorted ho to?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>j</code> isliye ghatta hai kyunki right end bada number hai. <code>i</code> badhaoge to sum aur bada ho jaata hai (<code>3 + 11 = 14</code>). <code>j</code> ko <code>8</code> pe lao to <code>2 + 8 = 10</code>, sum neeche aata hai.</p>
 <figure class="code"><figcaption><span>Dsa07Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q3 {
@@ -282,7 +282,7 @@ false</code></pre></figure>
 <details class="note qa" id="hi-q5"><summary>Array sorted na ho to yahi code false kyun de sakta hai jab pair maujood ho?</summary><div class="qa__a prose"><p>Code yeh maanta hai ki right end sabse bada bacha hua number hai. Sorted line pe yeh sach hai. Unsorted line pe right end sirf aakhri slot hai. Sum bada dikhe aur aap us slot ko hata do, to ho sakta hai wahi slot asli pair ka chhota hissa ho.</p></div></details>
 <h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
-<ol><li><a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" rel="noopener noreferrer" target="_blank">Two Sum II - Input Array Is Sorted</a> — Medium</li><li><a href="https://leetcode.com/problems/valid-palindrome/" rel="noopener noreferrer" target="_blank">Valid Palindrome</a> — Easy</li><li><a href="https://leetcode.com/problems/container-with-most-water/" rel="noopener noreferrer" target="_blank">Container With Most Water</a> — Medium</li><li><a href="https://leetcode.com/problems/3sum/" rel="noopener noreferrer" target="_blank">3Sum</a> — Medium</li><li><a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" rel="noopener noreferrer" target="_blank">Remove Duplicates from Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/move-zeroes/" rel="noopener noreferrer" target="_blank">Move Zeroes</a> — Easy</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" rel="noopener noreferrer" target="_blank">Two Sum II - Input Array Is Sorted</a> — Medium</li><li><a href="https://leetcode.com/problems/valid-palindrome/" rel="noopener noreferrer" target="_blank">Valid Palindrome</a> — Easy (dhyan do: LeetCode wala version non-alphanumeric chars skip karta hai aur case ignore karta hai, jabki is chapter ka <code>isPal</code> har character ko seedha compare karta hai)</li><li><a href="https://leetcode.com/problems/container-with-most-water/" rel="noopener noreferrer" target="_blank">Container With Most Water</a> — Medium</li><li><a href="https://leetcode.com/problems/3sum/" rel="noopener noreferrer" target="_blank">3Sum</a> — Medium</li><li><a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" rel="noopener noreferrer" target="_blank">Remove Duplicates from Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/move-zeroes/" rel="noopener noreferrer" target="_blank">Move Zeroes</a> — Easy</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../binary-search-on-answer/"><span>Pichla</span><strong>Binary search on the answer</strong></a><a class="pager__next" href="../sliding-window/"><span>Agla</span><strong>Sliding Window</strong></a></nav>
     </div>
@@ -415,12 +415,12 @@ false</code></pre></figure>
 10
 2
 8</code></pre></figure></div></details>
-<ol start="2"><li>On <code>2, 3, 5, 8, 11</code> with target <code>15</code>, why is <code>2</code> left behind after the first step, even though <code>2 + 11</code> is still only <code>13</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>2</code> is left behind because its largest partner is <code>11</code>, and <code>2 + 11 = 13</code> is still short of <code>15</code>. The left pointer moves forward to <code>3</code>, giving <code>3 + 11 = 14</code>.</p>
+<ol start="2"><li>On <code>3, 4, 7, 9, 12</code> with target <code>17</code>, why is <code>3</code> left behind after the first step, even though <code>3 + 12</code> is still only <code>15</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>3</code> is left behind because its largest partner is <code>12</code>, and <code>3 + 12 = 15</code> is still short of <code>17</code>. The left pointer moves forward to <code>4</code>, giving <code>4 + 12 = 16</code>.</p>
 <figure class="code"><figcaption><span>Dsa07Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 2+11 is 13, still short of 15, so 2 is retired</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">8</span>, <span class="tok-n">11</span>};
+        <span class="tok-c">// 3+12 is 15, still short of 17, so 3 is retired</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>, <span class="tok-n">9</span>, <span class="tok-n">12</span>};
         <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
         <span class="tok-k">int</span> j = <span class="tok-n">4</span>;
         System.out.println(a[i] + a[j]);
@@ -430,9 +430,9 @@ false</code></pre></figure>
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>13
-2
-14</code></pre></figure></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>15
+3
+16</code></pre></figure></div></details>
 <ol start="3"><li>On <code>2, 3, 5, 8, 11</code>, when the sum is larger than target <code>10</code>, why does <code>j</code> shrink? If the array is sorted, what happens to that sum if you grow <code>i</code> instead?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>j</code> shrinks because the right end is the large number. Growing <code>i</code> makes the sum larger (<code>3 + 11 = 14</code>). Move <code>j</code> to <code>8</code> and <code>2 + 8 = 10</code>, so the sum falls.</p>
 <figure class="code"><figcaption><span>Dsa07Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q3 {
@@ -456,7 +456,7 @@ false</code></pre></figure>
 <details class="note qa" id="en-q5"><summary>Why can this same code return false when a pair exists and the array is not sorted?</summary><div class="qa__a prose"><p>The code believes that the right end is the largest remaining number. On a sorted line that belief is true. On an unsorted line the right end is only the last slot. If the sum looks large and you remove that slot, that slot may have been the small half of the real pair.</p></div></details>
 <h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
-<ol><li><a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" rel="noopener noreferrer" target="_blank">Two Sum II - Input Array Is Sorted</a> — Medium</li><li><a href="https://leetcode.com/problems/valid-palindrome/" rel="noopener noreferrer" target="_blank">Valid Palindrome</a> — Easy</li><li><a href="https://leetcode.com/problems/container-with-most-water/" rel="noopener noreferrer" target="_blank">Container With Most Water</a> — Medium</li><li><a href="https://leetcode.com/problems/3sum/" rel="noopener noreferrer" target="_blank">3Sum</a> — Medium</li><li><a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" rel="noopener noreferrer" target="_blank">Remove Duplicates from Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/move-zeroes/" rel="noopener noreferrer" target="_blank">Move Zeroes</a> — Easy</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" rel="noopener noreferrer" target="_blank">Two Sum II - Input Array Is Sorted</a> — Medium</li><li><a href="https://leetcode.com/problems/valid-palindrome/" rel="noopener noreferrer" target="_blank">Valid Palindrome</a> — Easy (note: LeetCode's version skips non-alphanumeric chars and ignores case, whereas this chapter's <code>isPal</code> compares every character)</li><li><a href="https://leetcode.com/problems/container-with-most-water/" rel="noopener noreferrer" target="_blank">Container With Most Water</a> — Medium</li><li><a href="https://leetcode.com/problems/3sum/" rel="noopener noreferrer" target="_blank">3Sum</a> — Medium</li><li><a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" rel="noopener noreferrer" target="_blank">Remove Duplicates from Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/move-zeroes/" rel="noopener noreferrer" target="_blank">Move Zeroes</a> — Easy</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../binary-search-on-answer/"><span>Previous</span><strong>Binary search on the answer</strong></a><a class="pager__next" href="../sliding-window/"><span>Next</span><strong>Sliding Window</strong></a></nav>
     </div>

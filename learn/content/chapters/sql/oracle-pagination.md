@@ -142,12 +142,16 @@ Khud try karo. `ORDER BY` hata kar `FETCH FIRST 2 ROWS ONLY` chhod do. Pehli do 
 Bina order ke storage jo do rows pehle nikale, wahi aa sakti hain. Doosri baar doosri do aa sakti hain. `FETCH FIRST` unhi rows ko kaatta hai jo us waqt result mein hain. `ORDER BY id` wada lagata hai ki chhota id pehle aaye. Page us wade ke baad hi `2` rows rakhti hai.
 :::
 
+### Dry run
+
+Example 1 mein `ORDER BY id` `cards` table (`1` se `5`) ko sort karta hai aur `FETCH FIRST 2 ROWS ONLY` pehli do rows (`1|Meera`, `2|Ravi`) nikaalta hai. Example 2 mein pre-12c Oracle inner subquery mein pehle sort karta hai aur outer `WHERE ROWNUM <= 2` wahi do rows rakhta hai. Example 3 (SQLite/PostgreSQL/MySQL) keyset filter `WHERE id > 2` se seedha page 2 (`3|Asha`, `4|Kabir`) lautaata hai, aur Example 4 dikhata hai ki `SELECT 1 AS n FROM DUAL` Oracle aur MySQL dono mein chalta hai jabki PostgreSQL `SELECT 1 AS n` likhta hai.
+
 ## Common mistakes
 
 - `FETCH FIRST` bina `ORDER BY` ke likhna. Pehli rows ka matlab nahi rehta.
 - `WHERE ROWNUM <= 2 ORDER BY id` ek level par likhna. Number order se pehle lag jaata hai.
 - `ROWNUM = 2` se doosri row maangna. `1` ke bina `2` assign nahi hota.
-- Postgres par `FETCH FIRST` ki jagah bhool kar `FROM DUAL` laga dena. `DUAL` Oracle ki table hai.
+- Postgres par `FETCH FIRST` ki jagah bhool kar `FROM DUAL` laga dena. `DUAL` Oracle aur MySQL mein built-in hai, Postgres mein nahi.
 - `LIMIT 2` bina `ORDER BY` ke page maan lena. Wahan bhi order ke bina wada nahi hai.
 
 ## Summary
@@ -155,7 +159,7 @@ Bina order ke storage jo do rows pehle nikale, wahi aa sakti hain. Doosri baar d
 - **FETCH FIRST.** Oracle 12c `ORDER BY id FETCH FIRST 2 ROWS ONLY` se pehli do rows rakhta hai.
 - **Order.** Bina `ORDER BY` ke pehli rows ka wada nahi hota.
 - **ROWNUM.** Purana code order andar aur `ROWNUM <= 2` bahar likhta tha, kyunki number order se pehle lagta tha.
-- **DUAL.** `SELECT 1 AS n FROM DUAL` ek row deta hai, kyunki Oracle ko `FROM` chahiye.
+- **DUAL.** `SELECT 1 AS n FROM DUAL` Oracle aur MySQL dono mein ek row deta hai (Oracle ko `FROM` chahiye aur MySQL mein bhi `DUAL` built-in hai), jabki PostgreSQL mein sirf `SELECT 1` chalta hai.
 - **LIMIT.** PostgreSQL aur MySQL wahi page `ORDER BY id LIMIT 2` se likhte hain.
 
 ## Practice
@@ -203,3 +207,9 @@ Postgres aur MySQL yahi page kaise likhte hain?
 ---
 Woh `ORDER BY id LIMIT 2` likhte hain. `LIMIT` pehli do rows rakhta hai, order ke baad. Oracle 12c wahi kaam `FETCH FIRST 2 ROWS ONLY` se karta hai. Purana Oracle `ROWNUM` aur ek andar wali query se karta tha. Syntax alag hai. Wada wahi hai, ordered set ki pehli n rows. Bina `ORDER BY` ke teeno mein wada tut jaata hai.
 :::
+
+### Interview me ye bolo:
+
+- "Oracle 12c+ mein `ORDER BY ... FETCH FIRST n ROWS ONLY` use hota hai; pre-12c code mein `ROWNUM` `ORDER BY` se pehle lagta tha, isliye sorting inner subquery mein karni padti thi."
+- "PostgreSQL aur MySQL `ORDER BY ... LIMIT n` use karte hain, aur deep pages par `OFFSET` ki jagah index-backed keyset pagination (`WHERE id > :last_id`) tez rehti hai."
+- "`DUAL` Oracle aur MySQL dono mein built-in one-row dummy table hai (`SELECT 1 FROM DUAL`), jabki PostgreSQL mein `DUAL` nahi hota aur seedha `SELECT 1` chalta hai."

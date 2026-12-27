@@ -23,9 +23,9 @@ How engines store primary and secondary indexes differs:
 
 **Composite indexes and the leftmost-prefix rule:** `CREATE INDEX idx_cat_price ON dish(category, price)` sorts first by `category`, then by `price` within each category—just like a phone book sorted by `(last_name, first_name)`. Queries filtering on `category` alone or `(category, price)` use the index directly, whereas filtering on `price` alone normally cannot because `price` is not the leftmost column (the main caveat is an **index skip scan** in engines like MySQL 8.0.13+ and SQLite, which can jump across distinct leading-column values when the leading column has low cardinality).
 
-**Covering indexes:** If an index already contains every column in `WHERE` and `SELECT` (like `SELECT price ... WHERE category = 'south' AND price >= 50` using `(category, price)`), the engine answers directly from the index (**Index-Only Scan** / `USING COVERING INDEX`) without touching the main table.
+**Covering indexes:** If an index already contains every column in `WHERE` and `SELECT` (like `SELECT price ... WHERE category = 'south' AND price >= 50` using `(category, price)`), the engine can answer directly from the index (**Index Only Scan** / `USING COVERING INDEX`) without touching the main table (in PostgreSQL, `Index Only Scan` still checks the **visibility map** and falls back to the heap for pages not marked all-visible).
 
-**When indexes hurt:** Every `INSERT`, `DELETE`, and `UPDATE` of an indexed column must update every affected B-tree, slowing writes and using extra disk and memory. Skip indexes on tiny tables, unused filter columns, or very low-cardinality columns (like a 50/50 boolean).
+**When indexes hurt:** Every `INSERT` and `DELETE` must update every index on the table, and an `UPDATE` must update every index that includes a modified column—slowing writes and using extra disk and memory (in PostgreSQL, HOT updates can skip index writes when no indexed column changes). Skip indexes on tiny tables, unused filter columns, or very low-cardinality columns (like a 50/50 boolean).
 
 :::diagram
 title: Clustered vs secondary index lookup
@@ -188,7 +188,7 @@ In Query 4, `WHERE price = 40` omits `category`, violating the leftmost-prefix r
 
 - Claiming SQLite's `INTEGER PRIMARY KEY` or MySQL InnoDB's `PRIMARY KEY` is a separate side-structure that points to the row. In both engines, the primary B-tree *is* the table storage.
 - Creating a composite index `(a, b)` and expecting `WHERE b = 10` to use it. Without the leftmost column `a`, a standard B-tree cannot narrow the search.
-- Indexing every column "just in case." Every index slows `INSERT`, `UPDATE`, and `DELETE` and consumes storage.
+- Indexing every column "just in case." Extra indexes slow `INSERT` and `DELETE` (and any `UPDATE` that modifies an indexed column) and consume storage.
 - Assuming `EXPLAIN QUERY PLAN` syntax works in PostgreSQL or MySQL. Those engines use `EXPLAIN` (and `EXPLAIN ANALYZE`) with their own output columns.
 
 ## Summary
@@ -197,7 +197,7 @@ In Query 4, `WHERE price = 40` omits `category`, violating the leftmost-prefix r
 - **Secondary index path.** Non-covering secondary indexes store `(key, PK/rowid/ctid)` and perform a second lookup to fetch remaining columns.
 - **Composite & leftmost prefix.** An index on `(category, price)` serves `category` and `(category, price)` queries, but not `price` alone.
 - **Covering index.** Including all filtered and selected columns in the index avoids touching the main table (`USING COVERING INDEX` / `Index Only Scan`).
-- **Write trade-off.** Skip indexes on tiny tables or write-heavy tables where queries never filter on those columns, because writes must update every index.
+- **Write trade-off.** Skip indexes on tiny tables or write-heavy tables where queries never filter on those columns, because `INSERT`, `DELETE`, and indexed-column `UPDATE`s must maintain each affected index.
 
 ## Practice
 
@@ -242,13 +242,13 @@ An index on `(a, b, c)` is sorted by `a`, then `b`, then `c`. Queries filtering 
 :::qa
 What is a covering index (index-only scan)?
 ---
-A covering index contains every column referenced in the query's `WHERE`, `JOIN`, `ORDER BY`, and `SELECT` clauses. The engine satisfies the query directly from the index B-tree without reading the base table/heap.
+A covering index contains every column referenced in the query's `WHERE`, `JOIN`, `ORDER BY`, and `SELECT` clauses. The engine can satisfy the query directly from the index B-tree without reading the base table (in PostgreSQL, `Index Only Scan` still consults the visibility map and fetches heap pages that are not all-visible).
 :::
 
 :::qa
 When do indexes hurt performance?
 ---
-Every `INSERT`, `DELETE`, and `UPDATE` touching indexed columns must update every B-tree index on the table, increasing write latency, lock contention, and disk/memory usage. Tiny tables and low-cardinality columns also rarely benefit from indexes.
+`INSERT` and `DELETE` must update every index on the table, and `UPDATE` must update every index that includes a modified column (PostgreSQL HOT updates can skip index writes when no indexed column changes), increasing write latency, lock contention, and disk/memory usage. Tiny tables and low-cardinality columns also rarely benefit from indexes.
 :::
 
 :::qa

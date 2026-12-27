@@ -139,6 +139,7 @@ Parent shuru `[0, 1, 2, 3]` hai, parts `4`.
 Find `3` ab `2` se `0` tak chalta hai.
 Doosri line `1` hai.
 `SameRoot` parent `[0, 0, 2, 3]` pe `0` print karta hai, kyunki `2` alag root hai.
+`UnionOptimized` wahi teen unions `rank = [0, 0, 0, 0]` ke saath chalata hai: `0-1` se `rank[0]` `1` hota hai, `2-3` se `rank[2]` `1` hota hai, aur `1-2` par root `2` root `0` ke neeche lagta hai (`rank[0] = 2`), jisse `1` aur `1` print hota hai aur `find(parent, 3)` path compression se `parent[3]` ko seedha `0` kar deta hai.
 
 ## Common mistakes
 

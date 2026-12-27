@@ -254,6 +254,7 @@ true
 Yahi chaar printed lines hain.
 Prefix counter `ca` ke liye `2`, `d` ke liye `1`, aur `z` ke liye `0` print karta hai.
 `c-a-t` pe sirf `t` ko end mark karo, phir woh booleans padho.
+`TrieOpsDemo` mein `cat`, `car`, aur `cart` insert karne par `searchWildcard(root, "c.t", 0)` `true` print karta hai, `autocomplete(root, "ca")` `[car, cart, cat]` deta hai, aur `delete(root, "car", 0)` ke baad (jo shared nodes tode bina `r.end` clear karta hai) `autocomplete(root, "ca")` `[cart, cat]` print karta hai.
 
 ## Common mistakes
 
@@ -268,7 +269,7 @@ Prefix counter `ca` ke liye `2`, `d` ke liye `1`, aur `z` ke liye `0` print kart
 - **End mark.** Search end mark maangta hai (`O(length)`). Prefix walk (`starts`) bhi `O(length)` hai, jabki `withPrefix` subtree traverse karke `O(26 * subtree nodes)` leta hai.
 - **Memory.** Har node mein `TrieNode[26]` array aur ek boolean hota hai, isliye space `O(nodes * 26)` pointers hai.
 - **Count.** `ca` ke neeche `2` words hain, `d` ke neeche `1`, aur `z` pe walk `0` return karti hai.
-- **Shared path.** Doosra word naya node tabhi banata hai jab letter pehle se na ho.
+- **Shared path & ops.** Doosra word naya node tabhi banata hai jab letter na ho; `TrieOpsDemo` mein wildcard `"c.t"` `true`, `autocomplete("ca")` `[car, cart, cat]`, aur `"car"` delete karne ke baad `[cart, cat]` print hota hai.
 
 Agla chapter bit manipulation hai.
 Wahan number ki line `0` aur `1` se banti hai.

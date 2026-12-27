@@ -325,10 +325,10 @@ public class Dsa05Q1 {
 ```
 :::
 
-2. On `{6, 2, 5, 3}`, why does the inner loop go to `a.length - 1 - i`? If you remove `- i`, does the sort become wrong, or only slow?
+2. On `{7, 3, 9, 4}`, why does the inner loop go to `a.length - 1 - i`? If you remove `- i`, does the sort become wrong, or only slow?
 
 :::answer
-**Answer:** Removing `- i` does not make the sort wrong. It only makes it slower. The bounded run does `6` checks and the unbounded run does `12`. Both end at `2 ... 6`. `length - 1` exists because the body reads `j` and `j + 1`.
+**Answer:** Removing `- i` does not make the sort wrong. It only makes it slower. The bounded run does `6` checks and the unbounded run does `12`. Both end at `3 ... 9`. `length - 1` exists because the body reads `j` and `j + 1`.
 
 ```java Dsa05Q2.java run
 public class Dsa05Q2 {
@@ -349,8 +349,8 @@ public class Dsa05Q2 {
     }
     public static void main(String[] args) {
         // both finish sorted; the tail bound only cuts checks
-        int[] withBound = {6, 2, 5, 3};
-        int[] noBound = {6, 2, 5, 3};
+        int[] withBound = {7, 3, 9, 4};
+        int[] noBound = {7, 3, 9, 4};
         System.out.println(checks(withBound, true));
         System.out.println(checks(noBound, false));
         System.out.println(withBound[0]);
@@ -366,10 +366,10 @@ public class Dsa05Q2 {
 ```output
 6
 12
-2
-6
-2
-6
+3
+9
+3
+9
 ```
 :::
 
@@ -439,6 +439,6 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 1. [Sort an Array](https://leetcode.com/problems/sort-an-array/) — Medium
 2. [Sort Colors](https://leetcode.com/problems/sort-colors/) — Medium (later, after ch07)
 3. [Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/) — Easy
-4. [Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/) — Medium (later, after ch17)
-5. [Largest Number](https://leetcode.com/problems/largest-number/) — Medium
-6. [Relative Sort Array](https://leetcode.com/problems/relative-sort-array/) — Easy
+4. [Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/) — Medium (later, after ch15)
+5. [Largest Number](https://leetcode.com/problems/largest-number/) — Medium (custom Comparator, §3.2)
+6. [Relative Sort Array](https://leetcode.com/problems/relative-sort-array/) — Easy (custom Comparator, §3.2)

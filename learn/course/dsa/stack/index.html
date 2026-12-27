@@ -240,14 +240,14 @@ false</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
 false</code></pre></figure></div></details>
-<ol start="2"><li><code>(()</code> end pe <code>false</code> kyun hai, jabki ek <code>)</code> ne pop kar liya?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>false</code>, kyunki ek <code>(</code> reh jaata hai. Do push hue the aur ek pop hua. Beech mein close ka open maujood tha, isliye crash nahi. Galti end ki bachi hui cheez hai. <code>isEmpty</code> <code>false</code> hai.</p>
+<ol start="2"><li>Naye input <code>((()</code> par yeh end pe <code>false</code> kyun hai, jabki ek <code>)</code> ne pop kar liya?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>false</code>, kyunki do <code>(</code> reh jaate hain. Teen push hue the aur ek pop hua. Beech mein close ka open maujood tha, isliye crash nahi. Galti end ki bachi hui cheez hai: <code>isEmpty</code> <code>false</code> hai aur <code>size</code> <code>2</code> hai.</p>
 <figure class="code"><figcaption><span>Dsa11Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one open remains after a single pop</span>
-        String s = <span class="tok-s">&quot;(()&quot;</span>;
+        <span class="tok-c">// two opens remain after a single pop</span>
+        String s = <span class="tok-s">&quot;((()&quot;</span>;
         Deque&lt;Character&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
         <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
             <span class="tok-k">if</span> (s.charAt(i) == <span class="tok-s">'('</span>) stack.push(<span class="tok-s">'('</span>);
@@ -259,7 +259,7 @@ false</code></pre></figure></div></details>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-1</code></pre></figure></div></details>
+2</code></pre></figure></div></details>
 <ol start="3"><li>Khali stack pe <code>)</code> aaye to <code>pop</code> se pehle <code>isEmpty</code> kyun dekhte hain?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>isEmpty</code> pehle isliye hai kyunki khali <code>ArrayDeque</code> pe <code>pop</code> exception deta hai. <code>)</code> ka jawab <code>false</code> hai, crash nahi. Method turant <code>false</code> return karta hai. <code>pop</code> chalta hi nahi.</p>
 <figure class="code"><figcaption><span>Dsa11Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
@@ -421,14 +421,14 @@ false</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
 false</code></pre></figure></div></details>
-<ol start="2"><li>Why is <code>(()</code> false at the end, even though one <code>)</code> already popped?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is <code>false</code> because one <code>(</code> remains. There were two pushes and one pop. The close had an open in the middle, so nothing crashed. The mistake is the value left at the end. <code>isEmpty</code> is <code>false</code>.</p>
+<ol start="2"><li>On a new input <code>((()</code>, why is it <code>false</code> at the end, even though one <code>)</code> already popped?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is <code>false</code> because two <code>(</code> remain. There were three pushes and one pop. The close had an open before it, so nothing crashed. The mistake is the leftover opens at the end: <code>isEmpty</code> is <code>false</code> and <code>size</code> is <code>2</code>.</p>
 <figure class="code"><figcaption><span>Dsa11Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one open remains after a single pop</span>
-        String s = <span class="tok-s">&quot;(()&quot;</span>;
+        <span class="tok-c">// two opens remain after a single pop</span>
+        String s = <span class="tok-s">&quot;((()&quot;</span>;
         Deque&lt;Character&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
         <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
             <span class="tok-k">if</span> (s.charAt(i) == <span class="tok-s">'('</span>) stack.push(<span class="tok-s">'('</span>);
@@ -440,7 +440,7 @@ false</code></pre></figure></div></details>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-1</code></pre></figure></div></details>
+2</code></pre></figure></div></details>
 <ol start="3"><li>When <code>)</code> arrives on an empty stack, why do you check <code>isEmpty</code> before <code>pop</code>?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>isEmpty</code> comes first because <code>pop</code> on an empty <code>ArrayDeque</code> throws. The answer for <code>)</code> is <code>false</code>, not a crash. The method returns <code>false</code> at once. <code>pop</code> never runs.</p>
 <figure class="code"><figcaption><span>Dsa11Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;

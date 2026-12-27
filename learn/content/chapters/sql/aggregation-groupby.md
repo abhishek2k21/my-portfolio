@@ -2,14 +2,14 @@
 title: "Aggregation aur GROUP BY"
 slug: aggregation-groupby
 section: sql
-description: "GROUP BY do Chennai rows ko ek total banata hai, aur HAVING baaki hata deta hai."
+description: "GROUP BY har city ki rows ko ek summary banata hai, aur HAVING un groups ko filter karta hai."
 tags: ["sql","group-by","having","sum"]
 code: none
 ---
 
 ## Why it matters
 
-Sales ki raw list aksar final jawab nahi hoti—aapko har city ka ek summary number chahiye hota hai. `GROUP BY` ek city ki saari rows ko ek group mein samet deta hai, `SUM` us group ke andar ki quantities ko jodta hai, aur `HAVING` decide karta hai ki jod ke baad kis group ko rakhna hai. Real-world job mein aapko har plate ki alag line nahi balki har city ka daily total chahiye hota hai; interviews mein poochha jaata hai ki output se Bengaluru kyun gayab hua aur kya `WHERE` bhi yahi kaam kar sakta tha.
+Sales ki raw list aksar final jawab nahi hoti—aapko har city ka ek summary number chahiye hota hai. `GROUP BY` ek city ki saari rows ko ek group mein samet deta hai, `SUM` us group ke andar ki quantities ko jodta hai, aur `HAVING` decide karta hai ki jod ke baad kis group ko rakhna hai. Real-world job mein aapko har plate ki alag line nahi balki har city ka daily total chahiye hota hai; interviews mein poochha jaata hai ki Chennai ka `AVG(qty)` `2.5` kyun aaya (`1.67` nahi) aur kya `WHERE` bhi `HAVING` jaisa kaam kar sakta tha.
 
 ## Definition
 

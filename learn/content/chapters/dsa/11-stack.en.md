@@ -204,18 +204,18 @@ false
 ```
 :::
 
-2. Why is `(()` false at the end, even though one `)` already popped?
+2. On a new input `((()`, why is it `false` at the end, even though one `)` already popped?
 
 :::answer
-**Answer:** It is `false` because one `(` remains. There were two pushes and one pop. The close had an open in the middle, so nothing crashed. The mistake is the value left at the end. `isEmpty` is `false`.
+**Answer:** It is `false` because two `(` remain. There were three pushes and one pop. The close had an open before it, so nothing crashed. The mistake is the leftover opens at the end: `isEmpty` is `false` and `size` is `2`.
 
 ```java Dsa11Q2.java run
 import java.util.ArrayDeque;
 import java.util.Deque;
 public class Dsa11Q2 {
     public static void main(String[] args) {
-        // one open remains after a single pop
-        String s = "(()";
+        // two opens remain after a single pop
+        String s = "((()";
         Deque<Character> stack = new ArrayDeque<>();
         for (int i = 0; i < s.length(); i++) {
             if (s.charAt(i) == '(') stack.push('(');
@@ -231,7 +231,7 @@ public class Dsa11Q2 {
 
 ```output
 false
-1
+2
 ```
 :::
 

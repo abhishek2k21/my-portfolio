@@ -239,12 +239,12 @@ for (int right = 0; right &lt; n; right++) {
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
 10
 16</code></pre></figure></div></details>
-<ol start="2"><li>Array <code>4, 2, 1, 7, 8</code> par <code>i = 4</code> aur <code>k = 3</code> ke liye sum mein se <code>a[1]</code> (<code>2</code>) kyun ghatta hai? <code>a[2]</code> (<code>1</code>) us waqt window ke andar kyun rehta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>a[1]</code> (<code>2</code>) isliye ghatta hai kyunki <code>i - k = 1</code>, woh slot ab window se bahar hai. <code>a[2]</code> (<code>1</code>) andar rehta hai kyunki nayi window ka start <code>i - k + 1 = 2</code> hai.</p>
+<ol start="2"><li>Array <code>5, 3, 6, 2, 9</code> par <code>i = 4</code> aur <code>k = 3</code> ke liye sum mein se <code>a[1]</code> (<code>3</code>) kyun ghatta hai? <code>a[2]</code> (<code>6</code>) us waqt window ke andar kyun rehta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>a[1]</code> (<code>3</code>) isliye ghatta hai kyunki <code>i - k = 1</code>, woh slot ab window se bahar hai. <code>a[2]</code> (<code>6</code>) andar rehta hai kyunki nayi window ka start <code>i - k + 1 = 2</code> hai.</p>
 <figure class="code"><figcaption><span>Dsa08Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// i-k leaves, i-k+1 is the new start and stays</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">7</span>, <span class="tok-n">8</span>};
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">9</span>};
         <span class="tok-k">int</span> i = <span class="tok-n">4</span>;
         <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
         System.out.println(i - k);
@@ -256,8 +256,8 @@ for (int right = 0; right &lt; n; right++) {
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
-2
-1</code></pre></figure></div></details>
+3
+6</code></pre></figure></div></details>
 <ol start="3"><li><code>best</code> ko zero se shuru karna is program mein kyun zaroori nahi, aur negative windows pe woh shuruaat kyun jhoothi ho sakti hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> is positive program mein zero se shuru karna zaroori nahi, pehli window ka sum hi best hai. Negative windows pe zero jhoot bolta hai. <code>{-3, -1, -2}</code>, <code>k = 2</code>. Pehli window <code>-4</code>. Doosri <code>-3</code>. Asli best <code>-3</code> hai.</p>
 <figure class="code"><figcaption><span>Dsa08Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q3 {
@@ -284,7 +284,7 @@ true</code></pre></figure></div></details>
 <details class="note qa" id="hi-q5"><summary>Fixed window aur grow-shrink window mein store alag kyun hai?</summary><div class="qa__a prose"><p>Fixed window ka sawal sum hai. Sum ek number hai. Naya aaya, purana gaya, wahi number update ho jaata hai. Poori window ki list rakhne ki zaroorat nahi. <code>k</code> pata hai aur <code>i</code> pata hai, isliye window ki jagah bhi nikal jaati hai. Unique window ka sawal yeh hai ki koi letter andar do baar to nahi.</p></div></details>
 <h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
-<ol><li><a href="https://leetcode.com/problems/maximum-average-subarray-i/" rel="noopener noreferrer" target="_blank">Maximum Average Subarray I</a> — Easy</li><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a> — Medium</li><li><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" rel="noopener noreferrer" target="_blank">Minimum Size Subarray Sum</a> — Medium (baad me, ch09/ch11 ke baad)</li><li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" rel="noopener noreferrer" target="_blank">Longest Repeating Character Replacement</a> — Medium (baad me, ch09/ch11 ke baad)</li><li><a href="https://leetcode.com/problems/permutation-in-string/" rel="noopener noreferrer" target="_blank">Permutation in String</a> — Medium (baad me, ch09/ch11 ke baad)</li><li><a href="https://leetcode.com/problems/max-consecutive-ones-iii/" rel="noopener noreferrer" target="_blank">Max Consecutive Ones III</a> — Medium (baad me, ch09/ch11 ke baad)</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/maximum-average-subarray-i/" rel="noopener noreferrer" target="_blank">Maximum Average Subarray I</a> — Easy</li><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a> — Medium</li><li><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" rel="noopener noreferrer" target="_blank">Minimum Size Subarray Sum</a> — Medium (§3.1 minimum shrink template se solve hota hai)</li><li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" rel="noopener noreferrer" target="_blank">Longest Repeating Character Replacement</a> — Medium (§3.1 maximum shrink template + int[128]/HashMap freq se solve hota hai; HashMap ch09 mein)</li><li><a href="https://leetcode.com/problems/permutation-in-string/" rel="noopener noreferrer" target="_blank">Permutation in String</a> — Medium (fixed window / §3.1 shrink template + int[128]/HashMap freq se solve hota hai; HashMap ch09 mein)</li><li><a href="https://leetcode.com/problems/max-consecutive-ones-iii/" rel="noopener noreferrer" target="_blank">Max Consecutive Ones III</a> — Medium (§3.1 maximum shrink template se solve hota hai)</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../two-pointers/"><span>Pichla</span><strong>Two Pointers</strong></a><a class="pager__next" href="../hashing/"><span>Agla</span><strong>Hashing</strong></a></nav>
     </div>
@@ -414,12 +414,12 @@ for (int right = 0; right &lt; n; right++) {
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
 10
 16</code></pre></figure></div></details>
-<ol start="2"><li>On <code>4, 2, 1, 7, 8</code> at <code>i = 4</code> and <code>k = 3</code>, why is <code>a[1]</code> (<code>2</code>) subtracted from the sum? Why does <code>a[2]</code> (<code>1</code>) stay inside the window at that moment?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>a[1]</code> (<code>2</code>) is subtracted because <code>i - k = 1</code>, and that slot is now outside the window. <code>a[2]</code> (<code>1</code>) stays inside because the new start is <code>i - k + 1 = 2</code>.</p>
+<ol start="2"><li>On <code>5, 3, 6, 2, 9</code> at <code>i = 4</code> and <code>k = 3</code>, why is <code>a[1]</code> (<code>3</code>) subtracted from the sum? Why does <code>a[2]</code> (<code>6</code>) stay inside the window at that moment?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>a[1]</code> (<code>3</code>) is subtracted because <code>i - k = 1</code>, and that slot is now outside the window. <code>a[2]</code> (<code>6</code>) stays inside because the new start is <code>i - k + 1 = 2</code>.</p>
 <figure class="code"><figcaption><span>Dsa08Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// i-k leaves, i-k+1 is the new start and stays</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">7</span>, <span class="tok-n">8</span>};
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">9</span>};
         <span class="tok-k">int</span> i = <span class="tok-n">4</span>;
         <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
         System.out.println(i - k);
@@ -431,8 +431,8 @@ for (int right = 0; right &lt; n; right++) {
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
-2
-1</code></pre></figure></div></details>
+3
+6</code></pre></figure></div></details>
 <ol start="3"><li>Why is it unnecessary to start <code>best</code> at zero in this program, and why can that start be a lie on negative windows?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> This positive program does not need a zero start. The first window's sum is the best. On negative windows a zero start is a lie. On <code>{-3, -1, -2}</code> with <code>k = 2</code>, the first window is <code>-4</code>. The second is <code>-3</code>.</p>
 <figure class="code"><figcaption><span>Dsa08Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q3 {
@@ -459,7 +459,7 @@ true</code></pre></figure></div></details>
 <details class="note qa" id="en-q5"><summary>Why is the store different in a fixed window and a grow-shrink window?</summary><div class="qa__a prose"><p>The question of a fixed window is a sum. A sum is one number. A new value arrived, an old value left, and that same number updates. There is no need to keep a list of the whole window. <code>k</code> is known and <code>i</code> is known, so the place of the window comes out as well.</p></div></details>
 <h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
-<ol><li><a href="https://leetcode.com/problems/maximum-average-subarray-i/" rel="noopener noreferrer" target="_blank">Maximum Average Subarray I</a> — Easy</li><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a> — Medium</li><li><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" rel="noopener noreferrer" target="_blank">Minimum Size Subarray Sum</a> — Medium (later, after ch09/ch11)</li><li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" rel="noopener noreferrer" target="_blank">Longest Repeating Character Replacement</a> — Medium (later, after ch09/ch11)</li><li><a href="https://leetcode.com/problems/permutation-in-string/" rel="noopener noreferrer" target="_blank">Permutation in String</a> — Medium (later, after ch09/ch11)</li><li><a href="https://leetcode.com/problems/max-consecutive-ones-iii/" rel="noopener noreferrer" target="_blank">Max Consecutive Ones III</a> — Medium (later, after ch09/ch11)</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/maximum-average-subarray-i/" rel="noopener noreferrer" target="_blank">Maximum Average Subarray I</a> — Easy</li><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a> — Medium</li><li><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" rel="noopener noreferrer" target="_blank">Minimum Size Subarray Sum</a> — Medium (solvable with §3.1 minimum shrink template)</li><li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" rel="noopener noreferrer" target="_blank">Longest Repeating Character Replacement</a> — Medium (solvable with §3.1 maximum shrink template + int[128]/HashMap freq; HashMap in ch09)</li><li><a href="https://leetcode.com/problems/permutation-in-string/" rel="noopener noreferrer" target="_blank">Permutation in String</a> — Medium (solvable with fixed window / §3.1 shrink template + int[128]/HashMap freq; HashMap in ch09)</li><li><a href="https://leetcode.com/problems/max-consecutive-ones-iii/" rel="noopener noreferrer" target="_blank">Max Consecutive Ones III</a> — Medium (solvable with §3.1 maximum shrink template)</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../two-pointers/"><span>Previous</span><strong>Two Pointers</strong></a><a class="pager__next" href="../hashing/"><span>Next</span><strong>Hashing</strong></a></nav>
     </div>

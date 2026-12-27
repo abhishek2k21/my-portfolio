@@ -200,7 +200,7 @@ In PostgreSQL, a schema is a namespace that organizes tables and views inside a 
 :::qa
 What does a primary key do?
 ---
-A primary key uniquely identifies every row in a table and rejects duplicate or `NULL` values. In `dish`, `id` is the primary key, so value `1` can belong only to `dosa`.
+A primary key uniquely identifies every row in a table and, in standard SQL (PostgreSQL, MySQL), rejects both duplicate and `NULL` values (in SQLite, `INTEGER PRIMARY KEY` rejects `NULL` by aliasing the rowid, though legacy non-`INTEGER PRIMARY KEY` tables allow `NULL` unless `NOT NULL` or `WITHOUT ROWID` is specified). In `dish`, `id` is the primary key, so value `1` can belong only to `dosa`.
 :::
 
 :::qa

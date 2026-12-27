@@ -142,12 +142,16 @@ Try it yourself. Remove `ORDER BY` and leave `FETCH FIRST 2 ROWS ONLY`. Why does
 Without an order, the two rows storage returns first can arrive. The next time a different two can arrive. `FETCH FIRST` cuts whatever rows are in the result at that moment. `ORDER BY id` makes the promise that the smaller id comes first. The page keeps `2` rows only after that promise.
 :::
 
+### Dry run
+
+In Example 1, `ORDER BY id` sorts `cards` (`1` through `5`) and `FETCH FIRST 2 ROWS ONLY` slices the first two rows (`1|Meera`, `2|Ravi`). In Example 2, pre-12c Oracle sorts inside the inner subquery first so the outer `WHERE ROWNUM <= 2` keeps those same two rows. In Example 3 (SQLite/PostgreSQL/MySQL), keyset filtering (`WHERE id > 2`) jumps straight to Page 2 (`3|Asha`, `4|Kabir`), and Example 4 shows `SELECT 1 AS n FROM DUAL` working in both Oracle and MySQL while PostgreSQL uses `SELECT 1 AS n`.
+
 ## Common mistakes
 
 - Writing `FETCH FIRST` with no `ORDER BY`. The first rows have no meaning.
 - Writing `WHERE ROWNUM <= 2 ORDER BY id` on one level. The number is applied before the order.
 - Asking for the second row with `ROWNUM = 2`. `2` is not assigned without `1`.
-- Putting `FROM DUAL` on Postgres in place of `FETCH FIRST`. `DUAL` is Oracle's table.
+- Putting `FROM DUAL` on Postgres in place of `FETCH FIRST`. `DUAL` is built-in in Oracle and MySQL, not Postgres.
 - Treating `LIMIT 2` with no `ORDER BY` as a page. There is no promise there without an order either.
 
 ## Summary
@@ -155,7 +159,7 @@ Without an order, the two rows storage returns first can arrive. The next time a
 - **FETCH FIRST.** Oracle 12c keeps the first two rows with `ORDER BY id FETCH FIRST 2 ROWS ONLY`.
 - **Order.** Without `ORDER BY` the first rows have no promise.
 - **ROWNUM.** Old code wrote the order inside and `ROWNUM <= 2` outside, because the number was applied before the order.
-- **DUAL.** `SELECT 1 AS n FROM DUAL` returns one row, because Oracle needs a `FROM`.
+- **DUAL.** `SELECT 1 AS n FROM DUAL` works in both Oracle and MySQL (Oracle requires a `FROM`, and MySQL also provides `DUAL` as a built-in dummy table), whereas PostgreSQL has no `DUAL` and uses `SELECT 1`.
 - **LIMIT.** PostgreSQL and MySQL write that same page as `ORDER BY id LIMIT 2`.
 
 ## Practice
@@ -203,3 +207,9 @@ How do Postgres and MySQL write this same page?
 ---
 They write `ORDER BY id LIMIT 2`. `LIMIT` keeps the first two rows, after the order. Oracle 12c does the same job with `FETCH FIRST 2 ROWS ONLY`. Older Oracle did it with `ROWNUM` and an inner query. The syntax differs. The promise is the same, the first n rows of an ordered set. Without `ORDER BY` the promise breaks in all three.
 :::
+
+### Say this in the interview:
+
+- "Oracle 12c+ uses `ORDER BY ... FETCH FIRST n ROWS ONLY`; in pre-12c code `ROWNUM` was assigned before `ORDER BY`, so sorting had to happen in an inner subquery."
+- "PostgreSQL and MySQL use `ORDER BY ... LIMIT n`, and for deep pages, index-backed keyset pagination (`WHERE id > :last_id`) avoids the scan cost of `OFFSET`."
+- "`DUAL` is a built-in one-row dummy table in both Oracle and MySQL (`SELECT 1 FROM DUAL`), whereas PostgreSQL has no `DUAL` and uses `SELECT 1` directly."

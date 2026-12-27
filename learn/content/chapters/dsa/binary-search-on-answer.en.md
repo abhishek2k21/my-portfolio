@@ -139,10 +139,10 @@ The next chapter is two pointers. There, the two ends of a sorted line move toge
 `3` days. Day 1 takes `2 + 3 = 5` (`5 + 5 = 10 > 9`, so `5` waits), day 2 takes `5`, and day 3 takes `7`. Since the limit is `2` days, `9` fails and the search moves right (`low = mid + 1`).
 :::
 
-2. On `{2, 3, 5, 7}`, why are `low = 7` and `high = 17` instead of `1` and `7`?
+2. On `{3, 5, 8, 10}`, why are `low = 10` and `high = 26` instead of `1` and `10`?
 
 :::answer
-The heaviest item is `7`, so capacity `6` cannot carry `7` on any day (`low = 7`). The total sum is `2 + 3 + 5 + 7 = 17`, which ships everything in `1` day (`high = 17`).
+The heaviest item is `10`, so capacity `9` cannot carry `10` on any day (`low = 10`). The total sum is `3 + 5 + 8 + 10 = 26`, which ships everything in `1` day (`high = 26`).
 :::
 
 3. On `{2, 3, 5, 7}` with a `2`-day limit, what is the smallest valid capacity?
@@ -192,4 +192,4 @@ Work these next. Open the statement, solve it, then check the tag.
 3. [Split Array Largest Sum](https://leetcode.com/problems/split-array-largest-sum/) — Hard
 4. [Minimum Number of Days to Make m Bouquets](https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/) — Medium
 5. [Find the Smallest Divisor Given a Threshold](https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/) — Medium
-6. [Magnetic Force Between Two Balls](https://leetcode.com/problems/magnetic-force-between-two-balls/) — Medium
+6. [Magnetic Force Between Two Balls](https://leetcode.com/problems/magnetic-force-between-two-balls/) — Medium (inverted search direction: maximize the minimum gap instead of minimizing max capacity — when gap `mid` works, record it and search right with `low = mid + 1`, otherwise `high = mid - 1`)

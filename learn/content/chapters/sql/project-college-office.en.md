@@ -16,7 +16,7 @@ Earlier chapters covered constraints, joins, `GROUP BY`, `HAVING`, CTEs, and win
 Think of the schema like a college ledger with three linked notebooks:
 
 - **`student(id, name, city)`:** `id` is the `PRIMARY KEY`.
-- **`course(id, title, credits)`:** `id` is the `PRIMARY KEY`, `title` is `UNIQUE`, and `CHECK (credits BETWEEN 1 AND 6)` rejects invalid credit counts.
+- **`course(id, title, credits)`:** `id` is the `PRIMARY KEY`, `title` is `VARCHAR(120) NOT NULL UNIQUE` (using `VARCHAR(120)` instead of `TEXT` avoids MySQL `ERROR 1170` when indexing a `TEXT` column without a prefix length), and `CHECK (credits BETWEEN 1 AND 6)` rejects invalid credit counts.
 - **`enroll(student_id, course_id, fee)`:** Uses table-level `FOREIGN KEY (student_id) REFERENCES student(id)` and `FOREIGN KEY (course_id) REFERENCES course(id)` constraints, `CHECK (fee > 0)` to block zero or negative fees, and a composite `PRIMARY KEY (student_id, course_id)` so a student cannot enroll in the same course twice. Table-level `FOREIGN KEY` syntax is essential for MySQL InnoDB (because MySQL parses and silently ignores inline column-level `REFERENCES`), and the table must use the InnoDB engine. In SQLite, we enable `PRAGMA foreign_keys = ON;` per connection so foreign keys are enforced (PostgreSQL and MySQL InnoDB enforce them by default).
 
 Across our 5 students, 3 courses, and 6 enrollments, four reports demonstrate how SQL clauses compose:
@@ -45,7 +45,7 @@ All four queries below run on 5 students, 3 courses, and these 6 `enroll` rows, 
 -- Dialect: SQLite 3 (PRAGMA is SQLite-specific; DDL/SELECT work in PostgreSQL and MySQL)
 PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE course (id INTEGER PRIMARY KEY, title VARCHAR(120) NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
   student_id INTEGER NOT NULL,
   course_id INTEGER NOT NULL,
@@ -87,7 +87,7 @@ Java|2|80
 -- Dialect: SQLite 3 (window query also works in PostgreSQL and MySQL 8+)
 PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE course (id INTEGER PRIMARY KEY, title VARCHAR(120) NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
   student_id INTEGER NOT NULL,
   course_id INTEGER NOT NULL,
@@ -132,7 +132,7 @@ Pune|Vikram|60|80
 -- Dialect: SQLite 3 (also PostgreSQL, MySQL 8+)
 PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE course (id INTEGER PRIMARY KEY, title VARCHAR(120) NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
   student_id INTEGER NOT NULL,
   course_id INTEGER NOT NULL,
@@ -177,7 +177,7 @@ Vikram|DSA|60
 -- Dialect: SQLite 3 (also PostgreSQL, MySQL)
 PRAGMA foreign_keys = ON;
 CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
-CREATE TABLE course (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
+CREATE TABLE course (id INTEGER PRIMARY KEY, title VARCHAR(120) NOT NULL UNIQUE, credits INTEGER NOT NULL CHECK (credits BETWEEN 1 AND 6));
 CREATE TABLE enroll (
   student_id INTEGER NOT NULL,
   course_id INTEGER NOT NULL,

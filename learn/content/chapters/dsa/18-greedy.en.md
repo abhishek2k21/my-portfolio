@@ -119,7 +119,7 @@ Consider coins `4`, `3`, and `1` for amount `6`: largest-first picks one `4` and
 
 Think of fractional knapsack like filling a sack with grain or spices: you pour the highest value-per-kg item (`value / weight`) first and take a fraction of the last item if only part of the sack remains, so sorting by `value / weight` gives the optimal answer greedily in `O(n log n)`. In contrast, 0/1 knapsack forces whole items and requires DP (later, in ch20).
 
-Interval variants also change the rule with the question: max non-overlapping meetings sorts by end time, merge intervals sorts by start time, and minimum meeting rooms tracks concurrent overlaps using start/end events or a min-heap (ch17).
+Interval variants also change the rule with the question: max non-overlapping meetings sorts by end time, merge intervals sorts by start time, and minimum meeting rooms tracks concurrent overlaps using start/end events or a min-heap (ch15).
 
 ## Dry run
 
@@ -146,7 +146,7 @@ Then it prints the leftover `0`.
 - **Local choice.** Greedy picks the best local choice and does not go back on it.
 - **Activities.** After the end-time sort (`O(n log n)`), `(1,3)`, `(3,5)`, and `(5,7)` fit, and the print is `3`; an empty input prints `0`.
 - **Coins.** Amount `16` is built from coins `10`, `5`, and `1` with three coins (`O(k)`), and the leftover is `0`.
-- **Safe rule.** Earliest finish is safe for activities. The largest coin is not safe on every set.
+- **Safe rule.** Earliest finish is safe for activities and sorting by `value / weight` is safe for fractional knapsack, while the largest coin is not safe on every set.
 - **Back to back.** `>=` takes the meeting that starts exactly at the previous end.
 
 The next chapter is backtracking.

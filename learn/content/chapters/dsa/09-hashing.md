@@ -109,11 +109,11 @@ Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte. Us tez ke bad
 
 #### 3.1 Extra memory
 
-> Yaad rakho: HashMap ko seedha print mat karna, order stable nahi hota. Two sum pehle partner dhoondhta hai, phir current number store karta hai, aur indexes `0,1` ki tarah print karta hai. First unique pehle ginti poori karta hai, phir string ke order mein pehla count `1` chunta hai.
+> Yaad rakho: `HashMap` ko seedha print mat karna, kyunki iska bucket iteration order na sorted hota hai na guaranteed (resize ya alag runs par badal sakta hai). Two sum mein lookup-before-store order rakho (`put` se pehle `containsKey`), aur indexes `0,1` ki tarah print karo. First unique pehle ginti poori karta hai, phir string ke order mein pehla count `1` chunta hai.
 
 ### 4. Collisions, load factor, and resize
 
-Hash ka wada yeh nahi ki har key ko alag bucket milega; jab do keys ek hi bucket maangein to use collision kehte hain. Java ka `HashMap` collisions ko **separate chaining** se sambhalta hai (har bucket mein linked list, jo Java 8+ mein bucket bharne par `Comparable` keys ke liye balanced red-black tree bin ban jaati hai)—open addressing se **nahi**.
+Hash ka wada yeh nahi ki har key ko alag bucket milega; jab do keys ek hi bucket maangein to use collision kehte hain. Java ka `HashMap` collisions ko **separate chaining** se sambhalta hai (har bucket mein linked list, jo Java 8+ mein bucket mein 8 entries **aur** table `capacity >= 64` hone par `Comparable` keys ke liye balanced red-black tree bin ban jaati hai; warna table resize hoti hai)—open addressing se **nahi**.
 
 #### 4.1 Chaining vs. open addressing
 
@@ -153,7 +153,7 @@ public class CollisionDemo {
 8
 ```
 
-> Yaad rakho: collision do keys ka ek bucket hai. Java `HashMap` separate chaining use karta hai (aur Java 8+ mein `Comparable` keys ke liye balanced tree bins banakar `O(n)` ke bajaye `O(log n)` worst case deta hai), open addressing **nahi**. Open addressing agla khali slot dhoondhti hai aur delete par tombstone chahiye. Load factor `0.75` par table double hota hai, average `O(1)` aur resize amortized hai.
+> Yaad rakho: collision do keys ka ek bucket hai. Java `HashMap` separate chaining use karta hai (aur Java 8+ mein `Comparable` keys ke liye bucket 8 entries aur `capacity >= 64` par balanced tree bins banakar `O(n)` ke bajaye `O(log n)` worst case deta hai), open addressing **nahi**. Open addressing agla khali slot dhoondhti hai aur delete par tombstone chahiye. Load factor `0.75` par table double hota hai, average `O(1)` aur resize amortized hai.
 
 ### 5. HashSet and equals/hashCode
 
@@ -192,17 +192,17 @@ true
 
 ## Common mistakes
 
-- Poora map print karna. Uska order jawab ka hissa nahi hai aur stable bhi nahi hai.
+- Poora map print karna. Iska bucket iteration order na sorted hota hai na guaranteed, isliye jawab ka hissa nahi hai.
 - Two sum mein lookup se pehle index store karna, jo value ko khud se pair kar sakta hai (index hamesha lookup ke baad store karo).
 - Count table ke baad yeh maan lena ki key order string order hai. First unique ke liye string ko scan karo.
 - Collision ko galat jawab samajhna. Chain isliye hai taaki sahi key phir bhi mile.
 
 ## Summary
 
-- **1. Remember what you saw.** Two sum ka sawal yeh hai: do alag indexes dhoondo jinpe numbers ka sum target ho.
-- **2. Count then scan.** Unique character ka sawal two sum se alag hai.
-- **3. The trade.** Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte.
-- **4. Collisions, load factor, and resize.** Hash ka wada yeh nahi hai ki har key ka bucket alag hoga.
+- **1. Remember what you saw.** Two Sum `value -> index` store karta hai aur lookup-before-store order (`put` se pehle `containsKey`) rakhta hai taaki koi value khud se pair na ho.
+- **2. Count then scan.** First Unique pehle pass mein frequencies ginta hai, phir original string mein pehla count `1` dhoondhta hai.
+- **3. The trade.** Map `O(n)` extra space ke badle expected `O(1)` lookup deta hai, aur iska bucket iteration order na sorted hota hai na guaranteed.
+- **4. Collisions, load factor, and resize.** Java `HashMap` separate chaining use karta hai (`capacity >= 64` par `Comparable` keys ke liye treeified bins se `O(log n)` worst case) aur load factor `0.75` par double hota hai.
 - **5. HashSet aur contract.** `HashSet` expected `O(1)` mein membership check karta hai, aur barabar keys ka `hashCode` same hona chahiye.
 
 ## Practice
@@ -342,7 +342,7 @@ Pehli baar koi letter aata hai to uski key map mein hoti hi nahi. `get` us pe `n
 :::qa
 HashMap ko seedha print karna answer kyun hila deta hai?
 ---
-`HashMap` keys ko ek fixed order mein ghumane ka wada nahi karta. Aaj ki run mein ek order dikhe aur doosri run mein doosra. Logic sahi ho tab bhi expected output ki line match nahi karegi. Isliye dono programs map ko `println` nahi karte.
+`HashMap` internal buckets ke hisaab se iterate karta hai, isliye key order na sorted hota hai na guaranteed (resize ya alag runs par badal sakta hai). Logic sahi ho tab bhi `println(map)` exact output checks fail kar sakta hai. Isliye dono programs map ko `println` nahi karte.
 :::
 
 ## Problems
@@ -353,5 +353,5 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 2. [Group Anagrams](https://leetcode.com/problems/group-anagrams/) — Medium
 3. [First Unique Character in a String](https://leetcode.com/problems/first-unique-character-in-a-string/) — Easy
 4. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) — Easy
-5. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) — Medium
-6. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium
+5. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) — Medium (later, after ch15 heap)
+6. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium (prefix-sum + HashMap)

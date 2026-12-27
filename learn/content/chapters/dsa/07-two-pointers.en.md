@@ -208,16 +208,16 @@ public class Dsa07Q1 {
 ```
 :::
 
-2. On `2, 3, 5, 8, 11` with target `15`, why is `2` left behind after the first step, even though `2 + 11` is still only `13`?
+2. On `3, 4, 7, 9, 12` with target `17`, why is `3` left behind after the first step, even though `3 + 12` is still only `15`?
 
 :::answer
-**Answer:** `2` is left behind because its largest partner is `11`, and `2 + 11 = 13` is still short of `15`. The left pointer moves forward to `3`, giving `3 + 11 = 14`.
+**Answer:** `3` is left behind because its largest partner is `12`, and `3 + 12 = 15` is still short of `17`. The left pointer moves forward to `4`, giving `4 + 12 = 16`.
 
 ```java Dsa07Q2.java run
 public class Dsa07Q2 {
     public static void main(String[] args) {
-        // 2+11 is 13, still short of 15, so 2 is retired
-        int[] a = {2, 3, 5, 8, 11};
+        // 3+12 is 15, still short of 17, so 3 is retired
+        int[] a = {3, 4, 7, 9, 12};
         int i = 0;
         int j = 4;
         System.out.println(a[i] + a[j]);
@@ -231,9 +231,9 @@ public class Dsa07Q2 {
 **Expected output**
 
 ```output
-13
-2
-14
+15
+3
+16
 ```
 :::
 
@@ -300,7 +300,7 @@ The code believes that the right end is the largest remaining number. On a sorte
 Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.
 
 1. [Two Sum II - Input Array Is Sorted](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/) — Medium
-2. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy
+2. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy (note: LeetCode's version skips non-alphanumeric chars and ignores case, whereas this chapter's `isPal` compares every character)
 3. [Container With Most Water](https://leetcode.com/problems/container-with-most-water/) — Medium
 4. [3Sum](https://leetcode.com/problems/3sum/) — Medium
 5. [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/) — Easy

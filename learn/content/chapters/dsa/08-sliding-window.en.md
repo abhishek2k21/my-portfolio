@@ -200,16 +200,16 @@ public class Dsa08Q1 {
 ```
 :::
 
-2. On `4, 2, 1, 7, 8` at `i = 4` and `k = 3`, why is `a[1]` (`2`) subtracted from the sum? Why does `a[2]` (`1`) stay inside the window at that moment?
+2. On `5, 3, 6, 2, 9` at `i = 4` and `k = 3`, why is `a[1]` (`3`) subtracted from the sum? Why does `a[2]` (`6`) stay inside the window at that moment?
 
 :::answer
-**Answer:** `a[1]` (`2`) is subtracted because `i - k = 1`, and that slot is now outside the window. `a[2]` (`1`) stays inside because the new start is `i - k + 1 = 2`.
+**Answer:** `a[1]` (`3`) is subtracted because `i - k = 1`, and that slot is now outside the window. `a[2]` (`6`) stays inside because the new start is `i - k + 1 = 2`.
 
 ```java Dsa08Q2.java run
 public class Dsa08Q2 {
     public static void main(String[] args) {
         // i-k leaves, i-k+1 is the new start and stays
-        int[] a = {4, 2, 1, 7, 8};
+        int[] a = {5, 3, 6, 2, 9};
         int i = 4;
         int k = 3;
         System.out.println(i - k);
@@ -225,8 +225,8 @@ public class Dsa08Q2 {
 ```output
 1
 2
-2
-1
+3
+6
 ```
 :::
 
@@ -297,7 +297,7 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 
 1. [Maximum Average Subarray I](https://leetcode.com/problems/maximum-average-subarray-i/) — Easy
 2. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) — Medium
-3. [Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/) — Medium (later, after ch09/ch11)
-4. [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/) — Medium (later, after ch09/ch11)
-5. [Permutation in String](https://leetcode.com/problems/permutation-in-string/) — Medium (later, after ch09/ch11)
-6. [Max Consecutive Ones III](https://leetcode.com/problems/max-consecutive-ones-iii/) — Medium (later, after ch09/ch11)
+3. [Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/) — Medium (solvable with §3.1 minimum shrink template)
+4. [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/) — Medium (solvable with §3.1 maximum shrink template + int[128]/HashMap freq; HashMap in ch09)
+5. [Permutation in String](https://leetcode.com/problems/permutation-in-string/) — Medium (solvable with fixed window / §3.1 shrink template + int[128]/HashMap freq; HashMap in ch09)
+6. [Max Consecutive Ones III](https://leetcode.com/problems/max-consecutive-ones-iii/) — Medium (solvable with §3.1 maximum shrink template)

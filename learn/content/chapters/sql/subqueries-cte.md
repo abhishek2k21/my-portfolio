@@ -19,7 +19,7 @@ CTE ko kitchen counter par rakhe ek prep bowl ki tarah samjhein: aap mehngi chee
 
 **Correlated subquery** alag tarah kaam karti hai: ek baar chalne ke bajay, yeh ek teacher ki tarah hai jo har student ke marks ko *uske apne class average* se compare karta hai. Inner query outer row ke column (`d2.category = d.category`) ko use karti hai, isliye woh har outer row ke hisaab se check hoti hai.
 
-Aakhir mein, **`NOT IN` `NULL` trap** se bachein (`NULL` handling chapter bhi dekhein). SQL ki three-valued logic (`TRUE`, `FALSE`, `UNKNOWN`) mein `id NOT IN (1, 4, NULL)` ka matlab hota hai `id != 1 AND id != 4 AND id != NULL`. Kyunki `id != NULL` hamesha `UNKNOWN` hota hai, poora `AND` expression kabhi `TRUE` nahi ho paata—isliye subquery mein ek bhi `NULL` hone par `NOT IN` **zero rows** lautaata hai. `NOT EXISTS` is trap se bachta hai kyunki woh `NULL` se compare karne ke bajay match hone wali row ki maujoodgi check karta hai.
+Aakhir mein, **`NOT IN` `NULL` trap** se bachein (jise filtering aur sorting chapter mein bhi dekha gaya hai). SQL ki three-valued logic (`TRUE`, `FALSE`, `UNKNOWN`) mein `id NOT IN (1, 4, NULL)` ka matlab hota hai `id != 1 AND id != 4 AND id != NULL`. Matching rows (`1`, `4`) ke liye `FALSE AND UNKNOWN = FALSE` aata hai, jabki non-matching rows ke liye `TRUE AND UNKNOWN = UNKNOWN`—isliye koi bhi row `TRUE` nahi hoti aur subquery mein ek bhi `NULL` hone par `NOT IN` **zero rows** lautaata hai. `NOT EXISTS` is trap se bachta hai kyunki woh `NULL` se compare karne ke bajay match hone wali row ki maujoodgi check karta hai.
 
 ## Example
 
@@ -195,7 +195,7 @@ Query 3 mein `featured` ke paas `(1, 4, NULL)` hai. `idli` (`id = 2`) ke liye SQ
 2. Query 3 ne zero rows kyun lautaayin, jabki `idli`, `vada`, aur `chai` `featured` mein nahi the?
 
 :::answer
-`featured` mein ek `NULL` row hai. `id NOT IN (1, 4, NULL)` expand hokar `id != 1 AND id != 4 AND id != NULL` banta hai, jo har row ke liye `UNKNOWN` ho jaata hai aur `WHERE` sabko drop kar deta hai.
+`featured` mein ek `NULL` row hai. `id NOT IN (1, 4, NULL)` expand hokar `id != 1 AND id != 4 AND id != NULL` banta hai: matching rows (`1`, `4`) ke liye `FALSE AND UNKNOWN = FALSE` aur non-matching rows (`2`, `3`, `5`) ke liye `TRUE AND UNKNOWN = UNKNOWN` aata hai, isliye `WHERE` sabko drop kar deta hai.
 :::
 
 3. Query 4 mein `NOT EXISTS` `NULL` trap se kaise bachta hai?
@@ -251,7 +251,7 @@ Zaroori nahi. CTE mukhya roop se readability aur structure ke liye hai. PostgreS
 ### Interview me ye bolo:
 
 - "`WITH` CTE ek statement ke liye temporary naam deta hai taaki multi-step queries saaf rahein, jabki correlated subquery outer row ko reference karke har row ko uske apne group se compare karti hai."
-- "Jab column mein `NULL` aa sakta ho to `NOT IN (subquery)` kabhi mat lagayein—ek bhi `NULL` poori condition ko `UNKNOWN` bana kar zero rows lautaata hai; uski jagah `NOT EXISTS` use karein."
+- "Jab column mein `NULL` aa sakta ho to `NOT IN (subquery)` kabhi mat lagayein—ek bhi `NULL` ke saath matching rows `FALSE` aur non-matching rows `UNKNOWN` deti hain, isliye zero rows pass hoti hain; uski jagah `NOT EXISTS` use karein."
 
 ## Problems
 

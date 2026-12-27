@@ -115,7 +115,7 @@ Coins `4`, `3`, aur `1` par amount `6` dekhein: largest-first ek `4` aur do `1` 
 
 Fractional knapsack ko aise samjhein jaise bori mein daal ya chawal bharna ho—aap sabse mehnga daana (`value / weight` ratio) pehle bharte hain aur aakhir mein jagah kam ho to daane ka ek hissa (fraction) bhi le sakte hain, isliye `value / weight` par sort karke greedy `O(n log n)` mein optimal jawab deta hai. Iske ulte 0/1 knapsack mein poora item lena ya chhodna padta hai, jiske liye DP lagti hai (baad mein, ch20 mein).
 
-Interval problems mein bhi rule sawal ke saath badalta hai: max non-overlapping meetings end time par sort karti hain, merge intervals start time par sort karta hai, aur minimum meeting rooms mein start/end events ya min-heap (ch17) se ek saath chalne wali meetings ginte hain.
+Interval problems mein bhi rule sawal ke saath badalta hai: max non-overlapping meetings end time par sort karti hain, merge intervals start time par sort karta hai, aur minimum meeting rooms mein start/end events ya min-heap (ch15) se ek saath chalne wali meetings ginte hain.
 
 ## Dry run
 
@@ -142,7 +142,7 @@ Phir bacha hua `0` print karta hai.
 - **Local choice.** Greedy best local choice leta hai aur us choice pe wapas nahi jaata.
 - **Activities.** End time se sort (`O(n log n)`) ke baad `(1,3)`, `(3,5)`, aur `(5,7)` fit hoti hain, print `3` hai; khali input par `0` return hota hai.
 - **Coins.** Amount `16` coins `10`, `5`, aur `1` se teen coins mein banta hai (`O(k)`), leftover `0` hai.
-- **Safe rule.** Earliest finish activities pe safe hai. Largest coin har set pe safe nahi hota.
+- **Safe rule.** Earliest finish activities pe safe hai aur `value / weight` par sort fractional knapsack pe safe hai, jabki largest coin har set pe safe nahi hota.
 - **Back to back.** `>=` us meeting ko leta hai jo previous end pe hi shuru hoti hai.
 
 Agla chapter backtracking hai.

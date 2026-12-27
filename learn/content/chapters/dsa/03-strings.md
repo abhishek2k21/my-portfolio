@@ -191,7 +191,7 @@ public class Dsa03Q1 {
 ```
 :::
 
-2. `"banana"` mein `count[1]` (`'b'`) aur `count[0]` (`'a'`) kitne hain, aur `count[2]` (`'c'`) print kyun nahi hota?
+2. `"banana"` mein `count[1]` (`'b'`) aur `count[0]` (`'a'`) kitne hain, aur `count[2]` (`'c'`) zero kyun hai?
 
 :::answer
 **Jawab:** `"banana"` mein `count[1]` (`'b'`) `1` hai aur `count[0]` (`'a'`) `3` hai. `count[2]` (`'c'`) `0` hai kyunki `'c'` aaya hi nahi.
@@ -291,7 +291,7 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki a
 
 1. [Valid Anagram](https://leetcode.com/problems/valid-anagram/) — Easy
 2. [First Unique Character in a String](https://leetcode.com/problems/first-unique-character-in-a-string/) — Easy
-3. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) — Medium (baad me, ch9 ke baad)
-4. [Group Anagrams](https://leetcode.com/problems/group-anagrams/) — Medium (baad me, ch10 ke baad)
-5. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy (baad me, ch8 ke baad)
-6. [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) — Medium (baad me, ch8/DP ke baad)
+3. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) — Medium (baad me, ch08 ke baad)
+4. [Group Anagrams](https://leetcode.com/problems/group-anagrams/) — Medium (baad me, ch09 ke baad)
+5. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy (baad me, ch07 ke baad)
+6. [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) — Medium (baad me, ch07/ch20 DP ke baad)

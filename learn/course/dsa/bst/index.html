@@ -117,7 +117,7 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 16 of 28</p>
       <p class="lede">BST mein insert, search, inorder, minimum, delete, validate, kth smallest, aur LCA.</p>
       <ul class="meta">
-        <li>9 min read</li>
+        <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=bst">bst</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=search">search</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Is page mein</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-ordering-rule">1. Ordering rule</a></li><li><a href="#hi-2-search-and-insert">2. Search and insert</a></li><li><a href="#hi-3-inorder-and-minimum">3. Inorder and minimum</a></li><li><a href="#hi-4-delete">4. Delete</a></li><li><a href="#hi-5-validate-kth-smallest-and-lca">5. Validate, Kth Smallest, and LCA</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
@@ -298,7 +298,7 @@ false</code></pre></figure>
 <blockquote class="note"><p>Yaad rakho: leaf ki jagah null. Ek child upar aa jaata hai. Do children pe right ka minimum value copy hoti hai, phir woh successor delete hota hai. Missing key line nahi badalti. Time <code>O(h)</code>.</p></blockquote>
 <h3 id="hi-5-validate-kth-smallest-and-lca"><a href="#hi-5-validate-kth-smallest-and-lca" tabindex="-1">5. Validate, Kth Smallest, and LCA</a></h3>
 <h4 id="hi-51-bounds-inorder-rank-and-split-point"><a href="#hi-51-bounds-inorder-rank-and-split-point" tabindex="-1">5.1 Bounds, inorder rank, and split point</a></h4>
-<ul><li><strong>Validate BST:</strong> Har node apne ancestors se ek <code>(min, max)</code> limit inherit karta hai—sirf <code>left &lt; node &lt; right</code> check karna kaafi nahi kyunki left subtree ke andar koi node root se bada ho sakta hai.</li><li><strong>Kth smallest:</strong> Kyunki inorder keys ko sorted order mein visit karta hai, <code>k</code>-th visit kiya gaya node hi <code>k</code>-th smallest hota hai.</li><li><strong>LCA:</strong> Root se neeche chalo—agar <code>p</code> aur <code>q</code> dono chhote hain to left jao, dono bade hain to right jao; jahan dono alag disha mein jaayein (ya <code>n</code> se match karein), wahi Lowest Common Ancestor hai.</li></ul>
+<ul><li><strong>Validate BST:</strong> Har node apne ancestors se ek <code>(min, max)</code> limit inherit karta hai—sirf <code>left &lt; node &lt; right</code> check karna kaafi nahi kyunki left subtree ke andar koi node root se bada ho sakta hai.</li><li><strong>Kth smallest:</strong> Kyunki inorder keys ko sorted order mein visit karta hai, <code>k</code>-th visit kiya gaya node hi <code>k</code>-th smallest hota hai.</li><li><strong>LCA:</strong> Root se neeche chalo—agar <code>p</code> aur <code>q</code> dono chhote hain to left jao, dono bade hain to right jao; jahan dono alag disha mein jaayein (ya <code>n</code> se match karein), wahi Lowest Common Ancestor hai. Yeh split-point walk maan kar chalti hai ki <code>p</code> aur <code>q</code> dono BST mein maujood hain; agar ek ya dono keys absent hon to yeh galat ancestor (ya <code>null</code>) de sakti hai, isliye zaroorat ho to pehle membership check karo.</li></ul>
 <figure class="code"><figcaption><span>BstExtras.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> ENode {
     <span class="tok-k">int</span> value;
     ENode left, right;
@@ -319,6 +319,7 @@ false</code></pre></figure>
     <span class="tok-k">static</span> <span class="tok-k">void</span> kth(ENode n, <span class="tok-k">int</span> k, <span class="tok-k">int</span>[] state) {
         <span class="tok-k">if</span> (n == <span class="tok-l">null</span> || state[<span class="tok-n">0</span>] &gt;= k) <span class="tok-k">return</span>;
         kth(n.left, k, state);
+        <span class="tok-k">if</span> (state[<span class="tok-n">0</span>] &gt;= k) <span class="tok-k">return</span>;
         <span class="tok-k">if</span> (++state[<span class="tok-n">0</span>] == k) { state[<span class="tok-n">1</span>] = n.value; <span class="tok-k">return</span>; }
         kth(n.right, k, state);
     }
@@ -351,11 +352,11 @@ false</code></pre></figure>
 1
 2</code></pre></figure>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
-<p><code>5, 2, 8, 1</code> par <code>1 2 5 8</code>, search <code>8</code> par <code>true</code>, aur <code>3</code> par <code>false</code> aata hai. Minimum <code>1</code> aur <code>7</code> print karta hai. Delete <code>1 2 3 5 7 8 9</code>, <code>2 3 5 7 8 9</code>, <code>2 3 5 7 9</code>, aur do baar <code>3 5 7 9</code> print karta hai.</p>
+<p><code>5, 2, 8, 1</code> par <code>1 2 5 8</code>, search <code>8</code> par <code>true</code>, aur <code>3</code> par <code>false</code> aata hai. Minimum <code>1</code> aur <code>7</code> print karta hai. Delete <code>1 2 3 5 7 8 9</code>, <code>2 3 5 7 8 9</code>, <code>2 3 5 7 9</code>, aur do baar <code>3 5 7 9</code> print karta hai. <code>BstExtras</code> <code>{5, 2, 8, 1, 3}</code> banakar <code>isValid</code> se <code>true</code>, <code>kthSmallest</code> se <code>3</code>rd (<code>3</code>) aur <code>1</code>st (<code>1</code>) smallest, aur <code>lca(root, 1, 3) = 2</code> nikalta hai (yeh maankar ki dono keys BST mein hain).</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Bina rule ke duplicates allow karna (yeh BST duplicates ignore karta hai).</li><li>Sirf parent check karna, jabki valid BST ke liye <code>(min, max)</code> bounds neeche bhejna zaroori hai.</li><li>Do children wale node par right subtree se inorder successor copy kiye bina delete karna.</li><li>Khali (<code>null</code>) tree par minimum call karna.</li></ul>
+<ul><li>Bina rule ke duplicates allow karna (yeh BST duplicates ignore karta hai).</li><li>Sirf parent check karna, jabki valid BST ke liye <code>(min, max)</code> bounds neeche bhejna zaroori hai.</li><li>Do children wale node par right subtree se inorder successor copy kiye bina delete karna.</li><li><code>p</code> aur <code>q</code> dono BST mein hain ya nahi check kiye bina <code>lca</code> chalana (ek ya dono absent hon to split-point walk galat node ya <code>null</code> de sakti hai).</li><li>Khali (<code>null</code>) tree par minimum call karna.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Order.</strong> Har node pe chhota key left mein aur bada key right mein jaata hai (duplicates ignore). Pehla insert delete hone tak root rehta hai.</li><li><strong>Search.</strong> Missing key <code>null</code> par <code>false</code> deta hai, exception nahi—<code>3</code> pehle <code>5</code> aur phir <code>2</code> ke <code>null</code> right par rukta hai.</li><li><strong>Inorder aur Kth.</strong> Left, node, right sorted line (<code>1 2 5 8</code>) deta hai, isliye <code>k</code>-th visit node <code>k</code>-th smallest hai.</li><li><strong>Validate aur LCA.</strong> Validate <code>(min, max)</code> bounds neeche bhejta hai; LCA <code>p</code> aur <code>q</code> ke split point par rukta hai.</li><li><strong>Delete.</strong> Leaf null hota hai. Ek child upar aata hai. Do children pe successor copy hota hai. Missing <code>4</code> line nahi badalta.</li></ul>
+<ul><li><strong>Order.</strong> Har node pe chhota key left mein aur bada key right mein jaata hai (duplicates ignore). Pehla insert delete hone tak root rehta hai.</li><li><strong>Search.</strong> Missing key <code>null</code> par <code>false</code> deta hai, exception nahi—<code>3</code> pehle <code>5</code> aur phir <code>2</code> ke <code>null</code> right par rukta hai.</li><li><strong>Inorder aur Kth.</strong> Left, node, right sorted line (<code>1 2 5 8</code>) deta hai, isliye <code>k</code>-th visit node <code>k</code>-th smallest hai.</li><li><strong>Validate aur LCA.</strong> Validate <code>(min, max)</code> bounds neeche bhejta hai; LCA <code>p</code> aur <code>q</code> ke split point par rukta hai (yeh maankar ki dono keys BST mein hain).</li><li><strong>Delete.</strong> Leaf null hota hai. Ek child upar aata hai. Do children pe successor copy hota hai. Missing <code>4</code> line nahi badalta.</li></ul>
 <p>Agla chapter heap hai. Wahan sabse chhota root pe rehta hai, left-right sorted hone ki zaroorat nahi.</p>
 <h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
 <ol><li>Naye BST <code>{6, 2, 8, 0, 4}</code> mein <code>0</code> aur <code>4</code> ka LCA kya hai?</li></ol>
@@ -389,8 +390,8 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure></div></details>
-<ol start="2"><li>Search <code>3</code> false deta hai. Walk kaun se nodes ko dekhti hai, aur kahan rukti hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>false</code>. Walk <code>5</code> phir <code>2</code> dekhti hai, aur <code>2</code> ke right <code>null</code> pe rukti hai. <code>3 &lt; 5</code>, left. <code>3 &gt; 2</code>, right. <code>8</code> aur <code>1</code> is walk mein nahi aate.</p>
+<ol start="2"><li>Naye BST <code>{7, 3, 9, 1}</code> mein search <code>4</code> <code>false</code> deta hai. Walk kaun se nodes ko dekhti hai, aur kahan rukti hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>false</code>. Walk <code>7</code> phir <code>3</code> dekhti hai, aur <code>3</code> ke right <code>null</code> pe rukti hai (<code>4 &lt; 7</code> left, <code>4 &gt; 3</code> right). <code>9</code> aur <code>1</code> is walk mein nahi aate.</p>
 <figure class="code"><figcaption><span>Dsa14Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q2 {
     <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
         <span class="tok-k">int</span> value;
@@ -404,12 +405,12 @@ false</code></pre></figure>
         <span class="tok-k">return</span> n;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 3 goes left of 5, right of 2, then the child is null</span>
+        <span class="tok-c">// 4 goes left of 7, right of 3, then the child is null</span>
         Node root = <span class="tok-l">null</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">7</span>, <span class="tok-n">3</span>, <span class="tok-n">9</span>, <span class="tok-n">1</span>}) root = insert(root, v);
         Node n = root;
         StringBuilder seen = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">int</span> target = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> target = <span class="tok-n">4</span>;
         <span class="tok-k">boolean</span> found = <span class="tok-l">false</span>;
         <span class="tok-k">while</span> (n != <span class="tok-l">null</span>) {
             <span class="tok-k">if</span> (seen.length() &gt; <span class="tok-n">0</span>) seen.append(<span class="tok-s">' '</span>);
@@ -423,7 +424,7 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-5 2</code></pre></figure></div></details>
+7 3</code></pre></figure></div></details>
 <ol start="3"><li><code>{5, 2, 8, 1}</code> mein <code>2</code>nd smallest key kaun si hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2</code>, kyunki inorder <code>1, 2, 5, 8</code> visit karta hai aur doosra node <code>2</code> hai.</p>
 <figure class="code"><figcaption><span>Dsa14Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q3 {
@@ -431,6 +432,7 @@ false</code></pre></figure>
     <span class="tok-k">static</span> <span class="tok-k">void</span> kth(Node n, <span class="tok-k">int</span> k, <span class="tok-k">int</span>[] state) {
         <span class="tok-k">if</span> (n == <span class="tok-l">null</span> || state[<span class="tok-n">0</span>] &gt;= k) <span class="tok-k">return</span>;
         kth(n.left, k, state);
+        <span class="tok-k">if</span> (state[<span class="tok-n">0</span>] &gt;= k) <span class="tok-k">return</span>;
         <span class="tok-k">if</span> (++state[<span class="tok-n">0</span>] == k) { state[<span class="tok-n">1</span>] = n.v; <span class="tok-k">return</span>; }
         kth(n.right, k, state);
     }
@@ -460,7 +462,7 @@ false</code></pre></figure>
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 16 of 28</p>
       <p class="lede">Insert, search, inorder, minimum, delete, validate, kth smallest, and LCA in a BST.</p>
       <ul class="meta">
-        <li>9 min read</li>
+        <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=bst">bst</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=search">search</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-1-ordering-rule">1. Ordering rule</a></li><li><a href="#en-2-search-and-insert">2. Search and insert</a></li><li><a href="#en-3-inorder-and-minimum">3. Inorder and minimum</a></li><li><a href="#en-4-delete">4. Delete</a></li><li><a href="#en-5-validate-kth-smallest-and-lca">5. Validate, Kth Smallest, and LCA</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
@@ -641,7 +643,7 @@ false</code></pre></figure>
 <blockquote class="note"><p>Remember this: a leaf becomes null. One child moves up. With two children, the minimum value on the right is copied, and then that successor is deleted. A missing key does not change the line. The time is <code>O(h)</code>.</p></blockquote>
 <h3 id="en-5-validate-kth-smallest-and-lca"><a href="#en-5-validate-kth-smallest-and-lca" tabindex="-1">5. Validate, Kth Smallest, and LCA</a></h3>
 <h4 id="en-51-bounds-inorder-rank-and-split-point"><a href="#en-51-bounds-inorder-rank-and-split-point" tabindex="-1">5.1 Bounds, inorder rank, and split point</a></h4>
-<ul><li><strong>Validate BST:</strong> Each node inherits a <code>(min, max)</code> ceiling from its ancestors—checking only <code>left &lt; node &lt; right</code> is not enough because a node deep in the left subtree could still exceed the root.</li><li><strong>Kth smallest:</strong> Since inorder visits keys in sorted order, the <code>k</code>-th visited node is the <code>k</code>-th smallest.</li><li><strong>LCA:</strong> Walk from the root—if both <code>p</code> and <code>q</code> are smaller, go left; if both are larger, go right; the split point where they diverge (or match <code>n</code>) is the Lowest Common Ancestor.</li></ul>
+<ul><li><strong>Validate BST:</strong> Each node inherits a <code>(min, max)</code> ceiling from its ancestors—checking only <code>left &lt; node &lt; right</code> is not enough because a node deep in the left subtree could still exceed the root.</li><li><strong>Kth smallest:</strong> Since inorder visits keys in sorted order, the <code>k</code>-th visited node is the <code>k</code>-th smallest.</li><li><strong>LCA:</strong> Walk from the root—if both <code>p</code> and <code>q</code> are smaller, go left; if both are larger, go right; the split point where they diverge (or match <code>n</code>) is the Lowest Common Ancestor. Note that this split-point walk assumes both <code>p</code> and <code>q</code> exist in the BST; if one or both keys are absent, it can return a misleading ancestor (or <code>null</code>), so verify both keys exist first if absence is possible.</li></ul>
 <figure class="code"><figcaption><span>BstExtras.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> ENode {
     <span class="tok-k">int</span> value;
     ENode left, right;
@@ -662,6 +664,7 @@ false</code></pre></figure>
     <span class="tok-k">static</span> <span class="tok-k">void</span> kth(ENode n, <span class="tok-k">int</span> k, <span class="tok-k">int</span>[] state) {
         <span class="tok-k">if</span> (n == <span class="tok-l">null</span> || state[<span class="tok-n">0</span>] &gt;= k) <span class="tok-k">return</span>;
         kth(n.left, k, state);
+        <span class="tok-k">if</span> (state[<span class="tok-n">0</span>] &gt;= k) <span class="tok-k">return</span>;
         <span class="tok-k">if</span> (++state[<span class="tok-n">0</span>] == k) { state[<span class="tok-n">1</span>] = n.value; <span class="tok-k">return</span>; }
         kth(n.right, k, state);
     }
@@ -694,11 +697,11 @@ false</code></pre></figure>
 1
 2</code></pre></figure>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
-<p><code>5, 2, 8, 1</code> prints <code>1 2 5 8</code>, search <code>8</code> is <code>true</code>, and <code>3</code> is <code>false</code>. Minimum prints <code>1</code> then <code>7</code>. Delete prints <code>1 2 3 5 7 8 9</code>, <code>2 3 5 7 8 9</code>, <code>2 3 5 7 9</code>, and <code>3 5 7 9</code> twice.</p>
+<p><code>5, 2, 8, 1</code> prints <code>1 2 5 8</code>, search <code>8</code> is <code>true</code>, and <code>3</code> is <code>false</code>. Minimum prints <code>1</code> then <code>7</code>. Delete prints <code>1 2 3 5 7 8 9</code>, <code>2 3 5 7 8 9</code>, <code>2 3 5 7 9</code>, and <code>3 5 7 9</code> twice. <code>BstExtras</code> builds <code>{5, 2, 8, 1, 3}</code>, confirms <code>isValid</code> is <code>true</code>, finds the <code>3</code>rd (<code>3</code>) and <code>1</code>st (<code>1</code>) smallest keys via <code>kthSmallest</code>, and finds <code>lca(root, 1, 3) = 2</code> (assuming both keys exist in the BST).</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
-<ul><li>Allowing duplicates with no rule (this BST ignores duplicates and treats equal as found).</li><li>Checking only the parent comparison instead of passing <code>(min, max)</code> bounds down the subtree.</li><li>Deleting a two-child node without copying its inorder successor from the right subtree.</li><li>Calling minimum on an empty (<code>null</code>) tree.</li></ul>
+<ul><li>Allowing duplicates with no rule (this BST ignores duplicates and treats equal as found).</li><li>Checking only the parent comparison instead of passing <code>(min, max)</code> bounds down the subtree.</li><li>Deleting a two-child node without copying its inorder successor from the right subtree.</li><li>Calling <code>lca</code> without checking that <code>p</code> and <code>q</code> are both in the BST (if one or both are absent, the split-point walk can return a wrong node or <code>null</code>).</li><li>Calling minimum on an empty (<code>null</code>) tree.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
-<ul><li><strong>Order.</strong> On every node, smaller keys go left and larger keys go right (duplicates ignored). The first insert starts as the root until deleted.</li><li><strong>Search.</strong> A missing key returns <code>false</code> at null, not an exception. <code>3</code> stops at the null right of <code>2</code> after <code>5</code>.</li><li><strong>Inorder and Kth.</strong> Left, node, right gives a sorted line (<code>1 2 5 8</code>), so the <code>k</code>-th visited node is the <code>k</code>-th smallest.</li><li><strong>Validate and LCA.</strong> Validate passes <code>(min, max)</code> bounds down; LCA stops at the split point between <code>p</code> and <code>q</code>.</li><li><strong>Delete.</strong> A leaf becomes null. One child moves up. Two children copy the successor. The missing <code>4</code> does not change the line.</li></ul>
+<ul><li><strong>Order.</strong> On every node, smaller keys go left and larger keys go right (duplicates ignored). The first insert starts as the root until deleted.</li><li><strong>Search.</strong> A missing key returns <code>false</code> at null, not an exception. <code>3</code> stops at the null right of <code>2</code> after <code>5</code>.</li><li><strong>Inorder and Kth.</strong> Left, node, right gives a sorted line (<code>1 2 5 8</code>), so the <code>k</code>-th visited node is the <code>k</code>-th smallest.</li><li><strong>Validate and LCA.</strong> Validate passes <code>(min, max)</code> bounds down; LCA stops at the split point between <code>p</code> and <code>q</code> (assuming both keys are present in the BST).</li><li><strong>Delete.</strong> A leaf becomes null. One child moves up. Two children copy the successor. The missing <code>4</code> does not change the line.</li></ul>
 <p>The next chapter is the heap. There, the smallest value stays at the root, and left and right do not have to be sorted against each other.</p>
 <h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
 <ol><li>On a new BST built from <code>{6, 2, 8, 0, 4}</code>, what is the LCA of <code>0</code> and <code>4</code>?</li></ol>
@@ -732,8 +735,8 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure></div></details>
-<ol start="2"><li>Search for <code>3</code> returns false. Which nodes does the walk see, and where does it stop?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is <code>false</code>. The walk sees <code>5</code> and then <code>2</code>, and it stops on the null right of <code>2</code>. <code>3 &lt; 5</code>, so it goes left. <code>3 &gt; 2</code>, so it goes right. <code>8</code> and <code>1</code> are not on this walk.</p>
+<ol start="2"><li>On a new BST <code>{7, 3, 9, 1}</code>, search for <code>4</code> returns <code>false</code>. Which nodes does the walk see, and where does it stop?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is <code>false</code>. The walk sees <code>7</code> and then <code>3</code>, and stops on the <code>null</code> right child of <code>3</code> (<code>4 &lt; 7</code> goes left; <code>4 &gt; 3</code> goes right). <code>9</code> and <code>1</code> are not visited.</p>
 <figure class="code"><figcaption><span>Dsa14Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q2 {
     <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
         <span class="tok-k">int</span> value;
@@ -747,12 +750,12 @@ false</code></pre></figure>
         <span class="tok-k">return</span> n;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 3 goes left of 5, right of 2, then the child is null</span>
+        <span class="tok-c">// 4 goes left of 7, right of 3, then the child is null</span>
         Node root = <span class="tok-l">null</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">7</span>, <span class="tok-n">3</span>, <span class="tok-n">9</span>, <span class="tok-n">1</span>}) root = insert(root, v);
         Node n = root;
         StringBuilder seen = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">int</span> target = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> target = <span class="tok-n">4</span>;
         <span class="tok-k">boolean</span> found = <span class="tok-l">false</span>;
         <span class="tok-k">while</span> (n != <span class="tok-l">null</span>) {
             <span class="tok-k">if</span> (seen.length() &gt; <span class="tok-n">0</span>) seen.append(<span class="tok-s">' '</span>);
@@ -766,7 +769,7 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-5 2</code></pre></figure></div></details>
+7 3</code></pre></figure></div></details>
 <ol start="3"><li>On <code>{5, 2, 8, 1}</code>, what is the <code>2</code>nd smallest key?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>2</code>, because inorder visits <code>1, 2, 5, 8</code> and the second visited node is <code>2</code>.</p>
 <figure class="code"><figcaption><span>Dsa14Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q3 {
@@ -774,6 +777,7 @@ false</code></pre></figure>
     <span class="tok-k">static</span> <span class="tok-k">void</span> kth(Node n, <span class="tok-k">int</span> k, <span class="tok-k">int</span>[] state) {
         <span class="tok-k">if</span> (n == <span class="tok-l">null</span> || state[<span class="tok-n">0</span>] &gt;= k) <span class="tok-k">return</span>;
         kth(n.left, k, state);
+        <span class="tok-k">if</span> (state[<span class="tok-n">0</span>] &gt;= k) <span class="tok-k">return</span>;
         <span class="tok-k">if</span> (++state[<span class="tok-n">0</span>] == k) { state[<span class="tok-n">1</span>] = n.v; <span class="tok-k">return</span>; }
         kth(n.right, k, state);
     }

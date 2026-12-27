@@ -17,7 +17,7 @@ Darjanon queries mein wahi `price >= 100` filter ya multi-table aggregation baar
 
 **Materialized view** (PostgreSQL mein `CREATE MATERIALIZED VIEW`) us sadak ki ek photo ki tarah hai: yeh calculated rows ko disk par store kar leta hai taaki mehnge joins aur aggregations turant padhe ja sakein. Iske badle data purana ho sakta hai—jab tak aap `REFRESH MATERIALIZED VIEW` nahi chalate, base table ke naye writes is snapshot mein nahi dikhte. (MySQL aur SQLite mein native `CREATE MATERIALIZED VIEW` nahi hota; wahan summary tables ya triggers use kiye jaate hain.)
 
-**Stored procedure** database mein save kiya gaya SQL statements ka ek named block hai jo ek call mein kai steps chala sakta hai. Procedure call karna apne aap atomic nahi hota—autocommit on hone par agar baad ka statement fail ho jaaye to pehle wale statements commit reh sakte hain, isliye multi-step writes ko explicit transaction (`START TRANSACTION` / `COMMIT` aur error par `ROLLBACK` MySQL mein, ya PostgreSQL mein explicit transaction/exception handling) mein wrap karna padta hai. SQLite mein `CREATE PROCEDURE` nahi hota, isliye hamari runnable SQLite examples views dikhati hain, aur procedure tatha materialized view blocks apne exact dialect ke saath illustrative hain:
+**Stored procedure** database mein save kiya gaya SQL statements ka ek named block hai jo ek call mein kai steps chala sakta hai. Atomicity engine par depend karti hai: **MySQL** mein autocommit on hone par procedure ke har statement alag commit hote hain, isliye agar baad ka statement fail ho jaaye to pehle wale writes commit reh jaate hain (partial commit)—all-or-nothing ke liye `START TRANSACTION` / `COMMIT` aur error handler par `ROLLBACK` lagana padta hai. Wahin **PostgreSQL** mein ek `CALL` by default ek hi outer transaction mein chalta hai, isliye unhandled error par poora `CALL` roll back ho jaata hai (jab tak procedure khud beech mein `COMMIT` na kare). SQLite mein `CREATE PROCEDURE` nahi hota, isliye hamari runnable SQLite examples views dikhati hain, aur procedure tatha materialized view blocks apne exact dialect ke saath illustrative hain:
 
 - **MySQL:** `DELIMITER //`, `CREATE PROCEDURE name(IN ..., OUT ...)`, `BEGIN ... END`, aur `CALL name(...)` use karta hai.
 - **PostgreSQL:** `CREATE PROCEDURE name(...) LANGUAGE plpgsql AS $$ BEGIN ... END; $$;` aur `CALL name(...)` use karta hai (PostgreSQL 11+ se; purana code `SELECT` se chalne wala `CREATE FUNCTION` use karta tha).
@@ -164,7 +164,7 @@ Query 3 mein `cat_summary` 6 dishes ko `north` (`2` items, avg `105`), `south` (
 - PostgreSQL mein base-table writes ke baad `REFRESH MATERIALIZED VIEW` chalana bhoolna, jisse dashboards purane numbers dikhate rehte hain.
 - MySQL ka `DELIMITER // ... BEGIN ... END //` procedure syntax PostgreSQL mein paste karna (jahan `LANGUAGE plpgsql AS $$ ... $$` chalta hai).
 - PostgreSQL ya MySQL mein `costly` jaise filtered view par `WITH CHECK OPTION` ke bina `INSERT` karna, jisse insert hui row view se hi gayab ho jaati hai (SQLite mein views read-only hote hain aur `INSTEAD OF` trigger ke bina updatable nahi hote). Writes seedhe base table par karein.
-- Yeh maan lena ki stored procedure apne aap atomic hota hai—jab all-or-nothing behavior chahiye ho to multi-step writes ko hamesha explicit transaction (`START TRANSACTION` / error par `ROLLBACK`) mein wrap karein.
+- MySQL mein yeh maan lena ki stored procedure apne aap atomic hota hai—autocommit on hone par partial commit ho sakta hai, isliye MySQL mein multi-step writes ko `START TRANSACTION` aur error handler `ROLLBACK` mein wrap karein (jabki PostgreSQL mein ek `CALL` by default single transaction mein full rollback karta hai, jab tak beech mein `COMMIT` na ho).
 
 ## Summary
 
@@ -241,7 +241,7 @@ Normal `REFRESH MATERIALIZED VIEW` rebuild ke dauran reads ko lock kar deta hai.
 ### Interview me ye bolo:
 
 - "Regular `VIEW` sirf `SELECT` query store karta hai aur hamesha live data dikhata hai, jabki PostgreSQL `MATERIALIZED VIEW` computed rows disk par save karta hai aur `REFRESH MATERIALIZED VIEW` maangta hai."
-- "Stored procedures multi-step SQL ko engine mein pack karte hain (MySQL mein `DELIMITER //`, PostgreSQL mein `LANGUAGE plpgsql`), aur atomicity ke liye unhe explicit transaction mein wrap karna zaroori hota hai."
+- "Stored procedures multi-step SQL ko engine mein pack karte hain (MySQL mein `DELIMITER //`, PostgreSQL mein `LANGUAGE plpgsql`): MySQL mein autocommit par partial commit se bachne ke liye `START TRANSACTION` / `ROLLBACK` chahiye, jabki PostgreSQL `CALL` by default single transaction mein full rollback karta hai."
 - "SQLite views read-only hote hain (koi `WITH CHECK OPTION` ya `CREATE PROCEDURE` nahi), jabki PostgreSQL aur MySQL mein simple single-table views updatable hote hain."
 
 ## Problems

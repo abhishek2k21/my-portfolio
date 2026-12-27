@@ -243,16 +243,16 @@ public class Dsa02Q1 {
 ```
 :::
 
-2. On `5, 2, 6, 1`, why is the sum from indexes `1` through `3` equal to `pre[3] - pre[0]`? Why is `pre[3] - pre[1]` wrong?
+2. On `3, 8, 2, 4`, why is the sum from indexes `1` through `3` equal to `pre[3] - pre[0]`? Why is `pre[3] - pre[1]` wrong?
 
 :::answer
-**Answer:** `9` is right (`2 + 6 + 1`). `pre[3] - pre[1]` is `7`, and that is wrong. The prefix is `5, 7, 13, 14`. `pre[3]` is `14`, and subtracting `pre[0] = 5` leaves `9`, whereas subtracting `pre[1]` drops `2` as well.
+**Answer:** `14` is right (`8 + 2 + 4`). `pre[3] - pre[1]` is `6`, and that is wrong. The prefix is `3, 11, 13, 17`. `pre[3]` is `17`, and subtracting `pre[0] = 3` leaves `14`, whereas subtracting `pre[1]` drops `8` as well.
 
 ```java Dsa02Q2.java run
 public class Dsa02Q2 {
     public static void main(String[] args) {
         // subtract the slot before the range, not the range start
-        int[] a = {5, 2, 6, 1};
+        int[] a = {3, 8, 2, 4};
         int[] pre = new int[a.length];
         pre[0] = a[0];
         for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
@@ -265,8 +265,8 @@ public class Dsa02Q2 {
 **Expected output**
 
 ```output
-9
-7
+14
+6
 ```
 :::
 
@@ -341,5 +341,5 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 2. [Rotate Array](https://leetcode.com/problems/rotate-array/) — Medium
 3. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium
 4. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) — Easy
-5. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium (later, after ch10)
+5. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium (later, after ch09 prefix-sum + HashMap)
 6. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) — Medium (later, after prefix-sum)

@@ -139,6 +139,7 @@ After `1-2`, find walks `1` to `0` and the parent of `2` becomes `0`, so the par
 Find on `3` now walks from `2` to `0`.
 The second line is `1`.
 `SameRoot` prints `0` on parent `[0, 0, 2, 3]`, because `2` is a different root.
+`UnionOptimized` runs the same three unions with `rank` starting at `[0, 0, 0, 0]`: `0-1` increments `rank[0]` to `1`, `2-3` increments `rank[2]` to `1`, and `1-2` attaches root `2` under `0` (making `rank[0] = 2`), printing `1` and `1` while path compression flattens `parent[3]` to `0` on `find(parent, 3)`.
 
 ## Common mistakes
 

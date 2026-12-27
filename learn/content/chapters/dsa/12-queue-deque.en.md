@@ -232,10 +232,10 @@ public class Dsa12Q1 {
 ```
 :::
 
-2. How do `push` and `pop` turn this same `ArrayDeque` into a stack, while `addLast` and `removeFirst` make a queue?
+2. On new values `5` then `15`, how do `push` and `pop` turn this same `ArrayDeque` into a stack, while `addLast` and `removeFirst` make a queue?
 
 :::answer
-**Answer:** `push` and `pop` use one side, so the first pop is `20`. `addLast` adds at the back and `removeFirst` removes from the front, so the first remove is `10`. Both store `10` then `20`. A stack is last in, first out. A queue is first in, first out.
+**Answer:** `push` and `pop` use one side, so the first pop is `15`. `addLast` adds at the back and `removeFirst` removes from the front, so the first remove is `5`. Both store `5` then `15`. A stack is last in, first out. A queue is first in, first out.
 
 ```java Dsa12Q2.java run
 import java.util.ArrayDeque;
@@ -244,11 +244,11 @@ public class Dsa12Q2 {
     public static void main(String[] args) {
         // one side is a stack, two ends are a queue
         Deque<Integer> stack = new ArrayDeque<>();
-        stack.push(10);
-        stack.push(20);
+        stack.push(5);
+        stack.push(15);
         Deque<Integer> queue = new ArrayDeque<>();
-        queue.addLast(10);
-        queue.addLast(20);
+        queue.addLast(5);
+        queue.addLast(15);
         System.out.println(stack.pop());
         System.out.println(queue.removeFirst());
     }
@@ -258,8 +258,8 @@ public class Dsa12Q2 {
 **Expected output**
 
 ```output
-20
-10
+15
+5
 ```
 :::
 

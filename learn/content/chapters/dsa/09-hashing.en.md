@@ -111,11 +111,11 @@ A map feels fast because you avoid walking the list again, yet that speed costs 
 
 #### 3.1 Extra memory
 
-> Remember this: do not print a HashMap directly, because the order is not stable. Two sum looks for the partner first, then stores the current number, and prints indexes in the shape `0,1`. First unique finishes the count first, then chooses the first count of `1` in the order of the string.
+> Remember this: do not print a `HashMap` directly, because its bucket iteration order is neither sorted nor guaranteed (it can shift on resize or across runs). Two sum looks for the partner first (`containsKey` before `put`), then stores the current number, and prints indexes in the shape `0,1`. First unique finishes the count first, then chooses the first count of `1` in the order of the string.
 
 ### 4. Collisions, load factor, and resize
 
-A hash does not promise that every key gets its own bucket; when two keys ask for the same bucket, that is a collision. Java's `HashMap` handles collisions with **separate chaining** (linked lists per bucket, which in Java 8+ convert into balanced red-black tree bins when a bucket gets crowded and keys are `Comparable`), **not** open addressing.
+A hash does not promise that every key gets its own bucket; when two keys ask for the same bucket, that is a collision. Java's `HashMap` handles collisions with **separate chaining** (linked lists per bucket, which in Java 8+ convert into balanced red-black tree bins when a bucket reaches 8 entries **and** table capacity is `>= 64` for `Comparable` keys; otherwise the table resizes instead), **not** open addressing.
 
 #### 4.1 Chaining vs. open addressing
 
@@ -155,7 +155,7 @@ public class CollisionDemo {
 8
 ```
 
-> Keep this: a collision is two keys asking for one bucket. Java `HashMap` uses separate chaining (plus balanced tree bins in Java 8+ for `Comparable` keys, giving `O(log n)` worst case instead of `O(n)`), **not** open addressing. Open addressing looks for the next free slot and needs a tombstone on delete. At a load factor of `0.75` the table doubles, so average lookup is `O(1)` and resizing is amortized.
+> Keep this: a collision is two keys asking for one bucket. Java `HashMap` uses separate chaining (plus balanced tree bins in Java 8+ for `Comparable` keys once a bucket hits 8 entries and `capacity >= 64`, giving `O(log n)` worst case instead of `O(n)`), **not** open addressing. Open addressing looks for the next free slot and needs a tombstone on delete. At a load factor of `0.75` the table doubles, so average lookup is `O(1)` and resizing is amortized.
 
 ### 5. HashSet and equals/hashCode
 
@@ -194,17 +194,17 @@ On `{2, 7, 11, 15}` with target `9`, index `0` stores `2`, and at index `1` the 
 
 ## Common mistakes
 
-- Printing the whole map. Its order is not part of the answer and is not stable.
+- Printing the whole map. Its bucket iteration order is neither sorted nor guaranteed, so it is not part of the answer.
 - Storing the index before the lookup in two sum, which can pair a value with itself (always store it after the lookup).
 - Using a count table and then assuming key order is the string order. Scan the string for the first unique.
 - Treating a collision as a wrong answer. The chain exists so the right key is still found.
 
 ## Summary
 
-- **1. Remember what you saw.** The two-sum question is this: find two different indexes whose numbers add up to the target.
-- **2. Count then scan.** The unique-character question is different from two sum.
-- **3. The trade.** A map feels fast because you do not walk the whole list again.
-- **4. Collisions, load factor, and resize.** A hash does not promise that every key gets its own bucket.
+- **1. Remember what you saw.** Two Sum stores `value -> index` and uses lookup-before-store order (`containsKey` before `put`) so a value never pairs with itself.
+- **2. Count then scan.** First Unique counts frequencies in one pass, then scans the original string for the first count of `1`.
+- **3. The trade.** A map trades `O(n)` extra space for expected `O(1)` lookup, and its bucket iteration order is neither sorted nor guaranteed.
+- **4. Collisions, load factor, and resize.** Java `HashMap` uses separate chaining (with balanced tree bins for `Comparable` keys when `capacity >= 64`, giving `O(log n)` worst case instead of `O(n)`) and doubles at load factor `0.75`.
 - **5. HashSet and contract.** `HashSet` checks membership in expected `O(1)` time, and equal keys must share the same `hashCode`.
 
 ## Practice
@@ -344,7 +344,7 @@ A missing key returns `null` from `get`, and `null + 1` crashes. `getOrDefault(c
 :::qa
 Why does printing a HashMap directly shake the answer?
 ---
-`HashMap` does not guarantee key order, so `println(map)` can vary across runs and fail exact output checks.
+`HashMap` iteration follows internal buckets, so key order is neither sorted nor guaranteed (it can change on resize or across runs) and `println(map)` can fail exact output checks.
 :::
 
 ## Problems
@@ -355,5 +355,5 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 2. [Group Anagrams](https://leetcode.com/problems/group-anagrams/) — Medium
 3. [First Unique Character in a String](https://leetcode.com/problems/first-unique-character-in-a-string/) — Easy
 4. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) — Easy
-5. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) — Medium
-6. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium
+5. [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) — Medium (later, after ch15 heap)
+6. [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) — Medium (prefix-sum + HashMap)

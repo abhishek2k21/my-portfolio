@@ -23,9 +23,9 @@ Alag engines primary aur secondary indexes ko alag tarah store karte hain:
 
 **Composite indexes aur leftmost-prefix rule:** `CREATE INDEX idx_cat_price ON dish(category, price)` pehle `category` se sort karta hai, phir har category ke andar `price` se—bilkul `(last_name, first_name)` wali phone book ki tarah. `category` ya `(category, price)` wali queries ise seedhe use karti hain, jabki akela `price` aam taur par ise use nahi kar sakta kyunki `price` leftmost column nahi hai (iska ek caveat **index skip scan** hai: MySQL 8.0.13+ aur SQLite jaise engines leading column mein kam distinct values hone par kabhi-kabhi skip scan kar lete hain).
 
-**Covering indexes:** Agar index mein `WHERE` aur `SELECT` ke saare columns maujood hon (jaise `(category, price)` par `SELECT price ... WHERE category = 'south' AND price >= 50`), to engine main table ko chhue bina seedhe index se jawab de deta hai (**Index-Only Scan** / `USING COVERING INDEX`).
+**Covering indexes:** Agar index mein `WHERE` aur `SELECT` ke saare columns maujood hon (jaise `(category, price)` par `SELECT price ... WHERE category = 'south' AND price >= 50`), to engine main table ko chhue bina seedhe index se jawab de sakta hai (**Index Only Scan** / `USING COVERING INDEX`)—halanki PostgreSQL mein `Index Only Scan` **visibility map** check karta hai aur un pages ke liye heap par jaata hai jo all-visible na hon.
 
-**Index kab nuksan karta hai:** Har `INSERT`, `DELETE`, aur indexed column ka `UPDATE` har B-tree ko update karta hai, jisse writes slow hote hain aur disk/RAM zyada lagti hai. Chhoti tables, unused filter columns, ya low-cardinality columns (jaise boolean flag) par index mat lagayein.
+**Index kab nuksan karta hai:** Har `INSERT` aur `DELETE` ko table ke har index ko update karna padta hai, aur `UPDATE` ko un sabhi indexes ko update karna padta hai jinka column badla ho—jisse writes slow hote hain aur disk/RAM zyada lagti hai (PostgreSQL mein agar koi indexed column na badle to HOT update index writes ko skip kar sakta hai). Chhoti tables, unused filter columns, ya low-cardinality columns (jaise boolean flag) par index mat lagayein.
 
 :::diagram
 title: Clustered vs secondary index lookup
@@ -188,7 +188,7 @@ Query 4 mein `WHERE price = 40` `category` ko chhod deta hai, jo `(category, pri
 
 - Yeh kehna ki SQLite ka `INTEGER PRIMARY KEY` ya MySQL InnoDB ka `PRIMARY KEY` koi alag structure hai jo row ki taraf point karta hai. Dono engines mein primary B-tree khud table storage hai.
 - `(a, b)` par composite index banakar `WHERE b = 10` mein uske chalne ki ummeed rakhna. Leftmost column `a` ke bina standard B-tree search nahi kar sakta.
-- Har column par bina soche index lagana. Har index `INSERT`, `UPDATE`, aur `DELETE` ko slow karta hai aur storage leta hai.
+- Har column par bina soche index lagana. Extra indexes `INSERT` aur `DELETE` (aur indexed column badalne wale `UPDATE`) ko slow karte hain aur storage lete hain.
 - SQLite ke `EXPLAIN QUERY PLAN` syntax ko PostgreSQL ya MySQL mein chalana. Woh engines `EXPLAIN` (aur `EXPLAIN ANALYZE`) use karte hain jinke output columns alag hote hain.
 
 ## Summary
@@ -197,7 +197,7 @@ Query 4 mein `WHERE price = 40` `category` ko chhod deta hai, jo `(category, pri
 - **Secondary index path.** Non-covering secondary indexes `(key, PK/rowid/ctid)` rakhte hain aur baaki columns laane ke liye doosra lookup karte hain.
 - **Composite & leftmost prefix.** `(category, price)` index `category` aur `(category, price)` queries ke kaam aata hai, akele `price` ke nahi.
 - **Covering index.** Query ke saare filtered aur selected columns index mein hone par main table/heap padhne ki zaroorat nahi padti (`USING COVERING INDEX` / `Index Only Scan`).
-- **Write trade-off.** Chhoti ya write-heavy tables par bina kaam ke indexes mat lagayein, kyunki writes ko har index update karna padta hai.
+- **Write trade-off.** Chhoti ya write-heavy tables par bina kaam ke indexes mat lagayein, kyunki `INSERT`, `DELETE`, aur indexed-column `UPDATE` ko har affected index maintain karna padta hai.
 
 ## Practice
 
@@ -242,13 +242,13 @@ Composite indexes mein leftmost-prefix rule kya hai?
 :::qa
 Covering index (index-only scan) kya hota hai?
 ---
-Covering index mein query ke `WHERE`, `JOIN`, `ORDER BY`, aur `SELECT` ke saare columns maujood hote hain. Engine base table ya heap ko padhe bina seedhe index B-tree se hi result de deta hai.
+Covering index mein query ke `WHERE`, `JOIN`, `ORDER BY`, aur `SELECT` ke saare columns maujood hote hain. Engine base table padhe bina seedhe index B-tree se hi result de sakta hai (PostgreSQL mein `Index Only Scan` visibility map check karta hai aur jo pages all-visible nahi hote unhe heap se padhta hai).
 :::
 
 :::qa
 Indexes performance ko kab nuksan pahunchate hain?
 ---
-Indexed columns ko chhoone wale har `INSERT`, `DELETE`, aur `UPDATE` ko table ke har B-tree index ko update karna padta hai, jisse write latency, lock contention, aur disk/RAM usage badhta hai. Chhoti tables aur low-cardinality columns ko bhi index se fayda nahi hota.
+`INSERT` aur `DELETE` ko table ke har index ko update karna padta hai, aur `UPDATE` ko har us index ko update karna padta hai jiska column badla ho (PostgreSQL mein agar indexed column na badle to HOT updates index writes skip kar sakte hain), jisse write latency, lock contention, aur disk/RAM usage badhta hai. Chhoti tables aur low-cardinality columns ko bhi index se fayda nahi hota.
 :::
 
 :::qa

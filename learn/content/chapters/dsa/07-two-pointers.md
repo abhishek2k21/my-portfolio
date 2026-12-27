@@ -206,16 +206,16 @@ public class Dsa07Q1 {
 ```
 :::
 
-2. Array `2, 3, 5, 8, 11` aur target `15` pe `2` ko pehle step ke baad kyun chhod dete hain, jabki `2 + 11` abhi `13` hi hai?
+2. Array `3, 4, 7, 9, 12` aur target `17` pe `3` ko pehle step ke baad kyun chhod dete hain, jabki `3 + 12` abhi `15` hi hai?
 
 :::answer
-**Jawab:** `2` isliye chhoot jaata hai kyunki uska sabse bada partner `11` hai aur `2 + 11 = 13` abhi `15` se kam hai. Left pointer `3` par aata hai, jahan `3 + 11 = 14` milta hai.
+**Jawab:** `3` isliye chhoot jaata hai kyunki uska sabse bada partner `12` hai aur `3 + 12 = 15` abhi `17` se kam hai. Left pointer `4` par aata hai, jahan `4 + 12 = 16` milta hai.
 
 ```java Dsa07Q2.java run
 public class Dsa07Q2 {
     public static void main(String[] args) {
-        // 2+11 is 13, still short of 15, so 2 is retired
-        int[] a = {2, 3, 5, 8, 11};
+        // 3+12 is 15, still short of 17, so 3 is retired
+        int[] a = {3, 4, 7, 9, 12};
         int i = 0;
         int j = 4;
         System.out.println(a[i] + a[j]);
@@ -229,9 +229,9 @@ public class Dsa07Q2 {
 **Expected output**
 
 ```output
-13
-2
-14
+15
+3
+16
 ```
 :::
 
@@ -298,7 +298,7 @@ Code yeh maanta hai ki right end sabse bada bacha hua number hai. Sorted line pe
 Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.
 
 1. [Two Sum II - Input Array Is Sorted](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/) — Medium
-2. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy
+2. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy (dhyan do: LeetCode wala version non-alphanumeric chars skip karta hai aur case ignore karta hai, jabki is chapter ka `isPal` har character ko seedha compare karta hai)
 3. [Container With Most Water](https://leetcode.com/problems/container-with-most-water/) — Medium
 4. [3Sum](https://leetcode.com/problems/3sum/) — Medium
 5. [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/) — Easy

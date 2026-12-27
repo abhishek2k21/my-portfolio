@@ -16,7 +16,7 @@ A query can return the exact right rows and still bring a production server to i
 Think of a query planner like a GPS route chooser: it estimates the cost of each road using table statistics (row counts and value distributions) and picks the cheapest path—either jumping straight to a row via an index or scanning the whole table.
 
 - **Refreshing statistics (`ANALYZE` vs `ANALYZE TABLE t`):** PostgreSQL and SQLite let you run bare `ANALYZE` (or `ANALYZE dish`) to refresh planner statistics. **Bare `ANALYZE` does not run in MySQL**—MySQL requires `ANALYZE TABLE dish;`.
-- **Plan vs execution (`EXPLAIN` vs `EXPLAIN ANALYZE`):** `EXPLAIN` shows the *estimated* plan without running the query (or use `EXPLAIN QUERY PLAN` in SQLite). `EXPLAIN ANALYZE` actually executes the query and prints real row counts and timings—supported on any query in PostgreSQL, and on `SELECT` (plus `TABLE`/`VALUES`) statements only in MySQL 8.0.18+.
+- **Plan vs execution (`EXPLAIN` vs `EXPLAIN ANALYZE`):** `EXPLAIN` shows the *estimated* plan without running the query (or use `EXPLAIN QUERY PLAN` in SQLite). `EXPLAIN ANALYZE` actually executes the query and prints real row counts and timings—supported on `SELECT` and DML (`INSERT`/`UPDATE`/`DELETE`, which you should wrap in `BEGIN ... ROLLBACK`, not arbitrary DDL) in PostgreSQL, and on `SELECT` (plus `TABLE`/`VALUES`) statements only in MySQL 8.0.18+.
 - **Reading PostgreSQL `EXPLAIN`:** Look at the scan node (`Seq Scan` = full table scan; `Index Scan` / `Index Only Scan` = uses index), `cost=startup..total`, and `rows=...`.
 - **Reading MySQL `EXPLAIN`:** Look at `type` (`ALL` = full table scan; `const` = primary/unique key lookup; `ref` = non-unique index lookup; `range` = index range), `key` (chosen index), `rows` (estimated rows examined), and `Extra` (`Using index` = covering index; `Using filesort` / `Using temporary` = extra sort/temp work).
 - **Avoid `SELECT *` and index-breaking functions:** `SELECT *` pulls unneeded columns across disk and network. Wrapping an indexed column like `LOWER(name) = 'dosa'` skips a plain `name` index unless you create an expression index on `LOWER(name)`.
@@ -153,7 +153,7 @@ In Section 4, PostgreSQL's `EXPLAIN ANALYZE` shows `Index Scan` with both estima
 
 - **Read the plan first.** Use `EXPLAIN` (Postgres/MySQL) or `EXPLAIN QUERY PLAN` (SQLite) to verify `Index Scan` / `const` / `SEARCH` vs `Seq Scan` / `ALL` / `SCAN`.
 - **Statistics syntax.** PostgreSQL and SQLite accept `ANALYZE` (or `ANALYZE t`); MySQL requires `ANALYZE TABLE t` (bare `ANALYZE` fails in MySQL).
-- **`EXPLAIN ANALYZE`.** Executes the query in PostgreSQL (any statement) and MySQL 8.0.18+ (`SELECT` only) to show real row counts and timings alongside estimates.
+- **`EXPLAIN ANALYZE`.** Executes the query in PostgreSQL (`SELECT` and DML such as `INSERT`/`UPDATE`/`DELETE`, not arbitrary DDL) and MySQL 8.0.18+ (`SELECT`/`TABLE`/`VALUES` only) to show real row counts and timings alongside estimates.
 - **Sargable predicates.** Avoid wrapping indexed columns in functions like `LOWER(name)` unless you build a matching expression index (`((LOWER(name)))` in MySQL 8+, `(LOWER(name))` in PostgreSQL/SQLite).
 - **Narrow projections.** Replace `SELECT *` with needed columns so you avoid unnecessary I/O and enable covering index scans.
 

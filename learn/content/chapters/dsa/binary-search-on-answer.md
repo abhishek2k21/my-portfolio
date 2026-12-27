@@ -139,10 +139,10 @@ Agla chapter two pointers hai. Wahan sorted line ke do ends ek saath chalte hain
 `3` din. Pehle din `2 + 3 = 5` (`5 + 5 = 10 > 9` isliye `5` agle din), doosre din `5`, aur teesre din `7`. Limit `2` din hai, isliye `9` fail hoti hai aur search `low = mid + 1` karke `10` ki taraf badhti hai.
 :::
 
-2. Weights `{2, 3, 5, 7}` par `low` `7` aur `high` `17` kyun hain, `1` aur `7` kyun nahi?
+2. Weights `{3, 5, 8, 10}` par `low` `10` aur `high` `26` kyun hain, `1` aur `10` kyun nahi?
 
 :::answer
-Sabse bhaari item `7` hai—capacity `6` item `7` ko kisi bhi din nahi utha sakti, isliye `low = 7`. Sabka total `2 + 3 + 5 + 7 = 17` hai, jo `1` din mein poora load bhej deta hai, isliye `high = 17`.
+Sabse bhaari item `10` hai—capacity `9` item `10` ko kisi bhi din nahi utha sakti, isliye `low = 10`. Sabka total `3 + 5 + 8 + 10 = 26` hai, jo `1` din mein poora load bhej deta hai, isliye `high = 26`.
 :::
 
 3. Weights `{2, 3, 5, 7}` aur limit `2` din ke liye sabse chhoti valid capacity kya hai?
@@ -192,4 +192,4 @@ Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho.
 3. [Split Array Largest Sum](https://leetcode.com/problems/split-array-largest-sum/) — Hard
 4. [Minimum Number of Days to Make m Bouquets](https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/) — Medium
 5. [Find the Smallest Divisor Given a Threshold](https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/) — Medium
-6. [Magnetic Force Between Two Balls](https://leetcode.com/problems/magnetic-force-between-two-balls/) — Medium
+6. [Magnetic Force Between Two Balls](https://leetcode.com/problems/magnetic-force-between-two-balls/) — Medium (inverted search direction: yahan maximum capacity minimize karne ke bajaye minimum gap maximize karna hai — gap `mid` chale to answer save karke right mein `low = mid + 1` search karo, warna `high = mid - 1`)

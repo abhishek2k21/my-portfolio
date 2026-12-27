@@ -321,6 +321,6 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 1. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/) — Easy
 2. [Power of Two](https://leetcode.com/problems/power-of-two/) — Easy
 3. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (later, after DP)
-4. [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) — Easy (later, after ch12)
-5. [Pow(x, n)](https://leetcode.com/problems/powx-n/) — Medium
+4. [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) — Easy (later, after ch10)
+5. [Pow(x, n)](https://leetcode.com/problems/powx-n/) — Medium (binary exponentiation)
 6. [Subsets](https://leetcode.com/problems/subsets/) — Medium (later, after Backtracking)

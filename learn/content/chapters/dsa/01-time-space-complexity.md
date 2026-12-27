@@ -292,8 +292,8 @@ Jab aap wahi kaam baar-baar kar rahe ho aur result rakh sakte ho—jaise agle ch
 
 Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.
 
-1. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) — Easy (baad me, ch5/ch10 ke baad)
-2. [Two Sum](https://leetcode.com/problems/two-sum/) — Easy (baad me, ch8/ch10 ke baad)
+1. [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) — Easy (baad me, ch05/ch09 ke baad)
+2. [Two Sum](https://leetcode.com/problems/two-sum/) — Easy (baad me, ch07/ch09 ke baad)
 3. [Valid Anagram](https://leetcode.com/problems/valid-anagram/) — Easy (baad me, ch3 ke baad)
 4. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) — Medium (baad me, ch2 ke baad)
 5. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) — Easy (baad me, ch4/DP ke baad)

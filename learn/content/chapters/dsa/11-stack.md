@@ -202,18 +202,18 @@ false
 ```
 :::
 
-2. `(()` end pe `false` kyun hai, jabki ek `)` ne pop kar liya?
+2. Naye input `((()` par yeh end pe `false` kyun hai, jabki ek `)` ne pop kar liya?
 
 :::answer
-**Jawab:** `false`, kyunki ek `(` reh jaata hai. Do push hue the aur ek pop hua. Beech mein close ka open maujood tha, isliye crash nahi. Galti end ki bachi hui cheez hai. `isEmpty` `false` hai.
+**Jawab:** `false`, kyunki do `(` reh jaate hain. Teen push hue the aur ek pop hua. Beech mein close ka open maujood tha, isliye crash nahi. Galti end ki bachi hui cheez hai: `isEmpty` `false` hai aur `size` `2` hai.
 
 ```java Dsa11Q2.java run
 import java.util.ArrayDeque;
 import java.util.Deque;
 public class Dsa11Q2 {
     public static void main(String[] args) {
-        // one open remains after a single pop
-        String s = "(()";
+        // two opens remain after a single pop
+        String s = "((()";
         Deque<Character> stack = new ArrayDeque<>();
         for (int i = 0; i < s.length(); i++) {
             if (s.charAt(i) == '(') stack.push('(');
@@ -229,7 +229,7 @@ public class Dsa11Q2 {
 
 ```output
 false
-1
+2
 ```
 :::
 

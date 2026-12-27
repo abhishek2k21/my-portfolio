@@ -9,7 +9,7 @@ code: none
 
 ## Why it matters
 
-Dishes live in one table and sales live in another, so answering any question about plates sold requires combining both. A join pairs up matching rows across two tables into a single result set. In a real-world job, each sale row only stores a `dish_id`, and the UI needs the dish name next to the quantity; in interviews, you will be asked why `dosa` appears twice in the output and why `idli`'s quantity is `NULL` instead of `0`.
+Dishes live in one table and sales live in another, so answering any question about plates sold requires combining both. A join pairs up matching rows across two tables into a single result set. In a real-world job, each sale row only stores a `dish_id`, and the UI needs the dish name next to the quantity; in interviews, you will be asked why `dosa` appears twice in the output and why `paratha`'s quantity is `NULL` instead of `0`.
 
 ## Definition
 

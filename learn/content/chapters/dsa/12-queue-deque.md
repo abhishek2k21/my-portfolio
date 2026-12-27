@@ -232,10 +232,10 @@ public class Dsa12Q1 {
 ```
 :::
 
-2. `push` aur `pop` isi `ArrayDeque` ko stack kaise bana dete hain, jabki `addLast` aur `removeFirst` queue banate hain?
+2. Nayi values `5` phir `15` par, `push` aur `pop` isi `ArrayDeque` ko stack kaise bana dete hain, jabki `addLast` aur `removeFirst` queue banate hain?
 
 :::answer
-**Jawab:** `push` aur `pop` ek hi side use karte hain, isliye pehla pop `20` hai. `addLast` peeche jodta hai aur `removeFirst` aage nikalta hai, isliye pehla remove `10` hai. Dono `10` phir `20` rakhte hain. Stack last in first out hai. Queue first in first out hai.
+**Jawab:** `push` aur `pop` ek hi side use karte hain, isliye pehla pop `15` hai. `addLast` peeche jodta hai aur `removeFirst` aage nikalta hai, isliye pehla remove `5` hai. Dono `5` phir `15` rakhte hain. Stack last in first out hai. Queue first in first out hai.
 
 ```java Dsa12Q2.java run
 import java.util.ArrayDeque;
@@ -244,11 +244,11 @@ public class Dsa12Q2 {
     public static void main(String[] args) {
         // one side is a stack, two ends are a queue
         Deque<Integer> stack = new ArrayDeque<>();
-        stack.push(10);
-        stack.push(20);
+        stack.push(5);
+        stack.push(15);
         Deque<Integer> queue = new ArrayDeque<>();
-        queue.addLast(10);
-        queue.addLast(20);
+        queue.addLast(5);
+        queue.addLast(15);
         System.out.println(stack.pop());
         System.out.println(queue.removeFirst());
     }
@@ -258,8 +258,8 @@ public class Dsa12Q2 {
 **Expected output**
 
 ```output
-20
-10
+15
+5
 ```
 :::
 

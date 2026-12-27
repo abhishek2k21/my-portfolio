@@ -276,13 +276,14 @@
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
 <p>Wahi chaar vertices hain. Har unweighted edge ek hop hai. <code>0</code> se <code>3</code> tak BFS distance <code>2</code> hai, <code>1</code> se ya <code>2</code> se. <code>1</code> tak distance <code>1</code> hai. Yahi do printed lines hain: <code>2</code>, phir <code>1</code>.</p>
 <p>Weighted edges hain <code>0</code> se <code>1</code> cost <code>1</code>, <code>1</code> se <code>3</code> cost <code>1</code>, <code>0</code> se <code>2</code> cost <code>4</code>, aur <code>2</code> se <code>3</code> cost <code>1</code>. <code>3</code> tak sasta path <code>0-1-3</code> hai, total <code>2</code>. <code>0-2-3</code> total <code>5</code> hai, isliye <code>3</code> improve nahi hota. Program vertex <code>3</code> ke liye <code>2</code> print karta hai. Doosri line vertex <code>2</code> ki distance <code>4</code> hai.</p>
+<p><code>BellmanFordPath</code> <code>{0-&gt;1 (4), 0-&gt;2 (5), 2-&gt;1 (-3)}</code> ko <code>n - 1 = 2</code> passes mein relax karta hai: <code>dist[1]</code> pehle <code>4</code> (<code>0-&gt;1</code>) aur <code>dist[2]</code> <code>5</code> banta hai, phir <code>2-&gt;1 (-3)</code> se <code>dist[1]</code> ghat kar <code>2</code> (<code>parent[1] = 2</code>, <code>parent[2] = 0</code>) ho jaata hai. Extra negative-cycle check mein koi edge kam nahi hota, isliye <code>2</code> aur <code>[0, 2, 1]</code> print hota hai.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Fewest hops ke liye DFS. DFS ek path dhoondhta hai, shortest hop count nahi.</li><li>Negative weight ke saath Dijkstra. Pehli baar vertex settle karna ab final nahi rehta.</li><li>Distance update karke nayi distance ko priority queue mein push karna bhoolna.</li><li>Unreachable vertex ko distance <code>0</code> maan lena ya seedha <code>Integer.MAX_VALUE</code> (<code>2147483647</code>) print kar dena. Andar comparisons ke liye <code>Integer.MAX_VALUE</code> rakho aur print karte waqt BFS ki tarah <code>-1</code> mein badlo.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Hops.</strong> Jab har edge ka cost <code>1</code> ho, doori hop count hai. <code>0</code> se <code>3</code> do hop hai. <code>0</code> se <code>1</code> ek hop hai.</li><li><strong>Pehli visit.</strong> BFS pehle kam hop wale nodes nikalta hai. Pehli likhi hui value hi chhoti hoti hai. Doosri visit <code>dist[3]</code> nahi badalti.</li><li><strong>Weights.</strong> <code>0-1-3</code> ka sum <code>2</code> hai. <code>0-2-3</code> ka sum <code>5</code> hai. <code>2</code> tak seedha cost <code>4</code> hai.</li><li><strong>Relax.</strong> Naya total tabhi likho jab woh purane <code>dist</code> se chhota ho. Chhota distance pehle queue se nikalta hai.</li><li><strong>Negative aur paths.</strong> Dijkstra non-negative weights (<code>0</code> allowed) par chalta hai; negative edges ke liye Bellman-Ford, path ke liye <code>parent[]</code>, aur unreachable ke liye <code>Integer.MAX_VALUE</code> ko <code>-1</code> mein badlo.</li></ul>
 <h2 id="hi-practice"><a href="#hi-practice" tabindex="-1">Practice</a></h2>
-<ol><li>Naye weighted graph <code>0 -&gt; 1 (5)</code>, <code>0 -&gt; 2 (2)</code>, aur <code>2 -&gt; 1 (-1)</code> par Bellman-Ford node <code>1</code> tak distance <code>1</code> aur path <code>[0, 2, 1]</code> kaise nikaalta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Seedha <code>0 -&gt; 1</code> ka cost <code>5</code> hai, jabki <code>0 -&gt; 2 -&gt; 1</code> ka cost <code>2 + (-1) = 1</code> hai. Kyunki <code>2 -&gt; 1</code> ka weight negative hai, Bellman-Ford saare edges ko <code>n - 1</code> baar relax karta hai aur <code>parent[1] = 2</code>, <code>parent[2] = 0</code> record karta hai.</p>
+<ol><li>Naye weighted graph <code>0 -&gt; 1 (5)</code>, <code>0 -&gt; 2 (2)</code>, aur <code>2 -&gt; 1 (-1)</code> par Bellman-Ford node <code>1</code> tak distance <code>1</code> kaise nikaalta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Seedha <code>0 -&gt; 1</code> ka cost <code>5</code> hai, jabki <code>0 -&gt; 2 -&gt; 1</code> ka cost <code>2 + (-1) = 1</code> hai. Kyunki <code>2 -&gt; 1</code> ka weight negative hai, Bellman-Ford saare edges ko <code>n - 1</code> baar relax karta hai jisse <code>dist[1]</code> <code>5</code> se ghat kar <code>1</code> ho jaata hai.</p>
 <figure class="code"><figcaption><span>Dsa17Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q1 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -304,25 +305,25 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure></div></details>
-<ol start="2"><li><code>dist</code> mein <code>-1</code> ka matlab kya hai, aur <code>3</code> pehli baar kis node se <code>2</code> banta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>-1</code> ka matlab abhi koi raasta nahi. <code>3</code> pehli baar node <code>1</code> se <code>2</code> banta hai. Shuru mein har slot <code>-1</code> hai, sirf <code>dist[0] = 0</code>. <code>0</code> <code>1</code> aur <code>2</code> ko <code>1</code> likhta hai. Phir <code>1</code> <code>3</code> ko <code>2</code> likhta hai.</p>
+<ol start="2"><li>Naye 5-node graph mein edges <code>0-1</code>, <code>0-2</code>, <code>1-4</code>, <code>2-3</code>, aur <code>3-4</code> par <code>dist</code> mein <code>-1</code> ka matlab kya hai, aur <code>4</code> pehli baar kis node se <code>2</code> banta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>-1</code> ka matlab abhi unvisited hai (koi raasta nahi dikha). <code>4</code> pehli baar node <code>1</code> se <code>2</code> banta hai. Shuru mein har slot <code>-1</code> hai, sirf <code>dist[0] = 0</code>; <code>0</code> <code>1</code> aur <code>2</code> ko <code>1</code> likhta hai, aur phir <code>1</code> <code>3</code> ke pahunchne se pehle hi <code>4</code> ko <code>2</code> likh deta hai.</p>
 <figure class="code"><figcaption><span>Dsa17Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.Arrays;
 <span class="tok-k">import</span> java.util.List;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// -1 means unseen; 3 is first written from node 1</span>
+        <span class="tok-c">// -1 means unseen; 4 is first written from node 1</span>
         List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">5</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
+        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">4</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}, {<span class="tok-n">3</span>, <span class="tok-n">4</span>}};
         <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
             g.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
             g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
         }
-        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">4</span>];
+        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">5</span>];
         Arrays.fill(dist, -<span class="tok-n">1</span>);
-        <span class="tok-k">int</span> parent = -<span class="tok-n">1</span>;
+        <span class="tok-k">int</span> firstFrom = -<span class="tok-n">1</span>;
         ArrayDeque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
         q.add(<span class="tok-n">0</span>);
         dist[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
@@ -331,14 +332,14 @@
             <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) {
                 <span class="tok-k">if</span> (dist[v] == -<span class="tok-n">1</span>) {
                     dist[v] = dist[u] + <span class="tok-n">1</span>;
-                    <span class="tok-k">if</span> (v == <span class="tok-n">3</span> &amp;&amp; parent == -<span class="tok-n">1</span>) parent = u;
+                    <span class="tok-k">if</span> (v == <span class="tok-n">4</span> &amp;&amp; firstFrom == -<span class="tok-n">1</span>) firstFrom = u;
                     q.addLast(v);
                 }
             }
         }
         System.out.println(-<span class="tok-n">1</span>);
-        System.out.println(parent);
-        System.out.println(dist[<span class="tok-n">3</span>]);
+        System.out.println(firstFrom);
+        System.out.println(dist[<span class="tok-n">4</span>]);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
@@ -532,13 +533,14 @@
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
 <p>The same four vertices are here. Each unweighted edge is one hop. The BFS distance from <code>0</code> to <code>3</code> is <code>2</code>, through <code>1</code> or through <code>2</code>. The distance to <code>1</code> is <code>1</code>. Those are the two printed lines: <code>2</code>, then <code>1</code>.</p>
 <p>The weighted edges are <code>0</code> to <code>1</code> at cost <code>1</code>, <code>1</code> to <code>3</code> at cost <code>1</code>, <code>0</code> to <code>2</code> at cost <code>4</code>, and <code>2</code> to <code>3</code> at cost <code>1</code>. The cheap path to <code>3</code> is <code>0-1-3</code>, total <code>2</code>. <code>0-2-3</code> totals <code>5</code>, so <code>3</code> does not improve. The program prints <code>2</code> for vertex <code>3</code>. The second line is the distance <code>4</code> of vertex <code>2</code>.</p>
+<p><code>BellmanFordPath</code> relaxes <code>{0-&gt;1 (4), 0-&gt;2 (5), 2-&gt;1 (-3)}</code> for <code>n - 1 = 2</code> passes: <code>dist[1]</code> starts at <code>4</code> via <code>0-&gt;1</code>, <code>dist[2]</code> becomes <code>5</code>, and <code>2-&gt;1 (-3)</code> lowers <code>dist[1]</code> to <code>2</code> (<code>parent[1] = 2</code>, <code>parent[2] = 0</code>). The extra negative-cycle pass finds no smaller edge, so it prints <code>2</code> and <code>[0, 2, 1]</code>.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Using DFS for the fewest hops. DFS finds a path, not the shortest hop count.</li><li>Using Dijkstra with a negative weight. Settling a vertex the first time is no longer final.</li><li>Updating a distance and forgetting to push that new distance into the priority queue.</li><li>Treating an unreachable vertex as distance <code>0</code> or printing raw <code>Integer.MAX_VALUE</code> (<code>2147483647</code>). Use <code>Integer.MAX_VALUE</code> internally for Dijkstra/Bellman-Ford comparisons, and convert unreachable nodes to <code>-1</code> at output, matching BFS.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
 <ul><li><strong>Hops.</strong> When every edge costs <code>1</code>, distance is a hop count. <code>3</code> is two hops from <code>0</code>. <code>1</code> is one hop from <code>0</code>.</li><li><strong>First visit.</strong> BFS takes out the nodes with fewer hops first. The first value written is the smaller one. A second visit does not change <code>dist[3]</code>.</li><li><strong>Weights.</strong> The sum of <code>0-1-3</code> is <code>2</code>. The sum of <code>0-2-3</code> is <code>5</code>. The direct cost to <code>2</code> is <code>4</code>.</li><li><strong>Relax.</strong> Write a new total only when it is smaller than the old <code>dist</code>. The smaller distance leaves the queue first.</li><li><strong>Negative and paths.</strong> Dijkstra handles non-negative weights (<code>0</code> allowed); use Bellman-Ford for negative edges, <code>parent[]</code> for path reconstruction, and convert <code>Integer.MAX_VALUE</code> to <code>-1</code> for unreachable nodes.</li></ul>
 <h2 id="en-practice"><a href="#en-practice" tabindex="-1">Practice</a></h2>
-<ol><li>On a new weighted graph with <code>0 -&gt; 1 (5)</code>, <code>0 -&gt; 2 (2)</code>, and <code>2 -&gt; 1 (-1)</code>, why does Bellman-Ford find distance <code>1</code> to node <code>1</code> and path <code>[0, 2, 1]</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Direct <code>0 -&gt; 1</code> costs <code>5</code>, whereas <code>0 -&gt; 2 -&gt; 1</code> costs <code>2 + (-1) = 1</code>. Because <code>2 -&gt; 1</code> has a negative weight, Bellman-Ford relaxes all edges <code>n - 1</code> times and records <code>parent[1] = 2</code>, <code>parent[2] = 0</code>.</p>
+<ol><li>On a new weighted graph with <code>0 -&gt; 1 (5)</code>, <code>0 -&gt; 2 (2)</code>, and <code>2 -&gt; 1 (-1)</code>, why does Bellman-Ford find distance <code>1</code> to node <code>1</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Direct <code>0 -&gt; 1</code> costs <code>5</code>, whereas <code>0 -&gt; 2 -&gt; 1</code> costs <code>2 + (-1) = 1</code>. Because <code>2 -&gt; 1</code> has a negative weight, Bellman-Ford relaxes all edges <code>n - 1</code> times so <code>dist[1]</code> updates from <code>5</code> down to <code>1</code>.</p>
 <figure class="code"><figcaption><span>Dsa17Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q1 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -560,25 +562,25 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure></div></details>
-<ol start="2"><li>What does <code>-1</code> mean in <code>dist</code>, and from which node does <code>3</code> first become <code>2</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>-1</code> means there is no path yet. <code>3</code> first becomes <code>2</code> from node <code>1</code>. Every slot starts at <code>-1</code>, except <code>dist[0] = 0</code>. <code>0</code> writes <code>1</code> on <code>1</code> and on <code>2</code>. Then <code>1</code> writes <code>2</code> on <code>3</code>.</p>
+<ol start="2"><li>On a new 5-node graph with edges <code>0-1</code>, <code>0-2</code>, <code>1-4</code>, <code>2-3</code>, and <code>3-4</code>, what does <code>-1</code> mean in <code>dist</code>, and from which node does <code>4</code> first become <code>2</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>-1</code> means unvisited (no path seen yet). <code>4</code> first becomes <code>2</code> from node <code>1</code>. Every slot starts at <code>-1</code> except <code>dist[0] = 0</code>; <code>0</code> sets <code>dist[1] = 1</code> and <code>dist[2] = 1</code>, and then <code>1</code> sets <code>dist[4] = 2</code> before <code>3</code> is even reached.</p>
 <figure class="code"><figcaption><span>Dsa17Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.Arrays;
 <span class="tok-k">import</span> java.util.List;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// -1 means unseen; 3 is first written from node 1</span>
+        <span class="tok-c">// -1 means unseen; 4 is first written from node 1</span>
         List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">5</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
+        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">4</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}, {<span class="tok-n">3</span>, <span class="tok-n">4</span>}};
         <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
             g.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
             g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
         }
-        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">4</span>];
+        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">5</span>];
         Arrays.fill(dist, -<span class="tok-n">1</span>);
-        <span class="tok-k">int</span> parent = -<span class="tok-n">1</span>;
+        <span class="tok-k">int</span> firstFrom = -<span class="tok-n">1</span>;
         ArrayDeque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
         q.add(<span class="tok-n">0</span>);
         dist[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
@@ -587,14 +589,14 @@
             <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) {
                 <span class="tok-k">if</span> (dist[v] == -<span class="tok-n">1</span>) {
                     dist[v] = dist[u] + <span class="tok-n">1</span>;
-                    <span class="tok-k">if</span> (v == <span class="tok-n">3</span> &amp;&amp; parent == -<span class="tok-n">1</span>) parent = u;
+                    <span class="tok-k">if</span> (v == <span class="tok-n">4</span> &amp;&amp; firstFrom == -<span class="tok-n">1</span>) firstFrom = u;
                     q.addLast(v);
                 }
             }
         }
         System.out.println(-<span class="tok-n">1</span>);
-        System.out.println(parent);
-        System.out.println(dist[<span class="tok-n">3</span>]);
+        System.out.println(firstFrom);
+        System.out.println(dist[<span class="tok-n">4</span>]);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>

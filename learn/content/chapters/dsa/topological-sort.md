@@ -21,7 +21,7 @@ Topological order kisi directed graph ka aisa order hai jahan har edge ka source
 
 ## Example
 
-Brute force har order try karke edges check karta hai, jo `n` nodes par `n!` orders banata hai. Better DFS finish time se `O(n + e)` mein order bana sakta hai. Yahan optimal tarika Kahn hai kyunki indegree `0` wala node turant safe hota hai; iska time `O(n + e)` aur extra space queue ka hai.
+Brute force har order try karke edges check karta hai, jo `n` nodes par `n!` orders banata hai. Better DFS finish time se `O(n + e)` mein order bana sakta hai. Yahan optimal tarika Kahn hai kyunki indegree `0` wala node turant safe hota hai; iska time `O(n + e)` aur space `O(n + e)` (adjacency list ke liye, saath mein `O(n)` indegree aur queue ke liye) hai.
 
 Pehle indegree array banayein: `0` par koi edge nahi aati (indegree `0`), `1` par `0` se ek edge (indegree `1`), `2` par `0` se ek edge (indegree `1`), aur `3` par `1` aur `2` se do edges aati hain (indegree `2`), isliye queue mein shuru mein sirf `0` rehta hai.
 
@@ -112,7 +112,7 @@ public class CycleSeen {
 true
 ```
 
-**Edge-direction warning:** Course Schedule jaise problems mein pair `[a, b]` ka matlab aksar "`b` pehle aana chahiye (`b -> a`)" hota hai, na ki `a -> b`. Edge ki disha ulta likhne se poora topological order ulta ho jaata hai, isliye hamesha input format check karein.
+**Edge-direction warning:** Course Schedule jaise problems mein pair `[a, b]` ka matlab aksar "`b` pehle aana chahiye (`b -> a`)" hota hai, na ki `a -> b`. Saari edges ki disha ulta karne par dependency order ulta ho jaata hai (kisi bhi valid topological order ka reverse flipped graph par valid hota hai, lekin agar kai valid orders hon to tie-breaking ke kaaran run alag valid reverse order chun sakta hai), isliye hamesha input format check karein.
 
 Agar aap `3` ko tab nikaal dein jab uski indegree abhi `1` hai, to `3` us edge se pehle aa jaayega jo abhi use maangti hai—yahi wajah hai ki Kahn indegree `0` hone ka intezaar karta hai.
 
@@ -189,7 +189,7 @@ Agar ant mein place hue nodes `n` se kam hon. `CycleSeen` mein do nodes hain aur
 :::qa
 Complexity kya hai?
 ---
-Har node ek baar queue mein jaata hai aur har edge ek baar indegree ghatati hai. Time `O(n + e)` hai. Queue ke liye `O(n)` extra space hai. Brute har permutation check kare to `n!` orders hain. Yahan optimal Kahn hai kyunki start seedha dikhta hai.
+Har node ek baar queue mein jaata hai aur har edge ek baar indegree ghatati hai. Time `O(n + e)` hai, aur space `O(n + e)` adjacency list ke liye plus `O(n)` indegree array aur queue ke liye lagta hai. Brute har permutation check kare to `n!` orders hain. Yahan optimal Kahn hai kyunki start seedha dikhta hai.
 :::
 
 :::qa

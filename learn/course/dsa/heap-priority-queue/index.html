@@ -124,7 +124,7 @@
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>BST mein chhota key left jaata tha aur bada right, par heap alag rule follow karta hai: min-heap mein sabse chhota number root par rehta hai, aur left-right children ka sorted hona zaroori nahi hota, isliye left-right search nahi likhna padta.</p>
 <p>Do kaam zaroori hain: <code>add</code> se naya number daalna, aur <code>poll</code> se sabse chhota nikaalna. Java ka <code>PriorityQueue</code> integers ke liye yahi min-heap hai, jab tak aap comparator dekar order ulta na kar dein.</p>
-<p>Pehla program <code>5</code>, <code>1</code>, aur <code>3</code> add karke do baar poll karta hai: pehle <code>1</code> nikalta hai, phir <code>3</code>, aur <code>5</code> andar rehta hai. Doosra <code>4, 1, 7, 3</code> mein se top 2 sabse bade nikaalta hai bina heap ka size <code>2</code> se badhne diye, isliye ant mein <code>4</code> aur <code>7</code> print hote hain.</p>
+<p>Pehla program <code>5</code>, <code>1</code>, aur <code>3</code> add karke do baar poll karta hai: pehle <code>1</code> nikalta hai, phir <code>3</code>, aur <code>5</code> andar rehta hai. Doosra <code>4, 1, 7, 3</code> mein se top 2 sabse bade nikaalta hai aur heap ko size <code>2</code> par cap rakhta hai (<code>add</code> se size transiently <code>3</code> hote hi <code>poll()</code> sabse chhote ko nikaal kar wapas <code>2</code> par le aata hai), isliye ant mein <code>4</code> aur <code>7</code> print hote hain.</p>
 <h2 id="hi-definition"><a href="#hi-definition" tabindex="-1">Definition</a></h2>
 <p>Min-heap ek <strong>complete binary tree</strong> hai (har level left se right bina gap ke bharta hai) jahan har parent apne children se chhota ya barabar hota hai, jisse root sabse chhota element rehta hai.</p>
 <p>Kyunki <code>n</code> nodes wale complete binary tree ki height hamesha <code>O(log n)</code> hoti hai, <code>offer</code> (sift-up) aur <code>poll</code> (sift-down) ek hi root-to-leaf raaste par <code>O(log n)</code> mein chalte hain, jabki <code>peek</code> <code>O(1)</code> hai. Max-heap comparator se yeh rule ulta karta hai. Top K ke liye size K ka min-heap rakhte hain.</p>
@@ -156,7 +156,7 @@
 <p>Pehli line pehla poll hai aur doosri line doosra poll. Agar output <code>1</code> ke baad <code>5</code> aaye, to iska matlab poll min-heap se nahi ho raha, kyunki <code>5</code>, <code>3</code> se bada hai aur <code>3</code> pehle nikalna chahiye. <code>javac MinHeapDemo.java</code> se compile karke <code>java MinHeapDemo</code> chalayein.</p>
 <h3 id="hi-2-top-k-largest"><a href="#hi-2-top-k-largest" tabindex="-1">2. Top K largest</a></h3>
 <h4 id="hi-21-keep-only-k"><a href="#hi-21-keep-only-k" tabindex="-1">2.1 Keep only K</a></h4>
-<p>Kabhi-kabhi poori sorted list nahi chahiye hoti, sirf K sabse bade numbers chahiye hote hain. Yahan K <code>2</code> hai aur list <code>4, 1, 7, 3</code> hai. Agar heap mein K se zyada numbers na rakhein, to ant tak jo bache rehte hain wahi top 2 hote hain. Humein har baar us group ke sabse chhote number ko hataana hota hai, aur min-heap us chhote ko root par rakhta hai, isliye <code>poll</code> use seedha phenk deta hai.</p>
+<p>Kabhi-kabhi poori sorted list nahi chahiye hoti, sirf K sabse bade numbers chahiye hote hain. Yahan K <code>2</code> hai aur list <code>4, 1, 7, 3</code> hai. Har <code>add</code> par heap transiently <code>K + 1</code> size ka hota hai aur <code>poll</code> turant sabse chhote ko nikaal kar size wapas <code>K</code> par le aata hai, jisse ant mein top 2 bachte hain. (Agar <code>n &lt; K</code> ho sakta hai to <code>a.length &lt; K</code> guard karo ya <code>while (!heap.isEmpty())</code> poll karo taaki <code>null</code> unboxing se <code>NullPointerException</code> na aaye.)</p>
 <h4 id="hi-22-throw-away-the-current-smallest"><a href="#hi-22-throw-away-the-current-smallest" tabindex="-1">2.2 Throw away the current smallest</a></h4>
 <p>Sabse pehle <code>4</code> aata hai aur size <code>1</code> hota hai, isliye poll nahi hota. Phir <code>1</code> aata hai aur size <code>2</code> hota hai; abhi bhi poll nahi hota kyunki size <code>2</code> se bada nahi hua hai, aur heap mein <code>1</code> aur <code>4</code> rehte hain.</p>
 <p>Jab <code>7</code> aata hai to size <code>3</code> ho jaati hai, aur poll <code>1</code> ko nikaal deta hai, jisse <code>4</code> aur <code>7</code> bachte hain. Aakhir mein <code>3</code> aata hai aur size phir <code>3</code> hoti hai, to poll usi iteration mein <code>3</code> ko nikaal deta hai aur <code>4</code> aur <code>7</code> bache rehte hain.</p>
@@ -164,12 +164,17 @@
 <figure class="code"><figcaption><span>TopK.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
 <span class="tok-k">public</span> <span class="tok-k">class</span> TopK {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson sample</span>
+        <span class="tok-c">// lesson sample (guard n &lt; k if array can be shorter than k)</span>
         <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">7</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
         PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
         <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
             heap.add(v);
-            <span class="tok-k">if</span> (heap.size() &gt; <span class="tok-n">2</span>) heap.poll();
+            <span class="tok-k">if</span> (heap.size() &gt; k) heap.poll();
+        }
+        <span class="tok-k">if</span> (heap.size() &lt; k) {
+            <span class="tok-k">while</span> (!heap.isEmpty()) System.out.println(heap.poll());
+            <span class="tok-k">return</span>;
         }
         <span class="tok-k">int</span> smaller = heap.poll();
         <span class="tok-k">int</span> larger = heap.poll();
@@ -215,7 +220,8 @@
 <blockquote class="note"><p>Yaad rakho: <code>PriorityQueue</code> integers pe min-heap hai. <code>poll</code> sabse chhota nikalta hai. Top K largest ke liye size K rakho aur extra aane pe usi sabse chhote ko phenk do. Heap ka seedha print sorted line nahi hota.</p></blockquote>
 <h2 id="hi-dry-run"><a href="#hi-dry-run" tabindex="-1">Dry run</a></h2>
 <p>Min-heap <code>5</code>, <code>1</code>, <code>3</code> offer karta hai. Pehli printed line <code>1</code> hai, sabse chhota. Doosri line <code>3</code> hai, jo ab root hai. <code>5</code> andar reh jaata hai.</p>
-<p>Top K <code>4</code> print karta hai, phir <code>7</code>. <code>4</code> size K ke heap ki chhoti boundary hai. <code>1</code> tab gira jab <code>7</code> aaya. <code>3</code> tab gira jab <code>3</code> khud aaya. Khali <code>poll</code> <code>null</code> deta hai, zero nahi.</p>
+<p>Top K <code>4</code> print karta hai, phir <code>7</code>. <code>4</code> size K ke heap ki chhoti boundary hai. <code>1</code> tab gira jab <code>7</code> aaya. <code>3</code> tab gira jab <code>3</code> khud aaya. Khali <code>poll</code> <code>null</code> deta hai, zero nahi (isliye <code>TopK</code> unboxing se pehle <code>heap.size() &lt; k</code> guard karta hai).</p>
+<p><code>HeapArrayDemo</code> <code>{9, 4, 7, 1, 3}</code> par index <code>1</code> se <code>0</code> tak bottom-up <code>siftDown</code> chalakar root <code>0</code> par <code>1</code> aur uske children <code>3</code>, <code>7</code> rakhta hai (<code>1 3 7</code> print hota hai); phir <code>maxHeap</code> (<code>Collections.reverseOrder()</code>) <code>{3, 8, 2}</code> add karke <code>poll()</code> se <code>8</code> deta hai.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Yeh maan lena ki <code>PriorityQueue</code> sabse bada poll karti hai. Default sabse chhota poll karti hai.</li><li>Top-K heap ko n tak badhne dena. Size K se bada ho to woh end poll karo jo nahi chahiye.</li><li>Heap ke andar sorted array dhoondhna. Sirf top ordered hai. Baaki sorted list nahi hai.</li><li>Heap tab use karna jab har value ek baar order mein chahiye. Woh sort hai. Heap repeated min ya running top K ke liye hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
@@ -238,24 +244,24 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
 8</code></pre></figure></div></details>
-<ol start="2"><li>Doosra poll <code>5</code> kyun nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> doosra poll <code>3</code> hai, <code>5</code> nahi. <code>3 &lt; 5</code>, isliye <code>3</code> pehle nikalta hai. <code>1</code> ke baad bache <code>5</code> aur <code>3</code>. Naya root <code>3</code> hai. <code>5</code> teesra hota, program use nahi nikalta.</p>
+<ol start="2"><li>Naye min-heap <code>{9, 2, 6}</code> par doosra <code>poll()</code> <code>6</code> kyun hai, <code>9</code> kyun nahi?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> doosra <code>poll()</code> <code>6</code> hai, <code>9</code> nahi. <code>6 &lt; 9</code>, isliye <code>6</code> pehle nikalta hai. <code>2</code> ke baad <code>9</code> aur <code>6</code> bachte hain, naya root <code>6</code> banta hai aur <code>9</code> <code>peek()</code> par rehta hai.</p>
 <figure class="code"><figcaption><span>Dsa15Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// after 1 leaves, 3 is smaller than 5</span>
+        <span class="tok-c">// after 2 leaves, 6 is smaller than 9</span>
         PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
-        heap.add(<span class="tok-n">5</span>);
-        heap.add(<span class="tok-n">1</span>);
-        heap.add(<span class="tok-n">3</span>);
+        heap.add(<span class="tok-n">9</span>);
+        heap.add(<span class="tok-n">2</span>);
+        heap.add(<span class="tok-n">6</span>);
         heap.poll();
         System.out.println(heap.poll());
         System.out.println(heap.peek());
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-5</code></pre></figure></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
+9</code></pre></figure></div></details>
 <ol start="3"><li><code>0</code>-indexed heap array <code>[1, 3, 7, 9, 4]</code> mein index <code>1</code> (<code>3</code>) ke left aur right child indexes kya hain?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Left child <code>2 * 1 + 1 = 3</code> (<code>9</code>) aur right child <code>2 * 1 + 2 = 4</code> (<code>4</code>) hai.</p>
 <figure class="code"><figcaption><span>Dsa15Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q3 {
@@ -290,7 +296,7 @@
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters" tabindex="-1">Why it matters</a></h2>
 <p>In a BST, a smaller key goes left and a larger key goes right, whereas a heap keeps the smallest number at the root without sorting left and right children against each other, so you never write a left-right search.</p>
 <p>Two operations matter: <code>add</code> inserts a number, and <code>poll</code> removes the smallest. Java's <code>PriorityQueue</code> is a min-heap for integers unless you pass a comparator to reverse the order.</p>
-<p>The first program adds <code>5</code>, <code>1</code>, and <code>3</code>, then polls twice: <code>1</code> comes out first, then <code>3</code>, while <code>5</code> stays inside. The second finds the top 2 largest from <code>4, 1, 7, 3</code> without letting the heap exceed size <code>2</code>, so the final polls print <code>4</code> and <code>7</code>.</p>
+<p>The first program adds <code>5</code>, <code>1</code>, and <code>3</code>, then polls twice: <code>1</code> comes out first, then <code>3</code>, while <code>5</code> stays inside. The second finds the top 2 largest from <code>4, 1, 7, 3</code> by capping the heap at size <code>2</code> (whenever <code>add</code> transiently pushes size to <code>3</code>, <code>poll()</code> drops the smallest back down to <code>2</code>), so the final polls print <code>4</code> and <code>7</code>.</p>
 <h2 id="en-definition"><a href="#en-definition" tabindex="-1">Definition</a></h2>
 <p>A min-heap is a <strong>complete binary tree</strong> (every level is filled left to right with no gaps) where every parent is smaller than or equal to its children, guaranteeing the root is the minimum.</p>
 <p>Because a complete binary tree of <code>n</code> nodes always has height <code>O(log n)</code>, both <code>offer</code> (sift-up) and <code>poll</code> (sift-down) walk at most one root-to-leaf path in <code>O(log n)</code> time, while <code>peek</code> is <code>O(1)</code>. A max-heap flips this rule using a comparator. To find the top K of n values, maintain a min-heap of size K.</p>
@@ -322,7 +328,7 @@
 <p>The first line is the first poll, and the second line is the second poll. If the output were <code>1</code> then <code>5</code>, <code>poll</code> would not be reading a min-heap, since <code>5</code> is larger than <code>3</code> and <code>3</code> should leave first. Compile with <code>javac MinHeapDemo.java</code> and run <code>java MinHeapDemo</code>.</p>
 <h3 id="en-2-top-k-largest"><a href="#en-2-top-k-largest" tabindex="-1">2. Top K largest</a></h3>
 <h4 id="en-21-keep-only-k"><a href="#en-21-keep-only-k" tabindex="-1">2.1 Keep only K</a></h4>
-<p>Sometimes you do not need the whole sorted list, only the K largest elements. Here K is <code>2</code> and the array is <code>4, 1, 7, 3</code>. By never keeping more than K numbers in the heap, the ones still left at the end are the top 2. The value to drop each time is the weakest one in that group, and since a min-heap keeps that smallest value at the root, <code>poll</code> throws it away in one step.</p>
+<p>Sometimes you do not need the whole sorted list, only the K largest elements. Here K is <code>2</code> and the array is <code>4, 1, 7, 3</code>. After each <code>add</code> transiently brings the heap to size <code>K + 1</code>, <code>poll</code> immediately drops the smallest value so the heap settles back at size <code>K</code>, leaving the top 2 at the end. (If <code>n &lt; K</code>, guard <code>a.length &lt; K</code> or poll <code>while (!heap.isEmpty())</code> so unboxing <code>null</code> does not throw <code>NullPointerException</code>.)</p>
 <h4 id="en-22-throw-away-the-current-smallest"><a href="#en-22-throw-away-the-current-smallest" tabindex="-1">2.2 Throw away the current smallest</a></h4>
 <p>First, <code>4</code> arrives (size <code>1</code>, no poll), then <code>1</code> arrives (size <code>2</code>, still no poll since the size has not exceeded <code>2</code>), leaving <code>1</code> and <code>4</code> in the heap.</p>
 <p>When <code>7</code> arrives, size becomes <code>3</code>, so <code>poll</code> removes <code>1</code> and leaves <code>4</code> and <code>7</code>. Finally, <code>3</code> arrives (size <code>3</code> again), and <code>poll</code> removes <code>3</code> in the same iteration, leaving <code>4</code> and <code>7</code>.</p>
@@ -330,12 +336,17 @@
 <figure class="code"><figcaption><span>TopK.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
 <span class="tok-k">public</span> <span class="tok-k">class</span> TopK {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lesson sample</span>
+        <span class="tok-c">// lesson sample (guard n &lt; k if array can be shorter than k)</span>
         <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">7</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
         PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
         <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) {
             heap.add(v);
-            <span class="tok-k">if</span> (heap.size() &gt; <span class="tok-n">2</span>) heap.poll();
+            <span class="tok-k">if</span> (heap.size() &gt; k) heap.poll();
+        }
+        <span class="tok-k">if</span> (heap.size() &lt; k) {
+            <span class="tok-k">while</span> (!heap.isEmpty()) System.out.println(heap.poll());
+            <span class="tok-k">return</span>;
         }
         <span class="tok-k">int</span> smaller = heap.poll();
         <span class="tok-k">int</span> larger = heap.poll();
@@ -381,7 +392,8 @@
 <blockquote class="note"><p>Remember this: <code>PriorityQueue</code> is a min-heap for integers. <code>poll</code> removes the smallest. For the top K largest, keep size K and throw away the current smallest when an extra value arrives. A direct print of the heap is not a sorted line.</p></blockquote>
 <h2 id="en-dry-run"><a href="#en-dry-run" tabindex="-1">Dry run</a></h2>
 <p>The min-heap offers <code>5</code>, <code>1</code>, and <code>3</code>. The first printed line is <code>1</code>, the smallest. The second line is <code>3</code>, which is the root now. <code>5</code> stays inside.</p>
-<p>Top K prints <code>4</code>, then <code>7</code>. <code>4</code> is the smaller boundary of the size-K heap. <code>1</code> fell when <code>7</code> arrived. <code>3</code> fell when <code>3</code> itself arrived. An empty <code>poll</code> returns <code>null</code>, not zero.</p>
+<p>Top K prints <code>4</code>, then <code>7</code>. <code>4</code> is the smaller boundary of the size-K heap. <code>1</code> fell when <code>7</code> arrived. <code>3</code> fell when <code>3</code> itself arrived. An empty <code>poll</code> returns <code>null</code>, not zero (so <code>TopK</code> guards <code>heap.size() &lt; k</code> before unboxing).</p>
+<p><code>HeapArrayDemo</code> runs bottom-up <code>siftDown</code> on <code>{9, 4, 7, 1, 3}</code> from index <code>1</code> down to <code>0</code>, placing <code>1</code> at root <code>0</code> with children <code>3</code> and <code>7</code>, printing <code>1 3 7</code>; then <code>maxHeap</code> (<code>Collections.reverseOrder()</code>) adds <code>{3, 8, 2}</code> and <code>poll()</code> returns <code>8</code>.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Assuming <code>PriorityQueue</code> polls the largest. The default polls the smallest.</li><li>Letting the top-K heap grow to n. When it is bigger than K, poll the end value you do not want.</li><li>Looking for a sorted array inside the heap. Only the top is ordered. The rest is not a sorted list.</li><li>Using a heap when every value is needed once, in order. That is a sort. A heap is for a repeated min or a running top K.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>
@@ -404,24 +416,24 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
 8</code></pre></figure></div></details>
-<ol start="2"><li>Why is the second poll not <code>5</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The second poll is <code>3</code>, not <code>5</code>. <code>3 &lt; 5</code>, so <code>3</code> leaves first. After <code>1</code> leaves, <code>5</code> and <code>3</code> remain. The new root is <code>3</code>. <code>5</code> would be third, and the program does not remove it.</p>
+<ol start="2"><li>On a new min-heap <code>{9, 2, 6}</code>, why is the second <code>poll()</code> <code>6</code> and not <code>9</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The second <code>poll()</code> is <code>6</code>, not <code>9</code>. <code>6 &lt; 9</code>, so <code>6</code> leaves before <code>9</code>. After <code>2</code> leaves, <code>9</code> and <code>6</code> remain, making <code>6</code> the new root while <code>9</code> stays at <code>peek()</code>.</p>
 <figure class="code"><figcaption><span>Dsa15Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.PriorityQueue;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// after 1 leaves, 3 is smaller than 5</span>
+        <span class="tok-c">// after 2 leaves, 6 is smaller than 9</span>
         PriorityQueue&lt;Integer&gt; heap = <span class="tok-k">new</span> PriorityQueue&lt;&gt;();
-        heap.add(<span class="tok-n">5</span>);
-        heap.add(<span class="tok-n">1</span>);
-        heap.add(<span class="tok-n">3</span>);
+        heap.add(<span class="tok-n">9</span>);
+        heap.add(<span class="tok-n">2</span>);
+        heap.add(<span class="tok-n">6</span>);
         heap.poll();
         System.out.println(heap.poll());
         System.out.println(heap.peek());
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-5</code></pre></figure></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
+9</code></pre></figure></div></details>
 <ol start="3"><li>In a <code>0</code>-indexed heap array <code>[1, 3, 7, 9, 4]</code>, what are the left and right child indexes of index <code>1</code> (<code>3</code>)?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Left child is <code>2 * 1 + 1 = 3</code> (<code>9</code>) and right child is <code>2 * 1 + 2 = 4</code> (<code>4</code>).</p>
 <figure class="code"><figcaption><span>Dsa15Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa15Q3 {

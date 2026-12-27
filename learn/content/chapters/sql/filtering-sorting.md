@@ -13,11 +13,11 @@ Jab table kuch rows se badi ho jaati hai, to aapko sirf woh rows nikaalni hoti h
 
 ## Definition
 
-Filter kisi row ko tabhi rakhta hai jab uski `WHERE` condition `TRUE` ho (`FALSE` ya `UNKNOWN` dene wali rows drop ho jaati hain). Pehli query `IN ('Chennai', 'Pune')` aur `BETWEEN 30 AND 45` (dono endpoints inclusive) ko `AND` se jodti hai, phir `ORDER BY price DESC, name` se sabse mehngi dish pehle rakhti hai (tie hone par `name` se), aur `LIMIT 2` se sirf top 2 rows print karti hai.
+Filter kisi row ko tabhi rakhta hai jab uski `WHERE` condition `TRUE` ho (`FALSE` ya `UNKNOWN` dene wali rows drop ho jaati hain). `AND` dono sides ke true hone par pass karta hai, jabki `OR` kisi ek side ke true hone par bhi pass kar deta hai. Pehli query `IN ('Chennai', 'Pune')` aur `BETWEEN 30 AND 45` (dono endpoints inclusive) ko `AND` se jodti hai, phir `ORDER BY price DESC, name` se sabse mehngi dish pehle rakhti hai (tie hone par `name` se), aur `LIMIT 2` se sirf top 2 rows print karti hai.
 
-Missing values ke liye `NULL` hota hai, jo koi normal value nahi hai—isliye `= NULL` hamesha `UNKNOWN` deta hai. Query 2 `IS NULL` se `upma` nikaalti hai. Query 3 `IS NOT NULL` ke saath `DISTINCT` laga kar har city ek baar laati hai. Query 4 `NOT IN` + `NULL` trap dikhati hai: `city NOT IN ('Chennai', NULL)` ka matlab `city != 'Chennai' AND city != NULL` hota hai, jo hamesha `UNKNOWN` dekar 0 rows lautaata hai.
+Missing values ke liye `NULL` hota hai, jo koi normal value nahi hai—isliye `= NULL` hamesha `UNKNOWN` deta hai. Query 2 `IS NULL` se `upma` nikaalti hai. Query 3 `IS NOT NULL` ke saath `DISTINCT` laga kar har city ek baar laati hai. Query 4 `NOT IN` + `NULL` trap dikhati hai: `city NOT IN ('Chennai', NULL)` ka matlab `city != 'Chennai' AND city != NULL` hota hai, jisme `'Chennai'` rows ke liye `FALSE AND UNKNOWN = FALSE` aur baaki rows ke liye `TRUE AND UNKNOWN = UNKNOWN` aata hai—isliye koi bhi row `TRUE` nahi hoti aur 0 rows milti hain (`NOT EXISTS` zyada safe hai).
 
-Engines ke beech text matching bhi alag hai: SQLite ka ASCII `LIKE` aur MySQL ki default `utf8mb4` collation case-insensitive hain, jabki PostgreSQL `LIKE` case-sensitive hai (`ILIKE` case-insensitive hai). Seedha `=` SQLite aur PostgreSQL mein case-sensitive hai, par MySQL mein column collation follow karta hai.
+Engines ke beech text pattern matching (`LIKE`, jahan `%` zero ya zyada characters match karta hai aur `_` ek single character match karta hai) bhi alag hai: SQLite ka ASCII `LIKE` aur MySQL ki default `utf8mb4` collation case-insensitive hain, jabki PostgreSQL `LIKE` case-sensitive hai (`ILIKE` case-insensitive hai). Seedha `=` SQLite aur PostgreSQL mein case-sensitive hai, par MySQL mein column collation follow karta hai.
 
 ## Example
 
@@ -154,7 +154,7 @@ WHERE city NOT IN ('Chennai', NULL);
 1. Query 1 mein `city IN ('Chennai', 'Pune')` teen rows (`idli`, `vada`, `poha`) rakhta hai; `price BETWEEN 30 AND 45` (inclusive) teeno ko pass karta hai; `ORDER BY price DESC` unhe 45, 40, 30 par rakhta hai, aur `LIMIT 2` sirf `poha` aur `idli` print karta hai.
 2. Query 2 `city IS NULL` se `upma` (`id = 6`) nikaalta hai; agar `city = NULL` likhte to 0 rows miltin.
 3. Query 3 `city IS NOT NULL` ke baad `DISTINCT city` chalata hai, isliye `'Chennai'` do baar hone ke bawajood sirf ek baar print hota hai.
-4. Query 4 `NOT IN ('Chennai', NULL)` har row ke liye `UNKNOWN` evaluate karta hai aur 0 rows print karta hai.
+4. Query 4 `NOT IN ('Chennai', NULL)` ko `'Chennai'` rows ke liye `FALSE AND UNKNOWN = FALSE` aur baaki rows ke liye `TRUE AND UNKNOWN = UNKNOWN` evaluate karta hai, isliye koi row `TRUE` nahi hoti aur 0 rows print hoti hain.
 
 ## Common mistakes
 

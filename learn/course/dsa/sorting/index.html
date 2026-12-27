@@ -335,8 +335,8 @@ write tmp back into a</code></pre></figure>
 5
 3
 6</code></pre></figure></div></details>
-<ol start="2"><li><code>{6, 2, 5, 3}</code> par inner loop <code>a.length - 1 - i</code> tak kyun hai? <code>- i</code> hata do to sort galat hoga ya sirf slow?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>- i</code> hataane se sort galat nahi hota, sirf slow hota hai. Bound wale checks <code>6</code> hain, bina bound <code>12</code>. Dono ka ant <code>2 ... 6</code> hai. <code>length - 1</code> isliye hai kyunki <code>j</code> aur <code>j + 1</code> dono padhne hain.</p>
+<ol start="2"><li><code>{7, 3, 9, 4}</code> par inner loop <code>a.length - 1 - i</code> tak kyun hai? <code>- i</code> hata do to sort galat hoga ya sirf slow?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>- i</code> hataane se sort galat nahi hota, sirf slow hota hai. Bound wale checks <code>6</code> hain, bina bound <code>12</code>. Dono ka ant <code>3 ... 9</code> hai. <code>length - 1</code> isliye hai kyunki <code>j</code> aur <code>j + 1</code> dono padhne hain.</p>
 <figure class="code"><figcaption><span>Dsa05Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q2 {
     <span class="tok-k">static</span> <span class="tok-k">int</span> checks(<span class="tok-k">int</span>[] a, <span class="tok-k">boolean</span> skipTail) {
         <span class="tok-k">int</span> seen = <span class="tok-n">0</span>;
@@ -355,8 +355,8 @@ write tmp back into a</code></pre></figure>
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// both finish sorted; the tail bound only cuts checks</span>
-        <span class="tok-k">int</span>[] withBound = {<span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>};
-        <span class="tok-k">int</span>[] noBound = {<span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span>[] withBound = {<span class="tok-n">7</span>, <span class="tok-n">3</span>, <span class="tok-n">9</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span>[] noBound = {<span class="tok-n">7</span>, <span class="tok-n">3</span>, <span class="tok-n">9</span>, <span class="tok-n">4</span>};
         System.out.println(checks(withBound, <span class="tok-l">true</span>));
         System.out.println(checks(noBound, <span class="tok-l">false</span>));
         System.out.println(withBound[<span class="tok-n">0</span>]);
@@ -368,10 +368,10 @@ write tmp back into a</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
 12
-2
-6
-2
-6</code></pre></figure></div></details>
+3
+9
+3
+9</code></pre></figure></div></details>
 <ol start="3"><li>Merge <code>l &gt;= r</code> pe kyun return karta hai? Ek element ko sort karne ko kya bacha hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>l &gt;= r</code> pe return isliye hai kyunki ek index, ya khali range, todne layak nahi. Ek element mein sort karne ko kuch nahi bachta. <code>l = 2, r = 2</code> ek hi slot hai. Woh pehle se order mein hai.</p>
 <figure class="code"><figcaption><span>Dsa05Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q3 {
@@ -396,7 +396,7 @@ split</code></pre></figure></div></details>
 <details class="note qa" id="hi-q5"><summary>Interview mein bubble trace kaise dikhana chahiye?</summary><div class="qa__a prose"><p>Har pass ke baad poori array dikhao (<code>4, 1, 3, 2</code> -&gt; <code>1, 3, 2, 4</code> -&gt; <code>1, 2, 3, 4</code>) aur sorted tail ko alag mark karo taaki inner bound samajh aaye.</p></div></details>
 <h2 id="hi-problems"><a href="#hi-problems" tabindex="-1">Problems</a></h2>
 <p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
-<ol><li><a href="https://leetcode.com/problems/sort-an-array/" rel="noopener noreferrer" target="_blank">Sort an Array</a> — Medium</li><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a> — Medium (baad me, ch07 ke baad)</li><li><a href="https://leetcode.com/problems/merge-sorted-array/" rel="noopener noreferrer" target="_blank">Merge Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element in an Array</a> — Medium (baad me, ch17 ke baad)</li><li><a href="https://leetcode.com/problems/largest-number/" rel="noopener noreferrer" target="_blank">Largest Number</a> — Medium</li><li><a href="https://leetcode.com/problems/relative-sort-array/" rel="noopener noreferrer" target="_blank">Relative Sort Array</a> — Easy</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/sort-an-array/" rel="noopener noreferrer" target="_blank">Sort an Array</a> — Medium</li><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a> — Medium (baad me, ch07 ke baad)</li><li><a href="https://leetcode.com/problems/merge-sorted-array/" rel="noopener noreferrer" target="_blank">Merge Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element in an Array</a> — Medium (baad me, ch15 ke baad)</li><li><a href="https://leetcode.com/problems/largest-number/" rel="noopener noreferrer" target="_blank">Largest Number</a> — Medium (custom Comparator, §3.2)</li><li><a href="https://leetcode.com/problems/relative-sort-array/" rel="noopener noreferrer" target="_blank">Relative Sort Array</a> — Easy (custom Comparator, §3.2)</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../recursion/"><span>Pichla</span><strong>Recursion</strong></a><a class="pager__next" href="../binary-search/"><span>Agla</span><strong>Binary Search</strong></a></nav>
     </div>
@@ -623,8 +623,8 @@ write tmp back into a</code></pre></figure>
 5
 3
 6</code></pre></figure></div></details>
-<ol start="2"><li>On <code>{6, 2, 5, 3}</code>, why does the inner loop go to <code>a.length - 1 - i</code>? If you remove <code>- i</code>, does the sort become wrong, or only slow?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Removing <code>- i</code> does not make the sort wrong. It only makes it slower. The bounded run does <code>6</code> checks and the unbounded run does <code>12</code>. Both end at <code>2 ... 6</code>. <code>length - 1</code> exists because the body reads <code>j</code> and <code>j + 1</code>.</p>
+<ol start="2"><li>On <code>{7, 3, 9, 4}</code>, why does the inner loop go to <code>a.length - 1 - i</code>? If you remove <code>- i</code>, does the sort become wrong, or only slow?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Removing <code>- i</code> does not make the sort wrong. It only makes it slower. The bounded run does <code>6</code> checks and the unbounded run does <code>12</code>. Both end at <code>3 ... 9</code>. <code>length - 1</code> exists because the body reads <code>j</code> and <code>j + 1</code>.</p>
 <figure class="code"><figcaption><span>Dsa05Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q2 {
     <span class="tok-k">static</span> <span class="tok-k">int</span> checks(<span class="tok-k">int</span>[] a, <span class="tok-k">boolean</span> skipTail) {
         <span class="tok-k">int</span> seen = <span class="tok-n">0</span>;
@@ -643,8 +643,8 @@ write tmp back into a</code></pre></figure>
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// both finish sorted; the tail bound only cuts checks</span>
-        <span class="tok-k">int</span>[] withBound = {<span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>};
-        <span class="tok-k">int</span>[] noBound = {<span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span>[] withBound = {<span class="tok-n">7</span>, <span class="tok-n">3</span>, <span class="tok-n">9</span>, <span class="tok-n">4</span>};
+        <span class="tok-k">int</span>[] noBound = {<span class="tok-n">7</span>, <span class="tok-n">3</span>, <span class="tok-n">9</span>, <span class="tok-n">4</span>};
         System.out.println(checks(withBound, <span class="tok-l">true</span>));
         System.out.println(checks(noBound, <span class="tok-l">false</span>));
         System.out.println(withBound[<span class="tok-n">0</span>]);
@@ -656,10 +656,10 @@ write tmp back into a</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
 12
-2
-6
-2
-6</code></pre></figure></div></details>
+3
+9
+3
+9</code></pre></figure></div></details>
 <ol start="3"><li>Why does merge return when <code>l &gt;= r</code>? What is left to sort in one element?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Merge returns when <code>l &gt;= r</code> because one index, or an empty range, is not worth a split. One element has nothing left to sort. <code>l = 2, r = 2</code> is a single slot. It is already in order.</p>
 <figure class="code"><figcaption><span>Dsa05Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa05Q3 {
@@ -684,7 +684,7 @@ split</code></pre></figure></div></details>
 <details class="note qa" id="en-q5"><summary>How should a bubble trace be shown in an interview?</summary><div class="qa__a prose"><p>Show the array after each pass (<code>4, 1, 3, 2</code> -&gt; <code>1, 3, 2, 4</code> -&gt; <code>1, 2, 3, 4</code>) and mark the growing sorted tail to justify the inner bound.</p></div></details>
 <h2 id="en-problems"><a href="#en-problems" tabindex="-1">Problems</a></h2>
 <p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
-<ol><li><a href="https://leetcode.com/problems/sort-an-array/" rel="noopener noreferrer" target="_blank">Sort an Array</a> — Medium</li><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a> — Medium (later, after ch07)</li><li><a href="https://leetcode.com/problems/merge-sorted-array/" rel="noopener noreferrer" target="_blank">Merge Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element in an Array</a> — Medium (later, after ch17)</li><li><a href="https://leetcode.com/problems/largest-number/" rel="noopener noreferrer" target="_blank">Largest Number</a> — Medium</li><li><a href="https://leetcode.com/problems/relative-sort-array/" rel="noopener noreferrer" target="_blank">Relative Sort Array</a> — Easy</li></ol></div>
+<ol><li><a href="https://leetcode.com/problems/sort-an-array/" rel="noopener noreferrer" target="_blank">Sort an Array</a> — Medium</li><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a> — Medium (later, after ch07)</li><li><a href="https://leetcode.com/problems/merge-sorted-array/" rel="noopener noreferrer" target="_blank">Merge Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" rel="noopener noreferrer" target="_blank">Kth Largest Element in an Array</a> — Medium (later, after ch15)</li><li><a href="https://leetcode.com/problems/largest-number/" rel="noopener noreferrer" target="_blank">Largest Number</a> — Medium (custom Comparator, §3.2)</li><li><a href="https://leetcode.com/problems/relative-sort-array/" rel="noopener noreferrer" target="_blank">Relative Sort Array</a> — Easy (custom Comparator, §3.2)</li></ol></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../recursion/"><span>Previous</span><strong>Recursion</strong></a><a class="pager__next" href="../binary-search/"><span>Next</span><strong>Binary Search</strong></a></nav>
     </div>

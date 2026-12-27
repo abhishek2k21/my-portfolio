@@ -256,6 +256,11 @@ true</code></pre></figure>
         bestDiameter = Math.max(bestDiameter, lh + rh);
         <span class="tok-k">return</span> <span class="tok-n">1</span> + Math.max(lh, rh);
     }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> diameter(MNode root) {
+        bestDiameter = <span class="tok-n">0</span>;
+        height(root);
+        <span class="tok-k">return</span> bestDiameter;
+    }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// height (nodes) is 3, diameter (edges: 4-2-1-3) is 3</span>
         MNode root = <span class="tok-k">new</span> MNode(<span class="tok-n">1</span>);
@@ -263,7 +268,7 @@ true</code></pre></figure>
         root.right = <span class="tok-k">new</span> MNode(<span class="tok-n">3</span>);
         root.left.left = <span class="tok-k">new</span> MNode(<span class="tok-n">4</span>);
         System.out.println(height(root));
-        System.out.println(bestDiameter);
+        System.out.println(diameter(root));
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
@@ -509,6 +514,11 @@ true</code></pre></figure>
         bestDiameter = Math.max(bestDiameter, lh + rh);
         <span class="tok-k">return</span> <span class="tok-n">1</span> + Math.max(lh, rh);
     }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> diameter(MNode root) {
+        bestDiameter = <span class="tok-n">0</span>;
+        height(root);
+        <span class="tok-k">return</span> bestDiameter;
+    }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// height (nodes) is 3, diameter (edges: 4-2-1-3) is 3</span>
         MNode root = <span class="tok-k">new</span> MNode(<span class="tok-n">1</span>);
@@ -516,7 +526,7 @@ true</code></pre></figure>
         root.right = <span class="tok-k">new</span> MNode(<span class="tok-n">3</span>);
         root.left.left = <span class="tok-k">new</span> MNode(<span class="tok-n">4</span>);
         System.out.println(height(root));
-        System.out.println(bestDiameter);
+        System.out.println(diameter(root));
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>

@@ -15,7 +15,7 @@ Once a table grows beyond a handful of rows, you need a way to pull out only the
 
 A filter keeps a row only when its `WHERE` condition evaluates to `TRUE` (rows evaluating to `FALSE` or `UNKNOWN` are dropped). `AND` requires both sides to be true, whereas `OR` passes if either side is true. The first query combines `IN ('Chennai', 'Pune')` and `BETWEEN 30 AND 45` (inclusive of both endpoints) with `AND`, then sorts with `ORDER BY price DESC, name` (highest price first, breaking ties alphabetically by `name`) and trims the output with `LIMIT 2`.
 
-Missing values use `NULL`, which is not a regular value—so `= NULL` always evaluates to `UNKNOWN`. Query 2 uses `IS NULL` to find `upma`. Query 3 pairs `IS NOT NULL` with `DISTINCT` to return each unique city once. Query 4 demonstrates the `NOT IN` + `NULL` trap: `city NOT IN ('Chennai', NULL)` expands to `city != 'Chennai' AND city != NULL`, which is always `UNKNOWN` and returns 0 rows (prefer `NOT EXISTS` instead).
+Missing values use `NULL`, which is not a regular value—so `= NULL` always evaluates to `UNKNOWN`. Query 2 uses `IS NULL` to find `upma`. Query 3 pairs `IS NOT NULL` with `DISTINCT` to return each unique city once. Query 4 demonstrates the `NOT IN` + `NULL` trap: `city NOT IN ('Chennai', NULL)` expands to `city != 'Chennai' AND city != NULL`—which evaluates to `FALSE AND UNKNOWN = FALSE` for `'Chennai'` rows and `TRUE AND UNKNOWN = UNKNOWN` for all other rows, so no row ever evaluates to `TRUE` and it returns 0 rows (prefer `NOT EXISTS` instead).
 
 Across engines, text pattern matching (`LIKE`, where `%` matches zero or more characters and `_` matches one character) also differs: SQLite ASCII `LIKE` and MySQL's default `utf8mb4` collation are case-insensitive, whereas PostgreSQL `LIKE` is case-sensitive (`ILIKE` is case-insensitive). Plain `=` is case-sensitive in SQLite and PostgreSQL, but follows column collation in MySQL.
 
@@ -154,7 +154,7 @@ WHERE city NOT IN ('Chennai', NULL);
 1. In Query 1, `city IN ('Chennai', 'Pune')` keeps three rows (`idli`, `vada`, `poha`); `price BETWEEN 30 AND 45` (inclusive) passes all three; `ORDER BY price DESC` orders them 45, 40, 30, and `LIMIT 2` prints only `poha` and `idli`.
 2. Query 2 uses `city IS NULL` to return `upma` (`id = 6`); writing `city = NULL` would return 0 rows.
 3. Query 3 filters `city IS NOT NULL` and applies `DISTINCT city`, so `'Chennai'` appears once even though two rows have it.
-4. Query 4 evaluates `NOT IN ('Chennai', NULL)` as `UNKNOWN` for every row and returns 0 rows.
+4. Query 4 evaluates `NOT IN ('Chennai', NULL)` as `FALSE AND UNKNOWN = FALSE` for `'Chennai'` rows and `TRUE AND UNKNOWN = UNKNOWN` for all other rows, so no row evaluates to `TRUE` and 0 rows are returned.
 
 ## Common mistakes
 

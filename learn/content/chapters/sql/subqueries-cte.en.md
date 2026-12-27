@@ -19,7 +19,7 @@ Think of a CTE like a chef's prep bowl on a kitchen counter: you chop the expens
 
 A **correlated subquery** works differently: instead of running once up front, it acts like a teacher checking each student's score against *that student's own class average*. The inner query references a column from the outer row (`d2.category = d.category`), so it conceptually re-evaluates per outer row.
 
-Finally, watch out for the **`NOT IN` `NULL` trap** (see also the `NULL` handling chapter). In SQL's three-valued logic (`TRUE`, `FALSE`, `UNKNOWN`), `id NOT IN (1, 4, NULL)` expands to `id != 1 AND id != 4 AND id != NULL`. Because `id != NULL` is always `UNKNOWN`, the whole `AND` expression can never be `TRUE`—so `NOT IN` returns **zero rows** whenever the subquery yields even a single `NULL`. `NOT EXISTS` avoids this trap because it tests whether a matching row exists rather than comparing against `NULL`.
+Finally, watch out for the **`NOT IN` `NULL` trap** (also covered in the filtering and sorting chapter). In SQL's three-valued logic (`TRUE`, `FALSE`, `UNKNOWN`), `id NOT IN (1, 4, NULL)` expands to `id != 1 AND id != 4 AND id != NULL`. Matching rows (`1`, `4`) evaluate to `FALSE AND UNKNOWN = FALSE`, whereas non-matching rows evaluate to `TRUE AND UNKNOWN = UNKNOWN`—so no row ever evaluates to `TRUE`, and `NOT IN` returns **zero rows** whenever the subquery yields even a single `NULL`. `NOT EXISTS` avoids this trap because it tests whether a matching row exists rather than comparing against `NULL`.
 
 ## Example
 
@@ -195,7 +195,7 @@ In Query 3, `featured` holds `(1, 4, NULL)`. For `idli` (`id = 2`), SQL evaluate
 2. Why did Query 3 return zero rows even though `idli`, `vada`, and `chai` are not in `featured`?
 
 :::answer
-`featured` contains a `NULL` row. `id NOT IN (1, 4, NULL)` becomes `id != 1 AND id != 4 AND id != NULL`, which evaluates to `UNKNOWN` for every row, so `WHERE` drops all rows.
+`featured` contains a `NULL` row. `id NOT IN (1, 4, NULL)` becomes `id != 1 AND id != 4 AND id != NULL`: matching rows (`1`, `4`) evaluate to `FALSE AND UNKNOWN = FALSE`, while non-matching rows (`2`, `3`, `5`) evaluate to `TRUE AND UNKNOWN = UNKNOWN`, so `WHERE` drops all rows.
 :::
 
 3. How does `NOT EXISTS` in Query 4 avoid the `NULL` trap?
@@ -251,7 +251,7 @@ Not automatically. A CTE is primarily a readability and structuring tool. Modern
 ### Say this in the interview:
 
 - "A `WITH` CTE names a temporary step for one statement to keep multi-step queries readable, whereas a correlated subquery references the outer row to compare each row against its own group."
-- "Never use `NOT IN (subquery)` when the column can contain `NULL`—one `NULL` makes the whole condition `UNKNOWN` and returns zero rows; use `NOT EXISTS` instead."
+- "Never use `NOT IN (subquery)` when the column can contain `NULL`—one `NULL` means matching rows evaluate to `FALSE` and non-matching rows evaluate to `UNKNOWN`, so zero rows pass `WHERE`; use `NOT EXISTS` instead."
 
 ## Problems
 

@@ -297,7 +297,7 @@ Work these next. Open the statement, solve it, then check the tag. The tag is th
 
 1. [Valid Anagram](https://leetcode.com/problems/valid-anagram/) — Easy
 2. [First Unique Character in a String](https://leetcode.com/problems/first-unique-character-in-a-string/) — Easy
-3. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) — Medium (later, after ch9)
-4. [Group Anagrams](https://leetcode.com/problems/group-anagrams/) — Medium (later, after ch10)
-5. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy (later, after ch8)
-6. [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) — Medium (later, after ch8/DP)
+3. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) — Medium (later, after ch08)
+4. [Group Anagrams](https://leetcode.com/problems/group-anagrams/) — Medium (later, after ch09)
+5. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) — Easy (later, after ch07)
+6. [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) — Medium (later, after ch07/ch20 DP)

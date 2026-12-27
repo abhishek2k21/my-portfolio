@@ -17,7 +17,7 @@ Think of a **regular view** (`CREATE VIEW`) like a clean window looking onto a b
 
 Think of a **materialized view** (`CREATE MATERIALIZED VIEW` in PostgreSQL) like a photograph of that street: it actually stores the computed rows on disk so expensive joins and aggregations read instantaneously. The trade-off is staleness—the snapshot does not reflect new base-table writes until you run `REFRESH MATERIALIZED VIEW`. (MySQL and SQLite do not have native `CREATE MATERIALIZED VIEW`; teams simulate them with summary tables or triggers.)
 
-A **stored procedure** is a named block of SQL statements saved in the database so callers can execute multi-step logic in one round trip. Calling a procedure is not automatically atomic on its own—with autocommit enabled, earlier statements can commit even if a later statement fails, so wrap multi-step writes in an explicit transaction (`START TRANSACTION` / `COMMIT` with rollback on error in MySQL, or explicit transaction/exception handling in PostgreSQL). SQLite has no `CREATE PROCEDURE` support, so our runnable SQLite examples cover views, while the procedure and materialized view blocks below are marked illustrative with their exact dialects:
+A **stored procedure** is a named block of SQL statements saved in the database so callers can execute multi-step logic in one round trip. Atomicity differs by engine: in **MySQL**, with autocommit enabled, each statement inside a procedure commits individually, so a later failure leaves earlier writes committed (partial commit) unless you wrap them in `START TRANSACTION` / `COMMIT` with a `ROLLBACK` handler. In **PostgreSQL**, a `CALL` runs inside a single outer transaction by default, so an unhandled error rolls back the entire call atomically (unless the procedure itself issues `COMMIT` mid-way). SQLite has no `CREATE PROCEDURE` support, so our runnable SQLite examples cover views, while the procedure and materialized view blocks below are marked illustrative with their exact dialects:
 
 - **MySQL:** Uses `DELIMITER //`, `CREATE PROCEDURE name(IN ..., OUT ...)`, `BEGIN ... END`, and `CALL name(...)`.
 - **PostgreSQL:** Uses `CREATE PROCEDURE name(...) LANGUAGE plpgsql AS $$ BEGIN ... END; $$;` and `CALL name(...)` (supported since PostgreSQL 11; older code often uses `CREATE FUNCTION ... RETURNS ...` called via `SELECT`).
@@ -164,7 +164,7 @@ In Query 3, `cat_summary` groups the 6 dishes into `north` (`2` items, avg `105`
 - Forgetting to run `REFRESH MATERIALIZED VIEW` in PostgreSQL after base-table writes, causing dashboards to serve stale numbers.
 - Pasting MySQL `DELIMITER // ... BEGIN ... END //` procedure syntax into PostgreSQL (which uses `LANGUAGE plpgsql AS $$ ... $$`).
 - Inserting through a filtered view like `costly` on PostgreSQL or MySQL without `WITH CHECK OPTION`, which can insert rows that vanish from the view itself (on SQLite, views are read-only and not updatable without `INSTEAD OF` triggers). Write directly to the base table.
-- Assuming a stored procedure is automatically atomic—always wrap multi-step writes in an explicit transaction (`START TRANSACTION` / `ROLLBACK` on error) when all-or-nothing behavior is required.
+- Assuming a stored procedure is automatically atomic in MySQL—with autocommit on, earlier statements commit even if a later one fails, so wrap MySQL multi-step writes in `START TRANSACTION` and a `ROLLBACK` handler (whereas a PostgreSQL `CALL` runs in a single transaction and rolls back completely on an unhandled error unless it commits mid-way).
 
 ## Summary
 
@@ -241,7 +241,7 @@ A standard `REFRESH MATERIALIZED VIEW` locks the view against reads while rebuil
 ### Say this in the interview:
 
 - "A regular `VIEW` stores only the `SELECT` query and always shows live data, whereas a PostgreSQL `MATERIALIZED VIEW` stores computed rows on disk and needs `REFRESH MATERIALIZED VIEW`."
-- "Stored procedures package multi-step SQL in the engine (`DELIMITER //` in MySQL, `LANGUAGE plpgsql` in PostgreSQL), and still need explicit transaction handling when multiple writes must be atomic."
+- "Stored procedures package multi-step SQL in the engine (`DELIMITER //` in MySQL, `LANGUAGE plpgsql` in PostgreSQL): MySQL commits statement-by-statement under autocommit unless wrapped in `START TRANSACTION` / `ROLLBACK`, whereas a PostgreSQL `CALL` runs in a single transaction with full rollback on error."
 - "SQLite views are read-only (no `WITH CHECK OPTION` or `CREATE PROCEDURE`), whereas simple single-table views in PostgreSQL and MySQL are updatable."
 
 ## Problems
