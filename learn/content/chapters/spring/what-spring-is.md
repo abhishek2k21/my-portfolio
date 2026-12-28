@@ -71,6 +71,8 @@ Starter woh hai jisse aap room ki type maangte ho. Web starter add karo (chapter
 Auto-configuration ke beans conditional hote hain. `@ConditionalOnClass` ka matlab: yeh bean tabhi banao jab woh class classpath pe ho. `@ConditionalOnMissingBean` ka matlab: tabhi banao jab aapne apna bean na banaya ho. Yeh bharosa sirf auto-configuration mein hai, kyunki Boot auto-configuration ko aapki config ke baad process karta hai—tab tak aapka bean dikh chuka hota hai, isliye Boot peeche hat jaata hai. Apni `@Configuration` class mein yahi annotation order par nirbhar hai: condition aapke doosre bean ke register hone se pehle check ho jaaye to duplicate bean ban sakta hai. Isliye `@ConditionalOnMissingBean` ko auto-configuration ka tool samjho, apni config ka nahi.
 
 ```java
+package dev.learn.library;
+
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -83,6 +85,13 @@ class FeeAutoConfiguration {
         return new Fee(40); // sirf tab, jab aapne apna Fee bean na banaya ho
     }
 }
+```
+
+Sirf `@AutoConfiguration` likhne se class register nahi hoti. Boot auto-configuration classes ko classpath par rakhi ek registration file se dhoondhta hai: class ka fully qualified name, ek line mein ek, `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` mein likho. Yahi file starter jar ka tareeka hai Boot ko bolne ka "is class ko consider karo" — `@EnableAutoConfiguration` use padhti hai, phir upar wali conditions tay karti hain ki uske beans banein ya nahi. Boot 3.x mein bhi yahi file hai, isliye interview jawab bhi yahi hai. Entry bhool gaye to Boot class ko aapki config ke baad auto-configuration ke roop mein kabhi process nahi karega — starter jar mein, jahan use koi component-scan nahi karta, woh milti hi nahi.
+
+```text
+# src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+dev.learn.library.FeeAutoConfiguration
 ```
 
 Samajh na aaye ki bean kyun bana? App ko `--debug` ke saath start karo. Boot conditions report print karta hai: positive matches (kaun se beans bane, aur kyun) aur negative matches (kaun se skip hue, aur kyun). Guess karne se pehle woh report padho.
@@ -183,17 +192,17 @@ Khud try karo. Ek parking desk ko `new Desk(new Fee(75))` se banaya gaya hai, au
 ## Common mistakes
 
 - Spring ko language maan lena. Woh library hai, aur Boot us library ko start karta hai.
-- Fee chahiye us class ke andar `new Fee()` rakhna, phir yeh dekhna ki test price kyun nahi badal sakta.
+- Fee chahiye us class ke andar `new Fee()` rakhna, phir yeh dekhna ki test price kyun nahi badal sakta; ya ek fee share karne ke liye number 40 ko do classes mein copy karna. Wahi object pass karo.
 - Compile hone wale program ko sahi maan lena. `HiddenNew` compile hota hai aur 50 print karta hai.
 - Annotation ka intezaar karna jab constructor mein helper dena Java Core mein pehle se hai. Aur `@ConditionalOnMissingBean` ko apni `@Configuration` mein lagakar hamesha peeche hatne ki ummeed karna: woh bharosa sirf auto-configuration mein hai, apni config mein order matter karta hai aur duplicate bean ban sakta hai.
-- Ek fee share karne ke liye number 40 ko do classes mein copy karna. Wahi object pass karo.
+- `@AutoConfiguration` likhkar class ko `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` mein list karna bhool jaana. Us entry ke bina Boot use auto-configuration ke roop mein process nahi karta; starter jar mein uske beans chup chaap kabhi aate hi nahi.
 - Versions mix karna: is Boot 4.2.0 course mein Boot 3 ke starter naam likhna, ya Boot 3.x interview jawab mein ulta karna.
 
 ## Summary
 
 - **Andar ka new.** Gate ke andar `new` fee ko chhupata hai. Print 50 hai, aur 40 andar aa nahi sakti.
 - **Injection.** `main` `Fee(40)` banati hai aur use deti hai. Print 40 hai.
-- **Auto-configuration.** `@SpringBootApplication` matlab config, auto-configuration, aur component scan. `@ConditionalOnMissingBean` auto-configuration mein peeche hat-ta hai kyunki woh aapki config ke baad process hoti hai; apni `@Configuration` mein woh order-dependent hai. `--debug` conditions report dikhata hai.
+- **Auto-configuration.** `@SpringBootApplication` matlab config, auto-configuration, aur component scan. `@AutoConfiguration` class tab register hoti hai jab uska fully qualified name `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` mein likha ho; sirf annotation use register nahi karti. `@ConditionalOnMissingBean` auto-configuration mein peeche hat-ta hai kyunki woh aapki config ke baad process hoti hai; apni `@Configuration` mein woh order-dependent hai. `--debug` conditions report dikhata hai.
 - **Starters.** Starter jars ko classpath pe rakhta hai. Phir Boot matching beans banata hai, jaise web starter pe server.
 - **Versions.** Yeh course Boot 4.2.0 hai. Interview baseline Boot 3.x hai, aur jahan farak hai wahan dono naam milenge.
 
@@ -236,7 +245,7 @@ Bolo: "Yeh ek mein teen annotations hain: @SpringBootConfiguration, @EnableAutoC
 :::qa
 Auto-configuration kaise decide karti hai ki kya banana hai?
 ---
-Bolo: "Woh conditions check karti hai, jaise classpath pe @ConditionalOnClass aur @ConditionalOnMissingBean. Auto-configuration meri config ke baad process hoti hai, isliye main apna bean banaoon to Boot peeche hat jaata hai; apni @Configuration mein @ConditionalOnMissingBean order-dependent hai. --debug conditions report print karta hai."
+Bolo: "Boot candidate classes META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports se padhta hai, phir conditions check karta hai, jaise classpath pe @ConditionalOnClass aur @ConditionalOnMissingBean. Auto-configuration meri config ke baad process hoti hai, isliye main apna bean banaoon to Boot peeche hat jaata hai; apni @Configuration mein @ConditionalOnMissingBean order-dependent hai. --debug conditions report print karta hai."
 :::
 
 :::qa

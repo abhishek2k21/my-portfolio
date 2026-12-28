@@ -134,15 +134,41 @@ Baar-baar wahi row padhna mehnga ho toh `@Cacheable` result yaad rakh leta hai: 
 ```java StudentCache.java
 package dev.learn.library;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
 @Configuration
 @EnableCaching
 class CacheConfig {
+}
+
+// The types StudentCache uses, defined here so the file compiles as shown.
+record StudentView(Long id, String name, int fee) {
+}
+
+@Entity
+class StudentRow {
+    @Id
+    private Long id;
+    private String name;
+    private int fee;
+
+    protected StudentRow() {
+    }
+
+    Long getId() { return id; }
+    String getName() { return name; }
+    int getFee() { return fee; }
+    void setFee(int fee) { this.fee = fee; }
+}
+
+interface StudentRepo extends JpaRepository<StudentRow, Long> {
 }
 
 @Service

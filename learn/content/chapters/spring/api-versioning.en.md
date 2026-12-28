@@ -48,7 +48,7 @@ Header versioning keeps the URL unchanged at `/cards/{id}` while the client send
 
 Media-type versioning keeps the URL at `/cards/{id}` and puts the version in the `Accept` header: `Accept: application/vnd.library.v2+json`. In Spring this is the `produces` attribute on `@GetMapping`. It is the most REST-pure option, but it is hard to test by typing a URL in a browser, and an `Accept` value that matches no method gives 406 Not Acceptable, not a silent default. Query versioning (`?version=1`) also exists; query values are easily dropped from shared links, so it is rarely the first choice.
 
-Pick one strategy per API. The code below shows header and media-type classes as alternatives; if you stack path, header, and media-type mappings on the same path, one request can match two methods and Spring fails with an ambiguous mapping.
+Pick one strategy per API. The code below shows header and media-type classes as alternatives. Stacking path, header, and media-type mappings on the same path does **not** fail startup: their conditions differ, so they are not identical mappings. When one request matches several methods, Spring picks the most specific match — a mapping narrowed by a header or `produces` condition beats a plain path mapping. That winner is decided by specificity rules the client cannot see, so which shape a client gets is hard to predict. The truly ambiguous case is two methods with identical mappings (same path, method, and conditions): that one does fail at startup.
 
 | | URI (path) | Header | Media type |
 | --- | --- | --- | --- |
@@ -106,8 +106,8 @@ class CardVersions {
     }
 }
 
-// Alternatives below: pick ONE strategy per API. Do not stack all three
-// on the same path, or one request can match two methods at once.
+// Alternatives below: pick ONE strategy per API. Stacking all three on
+// the same path still starts; the most specific match silently wins.
 @RestController
 class CardHeaderVersions {
     @GetMapping(value = "/cards/{id}", headers = "Api-Version=1")
@@ -167,14 +167,14 @@ Try it yourself. New input: `GET /v2/cards/c2` and `GET /v2/cards/c9`. What does
 - Hiding a default for a missing header or query and handing the old shape to a new client.
 - Removing v1 while some client still calls it, or deprecating silently with no document note and no `Sunset` date.
 - Ignoring `{id}` and returning a hardcoded fee for every card. Look the card up by id; an unknown id gets 404, not a fake card.
-- Stacking path, header, and media-type versioning on one path. Pick one strategy, or mappings turn ambiguous.
+- Stacking path, header, and media-type versioning on one path. It does not fail startup — the most specific match silently wins, so clients cannot predict which shape they get. Pick one strategy. Only identical mappings (same path, method, and conditions) fail at startup as ambiguous.
 
 ## Summary
 
 - **v1 and v2.** Both look the card up by `{id}` in the map (`c1`: fee 40, tax 4; `c2`: fee 70, tax 7). `/v1/cards/c1` returns `FeeOnly`, and the JSON holds only fee `40`; `/v2/cards/c1` returns `FeeTax`, with fee `40` and tax `4`.
 - **Two kinds of 404.** An unknown id (`/v1/cards/c9`) reaches a mapped method but finds no card, so `lookup` answers 404. No method is mapped on `/v9/cards/{id}` at all, so the sample status there is also `404`.
 - **Path and old client.** A fresher API keeps the version in the URL, so the mapping is visible, and v1 stays until no client calls that shape.
-- **Strategies.** URI, header, and media type (`Accept` + `produces`) all work; pick one per API. No media-type match is 406.
+- **Strategies.** URI, header, and media type (`Accept` + `produces`) all work; pick one per API. Stacking them does not fail startup — the most specific match wins — but that winner is hard for clients to predict. No media-type match is 406.
 - **Deprecation.** Announce it in the document with a `Sunset` date, keep the old shape until then, then remove it (404, or a deliberate 410).
 
 The next chapter is Spring Data JPA, where a repository method finds a row from its name.
@@ -222,5 +222,5 @@ Mark it deprecated in the OpenAPI document, send `Deprecation` and `Sunset` head
 :::qa
 Can you use two versioning strategies together?
 ---
-No, pick one per API. Stacking path, header, and media-type mappings on the same path lets one request match two methods, and Spring fails with an ambiguous mapping.
+Pick one per API. Stacking path, header, and media-type mappings on the same path does not fail startup, because their conditions differ; when a request matches several methods, Spring picks the most specific match, so the winning shape is hard for clients to predict. Only two identical mappings — same path, method, and conditions — fail at startup as ambiguous.
 :::

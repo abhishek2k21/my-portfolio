@@ -220,15 +220,41 @@
 <p>Baar-baar wahi row padhna mehnga ho toh <code>@Cacheable</code> result yaad rakh leta hai: pehli call database, agli calls cache se. <code>@EnableCaching</code> aur cache starter chahiye. Do trap yaad rakho. Pehla, self-invocation: <code>this.one(id)</code> proxy ko bypass karta hai, cache kabhi lagta hi nahi — bilkul chapter 23 ke <code>this.both()</code> jaisa. Doosra, eviction: fee update karke cache na hataya toh purani fee milti rahegi. Isliye update par <code>@CacheEvict</code> lagao, ya TTL rakho taaki entry khud expire ho. Cache hamesha purana data de sakta hai — paisa aur permission jaise data par soch kar lagao.</p>
 <figure class="code"><figcaption><span>StudentCache.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
 
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.Id;
 <span class="tok-k">import</span> org.springframework.cache.annotation.CacheEvict;
 <span class="tok-k">import</span> org.springframework.cache.annotation.Cacheable;
 <span class="tok-k">import</span> org.springframework.cache.annotation.EnableCaching;
 <span class="tok-k">import</span> org.springframework.context.annotation.Configuration;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
 <span class="tok-k">import</span> org.springframework.stereotype.Service;
 
 <span class="tok-a">@Configuration</span>
 <span class="tok-a">@EnableCaching</span>
 <span class="tok-k">class</span> CacheConfig {
+}
+
+<span class="tok-c">// The types StudentCache uses, defined here so the file compiles as shown.</span>
+<span class="tok-k">record</span> StudentView(Long id, String name, <span class="tok-k">int</span> fee) {
+}
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> StudentRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+
+    <span class="tok-k">protected</span> StudentRow() {
+    }
+
+    Long getId() { <span class="tok-k">return</span> id; }
+    String getName() { <span class="tok-k">return</span> name; }
+    <span class="tok-k">int</span> getFee() { <span class="tok-k">return</span> fee; }
+    <span class="tok-k">void</span> setFee(<span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.fee = fee; }
+}
+
+<span class="tok-k">interface</span> StudentRepo <span class="tok-k">extends</span> JpaRepository&lt;StudentRow, Long&gt; {
 }
 
 <span class="tok-a">@Service</span>
@@ -549,15 +575,41 @@ Meera
 <p>When reading the same row again and again is costly, <code>@Cacheable</code> remembers the result: first call hits the database, later calls come from cache. You need <code>@EnableCaching</code> and the cache starter. Remember two traps. First, self-invocation: <code>this.one(id)</code> bypasses the proxy and the cache never applies — exactly like chapter 23's <code>this.both()</code>. Second, eviction: update the fee without clearing the cache and the old fee keeps coming back. So put <code>@CacheEvict</code> on the update, or set a TTL so entries expire on their own. A cache can always serve stale data — think before caching money or permissions.</p>
 <figure class="code"><figcaption><span>StudentCache.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
 
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.Id;
 <span class="tok-k">import</span> org.springframework.cache.annotation.CacheEvict;
 <span class="tok-k">import</span> org.springframework.cache.annotation.Cacheable;
 <span class="tok-k">import</span> org.springframework.cache.annotation.EnableCaching;
 <span class="tok-k">import</span> org.springframework.context.annotation.Configuration;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
 <span class="tok-k">import</span> org.springframework.stereotype.Service;
 
 <span class="tok-a">@Configuration</span>
 <span class="tok-a">@EnableCaching</span>
 <span class="tok-k">class</span> CacheConfig {
+}
+
+<span class="tok-c">// The types StudentCache uses, defined here so the file compiles as shown.</span>
+<span class="tok-k">record</span> StudentView(Long id, String name, <span class="tok-k">int</span> fee) {
+}
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> StudentRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+
+    <span class="tok-k">protected</span> StudentRow() {
+    }
+
+    Long getId() { <span class="tok-k">return</span> id; }
+    String getName() { <span class="tok-k">return</span> name; }
+    <span class="tok-k">int</span> getFee() { <span class="tok-k">return</span> fee; }
+    <span class="tok-k">void</span> setFee(<span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.fee = fee; }
+}
+
+<span class="tok-k">interface</span> StudentRepo <span class="tok-k">extends</span> JpaRepository&lt;StudentRow, Long&gt; {
 }
 
 <span class="tok-a">@Service</span>

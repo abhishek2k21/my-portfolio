@@ -10,7 +10,7 @@ code: java
 
 ## Why it matters
 
-Analogy first: a library desk. Anyone can walk in and look at the books on the shelf; no ID card is needed for that. But making a new card, or tearing one up, is desk work, and tearing a card is only for the senior desk person. This service has the same rule: reading is open, writing needs a token, delete is ADMIN only.
+Analogy first: a library desk. Anyone can walk in and look at the books on the shelf; no ID card is needed for that. But making a new card, or tearing one up, is desk work, and tearing a card is only for the senior desk person. This service has the same rule: reading is open (no token needed — but a token that is sent must still be valid), writing needs a token, delete is ADMIN only.
 
 The chapters so far were separate: CRUD in chapter 23, JWT in 25, health in 26, Docker in 27. The capstone joins them into one service. An interviewer asks for exactly this full flow: login, token, `201` with `Location` on create, pagination on list, `403` for the wrong role, `404` for a missing id.
 
@@ -18,7 +18,7 @@ One thing moves beyond chapter 25, and it is the correct model: a token does not
 
 ## Definition
 
-This capstone is a card API: create, list with pagination, read one, update and delete. Reads and health need no token, create and update need a valid JWT, and delete needs the ADMIN role. This API's four errors — `400`, `401`, `403`, `404` — come in one shape, `ProblemDetail`, so the client never parses a different JSON in every place. Note: `401` and `403` do not become ProblemDetail on their own; they need special handlers in the security chain, shown in the code below.
+This capstone is a card API: create, list with pagination, read one, update and delete. Reads and health need no token, but `permitAll` only covers sending no token: if an expired or invalid Bearer token is sent, the Bearer filter rejects it with `401` before authorization is even checked, even on a `permitAll` endpoint. Create and update need a valid JWT, and delete needs the ADMIN role. This API's four errors — `400`, `401`, `403`, `404` — come in one shape, `ProblemDetail` (`title`, `status`, `detail`; validation adds `fields`), so the client never parses a different JSON in every place. Note: `401` and `403` do not become ProblemDetail on their own; they need special handlers in the security chain, shown in the code below.
 
 Small example: `POST /cards` without a token is `401`, the same POST with Meera's token is `201` with `Location: /cards/1`, and `DELETE` with Ravi's MEMBER token is `403`.
 
@@ -210,7 +210,7 @@ class CardApi {
 
 ### Security: exp, roles, BCrypt, secret from env
 
-This part matters most. Four rules. One, the signing secret comes from the `library.jwt-secret` property, which chapter 27's Compose fills from the `LIBRARY_JWT_SECRET` environment variable. There is no secret string in code, and a secret shorter than 32 bytes stops the app from starting. Two, passwords are kept as BCrypt hashes: at login, `passwords.matches` compares against the hash, and the plain password is stored nowhere. Three, the token has both `issuedAt` and `expiresAt`; after 15 minutes the decoder rejects it and the answer is `401`. Four, the token's `roles` claim becomes a `ROLE_ADMIN` or `ROLE_MEMBER` authority, and `@PreAuthorize` keeps delete for ADMIN only.
+This part matters most. Four rules. One, the signing secret comes from the `library.jwt-secret` property, which chapter 27's Compose fills from the `LIBRARY_JWT_SECRET` environment variable. There is no secret string in code, and a secret shorter than 32 bytes stops the app from starting. Two, passwords are kept as BCrypt hashes: at login, `passwords.matches` compares against the hash, and the plain password is stored nowhere. Three, the token has both `issuedAt` and `expiresAt`; after 15 minutes the decoder rejects it and the answer is `401`. That rejection happens in the Bearer filter, before authorization, so it is `401` even on `permitAll` endpoints like `GET /cards`, `/login` and health if the expired (or invalid) token is sent; `permitAll` only lets the no-token request through. Four, the token's `roles` claim becomes a `ROLE_ADMIN` or `ROLE_MEMBER` authority, and `@PreAuthorize` keeps delete for ADMIN only.
 
 ```yaml
 # application.yml - values come from chapter 27 Compose environment
@@ -309,7 +309,8 @@ class SecurityConfig {
             .build();
     }
 
-    // 401: no token, bad token, or expired token.
+    // 401: no token on a protected endpoint, or a bad/expired token on
+    // ANY endpoint - the Bearer filter runs before the permitAll check.
     private AuthenticationEntryPoint problemEntryPoint() {
         return (request, response, ex) -> writeProblem(response, 401,
             "Unauthorized", "token is missing, invalid or expired");
@@ -321,9 +322,12 @@ class SecurityConfig {
     }
     private void writeProblem(HttpServletResponse response, int status,
                               String title, String detail) throws IOException {
+        // Boot 4 advice ProblemDetail omits the default type field, so this
+        // hand-written body must omit it too: exactly title/status/detail,
+        // the same fields the advice emits for 400/404.
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        response.getWriter().write("{\"type\":\"about:blank\",\"title\":\"" + title
+        response.getWriter().write("{\"title\":\"" + title
             + "\",\"status\":" + status + ",\"detail\":\"" + detail + "\"}");
     }
 }
@@ -372,15 +376,15 @@ class AuthApi {
 }
 ```
 
-The `401` versus `403` difference shows here. No token, or an expired one, is `401`: identity is not established. A valid token with too small a role is `403`: identity is established, permission is not. That is why Ravi's delete is `403`. Both bodies are `ProblemDetail`, but only because `problemEntryPoint` and `problemDeniedHandler` are wired into the chain. A wrong password at login returns the same shape too.
+The `401` versus `403` difference shows here. No token on a protected endpoint, or an expired one anywhere, is `401`: identity is not established. A valid token with too small a role is `403`: identity is established, permission is not. That is why Ravi's delete is `403`. Careful: `permitAll` does not ignore a bad token. `GET /cards` with no token is `200`, but the same GET with an expired token sent is `401`, because the Bearer filter authenticates a presented token before authorization decides `permitAll`; the client must drop the expired token or log in again. Both bodies are `ProblemDetail` with the same fields (`title`, `status`, `detail`, no `type` on Boot 4), but only because `problemEntryPoint` and `problemDeniedHandler` are wired into the chain. A wrong password at login returns the same shape too.
 
 There are two users here and their passwords come from the environment. In a real app, users live in a database table with the hash stored there. There is no refresh token in this chapter: when the token expires, log in again. That is the scope.
 
 ### Errors: ProblemDetail
 
-This API's four errors have one shape: `type`, `title`, `status`, `detail`. A validation error also carries `fields`, so the client can say which field is wrong. The content type is `application/problem+json`.
+This API's four errors have one shape: `title`, `status`, `detail` — no `type` field. On Boot 4.2.0 the advice's `ProblemDetail` omits the default `type`, so the hand-written `401`/`403` handlers must omit it too; adding it by hand would make their shape different from `400`/`404`. (Boot 3.x interview baseline: the advice body also carried the default `type` field.) A validation error also carries `fields`, so the client can say which field is wrong. The content type is `application/problem+json`.
 
-But the truth is: that shape does not happen on its own, and it comes from two places. `400` and `404` are errors that reached the controller, caught by the `@RestControllerAdvice` below. `401` and `403` are made in the security filter chain, before the controller, so the advice never sees them. Without handlers their body is empty, not ProblemDetail. That is why `SecurityConfig` above has an `AuthenticationEntryPoint` (for 401) and an `AccessDeniedHandler` (for 403) writing the same JSON by hand. Only the two places together put all four errors in one shape.
+But the truth is: that shape does not happen on its own, and it comes from two places. `400` and `404` are errors that reached the controller, caught by the `@RestControllerAdvice` below. `401` and `403` are made in the security filter chain, before the controller, so the advice never sees them. Without handlers their body is empty, not ProblemDetail. That is why `SecurityConfig` above has an `AuthenticationEntryPoint` (for 401) and an `AccessDeniedHandler` (for 403) writing exactly the same fields (`title`/`status`/`detail`, no `type`) by hand. Only the two places together put all four errors in one shape.
 
 ```java
 import java.util.Map;
@@ -419,13 +423,13 @@ class ApiErrors {
 
 | Call | Token | Role | Answer |
 | --- | --- | --- | --- |
-| `GET /cards`, `GET /cards/1` | not needed | anyone | `200`, a page or one card |
+| `GET /cards`, `GET /cards/1` | none, or a valid one | anyone | `200`, a page or one card; an expired/invalid token sent gets `401` (Bearer filter runs before `permitAll`) |
 | `POST /cards`, `PUT /cards/1` | needed | MEMBER or ADMIN | `201` plus `Location`, or `200` |
 | `DELETE /cards/1` | needed | ADMIN only | `204`; MEMBER gets `403` ProblemDetail (from the denied handler) |
-| Any write without a token | missing | - | `401`, ProblemDetail (from the entry point) |
+| Any write without a token, or any request with an expired/invalid token (even `permitAll` GET) | missing / expired / invalid | - | `401`, ProblemDetail (from the entry point) |
 | Blank name, missing id | valid token | anyone | `400` or `404`, ProblemDetail |
 
-Which one? Keeping reads open is this sample's choice, not a universal rule. If a real library wants private reads, make `GET` `authenticated` and nothing else changes.
+Which one? Keeping reads open is this sample's choice, not a universal rule. Open means no token is required, not that a bad token is ignored: a presented expired/invalid token still gets `401` on a `permitAll` read. If a real library wants private reads, make `GET` `authenticated` and nothing else changes.
 
 ## Example
 
@@ -438,7 +442,7 @@ $ curl -s -o /dev/null -w "%{http_code}\n" -X POST localhost:8080/cards \
 401
 $ curl -s -X POST localhost:8080/cards \
     -H 'Content-Type: application/json' -d '{"name":"Meera","fee":40}'
-{"type":"about:blank","title":"Unauthorized","status":401,"detail":"token is missing, invalid or expired"}
+{"title":"Unauthorized","status":401,"detail":"token is missing, invalid or expired"}
 
 $ TOKEN=$(curl -s -X POST localhost:8080/login \
     -H 'Content-Type: application/json' \
@@ -463,19 +467,21 @@ $ RAVI=$(curl -s -X POST localhost:8080/login -H 'Content-Type: application/json
 $ curl -s -o /dev/null -w "%{http_code}\n" -X DELETE localhost:8080/cards/1 \
     -H "Authorization: Bearer $RAVI"
 403
+$ curl -s -X DELETE localhost:8080/cards/1 -H "Authorization: Bearer $RAVI"
+{"title":"Forbidden","status":403,"detail":"your role does not allow this"}
 
 $ curl -s -o /dev/null -w "%{http_code}\n" -X DELETE localhost:8080/cards/1 \
     -H "Authorization: Bearer $TOKEN"
 204
 $ curl -s localhost:8080/cards/1
-{"type":"about:blank","title":"Card not found","status":404,"detail":"card 1 not found"}
+{"title":"Card not found","status":404,"detail":"card 1 not found"}
 
 $ curl -s -X POST localhost:8080/cards -H "Authorization: Bearer $TOKEN" \
     -H 'Content-Type: application/json' -d '{"name":"","fee":40}'
-{"type":"about:blank","title":"Validation failed","status":400,"detail":"request body is invalid","fields":{"name":"must not be blank"}}
+{"title":"Validation failed","status":400,"detail":"request body is invalid","fields":{"name":"must not be blank"}}
 ```
 
-Line by line: the first POST without a token is `401`, never reaches the controller, and its body is the entry point's ProblemDetail, not empty. After login, create is `201` and `Location: /cards/1` is the new row's address. The list carries its page information. PUT moves the fee from 40 to 55. Ravi can log in, but his delete is a `403` ProblemDetail because he is a MEMBER. Meera is ADMIN, so her delete is `204`. After that, GET on the same id is a `404` ProblemDetail, and a blank name is a `400` ProblemDetail with `name` inside `fields`.
+Line by line: the first POST without a token is `401`, never reaches the controller, and its body is the entry point's ProblemDetail, not empty. After login, create is `201` and `Location: /cards/1` is the new row's address. The list carries its page information. PUT moves the fee from 40 to 55. Ravi can log in, but his delete is a `403` ProblemDetail because he is a MEMBER. Meera is ADMIN, so her delete is `204`. After that, GET on the same id is a `404` ProblemDetail, and a blank name is a `400` ProblemDetail with `name` inside `fields`. All four error bodies shown carry the same fields — `title`, `status`, `detail`, no `type` (the `400` adds `fields`) — matching the Boot 4 advice shape.
 
 Two small plain-Java programs model two calculations from this service: the 15-minute token expiry and the pagination page math. They do not run Spring or a JWT library; the real proof is the curl flow above. Guess: `true` then `false`, then `3` and `5`.
 
@@ -531,25 +537,25 @@ public class PaginationMath {
 Try it yourself, new input: the token was made at 10:00. At 10:16 the same token is sent to `POST /cards` and to `GET /cards`. What does each return?
 
 :::answer
-POST returns a `401` ProblemDetail: the token's `exp` claim is 15 minutes out, the decoder rejects an expired token even when the signature is right, and the entry point writes that shape. GET returns `200`, because reading is `permitAll` and needs no token at all. For POST you must log in again for a new token. That is why a stolen token does not work forever.
+Both return a `401` ProblemDetail. The token's `exp` claim is 15 minutes out, and the Bearer filter rejects an expired token — even when the signature is right — before authorization is checked, so `permitAll` on GET does not save it; the entry point writes that shape. `permitAll` only helps the no-token case: the same GET with no token at all returns `200`. So the client must drop the expired token for reads, and log in again for a new token to POST. That is why a stolen token does not work forever.
 :::
 
 ## Common mistakes
 
-- Making a token without `exp`. A token with no expiry keeps working forever if stolen.
-- Storing passwords as plain text or comparing with `equals`, and writing the signing secret in code. Keep a BCrypt hash and check with `matches`; the secret must come from the environment, and a short secret must stop the app.
-- Returning only `200` on create and forgetting `Location`. The right answer is `201` plus the new row's URL.
-- Sending the whole table in a list without pagination. Take a `Pageable` and send the total count with it.
+- Making a token without `exp` — a token with no expiry keeps working forever if stolen — or storing passwords as plain text or comparing with `equals`, and writing the signing secret in code. Keep a BCrypt hash and check with `matches`; the secret must come from the environment, and a short secret must stop the app.
+- Returning only `200` on create and forgetting `Location`, or sending the whole table in a list without pagination. The right answer is `201` plus the new row's URL; for a list, take a `Pageable` and send the total count with it.
 - Treating `401` and `403` as one thing, or expecting `@RestControllerAdvice` to give them a ProblemDetail body. No identity is `401`; no permission is `403`. They are made in the filter chain and never reach the advice, so you must add an `AuthenticationEntryPoint` and an `AccessDeniedHandler`, or the body is empty.
+- Thinking `permitAll` ignores an expired or invalid token. It does not: the Bearer filter rejects a presented bad token with `401` before authorization, even on `permitAll` endpoints. `permitAll` only covers sending no token.
+- Hand-writing a `type` field into the `401`/`403` body on Boot 4. The advice `ProblemDetail` omits the default `type` there, so the hand-written body must emit exactly `title`/`status`/`detail`, or the four errors stop being one shape.
 - Pasting Boot 4 starter names into a Boot 3 pom, or the reverse. `spring-boot-starter-security-oauth2-resource-server` is the Boot 4 name; in Boot 3 it is `spring-boot-starter-oauth2-resource-server`, and the web and test starter names differ too.
 
 ## Summary
 
 - **CRUD.** Create `201` plus `Location`, list with pagination, update by PUT, delete `204`.
-- **Token.** A 15-minute JWT with an `exp` claim, secret from the environment, short secrets rejected.
+- **Token.** A 15-minute JWT with an `exp` claim, secret from the environment, short secrets rejected. An expired/invalid token sent even to a `permitAll` endpoint gets `401` (Bearer filter runs before authorization); `permitAll` only covers sending no token.
 - **Password.** BCrypt hash, checked with `matches`, plain password stored nowhere.
 - **Roles.** Authority from the `roles` claim, `@PreAuthorize` keeps delete for ADMIN, MEMBER gets `403`.
-- **Errors.** All four errors `400`/`401`/`403`/`404` in `ProblemDetail` shape: `400`/`404` from the advice, `401`/`403` from the security handlers, validation with `fields`.
+- **Errors.** All four errors `400`/`401`/`403`/`404` in one `ProblemDetail` shape — same fields `title`/`status`/`detail`, no `type` on Boot 4, validation adds `fields`: `400`/`404` from the advice, `401`/`403` from the security handlers writing identical fields.
 
 Next and last, chapter 29 is microservices: what happens to calls, retries and data when one service becomes many.
 
@@ -572,7 +578,7 @@ Page counting starts at 0, so page 2 is the third page. The first two pages took
 :::qa
 Why is the exp claim necessary in a JWT?
 ---
-A token without `exp` has no expiry, and a stolen one keeps working forever. Our token sets `expiresAt` 15 minutes out, and after that the decoder rejects it with `401`. A short-lived token is a safer token.
+A token without `exp` has no expiry, and a stolen one keeps working forever. Our token sets `expiresAt` 15 minutes out, and after that the Bearer filter rejects it with `401` before authorization — even on a `permitAll` endpoint if the expired token is sent; `permitAll` only lets a request with no token through. A short-lived token is a safer token.
 :::
 
 :::qa
@@ -584,7 +590,7 @@ I never store a password as plain text; I store a BCrypt hash. At login, `passwo
 :::qa
 What is the difference between 401 and 403?
 ---
-`401` means identity is not established: the token is missing, wrong or expired. `403` means identity is established but permission is not, like a MEMBER deleting. In our service, POST without a token is `401` and Ravi's delete is `403`. Both bodies are ProblemDetail, but not from the advice: they are made in the filter chain, so we added an `AuthenticationEntryPoint` and an `AccessDeniedHandler`.
+`401` means identity is not established: the token is missing, wrong or expired. `403` means identity is established but permission is not, like a MEMBER deleting. In our service, POST without a token is `401`, an expired token sent even to a `permitAll` GET is also `401` because the Bearer filter runs before authorization, and Ravi's delete is `403`. Both bodies are ProblemDetail with the same fields as the advice errors (`title`/`status`/`detail`, no `type` on Boot 4), but not from the advice: they are made in the filter chain, so we added an `AuthenticationEntryPoint` and an `AccessDeniedHandler` writing exactly those fields.
 :::
 
 :::qa

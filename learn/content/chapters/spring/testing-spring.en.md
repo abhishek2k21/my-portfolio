@@ -246,7 +246,7 @@ public class CardRepoTest {
 }
 ```
 
-A query that passes on H2 can fail on Postgres — dialect, types, and constraints differ. Testcontainers runs a real Postgres in a Docker container. (Ahead of teaching: Docker is chapter 27; here, just see the test's shape.) `@ServiceConnection` hands the container's URL, username, and password to Spring automatically, so no `@DynamicPropertySource` copying is needed. The trap is the second annotation: by default `@DataJpaTest` replaces your datasource with an embedded database, so without `@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)` Spring can silently swap in H2 and your Postgres test proves nothing about Postgres — it can even pass with Docker stopped. `Replace.NONE` says: keep the real (container) datasource. In Boot 4.2.0 the import is `org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase`; Boot 3.x uses `org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase`. Testcontainers 2.x (Boot 4) also moved the container class to `org.testcontainers.postgresql.PostgreSQLContainer` with no generic parameter; Boot 3.x / Testcontainers 1.x used `org.testcontainers.containers.PostgreSQLContainer<?>`. The test also sets `ddl-auto=create-drop` as a test-only property, because a non-embedded database gets no automatic table creation — on this throwaway container that is safe, and in a real project Flyway migrations would create the table instead. This test is slow, so run it on special queries and migrations, not every query. It needs Docker running and was not executed in this build; it is correct by construction from the shown types and dependencies.
+A query that passes on H2 can fail on Postgres — dialect, types, and constraints differ. Testcontainers runs a real Postgres in a Docker container. (Ahead of teaching: Docker is chapter 27; here, just see the test's shape.) `@ServiceConnection` hands the container's URL, username, and password to Spring automatically, so no `@DynamicPropertySource` copying is needed. The trap is the second annotation: by default `@DataJpaTest` replaces your datasource with an embedded database, so without `@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)` Spring can silently swap in H2 as the datasource. Note what does not happen: the test cannot pass with Docker stopped — `@Testcontainers` with `@Container` starts the Postgres container before the tests run, so with Docker stopped container startup itself fails. The real trap is quieter: Docker is running, the container starts, but the assertions run on H2, so the started Postgres sits unused and the test proves nothing about Postgres. `Replace.NONE` says: keep the real (container) datasource, so the started container is actually the one queried. In Boot 4.2.0 the import is `org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase`; Boot 3.x uses `org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase`. Testcontainers 2.x (Boot 4) also moved the container class to `org.testcontainers.postgresql.PostgreSQLContainer` with no generic parameter; Boot 3.x / Testcontainers 1.x used `org.testcontainers.containers.PostgreSQLContainer<?>`. The test also sets `ddl-auto=create-drop` as a test-only property, because a non-embedded database gets no automatic table creation — on this throwaway container that is safe, and in a real project Flyway migrations would create the table instead. This test is slow, so run it on special queries and migrations, not every query. It needs Docker running and was not executed in this build; it is correct by construction from the shown types and dependencies.
 
 ```java CardRepoPostgresTest.java
 package dev.learn.library;
@@ -411,7 +411,7 @@ Test jars stay in `test` scope and never enter the production jar. Boot 4.2.0 sp
 | Syntax | `@Mock`, `@InjectMocks` | `@WebMvcTest` | `@DataJpaTest` | `@SpringBootTest` |
 | When to use | Logic | Route, status, JSON | Query | Wiring, whole flow |
 | Speed | Fastest | Middle | Middle | Slowest |
-| Pitfall | Asserting the stub itself | Forgetting `@Import` of the security config | H2 silently replacing the container (no `Replace.NONE`) | Full context per test |
+| Pitfall | Asserting the stub itself | Forgetting `@Import` of the security config | Container starts but H2 silently takes the datasource, Postgres unused (no `Replace.NONE`) | Full context per test |
 
 Which do I pick? Logic in a unit test, routes in a slice, queries in a JPA slice, and the full context as rarely as possible.
 
@@ -530,7 +530,7 @@ The service now returns 55, assertEquals demands 62, so the test fails — exact
 - Stubbing a mock and asserting the mock itself. No logic is checked; always assert the real code's result.
 - Assuming security is off — or fully loaded — in `@WebMvcTest`. The slice skips your `@Configuration`, so without `@Import(SecurityConfig.class)` Boot's default security answers and your `403` rule is never tested; with the import, no user is `401`, so add `@WithMockUser` where a login is needed.
 - `@SpringBootTest` on every test. A slice is enough for a route, and faster.
-- Treating an H2 test as proof for Postgres, or forgetting `@AutoConfigureTestDatabase(replace = Replace.NONE)` so `@DataJpaTest` silently swaps H2 in and the Testcontainers test never touches Postgres. Run special queries on the container, with `Replace.NONE` and `@ServiceConnection`.
+- Treating an H2 test as proof for Postgres, or forgetting `@AutoConfigureTestDatabase(replace = Replace.NONE)` so `@DataJpaTest` silently swaps H2 in as the datasource: `@Container` still starts Postgres, but it sits unused while the assertions run on H2. Run special queries on the container, with `Replace.NONE` and `@ServiceConnection`.
 - Comparing the whole JSON string. Check fields with `jsonPath` so order changes do not break the test.
 - A test with no assertion. It always looks green.
 
@@ -538,7 +538,7 @@ The service now returns 55, assertEquals demands 62, so the test fails — exact
 
 - **Unit.** `@Mock` supplies data, `@InjectMocks` the real service; the assert is on `45`.
 - **Slice.** `@WebMvcTest` is web layer, no database; `@Import(SecurityConfig.class)` loads your real security rules into it, and `jsonPath` checks the body.
-- **JPA.** `@DataJpaTest` covers repository and rollback; Testcontainers gives real Postgres only with `@AutoConfigureTestDatabase(replace = Replace.NONE)` plus `@ServiceConnection`, else H2 is silently swapped in.
+- **JPA.** `@DataJpaTest` covers repository and rollback; Testcontainers gives real Postgres only with `@AutoConfigureTestDatabase(replace = Replace.NONE)` plus `@ServiceConnection`, else `@Container` still starts Postgres but H2 is silently swapped in as the datasource and the container sits unused.
 - **Security.** `@Import(SecurityConfig.class)` plus `@WithMockUser` locks `401` (no user), `403` (`USER`), and `200` (`ADMIN`).
 - **Full.** `BootFee` returns `200` and `40`; run the full context rarely.
 
@@ -552,10 +552,10 @@ Next, chapter 25 adds security and JWT — that is where `/admin` is built.
 78. Stub: when repo.findByName("Sana") is called, return CardRow("Sana", 70). The assert is on the service result 78, not on the mock. If the addition breaks, the test fails.
 :::
 
-2. Two checks. (a) Write two `jsonPath` assertions for student JSON `{"id":9,"name":"Sana","fee":70}`; why not compare the whole string? (b) A teammate's `CardRepoPostgresTest` passes on a laptop with Docker stopped. What annotation is probably missing, and why did the test still pass?
+2. Two checks. (a) Write two `jsonPath` assertions for student JSON `{"id":9,"name":"Sana","fee":70}`; why not compare the whole string? (b) A teammate's `CardRepoPostgresTest` is green and a Postgres container visibly starts, yet a Postgres-only query bug sails through. What annotation is probably missing, and why did the test still pass? (And why would it not pass with Docker stopped?)
 
 :::answer
-(a) jsonPath("$.name").value("Sana") and jsonPath("$.fee").value(70). The whole string breaks on field order or a new field while behaviour stays the same; jsonPath locks only the field that matters. (b) `@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)` is probably missing, so `@DataJpaTest` replaced the datasource with embedded H2 and the container was never used — the test proved H2 behaviour while claiming Postgres. Add `Replace.NONE` (with `@ServiceConnection` wiring the container) and the same test fails without Docker, which is the honest signal.
+(a) jsonPath("$.name").value("Sana") and jsonPath("$.fee").value(70). The whole string breaks on field order or a new field while behaviour stays the same; jsonPath locks only the field that matters. (b) `@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)` is probably missing, so `@DataJpaTest` replaced the datasource with embedded H2. `@Container` still started Postgres first — which is why Docker stopped would fail the class before any test ran — but nothing queried it: the assertions ran on H2, proving H2 behaviour while claiming Postgres. Add `Replace.NONE` (with `@ServiceConnection` wiring the container) so the started container is the datasource actually queried.
 :::
 
 ## Interview Q&A
@@ -575,7 +575,7 @@ WebMvcTest loads only the web layer: controller, advice, filters, with the repos
 :::qa
 When @DataJpaTest, and when Testcontainers?
 ---
-DataJpaTest is fast and checks basic query behaviour on H2, with rollback per test. Testcontainers runs real Postgres, so dialect-specific queries get caught there — but only with `@AutoConfigureTestDatabase(replace = Replace.NONE)`, otherwise the slice silently swaps in embedded H2 and Postgres is never touched; `@ServiceConnection` then wires the container's URL and credentials. It is slow, so run it on special queries.
+DataJpaTest is fast and checks basic query behaviour on H2, with rollback per test. Testcontainers runs real Postgres, so dialect-specific queries get caught there — but only with `@AutoConfigureTestDatabase(replace = Replace.NONE)`, otherwise the slice silently swaps in embedded H2 as the datasource while `@Container` still starts Postgres and leaves it unused — the assertions run on H2, and with Docker stopped container startup itself fails, so such a test never passes without Docker; `@ServiceConnection` then wires the container's URL and credentials. It is slow, so run it on special queries.
 :::
 
 :::qa

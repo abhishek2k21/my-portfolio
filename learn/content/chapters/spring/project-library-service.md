@@ -10,7 +10,7 @@ code: java
 
 ## Why it matters
 
-Analogy pehle: library ka desk. Koi bhi aakar shelf par rakhi kitaabein dekh sakta hai, iske liye ID card nahi chahiye. Par nayi card banana ya card phaadna desk wale ka kaam hai, aur card phaadna sirf senior desk wala kar sakta hai. Is service mein wahi rule hai: padhna khula, likhna token ke saath, delete sirf ADMIN.
+Analogy pehle: library ka desk. Koi bhi aakar shelf par rakhi kitaabein dekh sakta hai, iske liye ID card nahi chahiye. Par nayi card banana ya card phaadna desk wale ka kaam hai, aur card phaadna sirf senior desk wala kar sakta hai. Is service mein wahi rule hai: padhna khula hai (token nahi chahiye — par token bheja hai to woh valid hona chahiye), likhna token ke saath, delete sirf ADMIN.
 
 Ab tak ke chapters alag-alag the: chapter 23 mein CRUD, 25 mein JWT, 26 mein health, 27 mein Docker. Capstone un sab ko ek service mein jodta hai. Interviewer yahi poora flow maangta hai: login, token, create par `201` aur `Location`, list par pagination, galat role par `403`, gayab id par `404`.
 
@@ -18,7 +18,7 @@ Ek baat chapter 25 se aage badhi hai aur wahi sahi model hai: token hamesha ke l
 
 ## Definition
 
-Yeh capstone ek card API hai: create, list with pagination, read one, update aur delete. Read aur health bina token ke hain, create aur update ke liye valid JWT chahiye, delete ke liye ADMIN role chahiye. Is API ke chaaron error — `400`, `401`, `403`, `404` — ek hi shape mein aate hain, `ProblemDetail`, taaki client ko har jagah alag JSON na parse karna pade. Dhyaan do: `401` aur `403` apne aap ProblemDetail nahi bante, unke liye security chain mein khaas handler lagane padte hain, jo aage code mein dikhenge.
+Yeh capstone ek card API hai: create, list with pagination, read one, update aur delete. Read aur health bina token ke hain, par `permitAll` sirf bina-token wale case ko cover karta hai: expire ya invalid Bearer token bheja to Bearer filter use authorization check hone se pehle hi `401` se reject kar deta hai, `permitAll` endpoint par bhi. Create aur update ke liye valid JWT chahiye, delete ke liye ADMIN role chahiye. Is API ke chaaron error — `400`, `401`, `403`, `404` — ek hi shape mein aate hain, `ProblemDetail` (`title`, `status`, `detail`; validation mein `fields` bhi), taaki client ko har jagah alag JSON na parse karna pade. Dhyaan do: `401` aur `403` apne aap ProblemDetail nahi bante, unke liye security chain mein khaas handler lagane padte hain, jo aage code mein dikhenge.
 
 Chhota example: bina token `POST /cards` par `401`, Meera ke token se wahi POST `201` aur `Location: /cards/1`, aur Ravi ke MEMBER token se `DELETE` par `403`.
 
@@ -210,7 +210,7 @@ class CardApi {
 
 ### Security: exp, roles, BCrypt, secret env se
 
-Yeh hissa sabse zaroori hai. Chaar rule hain. Ek, signing secret `library.jwt-secret` property se aata hai, jo chapter 27 ke Compose mein `LIBRARY_JWT_SECRET` environment variable se bharta hai. Code mein koi secret string nahi hai, aur 32 byte se chhota secret app ko start hi nahi hone deta. Do, password BCrypt hash mein rakha hai: login par `passwords.matches` hash se compare karta hai, plain password kahin store nahi hota. Teen, token mein `issuedAt` aur `expiresAt` dono hain, 15 minute baad decoder use reject kar deta hai aur `401` aata hai. Chaar, token ke `roles` claim se `ROLE_ADMIN` ya `ROLE_MEMBER` authority banti hai, aur `@PreAuthorize` delete ko sirf ADMIN tak rakhta hai.
+Yeh hissa sabse zaroori hai. Chaar rule hain. Ek, signing secret `library.jwt-secret` property se aata hai, jo chapter 27 ke Compose mein `LIBRARY_JWT_SECRET` environment variable se bharta hai. Code mein koi secret string nahi hai, aur 32 byte se chhota secret app ko start hi nahi hone deta. Do, password BCrypt hash mein rakha hai: login par `passwords.matches` hash se compare karta hai, plain password kahin store nahi hota. Teen, token mein `issuedAt` aur `expiresAt` dono hain, 15 minute baad decoder use reject kar deta hai aur `401` aata hai. Yeh rejection Bearer filter mein hota hai, authorization se pehle, isliye expire (ya invalid) token bhejne par `permitAll` endpoint — `GET /cards`, `/login`, health — par bhi `401` aata hai; `permitAll` sirf bina-token wali request ko jaane deta hai. Chaar, token ke `roles` claim se `ROLE_ADMIN` ya `ROLE_MEMBER` authority banti hai, aur `@PreAuthorize` delete ko sirf ADMIN tak rakhta hai.
 
 ```yaml
 # application.yml - values come from chapter 27 Compose environment
@@ -309,7 +309,8 @@ class SecurityConfig {
             .build();
     }
 
-    // 401: no token, bad token, or expired token.
+    // 401: no token on a protected endpoint, or a bad/expired token on
+    // ANY endpoint - the Bearer filter runs before the permitAll check.
     private AuthenticationEntryPoint problemEntryPoint() {
         return (request, response, ex) -> writeProblem(response, 401,
             "Unauthorized", "token is missing, invalid or expired");
@@ -321,9 +322,12 @@ class SecurityConfig {
     }
     private void writeProblem(HttpServletResponse response, int status,
                               String title, String detail) throws IOException {
+        // Boot 4 advice ProblemDetail omits the default type field, so this
+        // hand-written body must omit it too: exactly title/status/detail,
+        // the same fields the advice emits for 400/404.
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        response.getWriter().write("{\"type\":\"about:blank\",\"title\":\"" + title
+        response.getWriter().write("{\"title\":\"" + title
             + "\",\"status\":" + status + ",\"detail\":\"" + detail + "\"}");
     }
 }
@@ -372,15 +376,15 @@ class AuthApi {
 }
 ```
 
-`401` aur `403` ka farq yahin dikhta hai. Token hi nahi hai ya expire ho gaya hai to `401`: pehchaan nahi bani. Token sahi hai par role chhota hai to `403`: pehchaan bani, par ijaazat nahi. Ravi ka delete `403` hai, isiliye. Dono ka body `ProblemDetail` hai, par sirf isliye ki chain mein `problemEntryPoint` aur `problemDeniedHandler` lage hain. Galat password par login bhi wahi shape deta hai.
+`401` aur `403` ka farq yahin dikhta hai. Protected endpoint par token hi nahi hai, ya kahin bhi expire token hai, to `401`: pehchaan nahi bani. Token sahi hai par role chhota hai to `403`: pehchaan bani, par ijaazat nahi. Ravi ka delete `403` hai, isiliye. Dhyaan do: `permitAll` kharab token ko ignore nahi karta. Bina token `GET /cards` par `200` aata hai, par wahi GET expire token ke saath bhejo to `401`, kyunki Bearer filter bheje gaye token ko authorization ke `permitAll` faisle se pehle authenticate karta hai; client ko expire token hataana padega ya dobara login karna padega. Dono ka body `ProblemDetail` hai, wahi fields ke saath (`title`, `status`, `detail`, Boot 4 par `type` nahi), par sirf isliye ki chain mein `problemEntryPoint` aur `problemDeniedHandler` lage hain. Galat password par login bhi wahi shape deta hai.
 
 Users yahan do hain aur unke password environment se aate hain. Asli app mein users database table mein hote hain, hash wahan rakha hota hai. Refresh token is chapter mein nahi hai: token expire ho to dobara login, yahi scope hai.
 
 ### Errors: ProblemDetail
 
-Is API ke chaaron error ek shape mein hain: `type`, `title`, `status`, `detail`. Validation error mein `fields` bhi jaata hai, taaki client bata sake ki kaun sa field galat hai. Content type `application/problem+json` hai.
+Is API ke chaaron error ek shape mein hain: `title`, `status`, `detail` — `type` field nahi hai. Boot 4.2.0 par advice wala `ProblemDetail` default `type` nahi bhejta, isliye haath se likhe `401`/`403` handler ko bhi woh nahi likhna chahiye; haath se jod doge to unki shape `400`/`404` se alag ho jaayegi. (Boot 3.x interview baseline: advice wale body mein default `type` field bhi aata tha.) Validation error mein `fields` bhi jaata hai, taaki client bata sake ki kaun sa field galat hai. Content type `application/problem+json` hai.
 
-Par sach yeh hai: yeh shape apne aap nahi banti, aur do jagah se banti hai. `400` aur `404` controller tak pahunche hue error hain, unhe neeche wala `@RestControllerAdvice` pakadta hai. `401` aur `403` security filter chain mein bante hain, controller se pehle, isliye advice unhe kabhi dekh hi nahi paata. Handler na lagao to unka body khali aata hai, ProblemDetail nahi. Isiliye upar `SecurityConfig` mein `AuthenticationEntryPoint` (401 ke liye) aur `AccessDeniedHandler` (403 ke liye) wahi JSON haath se likhte hain. Dono jagah milkar hi chaaron error ek shape mein aate hain.
+Par sach yeh hai: yeh shape apne aap nahi banti, aur do jagah se banti hai. `400` aur `404` controller tak pahunche hue error hain, unhe neeche wala `@RestControllerAdvice` pakadta hai. `401` aur `403` security filter chain mein bante hain, controller se pehle, isliye advice unhe kabhi dekh hi nahi paata. Handler na lagao to unka body khali aata hai, ProblemDetail nahi. Isiliye upar `SecurityConfig` mein `AuthenticationEntryPoint` (401 ke liye) aur `AccessDeniedHandler` (403 ke liye) bilkul wahi fields (`title`/`status`/`detail`, `type` nahi) haath se likhte hain. Dono jagah milkar hi chaaron error ek shape mein aate hain.
 
 ```java
 import java.util.Map;
@@ -419,13 +423,13 @@ class ApiErrors {
 
 | Call | Token | Role | Jawab |
 | --- | --- | --- | --- |
-| `GET /cards`, `GET /cards/1` | nahi chahiye | koi bhi | `200`, page ya ek card |
+| `GET /cards`, `GET /cards/1` | koi nahi, ya valid wala | koi bhi | `200`, page ya ek card; expire/invalid token bheja to `401` (Bearer filter `permitAll` se pehle chalta hai) |
 | `POST /cards`, `PUT /cards/1` | chahiye | MEMBER ya ADMIN | `201` plus `Location`, ya `200` |
 | `DELETE /cards/1` | chahiye | sirf ADMIN | `204`, MEMBER ko `403` ProblemDetail (denied handler se) |
-| Koi bhi write bina token | nahi hai | - | `401`, ProblemDetail (entry point se) |
+| Koi bhi write bina token, ya koi bhi request expire/invalid token ke saath (`permitAll` GET bhi) | nahi hai / expire / invalid | - | `401`, ProblemDetail (entry point se) |
 | Blank naam, gayab id | sahi token | koi bhi | `400` ya `404`, ProblemDetail |
 
-Kaun sa chunoon? Read khula rakhna is sample ka faisla hai, universal rule nahi. Asli library mein read bhi private ho to `GET` ko `authenticated` kar do, baaki kuch nahi badlega.
+Kaun sa chunoon? Read khula rakhna is sample ka faisla hai, universal rule nahi. Khula matlab token zaroori nahi, yeh nahi ki kharab token ignore hoga: bheja gaya expire/invalid token `permitAll` read par bhi `401` dega. Asli library mein read bhi private ho to `GET` ko `authenticated` kar do, baaki kuch nahi badlega.
 
 ## Example
 
@@ -438,7 +442,7 @@ $ curl -s -o /dev/null -w "%{http_code}\n" -X POST localhost:8080/cards \
 401
 $ curl -s -X POST localhost:8080/cards \
     -H 'Content-Type: application/json' -d '{"name":"Meera","fee":40}'
-{"type":"about:blank","title":"Unauthorized","status":401,"detail":"token is missing, invalid or expired"}
+{"title":"Unauthorized","status":401,"detail":"token is missing, invalid or expired"}
 
 $ TOKEN=$(curl -s -X POST localhost:8080/login \
     -H 'Content-Type: application/json' \
@@ -463,19 +467,21 @@ $ RAVI=$(curl -s -X POST localhost:8080/login -H 'Content-Type: application/json
 $ curl -s -o /dev/null -w "%{http_code}\n" -X DELETE localhost:8080/cards/1 \
     -H "Authorization: Bearer $RAVI"
 403
+$ curl -s -X DELETE localhost:8080/cards/1 -H "Authorization: Bearer $RAVI"
+{"title":"Forbidden","status":403,"detail":"your role does not allow this"}
 
 $ curl -s -o /dev/null -w "%{http_code}\n" -X DELETE localhost:8080/cards/1 \
     -H "Authorization: Bearer $TOKEN"
 204
 $ curl -s localhost:8080/cards/1
-{"type":"about:blank","title":"Card not found","status":404,"detail":"card 1 not found"}
+{"title":"Card not found","status":404,"detail":"card 1 not found"}
 
 $ curl -s -X POST localhost:8080/cards -H "Authorization: Bearer $TOKEN" \
     -H 'Content-Type: application/json' -d '{"name":"","fee":40}'
-{"type":"about:blank","title":"Validation failed","status":400,"detail":"request body is invalid","fields":{"name":"must not be blank"}}
+{"title":"Validation failed","status":400,"detail":"request body is invalid","fields":{"name":"must not be blank"}}
 ```
 
-Line by line: pehli POST bina token `401` hai, controller tak gayi hi nahi, aur uska body entry point wala ProblemDetail hai, khali nahi. Login ke baad create `201` hai aur `Location: /cards/1` nayi row ka pata hai. List mein page ki jaankari saath hai. PUT fee 40 se 55 karta hai. Ravi login to kar sakta hai, par delete par `403` ProblemDetail hai kyunki woh MEMBER hai. Meera ADMIN hai, uska delete `204` hai. Uske baad wahi id GET karne par `404` ProblemDetail hai, aur blank naam par `400` ProblemDetail jisme `fields` mein `name` hai.
+Line by line: pehli POST bina token `401` hai, controller tak gayi hi nahi, aur uska body entry point wala ProblemDetail hai, khali nahi. Login ke baad create `201` hai aur `Location: /cards/1` nayi row ka pata hai. List mein page ki jaankari saath hai. PUT fee 40 se 55 karta hai. Ravi login to kar sakta hai, par delete par `403` ProblemDetail hai kyunki woh MEMBER hai. Meera ADMIN hai, uska delete `204` hai. Uske baad wahi id GET karne par `404` ProblemDetail hai, aur blank naam par `400` ProblemDetail jisme `fields` mein `name` hai. Dikhaye gaye chaaron error body mein wahi fields hain — `title`, `status`, `detail`, `type` nahi (`400` mein `fields` extra) — Boot 4 advice wali shape se milte hue.
 
 Do chhote plain-Java program isi service ke do hisaab model karte hain: 15 minute wala token expiry, aur pagination ka page hisaab. Yeh Spring ya JWT library nahi chalate; asli proof upar wala curl flow hai. Guess: `true` phir `false`, phir `3` aur `5`.
 
@@ -531,25 +537,25 @@ public class PaginationMath {
 Khud try karo, naya input: token 10:00 par bana. 10:16 par wahi token `POST /cards` mein aur `GET /cards` mein bheja. Dono ka jawab kya hoga?
 
 :::answer
-POST par `401` ProblemDetail aayega: token mein `exp` claim 15 minute par hai, decoder expire hue token ko reject kar deta hai chahe signature sahi ho, aur entry point wahi shape likhta hai. GET par `200` aayega, kyunki padhna `permitAll` hai, wahan token ki zaroorat hi nahi. POST ke liye dobara login karke naya token lena padega. Yahi wajah hai ki token chori ho bhi jaaye to woh hamesha kaam nahi karta.
+Dono par `401` ProblemDetail aayega. Token mein `exp` claim 15 minute par hai, aur Bearer filter expire hue token ko — signature sahi ho tab bhi — authorization check hone se pehle reject kar deta hai, isliye GET par `permitAll` use nahi bachaata; entry point wahi shape likhta hai. `permitAll` sirf bina-token wale case mein kaam aata hai: wahi GET bilkul bina token bhejo to `200` aayega. Isliye client ko read ke liye expire token hataana padega, aur POST ke liye dobara login karke naya token lena padega. Yahi wajah hai ki token chori ho bhi jaaye to woh hamesha kaam nahi karta.
 :::
 
 ## Common mistakes
 
-- Token bina `exp` ke banana. Bina expiry wala token chori ho jaaye to hamesha chalta rehta hai.
-- Password plain text mein rakhna ya `equals` se compare karna, aur signing secret code mein likh dena. BCrypt hash rakho aur `matches` se check karo; secret environment se aana chahiye, aur chhota secret app ko rokna chahiye.
-- Create par sirf `200` dena, `Location` bhool jaana. Sahi jawab `201` plus nayi row ka URL hai.
-- List mein poori table bina pagination ke bhej dena. `Pageable` do, total count saath bhejo.
+- Token bina `exp` ke banana — bina expiry wala token chori ho jaaye to hamesha chalta rehta hai — ya password plain text mein rakhna ya `equals` se compare karna, aur signing secret code mein likh dena. BCrypt hash rakho aur `matches` se check karo; secret environment se aana chahiye, aur chhota secret app ko rokna chahiye.
+- Create par sirf `200` dena aur `Location` bhool jaana, ya list mein poori table bina pagination ke bhej dena. Sahi jawab `201` plus nayi row ka URL hai; list mein `Pageable` do, total count saath bhejo.
 - `401` aur `403` ko ek samajhna, ya `@RestControllerAdvice` se unka ProblemDetail expect karna. Pehchaan nahi bani to `401`, ijaazat nahi hai to `403`; woh filter chain mein bante hain, advice tak jaate hi nahi, isliye `AuthenticationEntryPoint` aur `AccessDeniedHandler` lagana padta hai, warna body khali aata hai.
+- Yeh samajhna ki `permitAll` expire ya invalid token ko ignore kar deta hai. Nahi karta: Bearer filter bheje gaye kharab token ko authorization se pehle `401` se reject karta hai, `permitAll` endpoint par bhi. `permitAll` sirf bina-token wala case cover karta hai.
+- Boot 4 par `401`/`403` body mein haath se `type` field likh dena. Wahan advice wala `ProblemDetail` default `type` nahi bhejta, isliye haath wali body mein bilkul `title`/`status`/`detail` hi hona chahiye, warna chaaron error ek shape ke nahi rahenge.
 - Boot 4 ke starter naam Boot 3 ke pom mein daalna, ya ulta. `spring-boot-starter-security-oauth2-resource-server` Boot 4 ka naam hai; Boot 3 mein woh `spring-boot-starter-oauth2-resource-server` hai, aur web aur test starter ke naam bhi alag hain.
 
 ## Summary
 
 - **CRUD.** Create `201` plus `Location`, list pagination ke saath, update PUT, delete `204`.
-- **Token.** `exp` claim ke saath 15 minute ka JWT, secret environment se, 32 byte se chhota secret reject.
+- **Token.** `exp` claim ke saath 15 minute ka JWT, secret environment se, 32 byte se chhota secret reject. Expire/invalid token `permitAll` endpoint par bheja tab bhi `401` (Bearer filter authorization se pehle chalta hai); `permitAll` sirf bina-token wala case cover karta hai.
 - **Password.** BCrypt hash, `matches` se check, plain password kahin store nahi.
 - **Roles.** `roles` claim se authority, `@PreAuthorize` se delete sirf ADMIN, MEMBER ko `403`.
-- **Errors.** Chaaron error `400`/`401`/`403`/`404` `ProblemDetail` shape mein: `400`/`404` advice se, `401`/`403` security handler se, validation mein `fields` ke saath.
+- **Errors.** Chaaron error `400`/`401`/`403`/`404` ek hi `ProblemDetail` shape mein — wahi fields `title`/`status`/`detail`, Boot 4 par `type` nahi, validation mein `fields` extra: `400`/`404` advice se, `401`/`403` security handler se bilkul wahi fields likh kar.
 
 Agla aur aakhri chapter 29 microservices hai: jab ek service kai services ban jaati hai to call, retry aur data ka kya hota hai.
 
@@ -572,7 +578,7 @@ Page ginati 0 se shuru hoti hai, to page 2 teesra page hai. Pehle do page mein 2
 :::qa
 JWT mein exp claim kyun zaroori hai?
 ---
-Bina `exp` wala token bina expiry ke hota hai, aur chori ho jaaye to hamesha chalta rehta hai. Hamare token mein `expiresAt` 15 minute par hai, uske baad decoder use reject karke `401` deta hai. Chhoti umar ka token hi surakshit token hai.
+Bina `exp` wala token bina expiry ke hota hai, aur chori ho jaaye to hamesha chalta rehta hai. Hamare token mein `expiresAt` 15 minute par hai, uske baad Bearer filter use authorization se pehle reject karke `401` deta hai — expire token bheja ho to `permitAll` endpoint par bhi; `permitAll` sirf bina-token wali request ko jaane deta hai. Chhoti umar ka token hi surakshit token hai.
 :::
 
 :::qa
@@ -584,7 +590,7 @@ Password kabhi plain text mein nahi rakhta, BCrypt hash rakhta hoon. Login par `
 :::qa
 401 aur 403 mein farq kya hai?
 ---
-`401` matlab pehchaan nahi bani: token nahi hai, galat hai ya expire ho gaya hai. `403` matlab pehchaan bani par ijaazat nahi hai, jaise MEMBER ka delete. Hamari service mein bina token POST `401` hai aur Ravi ka delete `403` hai. Dono ka body ProblemDetail hai, par advice se nahi: woh filter chain mein bante hain, isliye humne `AuthenticationEntryPoint` aur `AccessDeniedHandler` lagaye hain.
+`401` matlab pehchaan nahi bani: token nahi hai, galat hai ya expire ho gaya hai. `403` matlab pehchaan bani par ijaazat nahi hai, jaise MEMBER ka delete. Hamari service mein bina token POST `401` hai, expire token `permitAll` GET par bheja tab bhi `401` hai kyunki Bearer filter authorization se pehle chalta hai, aur Ravi ka delete `403` hai. Dono ka body ProblemDetail hai, advice wale error ke wahi fields ke saath (`title`/`status`/`detail`, Boot 4 par `type` nahi), par advice se nahi: woh filter chain mein bante hain, isliye humne `AuthenticationEntryPoint` aur `AccessDeniedHandler` lagaye hain jo bilkul wahi fields likhte hain.
 :::
 
 :::qa

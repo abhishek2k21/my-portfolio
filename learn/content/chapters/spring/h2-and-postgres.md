@@ -40,7 +40,7 @@ Java ka `String` Hibernate 6 mein dono par `varchar(255)` banta hai, jaadu se Po
 
 `application-postgres.properties` tabhi load hoti hai jab `SPRING_PROFILES_ACTIVE=postgres` ho (chapter 7). `${DB_URL:...}` variable ya colon ke baad wala local default use karta hai; `${DB_PASSWORD}` ka jaan boojh kar koi default nahi, taaki app bina iske start hi na ho. Driver classpath par ho to Boot startup par asli connection kholta hai; galat password ya band server boot ko zor se fail karta hai.
 
-Production mein schema badlav Flyway migrations ka kaam hai: `db/migration` ke andar `V1__create_pg_row.sql` jaisi versioned SQL files (profile file woh folder saaf likhti hai: `spring.flyway.locations=classpath:db/migration`), ek baar, order mein, history table mein record hokar. Hibernate phir `ddl-auto=validate` par chalta hai: woh sirf check karta hai ki tables entities se match karti hain, badalta kuch nahi. Naam bilkul milne chahiye: entity `@Table(name = "pg_row")`, migration `pg_row` banati hai, columns field-by-field milte hain — `id bigint` identity, `name varchar(255) not null`, `fee integer not null`. Table naam na mile to `validate` boot par missing-table error se fail hoga; woh labelled galti hai, chalne wala setup nahi. `ddl-auto=update` sirf local-dev ki suvidha hai; production mein woh chup chaap cheezein badal ya gira sakta hai aur koi reviewed history nahi chhodta, isliye shared database par woh kabhi nahi. Boot 4.2 par pom ko `spring-boot-starter-flyway` aur `flyway-database-postgresql` chahiye; interview baseline Boot 3.x par `flyway-core` aur `flyway-database-postgresql`, versions dono mein parent manage karta hai. Kuch bhi chalne se pehle order bhi matter karta hai: pehle `DB_PASSWORD` set karo, phir `docker compose up`, phir `postgres` profile ke saath app. Bina `POSTGRES_PASSWORD` ke Postgres fresh volume initialise karne se mana kar deta hai, isliye variable se pehle Compose chalane par database nahi, mara hua container milta hai. Dhyaan do: Compose project ki `.env` file khud padh leta hai par Spring Boot nahi padhta, isliye variable terminal mein export karo (ya `.env` source karo) aur teeno steps usi terminal mein chalao.
+Production mein schema badlav Flyway migrations ka kaam hai: `db/migration` ke andar `V1__create_pg_row.sql` jaisi versioned SQL files (profile file woh folder saaf likhti hai: `spring.flyway.locations=classpath:db/migration`), ek baar, order mein, history table mein record hokar. Hibernate phir `ddl-auto=validate` par chalta hai: woh sirf check karta hai ki tables entities se match karti hain, badalta kuch nahi. Naam bilkul milne chahiye: entity `@Table(name = "pg_row")`, migration `pg_row` banati hai, columns field-by-field milte hain — `id bigint` identity, `name varchar(255) not null`, `fee integer not null`. Table naam na mile to `validate` boot par missing-table error se fail hoga; woh labelled galti hai, chalne wala setup nahi. `ddl-auto=update` sirf local-dev ki suvidha hai; production mein woh chup chaap cheezein badal ya gira sakta hai aur koi reviewed history nahi chhodta, isliye shared database par woh kabhi nahi. Boot 4.2 par pom ko `spring-boot-starter-flyway` aur `flyway-database-postgresql` chahiye; interview baseline Boot 3.x par `flyway-core` aur `flyway-database-postgresql`, versions dono mein parent manage karta hai. Kuch bhi chalne se pehle order bhi matter karta hai: pehle `DB_PASSWORD` set karo, phir `docker compose up`, phir `postgres` profile ke saath app. Is chapter ki Compose file mein `POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD before docker compose up}` hai: `:?` ki wajah se `DB_PASSWORD` na ho to Compose interpolation par hi fail ho jaata hai, koi container banne se pehle, usi error message ke saath. Isliye variable se pehle Compose chalane par interpolation error milta hai, container banta hi nahi, database to door — Postgres ko fresh volume mana karne ka mauka hi nahi milta. Dhyaan do: Compose project ki `.env` file khud padh leta hai par Spring Boot nahi padhta, isliye variable terminal mein export karo (ya `.env` source karo) aur teeno steps usi terminal mein chalao.
 
 ### Hikari pool basics
 
@@ -52,7 +52,7 @@ Boot ka default pool HikariCP hai: connection mehenga hai, isliye pool kuch taiy
 | Syntax | `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` | `jdbc:postgresql://localhost:5432/library` |
 | Kab use karo | Laptop test, yeh chapter | Shared library, jab server chalu ho |
 | Speed ya memory | Process ke saath data chala jaata hai | Process ke baad bhi data rehta hai |
-| Common pitfall | Ise shared data samajhna | `DB_PASSWORD` se pehle Compose, ya us server par `create-drop` |
+| Common pitfall | Ise shared data samajhna | `DB_PASSWORD` se pehle Compose (interpolation error, container banta hi nahi), ya us server par `create-drop` |
 
 Kaun sa chunoon? Tez local samples ke liye H2, shared ke liye Flyway aur `validate` ke saath `postgres` profile. Shared database par `create-drop`/`update` kabhi nahi. Is build mein sirf `H2Url` chalta hai; Postgres files tum apni machine par Compose se chalate ho (Docker chapter 27).
 
@@ -200,8 +200,8 @@ create table pg_row (
 ```
 
 ```bash
-# 1) FIRST: password, same terminal for all steps. Fresh Postgres volume
-#    will not initialise without it. Never commit a real password.
+# 1) FIRST: password, same terminal for all steps. Without it Compose
+#    fails at interpolation and creates no container. Never commit it.
 export DB_PASSWORD='local-dev-password'
 # 2) ONLY NOW start Postgres; --wait = healthcheck passed, no race.
 docker compose up -d --wait
@@ -265,15 +265,15 @@ thread 11 waits up to 30 seconds
 
 `H2Url` environment se wahi URL padhta hai jo usne set kiya. Id `1` pehli IDENTITY insert hai. Naam `Meera` hai. Postgres files koi program nahi hain: `application-postgres.properties` environment se `DB_URL`, `DB_USER`, aur `DB_PASSWORD` padhti hai, Compose named volume ke saath asli Postgres 17 chalata hai taaki data restarts ke paar bache, Flyway `V1__create_pg_row.sql` ek baar chalakar `pg_row` banata hai, aur Hibernate kuch create karne ke bajay entity ko usi table se validate karta hai. Teen bash steps order mein chalao — `DB_PASSWORD` export, `docker compose up -d --wait`, phir `SPRING_PROFILES_ACTIVE=postgres` ke saath app — aur wahi code Postgres se connect karega: woh Postgres URL print karega (guard profile ko jeetne deta hai), fresh volume par pehli row ko id `1` milegi. Dobara chalao to doosri Meera row id `2` legi; data volume ke saath bachta hai. Yeh Postgres run by-construction expected hai, is build mein chalaya nahi gaya (yahan Postgres/Docker nahi); upar ka output sirf H2 run ka hai. Jaal: `POSTGRES_PASSWORD` sirf pehle volume initialise par lagta hai — baad mein `DB_PASSWORD` badalne se andar ka password nahi badalta, login fail hoga jab tak `ALTER USER` ya volume delete (data ke saath) na karo.
 
-Khud try karo, nayi situation. Ek saathi pehle `docker compose up -d` chalata hai, `db` container band hota dekhta hai, phir `DB_PASSWORD` export karke `postgres` profile se app start karta hai — Compose dobara chalaye bina. Kya fail hoga, kis order mein theek karoge, aur fresh volume par sab sahi start ho to app kya print karegi?
+Khud try karo, nayi situation. Ek saathi pehle `docker compose up -d` chalata hai, Compose ko interpolation error `set DB_PASSWORD before docker compose up` par rukta dekhta hai aur koi `db` container banta hi nahi, phir `DB_PASSWORD` export karke `postgres` profile se app start karta hai — Compose dobara chalaye bina. Kya fail hoga, kis order mein theek karoge, aur fresh volume par sab sahi start ho to app kya print karegi?
 
 :::answer
-Do failures ek ke upar ek hain. Compose bina `DB_PASSWORD` chala, isliye Postgres ne fresh volume initialise karne se mana kiya aur container band ho gaya; baad mein variable export karne se woh zinda nahi hota, aur app phir connect fail karegi kyunki koi server sun hi nahi raha. Order mein theek karo: terminal mein `DB_PASSWORD` export karo, `docker compose up -d --wait` taaki healthcheck pass ho, phir usi terminal mein `SPRING_PROFILES_ACTIVE=postgres` ke saath app. Fresh volume par sahi start hone par woh Postgres URL `jdbc:postgresql://localhost:5432/library`, phir `1`, phir `Meera` print karegi — profile H2 defaults par jeet-ti hai, Flyway `pg_row` bana chuka hai, aur `validate` pass hota hai kyunki `@Table(name = "pg_row")` aur columns migration se milte hain.
+Do failures ek ke upar ek hain. Compose bina `DB_PASSWORD` chala, isliye `${DB_PASSWORD:?...}` interpolation par hi fail ho gaya, koi container banne se pehle — zinda karne ko koi container hai hi nahi, aur baad mein sirf variable export karne se kuch start nahi hota. App phir connect fail karegi kyunki koi server sun hi nahi raha. Order mein theek karo: terminal mein `DB_PASSWORD` export karo, `docker compose up -d --wait` taaki healthcheck pass ho, phir usi terminal mein `SPRING_PROFILES_ACTIVE=postgres` ke saath app. Fresh volume par sahi start hone par woh Postgres URL `jdbc:postgresql://localhost:5432/library`, phir `1`, phir `Meera` print karegi — profile H2 defaults par jeet-ti hai, Flyway `pg_row` bana chuka hai, aur `validate` pass hota hai kyunki `@Table(name = "pg_row")` aur columns migration se milte hain.
 :::
 
 ## Common mistakes
 
-- Postgres password properties mein hardcode karna, ya use set karne se pehle `docker compose up` chalana. Pehle `DB_PASSWORD` export karo (Compose `${DB_PASSWORD:?...}` par turant fail hota hai, aur fresh volume bina iske initialise nahi hota), phir Compose, phir usi terminal mein app; properties mein sirf `${DB_PASSWORD}` rahe, bina default ke.
+- Postgres password properties mein hardcode karna, ya use set karne se pehle `docker compose up` chalana. Pehle `DB_PASSWORD` export karo (Compose `${DB_PASSWORD:?...}` par interpolation mein hi fail ho jaata hai, koi container banne se pehle), phir Compose, phir usi terminal mein app; properties mein sirf `${DB_PASSWORD}` rahe, bina default ke.
 - Shared Postgres par `create-drop` ya `update` lagana. Production Flyway migrations aur `ddl-auto=validate` hai; `update` sirf local-dev hai.
 - Yeh maan lena ki `String` Postgres `text` ban jaata hai. Hibernate 6 H2 aur Postgres dono par `varchar(255)` banata hai; matlab ho to `@Column(length = ...)` ya `columnDefinition = "text"` kaho.
 - `DB_CLOSE_DELAY` hata dena, phir doosri connection pe memory database gayab.
@@ -283,7 +283,7 @@ Do failures ek ke upar ek hain. Compose bina `DB_PASSWORD` chala, isliye Postgre
 ## Summary
 
 - **H2 URL aur pehli id.** `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` wahi hai jo process kholta hai; IDENTITY pehli insert ko `1` deti hai, naam Meera hai.
-- **Postgres profile.** Pehle `DB_PASSWORD` export, phir `docker compose up -d --wait`, phir `SPRING_PROFILES_ACTIVE=postgres` ke saath app: `application-postgres.properties` ke placeholders, Compose service, aur Flyway ka `pg_row` (`@Table(name = "pg_row")` se milta hua, isliye `validate` pass) usi order mein chalane par sach mein connect karte hain. System-property H2 defaults profile ko kabhi override na karein.
+- **Postgres profile.** Pehle `DB_PASSWORD` export (warna Compose interpolation par fail, container banta hi nahi), phir `docker compose up -d --wait`, phir `SPRING_PROFILES_ACTIVE=postgres` ke saath app: `application-postgres.properties` ke placeholders, Compose service, aur Flyway ka `pg_row` (`@Table(name = "pg_row")` se milta hua, isliye `validate` pass) usi order mein chalane par sach mein connect karte hain. System-property H2 defaults profile ko kabhi override na karein.
 - **Types.** Dono par identity; `String` Hibernate 6 mein dono par `varchar(255)` hai, kabhi automatic `text` nahi.
 - **create-drop.** Sirf is process ke liye. Production schema Flyway aur `validate` hai; `update` sirf local-dev.
 - **Hikari.** Default pool cap 10, 30-second wait. Bade pool kuch nahi bachate; pehle slow queries theek karo.
@@ -301,7 +301,7 @@ Insert dono par fail hoga. Hibernate 6 `String` ko H2 aur Postgres dono par `var
 2. Naya deploy, fresh Postgres volume. Ek saathi `spring.jpa.hibernate.ddl-auto=update` set karta hai "taaki tables sync rahein", migration table ka naam `cards` kar deta hai jabki entity ab bhi `@Table(name = "pg_row")` kehti hai, aur `DB_PASSWORD` export karne se pehle Compose start kar deta hai. Teeno failures aur har ek ka fix batao.
 
 :::answer
-Pehla, `DB_PASSWORD` se pehle Compose: bina `POSTGRES_PASSWORD` ke Postgres fresh volume initialise karne se mana karta hai, isliye pehle variable export karo, phir `docker compose up -d --wait`, phir app. Doosra, `cards` banam `pg_row`: `validate` ke saath Hibernate boot par missing `pg_row` table batayega, isliye migration aur `@Table` naam (aur column naam/types) bilkul milne chahiye. Teesra, shared database par `update` bina reviewed history ke chup chaap schema badal sakta hai; `ddl-auto=validate` use karo aur Flyway migrations (`db/migration` ke andar `V1__...sql`, `V2__...sql`) ko tables ek baar, order mein, history table ke saath banane-badalne do. `update` local-dev ki suvidha rehta hai.
+Pehla, `DB_PASSWORD` se pehle Compose: `${DB_PASSWORD:?set DB_PASSWORD before docker compose up}` Compose ko interpolation par hi fail kar deta hai, koi container banne se pehle, isliye Postgres start hi nahi hota aur zinda karne ko kuch hai hi nahi; pehle variable export karo, phir `docker compose up -d --wait`, phir app. Doosra, `cards` banam `pg_row`: `validate` ke saath Hibernate boot par missing `pg_row` table batayega, isliye migration aur `@Table` naam (aur column naam/types) bilkul milne chahiye. Teesra, shared database par `update` bina reviewed history ke chup chaap schema badal sakta hai; `ddl-auto=validate` use karo aur Flyway migrations (`db/migration` ke andar `V1__...sql`, `V2__...sql`) ko tables ek baar, order mein, history table ke saath banane-badalne do. `update` local-dev ki suvidha rehta hai.
 :::
 
 ## Interview Q&A
@@ -327,7 +327,7 @@ Flyway migrations se: versioned SQL files ek baar, order mein, history table mei
 :::qa
 Secrets datasource tak kaise pahunchte hain?
 ---
-`${DB_PASSWORD}` jaise environment placeholders se, bina default ke, taaki missing secret boot ko zor se fail kare. Git wali properties file mein placeholders rehte hain, asli password kabhi nahi. Order bhi matter karta hai: `docker compose up` se pehle `DB_PASSWORD` export karo, kyunki bina `POSTGRES_PASSWORD` ke Postgres fresh volume initialise nahi karega, aur app usi terminal se start karo taaki use wahi variable mile.
+`${DB_PASSWORD}` jaise environment placeholders se, bina default ke, taaki missing secret boot ko zor se fail kare. Git wali properties file mein placeholders rehte hain, asli password kabhi nahi. Order bhi matter karta hai: `docker compose up` se pehle `DB_PASSWORD` export karo, kyunki `${DB_PASSWORD:?...}` Compose ko interpolation par hi fail kar deta hai, koi container banne se pehle, aur app usi terminal se start karo taaki use wahi variable mile.
 :::
 
 :::qa

@@ -71,6 +71,8 @@ A starter is how you ask for a room type. Add the web starter (chapter 2) and Bo
 Auto-configuration beans are conditional. `@ConditionalOnClass` means: create this bean only if that class is on the classpath. `@ConditionalOnMissingBean` means: create it only if you did not define your own. That promise is reliable only in auto-configuration, because Boot processes auto-configuration after your own config—by then your bean is visible, so Boot backs off. In your own `@Configuration` class the same annotation is order-dependent: if the condition is checked before your other bean is registered, you can end up with duplicate beans. Treat `@ConditionalOnMissingBean` as an auto-configuration tool, not a user-config one.
 
 ```java
+package dev.learn.library;
+
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -83,6 +85,13 @@ class FeeAutoConfiguration {
         return new Fee(40); // used only if you define no Fee bean yourself
     }
 }
+```
+
+Writing `@AutoConfiguration` alone does not register the class. Boot finds auto-configuration classes from a registration file on the classpath: list the class's fully qualified name, one per line, in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`. That file is how a starter jar tells Boot "consider this class" — `@EnableAutoConfiguration` reads it, then the conditions above decide whether its beans are created. The same file is used in Boot 3.x, so this is also the interview answer. Forget the entry and Boot never processes the class as auto-configuration after your config — in a starter jar, where nothing component-scans it, it is simply never found.
+
+```text
+# src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+dev.learn.library.FeeAutoConfiguration
 ```
 
 Not sure why a bean exists? Start the app with `--debug`. Boot prints a conditions report: positive matches (beans it created, and why) and negative matches (beans it skipped, and why). Read that report before you guess.
@@ -183,17 +192,17 @@ Try it yourself. A parking desk is built with `new Desk(new Fee(75))`, and `char
 ## Common mistakes
 
 - Calling Spring a language. It is a library, and Boot starts that library.
-- Putting `new Fee()` inside the class that needs the fee, then wondering why a test cannot change the price.
+- Putting `new Fee()` inside the class that needs the fee, then wondering why a test cannot change the price; or sharing one fee by copying the number 40 into two classes. Pass the same object.
 - Treating a program that compiles as a correct one. `HiddenNew` compiles and prints 50.
 - Waiting for an annotation before you pass a helper. Constructor injection is already in Java Core. And putting `@ConditionalOnMissingBean` in your own `@Configuration` and expecting it to always back off: that promise holds only in auto-configuration; in user config the order matters and duplicate beans can appear.
-- Sharing one fee by copying the number 40 into two classes. Pass the same object.
+- Writing `@AutoConfiguration` but forgetting to list the class in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`. Without that entry Boot does not process it as auto-configuration; in a starter jar its beans silently never appear.
 - Mixing versions: writing Boot 3 starter names in this Boot 4.2.0 course, or the reverse in a Boot 3.x interview answer.
 
 ## Summary
 
 - **Hidden new.** `new` inside the gate hides the fee. The print is 50, and 40 cannot get in.
 - **Injection.** `main` builds `Fee(40)` and passes it. The print is 40.
-- **Auto-configuration.** `@SpringBootApplication` is config plus auto-configuration plus component scan. `@ConditionalOnMissingBean` backs off in auto-configuration because it is processed after your config; in your own `@Configuration` it is order-dependent. `--debug` shows the conditions report.
+- **Auto-configuration.** `@SpringBootApplication` is config plus auto-configuration plus component scan. An `@AutoConfiguration` class is registered by listing its fully qualified name in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`; the annotation alone does not register it. `@ConditionalOnMissingBean` backs off in auto-configuration because it is processed after your config; in your own `@Configuration` it is order-dependent. `--debug` shows the conditions report.
 - **Starters.** A starter puts jars on the classpath. Boot then creates matching beans, like a server for the web starter.
 - **Versions.** This course is Boot 4.2.0. Your interview baseline is Boot 3.x, with equivalents given where they differ.
 
@@ -236,7 +245,7 @@ Say: "It is three annotations in one: @SpringBootConfiguration, @EnableAutoConfi
 :::qa
 How does auto-configuration decide what to create?
 ---
-Say: "It checks conditions, like @ConditionalOnClass on the classpath and @ConditionalOnMissingBean. Auto-configuration is processed after my config, so if I define my own bean, Boot backs off; in my own @Configuration, @ConditionalOnMissingBean is order-dependent. --debug prints the conditions report."
+Say: "Boot reads candidate classes from META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports, then checks conditions, like @ConditionalOnClass on the classpath and @ConditionalOnMissingBean. Auto-configuration is processed after my config, so if I define my own bean, Boot backs off; in my own @Configuration, @ConditionalOnMissingBean is order-dependent. --debug prints the conditions report."
 :::
 
 :::qa

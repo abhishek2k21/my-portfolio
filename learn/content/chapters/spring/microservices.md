@@ -10,15 +10,13 @@ template: concept
 
 ## Why it matters
 
-Analogy pehle: ek badi dukaan mein khana, mithaas aur billing ek hi counter par hai. Billing wala bimaar pade to poori dukaan ruk jaati hai. Alag chhoti dukaanen hon to mithaas wali band ho tab bhi khana bikta hai, bas billing ke liye doosri dukaan jaana padta hai. Microservices wahi hain: har service ka apna kaam, apna data, beech mein network call.
+Analogy: ek badi dukaan mein khana, mithaas, billing ek counter par hai; billing wala bimaar pade to poori dukaan rukti hai. Alag chhoti dukaanon mein ek band ho tab bhi baaki bikta hai. Microservices wahi hain: har service ka apna kaam aur data, beech mein network call.
 
-Chapter 28 ki service ek app thi; ab order aur pay alag hain. Network call method call jaisi nahi: woh slow ya fail ho sakti hai, aur sabse khatarnaak, kaam ho jaane par bhi jawab gum ho sakta hai. Isi liye order fix hai: pehle idempotency, phir retry. Ulta order matlab customer se do baar paisa.
-
-Interviewer poochta hai: shared database kyun nahi, retry kab safe hai, circuit breaker kya karta hai, do services mein transaction kaise hota hai. Chaaron jawab yahan code ke saath hain.
+Ab order aur pay alag hain. Network call method call jaisi nahi: slow ya fail ho sakti hai, aur kaam ho jaane par bhi jawab gum ho sakta hai. Isliye pehle idempotency, phir retry. Ulta matlab do baar paisa.
 
 ## Definition
 
-Microservice ek independent application hai jo ek kaam karti hai, uska data khud rakhti hai, aur doosri services se network par baat karti hai. Monolith mein order aur pay ek process ke method hote hain. Yahan boundary HTTP call hai: order kabhi pay ki table par SQL nahi chalata, pay kabhi order ki nahi padhta.
+Microservice ek independent application hai: ek kaam, apna data, doosri services se network par baat. Monolith mein order aur pay ek process ke method hote hain; yahan boundary HTTP call hai — order pay ki table par SQL nahi chalata, pay order ki nahi padhta.
 
 Chhota example: `POST /orders` order mein row banata hai, pay ko `POST /charges` call karta hai, jawab `{"orderId":"order-12","status":"PAID","chargeId":"ch-7f3a..."}` aata hai. Status pay ke jawab se aata hai, hardcode nahi.
 
@@ -26,13 +24,13 @@ Chhota example: `POST /orders` order mein row banata hai, pay ko `POST /charges`
 
 ### Har service apna data
 
-Order sirf orders table rakhta hai, pay sirf charges. Shared database kharab hai: pay mein column badla to order ki query chupchaap toot sakti hai, aur dono ek saath deploy karne padte hain. Network call hi boundary hai: chhota JSON jaata hai, table nahi khulti.
+Order sirf orders rakhta hai, pay sirf charges. Shared database kharab hai: pay mein column badla to order ki query toot sakti hai, dono ek saath deploy karne padte hain. Boundary par sirf chhota JSON jaata hai.
 
-Scope ki imaandaari: API gateway, service discovery aur config server yahan bane nahi hain. Gateway client ka front door hai, jo request sahi service tak bhejta hai; discovery batata hai service kis host par hai; config server sabki config ek jagah rakhta hai. Yahan pay ka address `pay.base-url` environment variable se aata hai, chhote setup mein kaafi hai. Yahan sirf naam aur kaam samjho.
+API gateway (front door), service discovery (service kis host par) aur config server (config ek jagah) yahan bane nahi hain. Pay ka address `pay.base-url` environment variable se aata hai.
 
 ### Dependencies: poora pom
 
-Order ka pom neeche poora hai, copy-paste ke liye taiyaar. Pay ko is demo mein sirf `webmvc`, `actuator` aur test starter chahiye; baaki order ke hain. Breaker haath ka bana hai, isliye Resilience4j ki do line tabhi jodo jab use library se badlo. Version parent deta hai; sirf Resilience4j ka khud likhna padta hai, kyunki Boot use manage nahi karta.
+Order ka pom poora hai. Pay ko sirf `webmvc`, `actuator`, test starter chahiye. Breaker haath ka bana hai; Resilience4j ki do line tabhi jodo jab use library se badlo — sirf line se kuch nahi hota, bean method par `@CircuitBreaker` wiring bhi chahiye, jo yahan jodi nahi gayi hai (neeche note dekho). Version parent deta hai, sirf Resilience4j ka khud likhna padta hai.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -80,7 +78,7 @@ Order ka pom neeche poora hai, copy-paste ke liye taiyaar. Pay ko is demo mein s
 </project>
 ```
 
-Boot 3.x mein kuch naam alag hain, sab nahi. Galat naam Maven mein fail hota hai, isliye table yaad rakho:
+Boot 3.x mein kuch naam alag hain, sab nahi. Galat naam Maven mein fail hota hai:
 
 | Kaam | Boot 4.2.0 (course) | Boot 3.x (interview) |
 | --- | --- | --- |
@@ -92,9 +90,9 @@ Boot 3.x mein kuch naam alag hain, sab nahi. Galat naam Maven mein fail hota hai
 
 ### Pehle idempotency, phir retry
 
-Asli khatra: pay ne charge kar liya, par jawab gum gaya. Order ko lagta hai call fail hui; bina soche retry kare to customer se do baar paisa katega.
+Khatra: pay ne charge kiya, jawab gum gaya. Order retry kare to do baar paisa katega.
 
-Ilaaj idempotency key hai. Har charge ke saath ek key jaati hai, yahan `charge-order-12`. Pay pehli baar charge karke result key ke saath rakh leta hai. Wahi key dobara aaye to charge dobara nahi hota, pehla result wapas milta hai. Retry tabhi safe hai jab yeh pehle se ho.
+Ilaaj idempotency key hai, yahan `charge-order-12`. Pay pehli baar charge karke result key ke saath rakhta hai; wahi key dobara aaye to pehla result milta hai, naya charge nahi. Retry tabhi safe hai.
 
 ```java
 import java.util.Map;
@@ -129,15 +127,13 @@ class PayApi {
 }
 ```
 
-Demo mein dedupe store `ConcurrentHashMap` hai, ek instance ke liye kaafi. Production mein yeh database table hoti hai jisme key par unique constraint hota hai, taaki pay ke saare instance ek hi store dekhein. `computeIfAbsent` matlab: key nayi hai tabhi charge wala kaam chalega.
+Demo dedupe store `ConcurrentHashMap` hai. Production mein database table, key par unique constraint, taaki saare instance ek store dekhein. `computeIfAbsent`: key nayi tabhi charge chalega.
 
 ### Retry: bounded, backoff aur jitter ke saath, code mein wired
 
-Retry ke teen rule hain. Ek, ginati bandhi: zyada se zyada 3 attempts, andha `while` nahi. Do, wait badhta hai: 200, phir 400 millisecond. Teen, wait mein jitter hai — thoda random hissa — taaki sau order ek pal par retry karke pay ko phir na gira dein. Har attempt par wahi idempotency key jaati hai, isliye retry doosra charge nahi bana sakta.
+Teen rule: ginati bandhi (zyada se zyada 3 attempts, andha `while` nahi); wait badhta hai (200, phir 400 millisecond); jitter (random hissa) taaki sau order ek pal par retry na karein. Har attempt par wahi key jaati hai, isliye doosra charge nahi banta.
 
-Timeout do alag hain. Connect timeout 200 millisecond socket khulne ka wait hai; read timeout 500 millisecond jawab ke bytes ka. Dono ek number mat banao: pehla matlab peer mila hi nahi, doosra matlab peer mila par jawab poora nahi aaya.
-
-4xx par retry nahi: galti hamari request mein hai, dobara bhejne se wahi galti wapas aayegi. Retry sirf 5xx aur timeout par hai, jahan dikkat kuch der ki ho sakti hai.
+Connect timeout (200 ms) socket ka wait hai, read timeout (500 ms) jawab ke bytes ka — peer na milna aur jawab adhoora, do alag baatein. 4xx par retry nahi: galti hamari request mein hai. Retry sirf 5xx aur timeout par.
 
 ```java
 import java.time.Duration;
@@ -152,7 +148,9 @@ import org.springframework.web.client.RestClientException;
 @Component
 class PayClient {
     private final RestClient pay;
-    // threshold 3 failures, OPEN for 30s, then 2 HALF_OPEN trial permits
+    // threshold 3 failures, OPEN for 30s, then 2 HALF_OPEN trial permits.
+    // A permit is one charge() call, and charge() retries up to 3 times,
+    // so 2 permits can mean up to 6 HTTP attempts to pay, not 2.
     private final CircuitBreaker breaker = new CircuitBreaker(3, Duration.ofSeconds(30), 2);
 
     PayClient(@Value("${pay.base-url}") String baseUrl) {  // env, not hardcoded
@@ -167,26 +165,38 @@ class PayClient {
         if (!breaker.allowCall()) {
             return new ChargeView(null, orderId, "payment-pending");  // fallback
         }
-        RestClientException last = null;
-        for (int attempt = 1; attempt <= 3; attempt++) {   // bounded: max 3 tries
-            try {
-                ChargeView result = pay.post().uri("/charges")
-                    .header("Idempotency-Key", idempotencyKey)
-                    .body(new ChargeForm(orderId, amount))
-                    .retrieve().body(ChargeView.class);
-                breaker.onSuccess();
-                return result;
-            } catch (HttpClientErrorException e) {
-                breaker.onIgnored();  // 4xx: pay answered; give the trial permit back
-                throw e;   // our request is wrong, retry cannot fix it
-            } catch (RestClientException e) {   // 5xx or timeout: may be transient
-                last = e;
-                if (attempt == 3) break;
-                sleepWithJitter(attempt);
+        boolean reported = false;   // did we tell the breaker the outcome?
+        try {
+            RestClientException last = null;
+            for (int attempt = 1; attempt <= 3; attempt++) {   // bounded: max 3 tries
+                try {
+                    ChargeView result = pay.post().uri("/charges")
+                        .header("Idempotency-Key", idempotencyKey)
+                        .body(new ChargeForm(orderId, amount))
+                        .retrieve().body(ChargeView.class);
+                    breaker.onSuccess();
+                    reported = true;
+                    return result;
+                } catch (HttpClientErrorException e) {
+                    breaker.onIgnored();  // 4xx: pay answered; give the trial permit back
+                    reported = true;
+                    throw e;   // our request is wrong, retry cannot fix it
+                } catch (RestClientException e) {   // 5xx or timeout: may be transient
+                    last = e;
+                    if (attempt == 3) break;
+                    sleepWithJitter(attempt);
+                }
             }
+            breaker.onFailure();
+            reported = true;
+            return new ChargeView(null, orderId, "payment-pending");  // honest fallback
+        } finally {
+            // An interrupt inside sleepWithJitter, or any exception that is
+            // not a RestClientException, also lands here. Without this, that
+            // trial permit is never returned: permits run out, no trial can
+            // finish, and HALF_OPEN sticks forever. Give the permit back.
+            if (!reported) breaker.onIgnored();
         }
-        breaker.onFailure();
-        return new ChargeView(null, orderId, "payment-pending");  // honest fallback
     }
 
     private void sleepWithJitter(int attempt) {
@@ -202,18 +212,19 @@ class PayClient {
 }
 ```
 
-Jitter code mein dikhta hai: `backoff` 200 se dugna hota hai, `jitter` uske aadhe tak ka random number hai, neend `backoff + jitter` ki hai. Yeh sirf daava nahi: `sleepWithJitter` har fail attempt ke baad sach mein call hota hai.
+Jitter code mein hai: `backoff` 200 se dugna, `jitter` aadhe tak random, neend `backoff + jitter`, har fail attempt ke baad. Neend interrupt ho to `IllegalStateException` aata hai; `charge()` ka `finally` block trial permit wapas kar deta hai, isliye permit leak hokar `HALF_OPEN` atak nahi sakta.
 
 ### Circuit breaker: fail fast aur imaandaar fallback
 
-Pay lagataar fail ho to har order ka 3 attempt rukna bekaar hai. Circuit breaker ki teen haalatein hain. `CLOSED`: sab theek, call jaati hai. Lagataar fail par `OPEN`: call jaati hi nahi, jawab turant fallback se aata hai. 30 second baad `HALF_OPEN` aaram nahi, bandha trial hai: sirf 2 trial permit. Dono pass hon tabhi `CLOSED`; ek fail ho to turant phir `OPEN` aur 30 second ka timer naye sire se. Permit khatam hon to nayi call ko bhi fallback milta hai, trial nahi. Isiliye breaker `HALF_OPEN` mein atka nahi reh sakta: har trial ya band karega, ya phir kholega.
+Pay lagataar fail ho to har order ke 3 attempt rukna bekaar hai. `CLOSED`: call jaati hai. Lagataar fail par `OPEN`: call nahi jaati, fallback turant jawab deta hai. 30 second baad `HALF_OPEN` bandha trial hai, sirf 2 permit. Permit matlab ek `charge()` call jo 3 baar tak retry karta hai, isliye 2 permit matlab 6 HTTP attempt tak — permit ko HTTP call mat gino. Dono pass tabhi `CLOSED`; ek fail to phir `OPEN`, timer naye sire se. Permit khatam to fallback. Har raasta result batata hai — success, failure, 4xx, `finally` se interrupt ya unexpected exception bhi — permit leak nahi hota.
 
 ```java
 import java.time.Duration;
 import java.time.Instant;
 
 // Teaching version of a circuit breaker. Production code uses a library
-// such as Resilience4j; the states and the idea are the same.
+// such as Resilience4j; the states and the idea are the same, but the
+// exact rules are not (see the Resilience4j note below this code).
 // HALF_OPEN is a limited trial, never a resting state: only
 // halfOpenPermits calls may try, all must succeed to CLOSE, and the
 // first failure reopens the breaker at once.
@@ -221,7 +232,8 @@ class CircuitBreaker {
     enum State { CLOSED, OPEN, HALF_OPEN }
     private final int failureThreshold;
     private final Duration openFor;
-    private final int halfOpenPermits;   // max trial calls in HALF_OPEN
+    private final int halfOpenPermits;   // max trial charge() calls in HALF_OPEN;
+                                         // each may retry, so HTTP attempts can be 3x this
     private State state = State.CLOSED;
     private int failures = 0;
     private int permitsLeft = 0;         // trial slots not yet handed out
@@ -270,9 +282,11 @@ class CircuitBreaker {
         }
     }
     synchronized void onIgnored() {
-        // 4xx: pay answered, our request was wrong. Neither success nor
-        // failure, so return the trial slot. Without this the breaker
-        // could sit in HALF_OPEN with its permits spent: stuck.
+        // 4xx (pay answered, our request was wrong) or an aborted trial
+        // (interrupt or unexpected exception, reported from PayClient's
+        // finally). Neither success nor failure, so return the trial slot.
+        // Without this the breaker could sit in HALF_OPEN with its permits
+        // spent and no trial able to finish it: stuck.
         if (state == State.HALF_OPEN && permitsLeft < halfOpenPermits) permitsLeft++;
     }
     private void open() {
@@ -284,23 +298,26 @@ class CircuitBreaker {
 }
 ```
 
-Fallback imaandaar ho: yahan `payment-pending` hai, jhootha `paid` nahi. Order `PAYMENT_PENDING` rehta hai aur baad mein phir koshish hoti hai. Code mein dekho: 4xx par `onIgnored()` trial permit wapas karta hai, kyunki pay ne jawab diya tha, galti hamari request mein thi. Yeh na ho to permit kharch hokar breaker `HALF_OPEN` mein atka reh sakta tha.
+Fallback imaandaar ho: `payment-pending`, jhootha `paid` nahi; order `PAYMENT_PENDING` rehta hai. 4xx par `onIgnored()` permit wapas karta hai — pay ne jawab diya, galti hamari thi. Wahi wapsi `finally` block mein hoti hai jab result mila hi nahi: interrupt, ya `RestClientException` ke alawa koi exception. Yeh raaste na hon to breaker `HALF_OPEN` mein atka reh sakta tha.
 
-Yeh breaker seekhne ke liye haath ka bana hai. Production mein Resilience4j wahi kaam annotation aur config se karta hai; upar wale 2 permit config mein aise dikhte hain:
+Production mein aksar Resilience4j use hota hai, par imaandaari rakho: neeche wali config haath wale breaker ka **barabar ka rule nahi** hai, aur yahan wired bhi nahi hai. Config akele kuch nahi karti; bean method par `@CircuitBreaker(name = "pay", fallbackMethod = "...")` chahiye, proxy se call ke saath, aur haath wale `allowCall`/`onSuccess`/`onFailure` hatane padenge. Woh wiring yahan nahi hai, isliye config ko active mat bolo.
 
 ```yaml
 resilience4j.circuitbreaker.instances.pay:
   slidingWindowSize: 10
+  minimumNumberOfCalls: 10
   failureRateThreshold: 50
   waitDurationInOpenState: 30s
-  permittedNumberOfCallsInHalfOpenState: 2   # HALF_OPEN mein sirf 2 trial call
+  permittedNumberOfCallsInHalfOpenState: 2
+  ignoreExceptions:
+    - org.springframework.web.client.HttpClientErrorException
 ```
 
-`permittedNumberOfCallsInHalfOpenState` wahi `halfOpenPermits` hai jo haath wale code mein hai: naam alag, rule wahi — trial bandha hua, pass par band, fail par phir open.
+Farak: trip mein haath wala lagataar 3 fail `charge()` par khulta hai (success reset karta hai); Resilience4j aakhri 10 mein 50% fail par, lagataar zaroori nahi, woh bhi `minimumNumberOfCalls` (10) ke baad hi. Half-open mein haath wala ek fail par turant khulta hai; Resilience4j permitted call poore karke failure rate dekhta hai, isliye der hoti hai. 4xx haath wala ignore karta hai; Resilience4j default mein failure ginata hai, `ignoreExceptions` hi rokta hai. `permittedNumberOfCallsInHalfOpenState` sabse kareeb knob hai, wahi rule nahi — annotated call ginata hai, isliye 2 permitted matlab phir bhi 6 HTTP attempt tak.
 
 ### Order service: asli call chain
 
-Order pehle apni row `PENDING` se banata hai, phir pay ko call karta hai, phir pay ke jawab se status badalta hai. Koi status hardcode nahi: pay `paid` bole tabhi `PAID`, warna `PAYMENT_PENDING`.
+Order row `PENDING` se banata hai, pay ko call karta hai, jawab se status badalta hai: `paid` tabhi `PAID`, warna `PAYMENT_PENDING`.
 
 ```java
 import jakarta.persistence.Entity;
@@ -350,13 +367,13 @@ class OrderApi {
 
 ### Saga: do services mein ek transaction nahi hota
 
-Sach yeh hai: do services ke beech ek database transaction nahi chal sakta. 2PC — dono ko ek saath commit karwana — microservices mein aam taur par use nahi hota, kyunki woh dono ko bandh deta hai; ek ruke to doosra bhi ruk jaata hai.
+Ek transaction do services mein nahi chalta. 2PC aam taur par use nahi hota: dono bandh jaate hain, ek ruke to doosra bhi rukta hai.
 
-Uske badle saga hai: har service apna local transaction commit karti hai, aur aage ka kadam fail ho to peeche ka ulta kiya jaata hai — compensating action. Yahan charge fail ho to order `PAYMENT_PENDING` rehta hai; baad mein ya charge phir hota hai ya order `CANCELLED`. Beech mein data aakhir mein ek jaisa hota hai, har pal nahi: eventual consistency. User ko `PENDING` status dikhana usi ka hissa hai.
+Saga: har service apna local transaction commit karti hai; aage ka kadam fail ho to peeche ka ulta — compensating action. Charge fail ho to order `PAYMENT_PENDING` rehta hai; baad mein charge hota hai ya order `CANCELLED`. Data aakhir mein ek jaisa hota hai, har pal nahi: eventual consistency.
 
 ### Kafka aur outbox: aage ka topic, shape yahan
 
-Yeh hissa aage ka hai: Kafka is Spring course mein nahi padhaya gaya, woh alag course hai; yahan sirf shape samjho. Problem: order row commit ho par event bhejna fail ho to doosri service ko pata nahi chalega. Outbox ka ilaaj: event usi local transaction mein outbox table mein likho jisme order row hai — dono commit honge ya dono nahi. Phir relay woh table padh kar Kafka par event bhejta hai. Ek order fix hai, wahi asli sabak: row published tabhi mark karo jab Kafka ne ack diya ho. `kafka.send()` async hai, turant future de kar laut aata hai; ack se pehle mark kiya aur send fail hua to event hamesha ke liye gum, relay use dobara bhejega hi nahi.
+Kafka is course mein nahi padhaya gaya; sirf shape samjho. Problem: row commit ho, event bhejna fail ho, doosri service ko pata nahi chalega. Ilaaj: event usi transaction mein outbox table mein likho — dono commit ya dono nahi. Relay use Kafka par bhejta hai, `eventId` header mein — consumer sirf usi id par dedupe kar sakta hai jo message ke saath pahunche. Published tabhi mark karo jab ack mile: `kafka.send()` async hai; ack se pehle mark aur send fail, to event gum.
 
 ```java
 // Shape only. Kafka itself is a later course; this shows where it fits.
@@ -375,7 +392,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Entity
 class OutboxRow {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
-    private String eventId;        // consumer dedupes on this
+    private String eventId;        // sent as a Kafka header; consumer dedupes on it
     private String aggregateId;    // order id, also the Kafka key
     private String payload;        // JSON text of the event
     private Instant publishedAt;   // null until the relay sends it
@@ -383,6 +400,7 @@ class OutboxRow {
     OutboxRow(String eventId, String aggregateId, String payload) {
         this.eventId = eventId; this.aggregateId = aggregateId; this.payload = payload;
     }
+    String getEventId() { return eventId; }
     String getAggregateId() { return aggregateId; }
     String getPayload() { return payload; }
     void markPublished() { this.publishedAt = Instant.now(); }
@@ -414,8 +432,15 @@ class OrderEvents {
                 // kafka.send() is async: it returns a future at once and
                 // the broker may still reject or never receive the event.
                 // Wait for the ack (max 5s) BEFORE marking published.
-                kafka.send("order-events", row.getAggregateId(), row.getPayload())
-                     .get(5, java.util.concurrent.TimeUnit.SECONDS);
+                var record = new org.apache.kafka.clients.producer.ProducerRecord<>(
+                        "order-events", row.getAggregateId(), row.getPayload());
+                // eventId must travel WITH the message, here as a header.
+                // Kept only in the outbox table, the consumer never sees
+                // it and dedupe is impossible. Same row, same eventId on
+                // every relay retry, so a duplicate carries the same id.
+                record.headers().add("eventId", row.getEventId()
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                kafka.send(record).get(5, java.util.concurrent.TimeUnit.SECONDS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;   // row stays unpublished; next relay round retries
@@ -430,29 +455,41 @@ class OrderEvents {
         }
     }
 
+    // Dedupe store: eventIds already handled. Demo only, one instance.
+    // Production: a table with a unique eventId column, inserted in the
+    // same local transaction as the handling, so a crash rolls back both.
+    private final java.util.Set<String> processedEventIds =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     @KafkaListener(topics = "order-events", groupId = "pay")
-    void onOrderEvent(String eventJson) {
-        // read eventId, skip if already processed, else handle once.
-        // Delivery is at-least-once, so this dedupe is not optional.
+    void onOrderEvent(
+            @org.springframework.messaging.handler.annotation.Header("eventId")
+            String eventId, String eventJson) {
+        // Delivery is at-least-once, so this dedupe is not optional:
+        // add() returns false when this eventId was already handled.
+        if (!processedEventIds.add(eventId)) {
+            return;   // duplicate delivery: skip, do not handle twice
+        }
+        // handle eventJson here, exactly once per eventId
     }
 }
 ```
 
-Relay mein `.get(5, TimeUnit.SECONDS)` ack ka wait karta hai: ack mila tabhi `markPublished()`. Send fail ya ack timeout ho to row unpublished rehti hai aur agla round use dobara bhejta hai. Isiliye delivery at-least-once hai, exactly-once nahi: ack ke baad, mark se pehle app gire to wahi event dobara jaayega. Consumer isliye `eventId` se dedupe karta hai, idempotency key ki tarah. Callback bhi wahi hai: `whenComplete` mein success par hi mark karo, failure par chhod do. Poore chapter ka ek sabak: network par har cheez do baar ho sakti hai, isliye har kaam aisa banao ki do baar hone par nuksaan na ho.
+`.get(5, TimeUnit.SECONDS)` ack ka wait karta hai; tabhi `markPublished()`. Fail ya timeout par row unpublished rehti hai, agla round dobara bhejta hai — at-least-once delivery: ack ke baad, mark se pehle app gire to event dobara jaayega. Isliye `eventId` header mein jaata hai, har retry par wahi id, aur consumer dedupe store se check karke duplicate skip karta hai. Id sirf table mein hota to dedupe namumkin tha. Callback mein bhi success par hi mark karo. Sabak: network par sab do baar ho sakta hai; aisa banao ki do baar se nuksaan na ho.
 
 | Tool | Kaam | Kab | Galti jo rokta hai |
 | --- | --- | --- | --- |
-| Idempotency key | Wahi key, wahi result | Har charge par, retry se pehle | Do baar paisa katna |
-| Bounded retry | 3 attempts, backoff, jitter | 5xx ya timeout par | Kuch der ki dikkat par haar maan lena |
-| Circuit breaker | Open ho to call hi nahi, HALF_OPEN mein sirf 2 trial | Lagataar fail par | Mare hue pay ko aur load dena |
+| Idempotency key | Wahi key, wahi result | Har charge, retry se pehle | Do baar paisa katna |
+| Bounded retry | 3 attempts, backoff, jitter | 5xx ya timeout | Kuch der ki dikkat par haar maan lena |
+| Circuit breaker | Open ho to call nahi; HALF_OPEN mein 2 trial `charge()` call, 6 HTTP attempt tak | Lagataar fail | Mare hue pay ko aur load |
 | Saga | Compensating action | Do services ka kaam | Aadha kaam latka rehna |
-| Outbox | Event table mein, ack ke baad hi published mark | Event bhejna ho tab | Row commit, event gum |
+| Outbox | Event table mein, `eventId` header mein, ack ke baad mark; consumer dedupe karta hai | Event bhejna ho | Row commit, event gum |
 
-Kaun sa chunoon? Yeh paanchon ek doosre ke badle nahi, ek saath lagte hain. Order yaad rakho: idempotency pehle, retry baad mein, breaker uske upar.
+Paanchon ek saath lagte hain: idempotency pehle, retry baad mein, breaker upar.
 
 ## Example
 
-Dono service chal rahi hain, order 8080 par, pay 8081 par. Charge id ka aakhri hissa har baar alag hoga, kyunki woh UUID hai; baaki jawab wahi rahega.
+Order 8080 par, pay 8081 par. Charge id ka aakhri hissa har baar alag hoga, kyunki woh UUID hai; baaki jawab wahi rahega.
 
 ```bash
 # order service on 8080, pay service on 8081, both from chapter 27 Compose style
@@ -471,45 +508,44 @@ $ curl -s -X POST localhost:8080/orders -H 'Content-Type: application/json' \
 {"orderId":"order-13","status":"PAYMENT_PENDING","chargeId":null}
 ```
 
-Line by line: pehla call order banata hai, pay se charge karta hai, `PAID` laata hai. Doosra wahi idempotency key pay ko seedha bhejta hai aur wahi `chargeId` wapas aata hai, naya charge nahi. Teesra pay band hone par hai: retry backoff se koshish karta hai, phir fallback `PAYMENT_PENDING` deta hai. Jhootha `PAID` kabhi nahi aata.
+Pehla call `PAID` laata hai. Doosra wahi key bhejta hai, wahi `chargeId` milta hai — naya charge nahi. Teesra, pay band: retry ke baad fallback `PAYMENT_PENDING`. Jhootha `PAID` kabhi nahi.
 
-Khud try karo, naya input: order-99 ka pehla attempt charge kar deta hai par jawab gum ho jaata hai. Kisi ne code badal kar har attempt par nayi key bana di hai, to doosra attempt `charge-order-99-2` bhejta hai. Customer se kitni baar paisa katega?
+Try karo: order-99 ka pehla attempt charge karta hai, jawab gum. Har attempt par nayi key hai, doosra `charge-order-99-2` bhejta hai. Kitni baar paisa katega?
 
 :::answer
-Do baar. Pay ke liye key hi pehchaan hai: `charge-order-99-2` nayi key hai, isliye woh naya charge banata hai, jabki pehla charge ho chuka tha. Sahi code mein key order se banti hai aur har attempt par wahi `charge-order-99` rehti hai, to doosra attempt pehla result wapas laata hai aur paisa ek hi baar kat-ta hai.
+Do baar. `charge-order-99-2` nayi key hai, naya charge banta hai, pehla ho chuka tha. Sahi code mein key hamesha `charge-order-99` rehti hai; doosra attempt pehla result laata hai, paisa ek baar kat-ta hai.
 :::
 
 ## Common mistakes
 
-- Retry pehle lagana, idempotency baad mein sochna. Jawab gum ho to do baar paisa katega.
-- Andha `while` retry bina max attempts ke, jitter ka daava par code mein na hona, aur 4xx par bhi retry karna. Ginati bandho aur wait mein random hissa sach mein jodo, warna fail hote pay par load badhkar outage bada hota hai; request galat hai to dobara bhejne se bhi galat hi rahegi.
-- Fallback mein jhootha `paid` dena. Imaandaar status `PAYMENT_PENDING` hai.
-- Do services mein ek transaction ki ummeed rakhna. Saga aur compensating action hi raasta hai.
-- Outbox row ko `kafka.send()` ke turant baad published mark karna. Send async hai; ack se pehle mark kiya aur send fail hua to event gum. Pehle ack, phir mark; fail ho to unpublished chhodo taaki relay dobara bheje.
-- `HALF_OPEN` mein bina ginati ke trial call jaane dena, ya trial ka result breaker ko batana hi bhool jaana. Permit bandhe hue rakho: dono pass to band, ek fail to phir open, 4xx par permit wapas. Warna breaker `HALF_OPEN` mein atka reh sakta hai.
+- Retry pehle, idempotency baad mein; andha `while`, jitter sirf daave mein, 4xx par retry. Jawab gum to do baar paisa, load se outage bada, galat request dobara bhi galat.
+- Fallback mein jhootha `paid`, ya do services mein ek transaction ki ummeed. Imaandaar `PAYMENT_PENDING` do, aur saga compensating action se chalao.
+- `kafka.send()` ke turant baad published mark karna, ya `eventId` sirf table mein rakhna. Pehle ack, phir mark. `eventId` header mein bhejo, dedupe store check karo — consumer us id par dedupe nahi kar sakta jo mili hi nahi.
+- `HALF_OPEN` mein bina ginati trial, result na batana, permit ko HTTP call ginna. 2 permit rakho: dono pass to band, ek fail to open, 4xx aur `finally` (interrupt/unexpected exception) par permit wapas, warna leak se `HALF_OPEN` atkega. Har permit retry karta hai: 2 permit matlab 6 HTTP attempt tak.
+- Resilience4j config chipka kar bolna ki yahi breaker hai, ya active hai. Trip rule, half-open faisla aur 4xx ginati alag hai, aur `@CircuitBreaker` wiring ke bina config kuch nahi karti.
 
 ## Summary
 
-- **Apna data.** Order orders rakhta hai, pay charges, beech mein sirf HTTP call hai.
+- **Apna data.** Order orders rakhta hai, pay charges; beech mein sirf HTTP call hai.
 - **Idempotency pehle.** Wahi key wahi result deti hai, isliye retry safe hota hai.
 - **Retry wired hai.** 3 attempts, 200 se dugna backoff, code mein jitter, 4xx par retry nahi.
-- **Circuit breaker.** CLOSED, OPEN, phir HALF_OPEN mein sirf 2 trial permit: dono pass to band, ek fail to phir open. Fallback imaandaar `payment-pending` hai.
-- **Saga aur outbox.** 2PC nahi hota; compensating action aur outbox table se eventual consistency aati hai. Outbox row ack ke baad hi published mark hoti hai, fail par unpublished reh kar dobara jaati hai, isliye consumer `eventId` se dedupe karta hai.
+- **Circuit breaker.** CLOSED, OPEN, phir 2 HALF_OPEN permit — 2 `charge()` call, 6 HTTP attempt tak: dono pass to band, ek fail to open, `finally` interrupt/unexpected exception par permit wapas karta hai. Fallback `payment-pending`. Resilience4j config wired nahi, barabar ka rule bhi nahi.
+- **Saga aur outbox.** 2PC nahi; compensating action aur outbox se eventual consistency. Mark ack ke baad hi; fail par wahi `eventId` header dobara jaata hai, consumer dedupe store se duplicate skip karta hai.
 
-Spring course yahin khatam hota hai. Agla course Low Level Design hai, jahan chhoti classes aur unke rules likhe jaate hain.
+Spring course yahin khatam hota hai. Agla course Low Level Design hai: chhoti classes aur unke rules.
 
 ## Practice
 
-1. Naya input: pay pehle attempt par charge karke jawab gum kar deta hai, doosre attempt par jawab sahi aata hai. Customer se kitni baar paisa katega aur order ka status kya hoga?
+1. Pay pehle attempt par charge karke jawab gum karta hai, doosre par sahi jawab. Kitni baar paisa katega, status kya hoga?
 
 :::answer
-Ek hi baar katega. Doosra attempt wahi idempotency key `charge-order-12` bhejta hai, pay dedupe store se pehla result wapas de deta hai, naya charge nahi banata. Order ko `paid` milta hai aur status `PAID` ho jaata hai.
+Ek baar. Doosra attempt wahi key bhejta hai; pay dedupe store se pehla result deta hai. Status `PAID`.
 :::
 
-2. Naya input: breaker OPEN hai, 30 second poore ho gaye, aur ek saath 3 order aa gaye. Pay ab bhi down hai. Kitni call pay tak jaayengi aur teesre order ka kya hoga?
+2. Breaker OPEN, 30 second poore, 3 order ek saath, pay down. Kitni call jaayengi, teesre ka kya hoga?
 
 :::answer
-Sirf 2 call jaayengi, kyunki `HALF_OPEN` mein sirf 2 trial permit hain. Teesre order ko permit nahi milega, use turant fallback milega aur woh `PAYMENT_PENDING` rahega. Trial fail hote hi breaker phir `OPEN` ho jaayega aur 30 second ka timer naye sire se chalega. Dono trial pass hote tabhi breaker `CLOSED` hota.
+2 permit, par do call nahi: har `charge()` 3 retry tak karta hai, isliye 6 HTTP attempt tak (2 × 3), pay down rahe to poore 6. Teesre ko permit nahi: turant fallback, 0 attempt, `PAYMENT_PENDING`. Pehla trial fail to phir `OPEN`, timer naye sire se; doosra apni retry poori karega. Dono pass tabhi `CLOSED`.
 :::
 
 ## Interview Q&A
@@ -517,29 +553,29 @@ Sirf 2 call jaayengi, kyunki `HALF_OPEN` mein sirf 2 trial permit hain. Teesre o
 :::qa
 Retry kab safe hota hai?
 ---
-Retry tab safe hai jab kaam idempotent ho, matlab do baar hone par bhi ek hi result aaye. Charge par idempotency key jaati hai aur pay wahi key par pehla result wapas de deta hai. Isiliye hum pehle idempotency lagate hain, retry uske baad.
+Jab kaam idempotent ho: do baar par bhi ek result. Key wahi ho to pay pehla result deta hai. Pehle idempotency, phir retry.
 :::
 
 :::qa
 Backoff aur jitter kyun chahiye?
 ---
-Backoff har attempt ke beech wait badhata hai, taaki fail hote pay par load kam ho. Jitter us wait mein random hissa jodta hai, taaki saare caller ek hi pal par retry na karein. Hamare code mein wait 200 millisecond se dugna hota hai aur jitter uske aadhe tak ka hota hai.
+Backoff wait badhata hai, pay par load kam hota hai. Jitter random hissa jodta hai, caller ek pal par retry nahi karte. Wait 200 millisecond se dugna, jitter aadhe tak.
 :::
 
 :::qa
 Circuit breaker ki teen haalatein kya hain?
 ---
-CLOSED mein call normal jaati hai, lagataar fail par breaker OPEN ho jaata hai aur call jaati hi nahi. 30 second baad HALF_OPEN mein bandhe hue trial permit milte hain, hamare code mein 2; dono pass hon to breaker band, ek bhi fail ho to phir open aur timer naye sire se. Resilience4j mein yahi `permittedNumberOfCallsInHalfOpenState` hai. Isse mare hue service ko load nahi milta, breaker HALF_OPEN mein atka nahi rehta, aur jawab turant fallback se aata hai.
+CLOSED: call jaati hai. Lagataar fail par OPEN: call nahi jaati. 30 second baad HALF_OPEN mein 2 trial permit; dono pass to band, ek fail to phir open, timer naye sire se. Har permit ek `charge()` hai, 3 retry tak, isliye 2 permit matlab 6 HTTP attempt tak. `finally` block interrupt/unexpected exception par permit wapas karta hai, breaker atakta nahi. Resilience4j ka kareeb knob `permittedNumberOfCallsInHalfOpenState` hai, par rule barabar nahi — `minimumNumberOfCalls` ke baad failure rate par khulta hai, half-open faisla permitted call ke baad, 4xx failure jab tak `ignoreExceptions` mein na ho — aur `@CircuitBreaker` wiring bina config kuch nahi karti.
 :::
 
 :::qa
 Do microservices mein transaction kaise hota hai?
 ---
-Ek database transaction do services mein nahi chalta, aur 2PC aam taur par use nahi hota. Har service apna local transaction commit karti hai aur aage ka kadam fail ho to compensating action se peeche ka kadam ulta hota hai. Data har pal nahi, aakhir mein ek jaisa hota hai, isiliye `PENDING` status dikhana padta hai.
+Ek transaction do services mein nahi chalta, 2PC use nahi hota. Har service local commit karti hai; fail par compensating action ulta karta hai. Data aakhir mein ek jaisa hota hai, isliye `PENDING` dikhao.
 :::
 
 :::qa
 Outbox row published kab mark karte ho?
 ---
-Sirf Kafka ke ack ke baad. `kafka.send()` async hai, isliye hum future par timeout ke saath wait karte hain; ack mila tabhi `markPublished()` hota hai. Send fail ho to row unpublished rehti hai aur relay use dobara bhejta hai, isliye delivery at-least-once hai aur consumer `eventId` se dedupe karta hai. Ack se pehle mark karna event gum karne ka sabse aasan tareeka hai.
+Sirf ack ke baad. `kafka.send()` async hai; future par timeout se wait karo, ack mile tabhi `markPublished()`. Fail par row unpublished rehti hai, relay wahi `eventId` header ke saath dobara bhejta hai — at-least-once; consumer dedupe store se duplicate skip karta hai. Id message ke saath jaana chahiye, sirf table mein hota to dedupe namumkin tha.
 :::

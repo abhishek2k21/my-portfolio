@@ -246,7 +246,7 @@ public class CardRepoTest {
 }
 ```
 
-H2 par pass hone wali query Postgres par fail ho sakti hai — dialect, types, aur constraints alag hain. Testcontainers asli Postgres Docker container mein chalata hai. (Aage ka topic: Docker chapter 27 mein hai; yahan sirf test ka shape dekho.) `@ServiceConnection` container ka URL, username, password Spring ko khud de deta hai, isliye `@DynamicPropertySource` se copy karne ki zaroorat nahi. Jaal doosri annotation hai: default mein `@DataJpaTest` tumhara datasource embedded database se badal deta hai, isliye bina `@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)` ke Spring chup chaap H2 ghusa sakta hai aur tumhara Postgres test Postgres ke baare mein kuch saabit nahi karta — woh Docker band hone par bhi pass ho sakta hai. `Replace.NONE` kehta hai: asli (container) datasource rakho. Boot 4.2.0 mein import `org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase` hai; Boot 3.x mein `org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase`. Testcontainers 2.x (Boot 4) ne container class bhi `org.testcontainers.postgresql.PostgreSQLContainer` par bhej di, bina generic parameter ke; Boot 3.x / Testcontainers 1.x mein woh `org.testcontainers.containers.PostgreSQLContainer<?>` thi. Test `ddl-auto=create-drop` bhi test-only property ke roop mein set karta hai, kyunki non-embedded database par table khud nahi banti — is throwaway container par yeh surakshit hai, aur asli project mein Flyway migrations table banayengi. Yeh test slow hai, isliye har query par nahi, khaas queries aur migrations par chalao. Ise Docker chalu chahiye aur yeh is build mein chalaya nahi gaya; dikhaye types aur dependencies se yeh by-construction sahi hai.
+H2 par pass hone wali query Postgres par fail ho sakti hai — dialect, types, aur constraints alag hain. Testcontainers asli Postgres Docker container mein chalata hai. (Aage ka topic: Docker chapter 27 mein hai; yahan sirf test ka shape dekho.) `@ServiceConnection` container ka URL, username, password Spring ko khud de deta hai, isliye `@DynamicPropertySource` se copy karne ki zaroorat nahi. Jaal doosri annotation hai: default mein `@DataJpaTest` tumhara datasource embedded database se badal deta hai, isliye bina `@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)` ke Spring chup chaap H2 ko datasource bana sakta hai. Dhyaan do kya nahi hota: test Docker band hone par pass ho hi nahi sakta — `@Testcontainers` ke saath `@Container` tests se pehle Postgres container start karta hai, isliye Docker band ho to container startup hi fail ho jaata hai. Asli jaal chup-chaap wala hai: Docker chalu hai, container start hota hai, par assertions H2 par chalti hain, isliye start hua Postgres bina use hue pada rehta hai aur test Postgres ke baare mein kuch saabit nahi karta. `Replace.NONE` kehta hai: asli (container) datasource rakho, taaki start hua container hi sach mein query ho. Boot 4.2.0 mein import `org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase` hai; Boot 3.x mein `org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase`. Testcontainers 2.x (Boot 4) ne container class bhi `org.testcontainers.postgresql.PostgreSQLContainer` par bhej di, bina generic parameter ke; Boot 3.x / Testcontainers 1.x mein woh `org.testcontainers.containers.PostgreSQLContainer<?>` thi. Test `ddl-auto=create-drop` bhi test-only property ke roop mein set karta hai, kyunki non-embedded database par table khud nahi banti — is throwaway container par yeh surakshit hai, aur asli project mein Flyway migrations table banayengi. Yeh test slow hai, isliye har query par nahi, khaas queries aur migrations par chalao. Ise Docker chalu chahiye aur yeh is build mein chalaya nahi gaya; dikhaye types aur dependencies se yeh by-construction sahi hai.
 
 ```java CardRepoPostgresTest.java
 package dev.learn.library;
@@ -411,7 +411,7 @@ Test jars `test` scope mein rehte hain, production jar mein nahi jaate. Boot 4.2
 | Syntax | `@Mock`, `@InjectMocks` | `@WebMvcTest` | `@DataJpaTest` | `@SpringBootTest` |
 | Kab use karo | Logic | Route, status, JSON | Query | Wiring, poora flow |
 | Speed | Sabse tez | Beech | Beech | Sabse slow |
-| Pitfall | Stub ko hi assert karna | Security config ka `@Import` bhoolna | Bina `Replace.NONE` ke H2 chup chaap container ki jagah | Har test par poora context |
+| Pitfall | Stub ko hi assert karna | Security config ka `@Import` bhoolna | Container start, par bina `Replace.NONE` ke H2 chup chaap datasource, Postgres unused | Har test par poora context |
 
 Kaun sa chunoon? Logic unit mein, route slice mein, query JPA slice mein, aur poora context kam se kam.
 
@@ -530,7 +530,7 @@ Service ab 55 degi, assertEquals 62 maangta hai, isliye test fail hoga — bilku
 - Mock ko stub karke mock ko hi assert karna. Koi logic check nahi hoti; hamesha asli code ka result assert karo.
 - `@WebMvcTest` mein security band — ya poori load — samajhna. Slice tumhari `@Configuration` chhod deta hai, isliye bina `@Import(SecurityConfig.class)` ke Boot ki default security jawab deti hai aur tumhara `403` rule kabhi test nahi hota; import ke saath bina user `401` hai, isliye jahan login chahiye wahan `@WithMockUser` lagao.
 - Har test par `@SpringBootTest`. Route ke liye slice kaafi hai aur tez hai.
-- H2 test ko Postgres ka saboot samajhna, ya `@AutoConfigureTestDatabase(replace = Replace.NONE)` bhool jaana jisse `@DataJpaTest` chup chaap H2 ghusa de aur Testcontainers test Postgres ko chhue hi na. Khaas query container par chalao, `Replace.NONE` aur `@ServiceConnection` ke saath.
+- H2 test ko Postgres ka saboot samajhna, ya `@AutoConfigureTestDatabase(replace = Replace.NONE)` bhool jaana jisse `@DataJpaTest` chup chaap H2 ko datasource bana de: `@Container` phir bhi Postgres start karta hai, par woh bina use hue pada rehta hai aur assertions H2 par chalti hain. Khaas query container par chalao, `Replace.NONE` aur `@ServiceConnection` ke saath.
 - Poori JSON string compare karna. `jsonPath` se field check karo, order se test nahi tootega.
 - Assert ke bina test. Woh hamesha pass dikhega.
 
@@ -538,7 +538,7 @@ Service ab 55 degi, assertEquals 62 maangta hai, isliye test fail hoga — bilku
 
 - **Unit.** `@Mock` data deta hai, `@InjectMocks` asli service; assert `45` par hai.
 - **Slice.** `@WebMvcTest` web layer hai, database nahi; `@Import(SecurityConfig.class)` tumhare asli security rules usme load karta hai, aur `jsonPath` body check karta hai.
-- **JPA.** `@DataJpaTest` repository aur rollback; Testcontainers asli Postgres sirf `@AutoConfigureTestDatabase(replace = Replace.NONE)` aur `@ServiceConnection` ke saath deta hai, warna H2 chup chaap ghus jaata hai.
+- **JPA.** `@DataJpaTest` repository aur rollback; Testcontainers asli Postgres sirf `@AutoConfigureTestDatabase(replace = Replace.NONE)` aur `@ServiceConnection` ke saath deta hai, warna `@Container` phir bhi Postgres start karta hai par H2 chup chaap datasource ban jaata hai aur container bina use hue pada rehta hai.
 - **Security.** `@Import(SecurityConfig.class)` aur `@WithMockUser` se `401` (bina user), `403` (`USER`), aur `200` (`ADMIN`) teeno lock hote hain.
 - **Full.** `BootFee` `200` aur `40`; poora context kam baar chalao.
 
@@ -552,10 +552,10 @@ Agla chapter 25 security aur JWT laata hai — wahi `/admin` wahan banta hai.
 78. Stub: when repo.findByName("Sana") par CardRow("Sana", 70) do. Assert service ke result 78 par hai, mock par nahi. Addition tootegi toh test fail hoga.
 :::
 
-2. Do checks. (a) Student JSON `{"id":9,"name":"Sana","fee":70}` ke liye do `jsonPath` assertions likho; poori string compare kyun nahi? (b) Ek saathi ka `CardRepoPostgresTest` Docker band laptop par pass ho jaata hai. Kaun si annotation shayad gayab hai, aur test phir bhi pass kyun hua?
+2. Do checks. (a) Student JSON `{"id":9,"name":"Sana","fee":70}` ke liye do `jsonPath` assertions likho; poori string compare kyun nahi? (b) Ek saathi ka `CardRepoPostgresTest` green hai aur Postgres container start hota dikh bhi raha hai, phir bhi Postgres-only query bug nikal jaata hai. Kaun si annotation shayad gayab hai, aur test phir bhi pass kyun hua? (Aur Docker band hone par woh pass kyun nahi hoga?)
 
 :::answer
-(a) jsonPath("$.name").value("Sana") aur jsonPath("$.fee").value(70). Poori string field order ya naye field se toot jaati hai, jabki behaviour wahi rehta hai; jsonPath sirf woh field lock karta hai jo matter karta hai. (b) `@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)` shayad gayab hai, isliye `@DataJpaTest` ne datasource ko embedded H2 se badal diya aur container kabhi use hi nahi hua — test Postgres ka daava karke H2 ka behaviour saabit karta raha. `Replace.NONE` lagao (`@ServiceConnection` container ko jodta hai) aur wahi test bina Docker ke fail hoga, jo imaandaar signal hai.
+(a) jsonPath("$.name").value("Sana") aur jsonPath("$.fee").value(70). Poori string field order ya naye field se toot jaati hai, jabki behaviour wahi rehta hai; jsonPath sirf woh field lock karta hai jo matter karta hai. (b) `@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)` shayad gayab hai, isliye `@DataJpaTest` ne datasource ko embedded H2 se badal diya. `@Container` ne phir bhi pehle Postgres start kiya — isiliye Docker band hota to class kisi test se pehle hi fail ho jaati — par use query kisi ne nahi kiya: assertions H2 par chali, test Postgres ka daava karke H2 ka behaviour saabit karta raha. `Replace.NONE` lagao (`@ServiceConnection` container ko jodta hai) taaki start hua container hi woh datasource ho jo sach mein query hota hai.
 :::
 
 ## Interview Q&A
@@ -575,7 +575,7 @@ WebMvcTest sirf web layer load karta hai: controller, advice, filters, repositor
 :::qa
 @DataJpaTest kab, Testcontainers kab?
 ---
-DataJpaTest tez hai aur query ka basic behaviour H2 par check karta hai, har test rollback ke saath. Testcontainers asli Postgres chalata hai, isliye dialect wali query wahan pakdi jaati hai — par sirf `@AutoConfigureTestDatabase(replace = Replace.NONE)` ke saath, warna slice chup chaap embedded H2 ghusa deta hai aur Postgres chhua hi nahi jaata; `@ServiceConnection` phir container ka URL aur credentials jod deta hai. Slow hai, isliye khaas queries par chalao.
+DataJpaTest tez hai aur query ka basic behaviour H2 par check karta hai, har test rollback ke saath. Testcontainers asli Postgres chalata hai, isliye dialect wali query wahan pakdi jaati hai — par sirf `@AutoConfigureTestDatabase(replace = Replace.NONE)` ke saath, warna slice chup chaap embedded H2 ko datasource bana deta hai jabki `@Container` phir bhi Postgres start karke use bina use hue chhod deta hai — assertions H2 par chalti hain, aur Docker band ho to container startup hi fail ho jaata hai, isliye aisa test bina Docker ke pass ho hi nahi sakta; `@ServiceConnection` phir container ka URL aur credentials jod deta hai. Slow hai, isliye khaas queries par chalao.
 :::
 
 :::qa

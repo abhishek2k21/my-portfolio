@@ -2,7 +2,7 @@
 title: Docker and deploy
 slug: docker-deploy
 section: spring
-description: Run the app and Postgres with a multi-stage Dockerfile and Compose, then verify with actuator health.
+description: Write the deploy files now — multi-stage Dockerfile and Compose for app plus Postgres — then run and verify with actuator health after chapter 28 builds the app.
 tags: [docker, compose, deploy, healthcheck]
 template: concept
 code: java
@@ -12,7 +12,7 @@ code: java
 
 Analogy first: you must send a home tiffin to another city. Send only the food and the other side has different vessels and a different stove, so the result changes. Pack it in a tiffin box and what was made here opens the same there. A Docker image is that tiffin box: the app JAR and the Java runtime sealed in one package.
 
-Chapter 26 built the health endpoint. Now the app must run outside your laptop: same Java version, same port, same database connection on another machine. In this chapter we do not stop at building an image. We run the whole app with Postgres and verify health `UP`.
+Chapter 26 built the health endpoint. Now the app must eventually run outside your laptop: same Java version, same port, same database connection on another machine. Honest sequence first: the full library app under `src/` is built in chapter 28, so at the end of this chapter there is no complete app to run yet. Here you write and understand the deploy files — pom, config, Dockerfile, Compose, `.env` shape — and learn the proof to look for; after chapter 28 you come back to these same files, run the whole app with Postgres, and verify health `UP`.
 
 An interviewer asks: JAR versus image, where secrets go, why a container must not run as root. In a real job, deploy means build, run, health check, and no request dying half-way when the app stops.
 
@@ -20,13 +20,13 @@ An interviewer asks: JAR versus image, where secrets go, why a container must no
 
 Docker packs the app into an image that holds the JAR and the Java runtime together. A container is a running process of that image. Docker Compose runs several containers, like the app and Postgres, from one file, with their environment variables, ports and healthchecks.
 
-Small example: after `docker compose up --build -d`, `curl http://localhost:8080/actuator/health` returns `{"groups":["liveness","readiness"],"status":"UP"}` — the Boot 4 body from chapter 26, groups included. That is the final proof of this chapter.
+Small example of the after-chapter-28 proof: once the chapter 28 app exists and you run `docker compose up --build -d` with this chapter's files, `curl http://localhost:8080/actuator/health` returns `{"groups":["liveness","readiness"],"status":"UP"}` — the Boot 4 body from chapter 26, groups included. That is the final proof, after chapter 28, not something you can run yet in this chapter.
 
 ## How it works
 
 ### First the pom and the config
 
-The course runs Spring Boot 4.2.0. Interviews often use the Boot 3.x baseline: there the web starter is named `spring-boot-starter-web` and the oauth2 starter `spring-boot-starter-oauth2-resource-server`, same jobs. The other starter names are the same in both. This is the same library app that chapter 28 builds in full, so the pom also carries validation and security — the JWT and password variables in `.env` below are for them. The `spring-boot-maven-plugin` is required: it builds the executable JAR that the Dockerfile runs with `java -jar`.
+The course runs Spring Boot 4.2.0. Interviews often use the Boot 3.x baseline: there the web starter is named `spring-boot-starter-web` and the oauth2 starter `spring-boot-starter-oauth2-resource-server`, same jobs. Not every other starter name is the same, though. In this pom, `spring-boot-starter-data-jpa`, `spring-boot-starter-validation`, `spring-boot-starter-security`, and `spring-boot-starter-actuator` keep the same names in Boot 3.x; but the test starters split in Boot 4 — this pom has `spring-boot-starter-webmvc-test` (see its comment below), where Boot 3.x had one `spring-boot-starter-test` for all tests. So, renamed in Boot 4: the web, oauth2-resource-server, and test starters; unchanged in this pom: data-jpa, validation, security, actuator. This pom is for the same library app that chapter 28 builds in full, so it also carries validation and security — the JWT and password variables in `.env` below are for them. At this point the pom, config, and deploy files exist, but the app source under `src/` does not yet; chapter 28 writes it, and only then can the Dockerfile's `COPY src` build anything. The `spring-boot-maven-plugin` is required: it builds the executable JAR that the Dockerfile runs with `java -jar`.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -242,7 +242,7 @@ Which one? A JAR is enough locally. For deploy, use an image, and Compose when a
 
 ## Example
 
-Now really run it on your machine. First create the complete `.env` above — all four variables, `DB_PASSWORD`, a `LIBRARY_JWT_SECRET` longer than 32 bytes, `MEERA_PASSWORD`, and `RAVI_PASSWORD` — and only then run `docker compose up`. The output below is expected/illustrative, not captured live here: times, container names, and the uid will differ on your machine, but both `(healthy)` statuses, the health body, and the empty cards list must match.
+The real run — after chapter 28, not now. Do not run this yet: the Dockerfile copies `src/`, which chapter 28 builds, so running it now fails on missing source and teaches nothing about deploy. Finish chapter 28 first, come back to these files, first create the complete `.env` above — all four variables, `DB_PASSWORD`, a `LIBRARY_JWT_SECRET` longer than 32 bytes, `MEERA_PASSWORD`, and `RAVI_PASSWORD` — and only then run `docker compose up`. The output below is the expected/illustrative result of that after-chapter-28 run, not captured live here: times, container names, and the uid will differ on your machine, but both `(healthy)` statuses, the health body, and the empty cards list must match.
 
 ```bash
 $ docker compose up --build -d
@@ -269,7 +269,7 @@ $ curl -s http://localhost:8080/cards?page=0\&size=2
 
 Line by line: `up --build -d` builds the image and runs both containers in the background. In `ps`, both are `(healthy)`, so the healthcheck passes; the process is not merely alive. `id` shows the app runs as user `app`, not root. Then health is `UP` and the cards list is empty: the app runs and is connected to Postgres, or the list call would fail.
 
-Stopping is also part of deploy. `stop` sends SIGTERM first, the app finishes running requests and then exits, and `stop_grace_period` gives it that time. This output is also expected/illustrative; the two graceful-shutdown log lines must appear.
+Stopping, in that same after-chapter-28 run, is also part of deploy. `stop` sends SIGTERM first, the app finishes running requests and then exits, and `stop_grace_period` gives it that time. This output is also expected/illustrative; the two graceful-shutdown log lines must appear.
 
 ```bash
 $ docker compose stop app
@@ -283,7 +283,7 @@ $ docker compose down          # containers stop; pgdata volume keeps the data
 
 `docker compose down` removes containers but keeps the `pgdata` volume, so the data is back on the next `up`. `down -v` deletes the volume too: use it only when the data must really go.
 
-Two small plain-Java programs model two decisions from this chapter: the default value when an environment variable is missing, and health `UP` only when both the app and the database answer. They do not run Docker or Actuator; the real proof is the Compose run above on your machine. Guess: `8080` and `db`, then the `UP` and `DOWN` JSON.
+Two small plain-Java programs model two decisions from this chapter: the default value when an environment variable is missing, and health `UP` only when both the app and the database answer. They do not run Docker or Actuator; the real proof is the Compose run above on your machine, after chapter 28 supplies the app. Guess: `8080` and `db`, then the `UP` and `DOWN` JSON.
 
 ```java EnvConfig.java run
 package dev.learn.library;
@@ -339,7 +339,7 @@ public class HealthStatus {
 {"groups":["liveness","readiness"],"status":"DOWN"}
 ```
 
-Try it yourself. What happens if you write `localhost` instead of `db` in the app's `SPRING_DATASOURCE_URL`?
+Try it yourself. In that after-chapter-28 run, what happens if you write `localhost` instead of `db` in the app's `SPRING_DATASOURCE_URL`?
 
 :::answer
 The app fails at startup. Inside the container, localhost is the app container itself, and Postgres is not there. On the Compose network the database name is its service name, so the right host is `db`. Health will not come `UP` either, because the app never starts.
@@ -359,10 +359,10 @@ The app fails at startup. Inside the container, localhost is the app container i
 - **Image.** Multi-stage build: compile in one stage, run in a JRE-only stage, as a non-root user.
 - **Compose.** App and Postgres from one file, config from env vars, waiting on `service_healthy`.
 - **Healthcheck.** `pg_isready` for the database, `curl -f` on actuator health for the app.
-- **Verify.** Both healthy in `ps`, `{"groups":["liveness","readiness"],"status":"UP"}` from `curl`, and the cards list working.
+- **Verify (after chapter 28).** Both healthy in `ps`, `{"groups":["liveness","readiness"],"status":"UP"}` from `curl`, and the cards list working.
 - **Shutdown.** Exec-form entrypoint plus graceful shutdown, so no request dies half-way.
 
-Next, chapter 28 is the capstone: this same app with full CRUD and JWT, running on this Compose file.
+Next, chapter 28 is the capstone: it builds this same app with full CRUD and JWT. When that source exists, come back to this chapter's files and do the real Compose run and verification above — that order is the runnable sequence.
 
 ## Practice
 

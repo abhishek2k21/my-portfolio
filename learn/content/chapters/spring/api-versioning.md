@@ -48,7 +48,7 @@ Header versioning URL ko `/cards/{id}` par same rakhta hai aur client har reques
 
 Media-type versioning URL ko `/cards/{id}` par rakhta hai aur version `Accept` header mein rakhta hai: `Accept: application/vnd.library.v2+json`. Spring mein yeh `@GetMapping` ka `produces` attribute hai. Yeh sabse REST-pure option hai, par browser mein URL type karke test karna mushkil hai, aur jo `Accept` kisi method se match na kare woh 406 Not Acceptable deta hai, chhupa default nahi. Query versioning (`?version=1`) bhi hota hai; query values shared links se aasani se gir jaati hain, isliye woh pehli pasand kam hi hoti hai.
 
-Ek API ke liye ek strategy chuno. Neeche ka code header aur media-type classes ko alternatives ki tarah dikhata hai; path, header, aur media-type mappings ek hi path par thop doge to ek request do methods se match kar sakti hai aur Spring ambiguous mapping par fail hoga.
+Ek API ke liye ek strategy chuno. Neeche ka code header aur media-type classes ko alternatives ki tarah dikhata hai. Path, header, aur media-type mappings ek hi path par thopne se startup **fail nahi hota**: unki conditions alag hain, isliye woh identical mappings nahi hain. Jab ek request kai methods se match kare, Spring sabse specific match chunta hai — header ya `produces` condition se tang ki gayi mapping plain path mapping ko hara deti hai. Woh winner specificity rules se tay hota hai jo client ko dikhte nahi, isliye client ko kaunsi shape milegi, yeh predict karna mushkil hai. Asli ambiguous case do methods ki identical mappings hain (same path, method, aur conditions): wahi startup par fail hoti hai.
 
 | | URI (path) | Header | Media type |
 | --- | --- | --- | --- |
@@ -106,8 +106,8 @@ class CardVersions {
     }
 }
 
-// Alternatives below: pick ONE strategy per API. Do not stack all three
-// on the same path, or one request can match two methods at once.
+// Alternatives below: pick ONE strategy per API. Stacking all three on
+// the same path still starts; the most specific match silently wins.
 @RestController
 class CardHeaderVersions {
     @GetMapping(value = "/cards/{id}", headers = "Api-Version=1")
@@ -167,14 +167,14 @@ Khud try karo. Naya input: `GET /v2/cards/c2` aur `GET /v2/cards/c9`. Dono ka ja
 - Header ya query ka default chhupa kar purani shape naye client ko de dena.
 - v1 ko tab hata dena jab koi client ab bhi use call karta ho, ya chup chaap deprecate karna bina document note aur bina `Sunset` date ke.
 - `{id}` ko ignore karke har card ke liye hardcoded fee return karna. Id se lookup karo; anjaan id par 404 do, nakli card mat banao.
-- Path, header, aur media-type versioning ek path par thop dena. Ek strategy chuno, varna mappings ambiguous ho jaati hain.
+- Path, header, aur media-type versioning ek path par thop dena. Isse startup fail nahi hota — sabse specific match chup chaap jeet jaata hai, isliye client predict nahi kar sakta ki use kaunsi shape milegi. Ek strategy chuno. Sirf identical mappings (same path, method, aur conditions) ambiguous kehkar startup par fail hoti hain.
 
 ## Summary
 
 - **v1 aur v2.** Dono `{id}` se map mein card dhoondhte hain (`c1`: fee 40, tax 4; `c2`: fee 70, tax 7). `/v1/cards/c1` `FeeOnly` lautata hai, JSON mein sirf fee `40`; `/v2/cards/c1` `FeeTax` lautata hai, fee `40` aur tax `4` ke saath.
 - **Do tarah ke 404.** Anjaan id (`/v1/cards/c9`) par method mapped hai par card nahi, isliye `lookup` 404 deta hai. `/v9/cards/{id}` par koi method mapped hi nahi hai, isliye wahan bhi sample status `404` hai.
 - **Path aur purana client.** Fresher API version URL mein rakhti hai, taaki mapping seedha dikhe, aur v1 tab tak rehta hai jab tak koi client us shape ko call karta hai.
-- **Strategies.** URI, header, aur media type (`Accept` + `produces`) teeno chalte hain; ek API ke liye ek chuno. Media-type match na ho to 406.
+- **Strategies.** URI, header, aur media type (`Accept` + `produces`) teeno chalte hain; ek API ke liye ek chuno. Inhe thopne se startup fail nahi hota — sabse specific match jeet-ta hai — par woh winner client ke liye predict karna mushkil hai. Media-type match na ho to 406.
 - **Deprecation.** Document mein `Sunset` date ke saath elaan karo, tab tak purani shape rakho, phir hata do (404, ya jaan boojh kar 410).
 
 Agla chapter Spring Data JPA hai, jahan repository method naam se row dhoondhti hai.
@@ -222,5 +222,5 @@ Use OpenAPI document mein deprecated mark karo, `Deprecation` aur `Sunset` heade
 :::qa
 Kya do versioning strategies saath use kar sakte ho?
 ---
-Nahi, ek API ke liye ek chuno. Path, header, aur media-type mappings ek path par thopne se ek request do methods se match kar sakti hai, aur Spring ambiguous mapping par fail hota hai.
+Ek API ke liye ek chuno. Path, header, aur media-type mappings ek path par thopne se startup fail nahi hota, kyunki unki conditions alag hain; jab request kai methods se match kare, Spring sabse specific match chunta hai, isliye jeetne wali shape client ke liye predict karna mushkil hai. Sirf do identical mappings — same path, method, aur conditions — ambiguous kehkar startup par fail hoti hain.
 :::

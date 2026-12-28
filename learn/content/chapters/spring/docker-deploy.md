@@ -2,7 +2,7 @@
 title: Docker aur deploy
 slug: docker-deploy
 section: spring
-description: Multi-stage Dockerfile aur Compose se app aur Postgres chala kar actuator health se verify karo.
+description: Deploy files abhi likho — app aur Postgres ke liye multi-stage Dockerfile aur Compose — phir chapter 28 mein app banne ke baad chala kar actuator health se verify karo.
 tags: [docker, compose, deploy, healthcheck]
 template: concept
 code: java
@@ -12,7 +12,7 @@ code: java
 
 Analogy pehle: ghar ka tiffin doosre sheher bhejna hai. Sirf khana bhejo to wahan bartan, gas, sab alag milega aur taste badal sakta hai. Tiffin box mein khana band karke bhejo to jo yahan bana, wahi wahan khulega. Docker image wahi tiffin box hai: app ka JAR aur Java runtime ek package mein band.
 
-Chapter 26 mein health endpoint bana. Ab app ko apne laptop se bahar chalana hai: doosri machine par wahi Java version, wahi port, wahi database connection. Is chapter mein hum sirf image nahi banate, poora app Postgres ke saath chala kar health `UP` dekh kar verify karte hain.
+Chapter 26 mein health endpoint bana. Ab app ko aakhir mein apne laptop se bahar chalana hai: doosri machine par wahi Java version, wahi port, wahi database connection. Pehle sequence saaf rakho: `src/` ke andar poora library app chapter 28 mein banta hai, isliye is chapter ke aakhir mein chalane ko poora app hai hi nahi. Yahan tum deploy files likhte aur samajhte ho — pom, config, Dockerfile, Compose, `.env` ka shape — aur woh proof seekhte ho jo dekhna hai; chapter 28 ke baad inhi files par wapas aakar poora app Postgres ke saath chala kar health `UP` verify karoge.
 
 Interviewer poochta hai: JAR aur image mein farq, secret kahan rakho, container root se kyun na chale. Asli job mein deploy ka matlab hai: build, run, health check, aur band karte time request aadhi na mare.
 
@@ -20,13 +20,13 @@ Interviewer poochta hai: JAR aur image mein farq, secret kahan rakho, container 
 
 Docker app ko ek image mein pack karta hai jisme JAR aur Java runtime dono hote hain. Container us image ka chalta hua process hai. Docker Compose ek file se kai containers, jaise app aur Postgres, ek saath chalata hai, unke environment variables, ports aur healthchecks ke saath.
 
-Chhota example: `docker compose up --build -d` ke baad `curl http://localhost:8080/actuator/health` par `{"groups":["liveness","readiness"],"status":"UP"}` aata hai — chapter 26 wali Boot 4 body, groups ke saath. Yahi is chapter ka final proof hai.
+Chapter-28-ke-baad wale proof ka chhota example: jab chapter 28 ka app ban jaaye aur tum is chapter ki files se `docker compose up --build -d` chalao, to `curl http://localhost:8080/actuator/health` par `{"groups":["liveness","readiness"],"status":"UP"}` aata hai — chapter 26 wali Boot 4 body, groups ke saath. Yahi final proof hai, chapter 28 ke baad; is chapter mein abhi yeh chalaya nahi ja sakta.
 
 ## How it works
 
 ### Pehle pom aur config
 
-Course Spring Boot 4.2.0 par hai. Interview mein aksar Boot 3.x ka naam aata hai: wahan web starter ka naam `spring-boot-starter-web` aur oauth2 starter ka naam `spring-boot-starter-oauth2-resource-server` hai, kaam wahi hai. Baaki starter naam dono mein ek jaise hain. Yeh wahi library app hai jo chapter 28 mein poora banta hai, isliye pom mein validation aur security bhi hain — neeche `.env` ke JWT aur password variable inhi ke liye hain. `spring-boot-maven-plugin` zaroori hai: wahi executable JAR banata hai jo Dockerfile `java -jar` se chalata hai.
+Course Spring Boot 4.2.0 par hai. Interview mein aksar Boot 3.x ka naam aata hai: wahan web starter ka naam `spring-boot-starter-web` aur oauth2 starter ka naam `spring-boot-starter-oauth2-resource-server` hai, kaam wahi hai. Par baaki har starter naam ek jaisa nahi hai. Is pom mein `spring-boot-starter-data-jpa`, `spring-boot-starter-validation`, `spring-boot-starter-security`, aur `spring-boot-starter-actuator` ke naam Boot 3.x mein bhi wahi hain; par test starter Boot 4 mein split ho gaye — is pom mein `spring-boot-starter-webmvc-test` hai (neeche uska comment dekho), jahan Boot 3.x mein saare tests ke liye ek `spring-boot-starter-test` tha. Matlab Boot 4 mein naam badle: web, oauth2-resource-server, aur test starter; is pom mein naam wahi rahe: data-jpa, validation, security, actuator. Yeh pom usi library app ke liye hai jo chapter 28 mein poora banta hai, isliye ismein validation aur security bhi hain — neeche `.env` ke JWT aur password variable inhi ke liye hain. Abhi pom, config, aur deploy files hain, par `src/` ke andar app ka source abhi nahi hai; chapter 28 woh likhta hai, aur tabhi Dockerfile ka `COPY src` kuch build kar sakega. `spring-boot-maven-plugin` zaroori hai: wahi executable JAR banata hai jo Dockerfile `java -jar` se chalata hai.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -242,7 +242,7 @@ Kaun sa chunoon? Local par JAR kaafi hai. Deploy ke liye image, aur database saa
 
 ## Example
 
-Ab apni machine par sach mein chalao. Pehle upar wali poori `.env` banao — chaaron variable, `DB_PASSWORD`, 32 byte se lamba `LIBRARY_JWT_SECRET`, `MEERA_PASSWORD`, `RAVI_PASSWORD` — phir hi `docker compose up` karo. Neeche ka output expected/illustrative hai, yahan live capture nahi kiya gaya: time, container naam aur uid tumhari machine par alag honge, par dono `(healthy)`, health body aur khali cards list waisi hi aani chahiye.
+Asli run — chapter 28 ke baad, abhi nahi. Yeh abhi mat chalao: Dockerfile `src/` copy karta hai, jo chapter 28 banata hai, isliye abhi chalane par missing source par fail hoga aur deploy kuch nahi seekhoge. Pehle chapter 28 khatam karo, in files par wapas aao, pehle upar wali poori `.env` banao — chaaron variable, `DB_PASSWORD`, 32 byte se lamba `LIBRARY_JWT_SECRET`, `MEERA_PASSWORD`, `RAVI_PASSWORD` — phir hi `docker compose up` karo. Neeche ka output usi chapter-28-ke-baad wale run ka expected/illustrative result hai, yahan live capture nahi kiya gaya: time, container naam aur uid tumhari machine par alag honge, par dono `(healthy)`, health body aur khali cards list waisi hi aani chahiye.
 
 ```bash
 $ docker compose up --build -d
@@ -269,7 +269,7 @@ $ curl -s http://localhost:8080/cards?page=0\&size=2
 
 Line by line: `up --build -d` image banata hai aur dono container background mein chalata hai. `ps` mein dono `(healthy)` hain, matlab healthcheck pass hai, sirf process zinda nahi hai. `id` dikhata hai ki app `app` user se chal raha hai, root se nahi. Phir health `UP` aur cards ki khali list: app bhi chal raha hai aur Postgres se jud bhi gaya hai, warna list wala call fail hota.
 
-Band karna bhi deploy ka hissa hai. `stop` pehle SIGTERM bhejta hai, app chalti requests poori karke band hota hai, `stop_grace_period` use utna time deta hai. Yeh output bhi expected/illustrative hai; log ki do graceful-shutdown linein aani chahiye.
+Usi chapter-28-ke-baad wale run mein band karna bhi deploy ka hissa hai. `stop` pehle SIGTERM bhejta hai, app chalti requests poori karke band hota hai, `stop_grace_period` use utna time deta hai. Yeh output bhi expected/illustrative hai; log ki do graceful-shutdown linein aani chahiye.
 
 ```bash
 $ docker compose stop app
@@ -283,7 +283,7 @@ $ docker compose down          # containers stop; pgdata volume keeps the data
 
 `docker compose down` container hatata hai par `pgdata` volume rakhta hai, isliye data agle `up` par wapas milta hai. `down -v` volume bhi uda deta hai: woh sirf tab jab data sach mein khatam karna ho.
 
-Do chhote plain-Java program isi chapter ke do faisle model karte hain: environment variable na mile to default value, aur health `UP` sirf tab jab app aur database dono jawab dein. Yeh Docker ya Actuator nahi chalate; asli proof tumhari machine par upar wala Compose run hai. Guess: `8080` aur `db`, phir `UP` aur `DOWN` wala JSON.
+Do chhote plain-Java program isi chapter ke do faisle model karte hain: environment variable na mile to default value, aur health `UP` sirf tab jab app aur database dono jawab dein. Yeh Docker ya Actuator nahi chalate; asli proof tumhari machine par upar wala Compose run hai, chapter 28 ke app dene ke baad. Guess: `8080` aur `db`, phir `UP` aur `DOWN` wala JSON.
 
 ```java EnvConfig.java run
 package dev.learn.library;
@@ -339,7 +339,7 @@ public class HealthStatus {
 {"groups":["liveness","readiness"],"status":"DOWN"}
 ```
 
-Khud try karo. App ka `SPRING_DATASOURCE_URL` mein `db` ki jagah `localhost` likh do to kya hoga?
+Khud try karo. Usi chapter-28-ke-baad wale run mein app ke `SPRING_DATASOURCE_URL` mein `db` ki jagah `localhost` likh do to kya hoga?
 
 :::answer
 App start hote hi fail hoga. Container ke andar localhost khud app container hai, wahan Postgres nahi hai. Compose network mein database ka naam uski service ka naam hai, isliye sahi host `db` hai. Health bhi `UP` nahi aayega kyunki app hi nahi chalega.
@@ -359,10 +359,10 @@ App start hote hi fail hoga. Container ke andar localhost khud app container hai
 - **Image.** Multi-stage build: compile alag stage mein, run sirf JRE wali stage mein, non-root user ke saath.
 - **Compose.** App aur Postgres ek file se, env vars se config, `service_healthy` par wait.
 - **Healthcheck.** Database ke liye `pg_isready`, app ke liye actuator health par `curl -f`.
-- **Verify.** `ps` mein dono healthy, `curl` par `{"groups":["liveness","readiness"],"status":"UP"}`, cards list chalti hui.
+- **Verify (chapter 28 ke baad).** `ps` mein dono healthy, `curl` par `{"groups":["liveness","readiness"],"status":"UP"}`, cards list chalti hui.
 - **Shutdown.** Exec-form entrypoint aur graceful shutdown se request aadhi nahi marti.
 
-Agla chapter 28 capstone hai: yahi app, poora CRUD aur JWT ke saath, isi Compose par chalega.
+Agla chapter 28 capstone hai: woh yahi app, poora CRUD aur JWT ke saath, banata hai. Jab woh source ban jaaye, is chapter ki files par wapas aakar upar wala asli Compose run aur verification karo — yahi runnable sequence hai.
 
 ## Practice
 
