@@ -106,7 +106,23 @@ Bina qualifier wali desk ko `@Primary` mess fee milti hai, 40. `LabDesk` naam se
 
 ### Circular dependencies
 
-`A` ko constructor mein `B` chahiye aur `B` ko `A`, to koi pehle ban hi nahi sakta. Spring startup pe circular dependency error ke saath fail hota hai. Yeh fail achha hai: design ki problem jaldi dikhti hai. Singletons ke beech setter injection kabhi-kabhi start ho jaata hai, kyunki Spring aadha bana bean de sakta hai, par circle phir bhi galat design hai. Asli fix redesign hai: shared kaam ek teesri class mein rakho jise dono use karein, ya ek side doosri ko event se bulaye.
+`A` ko constructor mein `B` chahiye aur `B` ko `A`, to koi pehle ban hi nahi sakta. Spring Boot mein setter ya field injection wala circle bhi startup pe fail hota hai: Boot 2.6 se default `spring.main.allow-circular-references=false` hai, isliye error `BeanCurrentlyInCreationException` aata hai. Yeh fail achha hai: design ki problem jaldi dikhti hai. Asli fix redesign hai: shared kaam ek teesri class mein rakho jise dono use karein, ya ek side doosri ko event se bulaye. Circle todna hi pade to ek side `ObjectProvider<B>` le aur `getObject()` tab call kare jab kaam sach mein chahiye—creation ke time pe doosra bean nahi maanga jaata. `@Lazy` ek injection point pe proxy dekar creation taal sakta hai, par woh design chhupata hai aur asli fail pehli call pe aa sakta hai, isliye woh doosra option hai, pehla nahi. `spring.main.allow-circular-references=true` purana escape hatch hai, recommended nahi hai: use on karke circle chhupao mat.
+
+```java
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Service;
+
+@Service
+class A {
+    private final ObjectProvider<B> bProvider;
+
+    A(ObjectProvider<B> bProvider) { this.bProvider = bProvider; }
+
+    void work() {
+        B b = bProvider.getObject(); // B tab milta hai jab kaam chahiye, creation pe nahi
+    }
+}
+```
 
 ### Bean lifecycle callbacks
 
@@ -244,16 +260,16 @@ true
 
 `TwoDesks` `new Fee` ek baar call karta hai. Dono gates woh reference rakhti hain, isliye dono charges 40 hain. Reference ka matlab variable usi object ki taraf dikhata hai. `SameBean` us idea ko naam ke neeche rakhta hai. Cast caller ka kaam hai, kyunki box `Object` store karta hai. `true` ka matlab doosri `get` ne fee construct nahi ki. Agar gets ke beech `put` nayi fee ke saath hota, `==` false hota. Yeh program ek baar put karta hai.
 
-Khud try karo. `SameBean` ek fee put karta hai aur do baar get karta hai. Do lines kya hain?
+Khud try karo. Ek box pehle `put("fee", new Fee(60))` karta hai aur ek `get` karta hai, phir `put("fee", new Fee(70))` karke doosra `get` karta hai. Dono prices kya hain, aur dono objects par `==` kya dega?
 
 :::answer
-40, phir true. Price fee ka field hai. true ka matlab dono variables wahi object hain. Box ne use clone nahi kiya. Alag fee ke saath doosra put == ko false kar deta, aur yeh program woh nahi karta.
+60, phir 70, aur == false. Pehla get 60 wali fee deta hai. Doosra put usi naam par nayi 70 wali fee rakh deta hai, isliye doosra get woh nayi fee deta hai. Do alag objects hain, isliye == false hai.
 :::
 
 ## Common mistakes
 
 - IoC aur DI ko ek hi sentence maan lena. Injection parameter hai. Inversion yeh hai ki object kaun rokta hai aur kaun call karta hai.
-- Setter jo fee ko khali chhod de jab tak koi `setFee` yaad na kare.
+- Setter jo fee ko khali chhod de jab tak koi `setFee` yaad na kare. Setter ya field injection ko circular dependency ka fix maan lena bhi galat hai: Boot default mein woh circle bhi startup pe fail hota hai.
 - Number 40 ko do classes mein copy karke use ek rule kehna.
 - Sharing saabit karne ke liye identity hash print karna. References ko `==` se compare karo.
 - Private field pe `@Autowired` wali field injection. Constructor use karo, taaki field `final` rahe aur test ko Spring na chahiye.
@@ -264,7 +280,7 @@ Khud try karo. `SameBean` ek fee put karta hai aur do baar get karta hai. Do lin
 - **Injection.** `TwoDesks` ek fee do gates ko deta hai. Dono lines 40 hain.
 - **Constructor pehle.** Constructor injection field ko `final` rakhta hai aur jaldi fail karta hai. Field injection helper chhupata hai; ek constructor ko `@Autowired` nahi chahiye.
 - **Bean chunna.** `@Primary` default winner hai. `@Qualifier("labFee")` exact bean ka naam deta hai aur `@Primary` ko harata hai.
-- **Circle aur life.** Constructor circle startup pe fail hota hai; teesri class se redesign karo. `@PostConstruct` injection ke baad, `@PreDestroy` band hone se pehle chalta hai.
+- **Circle aur life.** Constructor, setter, aur field—teeno circle Boot default mein startup pe fail hote hain (`allow-circular-references=false`); redesign best hai, phir `ObjectProvider`, aur `@Lazy` caveat ke saath. `@PostConstruct` injection ke baad, `@PreDestroy` band hone se pehle chalta hai.
 - **Proxies.** JDK proxy ko interface chahiye, CGLIB subclass banata hai, aur `this.` self-call proxy skip kar deti hai.
 
 Aage `ApplicationContext` wahi box hai, aur Boot use main method se start karta hai (chapter 4).
@@ -277,10 +293,10 @@ Aage `ApplicationContext` wahi box hai, aur Boot use main method se start karta 
 Checkout ko upiPayment milega, kyunki @Primary default winner hai. RefundDesk ko cardPayment milega, kyunki @Qualifier exact bean ka naam deta hai aur @Primary ko harata hai.
 :::
 
-2. `OrderService` ko constructor mein `BillingService` chahiye, aur `BillingService` ko constructor mein `OrderService` chahiye. Startup pe kya hoga, aur saaf fix kya hai?
+2. `OrderService` ko constructor mein `BillingService` chahiye, aur `BillingService` ko constructor mein `OrderService` chahiye. Team dono ko setter injection pe le jaane ka sujhaav deti hai. Startup pe kya hoga, aur saaf fix kya hai?
 
 :::answer
-Startup circular dependency ke saath fail hoga, kyunki koi bean pehle ban hi nahi sakta. Shared kaam ek teesri class mein rakho jise dono use karein, ya ek side doosri ko event se bulaye. Setter injection start ho sakta hai, par circle phir bhi galat design hai.
+Startup phir bhi fail hoga. Boot 2.6 se default spring.main.allow-circular-references=false hai, isliye setter (aur field) circle bhi BeanCurrentlyInCreationException deta hai. Shared kaam ek teesri class mein rakho jise dono use karein, ya ek side doosri ko event se bulaye. Circle todna pade to ObjectProvider se doosra bean kaam ke time maango; @Lazy proxy creation taalta hai par design chhupata hai. allow-circular-references=true purana escape hatch hai, recommended nahi.
 :::
 
 ## Interview Q&A
@@ -306,7 +322,7 @@ Bolo: "@Primary default bean mark karta hai jab ek type ke do beans hon. @Qualif
 :::qa
 Circular dependency pe kya hota hai?
 ---
-Bolo: "Constructors ke saath startup fail hota hai, kyunki koi bean pehle ban nahi sakta. Main shared kaam teesri class mein rakhkar design fix karta hoon."
+Bolo: "Boot default mein constructor, setter, aur field—teeno circle startup pe fail hote hain, kyunki allow-circular-references false hai. Main shared kaam teesri class mein rakhkar design fix karta hoon; zaroorat pade to ObjectProvider use karta hoon, aur @Lazy ko caveat ke saath rakhta hoon."
 :::
 
 :::qa

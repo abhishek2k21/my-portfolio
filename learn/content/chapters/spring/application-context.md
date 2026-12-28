@@ -32,7 +32,12 @@ Chaar `System.setProperty` lines isliye hain taaki sample ka output sirf price t
 
 ### Ek bean, ek type
 
-`DeskBoot` mein wahi startup ek alag component ke saath hai: `DeskBean.name()` `mess` return karta hai aur wahi print hota hai. Context scan use usi tarah dhoondh leta hai, aur aapko `new` nahi likhna padta. Agar ek hi type ke do components hote, to `getBean` chun nahi paata. Fail kab hota hai? Kisi doosre bean ko constructor mein woh type chahiye to injection point startup pe bharta hai, isliye startup fail hota hai. Sirf `main` type se `getBean` call kare to startup chal jaata hai aur woh lookup call fail hoti hai. Chapter 3 mein chunne ke liye `@Primary` aur `@Qualifier` aaye the.
+`DeskBoot` mein wahi startup ek alag component ke saath hai: `DeskBean.name()` `mess` return karta hai aur wahi print hota hai. Context scan use usi tarah dhoondh leta hai, aur aapko `new` nahi likhna padta. Agar ek hi type ke do components hote, to `getBean` chun nahi paata. Fail kab hota hai? Kisi doosre bean ko constructor mein woh type chahiye to injection point startup pe bharta hai, isliye startup fail hota hai. Sirf `main` type se `getBean` call kare to startup chal jaata hai aur woh lookup call fail hoti hai. Chunav jagah par nirbhar hai: constructor ya field injection point par `@Qualifier` exact bean ka naam de sakta hai (chapter 3), par type-only `getBean(Fee.class)` par qualifier lagane ki koi jagah nahi hai. Wahan sirf `@Primary` default winner banata hai, ya naam wala lookup `getBean("messFee", Fee.class)` exact bean deta hai.
+
+```java
+Fee fee = ctx.getBean("messFee", Fee.class); // naam se exact bean
+// ctx.getBean(Fee.class); // do Fee beans + koi @Primary nahi = fail; yahan @Qualifier nahi lag sakta
+```
 
 `getBean` `TinyBox` ke `get` ka typed roop hai: class pass karne ki wajah se cast ki zaroorat nahi padti, jabki storage ka idea wahi hai—context instance ko sambhal kar rakhta hai, isliye usi run mein doosri `getBean` call bhi wahi instance deti hai. Scope chapter woh case dikhayega jahan har request par naya object banta hai. Print mein object ki identity mat daalo, balki price ya naam print karo kyunki woh values har run mein stable rehti hain.
 
@@ -126,16 +131,16 @@ mess
 
 `run` context banata hai aur use return karta hai. `getBean` us type ka ek component dhoondhta hai. `FeeBean.price` 40 hai kyunki woh method body hai. `main` ne yeh value pass nahi ki. `DeskBean.name` `mess` hai isi wajah se. Properties banner aur logs ko print se bahar rakhti hain. Print ho jaane pe context band karo. Gayab component `getBean` ko throw karata hai, aur yeh site run fail karti hai. Yahan dono classes maujood hain aur scan hoti hain.
 
-Khud try karo. `GateBoot` mein `new FeeBean()` kaun call karta hai, aur kya print hota hai?
+Khud try karo. Maan lo `FeeBean.price()` 40 ki jagah 65 return karti hai, aur `main` wahi `getBean(FeeBean.class)` call karti hai. Kya print hoga, aur `new FeeBean()` kaun call karega?
 
 :::answer
-Source mein koi new FeeBean() nahi karta. Context karta hai, @Component ki wajah se, SpringApplication.run ke dauran. Print 40 hai. getBean sirf object dhoondhta hai. Annotation gayab hoti to getBean throw karta aur 40 na hota.
+65 print hoga, kyunki price method body se aati hai, main se nahi. new FeeBean() source mein koi nahi likhta: context @Component dekhkar SpringApplication.run ke dauran object banata hai, aur getBean use sirf dhoondhkar deta hai.
 :::
 
 ## Common mistakes
 
 - `new FeeBean()` call karna aur use `@Component` bhi maanna, phir yeh sochna ki aap kaun sa object pakde ho.
-- Ek type ki do `@Component` classes bina `@Primary` ya `@Qualifier` ke, isliye injection ya `getBean` chun nahi pata.
+- Ek type ki do `@Component` classes bina `@Primary` ke, isliye type-only `getBean` chun nahi pata. `@Qualifier` wahan kaam nahi karega—woh sirf injection point par lagta hai; lookup mein naam do, jaise `getBean("messFee", Fee.class)`.
 - Application ke package tree ke bahar component. Subpackages scan hote hain; sibling package nahi hota.
 - Chhote program mein context band karna bhoolna, isliye process baithi rehti hai.
 - Sample mein banner chhod dena jiska expected output ek number hai.
@@ -146,7 +151,7 @@ Source mein koi new FeeBean() nahi karta. Context karta hai, @Component ki wajah
 - **Context.** `SpringApplication.run` box banata hai aur use return karta hai. Bean woh object hai jise framework sambhalta hai.
 - **Scan.** `@SpringBootApplication` `dev.learn.library` aur uske subpackages scan karti hai. Sibling package scan nahi hota.
 - **Lookup.** `getBean(FeeBean.class)` fee return karta hai. Print 40 hai. `DeskBean.name()` `mess` print karta hai.
-- **Ambiguity ki timing.** Ek type ke do beans startup pe fail karte hain agar injection point ko woh chahiye, ya `getBean` call pe agar sirf `main` dhoondhti hai.
+- **Ambiguity ki timing.** Ek type ke do beans startup pe fail karte hain agar injection point ko woh chahiye, ya `getBean` call pe agar sirf `main` dhoondhti hai. Type-only lookup ko `@Primary` ya naam wala `getBean` chahiye; `@Qualifier` sirf injection point ke liye hai.
 - **Khamoshi.** Chaar properties sample output se logs bahar rakhti hain.
 
 Aage `@Service`, `@Repository`, aur `@Controller` usi tarah ke bean ke naam hain, taaki padhne wala layer dekh sake (chapter 5).
@@ -159,10 +164,10 @@ Aage `@Service`, `@Repository`, aur `@Controller` usi tarah ke bean ke naam hain
 ClockBean banegi, kyunki dev.learn.library.time scanned package ka subpackage hai. dev.learn.other wali class sibling package mein hai, isliye scan use nahi dekhti.
 :::
 
-2. Do `Fee` beans hain. Koi doosra bean `Fee` inject nahi karta. Sirf `main` `getBean(Fee.class)` call karti hai. Startup fail hoga, ya lookup fail hogi?
+2. Do `Notice` beans hain, `gateNotice` aur `labNotice`, aur koi `@Primary` nahi hai. Koi doosra bean `Notice` inject nahi karta. Sirf `main` `getBean(Notice.class)` call karti hai. Startup fail hoga ya lookup, aur lookup ko kaise fix karoge?
 
 :::answer
-Lookup fail hogi. Startup chal jaayega kyunki startup pe kisi injection point ko Fee nahi chahiye. main ki getBean call do beans mein chun nahi sakti, isliye woh call throw karti hai. Chunne ke liye @Primary ya @Qualifier lagao (chapter 3).
+Lookup fail hogi. Startup chal jaayega kyunki startup pe kisi injection point ko Notice nahi chahiye, par getBean(Notice.class) do beans mein chun nahi sakta, isliye woh call throw karti hai. Fix: ek bean par @Primary lagao, ya naam se maango—getBean("labNotice", Notice.class). @Qualifier yahan nahi lag sakta, kyunki type-only lookup mein qualifier ki jagah hi nahi hai; woh constructor ya field injection point par lagta hai (chapter 3).
 :::
 
 ## Interview Q&A
@@ -182,7 +187,7 @@ Bolo: "Woh @SpringBootConfiguration, @EnableAutoConfiguration, aur @ComponentSca
 :::qa
 Ek type ke do beans kab fail karte hain?
 ---
-Bolo: "Constructor ko woh type chahiye to injection point bharte waqt startup fail hota hai. Sirf main getBean call kare to woh lookup call fail hoti hai. @Primary ya @Qualifier chunav fix karta hai."
+Bolo: "Constructor ko woh type chahiye to injection point bharte waqt startup fail hota hai. Sirf main type se getBean call kare to woh lookup call fail hoti hai. Wahan @Primary ya naam wala getBean kaam karta hai; @Qualifier sirf injection point par lagta hai, type-only lookup par nahi."
 :::
 
 :::qa

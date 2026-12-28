@@ -18,7 +18,7 @@ One thing moves beyond chapter 25, and it is the correct model: a token does not
 
 ## Definition
 
-This capstone is a card API: create, list with pagination, read one, update and delete. Reads and health need no token, create and update need a valid JWT, and delete needs the ADMIN role. Every error comes in one shape, `ProblemDetail`, so the client never parses a different JSON in every place.
+This capstone is a card API: create, list with pagination, read one, update and delete. Reads and health need no token, create and update need a valid JWT, and delete needs the ADMIN role. This API's four errors — `400`, `401`, `403`, `404` — come in one shape, `ProblemDetail`, so the client never parses a different JSON in every place. Note: `401` and `403` do not become ProblemDetail on their own; they need special handlers in the security chain, shown in the code below.
 
 Small example: `POST /cards` without a token is `401`, the same POST with Meera's token is `201` with `Location: /cards/1`, and `DELETE` with Ravi's MEMBER token is `403`.
 
@@ -26,32 +26,59 @@ Small example: `POST /cards` without a token is `401`, the same POST with Meera'
 
 ### Dependencies
 
-The course runs Boot 4.2.0; the interview baseline is 3.x. In 3.x the web starter is named `spring-boot-starter-web`; the other names are the same. Security has two starters: one for the filter chain, one for decoding JWTs.
+The course runs Boot 4.2.0; the interview baseline is 3.x. Security has two starters: one for the filter chain, one for decoding JWTs. The full pom is below, ready to copy and paste; the parent supplies versions, so starters carry no version.
 
 ```xml
-<parent>
-  <groupId>org.springframework.boot</groupId>
-  <artifactId>spring-boot-starter-parent</artifactId>
-  <version>4.2.0</version>   <!-- course version; interview baseline 3.x -->
-</parent>
-<dependencies>
-  <dependency><groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId></dependency>
-  <!-- Boot 3.x name for the same starter: spring-boot-starter-web -->
-  <dependency><groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
-  <dependency><groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-validation</artifactId></dependency>
-  <dependency><groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-security</artifactId></dependency>
-  <dependency><groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId></dependency>
-  <dependency><groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-actuator</artifactId></dependency>
-  <dependency><groupId>org.postgresql</groupId>
-    <artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
-</dependencies>
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>   <!-- course version; interview baseline 3.x -->
+    <relativePath/>
+  </parent>
+  <groupId>dev.learn</groupId>
+  <artifactId>library-service</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <properties><java.version>21</java.version></properties>
+  <dependencies>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId></dependency>
+    <dependency><groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa-test</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-test</artifactId><scope>test</scope></dependency>
+  </dependencies>
+  <build><plugins><plugin>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-maven-plugin</artifactId>
+  </plugin></plugins></build>
+</project>
 ```
+
+Some names differ in Boot 3.x, not all of them. It is wrong to say only the web name changed: the JWT starter and the test starters changed too. A pom with a wrong name fails in Maven:
+
+| Job | Boot 4.2.0 (course) | Boot 3.x (interview) |
+| --- | --- | --- |
+| Web | `spring-boot-starter-webmvc` | `spring-boot-starter-web` |
+| JWT resource server | `spring-boot-starter-security-oauth2-resource-server` | `spring-boot-starter-oauth2-resource-server` |
+| Test | `spring-boot-starter-webmvc-test`, `-data-jpa-test`, `-security-test` | `spring-boot-starter-test` + `org.springframework.security:spring-security-test` |
+| Security, JPA, validation, actuator | `spring-boot-starter-security`, `-data-jpa`, `-validation`, `-actuator` | same names |
 
 ### Entity, DTO and repository
 
@@ -198,6 +225,8 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import javax.crypto.SecretKey;
@@ -206,6 +235,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -222,7 +253,9 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -264,8 +297,34 @@ class SecurityConfig {
                 .requestMatchers("/login", "/actuator/health").permitAll()
                 .requestMatchers(HttpMethod.GET, "/cards/**").permitAll()
                 .anyRequest().authenticated())
-            .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
+            // 401/403 happen in the filter chain, before any controller,
+            // so @RestControllerAdvice never sees them. Without these two
+            // handlers their body is empty, not ProblemDetail.
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint(problemEntryPoint())
+                .accessDeniedHandler(problemDeniedHandler()))
+            .oauth2ResourceServer(oauth -> oauth
+                .jwt(jwt -> jwt.jwtAuthenticationConverter(converter))
+                .authenticationEntryPoint(problemEntryPoint()))
             .build();
+    }
+
+    // 401: no token, bad token, or expired token.
+    private AuthenticationEntryPoint problemEntryPoint() {
+        return (request, response, ex) -> writeProblem(response, 401,
+            "Unauthorized", "token is missing, invalid or expired");
+    }
+    // 403: token is fine, the role is too small (MEMBER deleting).
+    private AccessDeniedHandler problemDeniedHandler() {
+        return (request, response, ex) -> writeProblem(response, 403,
+            "Forbidden", "your role does not allow this");
+    }
+    private void writeProblem(HttpServletResponse response, int status,
+                              String title, String detail) throws IOException {
+        response.setStatus(status);
+        response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+        response.getWriter().write("{\"type\":\"about:blank\",\"title\":\"" + title
+            + "\",\"status\":" + status + ",\"detail\":\"" + detail + "\"}");
     }
 }
 
@@ -288,10 +347,16 @@ class AuthApi {
     }
 
     @PostMapping("/login")
-    ResponseEntity<String> login(@RequestBody LoginForm form) {
+    ResponseEntity<?> login(@RequestBody LoginForm form) {
         AppUser user = users.get(form.name());
         if (user == null || !passwords.matches(form.password(), user.passwordHash())) {
-            return ResponseEntity.status(401).build();
+            // Same ProblemDetail shape as every other error in this API.
+            ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                org.springframework.http.HttpStatus.UNAUTHORIZED,
+                "name or password is wrong");
+            problem.setTitle("Unauthorized");
+            return ResponseEntity.status(401)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON).body(problem);
         }
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
@@ -307,13 +372,15 @@ class AuthApi {
 }
 ```
 
-The `401` versus `403` difference shows here. No token, or an expired one, is `401`: identity is not established. A valid token with too small a role is `403`: identity is established, permission is not. That is why Ravi's delete is `403`.
+The `401` versus `403` difference shows here. No token, or an expired one, is `401`: identity is not established. A valid token with too small a role is `403`: identity is established, permission is not. That is why Ravi's delete is `403`. Both bodies are `ProblemDetail`, but only because `problemEntryPoint` and `problemDeniedHandler` are wired into the chain. A wrong password at login returns the same shape too.
 
 There are two users here and their passwords come from the environment. In a real app, users live in a database table with the hash stored there. There is no refresh token in this chapter: when the token expires, log in again. That is the scope.
 
 ### Errors: ProblemDetail
 
-Every error has one shape: `type`, `title`, `status`, `detail`. A validation error also carries `fields`, so the client can say which field is wrong. The content type is `application/problem+json`.
+This API's four errors have one shape: `type`, `title`, `status`, `detail`. A validation error also carries `fields`, so the client can say which field is wrong. The content type is `application/problem+json`.
+
+But the truth is: that shape does not happen on its own, and it comes from two places. `400` and `404` are errors that reached the controller, caught by the `@RestControllerAdvice` below. `401` and `403` are made in the security filter chain, before the controller, so the advice never sees them. Without handlers their body is empty, not ProblemDetail. That is why `SecurityConfig` above has an `AuthenticationEntryPoint` (for 401) and an `AccessDeniedHandler` (for 403) writing the same JSON by hand. Only the two places together put all four errors in one shape.
 
 ```java
 import java.util.Map;
@@ -354,8 +421,8 @@ class ApiErrors {
 | --- | --- | --- | --- |
 | `GET /cards`, `GET /cards/1` | not needed | anyone | `200`, a page or one card |
 | `POST /cards`, `PUT /cards/1` | needed | MEMBER or ADMIN | `201` plus `Location`, or `200` |
-| `DELETE /cards/1` | needed | ADMIN only | `204`; MEMBER gets `403` |
-| Any write without a token | missing | - | `401` |
+| `DELETE /cards/1` | needed | ADMIN only | `204`; MEMBER gets `403` ProblemDetail (from the denied handler) |
+| Any write without a token | missing | - | `401`, ProblemDetail (from the entry point) |
 | Blank name, missing id | valid token | anyone | `400` or `404`, ProblemDetail |
 
 Which one? Keeping reads open is this sample's choice, not a universal rule. If a real library wants private reads, make `GET` `authenticated` and nothing else changes.
@@ -369,6 +436,9 @@ The app runs from chapter 27's Compose. The passwords are the ones in your `.env
 $ curl -s -o /dev/null -w "%{http_code}\n" -X POST localhost:8080/cards \
     -H 'Content-Type: application/json' -d '{"name":"Meera","fee":40}'
 401
+$ curl -s -X POST localhost:8080/cards \
+    -H 'Content-Type: application/json' -d '{"name":"Meera","fee":40}'
+{"type":"about:blank","title":"Unauthorized","status":401,"detail":"token is missing, invalid or expired"}
 
 $ TOKEN=$(curl -s -X POST localhost:8080/login \
     -H 'Content-Type: application/json' \
@@ -405,7 +475,7 @@ $ curl -s -X POST localhost:8080/cards -H "Authorization: Bearer $TOKEN" \
 {"type":"about:blank","title":"Validation failed","status":400,"detail":"request body is invalid","fields":{"name":"must not be blank"}}
 ```
 
-Line by line: the first POST without a token is `401` and never reaches the controller. After login, create is `201` and `Location: /cards/1` is the new row's address. The list carries its page information. PUT moves the fee from 40 to 55. Ravi can log in, but his delete is `403` because he is a MEMBER. Meera is ADMIN, so her delete is `204`. After that, GET on the same id is a `404` ProblemDetail, and a blank name is a `400` ProblemDetail with `name` inside `fields`.
+Line by line: the first POST without a token is `401`, never reaches the controller, and its body is the entry point's ProblemDetail, not empty. After login, create is `201` and `Location: /cards/1` is the new row's address. The list carries its page information. PUT moves the fee from 40 to 55. Ravi can log in, but his delete is a `403` ProblemDetail because he is a MEMBER. Meera is ADMIN, so her delete is `204`. After that, GET on the same id is a `404` ProblemDetail, and a blank name is a `400` ProblemDetail with `name` inside `fields`.
 
 Two small plain-Java programs model two calculations from this service: the 15-minute token expiry and the pagination page math. They do not run Spring or a JWT library; the real proof is the curl flow above. Guess: `true` then `false`, then `3` and `5`.
 
@@ -458,20 +528,20 @@ public class PaginationMath {
 5
 ```
 
-Try it yourself. What happens if you send the same token in a POST 16 minutes after it was made?
+Try it yourself, new input: the token was made at 10:00. At 10:16 the same token is sent to `POST /cards` and to `GET /cards`. What does each return?
 
 :::answer
-You get `401`. The token carries an `exp` claim set 15 minutes out, and the decoder rejects an expired token even when the signature is right. You must log in again for a new token. That is why a stolen token does not work forever.
+POST returns a `401` ProblemDetail: the token's `exp` claim is 15 minutes out, the decoder rejects an expired token even when the signature is right, and the entry point writes that shape. GET returns `200`, because reading is `permitAll` and needs no token at all. For POST you must log in again for a new token. That is why a stolen token does not work forever.
 :::
 
 ## Common mistakes
 
 - Making a token without `exp`. A token with no expiry keeps working forever if stolen.
-- Storing passwords as plain text or comparing with `equals`. Keep a BCrypt hash and check with `matches`.
-- Writing the signing secret in code. It must come from the environment, and a short secret must stop the app.
+- Storing passwords as plain text or comparing with `equals`, and writing the signing secret in code. Keep a BCrypt hash and check with `matches`; the secret must come from the environment, and a short secret must stop the app.
 - Returning only `200` on create and forgetting `Location`. The right answer is `201` plus the new row's URL.
 - Sending the whole table in a list without pagination. Take a `Pageable` and send the total count with it.
-- Treating `401` and `403` as one thing. No identity is `401`; no permission is `403`.
+- Treating `401` and `403` as one thing, or expecting `@RestControllerAdvice` to give them a ProblemDetail body. No identity is `401`; no permission is `403`. They are made in the filter chain and never reach the advice, so you must add an `AuthenticationEntryPoint` and an `AccessDeniedHandler`, or the body is empty.
+- Pasting Boot 4 starter names into a Boot 3 pom, or the reverse. `spring-boot-starter-security-oauth2-resource-server` is the Boot 4 name; in Boot 3 it is `spring-boot-starter-oauth2-resource-server`, and the web and test starter names differ too.
 
 ## Summary
 
@@ -479,7 +549,7 @@ You get `401`. The token carries an `exp` claim set 15 minutes out, and the deco
 - **Token.** A 15-minute JWT with an `exp` claim, secret from the environment, short secrets rejected.
 - **Password.** BCrypt hash, checked with `matches`, plain password stored nowhere.
 - **Roles.** Authority from the `roles` claim, `@PreAuthorize` keeps delete for ADMIN, MEMBER gets `403`.
-- **Errors.** Every error in `ProblemDetail` shape, validation with `fields`.
+- **Errors.** All four errors `400`/`401`/`403`/`404` in `ProblemDetail` shape: `400`/`404` from the advice, `401`/`403` from the security handlers, validation with `fields`.
 
 Next and last, chapter 29 is microservices: what happens to calls, retries and data when one service becomes many.
 
@@ -488,7 +558,7 @@ Next and last, chapter 29 is microservices: what happens to calls, retries and d
 1. New input: add a third user `sana` with the MEMBER role, password from the environment. What does her token get on `PUT /cards/2` and on `DELETE /cards/2`?
 
 :::answer
-PUT works and returns `200`, because update only needs an authenticated user. DELETE returns `403`, because `@PreAuthorize` allows only ADMIN. Sana goes into the users map with a BCrypt hash, and her password comes from an env variable.
+PUT works and returns `200`, because update only needs an authenticated user. DELETE returns a `403` ProblemDetail, because `@PreAuthorize` allows only ADMIN and the denied handler writes that shape. Sana goes into the users map with a BCrypt hash, and her password comes from an env variable.
 :::
 
 2. New input: the list has 25 cards and the client asks `GET /cards?page=2&size=10`. How many cards are in `content`, and what is `totalPages`?
@@ -514,11 +584,17 @@ I never store a password as plain text; I store a BCrypt hash. At login, `passwo
 :::qa
 What is the difference between 401 and 403?
 ---
-`401` means identity is not established: the token is missing, wrong or expired. `403` means identity is established but permission is not, like a MEMBER deleting. In our service, POST without a token is `401` and Ravi's delete is `403`.
+`401` means identity is not established: the token is missing, wrong or expired. `403` means identity is established but permission is not, like a MEMBER deleting. In our service, POST without a token is `401` and Ravi's delete is `403`. Both bodies are ProblemDetail, but not from the advice: they are made in the filter chain, so we added an `AuthenticationEntryPoint` and an `AccessDeniedHandler`.
 :::
 
 :::qa
 Why send Location with 201 on create?
 ---
 `201` says a new row was created, and the `Location` header gives that row's URL, like `/cards/1`. The client does not have to dig the id out of the body; it can GET that URL directly. That is the standard REST contract.
+:::
+
+:::qa
+Which starter names differ between Boot 3 and Boot 4?
+---
+Three names changed. Web: `spring-boot-starter-webmvc` in Boot 4, `spring-boot-starter-web` in Boot 3. JWT resource server: `spring-boot-starter-security-oauth2-resource-server` in Boot 4, `spring-boot-starter-oauth2-resource-server` in Boot 3. Test: Boot 4 splits the test starters, Boot 3 had one `spring-boot-starter-test`. The security, JPA, validation and actuator names are the same in both.
 :::

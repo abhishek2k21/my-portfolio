@@ -2,7 +2,7 @@
 title: "API versioning"
 slug: api-versioning
 section: spring
-description: "v1 sirf fee deta hai. v2 fee aur tax deta hai. Jis version par method mapped nahi hai, uska sample status 404 hai."
+description: "v1 sirf fee deta hai. v2 fee aur tax deta hai. Dono {id} se card dhoondhte hain; anjaan id aur bina-mapped version, dono ka sample status 404 hai."
 tags: ["versioning", "v1", "v2"]
 code: none
 template: concept
@@ -12,13 +12,13 @@ template: concept
 
 Ek hi textbook ke do editions socho. Purane edition wale students purane pages padhte rehte hain; naye students naya edition kharidte hain. Purani kitab ke pages koi phaadta nahi.
 
-Purana mobile app tab bana tha jab card sirf `fee` dikhata tha, jabki naya app `tax` bhi padhta hai. Agar aap usi response body mein `tax` jod doge, toh purana app crash ho sakta hai ya `fee` ko hi poora total maan sakta hai. API versioning purani shape ko zinda rakhti hai jab tak koi purana client use call kar raha ho. Interviewer aksar URI (path), header, aur media-type versioning ke baare mein poochta hai. Asli job mein: `/v1/cards/{id}` sirf `fee` deta hai, `/v2/cards/{id}` `fee` aur `tax` dono deta hai, aur `/v9/cards/{id}` par koi method mapped nahi hota.
+Purana mobile app tab bana tha jab card sirf `fee` dikhata tha, jabki naya app `tax` bhi padhta hai. Agar aap usi response body mein `tax` jod doge, toh purana app crash ho sakta hai ya `fee` ko hi poora total maan sakta hai. API versioning purani shape ko zinda rakhti hai jab tak koi purana client use call kar raha ho. Interviewer aksar URI (path), header, aur media-type versioning ke baare mein poochta hai. Asli job mein: `/v1/cards/{id}` sirf `fee` deta hai, `/v2/cards/{id}` `fee` aur `tax` dono deta hai, anjaan id par 404 milta hai, aur `/v9/cards/{id}` par koi method mapped nahi hota.
 
 ## Definition
 
 API version ek label hai jo response ki shape ko lock karta hai taaki purana client purani structure padhta rahe aur naya client naye fields le sake. Yahan `v1` woh shape hai jisme sirf `fee` hai, aur `v2` woh shape hai jisme `fee` aur `tax` dono hain. Dono mappings ek saath reh sakti hain kyunki unke URL paths alag hain.
 
-Chhota example: `v1` `{"fee":40}` lautata hai, jabki `v2` `{"fee":40,"tax":4}` lautata hai.
+Chhota example: card `c1` ke liye `v1` `{"fee":40}` lautata hai, jabki `v2` `{"fee":40,"tax":4}` lautata hai.
 
 ## How it works
 
@@ -28,7 +28,9 @@ Chhota example: `v1` `{"fee":40}` lautata hai, jabki `v2` `{"fee":40,"tax":4}` l
 
 `tax` ko `v1` mein daalna isliye risky hai kyunki aapko nahi pata hota ki purana app unknown field ko ignore karega ya reject. Agar ignore kare toh woh bina tax ka total dikha sakta hai, aur agar reject kare toh screen hi fail ho jaayegi. Versioning yeh andaaza hata deti hai: purana client `/v1/cards/{id}` call karta hai aur naya client `/v2/cards/{id}`, jisse dono ko wahi JSON milta hai jiske liye woh bane the.
 
-`@GetMapping("/v1/cards/{id}")` ek `FeeOnly` record return karta hai jisme sirf `fee` hai, jabki `@GetMapping("/v2/cards/{id}")` ek `FeeTax` record return karta hai jisme `fee` aur `tax` dono hain. Path ka `{id}` dono endpoints mein card ki pehchan batata hai aur body mein nahi aata, isliye `v1` sach mein sirf fee return karta hai. Jackson record ke fields ko JSON keys mein badalta hai, toh jab tak record mein koi extra field na likha ho, woh JSON mein nahi aata.
+`@GetMapping("/v1/cards/{id}")` ek `FeeOnly` record return karta hai jisme sirf `fee` hai, jabki `@GetMapping("/v2/cards/{id}")` ek `FeeTax` record return karta hai jisme `fee` aur `tax` dono hain. Path ka `{id}` sajawat nahi hai: dono methods `Cards.lookup(id)` se ek chhote map mein card dhoondhti hain (`c1` ki fee 40, tax 4; `c2` ki fee 70, tax 7), isliye `/v1/cards/c2` `{"fee":70}` deta hai, har id par wahi 40 nahi. Id body mein nahi aati, isliye `v1` sach mein sirf fee return karta hai. Jackson record ke fields ko JSON keys mein badalta hai, toh jab tak record mein koi extra field na likha ho, woh JSON mein nahi aata.
+
+Anjaan id, jaise `/v1/cards/c9`, par map mein kuch nahi milta, isliye `lookup` `ResponseStatusException` ke saath 404 deta hai. Yeh 404 neeche wale bina-mapped version ke 404 se alag hai: yahan method mapped hai, bas card maujood nahi hai.
 
 ### Jo version mapped nahi, uska status 404 hai
 
@@ -65,24 +67,42 @@ Yeh page server start nahi karta.
 `/v1/cards/c1` ki body mein tax hoga ya sirf fee, yeh pehle guess karo.
 
 ```java
+import java.util.Map;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 record FeeOnly(int fee) {}
 
 record FeeTax(int fee, int tax) {}
 
+// One small store, so every version reads the same card by its id.
+final class Cards {
+    private static final Map<String, FeeTax> BY_ID = Map.of(
+            "c1", new FeeTax(40, 4),
+            "c2", new FeeTax(70, 7));
+
+    static FeeTax lookup(String id) {
+        FeeTax card = BY_ID.get(id);
+        if (card == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "card not found");
+        }
+        return card;
+    }
+}
+
 @RestController
 class CardVersions {
     @GetMapping("/v1/cards/{id}")
     FeeOnly v1(@PathVariable String id) {
-        return new FeeOnly(40);
+        return new FeeOnly(Cards.lookup(id).fee());
     }
 
     @GetMapping("/v2/cards/{id}")
     FeeTax v2(@PathVariable String id) {
-        return new FeeTax(40, 4);
+        return Cards.lookup(id);
     }
 }
 
@@ -92,12 +112,12 @@ class CardVersions {
 class CardHeaderVersions {
     @GetMapping(value = "/cards/{id}", headers = "Api-Version=1")
     FeeOnly v1(@PathVariable String id) {
-        return new FeeOnly(40);
+        return new FeeOnly(Cards.lookup(id).fee());
     }
 
     @GetMapping(value = "/cards/{id}", headers = "Api-Version=2")
     FeeTax v2(@PathVariable String id) {
-        return new FeeTax(40, 4);
+        return Cards.lookup(id);
     }
 }
 
@@ -105,24 +125,26 @@ class CardHeaderVersions {
 class CardMediaVersions {
     @GetMapping(value = "/cards/{id}", produces = "application/vnd.library.v1+json")
     FeeOnly v1(@PathVariable String id) {
-        return new FeeOnly(40);
+        return new FeeOnly(Cards.lookup(id).fee());
     }
 
     @GetMapping(value = "/cards/{id}", produces = "application/vnd.library.v2+json")
     FeeTax v2(@PathVariable String id) {
-        return new FeeTax(40, 4);
+        return Cards.lookup(id);
     }
 }
 ```
 
-Neeche ka JSON sample hai, dono mapped methods ki body ka.
+Neeche ka JSON sample hai: `/v1/cards/c1`, phir `/v2/cards/c1`, phir `/v1/cards/c2` ki body, aur aakhir mein `/v1/cards/c9` ka status.
 
 ```output
 {"fee":40}
 {"fee":40,"tax":4}
+{"fee":70}
+404
 ```
 
-Pehli line v1 hai. `FeeOnly` mein sirf `fee` hai, isliye tax JSON mein nahi aaya. Doosri line v2 hai. `FeeTax` fee `40` aur tax `4` rakhta hai. `{id}` dono path par card ko kehta hai. Id body mein nahi hai. Purana client pehli line padh sakta hai. Naya client doosri line se tax nikaal sakta hai.
+Pehli line v1 hai. `FeeOnly` mein sirf `fee` hai, isliye tax JSON mein nahi aaya. Doosri line v2 hai. `FeeTax` fee `40` aur tax `4` rakhta hai. Teesri line dikhati hai ki `{id}` sach mein use hota hai: `c2` ki fee `70` hai, `c1` wali `40` nahi. Chauthi line anjaan id `c9` hai: method mapped hai, par map mein card nahi, isliye `lookup` 404 deta hai. Id body mein nahi hai. Purana client pehli line padh sakta hai. Naya client doosri line se tax nikaal sakta hai.
 
 Ab path `/v9/cards/c1` hai. Koi method is path par mapped hai ya status `404` hai, yeh pehle guess karo.
 
@@ -132,10 +154,10 @@ Ab path `/v9/cards/c1` hai. Koi method is path par mapped hai ya status `404` ha
 
 `v9` ke liye `@GetMapping` likha hi nahi gaya. Koi method is request ko nahi leta. Status `404` us kami ka sample hai. Yeh kisi `return 404` ka result nahi hai. v1 aur v2 mapped hain, isliye unka status is sample mein `404` nahi hai.
 
-Khud try karo. Tax ko v1 ke `FeeOnly` mein jod doge to purana client kya risk uthata hai?
+Khud try karo. Naya input: `GET /v2/cards/c2` aur `GET /v2/cards/c9`. Dono ka jawab kya hoga?
 
 :::answer
-Purana client unknown field ko ignore kar sakta hai aur tax ke bina total dikha sakta hai, ya field ko reject karke screen fail kar sakta hai. Aap us app ka code nahi jaante. v1 ko `FeeOnly` par chhod do. Tax v2 ke `FeeTax` mein rehta hai. Naya client `/v2/cards/{id}` call karta hai.
+`/v2/cards/c2` `{"fee":70,"tax":7}` dega, kyunki `lookup` map se `c2` ka card nikaalta hai. `/v2/cards/c9` 404 dega, kyunki `c9` map mein hai hi nahi aur `lookup` `ResponseStatusException` throw karta hai. Har id par hardcoded fee nahi milti.
 :::
 
 ## Common mistakes
@@ -144,13 +166,13 @@ Purana client unknown field ko ignore kar sakta hai aur tax ke bina total dikha 
 - `v9` ke liye ek method likh kar `404` return karna. Unknown version mapped hi nahi hota.
 - Header ya query ka default chhupa kar purani shape naye client ko de dena.
 - v1 ko tab hata dena jab koi client ab bhi use call karta ho, ya chup chaap deprecate karna bina document note aur bina `Sunset` date ke.
-- Path version ko header version se is liye badal dena ki URL same dikhe, jab fresher ko path seedha dikhta hai.
+- `{id}` ko ignore karke har card ke liye hardcoded fee return karna. Id se lookup karo; anjaan id par 404 do, nakli card mat banao.
 - Path, header, aur media-type versioning ek path par thop dena. Ek strategy chuno, varna mappings ambiguous ho jaati hain.
 
 ## Summary
 
-- **v1 aur v2.** `/v1/cards/{id}` `FeeOnly` lautata hai, JSON mein sirf fee `40`; `/v2/cards/{id}` `FeeTax` lautata hai, fee `40` aur tax `4` ke saath.
-- **404.** `/v9/cards/{id}` par koi method mapped nahi hai, isliye sample status `404` hai.
+- **v1 aur v2.** Dono `{id}` se map mein card dhoondhte hain (`c1`: fee 40, tax 4; `c2`: fee 70, tax 7). `/v1/cards/c1` `FeeOnly` lautata hai, JSON mein sirf fee `40`; `/v2/cards/c1` `FeeTax` lautata hai, fee `40` aur tax `4` ke saath.
+- **Do tarah ke 404.** Anjaan id (`/v1/cards/c9`) par method mapped hai par card nahi, isliye `lookup` 404 deta hai. `/v9/cards/{id}` par koi method mapped hi nahi hai, isliye wahan bhi sample status `404` hai.
 - **Path aur purana client.** Fresher API version URL mein rakhti hai, taaki mapping seedha dikhe, aur v1 tab tak rehta hai jab tak koi client us shape ko call karta hai.
 - **Strategies.** URI, header, aur media type (`Accept` + `produces`) teeno chalte hain; ek API ke liye ek chuno. Media-type match na ho to 406.
 - **Deprecation.** Document mein `Sunset` date ke saath elaan karo, tab tak purani shape rakho, phir hata do (404, ya jaan boojh kar 410).
@@ -159,13 +181,13 @@ Agla chapter Spring Data JPA hai, jahan repository method naam se row dhoondhti 
 
 ## Practice
 
-1. Ek card ki fee 55 aur tax 6 hai. `/v1/cards/c3` aur `/v2/cards/c3` ki bodies kya hain, aur `/v3/cards/c3` kya deta hai?
+1. Naya input: `/v1/cards/c2`, `/v2/cards/c2`, `/v1/cards/c9` aur `/v3/cards/c2`. Har ek ka jawab kya hai?
 
 :::answer
-v1 sirf `{"fee":55}` deta hai, kyunki `FeeOnly` mein tax field hi nahi. v2 `{"fee":55,"tax":6}` deta hai. `/v3/cards/c3` par koi method mapped nahi, isliye 404; kisi ne v3 method likh kar woh number return nahi kiya.
+`/v1/cards/c2` sirf `{"fee":70}` deta hai, kyunki `FeeOnly` mein tax field hi nahi aur `c2` ki fee map mein 70 hai. `/v2/cards/c2` `{"fee":70,"tax":7}` deta hai. `/v1/cards/c9` 404 deta hai kyunki `c9` map mein nahi hai. `/v3/cards/c2` bhi 404 deta hai, par doosri wajah se: v3 par koi method mapped hi nahi.
 :::
 
-2. Tumhari API media-type versioning use karti hai. Client `GET /cards/c3` bhejta hai `Accept: application/vnd.library.v9+json` ke saath. Kaunsa status aayega, aur v1 shape kyun nahi?
+2. Tumhari API media-type versioning use karti hai. Client `GET /cards/c2` bhejta hai `Accept: application/vnd.library.v9+json` ke saath. Kaunsa status aayega, aur v1 shape kyun nahi?
 
 :::answer
 406 Not Acceptable. Koi method v9 media type produce nahi karta, isliye content negotiation imaandaari se fail hota hai. Chup chaap v1 shape de dena client ko woh contract dega jo usne maanga hi nahi; wahi chhupa default is chapter ki chetaavni hai.
@@ -186,9 +208,9 @@ Pehle URI versioning: `/v1/cards/{id}` URL, logs, aur `@GetMapping` mein dikhta 
 :::
 
 :::qa
-Unknown version 404 kyun hai?
+Unknown version aur unknown id, dono 404 kyun hain?
 ---
-`/v9/cards/{id}` par koi method mapped nahi, isliye Spring ko handler nahi milta aur woh 404 deta hai. Yahi imaandaar signal hai; nakli v9 method 404 return karke jhooth bolega ki version hai.
+Wajah alag hai. `/v9/cards/{id}` par koi method mapped nahi, isliye Spring ko handler nahi milta aur woh 404 deta hai; nakli v9 method 404 return karke jhooth bolega ki version hai. Anjaan id, jaise `/v1/cards/c9`, par method mapped hai par lookup mein card nahi milta, isliye code `ResponseStatusException` se 404 deta hai.
 :::
 
 :::qa

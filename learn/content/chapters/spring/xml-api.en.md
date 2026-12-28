@@ -72,7 +72,7 @@ Card save(@RequestBody Card card) {
 }
 ```
 
-`produces` is the response format and `consumes` is the request format. A caller sending `Accept: application/xml` gets XML; without the XML dependency the same method gives JSON. This chapter's runnable samples use the JDK parser because they teach reading tags with no server; in a real API the converter above does the work.
+`produces` is the response format and `consumes` is the request format. With the dependency, a caller sending `Accept: application/xml` gets status 200 and an XML body. Without the dependency no converter can write XML, so a method with `produces = application/xml` does not fall back to JSON: the answer is **406 Not Acceptable**. Likewise, send an XML body to `consumes = application/xml` with no dependency and no converter can read it, so the status is **415 Unsupported Media Type**. The point is simple: writing XML in `produces`/`consumes` is not enough, you also need the `jackson-dataformat-xml` dependency. This chapter's runnable samples use the JDK parser because they teach reading tags with no server; in a real API the converter above does the work.
 
 | | XML | JSON |
 | --- | --- | --- |
@@ -175,6 +175,7 @@ Not `missing`. `<fee></fee>` is an element, so the length is 1 and `getTextConte
 - Calling `item(0).getTextContent` with no length check. A missing tag crashes on null.
 - Calling `getTextContent` on the card element to read the fee. Every inner text joins into one string.
 - Choosing XML in a new API for no reason. JSON is the default; XML is for when the other system (bank/SOAP/legacy service) demands it.
+- Writing `produces = application/xml`, forgetting the dependency, and expecting a JSON fallback. Without `jackson-dataformat-xml` the answer is 406 Not Acceptable, not JSON.
 
 ## Summary
 
@@ -182,7 +183,7 @@ Not `missing`. `<fee></fee>` is an element, so the length is 1 and `getTextConte
 - **Read by name.** `getElementsByTagName` finds a field by name, not by the index of a piece.
 - **Doctype off.** The disallow-doctype feature is set on the factory before the builder exists.
 - **Missing fee.** Length 0 prints `missing`, and the method is not called on null.
-- **JSON/XML in an API.** The course already uses a brace body, and when tags arrive, run the parser; the `jackson-dataformat-xml` dependency plus `produces`/`consumes` turns a record into XML, JSON is the default for a new API, and XML is for old systems.
+- **JSON/XML in an API.** The course already uses a brace body, and when tags arrive, run the parser; the `jackson-dataformat-xml` dependency plus `produces`/`consumes` turns a record into XML (200), and without the dependency `produces = application/xml` gives 406 Not Acceptable, not a JSON fallback; JSON is the default for a new API, and XML is for old systems.
 
 The next chapter is Validation.
 
@@ -194,10 +195,10 @@ The next chapter is Validation.
 60. The parser finds the element by the tag name `fee` and returns its text `60`, whatever the order.
 :::
 
-2. New input: an old bank service accepts only XML. What does a Spring method need to take and give XML?
+2. New input: an old bank service accepts only XML. You wrote `produces = MediaType.APPLICATION_XML_VALUE` on the method, but the `jackson-dataformat-xml` dependency is not in the pom. The caller sends `Accept: application/xml`. What status comes back, and what is the fix?
 
 :::answer
-The `jackson-dataformat-xml` dependency and `application/xml` in `consumes`/`produces` on the mapping. A new API would default to JSON; XML here is the bank's constraint.
+406 Not Acceptable, with no JSON fallback, because without the dependency no converter can write XML. The fix is to add the `jackson-dataformat-xml` dependency (groupId `tools.jackson.dataformat` on Boot 4, `com.fasterxml.jackson.dataformat` on Boot 3.x); then the same call returns 200 and an XML body.
 :::
 ## Interview Q&A
 
@@ -216,7 +217,7 @@ A DOCTYPE can point at an outside file and the parser may read it and leak the t
 :::qa
 How do you serve XML from a Spring API?
 ---
-Add the `jackson-dataformat-xml` dependency and write `application/xml` in `produces`/`consumes` on the mapping. The record then converts to an XML body, just like JSON.
+Add the `jackson-dataformat-xml` dependency and write `application/xml` in `produces`/`consumes` on the mapping. The record then converts to an XML body, just like JSON. Forget the dependency and a `produces = application/xml` method does not give JSON: the answer is 406 Not Acceptable.
 :::
 
 :::qa

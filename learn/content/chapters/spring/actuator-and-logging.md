@@ -24,6 +24,71 @@ Chhota example: GET `/actuator/health` par `200` aur `"status":"UP"` aata hai. I
 
 ## How it works
 
+### Pehle pom
+
+Poora `pom.xml` yeh hai — copy karke is chapter ka code chalega. Parent Boot 4.2.0 hai; Boot 3.x mein web aur test starter ke naam alag hain (comment dekho), actuator, cache aur data-jpa ke naam dono mein ek hain. `MeterRegistry` actuator ke saath aane wale Micrometer se milta hai, `@Cacheable` ke liye cache starter hai, aur demo datasource H2 hai.
+
+```xml pom.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>   <!-- course version; interview baseline 3.x -->
+    <relativePath/>
+  </parent>
+  <groupId>dev.learn</groupId>
+  <artifactId>library-actuator</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <properties>
+    <java.version>21</java.version>
+  </properties>
+  <dependencies>
+    <!-- Boot 3.x name for the same starter: spring-boot-starter-web -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <!-- health/metrics endpoints; also brings Micrometer (MeterRegistry) -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <!-- @Cacheable support; same name in Boot 3.x -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-cache</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <!-- Boot 3.x: one spring-boot-starter-test instead of the split test starters -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+```
+
 ### Sirf health kholo
 
 `management.endpoints.web.exposure.include=health` ka matlab HTTP par sirf health khula hai. Classpath par hone se endpoint khul nahi jaata; include list mein na ho toh URL `404` deta hai. `show-details=never` andar ki details chhupata hai.
@@ -113,7 +178,7 @@ public class StudentCache {
 
 `@Scheduled(fixedRate = 60_000)` har 60 second chalti hai; `cron` expression bhi de sakte ho. Kaam chhota aur idempotent rakho — do baar chal jaaye toh nuksaan na ho. Kai instances hon toh scheduled kaam har instance par chalega; lock ya ek hi instance chahiye hoga.
 
-Application events mein ek hissa `publishEvent` karta hai, doosra `@EventListener` se sunta hai — dono ek-doosre ko seedha nahi jaante. `@TransactionalEventListener(AFTER_COMMIT)` tab chalti hai jab transaction commit ho jaaye, isliye mail us student ko nahi jaati jo rollback ho gaya.
+Application events mein ek hissa `publishEvent` karta hai, doosra `@EventListener` se sunta hai — dono ek-doosre ko seedha nahi jaante. `@TransactionalEventListener(AFTER_COMMIT)` tab chalti hai jab transaction commit ho jaaye, isliye mail us student ko nahi jaati jo rollback ho gaya. Iske liye publish karne wali method par `@Transactional` hona zaroori hai, jaise neeche `createStudent()` par hai. Transaction hi na ho toh `AFTER_COMMIT` kabhi chalegi hi nahi — event chupchaap kho jaayega, koi error bhi nahi aayega. Agar mail bina transaction ke bhi bhejni hai toh listener par `fallbackExecution = true` lagao; warna `@Transactional` hi sahi fix hai.
 
 ```java DeskJobs.java
 package dev.learn.library;
@@ -126,6 +191,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
@@ -154,8 +220,10 @@ public class DeskJobs {
         this.events = events; this.mailer = mailer;
     }
 
-    void createStudent(Long id, String name) {
-        // save the row first, then publish; listeners react after commit
+    @Transactional
+    public void createStudent(Long id, String name) {
+        // save the row first, then publish inside the same transaction:
+        // AFTER_COMMIT fires only when this transaction commits
         events.publishEvent(new StudentCreated(id, name));
     }
 
@@ -300,12 +368,12 @@ Meera
 1
 ```
 
-Line by line: `HealthLock` health ki body waisi print karta hai jaisi Boot 4.2 likhta hai, phir info aur metrics ke `404`. `DeskLog` mein pehle log line `desk`, phir body `Meera`, phir counter `1` — teeno ek hi GET se.
+Line by line: `HealthLock` health ki body waisi print karta hai jaisi Boot 4.2 likhta hai, phir info aur metrics ke `404`. `DeskLog` mein pehle log line `desk`, phir body `Meera`, phir counter `1` — teeno ek hi GET se. Event ka dry-run: `createStudent()` ka transaction commit hua, tab `onCreated()` chala, phir `sendWelcome()` doosre thread par gaya. Rollback hota toh mail jaati hi nahi.
 
-Khud try karo. Metrics `404` kyun hai jab Actuator classpath par hai?
+Khud try karo. Naya input: kisi ne `createStudent()` se `@Transactional` hata diya. Student save ho gaya, par welcome mail nahi gaya aur error bhi koi nahi aaya. Kyun, aur do fix kya hain?
 
 :::answer
-Include list sirf health hai. Classpath par hone se URL khul nahi jaata. HealthLock GET /actuator/metrics ka 404 print karta hai, info ka bhi 404. Balancer ko sirf health chahiye.
+AFTER_COMMIT listener sirf tab chalta hai jab koi transaction commit ho. Transaction hi nahi hai, isliye onCreated() kabhi chalega hi nahi aur event chupchaap kho jaayega — error isliye nahi aata kyunki publishEvent khud fail nahi hota. Fix ek: createStudent() par @Transactional wapas lagao. Fix do: listener par fallbackExecution = true, agar mail bina transaction ke bhi bhejni hai.
 :::
 
 ## Common mistakes
@@ -313,7 +381,7 @@ Include list sirf health hai. Classpath par hone se URL khul nahi jaata. HealthL
 - `include=*` laga dena. `env` aur `heapdump` se secret leak hota hai.
 - Health body ki poori string test mein lock karna. Boot 3 aur Boot 4 ki body alag hai; `status` field assert karo.
 - Cache update par evict na karna. Purani fee milti rahegi.
-- `this.one(id)` ya `this.sendWelcome()` call karna. Proxy bypass, cache aur async dono nahi lagte.
+- `this.one(id)` ya `this.sendWelcome()` call karna. Proxy bypass, cache aur async dono nahi lagte. Aur `AFTER_COMMIT` listener bina `@Transactional` publisher ke kabhi chalega hi nahi — event chupchaap kho jaata hai.
 - Metric tag mein student id daalna. Cardinality se series aur memory phool jaati hai.
 - Graceful shutdown na lagana. Deploy par chalti requests kat jaati hain.
 
@@ -322,7 +390,7 @@ Include list sirf health hai. Classpath par hone se URL khul nahi jaata. HealthL
 - **Health.** `200`, status `UP`; Boot 4 mein groups bhi, Boot 3 mein aam taur par sirf status.
 - **Exposure.** Sirf health khula; `env`/`heapdump` public par kabhi nahi.
 - **Metrics/Log.** Micrometer counter, tag mein id nahi; production log `INFO`, token kabhi nahi.
-- **Cache/Async.** `@Cacheable` + `@CacheEvict`, `@Async` + `@Scheduled` + events; self-invocation trap dono jagah.
+- **Cache/Async.** `@Cacheable` + `@CacheEvict`, `@Async` + `@Scheduled` + events; self-invocation trap dono jagah. `AFTER_COMMIT` ke liye publisher par `@Transactional` zaroori, warna event kho jaata hai.
 - **Shutdown.** `server.shutdown=graceful` chalti requests poori hone deta hai.
 
 Agla chapter 27 Docker hai — wahi image jisme yeh service chalegi. Chapter 28 library service aur 29 microservices hain.
@@ -362,9 +430,9 @@ Pehla self-invocation: this.one(id) proxy bypass karta hai aur cache lagta hi na
 :::
 
 :::qa
-@Async aur @Scheduled kab use karte ho?
+@Async, @Scheduled, aur AFTER_COMMIT listener kab use karte ho?
 ---
-Async tab jab request ko wait na karna pade, jaise welcome mail doosre thread par. Scheduled tab jab kaam samay par khud chale, jaise har minute heartbeat. Dono mein kaam chhota rakho aur self-invocation se bacho.
+Async tab jab request ko wait na karna pade, jaise welcome mail doosre thread par. Scheduled tab jab kaam samay par khud chale, jaise har minute heartbeat. AFTER_COMMIT tab jab kaam sirf commit ke baad ho — par publish karne wali method par @Transactional hona chahiye, warna listener kabhi chalega hi nahi aur event chupchaap kho jaayega.
 :::
 
 :::qa

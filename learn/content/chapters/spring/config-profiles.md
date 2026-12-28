@@ -40,7 +40,7 @@ Profile ek setting hai, isliye aap `spring.profiles.active=mess` ko `application
 
 Isliye command-line argument system property ko harata hai, aur system property environment variable ko harati hai. Jar wahi rehta hai, aur machine decide karti hai ki `mess` chalega ya `lab`. Asli passwords jaise database password ko committed file se bahar environment mein rakho (yahan ke sample prices sirf padhane ke numbers hain).
 
-Relaxed binding ka matlab wahi key ka environment-friendly naam bhi chalta hai: dots aur dashes underscore ban jaate hain, aur letters capital ho jaate hain. `fee.rupees` `FEE_RUPEES` banta hai, `my.app.port` `MY_APP_PORT` banta hai, aur `spring.profiles.active` `SPRING_PROFILES_ACTIVE` banta hai.
+Relaxed binding ka matlab wahi key ka environment-friendly naam bhi chalta hai: dots underscore ban jaate hain, dashes gayab ho jaate hain, aur letters capital ho jaate hain. `fee.rupees` `FEE_RUPEES` banta hai, `my-app.max-pool-size` `MYAPP_MAXPOOLSIZE` banta hai, aur `spring.profiles.active` `SPRING_PROFILES_ACTIVE` banta hai.
 
 ### Properties aur YAML
 
@@ -223,10 +223,10 @@ class PriceConfig {
 
 Do programs wahi classes hain, ek setting alag. Mess `Price(40)` banata hai. Lab `Price(50)` banata hai. Doosri `@Bean` method nahi chalti. `getBean(Price.class)` ek bean dhoondhta hai, isliye use chunna nahi padta. Dono profiles active karo to dono beans hongi aur lookup fail hogi. Yeh programs ek activate karti hain.
 
-Khud try karo. `LabFee` profile lab set karti hai. Kya print hota hai?
+Khud try karo. Maan lo config mein ek teesri method bhi hai: `@Profile("hostel") Price hostel() { return new Price(35); }`, aur active profile `hostel` hai. Kya print hoga, aur mess/lab methods ka kya hoga?
 
 :::answer
-50. Lab bean method new Price(50) return karti hai. Mess method skip hoti hai kyunki uski profile nahi milti. Class Price wahi rehti hai. Sirf active profile badli.
+35 print hoga. Sirf hostel method chalegi kyunki uski profile active hai. Mess aur lab methods skip hongi—unki profiles match nahi kartin—isliye ek hi Price bean banti hai aur getBean(Price.class) use de deta hai.
 :::
 
 ## Common mistakes
@@ -235,14 +235,14 @@ Khud try karo. `LabFee` profile lab set karti hai. Kya print hota hai?
 - Mess aur lab dono ek saath activate karke `getBean(Price.class)` call karna.
 - `application.properties` mein database password commit karna.
 - 40 ko 50 karne ke liye class edit karna, profile switch karne ki jagah.
-- Yeh sochna ki environment variable system property ko harata hai. Nahi harata: command-line, phir system properties, phir environment.
+- Yeh sochna ki environment variable system property ko harata hai. Nahi harata: command-line, phir system properties, phir environment. Dash wali key yaad rakho: `my-app.max-pool-size` ka env naam `MYAPP_MAXPOOLSIZE` hai, dash gayab ho jaata hai.
 - Yeh ummeed ki inactive bean maujood hai aur default degi. Woh bani hi nahi.
 
 ## Summary
 
 - **Profile.** `spring.profiles.active` mess ya lab hai. Ek on hai. `@Profile("mess")` `Price(40)` banati hai; lab `Price(50)` banati hai.
 - **Precedence.** Command-line arguments, phir system properties, phir OS environment variables, phir profile config, phir `application.properties`, phir `@PropertySource`, phir defaults.
-- **Relaxed binding.** `fee.rupees` environment variable mein `FEE_RUPEES` hai, aur `my.app.port` `MY_APP_PORT` hai.
+- **Relaxed binding.** `fee.rupees` environment variable mein `FEE_RUPEES` hai. Dots underscore bante hain, dashes gayab ho jaate hain: `my-app.max-pool-size` `MYAPP_MAXPOOLSIZE` banta hai.
 - **Typed config.** `@ConfigurationProperties` keys ke group ko record mein bind karta hai; `@Validated` galat values pe startup fail karta hai.
 - **Conditional bean.** `@ConditionalOnProperty` bean tabhi banata hai jab property match kare. Secrets committed files se bahar rehte hain.
 
@@ -250,16 +250,16 @@ Aage REST controllers hain (chapter 8): ek controller method HTTP GET ka jawab M
 
 ## Practice
 
-1. `fee.rupees` paanch jagah set hai: `application.properties` 40 kehti hai, `application-mess.properties` 45, environment variable `FEE_RUPEES` 50, system property 55, aur command line `--fee.rupees=60` kehti hai. Kaun si value jeetegi?
+1. `fee.rupees` paanch jagah set hai: `application.properties` 30 kehti hai, `application-mess.properties` 35, environment variable `FEE_RUPEES` 38, system property 42, aur command line `--fee.rupees=45` kehti hai. Kaun si value jeetegi?
 
 :::answer
-60 jeetegi. Command-line arguments ki precedence sabse upar hai, system properties, environment variables, profile config, aur application.properties ke upar.
+45 jeetegi. Command-line arguments ki precedence sabse upar hai, system properties, environment variables, profile config, aur application.properties ke upar.
 :::
 
-2. Wahi setup, par aap command-line argument aur system property hata dete ho. Ab kaun si value jeetegi, aur `my.app.port` ka environment variable naam kya hai?
+2. Wahi setup, par aap command-line argument aur system property hata dete ho. Ab kaun si value jeetegi? Saath mein batao: `my-app.max-pool-size` ka environment variable naam kya hai?
 
 :::answer
-50 jeetegi, FEE_RUPEES se. Environment variable profile config (45) aur application.properties (40) ko harata hai. Relaxed binding se my.app.port MY_APP_PORT banta hai.
+38 jeetegi, FEE_RUPEES se. Environment variable profile config (35) aur application.properties (30) ko harata hai. Relaxed binding mein dots underscore bante hain aur dashes gayab ho jaate hain, isliye my-app.max-pool-size MYAPP_MAXPOOLSIZE banta hai.
 :::
 
 ## Interview Q&A
@@ -279,7 +279,7 @@ Bolo: "Pehle command-line arguments, phir system properties, phir OS environment
 :::qa
 Relaxed binding environment variable ka naam kaise banati hai?
 ---
-Bolo: "Dots underscore ban jaate hain aur letters capital ho jaate hain. fee.rupees FEE_RUPEES banta hai, aur my.app.port MY_APP_PORT banta hai."
+Bolo: "Dots underscore ban jaate hain, dashes gayab ho jaate hain, aur letters capital ho jaate hain. fee.rupees FEE_RUPEES banta hai, aur my-app.max-pool-size MYAPP_MAXPOOLSIZE banta hai."
 :::
 
 :::qa

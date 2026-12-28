@@ -12,7 +12,7 @@ code: java
 
 Notebook aur bank locker socho. Notebook (memory mein H2) tez aur private hai, par process ke saath jal jaati hai. Locker (Postgres) bacha rehta hai, kholne mein mehnat lagti hai, aur chaabi kabhi print nahi hoti.
 
-Pichhla chapter H2 par chala tha, bina yeh bataye ki datasource URL ka matlab kya hota hai. Laptop par chalne wala test database aur shared Postgres server dono bilkul alag cheezein hain. Interviewer aapse H2 in-memory properties, Postgres URL, aur un column types ke baare mein poochta hai jo dono mein alag hote hain—khaaskar identity aur Java `String` sach mein kya banta hai. Asli job mein local run in-memory database use karta hai, jabki shared environment apne alag Postgres server par chalta hai. Yahan chalne wala program woh H2 URL print karta hai jo sach mein khulta hai, Meera ko save karta hai, aur id `1` dikhata hai. Postgres wala hissa asli, poora setup hai (profile file, Docker Compose service, Flyway migration, run command) jo tumhari machine par chalane se sach mein connect karta hai; is build mein Postgres server nahi hai, isliye woh hissa setup files ki tarah dikhaya gaya hai, print statement ka natak nahi.
+Pichhla chapter H2 par chala tha, bina datasource URL samjhaye. Interviewer H2 in-memory properties, Postgres URL, identity, aur Java `String` sach mein kya banta hai, yeh poochta hai. Asli job mein local run in-memory database aur shared environment alag Postgres server use karta hai. Yahan program woh H2 URL print karta hai jo khulta hai, Meera save karta hai, id `1` dikhata hai. Postgres hissa poora setup hai (profile file, Compose service, Flyway migration, run command) jo tumhari machine par connect karta hai; is build mein Postgres server nahi, isliye woh setup files ki tarah hai, print ka natak nahi.
 
 ## Definition
 
@@ -24,27 +24,27 @@ Chhota example: yahan chalne wala URL `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` hai,
 
 ### H2 is process mein
 
-`H2Url` `spring.datasource.url` ko `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` set karta hai. `mem` ka matlab hai ki data JVM ke andar hai, aur `cards` naam fixed hone se har run mein URL wahi rehta hai. `DB_CLOSE_DELAY=-1` database ko tab tak zinda rakhta hai jab tak JVM chal rahi hai, chahe aakhiri connection band bhi ho jaaye—bina iske in-memory database do connections ke beech gayab ho sakta hai. Username `sa` aur khali password is sample ke liye sirf H2 ke defaults hain, inhe production secret mat samajhna. Kyunki H2 jar classpath mein hai, Spring Boot URL se hi driver samajh leta hai; aapko driver class ka naam sirf tab likhna padta hai jab URL se uska pata na chale.
+`H2Url` `spring.datasource.url` ko `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` set karta hai, par sirf tab jab `postgres` profile band ho (`main` ka guard pehle `SPRING_PROFILES_ACTIVE` check karta hai). Yeh guard zaroori hai: system properties profile files se upar hoti hain, isliye hamesha set H2 URL chup chaap `application-postgres.properties` ko override kar dega — profile chalu, phir bhi H2, aur `create-drop` bhi `validate` ke upar. Profile ka chunav jeetna chahiye. `mem` matlab data JVM ke andar; `DB_CLOSE_DELAY=-1` database ko JVM chalne tak zinda rakhta hai, aakhiri connection band hone par bhi. Username `sa` aur khali password sirf H2 sample defaults hain, production secret nahi. Jar classpath par ho to Boot driver URL se samajh leta hai.
 
-`ddl-auto=create-drop` process shuru hone par tables banata hai aur band hone par delete kar deta hai, jo test ke liye theek hai par shared server par saara data mita dega. `web-application-type=none` isliye set hai kyunki yahan koi HTTP endpoint nahi hai, aur `open-in-view=false` kisi view ko database session pakde rakhne se rokta hai.
+`ddl-auto=create-drop` shuru par tables banata aur band hone par delete karta hai: test ke liye theek, shared server par data mita dega. `web-application-type=none` web server band karta hai (yahan HTTP endpoint nahi); `open-in-view=false` view ko session pakadne se rokta hai.
 
-Save karne ke baad program teen lines print karta hai: URL, id `1`, aur naam `Meera`. Id `1` isliye hai kyunki `IDENTITY` strategy ke saath yeh pehli insert hai (doosri insert `2` hoti, par yeh program ek hi row likhta hai). Id ko kabhi apne haath se `7` jaisa kuch set mat karo—generator us column ka maalik hota hai.
+Save ke baad program URL, id `1`, naam `Meera` print karta hai. Id `1` pehli IDENTITY insert hai. Id haath se `7` jaisa set mat karo—generator us column ka maalik hai.
 
 ### Identity aur String columns
 
-`@GeneratedValue(strategy = GenerationType.IDENTITY)` H2 par ek identity column banata hai, aur Postgres par yahi same Java annotation identity ya `bigserial` jaise column se auto-generated number maangta hai. Aapka Java code nahi badalta, sirf database server ka column type badalta hai. Yeh sample sirf number `1` print karta hai, column ka SQL nahi, kyunki Hibernate ka SQL text version ke saath badal sakta hai.
+`@GeneratedValue(strategy = GenerationType.IDENTITY)` H2 par identity column banata hai; Postgres par wahi annotation identity ya `bigserial` jaise column se auto-generated number maangta hai. Java code wahi rehta hai, sirf server type badalta hai.
 
-Java ka `String` Hibernate 6 mein H2 aur Postgres dono par `varchar(255)` banta hai. Woh jaadu se Postgres `text` nahi banta. 255 characters se lamba naam dono databases par fail hoga jab tak tum khud na kaho: lambe varchar ke liye `@Column(length = 500)`, ya jab sach mein Postgres `text` chahiye to `@Column(columnDefinition = "text")` (woh definition entity ko Postgres se baandh deti hai). `"Meera"` dono mein fit hai, isliye print mein yeh kabhi dikhta nahi; schema mein dikhta hai.
+Java ka `String` Hibernate 6 mein dono par `varchar(255)` banta hai, jaadu se Postgres `text` kabhi nahi. 255 characters se lamba dono par fail hoga jab tak `@Column(length = 500)` na kaho, ya asli `text` ke liye `@Column(columnDefinition = "text")` (entity Postgres se bandh jaati hai).
 
 ### Asli Postgres profile
 
-`application-postgres.properties` ek profile file hai (profiles chapter 7 mein thi): woh tabhi load hoti hai jab `SPRING_PROFILES_ACTIVE=postgres` ho. Secrets environment placeholders se aate hain: `${DB_URL:...}` `DB_URL` environment variable use karta hai aur na mile to colon ke baad wala local default, jabki `${DB_PASSWORD}` ka jaan boojh kar koi default nahi, taaki app password guess karne ke bajay start hone se mana kar de. Postgres driver classpath par ho (Example mein pom snippet hai) to Spring Boot startup par us URL se asli connection kholta hai; galat password ya band server boot ko zor se fail karta hai, yahi imaandaar behaviour hai.
+`application-postgres.properties` tabhi load hoti hai jab `SPRING_PROFILES_ACTIVE=postgres` ho (chapter 7). `${DB_URL:...}` variable ya colon ke baad wala local default use karta hai; `${DB_PASSWORD}` ka jaan boojh kar koi default nahi, taaki app bina iske start hi na ho. Driver classpath par ho to Boot startup par asli connection kholta hai; galat password ya band server boot ko zor se fail karta hai.
 
-Production mein schema badlav Flyway migrations ka kaam hai: `db/migration` ke andar `V1__create_pg_row.sql` jaisi versioned SQL files, ek baar, order mein, history table mein record hokar. Hibernate phir `ddl-auto=validate` par chalta hai: woh sirf check karta hai ki tables entities se match karti hain, badalta kuch nahi. `ddl-auto=update` sirf local-dev ki suvidha hai; production mein woh chup chaap cheezein badal ya gira sakta hai aur koi reviewed history nahi chhodta, isliye shared database par woh kabhi nahi. Boot 4.2 par pom ko `spring-boot-starter-flyway` aur `flyway-database-postgresql` chahiye; interview baseline Boot 3.x par `flyway-core` aur `flyway-database-postgresql`, versions dono mein parent manage karta hai.
+Production mein schema badlav Flyway migrations ka kaam hai: `db/migration` ke andar `V1__create_pg_row.sql` jaisi versioned SQL files (profile file woh folder saaf likhti hai: `spring.flyway.locations=classpath:db/migration`), ek baar, order mein, history table mein record hokar. Hibernate phir `ddl-auto=validate` par chalta hai: woh sirf check karta hai ki tables entities se match karti hain, badalta kuch nahi. Naam bilkul milne chahiye: entity `@Table(name = "pg_row")`, migration `pg_row` banati hai, columns field-by-field milte hain — `id bigint` identity, `name varchar(255) not null`, `fee integer not null`. Table naam na mile to `validate` boot par missing-table error se fail hoga; woh labelled galti hai, chalne wala setup nahi. `ddl-auto=update` sirf local-dev ki suvidha hai; production mein woh chup chaap cheezein badal ya gira sakta hai aur koi reviewed history nahi chhodta, isliye shared database par woh kabhi nahi. Boot 4.2 par pom ko `spring-boot-starter-flyway` aur `flyway-database-postgresql` chahiye; interview baseline Boot 3.x par `flyway-core` aur `flyway-database-postgresql`, versions dono mein parent manage karta hai. Kuch bhi chalne se pehle order bhi matter karta hai: pehle `DB_PASSWORD` set karo, phir `docker compose up`, phir `postgres` profile ke saath app. Bina `POSTGRES_PASSWORD` ke Postgres fresh volume initialise karne se mana kar deta hai, isliye variable se pehle Compose chalane par database nahi, mara hua container milta hai. Dhyaan do: Compose project ki `.env` file khud padh leta hai par Spring Boot nahi padhta, isliye variable terminal mein export karo (ya `.env` source karo) aur teeno steps usi terminal mein chalao.
 
 ### Hikari pool basics
 
-Boot ka default connection pool HikariCP hai. Database connection kholna mehenga hai, isliye pool kuch connections taiyaar rakhta hai aur threads ko udhaar deta hai. `spring.datasource.hikari.maximum-pool-size=10` default cap hai: ek saath zyada se zyada 10 connections, aur 11th thread `connection-timeout` (default 30 seconds) tak ruk kar fail hota hai. Bada pool behtar nahi: har connection database server par memory khata hai, aur aam shuruaati rule database ke (CPU cores x 2) ke aas paas pool rakhna hai, asli load se tune karke. Requests pool par line lagayein to cap badhane se pehle slow queries theek karo (N+1 yaad hai, chapter 19).
+Boot ka default pool HikariCP hai: connection mehenga hai, isliye pool kuch taiyaar rakhkar threads ko udhaar deta hai. `maximum-pool-size=10` default cap hai; 11th thread `connection-timeout` (30 seconds) tak ruk kar fail hota hai. Bada pool behtar nahi — har connection server memory khata hai, shuruaati rule pool (CPU cores x 2) ke aas paas hai. Requests line lagayein to cap se pehle slow queries theek karo (N+1, chapter 19).
 
 | | H2 memory | Postgres |
 | --- | --- | --- |
@@ -52,9 +52,9 @@ Boot ka default connection pool HikariCP hai. Database connection kholna mehenga
 | Syntax | `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` | `jdbc:postgresql://localhost:5432/library` |
 | Kab use karo | Laptop test, yeh chapter | Shared library, jab server chalu ho |
 | Speed ya memory | Process ke saath data chala jaata hai | Process ke baad bhi data rehta hai |
-| Common pitfall | Ise shared data samajhna | `create-drop` se us server ka data mitana |
+| Common pitfall | Ise shared data samajhna | `DB_PASSWORD` se pehle Compose, ya us server par `create-drop` |
 
-Kaun sa chunoon? Tez local samples ke liye H2, aur jo bhi shared ho uske liye Flyway aur `validate` ke saath `postgres` profile. Shared database par `create-drop` ya `update` kabhi mat lagao. Is build mein sirf `H2Url` chalta hai; neeche wali Postgres files woh asli setup hain jo tum apni machine par Docker Compose se chalate ho (Docker khud chapter 27 hai).
+Kaun sa chunoon? Tez local samples ke liye H2, shared ke liye Flyway aur `validate` ke saath `postgres` profile. Shared database par `create-drop`/`update` kabhi nahi. Is build mein sirf `H2Url` chalta hai; Postgres files tum apni machine par Compose se chalate ho (Docker chapter 27).
 
 Agla chapter do saves ko ek transaction mein rakhega, jahan kam paise hone par dono rows rollback ho jaayengi, aur URL phir bhi H2 hi rahega.
 
@@ -65,20 +65,25 @@ Pehle yahan chalne wala H2 program. Guess: URL, `1`, `Meera`. Phir asli Postgres
 ```java H2Url.java run
 package dev.learn.library;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 @Entity
+@Table(name = "pg_row") // same table the Flyway migration creates, so validate passes
 class H2Row {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false) // migration says: name varchar(255) not null
     private String name;
+    @Column(nullable = false) // migration says: fee integer not null
     private int fee;
     public H2Row() {}
     public H2Row(String name, int fee) { this.name = name; this.fee = fee; }
@@ -96,10 +101,22 @@ public class H2Url {
         System.setProperty("logging.level.root", "OFF");
         System.setProperty("spring.main.log-startup-info", "false");
         System.setProperty("spring.main.web-application-type", "none");
-        System.setProperty("spring.datasource.url", "jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1");
-        System.setProperty("spring.datasource.username", "sa");
-        System.setProperty("spring.datasource.password", "");
-        System.setProperty("spring.jpa.hibernate.ddl-auto", "create-drop");
+        // H2 defaults ONLY when the postgres profile is off. System properties
+        // beat profile files, so setting them always would silently override
+        // application-postgres.properties and the app would never reach Postgres.
+        String profiles = System.getProperty("spring.profiles.active",
+                System.getenv().getOrDefault("SPRING_PROFILES_ACTIVE", ""));
+        boolean postgres = java.util.Arrays.stream(profiles.split(","))
+                .map(String::trim).anyMatch("postgres"::equals)
+                || java.util.Arrays.stream(args)
+                        .anyMatch(a -> a.startsWith("--spring.profiles.active=")
+                                && a.contains("postgres"));
+        if (!postgres) {
+            System.setProperty("spring.datasource.url", "jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1");
+            System.setProperty("spring.datasource.username", "sa");
+            System.setProperty("spring.datasource.password", "");
+            System.setProperty("spring.jpa.hibernate.ddl-auto", "create-drop");
+        }
         System.setProperty("spring.jpa.open-in-view", "false");
         try (var ctx = SpringApplication.run(H2Url.class, args)) {
             H2Repo repo = ctx.getBean(H2Repo.class);
@@ -126,6 +143,8 @@ spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/library}
 spring.datasource.username=${DB_USER:library}
 spring.datasource.password=${DB_PASSWORD}
 spring.jpa.hibernate.ddl-auto=validate
+spring.flyway.enabled=true
+spring.flyway.locations=classpath:db/migration
 spring.jpa.open-in-view=false
 spring.datasource.hikari.maximum-pool-size=10
 spring.datasource.hikari.connection-timeout=30000
@@ -139,17 +158,23 @@ services:
     environment:
       POSTGRES_DB: library
       POSTGRES_USER: library
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD before docker compose up}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U library -d library"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
 volumes:
   pgdata:
 ```
 
 ```xml
-<!-- pom.xml additions: Postgres driver + Flyway (versions managed by the Boot parent) -->
+<!-- pom.xml additions on top of chapter 19's spring-boot-starter-data-jpa + h2:
+     Postgres driver + Flyway (versions managed by the Boot parent) -->
 <dependency>
     <groupId>org.postgresql</groupId>
     <artifactId>postgresql</artifactId>
@@ -175,8 +200,13 @@ create table pg_row (
 ```
 
 ```bash
-docker compose up -d
-DB_PASSWORD=secret SPRING_PROFILES_ACTIVE=postgres ./mvnw spring-boot:run
+# 1) FIRST: password, same terminal for all steps. Fresh Postgres volume
+#    will not initialise without it. Never commit a real password.
+export DB_PASSWORD='local-dev-password'
+# 2) ONLY NOW start Postgres; --wait = healthcheck passed, no race.
+docker compose up -d --wait
+# 3) App with profile; profile file supplies URL/user/Flyway/validate.
+SPRING_PROFILES_ACTIVE=postgres ./mvnw spring-boot:run
 ```
 
 Do chhote plain-Java program wahi do rules gin kar dikhate hain, bina kisi database se connect kiye: placeholder ka default aur bina-default wala password, aur pool size ka hisaab.
@@ -233,27 +263,27 @@ default cap=10
 thread 11 waits up to 30 seconds
 ```
 
-`H2Url` environment se wahi URL padhta hai jo usne set kiya. Id `1` pehli IDENTITY insert hai. Naam `Meera` hai. Postgres files koi program nahi hain: `application-postgres.properties` environment se `DB_URL`, `DB_USER`, aur `DB_PASSWORD` padhti hai, Compose named volume ke saath asli Postgres 17 chalata hai taaki data restarts ke paar bache, Flyway `V1__create_pg_row.sql` ek baar chalata hai, aur Hibernate create karne ke bajay validate karta hai. Apni machine par do bash lines chalao aur wahi entity code sach mein Postgres se connect karega; wahan pehli saved row ko bhi identity column se id `1` milegi.
+`H2Url` environment se wahi URL padhta hai jo usne set kiya. Id `1` pehli IDENTITY insert hai. Naam `Meera` hai. Postgres files koi program nahi hain: `application-postgres.properties` environment se `DB_URL`, `DB_USER`, aur `DB_PASSWORD` padhti hai, Compose named volume ke saath asli Postgres 17 chalata hai taaki data restarts ke paar bache, Flyway `V1__create_pg_row.sql` ek baar chalakar `pg_row` banata hai, aur Hibernate kuch create karne ke bajay entity ko usi table se validate karta hai. Teen bash steps order mein chalao — `DB_PASSWORD` export, `docker compose up -d --wait`, phir `SPRING_PROFILES_ACTIVE=postgres` ke saath app — aur wahi code Postgres se connect karega: woh Postgres URL print karega (guard profile ko jeetne deta hai), fresh volume par pehli row ko id `1` milegi. Dobara chalao to doosri Meera row id `2` legi; data volume ke saath bachta hai. Yeh Postgres run by-construction expected hai, is build mein chalaya nahi gaya (yahan Postgres/Docker nahi); upar ka output sirf H2 run ka hai. Jaal: `POSTGRES_PASSWORD` sirf pehle volume initialise par lagta hai — baad mein `DB_PASSWORD` badalne se andar ka password nahi badalta, login fail hoga jab tak `ALTER USER` ya volume delete (data ke saath) na karo.
 
-Khud try karo. App `postgres` profile se start hoti hai par `DB_PASSWORD` set nahi hai. Kya hoga, aur woh achha kyun hai?
+Khud try karo, nayi situation. Ek saathi pehle `docker compose up -d` chalata hai, `db` container band hota dekhta hai, phir `DB_PASSWORD` export karke `postgres` profile se app start karta hai — Compose dobara chalaye bina. Kya fail hoga, kis order mein theek karoge, aur fresh volume par sab sahi start ho to app kya print karegi?
 
 :::answer
-`${DB_PASSWORD}` ka koi default nahi, isliye placeholder resolution fail hoti hai aur app start nahi hoti. Yeh achha hai: missing secret boot ko zor se rokna chahiye, guessed ya printed password par girna nahi. Environment mein `DB_PASSWORD` set karo aur wahi profile connect karegi.
+Do failures ek ke upar ek hain. Compose bina `DB_PASSWORD` chala, isliye Postgres ne fresh volume initialise karne se mana kiya aur container band ho gaya; baad mein variable export karne se woh zinda nahi hota, aur app phir connect fail karegi kyunki koi server sun hi nahi raha. Order mein theek karo: terminal mein `DB_PASSWORD` export karo, `docker compose up -d --wait` taaki healthcheck pass ho, phir usi terminal mein `SPRING_PROFILES_ACTIVE=postgres` ke saath app. Fresh volume par sahi start hone par woh Postgres URL `jdbc:postgresql://localhost:5432/library`, phir `1`, phir `Meera` print karegi — profile H2 defaults par jeet-ti hai, Flyway `pg_row` bana chuka hai, aur `validate` pass hota hai kyunki `@Table(name = "pg_row")` aur columns migration se milte hain.
 :::
 
 ## Common mistakes
 
-- Postgres password properties mein hardcode karna. Environment se `${DB_PASSWORD}` use karo, bina default ke.
+- Postgres password properties mein hardcode karna, ya use set karne se pehle `docker compose up` chalana. Pehle `DB_PASSWORD` export karo (Compose `${DB_PASSWORD:?...}` par turant fail hota hai, aur fresh volume bina iske initialise nahi hota), phir Compose, phir usi terminal mein app; properties mein sirf `${DB_PASSWORD}` rahe, bina default ke.
 - Shared Postgres par `create-drop` ya `update` lagana. Production Flyway migrations aur `ddl-auto=validate` hai; `update` sirf local-dev hai.
 - Yeh maan lena ki `String` Postgres `text` ban jaata hai. Hibernate 6 H2 aur Postgres dono par `varchar(255)` banata hai; matlab ho to `@Column(length = ...)` ya `columnDefinition = "text"` kaho.
 - `DB_CLOSE_DELAY` hata dena, phir doosri connection pe memory database gayab.
 - Slow queries chhupane ke liye Hikari pool 100 kar dena. Pehle queries theek karo; pool cap database ko bachata hai.
-- Identity id khud set karna, phir generator se ladna.
+- Identity id khud set karna, phir generator se ladna. Usi family ki galti: system property se H2 URL hardcode karke `postgres` profile ko override karna, ya migration ka table naam entity ke `@Table` naam se na milna, jisse `validate` boot par fail ho.
 
 ## Summary
 
 - **H2 URL aur pehli id.** `jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1` wahi hai jo process kholta hai; IDENTITY pehli insert ko `1` deti hai, naam Meera hai.
-- **Postgres profile.** `${DB_URL}`/`${DB_PASSWORD}` placeholders wali `application-postgres.properties`, Compose service, aur Flyway chalane par sach mein connect karte hain.
+- **Postgres profile.** Pehle `DB_PASSWORD` export, phir `docker compose up -d --wait`, phir `SPRING_PROFILES_ACTIVE=postgres` ke saath app: `application-postgres.properties` ke placeholders, Compose service, aur Flyway ka `pg_row` (`@Table(name = "pg_row")` se milta hua, isliye `validate` pass) usi order mein chalane par sach mein connect karte hain. System-property H2 defaults profile ko kabhi override na karein.
 - **Types.** Dono par identity; `String` Hibernate 6 mein dono par `varchar(255)` hai, kabhi automatic `text` nahi.
 - **create-drop.** Sirf is process ke liye. Production schema Flyway aur `validate` hai; `update` sirf local-dev.
 - **Hikari.** Default pool cap 10, 30-second wait. Bade pool kuch nahi bachate; pehle slow queries theek karo.
@@ -268,10 +298,10 @@ Agla chapter do saves ek transaction mein rakhta hai. Throw pe count `0` hota ha
 Insert dono par fail hoga. Hibernate 6 `String` ko H2 aur Postgres dono par `varchar(255)` banata hai; woh automatic `text` kabhi nahi banta. Fix: dono ke liye lambe varchar ke saath `@Column(length = 500)`, ya entity ko Postgres se baandhna manzoor ho to `@Column(columnDefinition = "text")`, saath mein column badalne wali Flyway migration.
 :::
 
-2. Tumhari team shared Postgres par deploy karti hai. Ek saathi `spring.jpa.hibernate.ddl-auto=update` set karta hai "taaki tables sync rahein". Tum use kya banaoge, aur tables kaun banayega?
+2. Naya deploy, fresh Postgres volume. Ek saathi `spring.jpa.hibernate.ddl-auto=update` set karta hai "taaki tables sync rahein", migration table ka naam `cards` kar deta hai jabki entity ab bhi `@Table(name = "pg_row")` kehti hai, aur `DB_PASSWORD` export karne se pehle Compose start kar deta hai. Teeno failures aur har ek ka fix batao.
 
 :::answer
-`ddl-auto=validate`, taaki Hibernate sirf schema check kare aur kuch badle nahi. Flyway migrations (`db/migration` ke andar `V1__...sql`, `V2__...sql`) tables ek baar, order mein, history table ke saath banati aur badalti hain. `update` local-dev ki suvidha rehta hai; shared data par woh bina reviewed history ke chup chaap schema badal sakta hai.
+Pehla, `DB_PASSWORD` se pehle Compose: bina `POSTGRES_PASSWORD` ke Postgres fresh volume initialise karne se mana karta hai, isliye pehle variable export karo, phir `docker compose up -d --wait`, phir app. Doosra, `cards` banam `pg_row`: `validate` ke saath Hibernate boot par missing `pg_row` table batayega, isliye migration aur `@Table` naam (aur column naam/types) bilkul milne chahiye. Teesra, shared database par `update` bina reviewed history ke chup chaap schema badal sakta hai; `ddl-auto=validate` use karo aur Flyway migrations (`db/migration` ke andar `V1__...sql`, `V2__...sql`) ko tables ek baar, order mein, history table ke saath banane-badalne do. `update` local-dev ki suvidha rehta hai.
 :::
 
 ## Interview Q&A
@@ -291,13 +321,13 @@ Java String database mein kya banta hai?
 :::qa
 Schema badlav production tak kaise pahunchte hain?
 ---
-Flyway migrations se: versioned SQL files ek baar, order mein, history table mein record hokar. Hibernate `ddl-auto=validate` par sirf check karta hai; `update` aur `create-drop` local rehte hain.
+Flyway migrations se: versioned SQL files ek baar, order mein, history table mein record hokar. Hibernate `ddl-auto=validate` par sirf check karta hai, isliye migration table aur columns entity se bilkul milne chahiye — yahan SQL aur `@Table(name = "pg_row")` dono mein `pg_row`. `update` aur `create-drop` local rehte hain, aur koi system property H2 URL ko active profile ke upar hardcode na kare.
 :::
 
 :::qa
 Secrets datasource tak kaise pahunchte hain?
 ---
-`${DB_PASSWORD}` jaise environment placeholders se, bina default ke, taaki missing secret boot ko zor se fail kare. Git wali properties file mein placeholders rehte hain, asli password kabhi nahi.
+`${DB_PASSWORD}` jaise environment placeholders se, bina default ke, taaki missing secret boot ko zor se fail kare. Git wali properties file mein placeholders rehte hain, asli password kabhi nahi. Order bhi matter karta hai: `docker compose up` se pehle `DB_PASSWORD` export karo, kyunki bina `POSTGRES_PASSWORD` ke Postgres fresh volume initialise nahi karega, aur app usi terminal se start karo taaki use wahi variable mile.
 :::
 
 :::qa

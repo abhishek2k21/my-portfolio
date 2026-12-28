@@ -40,7 +40,7 @@ Because the `Err` record has a single component, its JSON field order is fixed t
 
 ### ProblemDetail: the Boot 3+ standard error shape (RFC 9457)
 
-Your own `Err` record is small and clear, but Boot 3+ (course 4.2.0, interview baseline 3.x) also has a standard shape: `ProblemDetail`, based on RFC 9457. When a handler returns it, the body carries fixed fields such as `type`, `title`, `status`, and `detail`, which other programs can parse without guessing:
+Your own `Err` record is small and clear, but Boot 3+ (course 4.2.0, interview baseline 3.x) also has a standard shape: `ProblemDetail`, based on RFC 9457. When a handler returns it, the body carries fixed fields such as `title`, `status`, and `detail`, which other programs can parse without guessing:
 
 ```java
 @RestControllerAdvice
@@ -55,7 +55,7 @@ class CardAdvice {
 }
 ```
 
-The status is 404 and the body looks like `{"type":"about:blank","title":"Missing card","status":404,"detail":"card not found"}`. `ProblemDetail` is a good default for a new API because the shape is standard; this chapter's samples keep the `Err` record so you can see the handler's job clearly. Pick one shape and keep it across the whole API.
+The status is 404. The body depends on the version: on the course's Boot 4, when `type` is the default `about:blank`, that field is left out of the body entirely, so the body is `{"title":"Missing card","status":404,"detail":"card not found"}`. On the interview baseline, Boot 3, the same body included `type`: `{"type":"about:blank","title":"Missing card","status":404,"detail":"card not found"}`. If you set a custom `type` URI yourself, it shows on both versions. `ProblemDetail` is a good default for a new API because the shape is standard; this chapter's samples keep the `Err` record so you can see the handler's job clearly. Pick one shape and keep it across the whole API.
 
 | | advice | ResponseEntity in the method | a raw throw |
 | --- | --- | --- | --- |
@@ -203,10 +203,10 @@ record Err(String error) {}
 
 The blank name never reaches a stored card. Advice turns the validation exception into 400 and `{"error":"name"}`. The unknown id throws `MissingCard`. Advice turns that into 404 and `{"error":"missing"}`. Neither body has a time. Delete the advice class and the two calls do not break the same way: the blank name is still 400 (validation returns 400 even without advice; only the body becomes Boot's default document), while the missing-card throw with no handler becomes 500. The handler decides the body's shape and the throw's status.
 
-Try it yourself. What body does the blank name produce?
+Try it yourself. New input: `{"name":" ","fee":60}` is posted (the name is a single space). What are the status and the body?
 
 :::answer
-{"error":"name"} with status 400. CardAdvice handles MethodArgumentNotValidException. The word name is what the handler writes. It is not a timestamp. The missing card is the other program, and its body is {"error":"missing"}.
+Status 400 and body {"error":"name"}. `@NotBlank` rejects a space-only name too, so `CardAdvice` runs the same handler. The word name is what the handler writes; it is not a timestamp.
 :::
 
 ## Common mistakes
@@ -215,7 +215,7 @@ Try it yourself. What body does the blank name produce?
 - Returning Boot's default error body from the handler. You just put the timestamp back.
 - Forgetting `@RestControllerAdvice`, so the handler is an ordinary unused method.
 - Handling `Exception` and hiding every bug as `{"error":"name"}`.
-- A stack trace in the JSON. The record has one field.
+- Looking for `type:"about:blank"` in a Boot 4 `ProblemDetail` body. That shape is Boot 3's; on Boot 4 the `type` field is omitted when it is the default `about:blank`. Keep stack traces out of the JSON too; the record has one field.
 - Assuming deleting the advice makes validation a 500 too. Without advice a blank name is still 400; only the body becomes Boot's default.
 
 ## Summary
@@ -223,7 +223,7 @@ Try it yourself. What body does the blank name produce?
 - **Blank/Missing.** Advice answers a blank name with 400 and `{"error":"name"}`; `MissingCard` becomes 404 and `{"error":"missing"}`.
 - **Record.** `Err` has one component. No clock.
 - **Fix.** The handler stops a throw from becoming 500 and gives the validation body its shape; without advice validation is still 400, not 500.
-- **ProblemDetail.** The Boot 3+ standard error shape (RFC 9457); a good default for a new API.
+- **ProblemDetail.** The Boot 3+ standard error shape (RFC 9457); a good default for a new API. On Boot 4 the `type` field is omitted for the default `about:blank`; on Boot 3 it appeared as `"type":"about:blank"`.
 - **Scope.** Advice is for failures many methods share. One-off statuses can stay in the method.
 
 Next, in ch16, a small library API stores Meera in memory and reads her back.
@@ -236,10 +236,10 @@ Next, in ch16, a small library API stores Meera in memory and reads her back.
 400. Validation returns 400 even without advice; the advice only gave the body a shape like `{"error":"name"}`. Without it, the body is Boot's default error document.
 :::
 
-2. New input: `GET /card/9` throws `MissingCard` and the handler returns a `ProblemDetail`. What are the status and the body shape?
+2. New input: `GET /card/9` throws `MissingCard` and the handler returns a `ProblemDetail`, with no custom `type` set. On the course's Boot 4, what are the status and body, and what was different on Boot 3?
 
 :::answer
-The status is 404 and the body is in RFC 9457 shape, such as `{"type":"about:blank","title":"Missing card","status":404,"detail":"card not found"}`. `ProblemDetail` is the Boot 3+ standard error shape.
+The status is 404. On Boot 4 the body is `{"title":"Missing card","status":404,"detail":"card not found"}`, because the `type` field is omitted for the default `about:blank`. On Boot 3 the same body was `{"type":"about:blank","title":"Missing card","status":404,"detail":"card not found"}`.
 :::
 ## Interview Q&A
 
@@ -258,7 +258,7 @@ A blank name is still 400, because validation returns 400 even without advice. O
 :::qa
 What is ProblemDetail?
 ---
-`ProblemDetail` is the Boot 3+ standard error shape, based on RFC 9457, with `type`, `title`, `status`, and `detail` fields. It is a good default for a new API because other programs can parse it without guessing.
+`ProblemDetail` is the Boot 3+ standard error shape, based on RFC 9457, with `title`, `status`, and `detail` fields. Remember one difference: Boot 3 also sent `"type":"about:blank"` by default, while Boot 4 omits the `type` field when it is `about:blank` (a custom `type` URI you set yourself shows on both). It is a good default for a new API because other programs can parse it without guessing.
 :::
 
 :::qa

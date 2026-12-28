@@ -72,7 +72,7 @@ Card save(@RequestBody Card card) {
 }
 ```
 
-`produces` jawab ka format hai, `consumes` request ka. Caller `Accept: application/xml` bheje to XML milega; JSON chahiye to wahi method bina XML dependency ke JSON deti hai. Is chapter ke chalne wale samples JDK parser use karte hain kyunki woh bina server ke tag padhna sikhate hain; asli API mein upar wala converter kaam karta hai.
+`produces` jawab ka format hai, `consumes` request ka. Dependency ke saath caller `Accept: application/xml` bheje to status 200 aur XML body milegi. Dependency ke bina koi converter XML likh hi nahi sakta, isliye `produces = application/xml` wali method JSON par fallback nahi karti: jawab **406 Not Acceptable** hota hai. Isi tarah `consumes = application/xml` par XML body bhejo aur dependency na ho, to koi converter use padh nahi sakta aur status **415 Unsupported Media Type** hota hai. Matlab saaf hai: `produces`/`consumes` mein XML likhna kaafi nahi, `jackson-dataformat-xml` dependency bhi chahiye. Is chapter ke chalne wale samples JDK parser use karte hain kyunki woh bina server ke tag padhna sikhate hain; asli API mein upar wala converter kaam karta hai.
 
 | | XML | JSON |
 | --- | --- | --- |
@@ -175,6 +175,7 @@ Khud try karo. XML `<card><name>Meera</name><fee></fee></card>` ho to `MissingFe
 - Length check ke bina `item(0).getTextContent` call karna. Gayab tag pe null crash karta hai.
 - Card element pe `getTextContent` call karke fee padhna. Andar ka saara text ek string mein jud jaata hai.
 - Nayi API mein bina wajah XML chunna. JSON default hai; XML tab jab doosra system (bank/SOAP/purani service) maange.
+- `produces = application/xml` likh kar dependency bhool jaana aur JSON fallback ki ummeed karna. Bina `jackson-dataformat-xml` ke jawab 406 Not Acceptable hai, JSON nahi.
 
 ## Summary
 
@@ -182,7 +183,7 @@ Khud try karo. XML `<card><name>Meera</name><fee></fee></card>` ho to `MissingFe
 - **Naam se padho.** `getElementsByTagName` field naam se dhoondhta hai, tukde ke index se nahi.
 - **Doctype band.** Factory pe disallow-doctype feature builder se pehle lagta hai.
 - **Gayab fee.** Length 0 pe `missing` print hota hai, aur null pe method call nahi hoti.
-- **JSON/API mein XML.** Braces wali body course pehle se use karti hai, tags aayein to parser chalao; `jackson-dataformat-xml` dependency + `produces`/`consumes` se record XML banta hai, nayi API mein JSON default hai aur XML purane system ke liye hai.
+- **JSON/API mein XML.** Braces wali body course pehle se use karti hai, tags aayein to parser chalao; `jackson-dataformat-xml` dependency + `produces`/`consumes` se record XML banta hai (200), bina dependency ke `produces = application/xml` par 406 Not Acceptable milta hai, JSON fallback nahi; nayi API mein JSON default hai aur XML purane system ke liye hai.
 
 Agla chapter Validation hai.
 
@@ -194,10 +195,10 @@ Agla chapter Validation hai.
 60. Parser tag ke naam `fee` se element dhoondhta hai aur uska text `60` deta hai, order jo bhi ho.
 :::
 
-2. Naya input: ek purani bank service sirf XML leti hai. Spring method ko XML lene aur dene ke liye kya-kya chahiye?
+2. Naya input: ek purani bank service sirf XML leti hai. Tumne method par `produces = MediaType.APPLICATION_XML_VALUE` likh diya, par `jackson-dataformat-xml` dependency pom mein nahi hai. Caller `Accept: application/xml` bhejta hai. Status kya hoga, aur fix kya hai?
 
 :::answer
-`jackson-dataformat-xml` dependency aur mapping par `consumes`/`produces` mein `application/xml`. Nayi API hoti to JSON default rehta; XML yahan bank ki majboori hai.
+Status 406 Not Acceptable hoga, JSON fallback nahi milega, kyunki bina dependency ke koi converter XML likh nahi sakta. Fix: `jackson-dataformat-xml` dependency jodo (Boot 4 mein groupId `tools.jackson.dataformat`, Boot 3.x mein `com.fasterxml.jackson.dataformat`); tab wahi call 200 aur XML body degi.
 :::
 ## Interview Q&A
 
@@ -216,7 +217,7 @@ DOCTYPE bahar ki file ka pata de sakta hai aur parser use padhkar text leak kar 
 :::qa
 Spring API mein XML kaise dete hain?
 ---
-`jackson-dataformat-xml` dependency jodo aur mapping par `produces`/`consumes` mein `application/xml` likho. Phir record XML body mein badal jaata hai, bilkul JSON ki tarah.
+`jackson-dataformat-xml` dependency jodo aur mapping par `produces`/`consumes` mein `application/xml` likho. Phir record XML body mein badal jaata hai, bilkul JSON ki tarah. Dependency bhool gaye to `produces = application/xml` wali method JSON nahi deti: jawab 406 Not Acceptable hota hai.
 :::
 
 :::qa

@@ -40,7 +40,7 @@ Controller advice khud validation nahi karti (`@Valid` ab bhi wahi kaam karta ha
 
 ### ProblemDetail: Boot 3+ ka standard error shape (RFC 9457)
 
-Apna `Err` record chhota aur saaf hai, par Boot 3+ (course 4.2.0, interview baseline 3.x) mein ek standard shape bhi hai: `ProblemDetail`, jo RFC 9457 par based hai. Handler use return kare to body mein `type`, `title`, `status`, `detail` jaise fixed field aate hain, jinhe doosre program bina guess kiye parse kar sakte hain:
+Apna `Err` record chhota aur saaf hai, par Boot 3+ (course 4.2.0, interview baseline 3.x) mein ek standard shape bhi hai: `ProblemDetail`, jo RFC 9457 par based hai. Handler use return kare to body mein `title`, `status`, `detail` jaise fixed field aate hain, jinhe doosre program bina guess kiye parse kar sakte hain:
 
 ```java
 @RestControllerAdvice
@@ -55,7 +55,7 @@ class CardAdvice {
 }
 ```
 
-Jawab ka status 404 hoga aur body kuch aisi hogi: `{"type":"about:blank","title":"Missing card","status":404,"detail":"card not found"}`. Nayi API mein `ProblemDetail` achha default hai kyunki shape standard hai; is chapter ke samples `Err` record rakhte hain taaki tum handler ka kaam saaf dekho. Dono mein se ek shape chun kar poori API mein wahi rakho.
+Jawab ka status 404 hoga. Body version par nirbhar hai: course ke Boot 4 mein, jab `type` default `about:blank` ho, woh field body mein aata hi nahi, isliye body hai `{"title":"Missing card","status":404,"detail":"card not found"}`. Interview baseline Boot 3 mein wahi body `type` ke saath aati thi: `{"type":"about:blank","title":"Missing card","status":404,"detail":"card not found"}`. Agar tum khud koi custom `type` URI set karo to woh dono version mein dikhega. Nayi API mein `ProblemDetail` achha default hai kyunki shape standard hai; is chapter ke samples `Err` record rakhte hain taaki tum handler ka kaam saaf dekho. Dono mein se ek shape chun kar poori API mein wahi rakho.
 
 | | advice | method mein ResponseEntity | raw throw |
 | --- | --- | --- | --- |
@@ -203,10 +203,10 @@ record Err(String error) {}
 
 Khali naam kabhi stored card nahi banta. Advice validation exception ko 400 aur `{"error":"name"}` banati hai. Anjaan id `MissingCard` throw karti hai. Advice use 404 aur `{"error":"missing"}` banati hai. Kisi body mein time nahi. Advice class hatao to dono calls ek jaise nahi bigadti: khali naam phir bhi 400 rahega (validation bina advice ke bhi 400 deta hai, bas body Boot ka default document hogi), jabki gayab card wala throw bina handler 500 ban jaayega. Handler body ka shape aur throw ka status tay karta hai.
 
-Khud try karo. Khali naam kaun si body banati hai?
+Khud try karo. Naya input: `{"name":" ","fee":60}` post hua (naam mein sirf ek space hai). Status aur body kya hogi?
 
 :::answer
-{"error":"name"} status 400 ke saath. CardAdvice MethodArgumentNotValidException sambhalta hai. Shabd name wahi hai jo handler likhta hai. Woh timestamp nahi hai. Gayab card doosra program hai, aur uski body {"error":"missing"} hai.
+Status 400 aur body {"error":"name"}. `@NotBlank` sirf-space wale naam ko bhi reject karta hai, isliye `CardAdvice` wahi handler chalata hai. Shabd name wahi hai jo handler likhta hai, timestamp nahi hai.
 :::
 
 ## Common mistakes
@@ -215,7 +215,7 @@ Khud try karo. Khali naam kaun si body banati hai?
 - Handler se Boot ki default error body return karna. Aap timestamp wapas rakh dete ho.
 - `@RestControllerAdvice` bhoolna, isliye handler ordinary unused method reh jaye.
 - `Exception` sambhalna aur har bug ko `{"error":"name"}` chhupa dena.
-- JSON mein stack trace. Record ka ek field hai.
+- Boot 4 ki `ProblemDetail` body mein `type:"about:blank"` dhoondhna. Woh shape Boot 3 ki hai; Boot 4 mein default `about:blank` par `type` field aata hi nahi. Stack trace bhi JSON mein mat bhejo; record ka ek field hai.
 - Yeh maan lena ki advice hatane se validation bhi 500 ho jaayega. Bina advice ke bhi khali naam 400 hai; sirf body Boot ki default hogi.
 
 ## Summary
@@ -223,7 +223,7 @@ Khud try karo. Khali naam kaun si body banati hai?
 - **Khali/Gayab.** Advice khali naam par 400 aur `{"error":"name"}` deti hai; `MissingCard` 404 aur `{"error":"missing"}` banta hai.
 - **Record.** `Err` ka ek component hai. Koi ghadi nahi.
 - **Fix.** Handler throw ko 500 banne se rokta hai aur validation ki body ka shape deta hai; bina advice ke validation phir bhi 400 hai, 500 nahi.
-- **ProblemDetail.** Boot 3+ ka standard error shape (RFC 9457) hai; nayi API mein achha default hai.
+- **ProblemDetail.** Boot 3+ ka standard error shape (RFC 9457) hai; nayi API mein achha default hai. Boot 4 mein default `about:blank` par `type` field gayab rehta hai, Boot 3 mein woh `"type":"about:blank"` ke saath aata tha.
 - **Daira.** Advice un failures ke liye hai jo kai methods share karein. Ek-off status method mein reh sakte hain.
 
 Aage ch16 mein chhoti library API Meera ko memory mein rakhti hai aur wapas padhti hai.
@@ -236,10 +236,10 @@ Aage ch16 mein chhoti library API Meera ko memory mein rakhti hai aur wapas padh
 400 hoga. Validation bina advice ke bhi 400 deta hai; advice sirf body ko `{"error":"name"}` jaisa shape deti thi. Bina advice body Boot ka default error document hogi.
 :::
 
-2. Naya input: `GET /card/9` par `MissingCard` throw hua aur handler `ProblemDetail` return karta hai. Status aur body ka shape kya hoga?
+2. Naya input: `GET /card/9` par `MissingCard` throw hua aur handler `ProblemDetail` return karta hai, bina koi custom `type` set kiye. Course ke Boot 4 par status aur body kya hogi, aur Boot 3 par kya alag hota?
 
 :::answer
-Status 404 hoga aur body RFC 9457 shape mein hogi, jaise `{"type":"about:blank","title":"Missing card","status":404,"detail":"card not found"}`. `ProblemDetail` Boot 3+ ka standard error shape hai.
+Status 404 hoga. Boot 4 par body `{"title":"Missing card","status":404,"detail":"card not found"}` hogi, kyunki default `about:blank` par `type` field nahi aata. Boot 3 par wahi body `{"type":"about:blank","title":"Missing card","status":404,"detail":"card not found"}` hoti.
 :::
 ## Interview Q&A
 
@@ -258,7 +258,7 @@ Khali naam phir bhi 400 rahega, kyunki validation bina advice ke bhi 400 deta ha
 :::qa
 ProblemDetail kya hai?
 ---
-`ProblemDetail` Boot 3+ ka standard error shape hai, RFC 9457 par based, jisme `type`, `title`, `status`, `detail` field hote hain. Nayi API mein yeh achha default hai kyunki doosre program use bina guess kiye parse kar sakte hain.
+`ProblemDetail` Boot 3+ ka standard error shape hai, RFC 9457 par based, jisme `title`, `status`, `detail` field hote hain. Ek farq yaad rakho: Boot 3 mein default par `"type":"about:blank"` bhi aata tha, Boot 4 mein `about:blank` ho to `type` field aata hi nahi (custom `type` URI set karo to dono mein dikhega). Nayi API mein yeh achha default hai kyunki doosre program use bina guess kiye parse kar sakte hain.
 :::
 
 :::qa

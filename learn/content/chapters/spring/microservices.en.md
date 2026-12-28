@@ -10,31 +10,91 @@ template: concept
 
 ## Why it matters
 
-Analogy first: one big shop sells food, sweets and billing at a single counter. If the billing person falls sick, the whole shop stops. With separate small shops, sweets can close and food still sells; you only walk to another shop for billing. Microservices are those separate shops: each service has its own job, its own data, and a network call in between.
+Analogy first: one big shop sells food, sweets and billing at one counter. If billing falls sick, the whole shop stops. With separate small shops, sweets can close and food still sells; you only walk elsewhere for billing. Microservices are those shops: each service has its own job, data, and a network call between.
 
-Chapter 28's service was one app. Now order and pay are separate apps. A network call is not a method call: it can be slow, it can fail, and worst of all, the reply can be lost after the work is already done. That is why this chapter fixes the order: idempotency first, retry after. The reverse order means charging the customer twice.
+Chapter 28's service was one app; now order and pay are separate. A network call is not a method call: it can be slow or fail, and worst, the reply can be lost after the work is done. So this chapter fixes the order: idempotency first, retry after. Reverse it and the customer is charged twice.
 
-An interviewer asks: why not a shared database, when is retry safe, what does a circuit breaker do, how do transactions work across two services. All four answers are in this chapter, with code.
+An interviewer asks: why not a shared database, when is retry safe, what does a circuit breaker do, how do transactions work across services. All four answers are here, with code.
 
 ## Definition
 
-A microservice is an independent application that does one job, keeps that job's data itself, and talks to other services over the network. In a monolith, order and pay are methods in one process. Here the boundary is an HTTP call: order never runs SQL on pay's table, and pay never reads order's table.
+A microservice is an independent application that does one job, keeps that job's data, and talks to other services over the network. In a monolith, order and pay are methods in one process. Here the boundary is an HTTP call: order never runs SQL on pay's table, nor pay on order's.
 
-Small example: `POST /orders` creates a row in the order service, calls `POST /charges` on the pay service, and the answer is `{"orderId":"order-12","status":"PAID","chargeId":"ch-7f3a..."}`. The status comes from pay's reply; it is not hardcoded.
+Small example: `POST /orders` creates a row in order, calls `POST /charges` on pay, and returns `{"orderId":"order-12","status":"PAID","chargeId":"ch-7f3a..."}`. The status comes from pay's reply, not hardcoded.
 
 ## How it works
 
 ### Each service keeps its own data
 
-The order service keeps only the orders table; the pay service keeps only charges. A shared database is bad because a column change in pay can silently break order's queries, and both must deploy together. The network call is the shared boundary: a small JSON crosses, never a table.
+Order keeps only the orders table; pay keeps only charges. A shared database is bad: a column change in pay can silently break order's queries, and both must deploy together. The network call is the boundary: a small JSON crosses, never a table.
 
-Honest scope: an API gateway, service discovery and a config server are not built in this chapter. A gateway is one front door for clients that routes each request to the right service, discovery says which host a service is on, and a config server keeps everyone's config in one place. Here pay's address comes from the `pay.base-url` environment variable, which is enough for a small setup. Those three are separate topics; here, just learn the names and jobs.
+Honest scope: API gateway, service discovery and config server are not built here. A gateway is clients' front door, routing each request to the right service; discovery says which host a service is on; a config server keeps all config in one place. Here pay's address comes from the `pay.base-url` environment variable, enough for a small setup. Learn only their names and jobs here.
+
+### Dependencies: the full pom
+
+Order's pom below is complete and copy-paste ready. Pay needs only `webmvc`, `actuator` and the test starter here; the rest are order's. The breaker is hand-built, so add the two Resilience4j lines only if you replace it with the library. The parent supplies versions; only Resilience4j's is written by hand, as Boot does not manage it.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>   <!-- course version; interview baseline 3.x -->
+    <relativePath/>
+  </parent>
+  <groupId>dev.learn</groupId>
+  <artifactId>order-service</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <properties><java.version>21</java.version></properties>
+  <dependencies>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-kafka</artifactId></dependency>
+    <!-- Only if the hand-rolled breaker is replaced by Resilience4j: -->
+    <dependency><groupId>io.github.resilience4j</groupId>
+      <artifactId>resilience4j-spring-boot4</artifactId><version>2.4.0</version></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-aspectj</artifactId></dependency>
+    <dependency><groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa-test</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-kafka-test</artifactId><scope>test</scope></dependency>
+  </dependencies>
+  <build><plugins><plugin>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-maven-plugin</artifactId>
+  </plugin></plugins></build>
+</project>
+```
+
+Some Boot 3.x names differ, not all. A wrong name fails in Maven, so remember the table:
+
+| Job | Boot 4.2.0 (course) | Boot 3.x (interview) |
+| --- | --- | --- |
+| Web | `spring-boot-starter-webmvc` | `spring-boot-starter-web` |
+| Kafka | `spring-boot-starter-kafka` | `org.springframework.kafka:spring-kafka` |
+| Resilience4j | `resilience4j-spring-boot4` + `spring-boot-starter-aspectj` | `resilience4j-spring-boot3` + `spring-boot-starter-aop` |
+| Test | `spring-boot-starter-webmvc-test`, `-data-jpa-test`, `-kafka-test` | `spring-boot-starter-test` + `org.springframework.kafka:spring-kafka-test` |
+| JPA, validation, actuator | `spring-boot-starter-data-jpa`, `-validation`, `-actuator` | same names |
 
 ### Idempotency first, then retry
 
-The real danger is this: pay took the charge, but the reply was lost in the network. Order thinks the call failed. If order retries blindly, the customer is charged twice.
+The real danger: pay took the charge, but the reply was lost. Order thinks the call failed; retry blindly and the customer is charged twice.
 
-The cure is an idempotency key. Every charge carries a key, here `charge-order-12`. The first time, pay charges and stores the result with the key. When the same key arrives again, pay does not charge again; it returns the first result. Retry is safe only when this arrangement exists first.
+The cure is an idempotency key. Every charge carries one, here `charge-order-12`. First time, pay charges and stores the result with the key. The same key again returns that result without charging again. Retry is safe only once this exists.
 
 ```java
 import java.util.Map;
@@ -69,15 +129,15 @@ class PayApi {
 }
 ```
 
-In the demo the dedupe store is a `ConcurrentHashMap`, which works on one instance. In production it is a database table with a unique constraint on the key, so every pay instance sees the same store. `computeIfAbsent` means: the charging work runs only for a new key.
+In the demo the dedupe store is a `ConcurrentHashMap`, fine for one instance. In production it is a database table with a unique constraint on the key, so every pay instance sees the same store. `computeIfAbsent` runs the charging work only for a new key.
 
 ### Retry: bounded, with backoff and jitter, wired in code
 
-Retry has three rules. One, the count is bounded: at most 3 attempts, never a blind `while`. Two, the wait grows between attempts: 200, then 400 milliseconds. Three, the wait has jitter, a random part, so a hundred orders do not retry in the same instant and knock pay down again. And every attempt carries the same idempotency key, so a retry cannot create a second charge.
+Retry has three rules. One, bounded count: at most 3 attempts, never a blind `while`. Two, the wait grows: 200, then 400 milliseconds. Three, jitter — a random part — so a hundred orders do not retry at once and knock pay down again. Every attempt carries the same idempotency key, so retry cannot create a second charge.
 
-The timeouts are also two different things. The connect timeout of 200 milliseconds is the wait for the socket to open. The read timeout of 500 milliseconds is the wait for the reply bytes. Never merge them into one number: the first says the peer was never reached, the second says the peer was reached but the reply never completed.
+Timeouts are two different things. Connect timeout (200 ms) waits for the socket to open; read timeout (500 ms) waits for reply bytes. Never merge them: the first means the peer was never reached, the second that it was reached but the reply never completed.
 
-There is no retry on 4xx, because the fault is in our request and sending it again returns the same fault. Retry is only for 5xx and timeouts, where the trouble may be temporary.
+No retry on 4xx: the fault is in our request, so resending returns the same fault. Retry only 5xx and timeouts, where trouble may be temporary.
 
 ```java
 import java.time.Duration;
@@ -92,7 +152,8 @@ import org.springframework.web.client.RestClientException;
 @Component
 class PayClient {
     private final RestClient pay;
-    private final CircuitBreaker breaker = new CircuitBreaker(3, Duration.ofSeconds(30));
+    // threshold 3 failures, OPEN for 30s, then 2 HALF_OPEN trial permits
+    private final CircuitBreaker breaker = new CircuitBreaker(3, Duration.ofSeconds(30), 2);
 
     PayClient(@Value("${pay.base-url}") String baseUrl) {  // env, not hardcoded
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
@@ -116,7 +177,8 @@ class PayClient {
                 breaker.onSuccess();
                 return result;
             } catch (HttpClientErrorException e) {
-                throw e;   // 4xx: our request is wrong, retry cannot fix it
+                breaker.onIgnored();  // 4xx: pay answered; give the trial permit back
+                throw e;   // our request is wrong, retry cannot fix it
             } catch (RestClientException e) {   // 5xx or timeout: may be transient
                 last = e;
                 if (attempt == 3) break;
@@ -140,11 +202,11 @@ class PayClient {
 }
 ```
 
-The jitter is visible in code: `backoff` doubles from 200, `jitter` is a random number up to half of it, and the sleep is `backoff + jitter`. This is not just a claim; `sleepWithJitter` really runs after every failed attempt.
+Jitter is visible in code: `backoff` doubles from 200, `jitter` is random up to half of it, and the sleep is `backoff + jitter`. Not just a claim — `sleepWithJitter` runs after every failed attempt.
 
 ### Circuit breaker: fail fast, honest fallback
 
-If pay keeps failing, making every order wait through 3 attempts is waste. A circuit breaker has three states. `CLOSED` means all is well and calls go through. After repeated failures it turns `OPEN`: no call goes out, and the answer comes from the fallback at once. After a while, `HALF_OPEN` lets one trial call through; if it passes, the breaker closes, and if it fails, it opens again.
+If pay keeps failing, waiting through 3 attempts per order is waste. A circuit breaker has three states. `CLOSED`: all well, calls go through. Repeated failures turn it `OPEN`: no call goes out, the fallback answers at once. After 30 seconds, `HALF_OPEN` is a limited trial, not rest: only 2 trial permits. Both passing turns it `CLOSED`; one failing reopens it at once and restarts the 30-second timer. Permits exhausted means fallback, no trial. So it can never sit stuck in `HALF_OPEN`: every trial closes or reopens it.
 
 ```java
 import java.time.Duration;
@@ -152,40 +214,93 @@ import java.time.Instant;
 
 // Teaching version of a circuit breaker. Production code uses a library
 // such as Resilience4j; the states and the idea are the same.
+// HALF_OPEN is a limited trial, never a resting state: only
+// halfOpenPermits calls may try, all must succeed to CLOSE, and the
+// first failure reopens the breaker at once.
 class CircuitBreaker {
     enum State { CLOSED, OPEN, HALF_OPEN }
     private final int failureThreshold;
     private final Duration openFor;
+    private final int halfOpenPermits;   // max trial calls in HALF_OPEN
     private State state = State.CLOSED;
     private int failures = 0;
+    private int permitsLeft = 0;         // trial slots not yet handed out
+    private int halfOpenSuccesses = 0;   // trial successes so far
     private Instant openedAt = Instant.EPOCH;
 
-    CircuitBreaker(int failureThreshold, Duration openFor) {
+    CircuitBreaker(int failureThreshold, Duration openFor, int halfOpenPermits) {
         this.failureThreshold = failureThreshold;
         this.openFor = openFor;
+        this.halfOpenPermits = halfOpenPermits;
     }
     synchronized boolean allowCall() {
-        if (state == State.OPEN && Instant.now().isAfter(openedAt.plus(openFor))) {
-            state = State.HALF_OPEN;      // let one trial call through
-            return true;
+        if (state == State.CLOSED) return true;
+        if (state == State.OPEN) {
+            if (Instant.now().isBefore(openedAt.plus(openFor))) {
+                return false;            // OPEN: fail fast, do not call pay
+            }
+            state = State.HALF_OPEN;     // wait over: start the limited trial
+            permitsLeft = halfOpenPermits;
+            halfOpenSuccesses = 0;
         }
-        return state != State.OPEN;       // OPEN: fail fast, do not call pay
+        // HALF_OPEN: hand out at most halfOpenPermits trial slots.
+        // No slot left means fallback now, not one more call to pay.
+        if (permitsLeft == 0) return false;
+        permitsLeft--;
+        return true;
     }
-    synchronized void onSuccess() { state = State.CLOSED; failures = 0; }
-    synchronized void onFailure() {
-        if (++failures >= failureThreshold || state == State.HALF_OPEN) {
-            state = State.OPEN;
-            openedAt = Instant.now();
+    synchronized void onSuccess() {
+        if (state == State.OPEN) return;   // late result: ignore, timer stands
+        if (state == State.HALF_OPEN) {
+            // Close only when every trial permit has succeeded.
+            if (++halfOpenSuccesses >= halfOpenPermits) {
+                state = State.CLOSED;
+                failures = 0;
+            }
+        } else {
+            failures = 0;                // CLOSED: one success resets the count
         }
+    }
+    synchronized void onFailure() {
+        if (state == State.OPEN) return;   // late result: do not extend OPEN
+        if (state == State.HALF_OPEN) {
+            open();                      // one trial failure: OPEN again, timer restarts
+        } else if (++failures >= failureThreshold) {
+            open();
+        }
+    }
+    synchronized void onIgnored() {
+        // 4xx: pay answered, our request was wrong. Neither success nor
+        // failure, so return the trial slot. Without this the breaker
+        // could sit in HALF_OPEN with its permits spent: stuck.
+        if (state == State.HALF_OPEN && permitsLeft < halfOpenPermits) permitsLeft++;
+    }
+    private void open() {
+        state = State.OPEN;
+        openedAt = Instant.now();
+        permitsLeft = 0;
+        halfOpenSuccesses = 0;
     }
 }
 ```
 
-The fallback must be honest. Here it is `payment-pending`, never a fake `paid`. The order stays in `PAYMENT_PENDING` and is tried again later. This breaker is hand-built for learning; production uses a library such as Resilience4j, with the same states.
+The fallback must be honest: `payment-pending`, never fake `paid`. The order stays `PAYMENT_PENDING` for a later retry. Note the code detail: on 4xx, `onIgnored()` returns the trial permit, since pay answered and our request was wrong. Without it, the spent permit could leave the breaker stuck in `HALF_OPEN`.
+
+This breaker is hand-built for learning. In production, Resilience4j does the same with annotation and config; the 2 permits look like this in config:
+
+```yaml
+resilience4j.circuitbreaker.instances.pay:
+  slidingWindowSize: 10
+  failureRateThreshold: 50
+  waitDurationInOpenState: 30s
+  permittedNumberOfCallsInHalfOpenState: 2   # only 2 trial calls in HALF_OPEN
+```
+
+`permittedNumberOfCallsInHalfOpenState` is the hand-built code's `halfOpenPermits`: different name, same rule — limited trial, close on success, reopen on failure.
 
 ### Order service: a real call chain
 
-Order first creates its row with status `PENDING`, then calls pay, then changes the status from pay's reply. No status is hardcoded: `PAID` only when pay says `paid`, otherwise `PAYMENT_PENDING`.
+Order first creates its row as `PENDING`, then calls pay, then changes the status from pay's reply. No status is hardcoded: `PAID` only when pay says `paid`, otherwise `PAYMENT_PENDING`.
 
 ```java
 import jakarta.persistence.Entity;
@@ -235,13 +350,13 @@ class OrderApi {
 
 ### Saga: there is no single transaction across two services
 
-The truth is: one database transaction cannot span two services. 2PC, committing both together, is generally not used in microservices, because it ties both together and one stopping stops the other.
+The truth is: one database transaction cannot span two services. 2PC — committing both together — is generally not used in microservices, because it ties both together; one stopping stops the other.
 
-Instead there is the saga: each service commits its own local transaction, and if a later step fails, the earlier step is undone. That undo is a compensating action. Here, if the charge fails, the order stays `PAYMENT_PENDING` and later either the charge succeeds or the order becomes `CANCELLED`. In between, the data becomes consistent at the end, not at every moment. That is eventual consistency, and showing a `PENDING` status to the user is part of it.
+Instead there is the saga: each service commits its own local transaction, and if a later step fails, the earlier step is undone — a compensating action. Here, if the charge fails, the order stays `PAYMENT_PENDING`; later either the charge succeeds or the order becomes `CANCELLED`. In between, data is consistent at the end, not at every moment: eventual consistency. Showing a `PENDING` status is part of it.
 
 ### Kafka and the outbox: a later topic, the shape here
 
-This part is ahead of teaching: Kafka is not taught in this Spring course; it is a separate course. Learn only the shape here. The problem: if the order row commits but sending the event fails, the other service never finds out. The outbox cure: write the event into an outbox table in the same local transaction as the order row. Both commit, or neither. Then a relay reads that table, sends the event to Kafka, and marks the row published.
+This part is ahead of teaching: Kafka is not taught in this Spring course; it is a separate course. Learn only the shape here. The problem: if the order row commits but sending the event fails, the other service never finds out. The outbox cure: write the event into an outbox table in the same local transaction as the order row — both commit, or neither. Then a relay reads that table and sends the event to Kafka. One order is fixed here, and it is the real lesson: mark the row published only after Kafka has acked the send. `kafka.send()` is async and returns a future at once; mark before the ack and then have the send fail, and the event is lost forever, because the relay will never send it again.
 
 ```java
 // Shape only. Kafka itself is a later course; this shows where it fits.
@@ -291,11 +406,26 @@ class OrderEvents {
         outbox.save(new OutboxRow(java.util.UUID.randomUUID().toString(), order.getId(), eventJson));
     }
 
+    // Needs @EnableScheduling on the main class, else this never runs.
     @Scheduled(fixedDelay = 1000)   // the relay
     void relay() {
         for (OutboxRow row : outbox.findByPublishedAtIsNullOrderByIdAsc()) {
-            kafka.send("order-events", row.getAggregateId(), row.getPayload());
-            row.markPublished();
+            try {
+                // kafka.send() is async: it returns a future at once and
+                // the broker may still reject or never receive the event.
+                // Wait for the ack (max 5s) BEFORE marking published.
+                kafka.send("order-events", row.getAggregateId(), row.getPayload())
+                     .get(5, java.util.concurrent.TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;   // row stays unpublished; next relay round retries
+            } catch (Exception e) {
+                // Send failed or ack timed out. Leave publishedAt null so
+                // the next round sends again (at-least-once). Stop this
+                // round here so later events do not jump the queue.
+                return;
+            }
+            row.markPublished();   // only after the broker acked the send
             outbox.save(row);
         }
     }
@@ -308,21 +438,21 @@ class OrderEvents {
 }
 ```
 
-On the consumer side, delivery is at-least-once: one event can arrive twice. So the consumer dedupes on `eventId`, exactly like the idempotency key. That is the one lesson of this whole chapter: on a network, everything can happen twice, so build every operation so that happening twice does no harm.
+In the relay, `.get(5, TimeUnit.SECONDS)` waits for the ack: `markPublished()` runs only after it. If the send fails or the ack times out, the row stays unpublished and the next round sends it again. That makes delivery at-least-once, not exactly-once: crash after the ack but before the mark, and the same event goes out twice. So the consumer dedupes on `eventId`, exactly like the idempotency key. The callback style is the same rule: in `whenComplete`, mark only on success, leave the row on failure. The one lesson of this chapter: on a network everything can happen twice, so build every operation so twice does no harm.
 
 | Tool | Job | When | Mistake it stops |
 | --- | --- | --- | --- |
 | Idempotency key | Same key, same result | On every charge, before retry | Charging twice |
 | Bounded retry | 3 attempts, backoff, jitter | On 5xx or timeout | Giving up on temporary trouble |
-| Circuit breaker | Open means no call at all | On repeated failure | Loading a dead pay service |
+| Circuit breaker | Open means no call; HALF_OPEN allows only 2 trials | On repeated failure | Loading a dead pay service |
 | Saga | Compensating action | Work across two services | Half-finished work hanging |
-| Outbox | Event in a table, relay sends | When an event must go out | Row committed, event lost |
+| Outbox | Event in a table, marked published only after the ack | When an event must go out | Row committed, event lost |
 
 Which one? These five do not replace each other; they stack. Remember the order: idempotency first, retry after it, breaker on top.
 
 ## Example
 
-Both services are running, order on 8080 and pay on 8081. The tail of the charge id differs each time because it is a UUID; the rest of the answer stays the same.
+Both services are running, order on 8080, pay on 8081. The charge id's tail differs each time, since it is a UUID; the rest of the answer stays the same.
 
 ```bash
 # order service on 8080, pay service on 8081, both from chapter 27 Compose style
@@ -341,30 +471,30 @@ $ curl -s -X POST localhost:8080/orders -H 'Content-Type: application/json' \
 {"orderId":"order-13","status":"PAYMENT_PENDING","chargeId":null}
 ```
 
-Line by line: the first call creates the order, charges through pay, and returns `PAID`. The second call sends the same idempotency key straight to pay and gets the same `chargeId` back; no new charge is made. The third call runs with pay stopped: retry tries with backoff, then the fallback returns `PAYMENT_PENDING`. Notice that a fake `PAID` never appears.
+Line by line: the first call creates the order, charges through pay, and returns `PAID`. The second sends the same idempotency key straight to pay and gets the same `chargeId` back; no new charge. The third runs with pay stopped: retry tries with backoff, then the fallback returns `PAYMENT_PENDING`. A fake `PAID` never appears.
 
-Try it yourself. What breaks if a new idempotency key is made on every retry attempt?
+Try it yourself, new input: order-99's first attempt charges but the reply is lost. Someone changed the code to make a new key on every attempt, so the second attempt sends `charge-order-99-2`. How many times is the customer charged?
 
 :::answer
-Pay treats every attempt as a new charge, because the key is its only identity. The first charge already happened when its reply was lost, so the second attempt makes a second charge and the customer pays twice. That is why the key is built from the order and stays the same on every attempt.
+Twice. For pay, the key is the only identity: `charge-order-99-2` is a new key, so it makes a new charge, while the first charge already happened. In the correct code the key is built from the order and stays `charge-order-99` on every attempt, so the second attempt brings back the first result and the customer is charged once.
 :::
 
 ## Common mistakes
 
 - Adding retry first and thinking about idempotency later. A lost reply then charges twice.
-- A blind `while` retry with no max attempts. Load on a failing pay grows and the outage gets bigger.
-- Claiming jitter that is not in the code. A random part must really be added to the wait.
-- Retrying on 4xx too. A wrong request stays wrong when sent again.
+- A blind `while` retry with no max attempts, claiming jitter that is not in the code, and retrying on 4xx too. Bound the count and really add a random part to the wait, or load on a failing pay grows and the outage gets bigger; a wrong request stays wrong when sent again.
 - Returning a fake `paid` from the fallback. The honest status is `PAYMENT_PENDING`.
 - Expecting one transaction across two services. The saga with compensating actions is the way.
+- Marking the outbox row published right after `kafka.send()`. The send is async; mark before the ack and a failed send loses the event. Ack first, then mark; on failure leave it unpublished so the relay sends again.
+- Letting unlimited trial calls through in `HALF_OPEN`, or forgetting to report a trial's result to the breaker. Keep permits limited: both pass closes it, one failure reopens it, 4xx returns the permit. Otherwise the breaker can sit stuck in `HALF_OPEN`.
 
 ## Summary
 
 - **Own data.** Order keeps orders, pay keeps charges, and only an HTTP call crosses between them.
 - **Idempotency first.** The same key returns the same result, which is what makes retry safe.
 - **Retry is wired.** 3 attempts, backoff doubling from 200, jitter in code, no retry on 4xx.
-- **Circuit breaker.** CLOSED, OPEN, HALF_OPEN; the fallback is an honest `payment-pending`.
-- **Saga and outbox.** No 2PC; compensating actions and the outbox table give eventual consistency.
+- **Circuit breaker.** CLOSED, OPEN, then only 2 trial permits in HALF_OPEN: both pass closes it, one failure reopens it. The fallback is an honest `payment-pending`.
+- **Saga and outbox.** No 2PC; compensating actions and the outbox table give eventual consistency. An outbox row is marked published only after the ack; on failure it stays unpublished and is sent again, so the consumer dedupes on `eventId`.
 
 The Spring course ends here. The next course is Low Level Design, where small classes and their rules are written.
 
@@ -376,10 +506,10 @@ The Spring course ends here. The next course is Low Level Design, where small cl
 Charged once. The second attempt sends the same idempotency key `charge-order-12`, and pay returns the first result from its dedupe store instead of making a new charge. Order receives `paid` and its status becomes `PAID`.
 :::
 
-2. New input: pay keeps failing and the breaker is OPEN. A new order arrives: does a call go to pay, and what is the order status?
+2. New input: the breaker is OPEN, 30 seconds have passed, and 3 orders arrive at the same time. Pay is still down. How many calls reach pay, and what happens to the third order?
 
 :::answer
-No call goes out. In the OPEN state the breaker fails fast and returns the fallback at once. The order stays `PAYMENT_PENDING`; no fake `PAID` is created. After 30 seconds, one trial call goes through in HALF_OPEN.
+Only 2 calls go out, because `HALF_OPEN` hands out only 2 trial permits. The third order gets no permit, so it gets the fallback at once and stays `PAYMENT_PENDING`. As soon as a trial fails, the breaker turns `OPEN` again and the 30 second timer starts over. It turns `CLOSED` only if both trials pass.
 :::
 
 ## Interview Q&A
@@ -399,11 +529,17 @@ Backoff grows the wait between attempts, so a failing pay service gets less load
 :::qa
 What are the three circuit breaker states?
 ---
-In CLOSED, calls go through normally; after repeated failures the breaker turns OPEN and no call goes out. After a while, HALF_OPEN lets one trial call through, and it closes on success or opens again on failure. A dead service gets no load, and answers come from the fallback at once.
+In CLOSED, calls go through normally; after repeated failures the breaker turns OPEN and no call goes out. After 30 seconds, HALF_OPEN hands out a limited number of trial permits, 2 in our code; both passing closes it, and even one failure opens it again and restarts the timer. In Resilience4j this is `permittedNumberOfCallsInHalfOpenState`. A dead service gets no load, the breaker never sits stuck in HALF_OPEN, and answers come from the fallback at once.
 :::
 
 :::qa
 How do transactions work across two microservices?
 ---
 One database transaction does not span two services, and 2PC is generally not used. Each service commits its own local transaction, and if a later step fails, a compensating action undoes the earlier step. Data is consistent at the end, not at every moment, which is why a `PENDING` status must be shown.
+:::
+
+:::qa
+When do you mark an outbox row published?
+---
+Only after Kafka's ack. `kafka.send()` is async, so we wait on the future with a timeout; `markPublished()` runs only when the ack arrives. If the send fails, the row stays unpublished and the relay sends it again, which makes delivery at-least-once and is why the consumer dedupes on `eventId`. Marking before the ack is the easiest way to lose an event.
 :::

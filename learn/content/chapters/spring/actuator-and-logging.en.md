@@ -24,6 +24,71 @@ Small example: GET `/actuator/health` returns `200` and `"status":"UP"`. In this
 
 ## How it works
 
+### First the pom
+
+Here is the complete `pom.xml` — copy it and this chapter's code runs with it. The parent is Boot 4.2.0; in Boot 3.x the web and test starters have different names (see the comments), while actuator, cache, and data-jpa keep the same names in both. `MeterRegistry` comes from the Micrometer that actuator brings, the cache starter backs `@Cacheable`, and the demo datasource is H2.
+
+```xml pom.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>   <!-- course version; interview baseline 3.x -->
+    <relativePath/>
+  </parent>
+  <groupId>dev.learn</groupId>
+  <artifactId>library-actuator</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <properties>
+    <java.version>21</java.version>
+  </properties>
+  <dependencies>
+    <!-- Boot 3.x name for the same starter: spring-boot-starter-web -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <!-- health/metrics endpoints; also brings Micrometer (MeterRegistry) -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <!-- @Cacheable support; same name in Boot 3.x -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-cache</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <!-- Boot 3.x: one spring-boot-starter-test instead of the split test starters -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+```
+
 ### Expose only health
 
 `management.endpoints.web.exposure.include=health` means only health is open over HTTP. Being on the classpath does not open an endpoint; if it is not in the include list, the URL returns `404`. `show-details=never` hides the inner details.
@@ -113,7 +178,7 @@ An `@Async` method runs on another thread; the request does not wait, like sendi
 
 `@Scheduled(fixedRate = 60_000)` runs every 60 seconds; a `cron` expression works too. Keep the work small and idempotent — no harm if it runs twice. With several instances, scheduled work runs on every instance; you will need a lock or a single designated instance.
 
-With application events, one part calls `publishEvent` and another listens with `@EventListener` — neither knows the other directly. `@TransactionalEventListener(AFTER_COMMIT)` runs only after the transaction commits, so no mail goes to a student who was rolled back.
+With application events, one part calls `publishEvent` and another listens with `@EventListener` — neither knows the other directly. `@TransactionalEventListener(AFTER_COMMIT)` runs only after the transaction commits, so no mail goes to a student who was rolled back. For that, the publishing method must carry `@Transactional`, as `createStudent()` does below. With no transaction at all, `AFTER_COMMIT` never runs — the event is lost silently, with no error. If the mail must go even without a transaction, set `fallbackExecution = true` on the listener; otherwise `@Transactional` is the right fix.
 
 ```java DeskJobs.java
 package dev.learn.library;
@@ -126,6 +191,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
@@ -154,8 +220,10 @@ public class DeskJobs {
         this.events = events; this.mailer = mailer;
     }
 
-    void createStudent(Long id, String name) {
-        // save the row first, then publish; listeners react after commit
+    @Transactional
+    public void createStudent(Long id, String name) {
+        // save the row first, then publish inside the same transaction:
+        // AFTER_COMMIT fires only when this transaction commits
         events.publishEvent(new StudentCreated(id, name));
     }
 
@@ -300,12 +368,12 @@ Meera
 1
 ```
 
-Line by line: `HealthLock` prints the health body exactly as Boot 4.2 writes it, then the `404`s for info and metrics. In `DeskLog`, first the log line `desk`, then the body `Meera`, then the counter `1` — all three from one GET.
+Line by line: `HealthLock` prints the health body exactly as Boot 4.2 writes it, then the `404`s for info and metrics. In `DeskLog`, first the log line `desk`, then the body `Meera`, then the counter `1` — all three from one GET. Event dry-run: `createStudent()`'s transaction commits, then `onCreated()` runs, then `sendWelcome()` goes to another thread. On rollback, no mail would go at all.
 
-Try it yourself. Why is metrics `404` when Actuator is on the classpath?
+Try it yourself. New input: someone removed `@Transactional` from `createStudent()`. The student saved, but no welcome mail went out and no error appeared. Why, and what are the two fixes?
 
 :::answer
-The include list holds only health. Being on the classpath does not open a URL. HealthLock prints 404 for GET /actuator/metrics, and 404 for info too. The balancer only needs health.
+An AFTER_COMMIT listener runs only when a transaction commits. With no transaction, onCreated() never runs and the event is lost silently — no error appears because publishEvent itself does not fail. Fix one: put @Transactional back on createStudent(). Fix two: fallbackExecution = true on the listener, if the mail must go even without a transaction.
 :::
 
 ## Common mistakes
@@ -313,7 +381,7 @@ The include list holds only health. Being on the classpath does not open a URL. 
 - Setting `include=*`. Secrets leak through `env` and `heapdump`.
 - Locking the whole health-body string in a test. Boot 3 and Boot 4 bodies differ; assert the `status` field.
 - Not evicting the cache on update. The old fee keeps coming back.
-- Calling `this.one(id)` or `this.sendWelcome()`. The proxy is bypassed; neither cache nor async applies.
+- Calling `this.one(id)` or `this.sendWelcome()`. The proxy is bypassed; neither cache nor async applies. And an `AFTER_COMMIT` listener whose publisher has no `@Transactional` never runs at all — the event is lost silently.
 - Putting a student id in a metric tag. Cardinality swells the series and memory.
 - Skipping graceful shutdown. In-flight requests get cut on deploy.
 
@@ -322,7 +390,7 @@ The include list holds only health. Being on the classpath does not open a URL. 
 - **Health.** `200`, status `UP`; Boot 4 also shows groups, Boot 3 usually only the status.
 - **Exposure.** Only health open; `env`/`heapdump` never in public.
 - **Metrics/Log.** Micrometer counters, no id in tags; production logs at `INFO`, never a token.
-- **Cache/Async.** `@Cacheable` + `@CacheEvict`, `@Async` + `@Scheduled` + events; the self-invocation trap in both.
+- **Cache/Async.** `@Cacheable` + `@CacheEvict`, `@Async` + `@Scheduled` + events; the self-invocation trap in both. `AFTER_COMMIT` needs `@Transactional` on the publisher, or the event is lost.
 - **Shutdown.** `server.shutdown=graceful` lets running requests finish.
 
 Next is chapter 27, Docker — the image this service will run in. Chapter 28 is the library service and 29 is microservices.
@@ -362,9 +430,9 @@ First, self-invocation: this.one(id) bypasses the proxy and the cache never appl
 :::
 
 :::qa
-When do you use @Async and @Scheduled?
+When do you use @Async, @Scheduled, and an AFTER_COMMIT listener?
 ---
-Async when the request should not wait, like a welcome mail on another thread. Scheduled when work must run by itself on time, like a heartbeat every minute. Keep both small and avoid self-invocation.
+Async when the request should not wait, like a welcome mail on another thread. Scheduled when work must run by itself on time, like a heartbeat every minute. AFTER_COMMIT when work must happen only after commit — but the publishing method needs @Transactional, or the listener never runs and the event is lost silently.
 :::
 
 :::qa

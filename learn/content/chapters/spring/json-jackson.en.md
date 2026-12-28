@@ -45,16 +45,16 @@ record Card(@JsonProperty("holder_name") String holderName, int fee) {}
 // JSON: {"holder_name":"Meera","fee":40}
 ```
 
-### Date/time: JavaTimeModule and ISO format
+### Date/time: built in on Boot 4, JavaTimeModule on Boot 3
 
-Jackson needs the `JavaTimeModule` for `LocalDate` / `LocalDateTime`. Spring Boot (course 4.2.0, interview baseline 3.x) registers that module itself with the web starter, so a date travels as ISO text, not as a list of numbers:
+This course is Boot 4.2.0, which uses Jackson 3. In Jackson 3, support for `LocalDate` / `LocalDateTime` (`java.time`) is built in: you register no `JavaTimeModule` and need no separate date dependency. A date travels as ISO text, not as a list of numbers:
 
 ```java
 record Card(String name, LocalDate issuedOn) {}
 // JSON: {"name":"Meera","issuedOn":"2026-12-28"}
 ```
 
-If you build your own `ObjectMapper` (outside Boot), you must write `mapper.registerModule(new JavaTimeModule())` yourself. Always keep the ISO format (`2026-12-28`) instead of inventing a custom one, so the other program can parse it.
+Boot 3.x (the interview baseline) is different: it uses Jackson 2, where `java.time` needs the `JavaTimeModule` from the `jackson-datatype-jsr310` dependency. With the Boot 3 web starter that module is registered for you; if you build your own `ObjectMapper` on Boot 3 / Jackson 2, you must write `mapper.registerModule(new JavaTimeModule())` yourself. That registration step belongs to Boot 3, not Boot 4. Always keep the ISO format (`2026-12-28`) instead of inventing a custom one, so the other program can parse it.
 
 ### Unknown properties
 
@@ -175,10 +175,10 @@ record Card(String name, int fee) {}
 
 GET builds the record in Java. Jackson writes it. POST reads the JSON into a record. Jackson writes that record. The header `Content-Type: application/json` tells Boot to use Jackson on the way in. The field order is name then fee, because that is the record. No clock is in the text.
 
-Try it yourself. What is the body of GET `/card`?
+Try it yourself. New input: a Boot 4.2.0 app returns `new Card("Asha", LocalDate.of(2027, 1, 5))` from record `Card(String name, LocalDate issuedOn)`, and no date module was registered. What is the body, and does it work?
 
 :::answer
-{"name":"Meera","fee":40}. name comes before fee because the record lists them in that order. The fee is a number, not a string. There is no timestamp. The POST of the same text returns the same body.
+Yes, it works. The body is `{"name":"Asha","issuedOn":"2027-01-05"}`. Boot 4's Jackson 3 has `java.time` support built in, so there is no `JavaTimeModule` to register. That registration belongs to Boot 3 / Jackson 2.
 :::
 
 ## Common mistakes
@@ -188,14 +188,14 @@ Try it yourself. What is the body of GET `/card`?
 - Adding a timestamp field, then failing the sample tomorrow.
 - Spelling the JSON key `Name` and expecting it to fill `name`.
 - Returning the record from a chapter that has not reached Jackson. You are here now. Earlier chapters stayed with strings on purpose.
-- Sending a date in a custom format. Keep ISO format (`2026-12-28`); Boot registers `JavaTimeModule` itself.
+- Sending a date in a custom format, or trying to register `JavaTimeModule` on Boot 4. Keep ISO format (`2026-12-28`); Boot 4 / Jackson 3 has `java.time` built in, and `JavaTimeModule` is only the Boot 3 / Jackson 2 (`jackson-datatype-jsr310`) mechanism.
 
 ## Summary
 
 - **Record.** `Card(String name, int fee)` is the shape.
 - **GET/POST.** The GET body is `{"name":"Meera","fee":40}`; on POST the same text, with the JSON content type, comes back unchanged.
 - **Order.** Components write in declaration order. A map does not promise that.
-- **Name/date.** `@JsonProperty` renames the JSON field; `LocalDate` becomes ISO text (`2026-12-28`) through Boot's `JavaTimeModule`.
+- **Name/date.** `@JsonProperty` renames the JSON field; on Boot 4 / Jackson 3, `LocalDate` becomes ISO text (`2026-12-28`) through built-in support, with no module registration. On Boot 3 / Jackson 2 the same job is done by the `JavaTimeModule` from `jackson-datatype-jsr310`.
 - **Unknown field.** Boot ignores it by default; `fail-on-unknown-properties=true` makes it strict.
 
 The next chapter is XML, a body made of tags. After that, `@NotBlank` rejects an empty name.
@@ -230,7 +230,7 @@ When the JSON field name must differ from the Java name, such as Java `holderNam
 :::qa
 How does a LocalDate travel in JSON?
 ---
-Boot registers the `JavaTimeModule` itself, so a `LocalDate` becomes ISO text such as `"2026-12-28"`. If you build your own `ObjectMapper`, you must register the module yourself.
+A `LocalDate` becomes ISO text such as `"2026-12-28"`. The course's Boot 4.2.0 uses Jackson 3 with `java.time` support built in, so you register no module. The interview baseline, Boot 3.x, uses Jackson 2: there the `JavaTimeModule` from `jackson-datatype-jsr310` is needed, and the Boot 3 web starter registers it for you.
 :::
 
 :::qa

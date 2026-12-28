@@ -24,9 +24,102 @@ Chhota example: stored fee `40` aur late charge `5` par service `45` deti hai. A
 
 ## How it works
 
+Neeche har test wahi chhote app types use karta hai, yahan ek baar defined taaki koi test undefined class na maange: `CardRow` (entity), `CardRepo` (repository), `FeeService`, `FeeDesk` (`GET /fee`), `DeskAuth` (`GET /admin`, chapter 25 ke controller ka minimal stand-in), aur `SecurityConfig` (asli rules: `/admin` ko `ROLE_ADMIN` chahiye, baaki sab ko logged-in user). Tumhare project mein har type apni file mein rahega; chapter chhota rakhne ke liye yahan ek file mein dikhaye hain.
+
+```java LibraryTypes.java
+package dev.learn.library;
+
+// Shared app types every test below uses. Put this file in
+// src/main/java/dev/learn/library/ and the tests in src/test/java/ in the
+// same package. Your @SpringBootApplication main class must also be in
+// dev.learn.library, or the slice tests cannot find the configuration.
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.util.Optional;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@Entity
+@Table(name = "card_row")
+class CardRow {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    private int fee;
+    public CardRow() {}
+    public CardRow(String name, int fee) { this.name = name; this.fee = fee; }
+    public String getName() { return name; }
+    public int getFee() { return fee; }
+}
+
+interface CardRepo extends JpaRepository<CardRow, Long> {
+    Optional<CardRow> findByName(String name);
+}
+
+@Service
+class FeeService {
+    private final CardRepo repo;
+    FeeService(CardRepo repo) { this.repo = repo; }
+    int feeWithLateCharge(String name, int lateCharge) {
+        CardRow row = repo.findByName(name)
+                .orElseThrow(() -> new IllegalArgumentException("missing: " + name));
+        return row.getFee() + lateCharge;
+    }
+}
+
+@RestController
+class FeeDesk {
+    private final CardRepo cards;
+    FeeDesk(CardRepo cards) { this.cards = cards; }
+    @GetMapping("/fee")
+    int fee() { return cards.findByName("Meera").orElseThrow().getFee(); }
+}
+
+@RestController
+class DeskAuth {
+    // Minimal stand-in for chapter 25's controller: same /admin route.
+    @GetMapping("/admin")
+    String admin() { return "admin"; }
+}
+
+@Configuration
+@EnableWebSecurity
+class SecurityConfig {
+    // The real rules the security test locks: /admin needs ROLE_ADMIN,
+    // everything else needs a logged-in user, no user means 401.
+    @Bean
+    SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        return http
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/admin").hasRole("ADMIN")
+                        .anyRequest().authenticated())
+                .httpBasic(Customizer.withDefaults())
+                .build();
+    }
+}
+
+public class LibraryTypes {
+    private LibraryTypes() {}
+}
+```
+
 ### Asli behaviour, tautology nahi
 
-Galat test woh hai jo mock ko `40` return karne ko kehta hai aur phir mock se hi `40` assert karta hai — woh sirf apni stub dohraata hai, koi logic check nahi hoti. Sahi test mein mock sirf data deta hai aur assert asli code ke result par hota hai. Neeche `FeeService` fee mein late charge jodta hai aur gayab student par exception phekta hai; dono behaviour test hote hain.
+Galat test woh hai jo mock ko `40` return karne ko kehta hai aur phir mock se hi `40` assert karta hai — woh sirf apni stub dohraata hai, koi logic check nahi hoti. Sahi test mein mock sirf data deta hai aur assert asli code ke result par hota hai. Neeche `FeeService` (upar `LibraryTypes` mein defined) fee mein late charge jodta hai aur gayab student par exception phekta hai; dono behaviour test hote hain.
 
 `@Mock` nakli collaborator banata hai, `@InjectMocks` asli service banakar usme mock ghusa deta hai. `@ExtendWith(MockitoExtension.class)` in annotations ko chalata hai. Bina Spring ke yeh test milliseconds mein chalta hai.
 
@@ -45,26 +138,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
-interface FeeRepo {
-    Optional<CardRow> findByName(String name);
-}
-
-class FeeService {
-    private final FeeRepo repo;
-    FeeService(FeeRepo repo) { this.repo = repo; }
-    int feeWithLateCharge(String name, int lateCharge) {
-        CardRow row = repo.findByName(name)
-                .orElseThrow(() -> new IllegalArgumentException("missing: " + name));
-        return row.getFee() + lateCharge;
-    }
-}
-
 @ExtendWith(MockitoExtension.class)
 public class FeeServiceTest {
     // The mock only supplies data; assertions check the real service logic.
 
     @Mock
-    FeeRepo repo;
+    CardRepo repo;
 
     @InjectMocks
     FeeService service;
@@ -86,7 +165,7 @@ public class FeeServiceTest {
 
 ### Web slice aur jsonPath
 
-`@WebMvcTest(FeeDesk.class)` sirf web layer load karta hai: controller, advice, aur filters. Database aur JPA nahi jaagte, repository `@MockitoBean` se stub hoti hai. Lekin dhyaan do — security band nahi hoti: classpath par Spring Security ho toh security filters slice mein aate hain, isliye bina user ke `401` aa sakta hai. `@WithMockUser` neeche isiliye hai.
+`@WebMvcTest(FeeDesk.class)` sirf web layer load karta hai: controller, advice, aur filters. Database aur JPA nahi jaagte, repository `@MockitoBean` se stub hoti hai. Lekin dhyaan do — security band nahi hoti, aur tumhare apne security rules khud load bhi nahi hote: slice `SecurityConfig` jaisi plain `@Configuration` class nahi uthata, isliye `@Import(SecurityConfig.class)` lagana padta hai, warna test tumhare rules ke bajay Boot ki default security par chalta hai. Config import hone par `/fee` ko logged-in user chahiye, isliye bina user ke `401` aata hai; neeche test class par `@WithMockUser` isiliye hai, aur uske saath stub ki hui fee `200` aur `40` deti hai.
 
 Import ka farq yaad rakho. Course Boot 4.2.0 mein import hai `org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest`. Interview baseline Boot 3.x mein wahi annotation `org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest` hai. Kaam ek, package alag.
 
@@ -100,6 +179,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -109,6 +190,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(FeeDesk.class)
+@Import(SecurityConfig.class) // slice does not load @Configuration by itself
+@WithMockUser // /fee needs a logged-in user, else the chain returns 401
 public class FeeDeskTest {
     // Web slice only: stub the repository, assert status and JSON body.
 
@@ -163,7 +246,7 @@ public class CardRepoTest {
 }
 ```
 
-H2 par pass hone wali query Postgres par fail ho sakti hai — dialect, types, aur constraints alag hain. Testcontainers asli Postgres Docker container mein chalata hai. (Aage ka topic: Docker chapter 27 mein hai; yahan sirf test ka shape dekho.) `@ServiceConnection` container ka URL, username, password Spring ko khud de deta hai. Yeh test slow hai, isliye har query par nahi, khaas queries aur migrations par chalao.
+H2 par pass hone wali query Postgres par fail ho sakti hai — dialect, types, aur constraints alag hain. Testcontainers asli Postgres Docker container mein chalata hai. (Aage ka topic: Docker chapter 27 mein hai; yahan sirf test ka shape dekho.) `@ServiceConnection` container ka URL, username, password Spring ko khud de deta hai, isliye `@DynamicPropertySource` se copy karne ki zaroorat nahi. Jaal doosri annotation hai: default mein `@DataJpaTest` tumhara datasource embedded database se badal deta hai, isliye bina `@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)` ke Spring chup chaap H2 ghusa sakta hai aur tumhara Postgres test Postgres ke baare mein kuch saabit nahi karta — woh Docker band hone par bhi pass ho sakta hai. `Replace.NONE` kehta hai: asli (container) datasource rakho. Boot 4.2.0 mein import `org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase` hai; Boot 3.x mein `org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase`. Testcontainers 2.x (Boot 4) ne container class bhi `org.testcontainers.postgresql.PostgreSQLContainer` par bhej di, bina generic parameter ke; Boot 3.x / Testcontainers 1.x mein woh `org.testcontainers.containers.PostgreSQLContainer<?>` thi. Test `ddl-auto=create-drop` bhi test-only property ke roop mein set karta hai, kyunki non-embedded database par table khud nahi banti — is throwaway container par yeh surakshit hai, aur asli project mein Flyway migrations table banayengi. Yeh test slow hai, isliye har query par nahi, khaas queries aur migrations par chalao. Ise Docker chalu chahiye aur yeh is build mein chalaya nahi gaya; dikhaye types aur dependencies se yeh by-construction sahi hai.
 
 ```java CardRepoPostgresTest.java
 package dev.learn.library;
@@ -171,21 +254,24 @@ package dev.learn.library;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@DataJpaTest
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Testcontainers
 public class CardRepoPostgresTest {
-    // Real Postgres via Testcontainers, not an H2 substitute.
+    // Replace.NONE: do not swap in embedded H2. create-drop is test-only,
+    // on this throwaway container, so card_row exists before the save.
 
     @Container
     @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16");
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17");
 
     @Autowired
     CardRepo cards;
@@ -200,7 +286,7 @@ public class CardRepoPostgresTest {
 
 ### Security test
 
-Chapter 25 ka `/admin` sirf `ROLE_ADMIN` ko khulta hai. `@WithMockUser(roles = "ADMIN")` bina login ke woh user bana deta hai. Teen cases lock karo: bina user `401`, `USER` role par `403`, `ADMIN` par `200`. (Aage ka topic: security chapter 25 mein hai; yeh test usi app par chalega.)
+`/admin` sirf `ROLE_ADMIN` ko khulta hai — woh rule upar `SecurityConfig` mein hai (chapter 25 poora JWT version banata hai; is chapter ka `DeskAuth` usi route ka minimal stand-in hai). `@WithMockUser(roles = "ADMIN")` bina login ke woh user bana deta hai. Teen cases lock karo: bina user `401`, `USER` role par `403`, `ADMIN` par `200`. Yeh codes sirf isliye aate hain kyunki `@Import(SecurityConfig.class)` asli chain ko slice mein load karta hai: bina import ke `@WebMvcTest` tumhari `@Configuration` chhod deta hai, Boot ki default security jawab deti hai, aur plain `USER` par bataya gaya `403` pakka nahi rehta — test tumhara rule nahi, default behaviour lock karega. Import ke saath bina user entry point par rukta hai (`401`), logged-in `USER` authenticated hai par authorised nahi (`403`), aur `ADMIN` nikal jaata hai (`200`).
 
 ```java AdminDeskTest.java
 package dev.learn.library;
@@ -208,6 +294,7 @@ package dev.learn.library;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -215,6 +302,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(DeskAuth.class)
+@Import(SecurityConfig.class) // without this the /admin rule never loads
 public class AdminDeskTest {
     // Three cases: no user 401, USER 403, ADMIN 200.
 
@@ -242,12 +330,43 @@ public class AdminDeskTest {
 
 ### Dependencies
 
-Test jars `test` scope mein rehte hain, production jar mein nahi jaate. Boot 4 mein test starters alag-alag hain; Boot 3.x mein ek `spring-boot-starter-test` aur `spring-security-test` aata tha. Versions parent pom (Boot 4.2.0) deta hai, isliye snippet mein version nahi hai.
+Test jars `test` scope mein rehte hain, production jar mein nahi jaate. Boot 4.2.0 mein test starters technology ke hisaab se alag hain — `spring-boot-starter-webmvc-test`, `spring-boot-starter-data-jpa-test`, `spring-boot-starter-security-test` — aur `@ServiceConnection` ko `spring-boot-testcontainers` ke saath Testcontainers 2.x modules `testcontainers-postgresql` aur `testcontainers-junit-jupiter` chahiye. Boot 3.x ke barabar naam: ek `spring-boot-starter-test`, `org.springframework.security:spring-security-test`, wahi `spring-boot-testcontainers`, aur Testcontainers 1.x modules jinke naam sirf `postgresql` aur `junit-jupiter` the. Dono name sets ek pom mein mat milao. Versions `spring-boot-starter-parent` 4.2.0 ke BOM se aate hain, jo Testcontainers ko bhi manage karta hai, isliye snippet mein koi version pin nahi; woh parent na ho to jar versions guess karne ke bajay `dependencyManagement` mein `spring-boot-dependencies` aur `testcontainers-bom` BOMs import karo. Snippet app starters aur H2/Postgres drivers bhi dohraata hai taaki woh akele mein poora ho.
 
 ```xml pom.xml
 <dependencies>
-    <!-- Course: Spring Boot 4.2.0. Boot 3.x uses spring-boot-starter-test instead
-         of the split test starters below. -->
+    <!-- Course: Spring Boot 4.2.0, Testcontainers 2.x. Every version below is
+         managed by the spring-boot-starter-parent 4.2.0 (its BOM also manages
+         Testcontainers), so no <version> tags. Without that parent, import
+         spring-boot-dependencies and org.testcontainers:testcontainers-bom
+         in <dependencyManagement> instead of pinning jars one by one. -->
+    <!-- App starters the shown types compile against (already in the app pom
+         from earlier chapters; repeated so this snippet is complete alone).
+         Boot 3.x: spring-boot-starter-web instead of -webmvc. -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>com.h2database</groupId>
+        <artifactId>h2</artifactId>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.postgresql</groupId>
+        <artifactId>postgresql</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+    <!-- Boot 4 split test starters. Boot 3.x instead: one
+         spring-boot-starter-test plus org.springframework.security:
+         spring-security-test (test scope). -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-webmvc-test</artifactId>
@@ -263,14 +382,22 @@ Test jars `test` scope mein rehte hain, production jar mein nahi jaate. Boot 4 m
         <artifactId>spring-boot-starter-security-test</artifactId>
         <scope>test</scope>
     </dependency>
+    <!-- @ServiceConnection support. Same artifact name on Boot 3.x. -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-testcontainers</artifactId>
+        <scope>test</scope>
+    </dependency>
+    <!-- Testcontainers 2.x names. Boot 3.x / Testcontainers 1.x instead:
+         org.testcontainers:postgresql and org.testcontainers:junit-jupiter. -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>postgresql</artifactId>
+        <artifactId>testcontainers-postgresql</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
     </dependency>
 </dependencies>
@@ -284,7 +411,7 @@ Test jars `test` scope mein rehte hain, production jar mein nahi jaate. Boot 4 m
 | Syntax | `@Mock`, `@InjectMocks` | `@WebMvcTest` | `@DataJpaTest` | `@SpringBootTest` |
 | Kab use karo | Logic | Route, status, JSON | Query | Wiring, poora flow |
 | Speed | Sabse tez | Beech | Beech | Sabse slow |
-| Pitfall | Stub ko hi assert karna | Security bhoolna | H2 ko Postgres samajhna | Har test par poora context |
+| Pitfall | Stub ko hi assert karna | Security config ka `@Import` bhoolna | Bina `Replace.NONE` ke H2 chup chaap container ki jagah | Har test par poora context |
 
 Kaun sa chunoon? Logic unit mein, route slice mein, query JPA slice mein, aur poora context kam se kam.
 
@@ -392,27 +519,27 @@ public class BootFee {
 
 `LateFee` mein mock sirf fee `40` deta hai; `45` service ke addition se aata hai. Addition hata do toh output `40` hoga aur test fail hoga — yahi asli behaviour test hai. `BootFee` row save karke GET `/fee` se `200` aur `40` deta hai. Mockito ki agent warning stderr par ja sakti hai; stdout sirf number hai.
 
-Khud try karo. `FeeServiceTest` mein late charge `5` ki jagah `0` kar dein toh kya hoga?
+Khud try karo, naye numbers. Ravi ki stored fee `55` hai. Ek test `findByName("Ravi")` ko `CardRow("Ravi", 55)` dene ke liye stub karta hai, `feeWithLateCharge("Ravi", 7)` bulata hai, aur `62` assert karta hai. Phir koi `FeeService` se `+ lateCharge` hata deta hai. Test kya batayega, aur kaun si line stub hai aur kaun si asli behaviour?
 
 :::answer
-Service 40 + 0 = 40 degi, par assertEquals 45 maangta hai, isliye test fail hoga. Yahi sahi hai: test ne behaviour lock kiya hai, stub nahi. Stub wahi 40 deti rehti hai.
+Service ab 55 degi, assertEquals 62 maangta hai, isliye test fail hoga — bilkul wahi jo hona chahiye. Stub sirf `when(...)` wali line hai jo Ravi ki stored 55 deti hai; asli behaviour `FeeService` ke andar ka addition hai, aur assert 55 + 7 = 62 lock karta hai. Assert mock ki 55 ko check karta to addition hatane se kuch na badalta aur test green rehta jabki bug ship ho jaata.
 :::
 
 ## Common mistakes
 
 - Mock ko stub karke mock ko hi assert karna. Koi logic check nahi hoti; hamesha asli code ka result assert karo.
-- `@WebMvcTest` mein security band samajhna. Filters aate hain; bina user `401` aa sakta hai, `@WithMockUser` lagao.
+- `@WebMvcTest` mein security band — ya poori load — samajhna. Slice tumhari `@Configuration` chhod deta hai, isliye bina `@Import(SecurityConfig.class)` ke Boot ki default security jawab deti hai aur tumhara `403` rule kabhi test nahi hota; import ke saath bina user `401` hai, isliye jahan login chahiye wahan `@WithMockUser` lagao.
 - Har test par `@SpringBootTest`. Route ke liye slice kaafi hai aur tez hai.
-- H2 test ko Postgres ka saboot samajhna. Khaas query Testcontainers par chalao.
+- H2 test ko Postgres ka saboot samajhna, ya `@AutoConfigureTestDatabase(replace = Replace.NONE)` bhool jaana jisse `@DataJpaTest` chup chaap H2 ghusa de aur Testcontainers test Postgres ko chhue hi na. Khaas query container par chalao, `Replace.NONE` aur `@ServiceConnection` ke saath.
 - Poori JSON string compare karna. `jsonPath` se field check karo, order se test nahi tootega.
 - Assert ke bina test. Woh hamesha pass dikhega.
 
 ## Summary
 
 - **Unit.** `@Mock` data deta hai, `@InjectMocks` asli service; assert `45` par hai.
-- **Slice.** `@WebMvcTest` web layer + security filters, database nahi; `jsonPath` body check karta hai.
-- **JPA.** `@DataJpaTest` repository aur rollback; Testcontainers asli Postgres deta hai.
-- **Security.** `@WithMockUser` se `401`, `403`, `200` teeno lock hote hain.
+- **Slice.** `@WebMvcTest` web layer hai, database nahi; `@Import(SecurityConfig.class)` tumhare asli security rules usme load karta hai, aur `jsonPath` body check karta hai.
+- **JPA.** `@DataJpaTest` repository aur rollback; Testcontainers asli Postgres sirf `@AutoConfigureTestDatabase(replace = Replace.NONE)` aur `@ServiceConnection` ke saath deta hai, warna H2 chup chaap ghus jaata hai.
+- **Security.** `@Import(SecurityConfig.class)` aur `@WithMockUser` se `401` (bina user), `403` (`USER`), aur `200` (`ADMIN`) teeno lock hote hain.
 - **Full.** `BootFee` `200` aur `40`; poora context kam baar chalao.
 
 Agla chapter 25 security aur JWT laata hai — wahi `/admin` wahan banta hai.
@@ -425,10 +552,10 @@ Agla chapter 25 security aur JWT laata hai — wahi `/admin` wahan banta hai.
 78. Stub: when repo.findByName("Sana") par CardRow("Sana", 70) do. Assert service ke result 78 par hai, mock par nahi. Addition tootegi toh test fail hoga.
 :::
 
-2. Student JSON `{"id":9,"name":"Sana","fee":70}` ke liye do `jsonPath` assertions likho. Poori string compare kyun nahi?
+2. Do checks. (a) Student JSON `{"id":9,"name":"Sana","fee":70}` ke liye do `jsonPath` assertions likho; poori string compare kyun nahi? (b) Ek saathi ka `CardRepoPostgresTest` Docker band laptop par pass ho jaata hai. Kaun si annotation shayad gayab hai, aur test phir bhi pass kyun hua?
 
 :::answer
-jsonPath("$.name").value("Sana") aur jsonPath("$.fee").value(70). Poori string field order ya naye field se toot jaati hai, jabki behaviour wahi rehta hai. jsonPath sirf woh field lock karta hai jo matter karta hai.
+(a) jsonPath("$.name").value("Sana") aur jsonPath("$.fee").value(70). Poori string field order ya naye field se toot jaati hai, jabki behaviour wahi rehta hai; jsonPath sirf woh field lock karta hai jo matter karta hai. (b) `@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)` shayad gayab hai, isliye `@DataJpaTest` ne datasource ko embedded H2 se badal diya aur container kabhi use hi nahi hua — test Postgres ka daava karke H2 ka behaviour saabit karta raha. `Replace.NONE` lagao (`@ServiceConnection` container ko jodta hai) aur wahi test bina Docker ke fail hoga, jo imaandaar signal hai.
 :::
 
 ## Interview Q&A
@@ -442,13 +569,13 @@ Jab aap mock ko 40 return karne ko kaho aur mock se hi 40 assert karo. Sahi test
 :::qa
 @WebMvcTest aur @SpringBootTest mein farq kya hai?
 ---
-WebMvcTest sirf web layer load karta hai: controller, advice, filters, repository stub ke saath. SpringBootTest poora context kholta hai, database samet. Route ke liye slice, wiring ke liye poora context, aur woh bhi kam baar.
+WebMvcTest sirf web layer load karta hai: controller, advice, filters, repository stub ke saath — aur tumhari security config sirf tab jab tum use `@Import` karo. SpringBootTest poora context kholta hai, database samet. Route ke liye slice, wiring ke liye poora context, aur woh bhi kam baar.
 :::
 
 :::qa
 @DataJpaTest kab, Testcontainers kab?
 ---
-DataJpaTest tez hai aur query ka basic behaviour H2 par check karta hai, har test rollback ke saath. Testcontainers asli Postgres chalata hai, isliye dialect wali query wahan pakdi jaati hai. Slow hai, isliye khaas queries par chalao.
+DataJpaTest tez hai aur query ka basic behaviour H2 par check karta hai, har test rollback ke saath. Testcontainers asli Postgres chalata hai, isliye dialect wali query wahan pakdi jaati hai — par sirf `@AutoConfigureTestDatabase(replace = Replace.NONE)` ke saath, warna slice chup chaap embedded H2 ghusa deta hai aur Postgres chhua hi nahi jaata; `@ServiceConnection` phir container ka URL aur credentials jod deta hai. Slow hai, isliye khaas queries par chalao.
 :::
 
 :::qa
@@ -460,5 +587,5 @@ Mock nakli collaborator hai jiska jawab aap stub karte ho. InjectMocks asli clas
 :::qa
 Security test mein 401 aur 403 kaise lock karte ho?
 ---
-Bina user request par 401 assert karo. WithMockUser roles USER par 403 aur roles ADMIN par 200 assert karo. WebMvcTest mein security filters aate hain, isliye yeh teeno slice mein hi check ho jaate hain.
+Pehle asli config ko `@Import(SecurityConfig.class)` se slice mein lao — WebMvcTest tumhari `@Configuration` khud load nahi karta, isliye bina iske tum Boot ki default security test karte ho, apna rule nahi. Phir bina user request par 401, WithMockUser roles USER par 403, aur roles ADMIN par 200 assert karo.
 :::

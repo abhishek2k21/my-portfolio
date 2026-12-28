@@ -40,7 +40,7 @@ Profile is just a setting, so you can also put `spring.profiles.active=mess` in 
 
 So a command-line argument beats a system property, and a system property beats an environment variable. The jar stays identical while the machine decides `mess` or `lab`. Keep real secrets like database passwords in the environment rather than committing them to files (the sample prices here are just teaching numbers).
 
-Relaxed binding means the same key has an environment-friendly name: dots and dashes become underscores, and letters become capital. `fee.rupees` becomes `FEE_RUPEES`, `my.app.port` becomes `MY_APP_PORT`, and `spring.profiles.active` becomes `SPRING_PROFILES_ACTIVE`.
+Relaxed binding means the same key has an environment-friendly name: dots become underscores, dashes are removed, and letters become capital. `fee.rupees` becomes `FEE_RUPEES`, `my-app.max-pool-size` becomes `MYAPP_MAXPOOLSIZE`, and `spring.profiles.active` becomes `SPRING_PROFILES_ACTIVE`.
 
 ### Properties and YAML
 
@@ -223,10 +223,10 @@ class PriceConfig {
 
 The two programs are the same classes with one setting different. Mess builds `Price(40)`. Lab builds `Price(50)`. The other `@Bean` method does not run. `getBean(Price.class)` finds one bean, so it does not have to choose. Activating both profiles would create both beans and the lookup would fail. These programs activate one.
 
-Try it yourself. `LabFee` sets the profile to lab. What is printed?
+Try it yourself. Suppose the config has a third method: `@Profile("hostel") Price hostel() { return new Price(35); }`, and the active profile is `hostel`. What is printed, and what happens to the mess/lab methods?
 
 :::answer
-50. The lab bean method returns new Price(50). The mess method is skipped because its profile does not match. The class Price is unchanged. Only the active profile changed.
+35 is printed. Only the hostel method runs, because its profile is active. The mess and lab methods are skipped—their profiles do not match—so exactly one Price bean is created and getBean(Price.class) returns it.
 :::
 
 ## Common mistakes
@@ -235,14 +235,14 @@ Try it yourself. `LabFee` sets the profile to lab. What is printed?
 - Activating mess and lab together, then calling `getBean(Price.class)`.
 - Committing a database password in `application.properties`.
 - Editing the class to change 40 into 50, in place of switching the profile.
-- Thinking an environment variable beats a system property. It does not: command-line, then system properties, then environment.
+- Thinking an environment variable beats a system property. It does not: command-line, then system properties, then environment. Remember dashed keys: `my-app.max-pool-size` has the env name `MYAPP_MAXPOOLSIZE`, because dashes are removed.
 - Expecting the inactive bean to exist and return a default. It was not created.
 
 ## Summary
 
 - **Profile.** `spring.profiles.active` is mess or lab. One is on. `@Profile("mess")` builds `Price(40)`; lab builds `Price(50)`.
 - **Precedence.** Command-line arguments, then system properties, then OS environment variables, then profile config, then `application.properties`, then `@PropertySource`, then defaults.
-- **Relaxed binding.** `fee.rupees` is `FEE_RUPEES` as an environment variable, and `my.app.port` is `MY_APP_PORT`.
+- **Relaxed binding.** `fee.rupees` is `FEE_RUPEES` as an environment variable. Dots become underscores and dashes are removed: `my-app.max-pool-size` becomes `MYAPP_MAXPOOLSIZE`.
 - **Typed config.** `@ConfigurationProperties` binds a group of keys to a record; `@Validated` fails startup on bad values.
 - **Conditional bean.** `@ConditionalOnProperty` creates a bean only when the property matches. Secrets stay out of committed files.
 
@@ -250,16 +250,16 @@ Next, REST controllers (chapter 8): a controller method answers an HTTP GET with
 
 ## Practice
 
-1. `fee.rupees` is set in five places: `application.properties` says 40, `application-mess.properties` says 45, environment variable `FEE_RUPEES` says 50, a system property says 55, and the command line says `--fee.rupees=60`. Which value wins?
+1. `fee.rupees` is set in five places: `application.properties` says 30, `application-mess.properties` says 35, environment variable `FEE_RUPEES` says 38, a system property says 42, and the command line says `--fee.rupees=45`. Which value wins?
 
 :::answer
-60 wins. Command-line arguments have the highest precedence, above system properties, environment variables, profile config, and application.properties.
+45 wins. Command-line arguments have the highest precedence, above system properties, environment variables, profile config, and application.properties.
 :::
 
-2. Same setup, but you remove the command-line argument and the system property. Which value wins now, and what is the environment variable name for `my.app.port`?
+2. Same setup, but you remove the command-line argument and the system property. Which value wins now? Also: what is the environment variable name for `my-app.max-pool-size`?
 
 :::answer
-50 wins, from FEE_RUPEES. The environment variable beats profile config (45) and application.properties (40). By relaxed binding, my.app.port becomes MY_APP_PORT.
+38 wins, from FEE_RUPEES. The environment variable beats profile config (35) and application.properties (30). In relaxed binding dots become underscores and dashes are removed, so my-app.max-pool-size becomes MYAPP_MAXPOOLSIZE.
 :::
 
 ## Interview Q&A
@@ -279,7 +279,7 @@ Say: "Command-line arguments first, then system properties, then OS environment 
 :::qa
 How does relaxed binding name an environment variable?
 ---
-Say: "Dots become underscores and letters become capital. fee.rupees becomes FEE_RUPEES, and my.app.port becomes MY_APP_PORT."
+Say: "Dots become underscores, dashes are removed, and letters become capital. fee.rupees becomes FEE_RUPEES, and my-app.max-pool-size becomes MYAPP_MAXPOOLSIZE."
 :::
 
 :::qa

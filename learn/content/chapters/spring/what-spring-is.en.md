@@ -68,15 +68,15 @@ class LibraryApplication {
 
 A starter is how you ask for a room type. Add the web starter (chapter 2) and Boot sees web classes on the classpath. It then creates a server and web beans. No starter, no server.
 
-Auto-configuration beans are conditional. `@ConditionalOnClass` means: create this bean only if that class is on the classpath. `@ConditionalOnMissingBean` means: create it only if you did not define your own. Your bean always wins, and Boot backs off.
+Auto-configuration beans are conditional. `@ConditionalOnClass` means: create this bean only if that class is on the classpath. `@ConditionalOnMissingBean` means: create it only if you did not define your own. That promise is reliable only in auto-configuration, because Boot processes auto-configuration after your own config—by then your bean is visible, so Boot backs off. In your own `@Configuration` class the same annotation is order-dependent: if the condition is checked before your other bean is registered, you can end up with duplicate beans. Treat `@ConditionalOnMissingBean` as an auto-configuration tool, not a user-config one.
 
 ```java
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
-@Configuration
-class FeeConfig {
+@AutoConfiguration // Boot processes this after your own config
+class FeeAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     Fee fee() {
@@ -174,10 +174,10 @@ class Gate {
 
 `HiddenNew` compiles and runs. That is the trap. The gate asks the `Fee` it built, and that `Fee` answers 50. No line in `main` can pass 40, because the `Gate` constructor takes no argument. `HandWire` does not compile when you forget the fee. That is the point. A missing helper becomes a compile error. It does not become a quiet wrong number. `charge` reads only the fee it was given. 40 is printed because `main` chose `new Fee(40)`.
 
-Try it yourself. In `HandWire`, the fee is built with 40. What does `charge()` print, and who chose 40?
+Try it yourself. A parking desk is built with `new Desk(new Fee(75))`, and `charge()` returns that fee's price. What is printed, and who chose 75? What would change if `new Fee()` were inside the desk?
 
 :::answer
-40. main chose it by calling new Fee(40) and passing that object into the gate. The gate does not call new. HiddenNew prints 50 because its fee is built inside the gate and returns 50. The fix is the constructor. A different number pasted into every method is not the fix.
+75 is printed. main chose it with new Fee(75) and passed that object into the desk; the desk does not call new itself. If new Fee() were inside the desk, main could not pass 75 at all—the desk would print its own hardcoded price, like the 50 in HiddenNew.
 :::
 
 ## Common mistakes
@@ -185,7 +185,7 @@ Try it yourself. In `HandWire`, the fee is built with 40. What does `charge()` p
 - Calling Spring a language. It is a library, and Boot starts that library.
 - Putting `new Fee()` inside the class that needs the fee, then wondering why a test cannot change the price.
 - Treating a program that compiles as a correct one. `HiddenNew` compiles and prints 50.
-- Waiting for an annotation before you pass a helper. Constructor injection is already in Java Core.
+- Waiting for an annotation before you pass a helper. Constructor injection is already in Java Core. And putting `@ConditionalOnMissingBean` in your own `@Configuration` and expecting it to always back off: that promise holds only in auto-configuration; in user config the order matters and duplicate beans can appear.
 - Sharing one fee by copying the number 40 into two classes. Pass the same object.
 - Mixing versions: writing Boot 3 starter names in this Boot 4.2.0 course, or the reverse in a Boot 3.x interview answer.
 
@@ -193,7 +193,7 @@ Try it yourself. In `HandWire`, the fee is built with 40. What does `charge()` p
 
 - **Hidden new.** `new` inside the gate hides the fee. The print is 50, and 40 cannot get in.
 - **Injection.** `main` builds `Fee(40)` and passes it. The print is 40.
-- **Auto-configuration.** `@SpringBootApplication` is config plus auto-configuration plus component scan. Conditional beans back off when you define your own; `--debug` shows the conditions report.
+- **Auto-configuration.** `@SpringBootApplication` is config plus auto-configuration plus component scan. `@ConditionalOnMissingBean` backs off in auto-configuration because it is processed after your config; in your own `@Configuration` it is order-dependent. `--debug` shows the conditions report.
 - **Starters.** A starter puts jars on the classpath. Boot then creates matching beans, like a server for the web starter.
 - **Versions.** This course is Boot 4.2.0. Your interview baseline is Boot 3.x, with equivalents given where they differ.
 
@@ -210,7 +210,7 @@ Next, a Boot project has a fixed set of folders and a file that lists the starte
 2. You define your own `Fee` bean with price 55. Boot's auto-configuration also has a `Fee` bean marked `@ConditionalOnMissingBean` with price 40. Which price is used, and how do you check why?
 
 :::answer
-55 is used. @ConditionalOnMissingBean means Boot creates its bean only if you defined none, so it backs off. Start with --debug and read the conditions report: your bean is the positive match, and Boot's bean is a negative match.
+55 is used. Boot processes auto-configuration after your config, so @ConditionalOnMissingBean sees your Fee bean and Boot does not create its own. Do not rely on that in your own @Configuration class—if the condition is checked first there, duplicate beans can appear. Start with --debug and read the conditions report: your bean is the positive match, and Boot's bean is a negative match.
 :::
 
 ## Interview Q&A
@@ -236,7 +236,7 @@ Say: "It is three annotations in one: @SpringBootConfiguration, @EnableAutoConfi
 :::qa
 How does auto-configuration decide what to create?
 ---
-Say: "It checks conditions, like @ConditionalOnClass on the classpath and @ConditionalOnMissingBean. If I define my own bean, Boot backs off, and --debug prints the conditions report."
+Say: "It checks conditions, like @ConditionalOnClass on the classpath and @ConditionalOnMissingBean. Auto-configuration is processed after my config, so if I define my own bean, Boot backs off; in my own @Configuration, @ConditionalOnMissingBean is order-dependent. --debug prints the conditions report."
 :::
 
 :::qa

@@ -106,7 +106,23 @@ A desk with no qualifier gets the `@Primary` mess fee, 40. `LabDesk` asks by nam
 
 ### Circular dependencies
 
-If `A` needs `B` in its constructor and `B` needs `A`, neither can be built first. Spring fails at startup with a circular dependency error. That failure is good: it shows a design problem early. Setter injection between singletons can sometimes start, because Spring can hand out a half-built bean, but the circle is still a smell. The real fix is redesign: move the shared work into a third class that both can use, or let one side call the other through an event.
+If `A` needs `B` in its constructor and `B` needs `A`, neither can be built first. In Spring Boot, a setter or field injection circle also fails at startup: since Boot 2.6 the default is `spring.main.allow-circular-references=false`, so you get a `BeanCurrentlyInCreationException`. That failure is good: it shows a design problem early. The real fix is redesign: move the shared work into a third class that both can use, or let one side call the other through an event. If you must break the circle, one side can take an `ObjectProvider<B>` and call `getObject()` only when the work is really needed—the other bean is not asked for at creation time. `@Lazy` on one injection point can defer creation with a proxy, but it hides the design and the real failure can surface on the first call, so it is the second option, not the first. `spring.main.allow-circular-references=true` is a legacy escape hatch, not recommended: do not switch it on to hide a circle.
+
+```java
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Service;
+
+@Service
+class A {
+    private final ObjectProvider<B> bProvider;
+
+    A(ObjectProvider<B> bProvider) { this.bProvider = bProvider; }
+
+    void work() {
+        B b = bProvider.getObject(); // B is fetched when needed, not at creation
+    }
+}
+```
 
 ### Bean lifecycle callbacks
 
@@ -244,16 +260,16 @@ true
 
 `TwoDesks` calls `new Fee` once. Both gates hold that reference, so both charges are 40. A reference means the variable points at that object. `SameBean` stores that idea under a name. The cast is the caller's job because the box stores `Object`. `true` means the second get did not construct a fee. A `put` of a new fee between the gets would make `==` false. This program puts once.
 
-Try it yourself. `SameBean` puts one fee and gets it twice. What are the two lines?
+Try it yourself. A box first does `put("fee", new Fee(60))` and one `get`, then `put("fee", new Fee(70))` and a second `get`. What are the two prices, and what does `==` give for the two objects?
 
 :::answer
-40, then true. The price is the fee's field. true means both variables are the same object. The box did not clone it. A second put with a different fee would make == false, and this program does not do that.
+60, then 70, and == is false. The first get returns the 60 fee. The second put stores a new 70 fee under the same name, so the second get returns that new fee. They are two different objects, so == is false.
 :::
 
 ## Common mistakes
 
 - Using the words IoC and DI as one sentence. Injection is the parameter. Inversion is who holds the object and who calls.
-- A setter that leaves the fee empty until someone calls `setFee`.
+- A setter that leaves the fee empty until someone calls `setFee`. Treating setter or field injection as a fix for a circular dependency is also wrong: under Boot's default that circle fails at startup too.
 - Copying the number 40 into two classes and calling that one rule.
 - Printing an identity hash to prove sharing. Compare the references with `==`.
 - Field injection with `@Autowired` on a private field. Use a constructor, so the field is `final` and tests need no Spring.
@@ -264,7 +280,7 @@ Try it yourself. `SameBean` puts one fee and gets it twice. What are the two lin
 - **Injection.** `TwoDesks` passes one fee into two gates. Both lines are 40.
 - **Constructor first.** Constructor injection keeps the field `final` and fails fast. Field injection hides the helper; one constructor needs no `@Autowired`.
 - **Choosing a bean.** `@Primary` is the default winner. `@Qualifier("labFee")` names the exact bean and wins over `@Primary`.
-- **Circles and life.** Constructor circles fail at startup; redesign with a third class. `@PostConstruct` runs after injection, `@PreDestroy` before close.
+- **Circles and life.** Constructor, setter, and field circles all fail at startup under Boot's default (`allow-circular-references=false`); redesign is best, then `ObjectProvider`, and `@Lazy` with caveats. `@PostConstruct` runs after injection, `@PreDestroy` before close.
 - **Proxies.** JDK proxies need an interface, CGLIB makes a subclass, and `this.` self-calls skip the proxy.
 
 Next, `ApplicationContext` is that box, and Boot starts it from a main method (chapter 4).
@@ -277,10 +293,10 @@ Next, `ApplicationContext` is that box, and Boot starts it from a main method (c
 Checkout gets upiPayment, because @Primary is the default winner. RefundDesk gets cardPayment, because @Qualifier names the exact bean and beats @Primary.
 :::
 
-2. `OrderService` needs `BillingService` in its constructor, and `BillingService` needs `OrderService` in its constructor. What happens at startup, and what is the clean fix?
+2. `OrderService` needs `BillingService` in its constructor, and `BillingService` needs `OrderService` in its constructor. The team suggests moving both to setter injection. What happens at startup, and what is the clean fix?
 
 :::answer
-Startup fails with a circular dependency, because neither bean can be built first. Move the shared work into a third class both can use, or let one side call the other through an event. Setter injection may start, but the circle is still bad design.
+Startup still fails. Since Boot 2.6 the default is spring.main.allow-circular-references=false, so a setter (or field) circle also throws BeanCurrentlyInCreationException. Move the shared work into a third class both can use, or let one side call the other through an event. If you must break the circle, fetch the other bean at work time with ObjectProvider; @Lazy defers creation with a proxy but hides the design. allow-circular-references=true is a legacy escape hatch, not recommended.
 :::
 
 ## Interview Q&A
@@ -306,7 +322,7 @@ Say: "@Primary marks the default bean when two of one type exist. @Qualifier nam
 :::qa
 What happens with a circular dependency?
 ---
-Say: "With constructors, startup fails because neither bean can be built first. I fix the design by moving shared work into a third class."
+Say: "Under Boot's default, constructor, setter, and field circles all fail at startup, because allow-circular-references is false. I fix the design by moving shared work into a third class; if needed I use ObjectProvider, and I keep @Lazy as a caveated option."
 :::
 
 :::qa

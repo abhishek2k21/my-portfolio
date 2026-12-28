@@ -20,31 +20,81 @@ Interviewer poochta hai: JAR aur image mein farq, secret kahan rakho, container 
 
 Docker app ko ek image mein pack karta hai jisme JAR aur Java runtime dono hote hain. Container us image ka chalta hua process hai. Docker Compose ek file se kai containers, jaise app aur Postgres, ek saath chalata hai, unke environment variables, ports aur healthchecks ke saath.
 
-Chhota example: `docker compose up --build -d` ke baad `curl http://localhost:8080/actuator/health` par `{"status":"UP"}` aata hai. Yahi is chapter ka final proof hai.
+Chhota example: `docker compose up --build -d` ke baad `curl http://localhost:8080/actuator/health` par `{"groups":["liveness","readiness"],"status":"UP"}` aata hai — chapter 26 wali Boot 4 body, groups ke saath. Yahi is chapter ka final proof hai.
 
 ## How it works
 
 ### Pehle pom aur config
 
-Course Spring Boot 4.2.0 par hai. Interview mein aksar Boot 3.x ka naam aata hai: wahan web starter ka naam `spring-boot-starter-web` hai, kaam wahi hai. Baaki starter naam dono mein ek jaise hain.
+Course Spring Boot 4.2.0 par hai. Interview mein aksar Boot 3.x ka naam aata hai: wahan web starter ka naam `spring-boot-starter-web` aur oauth2 starter ka naam `spring-boot-starter-oauth2-resource-server` hai, kaam wahi hai. Baaki starter naam dono mein ek jaise hain. Yeh wahi library app hai jo chapter 28 mein poora banta hai, isliye pom mein validation aur security bhi hain — neeche `.env` ke JWT aur password variable inhi ke liye hain. `spring-boot-maven-plugin` zaroori hai: wahi executable JAR banata hai jo Dockerfile `java -jar` se chalata hai.
 
 ```xml
-<parent>
-  <groupId>org.springframework.boot</groupId>
-  <artifactId>spring-boot-starter-parent</artifactId>
-  <version>4.2.0</version>   <!-- course version; interview baseline 3.x -->
-</parent>
-<dependencies>
-  <dependency><groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-webmvc</artifactId></dependency>
-  <!-- Boot 3.x name for the same starter: spring-boot-starter-web -->
-  <dependency><groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
-  <dependency><groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-actuator</artifactId></dependency>
-  <dependency><groupId>org.postgresql</groupId>
-    <artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
-</dependencies>
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>   <!-- course version; interview baseline 3.x -->
+    <relativePath/>
+  </parent>
+  <groupId>dev.learn</groupId>
+  <artifactId>library</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <properties>
+    <java.version>21</java.version>
+  </properties>
+  <dependencies>
+    <!-- Boot 3.x name for the same starter: spring-boot-starter-web -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <!-- same name in Boot 3.x -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <!-- Boot 3.x name: spring-boot-starter-oauth2-resource-server -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <!-- Boot 3.x: one spring-boot-starter-test instead of the split test starters -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
 ```
 
 Config mein koi secret hardcode nahi hai. Har value environment variable se aati hai, kuch ke paas local default hai, password ke paas nahi. `server.shutdown: graceful` ka matlab hai: band hone ka signal mile to pehle chalti requests poori karo, phir band ho.
@@ -72,6 +122,10 @@ management:
   endpoint:
     health:
       show-details: never
+library:
+  jwt-secret: ${LIBRARY_JWT_SECRET}     # no default: must be set
+  meera-password: ${MEERA_PASSWORD}     # no default: must be set
+  ravi-password: ${RAVI_PASSWORD}       # no default: must be set
 ```
 
 ### Multi-stage Dockerfile
@@ -164,7 +218,18 @@ volumes:
 
 `depends_on` ke saath `condition: service_healthy` zaroori hai. Bina iske app tab start ho jaata hai jab Postgres ka container start hua ho, par database abhi connection lene ko taiyaar nahi hota, aur app crash ho jaata hai. Healthcheck `pg_isready` se poochta hai ki database sach mein taiyaar hai ya nahi.
 
-Secret `.env` file mein rehte hain, jo git mein nahi jaati. `${DB_PASSWORD:?...}` ka matlab hai: variable set nahi hai to Compose wahin ruk jaaye, khali password se aage na badhe.
+Secret `.env` file mein rehte hain, jo git mein nahi jaati. Compose file chaar variable maangti hai, chaaron `.env` mein hone chahiye, aur `.env` `docker compose up` se pehle, `compose.yaml` wale folder mein banni chahiye. Poori file yeh hai — har value apni rakho, `LIBRARY_JWT_SECRET` kam-se-kam 32 byte lamba ho:
+
+```text
+# .env - same folder as compose.yaml; create BEFORE docker compose up
+# replace every value with your own; never commit this file to git
+DB_PASSWORD=change-me-db-password
+LIBRARY_JWT_SECRET=change-me-at-least-32-bytes-long-secret
+MEERA_PASSWORD=change-me-meera-password
+RAVI_PASSWORD=change-me-ravi-password
+```
+
+`${DB_PASSWORD:?...}` ka matlab hai: variable set nahi hai to Compose wahin ruk jaaye, khali password se aage na badhe. Credentials ka flow ek hai: `DB_PASSWORD` Postgres ko bhi jaata hai aur app ke `SPRING_DATASOURCE_PASSWORD` ko bhi, database aur user dono `library` hain, aur app `db:5432/library` par judta hai — isliye dono taraf password hamesha ek rehta hai.
 
 | | JAR | Image | Compose |
 | --- | --- | --- | --- |
@@ -177,7 +242,7 @@ Kaun sa chunoon? Local par JAR kaafi hai. Deploy ke liye image, aur database saa
 
 ## Example
 
-Ab sach mein chalao. Pehle `.env` banao jisme `DB_PASSWORD` aur 32 byte se lamba `LIBRARY_JWT_SECRET` ho. Phir up karo. Output ke time aur container naam tumhare machine par thode alag honge, status wahi hona chahiye.
+Ab apni machine par sach mein chalao. Pehle upar wali poori `.env` banao — chaaron variable, `DB_PASSWORD`, 32 byte se lamba `LIBRARY_JWT_SECRET`, `MEERA_PASSWORD`, `RAVI_PASSWORD` — phir hi `docker compose up` karo. Neeche ka output expected/illustrative hai, yahan live capture nahi kiya gaya: time, container naam aur uid tumhari machine par alag honge, par dono `(healthy)`, health body aur khali cards list waisi hi aani chahiye.
 
 ```bash
 $ docker compose up --build -d
@@ -196,7 +261,7 @@ $ docker compose exec app id
 uid=999(app) gid=999(app) groups=999(app)
 
 $ curl -s http://localhost:8080/actuator/health
-{"status":"UP"}
+{"groups":["liveness","readiness"],"status":"UP"}
 
 $ curl -s http://localhost:8080/cards?page=0\&size=2
 {"content":[],"page":0,"size":2,"totalElements":0,"totalPages":0}
@@ -204,7 +269,7 @@ $ curl -s http://localhost:8080/cards?page=0\&size=2
 
 Line by line: `up --build -d` image banata hai aur dono container background mein chalata hai. `ps` mein dono `(healthy)` hain, matlab healthcheck pass hai, sirf process zinda nahi hai. `id` dikhata hai ki app `app` user se chal raha hai, root se nahi. Phir health `UP` aur cards ki khali list: app bhi chal raha hai aur Postgres se jud bhi gaya hai, warna list wala call fail hota.
 
-Band karna bhi deploy ka hissa hai. `stop` pehle SIGTERM bhejta hai, app chalti requests poori karke band hota hai, `stop_grace_period` use utna time deta hai.
+Band karna bhi deploy ka hissa hai. `stop` pehle SIGTERM bhejta hai, app chalti requests poori karke band hota hai, `stop_grace_period` use utna time deta hai. Yeh output bhi expected/illustrative hai; log ki do graceful-shutdown linein aani chahiye.
 
 ```bash
 $ docker compose stop app
@@ -218,7 +283,7 @@ $ docker compose down          # containers stop; pgdata volume keeps the data
 
 `docker compose down` container hatata hai par `pgdata` volume rakhta hai, isliye data agle `up` par wapas milta hai. `down -v` volume bhi uda deta hai: woh sirf tab jab data sach mein khatam karna ho.
 
-Do chhote plain-Java program isi chapter ke do faisle model karte hain: environment variable na mile to default value, aur health `UP` sirf tab jab app aur database dono jawab dein. Yeh Docker ya Actuator nahi chalate; asli proof upar wala Compose run hai. Guess: `8080` aur `db`, phir `UP` aur `DOWN` wala JSON.
+Do chhote plain-Java program isi chapter ke do faisle model karte hain: environment variable na mile to default value, aur health `UP` sirf tab jab app aur database dono jawab dein. Yeh Docker ya Actuator nahi chalate; asli proof tumhari machine par upar wala Compose run hai. Guess: `8080` aur `db`, phir `UP` aur `DOWN` wala JSON.
 
 ```java EnvConfig.java run
 package dev.learn.library;
@@ -255,7 +320,9 @@ public class HealthStatus {
     static String status(boolean appUp, boolean dbUp) {
         // Plain-Java model of the health decision, not Actuator itself:
         // UP only when the app and its database both answer.
-        return (appUp && dbUp) ? "{\"status\":\"UP\"}" : "{\"status\":\"DOWN\"}";
+        return (appUp && dbUp)
+                ? "{\"groups\":[\"liveness\",\"readiness\"],\"status\":\"UP\"}"
+                : "{\"groups\":[\"liveness\",\"readiness\"],\"status\":\"DOWN\"}";
     }
 
     public static void main(String[] args) {
@@ -268,8 +335,8 @@ public class HealthStatus {
 **Expected output**
 
 ```output
-{"status":"UP"}
-{"status":"DOWN"}
+{"groups":["liveness","readiness"],"status":"UP"}
+{"groups":["liveness","readiness"],"status":"DOWN"}
 ```
 
 Khud try karo. App ka `SPRING_DATASOURCE_URL` mein `db` ki jagah `localhost` likh do to kya hoga?
@@ -292,7 +359,7 @@ App start hote hi fail hoga. Container ke andar localhost khud app container hai
 - **Image.** Multi-stage build: compile alag stage mein, run sirf JRE wali stage mein, non-root user ke saath.
 - **Compose.** App aur Postgres ek file se, env vars se config, `service_healthy` par wait.
 - **Healthcheck.** Database ke liye `pg_isready`, app ke liye actuator health par `curl -f`.
-- **Verify.** `ps` mein dono healthy, `curl` par `{"status":"UP"}`, cards list chalti hui.
+- **Verify.** `ps` mein dono healthy, `curl` par `{"groups":["liveness","readiness"],"status":"UP"}`, cards list chalti hui.
 - **Shutdown.** Exec-form entrypoint aur graceful shutdown se request aadhi nahi marti.
 
 Agla chapter 28 capstone hai: yahi app, poora CRUD aur JWT ke saath, isi Compose par chalega.
@@ -328,11 +395,11 @@ Build stage mein Maven aur JDK hote hain, run stage mein sirf JRE aur JAR copy h
 :::qa
 Secret container ko kaise dete ho?
 ---
-Secret image mein kabhi nahi likhte, kyunki image ki har copy ke saath woh ghumega. Compose mein secret `.env` file se environment variable bankar aata hai, aur variable na ho to `${DB_PASSWORD:?...}` deploy wahin rok deta hai. `.env` git mein nahi jaati aur `.dockerignore` mein bhi hai.
+Secret image mein kabhi nahi likhte, kyunki image ki har copy ke saath woh ghumega. Compose mein secret `.env` file se environment variable bankar aata hai — chaaron variable (`DB_PASSWORD`, `LIBRARY_JWT_SECRET`, `MEERA_PASSWORD`, `RAVI_PASSWORD`) `up` se pehle `.env` mein hone chahiye — aur variable na ho to `${DB_PASSWORD:?...}` deploy wahin rok deta hai. `.env` git mein nahi jaati aur `.dockerignore` mein bhi hai.
 :::
 
 :::qa
 Deploy verify kaise karoge ki app sach mein chal raha hai?
 ---
-Pehle `docker compose ps` mein app aur db dono healthy dikhne chahiye, sirf Up nahi. Phir `curl http://localhost:8080/actuator/health` par `{"status":"UP"}` aur ek asli API call, jaise cards list, dono pass hone chahiye. Health `UP` aur data call dono milein tab deploy sahi hai.
+Pehle `docker compose ps` mein app aur db dono healthy dikhne chahiye, sirf Up nahi. Phir `curl http://localhost:8080/actuator/health` par `{"groups":["liveness","readiness"],"status":"UP"}` aur ek asli API call, jaise cards list, dono pass hone chahiye. Health `UP` aur data call dono milein tab deploy sahi hai.
 :::

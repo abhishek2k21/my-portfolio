@@ -28,7 +28,7 @@ Chhota example: JSON `{"name":"","fee":40}` par status `400` milta hai, jabki `{
 
 `GoodCard` sirf valid JSON post karta hai aur status aur returned naam dono print karta hai: `200` aur `Meera`.
 
-`@Valid` lagana bhoolna sabse aam galti hai: record par lage constraint annotations tab tak kuch nahi karte jab tak `@Valid` Boot ko unhe chalane ke liye na kahe, isliye akela `@RequestBody Card` khali naam ko seedhe method ke andar jaane deta hai. Number field par `@Min(1)` bhi bilkul isi tarah kaam karta hai jab fee kam se kam 1 honi chahiye (yahan uski zaroorat nahi kyunki sample `40` bhejta hai).
+`@Valid` lagana bhoolna sabse aam galti hai: record par lage constraint annotations tab tak kuch nahi karte jab tak `@Valid` Boot ko unhe chalane ke liye na kahe, isliye akela `@RequestBody Card` khali naam ko seedhe method ke andar jaane deta hai. Interview wala farq bhi yaad rakho: `@NotNull` `""` ko pass kar deta hai, `@NotEmpty` `"   "` (sirf spaces) ko pass kar deta hai, jabki `@NotBlank` `null`, `""` aur sirf-spaces wali string, teeno ko reject karta hai. Isliye naam ke liye `@NotBlank` sahi hai, `@NotNull` ya `@NotEmpty` nahi. Number field par `@Min(1)` bhi bilkul isi tarah kaam karta hai jab fee kam se kam 1 honi chahiye (yahan uski zaroorat nahi kyunki sample `40` bhejta hai).
 
 ### Jo aap print nahi karte
 
@@ -221,10 +221,10 @@ Meera
 
 Khali naam kabhi stored card nahi banta. Method call nahi hoti. Status 400 Boot ka jawab hai. Meera guzarti hai. Method naam return karti hai. Status 200 hai. `GoodCard` woh naam print karta hai taaki aap dekho method chali. Koi program Boot ka error document print nahi karta.
 
-Khud try karo. `{"name":"","fee":40}` ko kaun sa status milta hai?
+Khud try karo. Naya input: `{"name":"   ","fee":60}` post hua (naam mein sirf spaces hain). Kaun sa status milega?
 
 :::answer
-400. @NotBlank khali string pe fail hota hai. @Valid check chalaata hai. Method card() nahi chalti. Sample status print karta hai, error body nahi, kyunki us body mein timestamp hai.
+400. `@NotBlank` sirf-spaces wali string ko bhi reject karta hai, isliye `@Valid` check fail hota hai aur method `card()` nahi chalti. `@NotEmpty` hota to yeh naam pass ho jaata, aur `@NotNull` hota to `""` bhi pass ho jaata.
 :::
 
 ## Common mistakes
@@ -232,13 +232,13 @@ Khud try karo. `{"name":"","fee":40}` ko kaun sa status milta hai?
 - `@NotBlank` bina `@Valid` ke. Khali naam method mein chala jata hai.
 - Default 400 JSON print karna. Usme timestamp hai.
 - Naam ko `if` se check karna aur annotation bhi bhoolna, isliye do rules alag ho jaayein.
-- Sirf spaces wala naam. `@NotBlank` use bhi reject karta hai. Sample `""` use karta hai.
+- Naam par `@NotNull` ya `@NotEmpty` lagana. `@NotNull` `""` ko pass kar deta hai aur `@NotEmpty` sirf-spaces wale naam ko; `@NotBlank` `null`, `""` aur sirf spaces, teeno reject karta hai. Sample `""` use karta hai.
 - `Content-Type: application/json` bhoolna, isliye body `Card` nahi banti aur failure blank check nahi hai.
 - Nested object par `@Valid` bhoolna. Andar ke checks nahi chalenge aur khali city pass ho jaayegi.
 
 ## Summary
 
-- **Check.** Naam pe `@NotBlank`, argument pe `@Valid`.
+- **Check.** Naam pe `@NotBlank` (jo `null`, `""` aur sirf spaces teeno reject karta hai; `@NotNull` `""` pass karta hai aur `@NotEmpty` sirf spaces pass karta hai), argument pe `@Valid`.
 - **Khali/Theek.** `{"name":"","fee":40}` status 400 hai aur method nahi chalti; Meera status 200 hai aur body Meera hai.
 - **Body.** Default error document print nahi hota. Usme timestamp hai.
 - **Ek jagah.** Annotation hi rule hai. Method mein doosri copy mat rakho.
@@ -248,10 +248,10 @@ Aage advice us 400 ko `{"error":"name"}` banati hai, text mein ghadi ke bina.
 
 ## Practice
 
-1. Naya input: `{"name":"Rahul","fee":60}` post hua, wahi `@NotBlank` wala Card. Status kya hoga?
+1. Naya input: naam par `@NotBlank` ki jagah `@NotEmpty` laga hai, aur `{"name":"   ","fee":60}` post hua (sirf spaces). Status kya hoga, aur `@NotBlank` hota to?
 
 :::answer
-200. Naam blank nahi hai, isliye `@Valid` check pass hota hai aur method chalti hai.
+200 hoga, kyunki `@NotEmpty` sirf-spaces wali string ko pass kar deta hai aur method chal jaati hai. `@NotBlank` hota to wahi input 400 deta. Aur `@NotNull` to `""` ko bhi pass kar deta; isliye naam ke liye `@NotBlank` chuno.
 :::
 
 2. Naya input: Card ke andar `Address` hai jisme `@NotBlank String city` hai, par Card mein address field par `@Valid` nahi laga. `city` khali bhejne par kya hoga?
@@ -262,9 +262,9 @@ Request pass ho jaayegi, kyunki cascade validation ke bina andar ka check chalta
 ## Interview Q&A
 
 :::qa
-@Valid kya karta hai?
+@Valid kya karta hai, aur @NotBlank @NotNull/@NotEmpty se kaise alag hai?
 ---
-`@Valid` Boot ko kehta hai ki Jackson ke object banane ke baad aur method se pehle constraint annotations chalao. Check fail ho to method nahi chalti aur status 400 milta hai.
+`@Valid` Boot ko kehta hai ki Jackson ke object banane ke baad aur method se pehle constraint annotations chalao. Check fail ho to method nahi chalti aur status 400 milta hai. `@NotNull` sirf `null` rokta hai (`""` pass ho jaata hai), `@NotEmpty` `null` aur `""` rokta hai par sirf spaces pass kar deta hai, aur `@NotBlank` teeno rokta hai: `null`, `""` aur sirf spaces. Naam ke liye `@NotBlank` isliye sahi hai.
 :::
 
 :::qa

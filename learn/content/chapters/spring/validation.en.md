@@ -221,10 +221,10 @@ Meera
 
 The blank name never becomes a stored card. The method is not called. Status 400 is Boot's answer. Meera passes. The method returns the name. The status is 200. `GoodCard` prints that name so you can see the method did run. Neither program prints Boot's error document.
 
-Try it yourself. What status does `{"name":"","fee":40}` get?
+Try it yourself. New input: `{"name":"   ","fee":60}` is posted (the name is spaces only). What status comes back?
 
 :::answer
-400. @NotBlank fails on the empty string. @Valid makes the check run. The method card() does not run. The sample prints the status and not the error body, because that body includes a timestamp.
+400. `@NotBlank` rejects a spaces-only string too, so the `@Valid` check fails and the method `card()` does not run. With `@NotEmpty` that name would have passed, and with `@NotNull` even `""` would pass.
 :::
 
 ## Common mistakes
@@ -232,13 +232,13 @@ Try it yourself. What status does `{"name":"","fee":40}` get?
 - `@NotBlank` without `@Valid`. The blank name walks into the method.
 - Printing the default 400 JSON. It has a timestamp.
 - Checking the name with `if` and also forgetting the annotation, so two rules drift.
-- A space-only name. `@NotBlank` rejects that too. The sample uses `""`.
+- Putting `@NotNull` or `@NotEmpty` on the name. `@NotNull` lets `""` pass and `@NotEmpty` lets a spaces-only name pass; `@NotBlank` rejects `null`, `""`, and spaces only. The sample uses `""`.
 - Forgetting `Content-Type: application/json`, so the body is not a `Card` and the failure is not the blank check.
 - Forgetting `@Valid` on a nested object. The inner checks never run and an empty city passes.
 
 ## Summary
 
-- **Check.** `@NotBlank` on the name, `@Valid` on the argument.
+- **Check.** `@NotBlank` on the name (it rejects `null`, `""`, and spaces only; `@NotNull` lets `""` pass and `@NotEmpty` lets spaces only pass), `@Valid` on the argument.
 - **Blank/Good.** `{"name":"","fee":40}` is status 400 and the method does not run; Meera is status 200 and the body is Meera.
 - **Body.** The default error document is not printed. It contains a timestamp.
 - **One place.** The annotation is the rule. Do not keep a second copy in the method.
@@ -248,10 +248,10 @@ Next, advice turns that 400 into `{"error":"name"}` with no clock in the text.
 
 ## Practice
 
-1. New input: `{"name":"Rahul","fee":60}` is posted to the same `@NotBlank` Card. What is the status?
+1. New input: the name carries `@NotEmpty` instead of `@NotBlank`, and `{"name":"   ","fee":60}` is posted (spaces only). What is the status, and what if it were `@NotBlank`?
 
 :::answer
-200. The name is not blank, so the `@Valid` check passes and the method runs.
+200, because `@NotEmpty` lets a spaces-only string pass and the method runs. With `@NotBlank` the same input would give 400. And `@NotNull` would even let `""` pass; that is why a name gets `@NotBlank`.
 :::
 
 2. New input: the Card holds an `Address` with `@NotBlank String city`, but the address field in Card has no `@Valid`. What happens when `city` is sent empty?
@@ -262,9 +262,9 @@ The request passes, because without cascade validation the inner check never run
 ## Interview Q&A
 
 :::qa
-What does @Valid do?
+What does @Valid do, and how is @NotBlank different from @NotNull/@NotEmpty?
 ---
-`@Valid` tells Boot to run the constraint annotations after Jackson builds the object and before your method. A failed check means the method never runs and the status is 400.
+`@Valid` tells Boot to run the constraint annotations after Jackson builds the object and before your method. A failed check means the method never runs and the status is 400. `@NotNull` blocks only `null` (`""` passes), `@NotEmpty` blocks `null` and `""` but lets spaces only pass, and `@NotBlank` blocks all three: `null`, `""`, and spaces only. That is why a name gets `@NotBlank`.
 :::
 
 :::qa

@@ -139,16 +139,71 @@
 <p>Claims mein <code>subject</code> (kaun), <code>iat</code> (kab bana), <code>exp</code> (kab expire), aur <code>roles</code> hain. Access token sirf 15 minute jeeta hai. <code>JwtMiss</code> ek expire token banakar bhejta hai — signature sahi hai, phir bhi <code>401</code>, kyunki <code>exp</code> beet chuka hai. Chhota expiry isliye: token chori ho toh nuksaan 15 minute tak seemit hai. Token print nahi hota, kyunki <code>iat</code> har run badalta hai.</p>
 <p>Signing secret code mein hardcode nahi hai. Bean use <code>app.jwt.secret</code> property se padhta hai. Production mein yeh property environment variable ya secret manager se aayegi, har instance par ek hi, aur kabhi log nahi hogi. Is demo ke <code>main</code> mein har run ek random secret banta hai taaki sample bina asli secret ke chale — production mein aisa karoge toh restart par saare token mar jaayenge aur doosri instance token verify nahi kar paayegi.</p>
 <p>Chain stateless hai, CSRF band hai kyunki yeh Bearer token wali JSON API hai, browser form nahi. <code>/login</code> <code>permitAll</code> hai, baaki sab <code>authenticated</code>. CORS bean sirf <code>http://localhost:5173</code> ko ijazat deta hai — browser ka frontend doosre origin se aata hai, isliye <code>Authorization</code> header ke saath preflight pass hona chahiye. <code>allowedOrigins</code> mein <code>*</code> mat lagao jab credentials ya token ja rahe hon.</p>
-<figure class="code"><figcaption><span>pom.xml</span><span class="code__lang">XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;dependencies&gt;
+<p>Poora <code>pom.xml</code> yeh hai — copy karke code ke saath chalega. Parent Boot 4.2.0 hai; jin starter ke naam Boot 3.x mein alag hain, woh comment mein likhe hain. <code>spring-boot-starter-security</code> ka naam dono mein ek hai.</p>
+<figure class="code"><figcaption><span>pom.xml</span><span class="code__lang">XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot;
+         xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+         xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+  &lt;parent&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+    &lt;version&gt;4.2.0&lt;/version&gt;   &lt;!-- course version; interview baseline 3.x --&gt;
+    &lt;relativePath/&gt;
+  &lt;/parent&gt;
+  &lt;groupId&gt;dev.learn&lt;/groupId&gt;
+  &lt;artifactId&gt;library-security&lt;/artifactId&gt;
+  &lt;version&gt;0.0.1-SNAPSHOT&lt;/version&gt;
+  &lt;properties&gt;
+    &lt;java.version&gt;21&lt;/java.version&gt;
+  &lt;/properties&gt;
+  &lt;dependencies&gt;
+    &lt;!-- Boot 3.x name for the same starter: spring-boot-starter-web --&gt;
     &lt;dependency&gt;
-        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-        &lt;artifactId&gt;spring-boot-starter-security&lt;/artifactId&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-webmvc&lt;/artifactId&gt;
     &lt;/dependency&gt;
     &lt;dependency&gt;
-        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-        &lt;artifactId&gt;spring-boot-starter-security-oauth2-resource-server&lt;/artifactId&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
     &lt;/dependency&gt;
-&lt;/dependencies&gt;</code></pre></figure>
+    &lt;!-- same name in Boot 3.x --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-security&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;!-- Boot 3.x name: spring-boot-starter-oauth2-resource-server --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-security-oauth2-resource-server&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;com.h2database&lt;/groupId&gt;
+      &lt;artifactId&gt;h2&lt;/artifactId&gt;
+      &lt;scope&gt;runtime&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;!-- Boot 3.x: one spring-boot-starter-test instead of the split test starters --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-webmvc-test&lt;/artifactId&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;!-- Boot 3.x: org.springframework.security:spring-security-test --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-security-test&lt;/artifactId&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+  &lt;build&gt;
+    &lt;plugins&gt;
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+      &lt;/plugin&gt;
+    &lt;/plugins&gt;
+  &lt;/build&gt;
+&lt;/project&gt;</code></pre></figure>
 <h3 id="hi-refresh-token"><a href="#hi-refresh-token" tabindex="-1">Refresh token</a></h3>
 <p>Access token 15 minute mein marega, toh user ko baar-baar login na karna pade isliye refresh token hota hai: lamba jeene wala, opaque (random) token, jo sirf naya access token lene ke kaam aata hai. Server uska hash store karta hai, plain token nahi. Har use par rotation hota hai: purana revoke, naya issue. Logout par revoke. Agar revoke kiya hua purana token phir aaye, toh chori maan kar user ke saare refresh token revoke kar do.</p>
 <figure class="code"><figcaption><span>RefreshTokens.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
@@ -695,8 +750,8 @@ Meera
 200
 admin</code></pre></figure>
 <p>Line by line: <code>JwtMiss</code> bina token, galat password, kharab token, aur expire token — chaaron par <code>401</code> deta hai. <code>JwtPass</code> mein Meera login karke <code>/desk</code> par <code>200</code> aur <code>Meera</code> paati hai, <code>/admin</code> par <code>403</code>. Asha admin hai, use <code>/admin</code> par <code>200</code> aur <code>admin</code> milta hai. Token aur secret stdout par kabhi nahi aate.</p>
-<p>Khud try karo. Meera ka token <code>/desk</code> par chala par <code>/admin</code> par <code>403</code> kyun?</p>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Token ka signature sahi hai, isliye authentication pass hai aur subject Meera hai. Par roles claim mein sirf ROLE_USER hai, aur /admin par @PreAuthorize hasRole('ADMIN') hai. Pehchaan bani, ijaazat nahi — isliye 401 nahi, 403.</p></div></details>
+<p>Khud try karo. Naya input: Sana ke paas sahi <code>ROLE_USER</code> token hai aur woh <code>/admin</code> gayi; doosri request bina token ke <code>/desk</code> gayi. Dono ke status kya honge?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Sana ko 403: token ka signature sahi hai, pehchaan bani, par roles mein sirf ROLE_USER hai aur /admin par @PreAuthorize hasRole('ADMIN') hai. Bina token wali request ko 401: pehchaan hi nahi bani. Ijaazat fail 403 hai, pehchaan fail 401.</p></div></details>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Signature verification ko authorization kehna. Woh authentication hai; role check authorization hai.</li><li>Password plain text mein store ya <code>equals</code> se compare karna. BCrypt hash aur <code>matches</code> use karo.</li><li>Token bina <code>exp</code> ke banana. Chori token hamesha chalega; 15 minute ka expiry rakho.</li><li>Secret code mein hardcode ya log karna. Config/environment se lo.</li><li><code>@EnableMethodSecurity</code> bhoolna. <code>@PreAuthorize</code> chupchaap ignore ho jaata hai aur <code>/admin</code> khul jaata hai.</li><li>CORS mein <code>allowedOrigins(&quot;*&quot;)</code> token wali API par. Sirf apne frontend ka origin likho.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary" tabindex="-1">Summary</a></h2>
@@ -720,7 +775,7 @@ admin</code></pre></figure>
       <p class="kicker"><a href="../">Spring Boot</a> · Chapter 25 of 29</p>
       <p class="lede">A JWT is a signed token the client sends back so the server knows who they are.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=security">security</a> <a class="tag" href="../../../search/?tag=jwt">jwt</a> <a class="tag" href="../../../search/?tag=authentication">authentication</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-two-questions-authentication-and-authorization">Two questions: authentication and authorization</a></li><li><a href="#en-password-user-and-role">Password, user, and role</a></li><li><a href="#en-token-iat-exp-and-the-secret">Token: iat, exp, and the secret</a></li><li><a href="#en-refresh-token">Refresh token</a></li><li><a href="#en-hand-rolled-jwt-versus-oauth2">Hand-rolled JWT versus OAuth2</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
@@ -742,16 +797,71 @@ admin</code></pre></figure>
 <p>The claims hold <code>subject</code> (who), <code>iat</code> (issued at), <code>exp</code> (expires at), and <code>roles</code>. The access token lives only 15 minutes. <code>JwtMiss</code> builds an expired token and sends it — the signature is valid, yet the answer is <code>401</code>, because <code>exp</code> has passed. Short expiry limits the damage if a token is stolen to 15 minutes. The token is never printed, because <code>iat</code> changes every run.</p>
 <p>The signing secret is not hardcoded in code. The bean reads it from the <code>app.jwt.secret</code> property. In production that property comes from an environment variable or a secret manager, identical on every instance, and is never logged. This demo's <code>main</code> generates a random secret per run so the sample works without a real secret — do that in production and every restart kills all tokens and a second instance cannot verify them.</p>
 <p>The chain is stateless and CSRF is off because this is a Bearer-token JSON API, not a browser form. <code>/login</code> is <code>permitAll</code>; everything else is <code>authenticated</code>. The CORS bean allows only <code>http://localhost:5173</code> — the browser frontend comes from another origin, so the preflight with the <code>Authorization</code> header must pass. Never put <code>*</code> in <code>allowedOrigins</code> when tokens or credentials travel.</p>
-<figure class="code"><figcaption><span>pom.xml</span><span class="code__lang">XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;dependencies&gt;
+<p>Here is the complete <code>pom.xml</code> — copy it and the code runs with it. The parent is Boot 4.2.0; starters whose names differ in Boot 3.x say so in a comment. <code>spring-boot-starter-security</code> has the same name in both.</p>
+<figure class="code"><figcaption><span>pom.xml</span><span class="code__lang">XML</span><button type="button" data-copy>Copy</button></figcaption><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot;
+         xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+         xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+  &lt;parent&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+    &lt;version&gt;4.2.0&lt;/version&gt;   &lt;!-- course version; interview baseline 3.x --&gt;
+    &lt;relativePath/&gt;
+  &lt;/parent&gt;
+  &lt;groupId&gt;dev.learn&lt;/groupId&gt;
+  &lt;artifactId&gt;library-security&lt;/artifactId&gt;
+  &lt;version&gt;0.0.1-SNAPSHOT&lt;/version&gt;
+  &lt;properties&gt;
+    &lt;java.version&gt;21&lt;/java.version&gt;
+  &lt;/properties&gt;
+  &lt;dependencies&gt;
+    &lt;!-- Boot 3.x name for the same starter: spring-boot-starter-web --&gt;
     &lt;dependency&gt;
-        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-        &lt;artifactId&gt;spring-boot-starter-security&lt;/artifactId&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-webmvc&lt;/artifactId&gt;
     &lt;/dependency&gt;
     &lt;dependency&gt;
-        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-        &lt;artifactId&gt;spring-boot-starter-security-oauth2-resource-server&lt;/artifactId&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
     &lt;/dependency&gt;
-&lt;/dependencies&gt;</code></pre></figure>
+    &lt;!-- same name in Boot 3.x --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-security&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;!-- Boot 3.x name: spring-boot-starter-oauth2-resource-server --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-security-oauth2-resource-server&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;com.h2database&lt;/groupId&gt;
+      &lt;artifactId&gt;h2&lt;/artifactId&gt;
+      &lt;scope&gt;runtime&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;!-- Boot 3.x: one spring-boot-starter-test instead of the split test starters --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-webmvc-test&lt;/artifactId&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;!-- Boot 3.x: org.springframework.security:spring-security-test --&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-security-test&lt;/artifactId&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+  &lt;build&gt;
+    &lt;plugins&gt;
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+      &lt;/plugin&gt;
+    &lt;/plugins&gt;
+  &lt;/build&gt;
+&lt;/project&gt;</code></pre></figure>
 <h3 id="en-refresh-token"><a href="#en-refresh-token" tabindex="-1">Refresh token</a></h3>
 <p>The access token dies in 15 minutes, so a refresh token avoids logging in again and again: a long-lived, opaque (random) token used only to get a new access token. The server stores its hash, not the plain token. Every use rotates it: old revoked, new issued. Logout revokes it. If a revoked old token shows up again, treat it as theft and revoke all of the user's refresh tokens.</p>
 <figure class="code"><figcaption><span>RefreshTokens.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
@@ -1298,8 +1408,8 @@ Meera
 200
 admin</code></pre></figure>
 <p>Line by line: <code>JwtMiss</code> returns <code>401</code> for no token, wrong password, junk token, and expired token. In <code>JwtPass</code>, Meera logs in, gets <code>200</code> and <code>Meera</code> on <code>/desk</code>, and <code>403</code> on <code>/admin</code>. Asha is admin and gets <code>200</code> and <code>admin</code> on <code>/admin</code>. The token and secret never reach stdout.</p>
-<p>Try it yourself. Why did Meera's token work on <code>/desk</code> but get <code>403</code> on <code>/admin</code>?</p>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The signature is valid, so authentication passes and the subject is Meera. But the roles claim holds only ROLE_USER, and /admin has @PreAuthorize hasRole('ADMIN'). Identity established, permission denied — so 403, not 401.</p></div></details>
+<p>Try it yourself. New input: Sana holds a valid <code>ROLE_USER</code> token and calls <code>/admin</code>; a second request calls <code>/desk</code> with no token. What status does each get?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Sana gets 403: the signature is valid and identity is established, but her roles hold only ROLE_USER and /admin has @PreAuthorize hasRole('ADMIN'). The token-less request gets 401: identity was never established. Permission failure is 403, identity failure is 401.</p></div></details>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes" tabindex="-1">Common mistakes</a></h2>
 <ul><li>Calling signature verification &quot;authorization&quot;. It is authentication; the role check is authorization.</li><li>Storing a password in plain text or comparing with <code>equals</code>. Use a BCrypt hash and <code>matches</code>.</li><li>Issuing a token with no <code>exp</code>. A stolen token works forever; keep a 15-minute expiry.</li><li>Hardcoding or logging the secret. Take it from config or the environment.</li><li>Forgetting <code>@EnableMethodSecurity</code>. <code>@PreAuthorize</code> is silently ignored and <code>/admin</code> opens up.</li><li>CORS <code>allowedOrigins(&quot;*&quot;)</code> on a token API. Name only your frontend's origin.</li></ul>
 <h2 id="en-summary"><a href="#en-summary" tabindex="-1">Summary</a></h2>

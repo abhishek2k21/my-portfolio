@@ -68,15 +68,15 @@ class LibraryApplication {
 
 Starter woh hai jisse aap room ki type maangte ho. Web starter add karo (chapter 2), to Boot ko classpath pe web classes dikhti hain. Phir woh server aur web beans bana deta hai. Starter nahi, to server nahi.
 
-Auto-configuration ke beans conditional hote hain. `@ConditionalOnClass` ka matlab: yeh bean tabhi banao jab woh class classpath pe ho. `@ConditionalOnMissingBean` ka matlab: tabhi banao jab aapne apna bean na banaya ho. Aapka bean hamesha jeet-ta hai, Boot peeche hat jaata hai.
+Auto-configuration ke beans conditional hote hain. `@ConditionalOnClass` ka matlab: yeh bean tabhi banao jab woh class classpath pe ho. `@ConditionalOnMissingBean` ka matlab: tabhi banao jab aapne apna bean na banaya ho. Yeh bharosa sirf auto-configuration mein hai, kyunki Boot auto-configuration ko aapki config ke baad process karta hai—tab tak aapka bean dikh chuka hota hai, isliye Boot peeche hat jaata hai. Apni `@Configuration` class mein yahi annotation order par nirbhar hai: condition aapke doosre bean ke register hone se pehle check ho jaaye to duplicate bean ban sakta hai. Isliye `@ConditionalOnMissingBean` ko auto-configuration ka tool samjho, apni config ka nahi.
 
 ```java
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
-@Configuration
-class FeeConfig {
+@AutoConfiguration // Boot ise aapki config ke baad process karta hai
+class FeeAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     Fee fee() {
@@ -174,10 +174,10 @@ class Gate {
 
 `HiddenNew` compile hota hai aur chalta hai. Yahi dhoka hai. Gate us `Fee` se poochti hai jo usne khud banayi. Woh `Fee` 50 kehti hai. `main` mein koi line 40 pass nahi kar sakti, kyunki `Gate` ka constructor koi argument nahi leta. `HandWire` tab compile nahi hota jab aap fee bhool jao. Yahi maqsad hai. Gayab helper chup ke galat number nahi deta. Compiler file rok deta hai. `charge` sirf woh fee padhta hai jo use mili. 40 isliye print hota hai kyunki `main` ne `new Fee(40)` chuna.
 
-Khud try karo. `HandWire` mein fee 40 se banti hai. `charge()` kya print karta hai, aur 40 kisne chuna?
+Khud try karo. Ek parking desk ko `new Desk(new Fee(75))` se banaya gaya hai, aur `charge()` usi fee ki price return karta hai. Kya print hoga, aur 75 kisne chuna? Desk ke andar `new Fee()` hota to kya badalta?
 
 :::answer
-40. main ne new Fee(40) se chuna aur woh object gate ko diya. Gate new call nahi karti. HiddenNew 50 print karta hai kyunki uski fee gate ke andar banti hai aur 50 hardcoded hai. Fix constructor hai. Har method mein alag number daalna fix nahi hai.
+75 print hoga. main ne new Fee(75) se chuna aur woh object desk ko diya; desk khud new nahi karti. Desk ke andar new Fee() hota to main 75 de hi nahi sakti thi—desk apni hardcoded price print karti, jaise HiddenNew mein 50 hua tha.
 :::
 
 ## Common mistakes
@@ -185,7 +185,7 @@ Khud try karo. `HandWire` mein fee 40 se banti hai. `charge()` kya print karta h
 - Spring ko language maan lena. Woh library hai, aur Boot us library ko start karta hai.
 - Fee chahiye us class ke andar `new Fee()` rakhna, phir yeh dekhna ki test price kyun nahi badal sakta.
 - Compile hone wale program ko sahi maan lena. `HiddenNew` compile hota hai aur 50 print karta hai.
-- Annotation ka intezaar karna jab constructor mein helper dena Java Core mein pehle se hai.
+- Annotation ka intezaar karna jab constructor mein helper dena Java Core mein pehle se hai. Aur `@ConditionalOnMissingBean` ko apni `@Configuration` mein lagakar hamesha peeche hatne ki ummeed karna: woh bharosa sirf auto-configuration mein hai, apni config mein order matter karta hai aur duplicate bean ban sakta hai.
 - Ek fee share karne ke liye number 40 ko do classes mein copy karna. Wahi object pass karo.
 - Versions mix karna: is Boot 4.2.0 course mein Boot 3 ke starter naam likhna, ya Boot 3.x interview jawab mein ulta karna.
 
@@ -193,7 +193,7 @@ Khud try karo. `HandWire` mein fee 40 se banti hai. `charge()` kya print karta h
 
 - **Andar ka new.** Gate ke andar `new` fee ko chhupata hai. Print 50 hai, aur 40 andar aa nahi sakti.
 - **Injection.** `main` `Fee(40)` banati hai aur use deti hai. Print 40 hai.
-- **Auto-configuration.** `@SpringBootApplication` matlab config, auto-configuration, aur component scan. Aap apna bean banao to conditional bean peeche hat jaata hai; `--debug` conditions report dikhata hai.
+- **Auto-configuration.** `@SpringBootApplication` matlab config, auto-configuration, aur component scan. `@ConditionalOnMissingBean` auto-configuration mein peeche hat-ta hai kyunki woh aapki config ke baad process hoti hai; apni `@Configuration` mein woh order-dependent hai. `--debug` conditions report dikhata hai.
 - **Starters.** Starter jars ko classpath pe rakhta hai. Phir Boot matching beans banata hai, jaise web starter pe server.
 - **Versions.** Yeh course Boot 4.2.0 hai. Interview baseline Boot 3.x hai, aur jahan farak hai wahan dono naam milenge.
 
@@ -210,7 +210,7 @@ Aage Boot project ke folders ka fixed set hota hai, aur ek file jo starters ki l
 2. Aap apna `Fee` bean banate ho, price 55. Boot ki auto-configuration ke paas bhi ek `Fee` bean hai, `@ConditionalOnMissingBean` ke saath, price 40. Kaun si price use hogi, aur kyun, yeh kaise check karoge?
 
 :::answer
-55 use hogi. @ConditionalOnMissingBean ka matlab hai Boot apna bean tabhi banata hai jab aapne koi na banaya ho, isliye woh peeche hat jaata hai. --debug ke saath start karo aur conditions report padho: aapka bean positive match hai, Boot ka bean negative match hai.
+55 use hogi. Boot auto-configuration ko aapki config ke baad process karta hai, isliye @ConditionalOnMissingBean ko aapka Fee bean dikh jaata hai aur Boot apna bean nahi banata. Yeh bharosa apni @Configuration class mein mat rakho—wahan condition pehle check ho jaaye to duplicate bean ban sakta hai. --debug ke saath start karo aur conditions report padho: aapka bean positive match hai, Boot ka bean negative match hai.
 :::
 
 ## Interview Q&A
@@ -236,7 +236,7 @@ Bolo: "Yeh ek mein teen annotations hain: @SpringBootConfiguration, @EnableAutoC
 :::qa
 Auto-configuration kaise decide karti hai ki kya banana hai?
 ---
-Bolo: "Woh conditions check karti hai, jaise classpath pe @ConditionalOnClass aur @ConditionalOnMissingBean. Main apna bean banaoon to Boot peeche hat jaata hai, aur --debug conditions report print karta hai."
+Bolo: "Woh conditions check karti hai, jaise classpath pe @ConditionalOnClass aur @ConditionalOnMissingBean. Auto-configuration meri config ke baad process hoti hai, isliye main apna bean banaoon to Boot peeche hat jaata hai; apni @Configuration mein @ConditionalOnMissingBean order-dependent hai. --debug conditions report print karta hai."
 :::
 
 :::qa

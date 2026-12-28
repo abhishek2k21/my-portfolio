@@ -44,17 +44,73 @@ Signing secret code mein hardcode nahi hai. Bean use `app.jwt.secret` property s
 
 Chain stateless hai, CSRF band hai kyunki yeh Bearer token wali JSON API hai, browser form nahi. `/login` `permitAll` hai, baaki sab `authenticated`. CORS bean sirf `http://localhost:5173` ko ijazat deta hai — browser ka frontend doosre origin se aata hai, isliye `Authorization` header ke saath preflight pass hona chahiye. `allowedOrigins` mein `*` mat lagao jab credentials ya token ja rahe hon.
 
+Poora `pom.xml` yeh hai — copy karke code ke saath chalega. Parent Boot 4.2.0 hai; jin starter ke naam Boot 3.x mein alag hain, woh comment mein likhe hain. `spring-boot-starter-security` ka naam dono mein ek hai.
+
 ```xml pom.xml
-<dependencies>
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>   <!-- course version; interview baseline 3.x -->
+    <relativePath/>
+  </parent>
+  <groupId>dev.learn</groupId>
+  <artifactId>library-security</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <properties>
+    <java.version>21</java.version>
+  </properties>
+  <dependencies>
+    <!-- Boot 3.x name for the same starter: spring-boot-starter-web -->
     <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-security</artifactId>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
     <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
     </dependency>
-</dependencies>
+    <!-- same name in Boot 3.x -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <!-- Boot 3.x name: spring-boot-starter-oauth2-resource-server -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <!-- Boot 3.x: one spring-boot-starter-test instead of the split test starters -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Boot 3.x: org.springframework.security:spring-security-test -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
 ```
 
 ### Refresh token
@@ -635,10 +691,10 @@ admin
 
 Line by line: `JwtMiss` bina token, galat password, kharab token, aur expire token — chaaron par `401` deta hai. `JwtPass` mein Meera login karke `/desk` par `200` aur `Meera` paati hai, `/admin` par `403`. Asha admin hai, use `/admin` par `200` aur `admin` milta hai. Token aur secret stdout par kabhi nahi aate.
 
-Khud try karo. Meera ka token `/desk` par chala par `/admin` par `403` kyun?
+Khud try karo. Naya input: Sana ke paas sahi `ROLE_USER` token hai aur woh `/admin` gayi; doosri request bina token ke `/desk` gayi. Dono ke status kya honge?
 
 :::answer
-Token ka signature sahi hai, isliye authentication pass hai aur subject Meera hai. Par roles claim mein sirf ROLE_USER hai, aur /admin par @PreAuthorize hasRole('ADMIN') hai. Pehchaan bani, ijaazat nahi — isliye 401 nahi, 403.
+Sana ko 403: token ka signature sahi hai, pehchaan bani, par roles mein sirf ROLE_USER hai aur /admin par @PreAuthorize hasRole('ADMIN') hai. Bina token wali request ko 401: pehchaan hi nahi bani. Ijaazat fail 403 hai, pehchaan fail 401.
 :::
 
 ## Common mistakes

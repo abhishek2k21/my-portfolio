@@ -44,17 +44,73 @@ The signing secret is not hardcoded in code. The bean reads it from the `app.jwt
 
 The chain is stateless and CSRF is off because this is a Bearer-token JSON API, not a browser form. `/login` is `permitAll`; everything else is `authenticated`. The CORS bean allows only `http://localhost:5173` — the browser frontend comes from another origin, so the preflight with the `Authorization` header must pass. Never put `*` in `allowedOrigins` when tokens or credentials travel.
 
+Here is the complete `pom.xml` — copy it and the code runs with it. The parent is Boot 4.2.0; starters whose names differ in Boot 3.x say so in a comment. `spring-boot-starter-security` has the same name in both.
+
 ```xml pom.xml
-<dependencies>
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>   <!-- course version; interview baseline 3.x -->
+    <relativePath/>
+  </parent>
+  <groupId>dev.learn</groupId>
+  <artifactId>library-security</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <properties>
+    <java.version>21</java.version>
+  </properties>
+  <dependencies>
+    <!-- Boot 3.x name for the same starter: spring-boot-starter-web -->
     <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-security</artifactId>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
     <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
     </dependency>
-</dependencies>
+    <!-- same name in Boot 3.x -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <!-- Boot 3.x name: spring-boot-starter-oauth2-resource-server -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <!-- Boot 3.x: one spring-boot-starter-test instead of the split test starters -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Boot 3.x: org.springframework.security:spring-security-test -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
 ```
 
 ### Refresh token
@@ -635,10 +691,10 @@ admin
 
 Line by line: `JwtMiss` returns `401` for no token, wrong password, junk token, and expired token. In `JwtPass`, Meera logs in, gets `200` and `Meera` on `/desk`, and `403` on `/admin`. Asha is admin and gets `200` and `admin` on `/admin`. The token and secret never reach stdout.
 
-Try it yourself. Why did Meera's token work on `/desk` but get `403` on `/admin`?
+Try it yourself. New input: Sana holds a valid `ROLE_USER` token and calls `/admin`; a second request calls `/desk` with no token. What status does each get?
 
 :::answer
-The signature is valid, so authentication passes and the subject is Meera. But the roles claim holds only ROLE_USER, and /admin has @PreAuthorize hasRole('ADMIN'). Identity established, permission denied — so 403, not 401.
+Sana gets 403: the signature is valid and identity is established, but her roles hold only ROLE_USER and /admin has @PreAuthorize hasRole('ADMIN'). The token-less request gets 401: identity was never established. Permission failure is 403, identity failure is 401.
 :::
 
 ## Common mistakes

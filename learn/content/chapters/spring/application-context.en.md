@@ -32,7 +32,12 @@ The four `System.setProperty` lines keep the sample's output down to the price a
 
 ### One bean, one type
 
-`DeskBoot` uses the same startup with a different component: `DeskBean.name()` returns `mess`, so that word is printed. The context scan finds it the same way without you calling `new`. If two components shared the same type, `getBean` would have no way to choose. When does it fail? If another bean needs that type in its constructor, the injection point is filled during startup, so startup fails. If only `main` calls `getBean` by type, startup succeeds and that lookup call fails. Chapter 3 showed `@Primary` and `@Qualifier` for choosing.
+`DeskBoot` uses the same startup with a different component: `DeskBean.name()` returns `mess`, so that word is printed. The context scan finds it the same way without you calling `new`. If two components shared the same type, `getBean` would have no way to choose. When does it fail? If another bean needs that type in its constructor, the injection point is filled during startup, so startup fails. If only `main` calls `getBean` by type, startup succeeds and that lookup call fails. Choosing depends on the place: at a constructor or field injection point, `@Qualifier` can name the exact bean (chapter 3), but a type-only `getBean(Fee.class)` has nowhere to put a qualifier. There, only `@Primary` makes a default winner, or a named lookup like `getBean("messFee", Fee.class)` returns the exact bean.
+
+```java
+Fee fee = ctx.getBean("messFee", Fee.class); // exact bean, by name
+// ctx.getBean(Fee.class); // two Fee beans + no @Primary = fails; no @Qualifier fits here
+```
 
 `getBean` is the typed version of `get` from `TinyBox`: the cast is gone because you passed the class, while the storage idea is the same—the context holds the instance, so a second `getBean` in the same run returns that same instance. The scope chapter will show the case where each request builds a new object. Leave the object's identity out of the print and print the price or name instead, since those values stay stable across runs.
 
@@ -126,16 +131,16 @@ mess
 
 `run` builds the context and returns it. `getBean` finds the one component of that type. `FeeBean.price` is 40 because that is the method body. `main` did not pass the value. `DeskBean.name` is `mess` for the same reason. The properties keep the banner and the logs out of the print. Close the context when the print is done. A missing component makes `getBean` throw, and this site fails the run. Both classes here are present and scanned.
 
-Try it yourself. Who calls `new FeeBean()` in `GateBoot`, and what is printed?
+Try it yourself. Suppose `FeeBean.price()` returns 65 instead of 40, and `main` still calls `getBean(FeeBean.class)`. What is printed, and who calls `new FeeBean()`?
 
 :::answer
-Nobody in the source calls new FeeBean(). The context does, because of @Component, during SpringApplication.run. The print is 40. getBean only looks the object up. If the annotation were missing, getBean would throw and there would be no 40.
+65 is printed, because the price comes from the method body, not from main. Nobody in the source writes new FeeBean(): the context sees @Component and creates the object during SpringApplication.run, and getBean only looks it up and returns it.
 :::
 
 ## Common mistakes
 
 - Calling `new FeeBean()` and also marking it `@Component`, then wondering which object you are holding.
-- Two `@Component` classes of one type with no `@Primary` or `@Qualifier`, so injection or `getBean` cannot choose.
+- Two `@Component` classes of one type with no `@Primary`, so a type-only `getBean` cannot choose. `@Qualifier` will not help there—it only goes on an injection point; give the lookup a name, like `getBean("messFee", Fee.class)`.
 - A component outside the application's package tree. Subpackages are scanned; a sibling package is not.
 - Forgetting to close the context in a short program, so the process sits there.
 - Leaving the banner on in a sample whose expected output is a single number.
@@ -146,7 +151,7 @@ Nobody in the source calls new FeeBean(). The context does, because of @Componen
 - **Context.** `SpringApplication.run` builds the box and returns it. A bean is an object the framework manages.
 - **Scan.** `@SpringBootApplication` scans `dev.learn.library` and its subpackages. A sibling package is not scanned.
 - **Lookup.** `getBean(FeeBean.class)` returns the fee. The print is 40. `DeskBean.name()` prints `mess`.
-- **Ambiguity timing.** Two beans of one type fail at startup if an injection point needs them, or at the `getBean` call if only `main` looks them up.
+- **Ambiguity timing.** Two beans of one type fail at startup if an injection point needs them, or at the `getBean` call if only `main` looks them up. A type-only lookup needs `@Primary` or a named `getBean`; `@Qualifier` is only for injection points.
 - **Quiet.** The four properties keep logs out of the sample output.
 
 Next, `@Service`, `@Repository`, and `@Controller` are names for the same kind of bean, chosen so a reader can see the layer (chapter 5).
@@ -159,10 +164,10 @@ Next, `@Service`, `@Repository`, and `@Controller` are names for the same kind o
 ClockBean is built, because dev.learn.library.time is a subpackage of the scanned package. The class in dev.learn.other is in a sibling package, so the scan does not see it.
 :::
 
-2. Two `Fee` beans exist. No other bean injects `Fee`. Only `main` calls `getBean(Fee.class)`. Does startup fail, or does the lookup fail?
+2. Two `Notice` beans exist, `gateNotice` and `labNotice`, with no `@Primary`. No other bean injects `Notice`. Only `main` calls `getBean(Notice.class)`. Does startup fail or the lookup, and how do you fix the lookup?
 
 :::answer
-The lookup fails. Startup succeeds because no injection point needs a Fee during startup. The getBean call in main cannot choose between two beans, so that call throws. Add @Primary or @Qualifier to choose (chapter 3).
+The lookup fails. Startup succeeds because no injection point needs a Notice during startup, but getBean(Notice.class) cannot choose between two beans, so that call throws. Fix: put @Primary on one bean, or ask by name—getBean("labNotice", Notice.class). @Qualifier cannot go here, because a type-only lookup has nowhere to put a qualifier; it belongs on a constructor or field injection point (chapter 3).
 :::
 
 ## Interview Q&A
@@ -182,7 +187,7 @@ Say: "It combines @SpringBootConfiguration, @EnableAutoConfiguration, and @Compo
 :::qa
 When do two beans of one type fail?
 ---
-Say: "If a constructor needs that type, startup fails while filling the injection point. If only main calls getBean, that lookup call fails. @Primary or @Qualifier fixes the choice."
+Say: "If a constructor needs that type, startup fails while filling the injection point. If only main calls getBean by type, that lookup call fails. There, @Primary or a named getBean works; @Qualifier only goes on an injection point, not on a type-only lookup."
 :::
 
 :::qa
