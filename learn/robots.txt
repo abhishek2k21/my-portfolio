@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://abhishek2k21.github.io/my-portfolio/learn/sitemap.xml
