@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>iwilllearn — CI-Verified Backend Engineering Platform</title>
+    <meta
+      name="description"
+      content="iwilllearn is a bilingual (Hinglish + English) backend engineering learning platform with 587 CI-verified chapters, 8 Docker Break & Fix production labs, and a Java 21 + Spring Boot 3.4.1 backend."
+    />
+    <meta name="theme-color" content="#0c0c0d" />
+    <link rel="canonical" href="https://my-portfolio-ashy-eight-56.vercel.app/work/iwilllearn/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Abhishek Kumar" />
+    <meta property="og:title" content="iwilllearn — CI-Verified Backend Engineering Platform" />
+    <meta
+      property="og:description"
+      content="587 bilingual chapters, Zero-Lie JDK 21 & SQL CI verification, 8 Docker Break & Fix labs, isolated Java 21 code sandbox, and Spring Boot 3.4.1 + PostgreSQL 16 + Redis 7 backend."
+    />
+    <meta property="og:url" content="https://my-portfolio-ashy-eight-56.vercel.app/work/iwilllearn/" />
+    <meta property="og:image" content="https://my-portfolio-ashy-eight-56.vercel.app/og-image.png" />
+    <meta property="og:image:alt" content="Abhishek Kumar portfolio preview" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="iwilllearn — CI-Verified Backend Engineering Platform" />
+    <meta
+      name="twitter:description"
+      content="Bilingual backend engineering platform with CI-verified Java 21/SQL snippets, 8 Docker Break & Fix labs, and a Spring Boot 3.4.1 API."
+    />
+    <meta name="twitter:image" content="https://my-portfolio-ashy-eight-56.vercel.app/og-image.png" />
+
+    <link rel="icon" href="../../favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+
+    <link rel="stylesheet" href="../../assets/css/tokens.css" />
+    <link rel="stylesheet" href="../../assets/css/base.css" />
+    <link rel="stylesheet" href="../../assets/css/layout.css" />
+    <link rel="stylesheet" href="../../assets/css/components.css" />
+    <link rel="stylesheet" href="../../assets/css/case-study.css" />
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("js");
+        var saved = null;
+        try {
+          saved = localStorage.getItem("ak-theme");
+        } catch (error) {
+          saved = null;
+        }
+        if (saved === "light" || saved === "dark") {
+          if (saved === "light") root.setAttribute("data-theme", "light");
+        } else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+          root.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+  </head>
+  <body class="case-study">
+    <header class="masthead">
+      <div class="wrap masthead__inner">
+        <a class="brand" href="../../#home">
+          <span class="brand__mark" aria-hidden="true">◆</span>
+          <span>Abhishek Kumar</span>
+          <span class="brand__role">Java Backend Developer · 2+ Years</span>
+        </a>
+
+        <nav class="nav" id="site-nav" aria-label="Case study navigation">
+          <a class="nav__link" href="../../#work">Work</a>
+          <a class="nav__link" href="../../#experience">Experience</a>
+          <a class="nav__link" href="../../#skills">Skills</a>
+          <a class="nav__link" href="../../#education">Education</a>
+          <a class="nav__link" href="../../#contact">Contact</a>
+        </nav>
+
+        <div class="masthead__tools">
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="Switch to light theme"
+          >
+            <svg class="i icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+            <svg class="i icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.5 14.6A8.5 8.5 0 1 1 9.4 3.5a6.6 6.6 0 0 0 11.1 11.1Z" />
+            </svg>
+          </button>
+
+          <button
+            class="menu-btn"
+            type="button"
+            data-menu-toggle
+            aria-expanded="false"
+            aria-controls="site-nav"
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="case-shell">
+      <section class="case-hero">
+        <div class="case-hero__inner">
+          <a class="case-link" href="../../#work">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            Back to work
+          </a>
+
+          <p class="case-kicker">Case study</p>
+          <h1 class="case-title">iwilllearn</h1>
+          <p class="case-pitch">
+            Bilingual (Hinglish + English) backend engineering platform where
+            every Java 21 program, SQL query, and production Break &amp; Fix lab
+            is verified in CI, backed by a Spring Boot 3.4.1 API and isolated
+            Java sandbox runner.
+          </p>
+          <div class="tag-row" aria-label="Tech stack">
+            <span class="tag">Java 21</span>
+            <span class="tag">Spring Boot 3.4</span>
+            <span class="tag">Spring Security</span>
+            <span class="tag">OAuth2 + JWT</span>
+            <span class="tag">PostgreSQL 16</span>
+            <span class="tag">Flyway</span>
+            <span class="tag">Redis 7 (Lua)</span>
+            <span class="tag">Testcontainers</span>
+            <span class="tag">Node.js SSG</span>
+            <span class="tag">Playwright</span>
+            <span class="tag">Docker Compose</span>
+          </div>
+          <div class="case-links">
+            <a
+              class="case-link"
+              href="https://abhishek2k21.github.io/iwilllearn/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Live site
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17 17 7M9 7h8v8" />
+              </svg>
+            </a>
+            <a
+              class="case-link"
+              href="https://github.com/abhishek2k21/iwilllearn"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17 17 7M9 7h8v8" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <div class="case-page">
+        <section class="case-section" aria-labelledby="at-a-glance">
+          <div class="case-section__title">
+            <span class="case-section__num">01</span>
+            <h2 class="case-section__heading" id="at-a-glance">At a glance</h2>
+          </div>
+
+          <div class="case-grid">
+            <div class="case-metadata" aria-label="Project facts">
+              <div class="case-meta">
+                <span class="case-meta__label">Role</span>
+                <span class="case-meta__value">Creator &amp; solo architect</span>
+              </div>
+              <div class="case-meta">
+                <span class="case-meta__label">Scale</span>
+                <span class="case-meta__value">587 chapters · 622 Java files · 39 courses · 8 Docker Break &amp; Fix labs</span>
+              </div>
+              <div class="case-meta">
+                <span class="case-meta__label">Backend Stack</span>
+                <span class="case-meta__value">Java 21, Spring Boot 3.4.1, Spring Security (OAuth2 + JWT), PostgreSQL 16, Flyway, Redis 7, Testcontainers, Prometheus</span>
+              </div>
+              <div class="case-meta">
+                <span class="case-meta__label">Build &amp; CI</span>
+                <span class="case-meta__value">Node 22 static builder, JDK 21 compile/run verifier, SQLite query runner, Playwright smoke suite</span>
+              </div>
+            </div>
+
+            <div class="case-copy">
+              <p>
+                Millions of engineering students in India grasp backend intuition
+                fastest in Hinglish, yet get filtered out in interviews conducted
+                in English—and spend hours debugging broken, unverified tutorial
+                snippets that silently drifted out of date.
+              </p>
+              <p>
+                I built <strong>iwilllearn</strong> to bridge both gaps on one
+                URL: instant Hinglish-to-English switching with a 90-second
+                Interview Mode, a Zero-Lie CI pipeline that compiles and checks
+                every runnable snippet before deployment, 8 reproducible Docker
+                production failure labs, and a Spring Boot 3.4.1 backend for
+                OAuth2/JWT auth, adaptive 30-minute cram plans, and sandboxed
+                Java 21 execution.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="case-section" aria-labelledby="problem">
+          <div class="case-section__title">
+            <span class="case-section__num">02</span>
+            <h2 class="case-section__heading" id="problem">The problem</h2>
+          </div>
+
+          <div class="case-copy">
+            <p>
+              Technical blogs and courses rot quickly: a Spring Security filter
+              or SQL query written in Markdown stops compiling two minor releases
+              later, leaving learners unsure whether their mental model or the
+              tutorial itself is wrong. Worse, almost no learning platform lets
+              engineers reproduce real production incidents like HikariCP pool
+              starvation, Hibernate N+1 explosions, or Kafka consumer rebalance
+              loops locally.
+            </p>
+            <p>
+              At the same time, the platform had to work reliably even on
+              low-connectivity campus networks—meaning content delivery had to
+              stay static, zero-latency, and offline-resilient while user
+              progress, quiz analytics, adaptive cram ranking, and live Java
+              code execution ran cleanly through an additive Spring Boot API.
+            </p>
+          </div>
+        </section>
+
+        <section class="case-section" aria-labelledby="built">
+          <div class="case-section__title">
+            <span class="case-section__num">03</span>
+            <h2 class="case-section__heading" id="built">What I built</h2>
+          </div>
+
+          <ul class="case-bullets">
+            <li>
+              <strong>Zero-Lie CI Content Compiler (<code>build.mjs</code>):</strong>
+              Custom static generator across 587 bilingual chapters and 39
+              courses that compiles and runs every Java snippet on JDK 21,
+              executes every SQL query in SQLite with stdout diffing, validates
+              live <code>:::code-ref</code> slices pulled straight from
+              <code>api/</code> against line drift, and runs Playwright browser
+              smoke checks in GitHub Actions.
+            </li>
+            <li>
+              <strong>Spring Boot 3.4.1 Backend (<code>api/</code>):</strong>
+              Stateless REST API on Java 21 with GitHub and Google OAuth2 login
+              plus email/password auth, issuing short-lived HS256 JWTs and
+              server-side rotated refresh tokens with reuse detection, RFC 7807
+              <code>ProblemDetail</code> error responses, and Flyway-owned
+              PostgreSQL 16 migrations (<code>ddl-auto: validate</code>).
+            </li>
+            <li>
+              <strong>Isolated Java 21 Code Sandbox (<code>JavaSandboxRunner</code>):</strong>
+              Per-request ephemeral execution engine guarded by a concurrency
+              semaphore, compiled-bytecode constant-pool scanning (blocking
+              <code>java.net</code>, <code>ProcessBuilder</code>,
+              <code>Runtime</code>, reflection, and <code>Unsafe</code>), Linux
+              <code>unshare -rn</code> network-namespace isolation, virtual-thread
+              bounded stdout/stderr readers, strict JVM heap/metaspace/timeout
+              caps, and automatic client fallback.
+            </li>
+            <li>
+              <strong>Hand-Rolled Redis 7 Lua Rate Limiter:</strong>
+              Atomic <code>INCR</code> + <code>PEXPIRE</code> Lua script executed
+              via Spring Data Redis so request quotas stay consistent across API
+              instances without external rate-limiting dependencies.
+            </li>
+            <li>
+              <strong>Adaptive 30-Minute Cram Engine (<code>/api/v1/cram</code>):</strong>
+              Scores quiz error rates, stale completed chapters (7+ days), and
+              in-progress lessons to pack an exact 30-minute interview revision
+              schedule, falling back automatically to <code>localStorage</code>
+              when offline.
+            </li>
+            <li>
+              <strong>8 Reproducible "Break &amp; Fix" Production Labs (<code>labs/</code>):</strong>
+              Docker Compose Spring Boot failure labs covering HikariCP pool
+              exhaustion, Hibernate <code>1 + N</code> queries, leaked
+              <code>HALF_OPEN</code> circuit-breaker permits, Redis hot-key cache
+              stampedes, unbounded thread-pool queue saturation, MySQL/DB
+              opposite-order deadlocks, JWT clock skew, and Kafka
+              <code>max.poll.interval.ms</code> rebalance loops—each paired with
+              a load generator, <code>verify.sh</code>, and a minimal
+              <code>fix.patch</code>.
+            </li>
+            <li>
+              <strong>Interview Mode (90-Second Bridge):</strong>
+              Hides chapter prose, runs a 90-second verbal-answer timer, and
+              reveals side-by-side Junior vs. Senior engineering phrasing.
+            </li>
+          </ul>
+        </section>
+
+        <section class="case-section" aria-labelledby="architecture">
+          <div class="case-section__title">
+            <span class="case-section__num">04</span>
+            <h2 class="case-section__heading" id="architecture">Architecture</h2>
+          </div>
+
+          <figure class="case-figure">
+            <div class="case-figure__header">
+              <span>System overview</span>
+              <span>Static edge + Spring Boot 3.4 API</span>
+            </div>
+            <div class="case-figure__body">
+              <svg
+                viewBox="0 0 760 390"
+                role="img"
+                aria-labelledby="iwilllearn-svg-title iwilllearn-svg-desc"
+              >
+                <title id="iwilllearn-svg-title">iwilllearn architecture diagram</title>
+                <desc id="iwilllearn-svg-desc">
+                  CI compiles Markdown, JDK 21 snippets, SQL queries, and live api/ code-refs into static bilingual pages served from GitHub Pages. The browser talks over HTTPS with JWT and offline fallback to a Spring Boot 3.4.1 API backed by PostgreSQL 16, Redis 7 Lua rate limiting, and an isolated Java 21 sandbox runner.
+                </desc>
+                <defs>
+                  <marker
+                    id="iwl-arrow"
+                    markerWidth="8"
+                    markerHeight="8"
+                    refX="8"
+                    refY="4"
+                    orient="auto"
+                  >
+                    <path class="case-arch-arrow" d="M0 0 8 4 0 8Z" />
+                  </marker>
+                </defs>
+                <g>
+                  <rect class="case-arch-box" x="24" y="32" width="200" height="82" rx="4" />
+                  <text class="case-arch-label" x="124" y="68" text-anchor="middle">Zero-Lie CI Builder</text>
+                  <text class="case-arch-sub" x="124" y="88" text-anchor="middle">JDK 21 · SQLite · Playwright</text>
+
+                  <rect class="case-arch-box" x="24" y="156" width="200" height="86" rx="4" />
+                  <text class="case-arch-label" x="124" y="192" text-anchor="middle">Bilingual Static Edge</text>
+                  <text class="case-arch-sub" x="124" y="212" text-anchor="middle">587 chapters · offline-first</text>
+
+                  <rect class="case-arch-box case-arch-box--accent" x="276" y="136" width="276" height="126" rx="6" />
+                  <text class="case-arch-label" x="414" y="186" text-anchor="middle">Spring Boot 3.4.1 API</text>
+                  <text class="case-arch-sub" x="414" y="208" text-anchor="middle">OAuth2 · JWT · Cram · Progress</text>
+                  <text class="case-arch-sub" x="414" y="228" text-anchor="middle">Java 21 · Actuator · Prometheus</text>
+
+                  <rect class="case-arch-box" x="596" y="156" width="140" height="86" rx="4" />
+                  <text class="case-arch-label" x="666" y="192" text-anchor="middle">Java Sandbox</text>
+                  <text class="case-arch-sub" x="666" y="212" text-anchor="middle">unshare · bytecode</text>
+
+                  <rect class="case-arch-box" x="276" y="296" width="132" height="72" rx="4" />
+                  <text class="case-arch-label" x="342" y="330" text-anchor="middle">PostgreSQL 16</text>
+                  <text class="case-arch-sub" x="342" y="348" text-anchor="middle">Flyway V1–V4</text>
+
+                  <rect class="case-arch-box" x="424" y="296" width="128" height="72" rx="4" />
+                  <text class="case-arch-label" x="488" y="330" text-anchor="middle">Redis 7</text>
+                  <text class="case-arch-sub" x="488" y="348" text-anchor="middle">Lua rate limit</text>
+
+                  <rect class="case-arch-box" x="24" y="296" width="200" height="72" rx="4" />
+                  <text class="case-arch-label" x="124" y="330" text-anchor="middle">Break &amp; Fix Labs</text>
+                  <text class="case-arch-sub" x="124" y="348" text-anchor="middle">8 Docker incident labs</text>
+
+                  <path class="case-arch-grid" d="M124 114v42" marker-end="url(#iwl-arrow)" />
+                  <path class="case-arch-grid" d="M224 199h52" marker-end="url(#iwl-arrow)" />
+                  <path class="case-arch-grid" d="M552 199h44" marker-end="url(#iwl-arrow)" />
+                  <path class="case-arch-grid" d="M342 262v34" marker-end="url(#iwl-arrow)" />
+                  <path class="case-arch-grid" d="M488 262v34" marker-end="url(#iwl-arrow)" />
+                  <path class="case-arch-grid" d="M414 136V73H224" marker-end="url(#iwl-arrow)" />
+                </g>
+              </svg>
+            </div>
+            <figcaption>
+              Live code-ref slices flow from api/ into CI-verified static pages; runtime auth, cram, and code execution run on Spring Boot 3.4.1.
+            </figcaption>
+          </figure>
+        </section>
+
+        <section class="case-section" aria-labelledby="decisions">
+          <div class="case-section__title">
+            <span class="case-section__num">05</span>
+            <h2 class="case-section__heading" id="decisions">Key decisions</h2>
+          </div>
+
+          <div class="case-list">
+            <div class="case-decision">
+              <div class="case-decision__head">
+                <span class="case-decision__label">Decision 01</span>
+                <h3>Additive API behind a static, offline-capable content layer</h3>
+              </div>
+              <p>
+                Decoupling chapter rendering from the Spring Boot API means all
+                587 chapters load instantly from static hosting with zero cold
+                starts, while logged-in features (progress sync, quiz history,
+                <code>/api/v1/cram</code>) degrade gracefully to
+                <code>localStorage</code> whenever the network or API is
+                unreachable.
+              </p>
+            </div>
+
+            <div class="case-decision">
+              <div class="case-decision__head">
+                <span class="case-decision__label">Decision 02</span>
+                <h3>Build-time <code>:::code-ref</code> drift checks + JDK 21 execution</h3>
+              </div>
+              <p>
+                Instead of pasting dead code blocks into chapters, chapters can
+                reference real production classes inside <code>api/</code> and
+                runnable snippets are compiled with <code>javac --release 21</code>
+                and diffed against expected stdout in CI—making stale tutorial
+                outputs a build failure rather than a reader bug report.
+              </p>
+            </div>
+
+            <div class="case-decision">
+              <div class="case-decision__head">
+                <span class="case-decision__label">Decision 03</span>
+                <h3>Defense-in-depth Java 21 sandbox without heavy VM startup</h3>
+              </div>
+              <p>
+                <code>JavaSandboxRunner</code> combines in-process
+                <code>JavaCompiler</code> diagnostics with compiled
+                <code>.class</code> constant-pool inspection, Linux
+                <code>unshare -rn</code> network isolation, virtual-thread bounded
+                stream readers, stripped environment variables, and strict
+                <code>-Xmx</code> / timeout ceilings to keep execution fast and
+                contained.
+              </p>
+            </div>
+
+            <div class="case-decision">
+              <div class="case-decision__head">
+                <span class="case-decision__label">Decision 04</span>
+                <h3>Testcontainers PostgreSQL 16 + Flyway schema ownership</h3>
+              </div>
+              <p>
+                Flyway migrations (<code>V1</code>–<code>V4</code>) own every
+                table while Hibernate runs strictly in
+                <code>ddl-auto: validate</code> mode, verified in integration
+                tests against a real PostgreSQL 16 container via Testcontainers
+                rather than an in-memory mock.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="case-section" aria-labelledby="results">
+          <div class="case-section__title">
+            <span class="case-section__num">06</span>
+            <h2 class="case-section__heading" id="results">Results &amp; verification</h2>
+          </div>
+
+          <div class="case-copy">
+            <p>
+              Shipped <strong>587 bilingual chapters</strong>, <strong>622
+              CI-verified Java files</strong>, <strong>39 structured
+              courses</strong>, and <strong>8 Dockerized Break &amp; Fix
+              production labs</strong>, alongside a production-ready Spring Boot
+              3.4.1 / PostgreSQL 16 / Redis 7 backend tested end-to-end with
+              JUnit 5, Spring Security Test, Testcontainers, and Playwright
+              smoke suites.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <footer class="case-footer">
+        <div class="case-footer__links">
+          <a href="../pulsegate/">PulseGate case study</a>
+          <a href="../handoff/">HandOff case study</a>
+          <a href="../../#contact">Contact</a>
+        </div>
+        <span>iwilllearn</span>
+      </footer>
+    </main>
+
+    <script src="../../assets/js/theme.js" defer></script>
+    <script src="../../assets/js/nav.js" defer></script>
+    <script src="../../assets/js/reveal.js" defer></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CreativeWork",
+        "name": "iwilllearn",
+        "description": "Bilingual (Hinglish + English) backend engineering platform with 587 CI-verified chapters, 8 Docker Break & Fix production labs, and a Java 21 + Spring Boot 3.4.1 backend.",
+        "url": "https://my-portfolio-ashy-eight-56.vercel.app/work/iwilllearn/",
+        "creator": {
+          "@type": "Person",
+          "name": "Abhishek Kumar",
+          "description": "Java Backend Developer based in Bengaluru, India (Remote).",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Bengaluru",
+            "addressCountry": "India"
+          }
+        }
+      }
+    </script>
+  </body>
+</html>
